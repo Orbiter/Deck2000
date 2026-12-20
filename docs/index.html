@@ -3,209 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deck2000 · Model Library</title>
+<title>Deck2000 · Part Library</title>
 <script>
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 let theme;
 try { theme = localStorage.getItem('deck2000.theme'); } catch { /* Storage may be blocked for local files. */ }
 document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' : 'light');
 </script>
-<style>
-:root {
-  --ink:#191c20; --muted:#606773; --line:#dce0e4; --yellow:#ffcf24;
-  color-scheme:light;
-  --page:#f5f6f7; --surface:#fff; --border:#d6dade; --secondary:#4c535d; --subtle:#68717c;
-  --hover:#f3f4f5; --badge:#e6e9ec; --overlay:#ffffffec; --controls:#353b43;
-  --stage:#f0f2f4; --glow:#f8f9fa; --grid:#8798a51a;
-  --mono: "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
-  color:var(--ink); background:var(--page); font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-}
-:root[data-theme="dark"] {
-  color-scheme:dark;
-  --ink:#f3f5f8; --muted:#b3bdc9; --line:#363d46;
-  --page:#101317; --surface:#1d2229; --border:#404953; --secondary:#cbd2db; --subtle:#a7b2c0;
-  --hover:#333c47; --badge:#292f37; --overlay:#222933f5; --controls:#e2e8ee;
-  --stage:#14191f; --glow:#222c36; --grid:#a6bcd211;
-}
-* { box-sizing:border-box }
-body,h1,h2,p { margin:0 }
-[hidden] { display:none !important }
-button,input,select { color:inherit; font:inherit }
-button,a,select { cursor:pointer; -webkit-tap-highlight-color:transparent }
-button,a { display:inline-flex; align-items:center; justify-content:center; gap:9px; white-space:nowrap; text-decoration:none }
-button { border:0; background:none; padding:0 }
-button:disabled { opacity:.45; cursor:default }
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible { outline:3px solid #d49700; outline-offset:2px }
-svg { flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
-.wrap { padding-inline:clamp(16px,2vw,40px) }
-header { background:#181b1e; color:white }
-header .wrap,.brand,.head-actions,.tools,.heading,.filters,.specs,.note,.editor,.actions { display:flex; align-items:center }
-header .wrap,.tools { justify-content:space-between; gap:18px }
-header .wrap { height:74px }
-.brand { font-size:26px; letter-spacing:-1.25px; font-weight:750 }
-.brand svg { width:38px; height:38px; margin-right:12px; color:var(--yellow) }
-.brand span { color:var(--yellow) }
-.brand small { color:#b5bac2; font:500 11.5px var(--mono); letter-spacing:1.25px; text-transform:uppercase; margin-left:23px; border-left:1px solid #424549; padding:4px 0 4px 22px }
-.btn,.filters>* { border:1px solid var(--border); border-radius:8px; background:var(--surface); height:40px; padding:0 15px; font-size:14px; font-weight:550; box-shadow:0 1px 2px #151b2208 }
-.btn:hover,.icon:hover,.actions button:hover { background:var(--hover); color:var(--ink) }
-.btn.primary { background:var(--yellow); border-color:#efbf15; color:#191c20 }
-.btn.primary:hover { background:#ffda4e }
-.head-actions { gap:22px }
-#theme { gap:2px; padding:3px; border:1px solid #484e55; background:#101316; border-radius:22px; color:#b5bac2 }
-#theme:hover { border-color:#929ba6; color:white }
-#theme svg { width:32px; height:30px; padding:6px; border-radius:16px; stroke-width:2 }
-#theme[aria-pressed=false] .sun,#theme[aria-pressed=true] .moon { background:var(--yellow); color:#191c20 }
-.head-actions a { color:#eeeff1 }
-.head-actions a:hover { color:var(--yellow) }
-.head-actions svg.github { width:24px; height:24px; stroke:none; fill:currentColor }
-.tools { margin:26px 0 22px }
-.heading { gap:15px }
-h1 { font-size:clamp(28px,2.6vw,36px); letter-spacing:-.045em; font-weight:700; line-height:1.2 }
-#count { background:var(--badge); color:var(--secondary); font:600 12px var(--mono); padding:6px 10px; white-space:nowrap; border-radius:6px }
-.filters { gap:12px }
-.panel .copy-link { display:none }
-.expanded .copy-link { display:flex; position:absolute; top:9px; right:48px; height:30px; padding:0 10px; font-size:12px }
-.expanded .copy-link svg { width:15px; height:15px }
-.filters>* { display:flex; align-items:center; position:relative; height:42px; padding:0 13px; gap:10px }
-.filters svg { color:var(--secondary); pointer-events:none }
-.search input { width:clamp(180px,20vw,290px); padding:0; border:0; background:none; font-weight:400; outline:0 }
-.search input:focus-visible { outline:none }
-.search:focus-within { border-color:#939ba2; box-shadow:0 0 0 2px #16191c12 }
-.search input::placeholder { color:var(--subtle) }
-kbd { font:12px var(--mono); line-height:19px; text-align:center; width:19px; border:1px solid var(--line); border-radius:4px; color:var(--subtle); background:var(--page) }
-.library { display:grid; grid-template-columns:clamp(188px,15vw,244px) minmax(0,1fr); gap:clamp(14px,1.35vw,24px); align-items:start }
-.facets { position:sticky; top:20px; max-height:calc(100dvh - 40px); overflow:auto; background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:0 12px 12px; box-shadow:0 2px 4px #0e162008 }
-.format { padding:0 0 16px; border-bottom:1px solid var(--line) }
-#format { display:flex; background:var(--page); border:1px solid var(--line); padding:3px; border-radius:9px; gap:3px }
-#format label { position:relative; flex:1; display:flex; align-items:center; justify-content:center; height:34px; border-radius:6px; gap:7px; color:var(--secondary); font:600 13px var(--mono); cursor:pointer }
-#format label:hover { background:var(--hover); color:var(--ink) }
-#format label:has(:checked) { background:var(--yellow); color:#191c20; box-shadow:0 1px 3px #0001 }
-#format input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0 }
-#format label:has(:focus-visible) { outline:2px solid #d49700; outline-offset:2px }
-.facet-heading { display:flex; align-items:center; gap:10px; height:54px; padding:0 8px; font-size:15px; font-weight:650 }
-.facet-heading svg { color:var(--secondary) }
-#facet-toggle { display:none }
-.facet { display:flex; align-items:center; gap:11px; width:100%; min-height:42px; padding:8px 11px; border-radius:7px; color:var(--secondary); font-size:14px; cursor:pointer }
-.facet:hover { background:var(--hover); color:var(--ink) }
-.facet span { min-width:0; overflow-wrap:anywhere }
-.facet small { margin-left:auto; color:var(--muted); font:500 12px var(--mono) }
-#all-models { font-weight:600 }
-#all-models[aria-pressed=true] { background:var(--yellow); color:#191c20 }
-#all-models[aria-pressed=true] small { color:inherit }
-#types { display:grid; gap:3px; border-top:1px solid var(--line); padding-top:9px; margin-top:12px }
-.facet input { appearance:none; flex:none; margin:0; width:17px; height:17px; border-radius:4px; border:1.5px solid var(--subtle); cursor:pointer }
-.facet input:checked { background:var(--yellow); border-color:#e4b910 }
-.facet input:checked::after { content:""; display:block; margin:2px 5px; width:4px; height:8px; border:solid #191c20; border-width:0 2px 2px 0; transform:rotate(45deg) }
-.facet:has(:checked) { color:var(--ink); background:var(--hover); font-weight:600 }
-.facet:has(:disabled) { opacity:.5; cursor:default; background:none }
-.facet input:disabled { cursor:default }
-#list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,1.15vw,22px); padding-bottom:24px }
-article { min-width:0; display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 2px 4px #0e162008,0 1px 2px #0e162006 }
-.details { padding:13px 14px; display:flex; flex:1; flex-direction:column; justify-content:flex-end; gap:6px }
-.index { position:absolute; left:10px; top:10px; pointer-events:none; color:#191c20; background:var(--yellow); padding:4px 7px; border-radius:5px; font:700 12px var(--mono) }
-h2 { font:600 clamp(12px,1.03vw,16px)/1.4 var(--mono); letter-spacing:-.3px; overflow-wrap:anywhere }
-.specs { gap:7px; font:12px var(--mono); color:var(--secondary); white-space:nowrap }
-.specs>svg { transform:rotate(-45deg); width:15px; height:15px }
-.preview { height:clamp(180px,14.4vw,330px); border-bottom:1px solid var(--line) }
-.panel {
-  position:relative; isolation:isolate; height:100%; overflow:hidden;
-  background-color:var(--stage);
-  background-image:linear-gradient(var(--grid) 1px, transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),radial-gradient(ellipse,var(--glow),transparent 80%);
-  background-position:center; background-size:28px 28px,28px 28px,100% 100%;
-}
-.panel.expanded { position:fixed; inset:0; height:100dvh; z-index:5 }
-body:has(.expanded) { overflow:hidden }
-canvas { display:block; width:100%; height:100%; touch-action:pan-y; cursor:grab; filter:drop-shadow(0 3px 2px #1b253231) drop-shadow(0 9px 7px #26344032) }
-.expanded canvas { touch-action:none }
-canvas:active { cursor:grabbing }
-canvas:focus-visible { outline-offset:-4px }
-.icon,.actions { background:var(--overlay); border:1px solid var(--border); border-radius:7px; box-shadow:0 1px 2px #1724360a; color:var(--controls); position:absolute }
-.icon { width:30px; height:30px; right:9px; top:9px }
-.actions { right:9px; bottom:9px; overflow:hidden }
-.actions button { width:31px; height:29px }
-.actions button+button { border-left:1px solid var(--line) }
-.actions button[aria-pressed=true] { background:var(--yellow); color:#191c20 }
-.actions svg,.icon svg { width:15px; height:15px }
-.axes { position:absolute; bottom:5px; left:5px; width:46px; height:46px; pointer-events:none }
-.axes text { font:600 10px var(--mono); stroke:none; text-anchor:middle; dominant-baseline:central }
-.warning { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:var(--muted); font-size:14px; text-align:center }
-.note { margin:0 13px; padding-block:11px; border-top:1px solid var(--line); align-items:flex-start; gap:8px; color:var(--muted); font-size:12px; line-height:1.4 }
-.note>svg { width:15px; height:15px; margin-top:1px }
-.note:has(form:not([hidden]))>svg { display:none }
-.comment,.editor { height:4lh }
-.comment { flex:1; min-width:0; overflow-wrap:anywhere; overflow-y:auto; scrollbar-width:thin }
-.edit { flex:none; width:28px; height:28px; margin:-5px -5px 0 0; color:var(--secondary); border-radius:5px }
-.edit:hover { color:var(--ink); background:var(--hover) }
-.edit svg { width:15px; height:15px }
-.editor { width:100%; display:grid; grid-template-columns:1fr auto; grid-template-rows:1fr 1fr; gap:6px; justify-items:end }
-.editor input { grid-column:1/-1; height:100%; min-width:0; font:13px var(--mono); background:var(--page); color:var(--ink); border:1px solid var(--subtle); padding:0 8px; width:100%; border-radius:6px }
-.editor .btn { height:100%; font-size:12px; padding:0 8px; color:var(--ink) }
-.editor .primary { color:#191c20 }
-#empty { text-align:center; padding:60px 24px; border:1px dashed var(--border); border-radius:14px; background:var(--surface) }
-#empty p { margin:12px auto 23px; color:var(--muted); line-height:1.6 }
-#toast { position:fixed; z-index:8; bottom:25px; left:50%; transform:translateX(-50%); background:var(--ink); padding:14px 19px; color:var(--surface); border-radius:9px; box-shadow:0 3px 18px #13171b22; max-width:90%; width:max-content }
-@media(max-width:1160px) {
-  .library { grid-template-columns:174px minmax(0,1fr); gap:12px }
-  .facets { padding-inline:8px }
-  .details { padding:11px }
-  .note { margin-inline:10px }
-  .editor .btn { padding-inline:5px; font-size:11px }
-  .specs { font-size:11px }
-  .axes { width:39px; height:39px; left:3px; bottom:4px }
-}
-@media(max-width:980px) {
-  .wrap { padding-inline:14px }
-  .brand small,kbd { display:none }
-  .tools { margin:25px 0 20px }
-  .library { grid-template-columns:minmax(0,1fr); gap:16px }
-  .facets { position:static; padding:0 14px; max-height:none }
-  .facet-heading { display:none }
-  .format { display:flex; justify-content:space-between; align-items:center; padding:8px 0 }
-  .format .facet-heading { display:flex; padding:0; height:auto; font-size:14px }
-  #format { width:164px }
-  #format label { height:29px }
-  #list { grid-template-columns:repeat(3,minmax(0,1fr)) }
-  .preview { height:clamp(180px,21vw,220px) }
-  #facet-toggle { display:flex; width:100%; height:46px; padding:0; font-size:14px }
-  #facet-toggle span { margin-left:auto; font-size:13px; font-weight:500; color:var(--secondary) }
-  #facet-toggle[aria-expanded=true] .chevron { transform:rotate(180deg) }
-  #facet-toggle[aria-expanded=false] + #facet-options { display:none }
-  #facet-options { padding-bottom:12px }
-  #types { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:8px; padding-top:6px }
-  .facet { min-height:38px }
-}
-@media(max-width:720px) {
-  .tools { align-items:flex-start; flex-direction:column; gap:14px }
-  .filters,.search { width:100% }
-  .search input { flex:1; width:60px; min-width:0 }
-  #list { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .preview { height:clamp(170px,32vw,230px) }
-}
-@media(max-width:530px) {
-  header .wrap { height:62px }
-  .head-actions { gap:12px }
-  .brand { font-size:21px }
-  .brand svg { width:30px; height:30px; margin-right:7px }
-  #types { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .facet { gap:7px; font-size:13px; padding-inline:6px }
-  .facet-heading { gap:7px }
-  .filters .search { padding:0 9px; gap:6px }
-  .filters .copy-link span { display:none }
-  .heading { gap:9px }
-  #count { font-size:11px; padding:5px 6px }
-}
-@media(max-width:455px) {
-  #list { grid-template-columns:minmax(0,1fr) }
-  .preview { height:clamp(195px,60vw,250px) }
-  .details { padding:13px 14px }
-  h2 { font-size:14px }
-  .specs,.editor .btn { font-size:12px }
-  .editor .btn { padding-inline:10px }
-  .note { margin-inline:14px }
-  .format .facet-heading svg { display:none }
-  #format { width:152px }
-}
-</style>
+<link rel="stylesheet" href="lib/library.css">
+<link rel="stylesheet" href="lib/editor.css">
 </head>
 <body>
 <header>
@@ -214,8 +20,19 @@ canvas:focus-visible { outline-offset:-4px }
       <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" style="stroke:none;fill:currentColor">
         <path fill-rule="evenodd" d="M20 1 39 11 20 21 1 11ZM20 7 12.5 11 20 15 27.5 11Z"/>
         <path d="M1 15.5 20 25.5 39 15.5V22L20 32 1 22Z M1 26 20 36 39 26V30L20 40 1 30Z"/>
-      </svg>Deck<span>2000</span><small>Robotics &amp; Cyberdecks</small>
+      </svg>Deck<span>2000</span><small>Cyberdecks &amp; Robotics</small>
     </div>
+    <nav class="sections" aria-label="Main navigation">
+      <a href="#view=parts" data-view="parts" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>Parts
+      </a>
+      <a href="#view=models" data-view="models">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Models
+      </a>
+      <a href="#view=helpers" data-view="helpers">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 10C4 2 15 0 17 4l-3 6m0 1c10-2 8 9 3 9l-5-5m-2-2c-4 9-12 1-9-3l8 1"/></svg>Helpers
+      </a>
+    </nav>
     <div class="head-actions">
       <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false">
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/></svg>
@@ -227,42 +44,37 @@ canvas:focus-visible { outline-offset:-4px }
 </header>
 <main class="wrap">
   <div class="tools">
-    <div class="heading"><h1>Model Library</h1><span id="count" aria-live="polite" hidden></span></div>
+    <div class="heading"><h1 id="page-title">Part Library</h1><span id="count" aria-live="polite" hidden></span></div>
     <div class="filters">
-      <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search models…" aria-label="Search models"><kbd>/</kbd></label>
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search parts…" aria-label="Search parts"><kbd>/</kbd></label>
       <button class="btn copy-link" aria-label="Copy link" title="Copy link to this view">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-10-4-3 3a5 5 0 1 0 7 7l2-2"/></svg>
         <span>Copy link</span>
       </button>
     </div>
   </div>
-  <div class="library">
-    <nav class="facets" aria-label="Model filters">
+  <p id="models-intro" hidden>Choose <strong>Edit model</strong> to customize a local copy. The original stays in the library.</p>
+  <div class="library" id="library">
+    <nav class="facets" aria-label="Part filters">
       <div class="format">
         <div class="facet-heading" id="format-heading">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5Z M14 3v6h5 M9 13h6m-6 4h4"/></svg>
           File format
         </div>
         <div id="format" role="radiogroup" aria-labelledby="format-heading">
-          <label><input type="radio" name="format" value="obj" checked>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>OBJ
-          </label>
-          <label><input type="radio" name="format" value="stl">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 16-10 4-10-4ZM2 18l10-4 10 4M12 2v12"/></svg>STL
-          </label>
         </div>
       </div>
       <div class="facet-heading">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
-        Model types
+        <span class="type-label">Part types</span>
       </div>
       <button id="facet-toggle" class="facet-heading" aria-expanded="false" aria-controls="facet-options">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
-        Model types <span id="selection">All</span>
+        <span class="type-label">Part types</span> <span id="selection">All</span>
         <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div id="facet-options">
-        <button id="all-models" class="facet" aria-pressed="true" aria-controls="list">
+        <button id="all" class="facet" aria-pressed="true" aria-controls="list">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           All <small></small>
         </button>
@@ -270,642 +82,322 @@ canvas:focus-visible { outline-offset:-4px }
       </div>
     </nav>
     <div>
-      <section id="list" aria-label="Models"></section>
-      <section id="empty" hidden><p>No matching models found.</p><button class="btn" id="clear">Reset filters</button></section>
+      <section id="list" aria-label="Parts"></section>
+      <section id="empty" hidden><p>No matching parts found.</p><button class="btn" id="clear">Reset filters</button></section>
     </div>
   </div>
 </main>
 <div id="toast" role="status" hidden></div>
 
+<dialog id="detail"></dialog>
+<dialog id="picker" aria-labelledby="picker-title">
+  <div class="picker-bar">
+    <h2 id="picker-title">Add a part or helper</h2>
+    <div class="picker-tabs" role="group" aria-label="Library">
+      <button data-library="parts">Parts</button>
+      <button data-library="helpers">Helpers</button>
+    </div>
+    <div class="filters">
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input type="search" autocomplete="off" autofocus></label>
+    </div>
+    <button class="btn picker-close" aria-label="Close catalog" title="Close catalog (Esc)"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <nav aria-label="Catalog filters">
+    <div class="picker-heading"><strong></strong><span role="status"></span></div>
+    <div class="picker-options">
+      <button class="facet" aria-pressed="true" aria-controls="picker-list">All <small></small></button>
+      <div class="picker-types"></div>
+    </div>
+  </nav>
+  <div class="picker-results">
+    <section id="picker-list" aria-label="Available objects"></section>
+    <div class="picker-empty" hidden><p>No matching objects found.</p><button class="btn">Reset filters</button></div>
+  </div>
+</dialog>
+<template id="camera-tools">
+  <div class="camera-tools" role="group" aria-label="View controls">
+    <div class="view-cube">
+      <svg viewBox="0 0 120 120" aria-label="View cube · Drag to orbit or click a face, edge or corner"></svg>
+      <button hidden>›</button><button hidden>⌄</button><button hidden>‹</button><button hidden>⌃</button>
+    </div>
+    <div class="camera-buttons">
+      <button data-camera="home"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg></button>
+      <button data-camera="fit" title="Fit selection or entire model (F)" aria-label="Fit selection or entire model"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button>
+      <button data-camera="in" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+      <button data-camera="out" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+      <button data-camera="projection"><svg viewBox="0 0 24 24"><path d="m3 5 10-2 8 4v10l-8 4-10-2ZM3 5l8 5 10-3m-10 3v10"/></svg></button>
+    </div>
+  </div>
+</template>
+<template id="layout-tools">
+  <div class="layout-tools">
+    <div class="align-menu" hidden>
+      <strong></strong>
+      <div class="align-axes"></div>
+    </div>
+    <output class="measurement" hidden></output>
+    <div class="layout-bar" role="group" aria-label="Layout tools">
+      <button data-tool="connected" title="Select all parts joined by installed fasteners (C)" aria-label="Select connected parts">
+        <svg viewBox="0 0 24 24"><path d="M10 14l4-4M7 11l-2 2a4 4 0 0 0 6 6l3-3M17 13l2-2a4 4 0 0 0-6-6l-3 3"/></svg>
+        <span>Connected</span>
+      </button>
+      <button data-tool="align" title="Align to the last selected part (L)" aria-expanded="false" aria-label="Align">
+        <svg viewBox="0 0 24 24"><path d="M3 3v18M7 5h14v5H7zM7 14h9v5H7z"/></svg>
+        <span>Align</span>
+      </button>
+      <button data-tool="drop" title="Drop selection to Z = 0 (D)" aria-label="Drop to workplane">
+        <svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 20h16"/></svg>
+        <span>Drop</span>
+      </button>
+      <button data-tool="measure" title="Measure between two surfaces (R)" aria-pressed="false" aria-label="Measure">
+        <svg viewBox="0 0 24 24"><path d="m3 15 12-12 6 6L9 21zM7 11l2 2m1-5 3 3m0-6 2 2"/></svg>
+        <span>Measure</span>
+      </button>
+    </div>
+  </div>
+</template>
+<template id="edit-tools">
+  <section class="edit-tools" aria-label="Model editor">
+    <div class="edit-heading">
+      <div><small>Model editor</small><h2></h2></div>
+      <button class="btn test-launch" data-action="test" aria-pressed="false" title="Preview which parts lift together and test joint loads">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 13v6h16v-6"/></svg>
+        <span>Lift test</span>
+      </button>
+      <button class="btn" data-action="done">Done</button>
+    </div>
+    <section class="lift-panel" hidden aria-label="Mechanical tests">
+      <div class="test-modes">
+        <button data-action="lift" aria-pressed="true">Lift</button>
+        <button data-action="load" aria-pressed="false">Load &amp; twist</button>
+      </div>
+      <p class="test-help"></p>
+      <div class="test-points">
+        <button data-action="pull" aria-pressed="true"><b>A</b><span></span></button>
+        <button data-action="hold" aria-pressed="false"><b>B</b><span></span></button>
+      </div>
+      <div class="test-height">
+        <label>Lift height <output></output>
+          <input type="range" min="0" max="100" step="1" value="0">
+        </label>
+      </div>
+      <div class="load-fields" hidden>
+        <div class="test-inputs">
+          <label>Lift · N<input type="number" step="any" value="10" name="force"></label>
+          <label>Twist · N·mm<input type="number" step="any" value="0" name="torque"></label>
+        </div>
+        <small>Lift acts along Z. Twist acts about the line from B to A.</small>
+        <details>
+          <summary>Joint stiffness &amp; limits</summary>
+          <p>Optional test inputs for joints without recorded values. Rotation applies to every joint. Leave it blank for point supports.</p>
+          <div class="test-inputs">
+            <label>Linear · N/mm<input name="stiffness" type="number" step="any" min="0" placeholder="Axial &amp; shear"></label>
+            <label>Rotation · N·mm/rad<input name="rotational" type="number" step="any" min="0" placeholder="Optional"></label>
+            <label>Pullout · N<input name="pullout" type="number" step="any" min="0" placeholder="Unknown"></label>
+            <label>Shear limit · N<input name="shearLimit" type="number" step="any" min="0" placeholder="Unknown"></label>
+          </div>
+        </details>
+      </div>
+      <div class="test-report" role="status">
+        <div class="test-counts"></div>
+        <p class="test-note"></p>
+        <div class="test-results"></div>
+      </div>
+      <details class="test-members"><summary>Lifted parts</summary><div></div></details>
+      <button class="btn" data-action="edit-bolts"></button>
+      <button class="btn" data-action="test-reset">Reset test</button>
+      <small class="test-disclaimer">Preview only. Your draft stays unchanged.</small>
+    </section>
+    <div class="history-bar">
+      <button class="btn" data-action="undo" title="Undo (Ctrl or Cmd + Z)">↶ Undo</button>
+      <button class="btn" data-action="redo" title="Redo (Ctrl or Cmd + Shift + Z)">↷ Redo</button>
+      <button class="btn" data-action="reset" title="Restore the library version">Reset draft</button>
+    </div>
+    <details>
+      <summary>Mouse &amp; keyboard</summary>
+      <p>Shift-click to add or remove a part. Drag a box from empty space to select enclosed parts. Click empty space to clear the selection.</p>
+      <p>Ctrl + A selects all. C extends the selection along installed fasteners. Esc cancels the active tool or clears the selection.</p>
+      <p>Drag or nudge a selection together. The last selected part anchors rotation, alignment and placement. Multi-part rotation inputs apply a relative turn and reset to zero.</p>
+      <p>L aligns selected groups. D places the lowest point on Z = 0. R measures between surface points. Click a third point to start again.</p>
+      <p>Drag a part to move it in XY. Shift locks one axis. Drag Z to lift. Drag a curved arrow to rotate in 22.5° steps inside the circle or 1° steps outside. Hold Shift for 45° steps.</p>
+      <p>Arrow keys move one grid step. Ctrl + ↑ or ↓ changes height. Shift multiplies the step by ten.</p>
+      <p>In Lift test, drag a part up to check its fasteners. In Load &amp; twist, click to pull at A and Shift-click to fix another part at B. Esc returns to editing.</p>
+      <p>Alt-drag to copy. Ctrl + D duplicates in place. Delete removes. Ctrl + Z undoes. Ctrl + Y or Ctrl + Shift + Z redoes.</p>
+      <p>Right drag or Ctrl-drag to orbit. Press and drag the wheel, Shift + right drag or Ctrl + Shift + left drag to pan. Scroll to zoom at the pointer. Use + / − to zoom at the center.</p>
+      <p>Click a cube face, edge or corner for a fixed view, or drag the cube to orbit. F frames the selection or the whole model. Home resets the view. Switch between perspective and orthographic with the projection button.</p>
+      <p>On Mac, use Command for Ctrl and Option for Alt.</p>
+    </details>
+    <div class="edit-block">
+      <label>Instance <span class="amount"></span>
+        <select class="instance" aria-label="Selected instance"></select>
+      </label>
+      <div class="source"></div>
+      <div class="selection-size" title="Mesh bounds in world X, Y and Z, including internal hardware" hidden></div>
+      <div class="selection-members" hidden></div>
+      <div class="mount-controls">
+        <label title="Snap within 2 mm while dragging. Hold Shift to bypass.">
+          <input class="magnet" type="checkbox" checked> Snap
+        </label>
+        <select class="grid-step" aria-label="Grid step" title="Grid step for dragging and arrow keys">
+          <option value="0.1">0.1 mm</option>
+          <option value="1">1 mm</option>
+          <option value="5">5 mm</option>
+          <option value="10" selected>10 mm</option>
+        </select>
+        <button class="btn" data-action="mounts" aria-expanded="false">Mounts</button>
+        <button class="btn" data-action="checks" aria-expanded="false">Checks <span></span></button>
+      </div>
+      <div class="mount-box" hidden>
+        <small>Pick a teal point or use the list. The gold ring marks the target. Shift bypasses snapping while dragging.</small>
+        <label>Mounting point
+          <select class="mount-source"></select>
+        </label>
+        <label>Target
+          <select class="mount-target"></select>
+        </label>
+        <div class="mount-note"></div>
+        <button class="btn" data-action="snap">Snap to target</button>
+      </div>
+      <div class="check-box" hidden>
+        <div class="edit-label">Construction checks</div>
+        <div class="issues"></div>
+        <small>Advisory only. Check clearances and fastener locations before fabrication.</small>
+      </div>
+      <button class="btn joint-toggle" data-action="joints" aria-expanded="false">Fasteners <span></span></button>
+      <div class="joint-box" hidden>
+        <label>Local bore
+          <select class="bore"></select>
+        </label>
+        <div class="bore-info"></div>
+        <label>Matching bore
+          <select class="mate"></select>
+        </label>
+        <div class="pair-info"></div>
+        <button class="btn" data-action="fasten"></button>
+        <button class="btn" data-action="fasten-all" hidden></button>
+        <small>Concept insert only. Check fit, head clearance and load limits before fabrication.</small>
+        <div class="joint-list"></div>
+      </div>
+      <div class="edit-row">
+        <button class="btn" data-action="duplicate" title="Copy with a +10 mm X offset">Duplicate</button>
+        <button class="btn" data-action="remove">Remove</button>
+      </div>
+      <small class="remove-note" hidden>Keep at least one instance in the model.</small>
+    </div>
+    <div class="edit-block">
+      <div class="edit-label">Position <small>mm</small></div>
+      <div class="position vectors"></div>
+      <div class="edit-label"><span class="rotation-title">Rotation</span> <small class="rotation-unit">degrees</small></div>
+      <div class="rotation vectors"></div>
+      <div class="turn edit-row"></div>
+    </div>
+    <div class="edit-block">
+      <button class="btn browse-objects" data-action="browse" aria-haspopup="dialog" aria-controls="picker">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M17.5 14v7M14 17.5h7"/></svg>
+        Add a part or helper
+        <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <footer>
+      <button class="btn primary" data-action="download">Download model.json</button>
+      <p class="save-state" role="status"></p>
+    </footer>
+  </section>
+</template>
+<template id="format-option">
+  <label><input type="radio" name="format">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>
+  </label>
+</template>
+<template id="parts-list">
+  <section class="parts-list" aria-label="Parts list">
+    <h3 tabindex="-1">Parts list <span></span></h3>
+    <ul class="print-parts"></ul>
+    <h3>Helpers <span></span></h3>
+    <ul class="helper-parts"></ul>
+  </section>
+</template>
+<template id="print-part">
+  <li>
+    <span class="quantity"></span>
+    <div><strong hidden></strong><a></a></div>
+    <button class="btn get-stl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>STL</button>
+  </li>
+</template>
 <template id="row">
   <article>
-    <div class="preview"></div>
-    <div class="details">
-      <h2></h2>
-      <div class="specs">
-        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 7v4m4-4v3m4-3v4m4-4v3"/></svg>
-        <span class="size" title="Nominal dimensions from the filename"></span>
-      </div>
+    <div class="preview">
+        <div class="panel">
+          <canvas tabindex="0" title="Drag to rotate · Click, then scroll to zoom · Double-click to reset" aria-description="Drag or use the arrow keys to rotate. Press plus or minus to zoom."></canvas>
+          <span class="index"></span>
+          <button class="btn primary insert-item" title="Add to model"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Add</button>
+          <button class="icon download" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
+          <svg class="axes" viewBox="-34 -34 68 68" aria-hidden="true"></svg>
+          <div class="actions">
+            <button class="wire" title="Wireframe" aria-label="Wireframe" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/><path d="M12 2v10L3 17m9-5 9 5" stroke-dasharray="2 3" stroke-width="1.2"/></svg></button>
+            <button class="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 .8 7"/></svg></button>
+            <button class="expand" title="Expand view" aria-label="Expand view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+          </div>
+          <span class="warning"></span>
+        </div>
     </div>
-    <div class="note">
-      <svg viewBox="0 0 24 24" aria-label="OBJ comment"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M7.5 9h9m-9 4H14"/></svg>
-      <span class="comment">…</span>
-      <button class="edit" disabled title="Edit OBJ comment" aria-label="Edit OBJ comment"><svg viewBox="0 0 24 24"><path d="m4 15 12-12a2.1 2.1 0 0 1 3 0l2 2a2.1 2.1 0 0 1 0 3L9 20l-6 1Zm10-10 5 5"/></svg></button>
-      <form class="editor" hidden>
-        <input aria-label="OBJ comment" autocomplete="off" spellcheck="false">
-        <button type="button" class="btn cancel">Cancel</button>
-        <button class="btn primary" type="submit">Save</button>
-      </form>
+    <div class="info">
+      <div class="details">
+        <h2><button class="open" title="Expand view"></button></h2>
+        <div class="specs">
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 7v4m4-4v3m4-3v4m4-4v3"/></svg>
+          <span class="size"></span>
+        </div>
+      </div>
+      <div class="note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M7.5 9h9m-9 4H14"/></svg>
+        <span class="comment">…</span>
+        <button class="edit" disabled title="Edit OBJ comment" aria-label="Edit OBJ comment"><svg viewBox="0 0 24 24"><path d="m4 15 12-12a2.1 2.1 0 0 1 3 0l2 2a2.1 2.1 0 0 1 0 3L9 20l-6 1Zm10-10 5 5"/></svg></button>
+        <form class="editor" hidden>
+          <input aria-label="OBJ comment" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn cancel">Cancel</button>
+          <button class="btn primary" type="submit">Save</button>
+        </form>
+      </div>
+      <div class="extra"></div>
+      <div class="model-actions" hidden>
+        <button class="btn primary edit-model">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16ZM4 16l4 4M13 21h8"/></svg>
+          Edit model
+        </button>
+      </div>
+      <div class="references"></div>
     </div>
   </article>
 </template>
-<template id="viewer">
-  <div class="panel">
-    <canvas tabindex="0" title="Drag to rotate · Click, then scroll to zoom · Double-click to reset" aria-description="Drag or use the arrow keys to rotate. Press plus or minus to zoom."></canvas>
-    <span class="index"></span>
-    <button class="icon download" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
-    <svg class="axes" viewBox="-34 -34 68 68" aria-hidden="true"></svg>
-    <div class="actions">
-      <button class="wire" title="Wireframe" aria-label="Wireframe" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/><path d="M12 2v10L3 17m9-5 9 5" stroke-dasharray="2 3" stroke-width="1.2"/></svg></button>
-      <button class="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 .8 7"/></svg></button>
-      <button class="expand" title="Expand view" aria-label="Expand view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
-    </div>
-    <span class="warning"></span>
-  </div>
-</template>
 <script src="lib/three.min.js"></script>
+<script src="lib/assembly.js"></script>
+<script src="lib/mechanics.js"></script>
+<script src="lib/mounts.js"></script>
+<script src="parts/catalog.js"></script>
+<script src="helpers/catalog.js"></script>
 <script src="models/catalog.js"></script>
+<script src="lib/catalog.js"></script>
+<script src="lib/navigation.js"></script>
+<script src="lib/handles.js"></script>
+<script src="lib/editor-controls.js"></script>
+<script src="lib/viewer.js"></script>
+<script src="lib/mount-tools.js"></script>
+<script src="lib/joint-tools.js"></script>
+<script src="lib/load-test.js"></script>
+<script src="lib/lift-tools.js"></script>
+<script src="lib/layout.js"></script>
+<script src="lib/layout-tools.js"></script>
+<script src="lib/editor.js"></script>
+<script src="lib/library.js"></script>
 <script>
-'use strict';
-const $ = selector => document.querySelector(selector);
-const list = $('#list'), query = $('#query'), types = $('#types');
-const facets = new Map();
-let rows = [], toastTimer;
-let format = $('#format input:checked').value;
-let expandedView = null;
-let editingSearch = false;
-
-const themeButton = $('#theme');
-function isDark() {
-  return document.documentElement.dataset.theme === 'dark';
-}
-function applyTheme(mode) {
-  document.documentElement.dataset.theme = mode;
-  themeButton.setAttribute('aria-pressed', isDark());
-  themeButton.title = isDark() ? 'Switch to light mode' : 'Switch to dark mode';
-  for (const row of rows) {
-    if (row.visible) redraw(row.view);
-  }
-}
-applyTheme(document.documentElement.dataset.theme);
-themeButton.onclick = () => {
-  theme = isDark() ? 'light' : 'dark';
-  applyTheme(theme);
-  try { localStorage.setItem('deck2000.theme', theme); } catch { /* Keep this session's choice. */ }
-};
-systemTheme.onchange = () => {
-  if (!theme) applyTheme(systemTheme.matches ? 'dark' : 'light');
-};
-
-function notify(message) {
-  const toast = $('#toast');
-  toast.textContent = message;
-  toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.hidden = true, 5000);
-}
-
-// Local pages can load classic scripts without requesting access to the folder.
-// Unpack the original bytes only when a preview approaches the viewport.
-async function readModel(name) {
-  const bytes = Uint8Array.from(atob(modelCatalog[name]), c => c.charCodeAt(0));
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).blob();
-}
-
-function buildFacets() {
-  const groups = [...new Set(rows.map(row => row.group))].sort();
-  for (const group of groups) {
-    const label = document.createElement('label');
-    label.className = 'facet';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.value = group;
-    input.setAttribute('aria-controls','list');
-    const name = document.createElement('span');
-    name.textContent = group.charAt(0).toUpperCase() + group.slice(1);
-    const count = document.createElement('small');
-    label.append(input, name, count);
-    types.append(label);
-    facets.set(group, {input, name, count});
-  }
-}
-
-function filter() {
-  const term = query.value.toLowerCase().trim();
-  const selected = [...facets.values()].filter(f => f.input.checked);
-  const counts = new Map();
-  let total = 0, visible = 0;
-  for (const row of rows) {
-    const match = row.files[format] && row.name.toLowerCase().includes(term);
-    if (match) {
-      total++;
-      counts.set(row.group, (counts.get(row.group) || 0) + 1);
-    }
-    row.el.hidden = !match || (selected.length > 0 && !facets.get(row.group).input.checked);
-    if (!row.el.hidden) visible++;
-  }
-  for (const [group, facet] of facets) {
-    facet.count.textContent = counts.get(group) || 0;
-    facet.input.disabled = !counts.has(group) && !facet.input.checked;
-  }
-  $('#all-models small').textContent = total;
-  $('#all-models').setAttribute('aria-pressed',selected.length === 0);
-  $('#selection').textContent = selected.length === 0 ? 'All' :
-    selected.length === 1 ? selected[0].name.textContent : selected.length + ' selected';
-  $('#count').textContent = visible + (visible === 1 ? ' model' : ' models');
-  $('#empty').hidden = visible > 0;
-}
-// The fragment works for both file:// and hosted copies without server routing.
-function updateURL(replace = false) {
-  const params = new URLSearchParams();
-  if (format !== 'obj') params.set('format',format);
-  for (const [group, facet] of facets) {
-    if (facet.input.checked) params.append('type',group);
-  }
-  if (query.value) params.set('q',query.value);
-  if (expandedView) params.set('model',expandedView.row.name);
-  const url = new URL(location.href);
-  url.hash = params.toString();
-  if (url.href === location.href) return;
-  if (replace) history.replaceState(null,'',url);
-  else history.pushState({expanded:!!expandedView},'',url);
-}
-
-function restoreNavigation() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  editingSearch = false;
-  const groups = new Set(params.getAll('type'));
-  for (const [group, facet] of facets) facet.input.checked = groups.has(group);
-  query.value = params.get('q') || '';
-  const next = params.get('format') === 'stl' ? 'stl' : 'obj';
-  $('#format input[value="'+next+'"]').checked = true;
-  if (next !== format) {
-    format = next;
-    for (const row of rows) showFormat(row);
-  }
-  filter();
-  const model = params.get('model');
-  const target = rows.find(row => row.name === model && !row.el.hidden)?.view || null;
-  if (target !== expandedView) {
-    if (expandedView) expandedView.setExpanded(false);
-    if (target) {
-      target.row.el.scrollIntoView({block:'nearest'});
-      target.setExpanded(true);
-    }
-  }
-}
-
-async function copyLink() {
-  const link = new URL(location.href);
-  if (!link.hash) link.hash = 'format=obj';
-  try {
-    await navigator.clipboard.writeText(link.href);
-    notify(location.protocol === 'file:' ?
-      'Local link copied. On another computer, paste it into the Deck2000 search box.' : 'Link copied.');
-  } catch {
-    window.prompt('Copy this link',link.href);
-  }
-}
-$('.filters .copy-link').onclick = copyLink;
-
-// A recipient's checkout may be in a different folder. Only use the fragment,
-// never open a pasted file path or navigate to another site.
-query.onpaste = event => {
-  const text = event.clipboardData.getData('text/plain').trim();
-  if (!/^(?:file:.*\/)?index\.html#/i.test(text)) return;
-  const fragment = text.slice(text.indexOf('#') + 1);
-  const params = new URLSearchParams(fragment);
-  if (!['format','type','q','model'].some(key => params.has(key))) return;
-  event.preventDefault();
-  location.hash = fragment;
-};
-
-function changeTypes() {
-  filter();
-  updateURL();
-  if (list.getBoundingClientRect().top < 0) window.scrollTo(0,0);
-}
-function clearTypes() {
-  for (const {input} of facets.values()) input.checked = false;
-  changeTypes();
-}
-const facetToggle = $('#facet-toggle');
-facetToggle.onclick = () => facetToggle.setAttribute('aria-expanded',facetToggle.getAttribute('aria-expanded') !== 'true');
-$('#format').onchange = e => {
-  // Keep the same models in view when the OBJ comment rows appear or disappear.
-  const anchor = rows.find(row => row.visible && row.el.getBoundingClientRect().bottom > 0);
-  const before = anchor?.el.getBoundingClientRect();
-  format = e.target.value;
-  for (const row of rows) showFormat(row);
-  filter();
-  if (anchor && !anchor.el.hidden) {
-    // If only the bottom of the card is visible, keep that edge on screen.
-    const edge = before.top < 0 ? 'bottom' : 'top';
-    window.scrollBy(0, anchor.el.getBoundingClientRect()[edge] - before[edge]);
-  }
-  updateURL();
-};
-// Keep a single history entry for each search, not one per keystroke.
-query.oninput = () => {
-  filter();
-  updateURL(editingSearch);
-  editingSearch = true;
-};
-query.onblur = () => { editingSearch = false; };
-types.onchange = changeTypes;
-$('#all-models').onclick = clearTypes;
-$('#clear').onclick = () => {
-  query.value = '';
-  clearTypes();
-};
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') $('.expanded .expand')?.click();
-  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,select') && !$('.expanded')) {
-    e.preventDefault();
-    query.focus();
-  }
-});
-
-function download(file) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(file.blob);
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-}
-
-// Edit only the leading comment. Keep the BOM, line endings and all remaining bytes.
-function commentLine(text) {
-  const first = text.match(/^([ \t]*#[ \t]?)([^\r\n]*)/);
-  return {prefix:first?.[1] ?? '# ', value:first?.[2] ?? '', length:first?.[0].length ?? 0};
-}
-async function updatedOBJ(blob, value) {
-  const text = await blob.text();
-  const line = commentLine(text);
-  const bytes = new Uint8Array(await blob.slice(0,3).arrayBuffer());
-  const bom = bytes[0] === 239 && bytes[1] === 187 && bytes[2] === 191 ? 3 : 0;
-  const offset = bom + new TextEncoder().encode(text.slice(0, line.length)).length;
-  const separator = line.length ? '' : (text.match(/\r\n?|\n/)?.[0] || '\n');
-  return new Blob([blob.slice(0,bom), line.prefix, value, separator, blob.slice(offset)], {type:'text/plain'});
-}
-
-function setupComment(row, file, text) {
-  const el = row.el, comment = el.querySelector('.comment'), edit = el.querySelector('.edit');
-  const form = el.querySelector('form'), input = form.querySelector('input');
-  const submit = form.querySelector('[type=submit]'), cancel = form.querySelector('.cancel');
-  let value = commentLine(text).value;
-  function showEditor(open) {
-    comment.textContent = value || 'No comment';
-    comment.title = value;
-    edit.hidden = comment.hidden = open;
-    form.hidden = !open;
-    if (open) {
-      input.value = value;
-      input.select();
-    }
-  }
-  showEditor(false);
-  edit.disabled = false;
-  edit.onclick = () => showEditor(true);
-  cancel.onclick = () => showEditor(false);
-  input.onkeydown = e => { if (e.key === 'Escape') cancel.click(); };
-  submit.textContent = window.showSaveFilePicker ? 'Save OBJ as…' : 'Download OBJ';
-  form.onsubmit = async e => {
-    e.preventDefault();
-    if (submit.disabled) return;
-    submit.disabled = cancel.disabled = input.disabled = true;
-    try {
-      const handle = window.showSaveFilePicker && await window.showSaveFilePicker({
-        suggestedName:file.name,
-        types:[{description:'Wavefront OBJ', accept:{'text/plain':['.obj']}}]
-      });
-      const next = await updatedOBJ(file.blob, input.value);
-      if (handle) {
-        const current = await handle.getFile();
-        if (current.size && (current.size !== file.blob.size || await current.text() !== await file.blob.text())) {
-          notify('This file differs from the preview. Save a new copy to keep both versions.');
-          return;
-        }
-        const stream = await handle.createWritable();
-        await stream.write(next);
-        await stream.close();
-        notify('Saved ' + handle.name + '.');
-      } else {
-        download({name:file.name, blob:next});
-        notify('Downloaded the edited OBJ file. The original is unchanged.');
-      }
-      file.blob = next;
-      value = input.value;
-      showEditor(false);
-    } catch (error) {
-      if (error.name !== 'AbortError') notify('Could not save the file. Check your write permissions.');
-    } finally {
-      submit.disabled = cancel.disabled = input.disabled = false;
-    }
-  };
-}
-
-// A single WebGL context serves all the previews. Only visible cards need canvas buffers.
-const T = THREE;
-const scene = new T.Scene();
-const camera = new T.OrthographicCamera(-1,1,1,-1,.1,10000);
-camera.up.set(0,0,1);
-const key = new T.DirectionalLight(0xfffaf2, 2.15);
-key.position.set(-2,-4,7);
-const rim = new T.DirectionalLight(0xf0f6ff, 1.65);
-rim.position.set(1,5,3);
-scene.add(key, rim, new T.HemisphereLight(0xffffff,0x8995ac,1.22));
-let renderer;
-try { renderer = new T.WebGLRenderer({antialias:true, alpha:true}); } catch { /* Use the canvas fallback. */ }
-
-function meshFor(data, format) {
-  const obj = format === 'obj';
-  const model = obj ? new T.OBJLoader().parse(data) : new T.Mesh(new T.STLLoader().parse(data));
-  const box = new T.Box3().setFromObject(model);
-  if (box.isEmpty()) throw Error('No geometry found');
-  const size = box.getSize(new T.Vector3());
-  model.position.sub(box.getCenter(new T.Vector3()));
-  const material = new T.MeshStandardMaterial({
-    color:0xffb608, metalness:.24, roughness:.53, side:T.DoubleSide,
-    polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1
-  });
-  const edgeMaterial = new T.LineBasicMaterial({color:obj ? 0xd7e3ef : 0xffef94, transparent:true, opacity:obj ? .32 : .48});
-  const meshes = [];
-  model.traverse(child => {
-    if (!child.isMesh) return;
-    child.geometry.computeVertexNormals();
-    child.material = material;
-    meshes.push(child);
-  });
-  if (!meshes.length) throw Error('No faces found');
-  const edges = meshes.map(mesh => {
-    const lines = new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 28), edgeMaterial);
-    mesh.add(lines);
-    return lines;
-  });
-  const group = new T.Group();
-  group.add(model);
-  // Ignore export rounding when choosing the orientation of nearly square parts.
-  const tolerance = .005;
-  if (size.z > Math.min(size.x,size.y) + tolerance) {
-    if (size.x + tolerance < size.y) group.rotation.y = Math.PI/2;
-    else group.rotation.x = -Math.PI/2;
-  }
-  const extent = new T.Box3().setFromObject(group).getSize(new T.Vector3());
-  const longY = extent.y + tolerance >= extent.x;
-  const initial = {angle:longY ? -.59 : -Math.PI/2-.59, elevation:.59, zoom:1};
-  return {group, extent, initial, material, edges, meshes};
-}
-
-function axes(view) {
-  const colors = isDark() ? ['#ff8279','#57da9f','#70b8ff'] : ['#d34844','#299565','#357ad3'];
-  const matrix = camera.matrixWorldInverse.elements;
-  const origin = '<circle r="2.7" fill="var(--muted)" stroke="none"/>';
-  view.axes.innerHTML = ['X','Y','Z'].map((axis,i) => {
-    const unit = new T.Vector3().setComponent(i,1).applyQuaternion(view.model.group.quaternion);
-    const x = unit.x*matrix[0]+unit.y*matrix[4]+unit.z*matrix[8];
-    const y = -unit.x*matrix[1]-unit.y*matrix[5]-unit.z*matrix[9];
-    return '<g stroke="'+colors[i]+'" fill="'+colors[i]+'"><path d="M0 0 L'+(x*21)+' '+(y*21)+'"/><text x="'+(x*29)+'" y="'+(y*29)+'">'+axis+'</text></g>';
-  }).join('') + origin;
-}
-
-function render(view) {
-  const {canvas, model, state} = view;
-  if (!model || !view.row.visible || !canvas.clientWidth) return;
-  const ratio = Math.min(2.5, Math.max(1.5, devicePixelRatio));
-  const w = Math.round(canvas.clientWidth*ratio), h = Math.round(canvas.clientHeight*ratio);
-  const {extent, initial, group, material, edges} = model;
-  const {angle, elevation, zoom} = state;
-  const wide = Math.max(extent.x,extent.y), short = Math.min(extent.x,extent.y);
-  const projectedWidth = wide*Math.cos(.59) + short*Math.sin(.59);
-  const projectedHeight = (wide*Math.sin(.59) + short*Math.cos(.59))*Math.sin(initial.elevation) + extent.z*Math.cos(initial.elevation);
-  const scale = Math.min(w*.76/projectedWidth,h*.74/projectedHeight)*zoom;
-  camera.left = -w/(2*scale);
-  camera.right = -camera.left;
-  camera.top = h/(2*scale);
-  camera.bottom = -camera.top;
-  camera.position.set(Math.cos(angle)*Math.cos(elevation),Math.sin(angle)*Math.cos(elevation),Math.sin(elevation)).multiplyScalar(2*extent.length());
-  camera.far = 4*extent.length();
-  camera.updateProjectionMatrix();
-  camera.lookAt(0,0,0);
-  camera.updateMatrixWorld();
-  axes(view);
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0,0,w,h);
-  if (!renderer) return paintTriangles(view, ctx);
-  if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w,h,false);
-  if (view.format === 'obj') material.color.setHex(isDark() ? 0xb6c8df : 0x535e6c);
-  material.wireframe = view.wire;
-  for (const edge of edges) edge.visible = !view.wire;
-  scene.add(group);
-  renderer.render(scene,camera);
-  scene.remove(group);
-  ctx.drawImage(renderer.domElement,0,0);
-}
-
-// A software preview keeps the catalog usable on systems without WebGL 2.
-function paintTriangles(view, ctx) {
-  const {width:w, height:h} = ctx.canvas;
-  const triangles = [];
-  const color = view.format === 'stl' ? [255,183,12] : isDark() ? [170,188,210] : [78,89,102];
-  const light = new T.Vector3(-.2,-.55,1).normalize();
-  const normal = new T.Vector3(), edge = new T.Vector3();
-  view.model.group.updateMatrixWorld();
-  for (const mesh of view.model.meshes) {
-    const points = mesh.geometry.attributes.position;
-    for (let i=0; i<points.count; i+=3) {
-      const p = [i,i+1,i+2].map(j => new T.Vector3().fromBufferAttribute(points,j).applyMatrix4(mesh.matrixWorld));
-      normal.subVectors(p[1],p[0]).cross(edge.subVectors(p[2],p[0])).normalize();
-      if (normal.dot(camera.position) < 0 && !view.wire) continue;
-      const intensity = .65 + Math.max(0,light.dot(normal))*.65;
-      for (const v of p) v.project(camera);
-      triangles.push({p, depth:p[0].z+p[1].z+p[2].z, intensity});
-    }
-  }
-  triangles.sort((a,b) => b.depth-a.depth);
-  for (const {p,intensity} of triangles) {
-    ctx.beginPath();
-    for (const v of p) ctx.lineTo((v.x+1)*w/2,(1-v.y)*h/2);
-    ctx.closePath();
-    ctx.strokeStyle = ctx.fillStyle = 'rgb('+color.map(c => Math.min(255,Math.round(c*intensity))).join(',')+')';
-    if (!view.wire) ctx.fill();
-    ctx.stroke();
-  }
-}
-
-function redraw(view) {
-  if (view.pending) return;
-  view.pending = requestAnimationFrame(() => { view.pending = 0; render(view); });
-}
-function change(view, dx=0, dy=0, factor=1) {
-  if (!view.state) return;
-  const state = view.state;
-  state.angle -= dx;
-  state.elevation = Math.max(-1.56,Math.min(1.56,state.elevation+dy));
-  state.zoom = Math.max(.25,Math.min(8,state.zoom*factor));
-  redraw(view);
-}
-function controls(view) {
-  const {panel,canvas} = view;
-  const pointers = new Map();
-  const distance = () => {
-    const [a,b] = pointers.values();
-    return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
-  };
-  canvas.onpointerdown = e => {
-    canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId,e);
-  };
-  canvas.onpointermove = e => {
-    const prev = pointers.get(e.pointerId);
-    if (!prev) return;
-    const before = pointers.size === 2 ? distance() : 0;
-    pointers.set(e.pointerId,e);
-    if (before) change(view,0,0,distance()/before);
-    else change(view,(e.clientX-prev.clientX)*.012,(e.clientY-prev.clientY)*.012);
-  };
-  canvas.onlostpointercapture = e => pointers.delete(e.pointerId);
-  canvas.addEventListener('wheel', e => {
-    if (document.activeElement !== canvas && !e.ctrlKey && !panel.classList.contains('expanded')) return;
-    e.preventDefault();
-    change(view,0,0,Math.exp(-Math.sign(e.deltaY)*Math.min(.2,Math.abs(e.deltaY)*.002)));
-  }, {passive:false});
-  canvas.onkeydown = e => {
-    const keys = {ArrowUp:[0,-.12],ArrowDown:[0,.12],ArrowLeft:[-.12],ArrowRight:[.12],'+':[0,0,1.15],'-':[0,0,1/1.15]};
-    if (!Object.hasOwn(keys,e.key)) return;
-    e.preventDefault();
-    change(view,...keys[e.key]);
-  };
-  const wire = panel.querySelector('.wire');
-  wire.onclick = () => {
-    view.wire = !view.wire;
-    wire.setAttribute('aria-pressed',view.wire);
-    redraw(view);
-  };
-  panel.querySelector('.reset').onclick = canvas.ondblclick = () => {
-    if (!view.model) return;
-    view.state = {...view.model.initial};
-    change(view);
-  };
-  const copy = $('.filters .copy-link').cloneNode(true);
-  copy.onclick = copyLink;
-  panel.append(copy);
-  const expand = panel.querySelector('.expand');
-  expand.onclick = () => {
-    if (expandedView === view && history.state?.expanded) {
-      history.back();
-      return;
-    }
-    const open = expandedView !== view;
-    view.setExpanded(open);
-    updateURL(!open);
-  };
-  view.setExpanded = open => {
-    expandedView = open ? view : null;
-    panel.classList.toggle('expanded',open);
-    expand.title = open ? 'Exit expanded view' : 'Expand view';
-    expand.setAttribute('aria-label',expand.title);
-    expand.querySelector('path').setAttribute('d',open ? 'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5' : 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
-    if (open) canvas.focus({preventScroll:true});
-    else expand.focus({preventScroll:true});
-    redraw(view);
-  };
-}
-
-async function load(view) {
-  const {row, panel, format} = view;
-  const file = row.files[format];
-  if (!file) return;
-  try {
-    // Cache each format separately. A fast toggle may finish an earlier load later.
-    file.loading ??= (async () => {
-      file.blob = await readModel(file.name);
-      const data = format === 'obj' ? await file.blob.text() : await file.blob.arrayBuffer();
-      if (format === 'obj') setupComment(row, file, data);
-      return meshFor(data, format);
-    })();
-    const model = await file.loading;
-    if (view.format !== format) return;
-    view.model = model;
-    view.state ??= {...model.initial};
-    view.download.disabled = false;
-    redraw(view);
-  } catch {
-    if (view.format !== format) return;
-    panel.querySelector('.warning').textContent = 'Could not load the model.';
-    panel.querySelector('.actions').hidden = true;
-  }
-}
-
-function showFormat(row) {
-  const {view, files} = row;
-  view.format = format;
-  view.model = null;
-  view.canvas.width = view.canvas.height = 1;
-  view.canvas.setAttribute('aria-label',row.name + '.' + format);
-  view.download.disabled = true;
-  view.download.title = 'Download ' + format.toUpperCase();
-  view.download.setAttribute('aria-label', view.download.title);
-  view.download.onclick = () => download(files[view.format]);
-  view.panel.querySelector('.warning').textContent = '';
-  view.panel.querySelector('.actions').hidden = false;
-  row.el.querySelector('.note').hidden = format !== 'obj';
-  if (row.visible) load(view);
-}
-
-const byElement = new WeakMap();
-const resize = new ResizeObserver(entries => {
-  for (const entry of entries) {
-    const view = byElement.get(entry.target);
-    if (view.row.visible) redraw(view);
-  }
-});
-const observer = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    const row = byElement.get(entry.target);
-    row.visible = entry.isIntersecting;
-    if (row.visible) load(row.view);
-    else row.view.canvas.width = row.view.canvas.height = 1;
-  }
-},{rootMargin:'450px 0px'});
-
-function createRow([name,files], index) {
-  const el = $('#row').content.firstElementChild.cloneNode(true);
-  const row = {el, name, files, group:name.split(/[_-]/)[0]};
-  const dimensions = name.match(/(?:_\d+)+$/)?.[0].slice(1).split('_').map(Number);
-  if (dimensions) el.querySelector('.size').textContent = dimensions.join(' × ') + ' mm';
-  else el.querySelector('.specs').hidden = true;
-  el.querySelector('h2').textContent = name;
-  const panel = $('#viewer').content.firstElementChild.cloneNode(true);
-  panel.querySelector('.index').textContent = String(index+1).padStart(2,'0');
-  el.querySelector('.preview').append(panel);
-  const view = row.view = {
-    row, panel, canvas:panel.querySelector('canvas'), axes:panel.querySelector('.axes'),
-    download:panel.querySelector('.download')
-  };
-  controls(view);
-  showFormat(row);
-  byElement.set(panel,view);
-  resize.observe(panel);
-  list.append(el);
-  byElement.set(el,row);
-  observer.observe(el);
-  return row;
-}
-function buildList() {
-  const models = new Map();
-  for (const name of Object.keys(modelCatalog)) {
-    const [,stem,format] = name.match(/^(.+)\.(obj|stl)$/i);
-    if (!models.has(stem)) models.set(stem,{});
-    models.get(stem)[format.toLowerCase()] = {name};
-  }
-  rows = [...models].sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0).map(createRow);
-  buildFacets();
-  $('#count').hidden = false;
-  restoreNavigation();
-  window.addEventListener('hashchange',restoreNavigation);
-}
-
-if (typeof modelCatalog === 'undefined') {
-  list.textContent = 'Could not load docs/models/catalog.js. Check that the model catalog is present.';
-} else {
-  buildList();
-}
+mountLibrary(DeckCatalog.create({
+  mechanics:typeof mechanicsCatalog === 'undefined' ? undefined : mechanicsCatalog,
+  files:typeof partCatalog === 'undefined' ? undefined : partCatalog,
+  assemblies:typeof modelCatalog === 'undefined' ? undefined : modelCatalog,
+  variants:typeof variantCatalog === 'undefined' ? undefined : variantCatalog,
+  references:typeof helperCatalog === 'undefined' ? undefined : helperCatalog
+}));
 </script>
 </body>
 </html>

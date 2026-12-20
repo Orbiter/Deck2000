@@ -1,0 +1,426 @@
+{
+  "100012": {
+    "bundle": true,
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-makerbeam-regular-starter-kit-black.html"
+  },
+  "100034": {
+    "bundle": true,
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-makerbeam-regular-starter-kit-clear.html"
+  },
+  "100056": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-40mm-8p-black-makerbeam.html"
+  },
+  "100067": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-60mm-8p-black-makerbeam.html"
+  },
+  "100078": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-100mm-16p-black-makerbeam.html"
+  },
+  "100089": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-150mm-6p-black-makerbeam.html"
+  },
+  "100090": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-200mm-8p-black-makerbeam.html"
+  },
+  "100102": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-300mm-4p-black-makerbeam.html"
+  },
+  "100113": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-600mm-1p-black-makerbeam.html"
+  },
+  "100124": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-900mm-1p-black-makerbeam.html"
+  },
+  "100135": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-1500mm-1p-black-makerbeam.html"
+  },
+  "100146": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-40mm-8p-clear-makerbeam.html"
+  },
+  "100157": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-60mm-8p-clear-makerbeam.html"
+  },
+  "100168": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-100mm-16p-clear-makerbeam.html"
+  },
+  "100179": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-150mm-6p-clear-makerbeam.html"
+  },
+  "100180": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-200mm-8p-clear-makerbeam.html"
+  },
+  "100191": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-300mm-4p-clear-makerbeam.html"
+  },
+  "100203": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-600mm-1p-clear-makerbeam.html"
+  },
+  "100214": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-900mm-1p-clear-makerbeam.html"
+  },
+  "100225": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-nema-17-stepper-bracket-1p-for-makerbeam.html"
+  },
+  "100236": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-stepper-bracket-flat-1p-for-makerbeam.html"
+  },
+  "100247": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-micro-stepper-bracket-1p-for-makerbeam.html"
+  },
+  "100269": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-straight-brackets-12p.html"
+  },
+  "100270": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-corner-cubes-12p-clear-for-makerbeam.html"
+  },
+  "100281": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-45-degree-brackets-12p-for-makerbeam.html"
+  },
+  "100292": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-60-degree-brackets-12p-for-makerbeam.html"
+  },
+  "100304": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-90-degree-brackets-12p.html"
+  },
+  "100315": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-corner-brackets-12p.html"
+  },
+  "100326": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-right-angle-brackets-12p.html"
+  },
+  "100337": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-t-brackets-12p.html"
+  },
+  "100348": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-wing-type-bolts-6mm-100p-for-makerbeam.html"
+  },
+  "100359": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-square-headed-bolts-6mm-250p-for-makerbe.html"
+  },
+  "100360": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-square-headed-bolts-12mm-100p-for-makerb.html"
+  },
+  "100371": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-square-headed-bolts-25mm-25p-for-makerbe.html"
+  },
+  "100382": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-knurled-nuts-4p.html"
+  },
+  "100393": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-cap-nuts-50p.html"
+  },
+  "100405": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-self-locking-nuts-100p.html"
+  },
+  "100416": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-nuts-regular-250p.html"
+  },
+  "100427": {
+    "groups": [
+      "accessories"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-hinge-bearings-for-makerbeam-5p.html"
+  },
+  "100438": {
+    "groups": [
+      "accessories"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-bearings-10p-for-makerbeam.html"
+  },
+  "100494": {
+    "groups": [
+      "accessories"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-eye-plate-for-makerbeam-1p.html"
+  },
+  "100539": {
+    "groups": [
+      "accessories"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-standoffs-or-spacers-4p.html"
+  },
+  "100988": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-corner-cubes-12p-black-for-makerbeam.html"
+  },
+  "101024": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-1500mm-1p-clear-makerbeam.html"
+  },
+  "101114": {
+    "groups": [
+      "brackets"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-servo-bracket-1p-for-makerbeam.html"
+  },
+  "101147": {
+    "groups": [
+      "accessories"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-hinges-for-makerbeam-8p-4p.html"
+  },
+  "101619": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-t-slot-nuts-for-makerbeam-25p.html"
+  },
+  "102340": {
+    "bundle": true,
+    "groups": [
+      "accessories",
+      "brackets",
+      "nuts-bolts",
+      "profiles-black",
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/hex-nut-driver-and-makerbeam-samples.html"
+  },
+  "103318": {
+    "bundle": true,
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-makerbeam-starter-kit-black-premium.html"
+  },
+  "103329": {
+    "bundle": true,
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/makerbeam-makerbeam-starter-kit-clear-premium.html"
+  },
+  "103611": {
+    "groups": [
+      "linear-slide-rails"
+    ],
+    "url": "https://www.makerbeam.com/300mm-linear-slide-rail-and-carriage.html"
+  },
+  "103622": {
+    "groups": [
+      "linear-slide-rails"
+    ],
+    "url": "https://www.makerbeam.com/600mm-linear-slide-rail-and-carriage.html"
+  },
+  "103666": {
+    "groups": [
+      "linear-slide-rails",
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/linear-slide-kit-t-slot-nuts-5p-and-5mm-bolts-m3-1.html"
+  },
+  "103699": {
+    "groups": [
+      "accessories"
+    ],
+    "url": "https://www.makerbeam.com/polycarbonate-sheet-transparent-1p.html"
+  },
+  "103958": {
+    "groups": [
+      "linear-slide-rails"
+    ],
+    "url": "https://www.makerbeam.com/linear-slide-carriage.html"
+  },
+  "104117": {
+    "groups": [
+      "accessories"
+    ],
+    "url": "https://www.makerbeam.com/gooseneck.html"
+  },
+  "104162": {
+    "groups": [
+      "linear-slide-rails"
+    ],
+    "url": "https://www.makerbeam.com/200mm-linear-slide-rail-and-carriage-copy.html"
+  },
+  "104229": {
+    "groups": [
+      "accessories",
+      "brackets",
+      "nuts-bolts",
+      "profiles-black",
+      "profiles-clear"
+    ],
+    "service": "Custom cutting and tapping of a purchased extrusion. No separate physical part.",
+    "url": "https://www.makerbeam.com/custom-cut-and-tap-for-10x10mm.html"
+  },
+  "104230": {
+    "groups": [
+      "accessories"
+    ],
+    "url": "https://www.makerbeam.com/eye-nut-m3-12p-for-makerbeam-and-makerbeamxl.html"
+  },
+  "104397": {
+    "groups": [
+      "linear-slide-rails"
+    ],
+    "url": "https://www.makerbeam.com/750mm-linear-slide-rail-and-carriage.html"
+  },
+  "104410": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/square-headed-bolts-10mm-100p-for-makerbeam.html"
+  },
+  "104432": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/square-headed-bolts-20mm-50p-for-makerbeam.html"
+  },
+  "105972": {
+    "groups": [
+      "brackets",
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/beam-lengthening-set-12p-for-makerbeam.html"
+  },
+  "106096": {
+    "groups": [
+      "nuts-bolts"
+    ],
+    "url": "https://www.makerbeam.com/t-slot-nuts-for-makerbeam-25p-copy.html"
+  },
+  "106108": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/600mm-2p-clear-makerbeam.html"
+  },
+  "106119": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/600mm-2p-black-makerbeam.html"
+  },
+  "106120": {
+    "groups": [
+      "profiles-clear"
+    ],
+    "url": "https://www.makerbeam.com/900mm-2p-clear-makerbeam.html"
+  },
+  "106131": {
+    "groups": [
+      "profiles-black"
+    ],
+    "url": "https://www.makerbeam.com/900mm-2p-black-makerbeam.html"
+  }
+}

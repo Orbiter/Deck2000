@@ -1,0 +1,406 @@
+{
+  "version": 1,
+  "units": "mm",
+  "profiles": {
+    "seat-m3": {
+      "kind": "insertSeat",
+      "diameter": 3.8,
+      "depth": 6,
+      "accepts": [
+        "insert_m3_04"
+      ]
+    },
+    "pass-m3": {
+      "kind": "clearance",
+      "diameter": 3.6,
+      "depth": 3
+    }
+  },
+  "threads": {
+    "m3": {
+      "diameter": 3,
+      "pitch": 0.5
+    }
+  },
+  "hardware": {
+    "screw_m3_06": {
+      "kind": "screw",
+      "thread": "m3",
+      "length": 6,
+      "headHeight": 3,
+      "headDiameter": 5.5,
+      "hexSize": 2.5,
+      "recess": 1.3
+    },
+    "insert_m3_04": {
+      "kind": "insert",
+      "thread": "m3",
+      "length": 4,
+      "seatDiameter": 3.8,
+      "qualification": "concept"
+    },
+    "insert_m3_5p7": {
+      "kind": "insert",
+      "thread": "m3",
+      "length": 5.7,
+      "outerDiameter": 4.6,
+      "pilotDiameter": 3.91,
+      "seatDiameter": 4,
+      "minDepth": 6.7,
+      "minWall": 1.6,
+      "qualification": "reference"
+    }
+  },
+  "parts": {
+    "strut_holes-a_nut-d_200_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [0, 1, 0],
+        "ports": {
+          "yp-1": [-70, -5, 0],
+          "yp-2": [-60, -5, 0],
+          "yp-3": [-50, -5, 0],
+          "yp-4": [-40, -5, 0],
+          "yp-5": [-30, -5, 0],
+          "yp-6": [-20, -5, 0],
+          "yp-7": [-10, -5, 0],
+          "yp-8": [0, -5, 0],
+          "yp-9": [10, -5, 0],
+          "yp-10": [20, -5, 0],
+          "yp-11": [30, -5, 0],
+          "yp-12": [40, -5, 0],
+          "yp-13": [50, -5, 0],
+          "yp-14": [60, -5, 0],
+          "yp-15": [70, -5, 0]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [0, -1, 0],
+        "ports": {
+          "yn-1": [-90, 5, 0],
+          "yn-2": [-80, 5, 0],
+          "yn-3": [80, 5, 0],
+          "yn-4": [90, 5, 0]
+        }
+      }
+    ],
+    "strut_holes-a_nut-f_060_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [-20, 0, -5],
+          "zp-2": [-10, 0, -5],
+          "zp-3": [10, 0, -5],
+          "zp-4": [20, 0, -5]
+        }
+      }
+    ],
+    "strut_holes-a_nut-f_080_10_08": [
+      {
+        "profile": "seat-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [-30, 0, -4],
+          "zp-2": [-20, 0, -4],
+          "zp-3": [20, 0, -4],
+          "zp-4": [30, 0, -4]
+        }
+      }
+    ],
+    "strut_holes-a_nut-f_080_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "zn-1": [-30, 0, 5],
+          "zn-2": [-20, 0, 5],
+          "zn-3": [20, 0, 5],
+          "zn-4": [30, 0, 5]
+        }
+      }
+    ],
+    "strut_holes-a_nut-f_100_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [-40, 0, -5],
+          "zp-2": [-30, 0, -5],
+          "zp-3": [30, 0, -5],
+          "zp-4": [40, 0, -5]
+        }
+      }
+    ],
+    "strut_holes-a_nut-f_120_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [-50, 0, -5],
+          "zp-2": [-40, 0, -5],
+          "zp-3": [40, 0, -5],
+          "zp-4": [50, 0, -5]
+        }
+      }
+    ],
+    "strut_holes-a_nut-f_200_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [0, 1, 0],
+        "ports": {
+          "yp-1": [-90, -5, 0],
+          "yp-2": [-80, -5, 0],
+          "yp-3": [80, -5, 0],
+          "yp-4": [90, -5, 0]
+        }
+      }
+    ],
+    "strut_holes-a_nut-s_120_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [0, -50, -5],
+          "zp-2": [0, -40, -5],
+          "zp-3": [0, -30, -5],
+          "zp-4": [0, -5, -5],
+          "zp-5": [0, 5, -5],
+          "zp-6": [0, 30, -5],
+          "zp-7": [0, 40, -5],
+          "zp-8": [0, 50, -5]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [0, 1, 0],
+        "ports": {
+          "yp-1": [0, -60, 0]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [0, -1, 0],
+        "ports": {
+          "yn-1": [0, 60, 0]
+        }
+      }
+    ],
+    "strut_holes-a_nut-s_150_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [0, -65, -5],
+          "zp-2": [0, -55, -5],
+          "zp-3": [0, -45, -5],
+          "zp-4": [0, -5, -5],
+          "zp-5": [0, 5, -5],
+          "zp-6": [0, 45, -5],
+          "zp-7": [0, 55, -5],
+          "zp-8": [0, 65, -5]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [0, 1, 0],
+        "ports": {
+          "yp-1": [0, -75, 0]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [0, -1, 0],
+        "ports": {
+          "yn-1": [0, 75, 0]
+        }
+      }
+    ],
+    "strut_holes-b_nut-f_060_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [1, 0, 0],
+        "ports": {
+          "xp-1": [-5, 0, -25],
+          "xp-2": [-5, 0, -15],
+          "xp-3": [-5, 0, 15],
+          "xp-4": [-5, 0, 25]
+        }
+      }
+    ],
+    "strut_holes-b_nut-f_100_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [-1, 0, 0],
+        "ports": {
+          "xn-1": [5, 0, -45],
+          "xn-2": [5, 0, -35],
+          "xn-3": [5, 0, -5],
+          "xn-4": [5, 0, 5],
+          "xn-5": [5, 0, 35],
+          "xn-6": [5, 0, 45]
+        }
+      }
+    ],
+    "connector_pad_50_10_13": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [-20, 1.5, -3],
+          "zp-2": [-10, 1.5, -3],
+          "zp-3": [10, 1.5, -3],
+          "zp-4": [20, 1.5, -3]
+        }
+      }
+    ],
+    "connector_pad_25_10_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [-7.5, 0, -1.5],
+          "zp-2": [7.5, 0, -1.5]
+        }
+      }
+    ],
+    "connector_corner_29_29_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [-0.5, -0.5, -1.5],
+          "zp-2": [-10.5, 9.5, -1.5],
+          "zp-3": [-0.5, 9.5, -1.5],
+          "zp-4": [9.5, -0.5, -1.5],
+          "zp-5": [9.5, -10.5, -1.5]
+        }
+      }
+    ],
+    "connector_corner_30_30_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [-10, -10, -1.5],
+          "zp-2": [-10, 0, -1.5],
+          "zp-3": [-10, 10, -1.5],
+          "zp-4": [0, -10, -1.5],
+          "zp-5": [10, -10, -1.5]
+        }
+      }
+    ],
+    "connector_corner-t_36_36_06": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "zn-1": [-13, -2, 0],
+          "zn-2": [-13, -12, 0],
+          "zn-3": [2, 13, 0],
+          "zn-4": [12, 13, 0]
+        }
+      }
+    ],
+    "connector_corner-b_36_36_08": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "zn-1": [-13, 2, -1],
+          "zn-2": [-13, 12, -1],
+          "zn-3": [2, -13, -1],
+          "zn-4": [12, -13, -1]
+        }
+      }
+    ],
+    "mount_drv8833_030_040_05": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "rail-left": [-10, -15, 0.5],
+          "rail-center": [0, -15, 0.5],
+          "rail-right": [10, -15, 0.5]
+        }
+      }
+    ],
+    "mount_esp32_2432s028r_090_070_10": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "front-1": [-40, -30, -2],
+          "front-2": [-30, -30, -2],
+          "front-3": [-20, -30, -2],
+          "front-4": [20, -30, -2],
+          "front-5": [30, -30, -2],
+          "front-6": [40, -30, -2],
+          "rear-1": [-40, 30, -2],
+          "rear-2": [-30, 30, -2],
+          "rear-3": [-20, 30, -2],
+          "rear-4": [20, 30, -2],
+          "rear-5": [30, 30, -2],
+          "rear-6": [40, 30, -2]
+        }
+      }
+    ],
+    "mount_n20_030_030_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "rail-left": [-10, -10, -1.5],
+          "rail-center": [0, -10, -1.5],
+          "rail-right": [10, -10, -1.5]
+        }
+      }
+    ],
+    "mount_ov5647_strut_040_050_06": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "rail-left": [-10, -20, 0],
+          "rail-center": [0, -20, 0],
+          "rail-right": [10, -20, 0]
+        }
+      }
+    ],
+    "mount_sg90_030_040_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "rail-front": [-10, -10, 1.5],
+          "rail-center": [-10, 0, 1.5],
+          "rail-rear": [-10, 10, 1.5]
+        }
+      }
+    ],
+    "mount_vl53l0x_030_030_05": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "rail-left": [-10, -10, 0.5],
+          "rail-center": [0, -10, 0.5],
+          "rail-right": [10, -10, 0.5]
+        }
+      }
+    ],
+    "mount_tt_030_038_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "rail-left": [-10, -14, 1.5],
+          "rail-center": [0, -14, 1.5],
+          "rail-right": [10, -14, 1.5]
+        }
+      }
+    ]
+  },
+  "bodies": {}
+}

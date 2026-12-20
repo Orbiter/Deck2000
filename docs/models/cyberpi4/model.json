@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "cyberpi4",
+  "name": "CyberPi4",
+  "description": "Open-top 100 × 120 × 120 mm chassis with opposing 120 mm fans, external grilles and two front handles. The front openings, rear holes and mounting posts are estimates from the reference image. Verify them before fabrication.",
+  "units": "mm",
+  "instances": [
+    {"id":"left-frame",  "part":"frame-s_fan_120_120_10", "position":[5,60,60],  "rotation":[0,180,0]},
+    {"id":"right-frame", "part":"frame-s_fan_120_120_10", "position":[95,60,60], "rotation":[0,0,0]},
+
+    {"id":"front-upper", "part":"strut_holes-a_nut-f_080_10_10", "position":[50,5,115], "rotation":[0,0,0]},
+    {"id":"front-lower", "part":"strut_holes-a_nut-f_080_10_10", "position":[50,5,5],   "rotation":[0,180,0]},
+    {"id":"rear-lower",  "part":"strut_holes-a_nut-f_080_10_10", "position":[50,115,5], "rotation":[180,0,0]},
+
+    {"id":"base", "part":"plate_105_085_03", "variant":"mounting-tray", "position":[50,60,10], "rotation":[0,0,0], "color":"#ffcf14"},
+    {"id":"front", "part":"plate_face-a_rim-b_120_100", "variant":"front-panel", "position":[50,-1.8,60], "rotation":[90,0,0], "color":"#ffcf14"},
+    {"id":"rear", "part":"plate_face-a_rim-b_120_100", "variant":"rear-panel", "position":[50,121.8,60], "rotation":[90,0,180]},
+    {"id":"left-handle",  "part":"handle_120_25_10", "position":[5,-15.5,60],  "rotation":[0,0,0]},
+    {"id":"right-handle", "part":"handle_120_25_10", "position":[95,-15.5,60], "rotation":[0,0,0]},
+
+    {"id":"intake",  "helper":"fan_120_120_25", "position":[-12.5,60,60], "rotation":[0,-90,0], "color":"#bf783c"},
+    {"id":"exhaust", "helper":"fan_120_120_25", "position":[112.5,60,60], "rotation":[0,-90,0], "color":"#bf783c"},
+    {"id":"left-grille",  "part":"plate_vent_120_120_10", "position":[-30,60,60], "rotation":[0,180,0]},
+    {"id":"right-grille", "part":"plate_vent_120_120_10", "position":[130,60,60], "rotation":[0,0,0]}
+  ]
+}

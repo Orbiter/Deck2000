@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deck2000 mechanical interface library v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "units", "profiles", "threads", "hardware", "parts", "bodies"],
+  "properties": {
+    "version": {"const": 1},
+    "units": {"const": "mm"},
+    "threads": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["diameter", "pitch"],
+        "properties": {"diameter": {"$ref": "#/$defs/positive"}, "pitch": {"$ref": "#/$defs/positive"}}
+      }
+    },
+    "profiles": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["kind", "diameter", "depth"],
+        "properties": {
+          "kind": {"enum": ["clearance", "insertSeat"]},
+          "diameter": {"$ref": "#/$defs/positive"},
+          "depth": {"$ref": "#/$defs/positive"},
+          "wallThickness": {"$ref": "#/$defs/positive"},
+          "accepts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+        },
+        "if": {"properties": {"kind": {"const": "insertSeat"}}},
+        "then": {"required": ["accepts"]},
+        "else": {"properties": {"accepts": false, "wallThickness": false}}
+      }
+    },
+    "hardware": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["kind", "thread", "length"],
+        "properties": {"thread": {"$ref": "#/$defs/id"}, "length": {"$ref": "#/$defs/positive"}},
+        "unevaluatedProperties": false,
+        "oneOf": [
+          {
+            "required": ["headHeight", "headDiameter", "hexSize", "recess"],
+            "properties": {
+              "kind": {"const": "screw"},
+              "headDiameter": {"$ref": "#/$defs/positive"}, "headHeight": {"$ref": "#/$defs/positive"},
+              "hexSize": {"$ref": "#/$defs/positive"}, "recess": {"$ref": "#/$defs/positive"}
+            }
+          },
+          {
+            "required": ["seatDiameter", "qualification"],
+            "properties": {
+              "kind": {"const": "insert"}, "qualification": {"const": "concept"},
+              "seatDiameter": {"$ref": "#/$defs/positive"}
+            }
+          },
+          {
+            "required": ["seatDiameter", "qualification", "outerDiameter", "pilotDiameter", "minDepth", "minWall"],
+            "properties": {
+              "kind": {"const": "insert"}, "qualification": {"const": "reference"},
+              "seatDiameter": {"$ref": "#/$defs/positive"},
+              "outerDiameter": {"$ref": "#/$defs/positive"},
+              "pilotDiameter": {"$ref": "#/$defs/positive"},
+              "minDepth": {"$ref": "#/$defs/positive"},
+              "minWall": {"$ref": "#/$defs/positive"}
+            }
+          }
+        ]
+      }
+    },
+    "parts": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "array", "minItems": 1,
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["profile", "inward", "ports"],
+          "properties": {
+            "profile": {"$ref": "#/$defs/id"},
+            "inward": {"enum": [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]},
+            "ports": {
+              "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/id"},
+              "additionalProperties": {"$ref": "#/$defs/vector"}
+            }
+          }
+        }
+      }
+    },
+    "bodies": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["massKg", "centerMm", "inertiaKgM2", "material", "source"],
+        "properties": {
+          "massKg": {"$ref": "#/$defs/positive"}, "centerMm": {"$ref": "#/$defs/vector"},
+          "inertiaKgM2": {
+            "type": "array", "minItems": 6, "maxItems": 6,
+            "prefixItems": [{"$ref": "#/$defs/positive"},{"$ref": "#/$defs/positive"},{"$ref": "#/$defs/positive"}],
+            "items": {"type": "number"}
+          },
+          "material": {"type": "string", "pattern": "\\S"}, "source": {"type": "string", "pattern": "\\S"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "vector": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "positive": {"type": "number", "exclusiveMinimum": 0}
+  }
+}

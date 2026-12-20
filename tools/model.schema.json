@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deck2000 assembly, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "id", "name", "units", "instances"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "id": {
+      "$ref": "#/$defs/id",
+      "description": "Stable model identifier matching the parent directory."
+    },
+    "name": { "type": "string", "pattern": "\\S" },
+    "description": { "type": "string" },
+    "units": { "const": "mm" },
+    "mechanics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "joints"],
+      "properties": {
+        "version": {"const": 1},
+        "joints": {"type": "array", "items": {"$ref": "#/$defs/joint"}}
+      }
+    },
+    "instances": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/instance" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "vector": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "endpoint": {
+      "type": "object", "additionalProperties": false, "required": ["instance", "port"],
+      "properties": {"instance": {"$ref": "#/$defs/id"}, "port": {"$ref": "#/$defs/id"}}
+    },
+    "joint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "through", "seat", "insert", "screw"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"const": "insertScrew"},
+        "through": {"$ref": "#/$defs/endpoint"},
+        "seat": {"$ref": "#/$defs/endpoint"},
+        "insert": {"$ref": "#/$defs/id"},
+        "screw": {"$ref": "#/$defs/id"},
+        "properties": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "preloadN", "friction", "axialNPerMm", "shearNPerMm", "pulloutN", "shearLimitN"],
+          "properties": {
+            "source": {"type": "string", "pattern": "\\S"},
+            "preloadN": {"type": "number", "minimum": 0},
+            "friction": {"type": "number", "minimum": 0},
+            "axialNPerMm": {"type": "number", "exclusiveMinimum": 0},
+            "shearNPerMm": {"type": "number", "exclusiveMinimum": 0},
+            "pulloutN": {"type": "number", "exclusiveMinimum": 0},
+            "shearLimitN": {"type": "number", "exclusiveMinimum": 0}
+          }
+        }
+      }
+    },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "position", "rotation"],
+      "oneOf": [
+        { "required": ["part"] },
+        { "required": ["helper"] }
+      ],
+      "dependentRequired": { "variant": ["part"] },
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "Stable identifier unique within this model."
+        },
+        "part": {
+          "$ref": "#/$defs/id",
+          "description": "Exact file stem of an OBJ/STL pair in docs/parts."
+        },
+        "helper": {
+          "$ref": "#/$defs/id",
+          "description": "External reference object listed in docs/helpers/library.json."
+        },
+        "variant": {
+          "$ref": "#/$defs/id",
+          "description": "Local OBJ stem under this model's variants directory."
+        },
+        "color": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" },
+        "position": {
+          "$ref": "#/$defs/vector",
+          "description": "World XYZ in mm of the unrotated source bounding box center."
+        },
+        "rotation": {
+          "$ref": "#/$defs/vector",
+          "description": "Right-handed degrees about fixed X, then Y, then Z."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+Original Deck2000 geometry generated with tools/fasteners.py.
+Nominal dimensions from the Westfield Fasteners M3 x 6 socket head data sheet.
+https://www.westfieldfasteners.co.uk/Bolts-Screws-Metric/Socket-Head-Cap-Screw-M3x6-Bright-Zinc-Plate-12.9.html
+The preview omits the helix, radii, chamfers, tolerances and surface treatment.

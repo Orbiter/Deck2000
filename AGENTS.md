@@ -1,22 +1,53 @@
 # Deck2000
 
+## Parts and models
+
+- A part is an individual component. Store its OBJ and STL files with the
+  same base name in `docs/parts/`. After adding, changing, renaming or removing
+  part files, run `python3 tools/update_parts.py` from the repository root and
+  include the generated `docs/parts/catalog.js` with the changes.
+- A model is an assembly of part and helper instances. Store each definition in
+  `docs/models/<id>/model.json` according to [MODEL_FORMAT.md](MODEL_FORMAT.md)
+  and [the v1 schema](tools/model.schema.json). After changing models or
+  renaming or removing parts, run `python3 tools/update_models.py` and include
+  the validated `docs/models/catalog.js` with the changes.
+- Keep model-specific changes under `docs/models/<id>/variants/`. Store
+  third-party reference objects separately in `docs/helpers/`, with source,
+  attribution, license and modification notes. Run `python3 tools/update_models.py`
+  after changing variants or helpers and include both generated catalogs.
+- Follow [MECHANICS.md](MECHANICS.md) for bore definitions and explicit joints.
+  Keep port IDs stable. Never infer threads from grid stations or assume that
+  variants inherit verified ports. Regenerate hardware with
+  `python3 tools/fasteners.py` when its dimensions change. After modifying
+  `docs/parts/mechanics.json` or the referenced geometry, run
+  `python3 tools/update_models.py` and include the updated helper catalog.
+- For aluminium-struts components, follow [ALUMINIUM-STRUTS.md](ALUMINIUM-STRUTS.md). Regenerate
+  their OBJ files and helper metadata with `python3 tools/aluminium_struts.py`
+  before refreshing the offline catalog. Keep shop pack numbers searchable
+  and distinguish placement points from validated mechanical connections.
+- Keep nominal dimensions from the part filename. Use millimeters, X right,
+  Y rearward and Z up. Apply instance placements with `preparePart` from
+  `docs/lib/assembly.js`. Keep preview rotations out of model data.
+- Keep the interface in English. Use the Parts, Models and Helpers sections.
+  Open the editor from model cards and model details. Preserve old editor links.
+  Preserve existing part links, including URLs with `#model=` and no `view`.
+- Use the same grid, filters, card and enlarged view for all three libraries.
+  Adapt source data in `docs/lib/catalog.js`. Keep the shared controls in
+  `docs/lib/library.js`, rendering in `docs/lib/viewer.js` and styles in
+  `docs/lib/library.css`. Derive file choices and editing from the entry data.
+
 ## Local use without a web server
 
-The model browser must always work when a user opens `docs/index.html`
-directly in a browser via `file://`. Never require a web server, a build
-step, or a network connection to use the page.
+Deck2000 must always work when a user opens `docs/index.html` directly via
+`file://`. Never require a web server, a build step or a network connection
+to use the page. Catalog generation is a maintenance task for contributors.
 
-- Keep all required libraries in `docs/lib/` and load them using relative
+- Keep libraries in `docs/lib/` and load them and the catalogs via relative
   paths that work over `file://`.
-- Use `docs/models/` as the only model source. Show the model list immediately
-  on launch. Never prompt for a folder or offer a folder switcher.
-- When adding, changing, renaming or removing OBJ or STL files, run
-  `python3 tools/update_models.py` from the repository root and include the
-  updated `docs/models/catalog.js` with the changes. This generated catalog
-  lets the browser read the models offline without a folder permission prompt.
-- Keep the UI in English. Model viewing and OBJ comment editing must work
-  without HTTP requests. Only open a file picker when the user explicitly
-  saves an edited OBJ. Keep the download fallback.
-- After changes to the web app, open `docs/index.html` directly. Verify that
-  the model grid appears without a prompt, switch between OBJ and STL, and
-  edit a comment on a test copy. Testing over HTTP alone is insufficient.
+- Open the parts grid by default. Never prompt for a folder or offer a
+  folder switcher. Only open a file picker when the user explicitly saves an
+  edited OBJ. Keep the download fallback.
+- After web app changes, open `docs/index.html` directly. Verify navigation
+  between all three sections and the model editor, check that the parts grid appears without a
+  prompt, switch between OBJ and STL, and edit a comment on a test copy.
+  Testing over HTTP alone is insufficient.

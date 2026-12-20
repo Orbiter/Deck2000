@@ -1,0 +1,399 @@
+'use strict';
+
+const DeckEditor = (() => {
+  const sessions = new Map();
+
+  // Update auto-generated names in the parsed draft while preserving custom IDs.
+  function migrateHelpers(saved, assembly) {
+    if (!assembly.helperAliases?.size) return;
+    const names = new Set(saved.instances.map(item => item?.id));
+    for (const item of saved.instances) {
+      const before = item?.helper;
+      const after = assembly.helperAliases.get(before);
+      if (!after || !assembly.references[after]) continue;
+      item.helper = after;
+      if (typeof item.id !== 'string' || !item.id.startsWith(before)) continue;
+      const suffix = item.id.slice(before.length);
+      if (!/^(-\d+)*$/.test(suffix) || names.has(after+suffix)) continue;
+      item.id = after+suffix;
+      names.add(item.id);
+      for (const joint of saved.mechanics?.joints || []) {
+        for (const end of [joint.through,joint.seat]) {
+          if (end.instance === before+suffix) end.instance = item.id;
+        }
+      }
+    }
+  }
+
+  function canRestore(saved, assembly) {
+    if (saved?.id !== assembly.model.id || saved.version !== 1 || saved.units !== 'mm' ||
+        !Array.isArray(saved.instances) || !saved.instances.length) return false;
+    if (saved.mechanics && (!assembly.mechanics || !DeckMechanics.validFormat(saved.mechanics))) return false;
+    migrateHelpers(saved,assembly);
+    const ids = new Set();
+    return saved.instances.every(item => {
+      if (typeof item?.id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/.test(item.id) ||
+          ids.has(item.id) || !!item.part === !!item.helper || (item.helper && item.variant)) return false;
+      ids.add(item.id);
+      return assembly.layer(item).encoded && [item.position,item.rotation].every(
+        v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite));
+    });
+  }
+
+  // Persist only v1 model data. Each reference keeps its own draft and history.
+  function draftFor(assembly) {
+    const source = assembly.model;
+    if (sessions.has(source.id)) return sessions.get(source.id);
+    const key = 'deck2000.draft.v1.' + source.id;
+    let data = structuredClone(source);
+    let status = 'Original · edits stay in this browser';
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (canRestore(saved,assembly)) {
+        data.instances = saved.instances;
+        if (saved.mechanics) data.mechanics = saved.mechanics;
+        else delete data.mechanics;
+        status = 'Local draft restored';
+      } else if (saved) {
+        status = 'Saved draft unavailable · using original';
+      }
+    } catch { status = 'Session only · download to keep edits'; }
+
+    let current = {data, selection:[data.instances[0].id]};
+    const undo = [], redo = [];
+    function save() {
+      try {
+        localStorage.setItem(key,JSON.stringify(current.data));
+        status = 'Draft saved in this browser';
+      } catch { status = 'Session only · download to keep edits'; }
+    }
+    function append(items,item) {
+      const base = item.id || item.part || item.helper;
+      let id = base, n = 2;
+      while (items.some(entry => entry.id === id)) id = base + '-' + n++;
+      items.push({...structuredClone(item),id});
+      return id;
+    }
+    function install(data,joints) {
+      if (!joints.length) return;
+      const mechanics = data.mechanics ??= {version:1,joints:[]};
+      let n = 1;
+      for (const joint of joints) {
+        while (mechanics.joints.some(j => j.id === 'bolt-' + n)) n++;
+        mechanics.joints.push({...structuredClone(joint),id:'bolt-' + n++});
+      }
+    }
+
+    const session = {
+      get data() { return current.data; },
+      get status() { return status; },
+      get selection() { return current.selection; },
+      get selected() { return current.data.instances.find(item => item.id === current.selection.at(-1)); },
+      get rotation() { return current.selection.length>1 ? [0,0,0] : this.selected?.rotation; },
+      get canUndo() { return undo.length > 0; },
+      get canRedo() { return redo.length > 0; },
+      // Selection order is editor state only. The last member anchors the handles.
+      select(id,toggle=false) {
+        if (current.data.instances.some(item => item.id === id)) this.selectMany([id],toggle);
+      },
+      selectMany(ids,toggle=false) {
+        const selection = new Set(toggle ? current.selection : []);
+        for (const id of ids) {
+          if (!current.data.instances.some(item => item.id === id)) continue;
+          if (toggle && selection.has(id)) selection.delete(id);
+          else selection.add(id);
+        }
+        current.selection = [...selection];
+      },
+      change(edit) {
+        const next = structuredClone(current);
+        const items = next.data.instances;
+        const index = items.findIndex(item => item.id === next.selection.at(-1));
+        edit(items, index, next);
+        undo.push(current);
+        if (undo.length > 100) undo.shift();
+        redo.length = 0;
+        current = next;
+        save();
+      },
+      set(field,axis,value) {
+        if (!this.selected) return;
+        const values = [...(field==='rotation' ? this.rotation : this.selected.position)];
+        values[axis] = value;
+        this.transform(field,values);
+      },
+      // Use the same translation for previews, commits and copies. Read each
+      // member's starting coordinates from the draft, never from a preview.
+      project(item,field,values) {
+        const anchor = this.selected;
+        if (field==='rotation' && current.selection.length>1)
+          return DeckLayout.rotate(item,anchor.position,values);
+        if (field !== 'position' || item.id === anchor.id) return {[field]:values};
+        return {position:item.position.map((n,i) => {
+          const delta = values[i]-anchor.position[i];
+          return delta === 0 ? n : Number((n+delta).toFixed(9));
+        })};
+      },
+      transform(field,values) {
+        if (!this.selected) return;
+        const start = field==='rotation' ? this.rotation : this.selected.position;
+        if (!values.every(Number.isFinite) || values.every((n,i) => n === start[i])) return;
+        this.change(items => {
+          for (const item of items) {
+            if (current.selection.includes(item.id)) Object.assign(item,this.project(item,field,[...values]));
+          }
+        });
+      },
+      align(layout,axis,side) {
+        const shifts = DeckLayout.align(layout,axis,side);
+        if (!shifts.size) return;
+        const i = 'xyz'.indexOf(axis);
+        this.change(items=>{
+          for (const item of items) if (shifts.has(item.id))
+            item.position[i] = Number((item.position[i]+shifts.get(item.id)).toFixed(9));
+        });
+      },
+      drop(layout) {
+        this.set('position',2,Number((this.selected.position[2]-layout.total.min.z).toFixed(9)));
+      },
+      move(position) { this.transform('position',position); },
+      fasten(pair) {
+        this.change((items,i,next) => install(next.data,Array.isArray(pair) ? pair : [pair]));
+      },
+      unfasten(id) {
+        this.change((items,i,next) => {
+          const m = next.data.mechanics;
+          m.joints = m.joints.filter(j => j.id !== id);
+          if (!m.joints.length) delete next.data.mechanics;
+        });
+      },
+      add(item) {
+        this.change((items,i,next) => { next.selection = [append(items,item)]; });
+      },
+      duplicate(field='position',values) {
+        if (!this.selected) return;
+        if (!values) {
+          values = [...this.selected.position];
+          values[0] += 10;
+        }
+        this.change((items,i,next) => {
+          const copies = new Map();
+          for (const id of current.selection) {
+            const item = current.data.instances.find(entry => entry.id === id);
+            copies.set(id,append(items,{...item,...this.project(item,field,values)}));
+          }
+          next.selection = [...copies.values()];
+          if (copies.size < 2 || !assembly.mechanics || !current.data.mechanics) return;
+          const valid = new Set(DeckMechanics.resolve(current.data,assembly.mechanics).connections.map(j=>j.id));
+          const internal = current.data.mechanics.joints.filter(j=>valid.has(j.id) &&
+            copies.has(j.through.instance) && copies.has(j.seat.instance));
+          const remap = ref=>({...ref,instance:copies.get(ref.instance)});
+          install(next.data,internal.map(j=>({...j,through:remap(j.through),seat:remap(j.seat)})));
+        });
+      },
+      remove() {
+        const removed = new Set(current.selection);
+        if (!removed.size || current.data.instances.length === removed.size) return;
+        this.change((items,i,next) => {
+          const remaining = items.filter(item => !removed.has(item.id));
+          next.data.instances = remaining;
+          const m = next.data.mechanics;
+          if (m) {
+            m.joints = m.joints.filter(j => !removed.has(j.through.instance) && !removed.has(j.seat.instance));
+            if (!m.joints.length) delete next.data.mechanics;
+          }
+          next.selection = removed.size > 1 ? [] : [remaining[Math.min(i,remaining.length-1)].id];
+        });
+      },
+      reset() {
+        this.change((items, i, next) => {
+          next.data = structuredClone(source);
+          next.selection = [source.instances[0].id];
+        });
+      },
+      undo() {
+        if (!undo.length) return;
+        redo.push(current);
+        current = undo.pop();
+        save();
+      },
+      redo() {
+        if (!redo.length) return;
+        undo.push(current);
+        current = redo.pop();
+        save();
+      }
+    };
+    sessions.set(source.id,session);
+    return session;
+  }
+
+  function open(row, browse, download, done) {
+    const {el, item, view} = row;
+    const assembly = item.assembly;
+    const draft = draftFor(assembly);
+    const ui = document.querySelector('#edit-tools').content.firstElementChild.cloneNode(true);
+    const find = selector => ui.querySelector(selector);
+    const button = name => find('[data-action="' + name + '"]');
+    const select = find('.instance');
+    const grid = find('.grid-step');
+    const fields = [];
+    let connections = [];
+    const stage = view.edit({
+      current:() => draft.selected,
+      rotation:() => draft.rotation,
+      internal:item => connections.some(j=>j.id===item.id.split('/')[0] &&
+        draft.selection.includes(j.through.instance) && draft.selection.includes(j.seat.instance)),
+      selection:() => draft.selection,
+      step:() => Number(grid.value),
+      includes:id => draft.selection.includes(id),
+      select(ids,toggle) {
+        draft.selectMany(ids,toggle);
+        refresh();
+      },
+      project:(item,field,value) => draft.project(item,field,value),
+      snap:(value,axis,bypass) => mounts.drag(value,axis,bypass),
+      preview(field,value) {
+        for (const control of fields) {
+          if (control.field === field) control.input.value = value[control.axis];
+        }
+      },
+      commit(field,value,copy) {
+        if (copy) draft.duplicate(field,value);
+        else draft.transform(field,value);
+        refresh();
+      },
+      command(action) {
+        if (layout.command(action)) return;
+        if (action === 'duplicate') {
+          if (!draft.selected) return;
+          draft.duplicate('position',draft.selected.position);
+          refresh();
+        } else button(action).click();
+      },
+      refresh
+    });
+    const fasteners = jointTools(find,button,stage,draft,refresh,assembly.mechanics);
+    const mounts = mountTools(find,button,stage,draft,refresh,fasteners,assembly.references);
+    const layout = layoutTools({el,ui,view,stage,draft,refresh,restoreGuides:mounts.preview});
+    liftTools({el,ui,view,find,button,stage,draft,refresh,library:assembly.mechanics});
+    el.classList.add('editing');
+    el.append(ui);
+    find('h2').textContent = item.name;
+
+    let activeId;
+    function refresh() {
+      const {instances} = draft.data;
+      const active = draft.selected;
+      // Return arrow keys to the canvas after a selection from any sidebar list.
+      if (activeId !== active?.id) {
+        activeId = active?.id;
+        view.focus();
+      }
+      const count = draft.selection.length;
+      const all = count === instances.length;
+      find('.amount').textContent = count + ' of ' + instances.length + ' selected';
+      select.replaceChildren(...instances.map(i => new Option(i.id,i.id)));
+      select.value = active?.id || '';
+      find('.source').textContent = !active ? 'Click a component or select an instance.' :
+        count > 1 ? 'Pivot and reference · ' + active.id : [active.part || active.helper,active.variant].filter(Boolean).join(' / ');
+      const members = find('.selection-members');
+      members.hidden = count < 2;
+      members.replaceChildren();
+      if (count > 1) {
+        for (const id of draft.selection) {
+          const unselect = document.createElement('button');
+          unselect.textContent = id + ' ×';
+          unselect.title = 'Deselect ' + id;
+          unselect.onclick = () => { draft.select(id,true); refresh(); view.focus(); };
+          members.append(unselect);
+        }
+      }
+      find('.save-state').textContent = draft.status;
+      for (const {input, field, axis} of fields) {
+        input.disabled = !active;
+        input.value = !active ? '' : field==='rotation' ? draft.rotation[axis] : active.position[axis];
+      }
+      find('.rotation-title').textContent = count>1 ? 'Rotate together' : 'Rotation';
+      find('.rotation-unit').textContent = count>1 ? 'relative degrees' : 'degrees';
+      for (const turn of find('.turn').children) turn.disabled = !active;
+      button('duplicate').disabled = !active;
+      button('joints').disabled = count !== 1;
+      button('mounts').disabled = !active;
+      button('undo').disabled = !draft.canUndo;
+      button('redo').disabled = !draft.canRedo;
+      button('remove').disabled = !active || all;
+      button('remove').textContent = count > 1 ? 'Remove (' + count + ')' : 'Remove';
+      find('.remove-note').hidden = !all;
+      const resolved = fasteners.resolve();
+      connections = resolved.connections || [];
+      layout.update(connections);
+      mounts.update(resolved);
+      stage.update([...instances,...resolved.pieces].map(assembly.layer),draft.selection).then(ready=>{
+        if (ready) layout.ready();
+      }).catch(error => {
+        find('.save-state').textContent = 'Could not load a mesh. Check the catalogs.';
+        console.error(error);
+      });
+    }
+    for (const field of ['position','rotation']) {
+      const box = find('.' + field);
+      for (const [axis, label] of ['X','Y','Z'].entries()) {
+        const control = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.step = 'any';
+        input.required = true;
+        input.setAttribute('aria-label',label + ' ' + field);
+        input.onchange = () => {
+          draft.set(field,axis,input.valueAsNumber);
+          refresh();
+        };
+        input.onkeydown = event => {
+          if (event.key === 'Enter') input.blur();
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            input.value = field==='rotation' ? draft.rotation[axis] : draft.selected.position[axis];
+            input.blur();
+          }
+        };
+        fields.push({input,field,axis});
+        control.append(label,input);
+        box.append(control);
+        if (field === 'rotation') {
+          const turn = document.createElement('button');
+          turn.className = 'btn';
+          turn.textContent = label + ' +90°';
+          turn.onclick = () => {
+            draft.set(field,axis,(draft.rotation[axis]+90)%360);
+            refresh();
+          };
+          find('.turn').append(turn);
+        }
+      }
+    }
+    select.onchange = () => { draft.select(select.value); refresh(); };
+    grid.onchange = () => view.focus();
+    for (const action of ['undo','redo','duplicate','remove','reset']) {
+      button(action).onclick = () => { draft[action](); refresh(); };
+    }
+    button('browse').onclick = () => browse((kind,key) => {
+      const position = draft.selected ? [...draft.selected.position] : [0,0,0];
+      if (draft.selected) position[0] += 10;
+      draft.add({[kind]:key, position, rotation:[0,0,0]});
+      refresh();
+    });
+    button('download').onclick = () => download({
+      name:'model.json', blob:new Blob([JSON.stringify(draft.data,null,2) + '\n'],{type:'application/json'})
+    });
+    button('done').onclick = done;
+    refresh();
+    return () => {
+      el.classList.remove('editing','testing');
+      layout.remove();
+      ui.remove();
+      stage.close();
+    };
+  }
+  return {open, draftFor};
+})();

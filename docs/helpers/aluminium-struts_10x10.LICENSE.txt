@@ -1,0 +1,14 @@
+Deck2000 reference meshes for aluminium-struts 10 × 10 mm components
+
+Original procedural illustrations generated with tools/aluminium_struts.py.
+Dimensions and product identification are based on published supplier data
+and technical drawings. No vendor CAD files are distributed.
+
+https://www.makerbeam.com/makerbeam/
+https://www.makerbeam.com/technical-drawings/
+https://www.makerbeam.com/blogs/makerbeam/specifications-makerbeam-and-openbeam/
+
+See aluminium-struts_10x10.json for article links and library.json for the
+modeling basis of each reference. These are layout models. Simplified threads,
+clearances, radii, hidden details and estimated dimensions must not be used
+as fabrication drawings or evidence of joint strength.

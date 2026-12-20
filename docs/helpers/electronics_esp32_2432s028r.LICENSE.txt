@@ -1,0 +1,15 @@
+Deck2000 ESP32-2432S028R dual-USB display reference
+
+Original procedural mesh and static screen pictograms created for Deck2000
+by tools/esp32_display.py. No external CAD files or textures are embedded.
+Refer to the project terms for reuse.
+
+Shenzhen Jingcai Intelligent Co., Ltd., ESP32-2432S028R, drawing on page 6
+https://mischianti.org/wp-content/uploads/2025/04/ESP32-2432S028-Specifications-EN.pdf#page=6
+
+The original drawing gives an 86 x 50 mm outline and four R1.6 mounting
+holes on 78 x 42 mm centers. The supplied photo shows the dual-USB variant.
+The model uses the original hole pattern for this variant. Verify your PCB.
+The 1.6 mm board thickness, 10.8 mm overall height, bezel, notch, pad
+diameters, traces, connectors and component positions are layout estimates.
+The screen shows an illustrative static menu. Cables and cards are omitted.

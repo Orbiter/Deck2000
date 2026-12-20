@@ -1,0 +1,419 @@
+'use strict';
+
+// Design datums in millimeters, relative to the same centered pivot as the OBJ.
+// Rail stations describe contact surfaces, not a guarantee of drilled holes.
+const DeckMounts = (() => {
+  const vector = (...xyz) => new THREE.Vector3(...xyz);
+  const unit = (axis, sign = 1) => vector().setComponent(axis,sign);
+  const signs = [-1,1];
+  const tolerance = 0.001;
+  const parallel = (a,b) => Math.abs(a.dot(b)) > .999999;
+  const opposite = (a,b) => a.dot(b) < -.999999;
+  const vertical = v => Math.abs(v.z) > .999999;
+  const same = (a,b) => a.distanceTo(b) < tolerance;
+  const clean = n => Number(n.toFixed(6));
+  const axisName = v => ['X','Y','Z'].map((a,i) =>
+    Math.abs(v.getComponent(i)) > .999999 ? (v.getComponent(i)>0 ? '+' : '−') + a : '').join('');
+  const key = v => v.toArray().map(clean).join(',');
+
+  function describe(item,library,placement) {
+    const group = new THREE.Group();
+    placeInstance(group,item);
+    const rotate = v => v.clone().applyQuaternion(group.quaternion);
+    const world = v => rotate(v).add(group.position);
+    const part = item.part || item.helper;
+    const [a,b,c] = part.split('_').filter(n => /^\d+$/.test(n)).map(Number);
+    const body = {item, center:group.position, points:[], axes:[0,1,2].map(i => rotate(unit(i)))};
+    function add(kind,label,local,normal) {
+      const point = {kind,label,body,position:world(local),normal:rotate(normal)};
+      body.points.push(point);
+      return point;
+    }
+    function rail(axis, size) {
+      const length = size[axis];
+      body.rail = body.axes[axis];
+      body.size = size;
+      for (const sign of signs) {
+        const direction = unit(axis,sign);
+        const thread = placement?.endThread ? ' · ' + placement.endThread + ' × ' + placement.threadDepth + ' mm deep' : '';
+        add('end',(sign < 0 ? 'End A' : 'End B') + thread,direction.clone().multiplyScalar(length/2),direction);
+      }
+      for (let d=5;d<length;d+=10) {
+        for (const face of [0,1,2].filter(i => i !== axis)) {
+          for (const sign of signs) {
+            const normal = unit(face,sign);
+            const pos = unit(axis,d-length/2).setComponent(face,sign*size[face]/2);
+            const point = add('rail',d + ' mm · ' + (axisName(rotate(normal)) || axisName(normal)),pos,normal);
+            point.outer = d === 5 || d === length-5;
+          }
+        }
+      }
+    }
+    const hardware = item.helper && library?.hardware[part];
+    const onMount = !!placement?.mount && item.part === placement.mount;
+    if (placement?.mount || placement?.mounts) {
+      body.device = onMount ? placement.device : item.helper;
+      const label = placement.kind === 'pcb' ? 'PCB seat' : 'Motor seat · ' + placement.pitch + ' mm pitch';
+      add(onMount ? 'mountSeat' : 'deviceSeat',label,
+        vector(...(onMount ? placement.mountSeat : placement.seat)),unit(2,onMount ? 1 : -1));
+    }
+    if (placement?.kind === 'profile') {
+      rail(0,[placement.length,10,10]);
+    } else if (placement?.kind === 'motor') {
+      const [x,y,z] = onMount ? placement.mountSeat : placement.seat;
+      const outward = unit(2,onMount ? 1 : -1);
+      const bore = !onMount && placement.thread ? placement.thread + ' thread ' : 'Through hole ';
+      for (const sign of signs) {
+        add('motorReference', bore + (sign < 0 ? 'A' : 'B'),
+          vector(x,y + sign*placement.pitch/2,z),outward);
+      }
+      if (!onMount) placement.shaftEnds.forEach((tip,i) => {
+        const side = Math.sign(tip[2]-z);
+        add('shaft','Output shaft ' + (i ? 'B' : 'A'),vector(...tip),unit(2,side)).drive = placement.drive;
+      });
+    } else if (placement?.kind === 'wheel' || placement?.kind === 'horn') {
+      const horn = placement.kind === 'horn';
+      const socket = add('socket',horn ? 'Horn hub' : 'Wheel hub',vector(...placement.socket),unit(2,-1));
+      socket.drive = placement.drive;
+      socket.swivel = horn;
+      if (horn) add('shaft','Horn face',vector(...placement.face),unit(2)).drive = item.helper;
+    } else if (placement?.kind === 'pcb') {
+      if (onMount && placement.adapter) {
+        add('socket','Horn seat',vector(...placement.socket),vector(...placement.socketNormal)).drive = placement.adapter;
+      }
+      const [dx,dy,z] = onMount ? placement.mountSeat : [0,0,placement.bottom];
+      placement.holes.forEach(([x,y],i) => {
+        const label = 'Hole ' + (i+1) + ' · ' + (onMount ? '' : 'Ø' + placement.diameter + ' mm · ') + placement.fastener;
+        add(onMount ? 'mountReference' : 'pcb', label,
+          vector(x+dx,y+dy,z),unit(2,onMount ? 1 : -1));
+      });
+      if (onMount) (placement.mountBolts || []).forEach(({name,position},i) => {
+        add('mountReference',name + ' ' + (i+1),vector(...position),unit(2));
+      });
+      if (!onMount && placement.opticalCenter)
+        add('opticalReference','Optical axis · local +Z',vector(...placement.opticalCenter),unit(2));
+      for (const {name,x,y} of onMount ? [] : placement.pins || []) {
+        add('pcb','Pin ' + name + ' · Ø' + placement.pinHoleDiameter + ' mm',
+          vector(x,y,placement.bottom),unit(2,-1));
+      }
+    } else if (placement?.kind === 'plate') {
+      placement.holes.forEach(([x,y],i) => {
+        for (const sign of signs) {
+          add('bracket','Hole ' + (i+1) + ' · ' + axisName(unit(2,sign)),
+            vector(x,y,sign*placement.thickness/2),unit(2,sign));
+        }
+      });
+    } else if (hardware) {
+      const screw = hardware.kind === 'screw';
+      const z = screw ? (hardware.headHeight-hardware.length)/2 : -hardware.length/2;
+      add('hardware',screw ? 'Head bearing face' : 'Thread entry',vector(0,0,z),unit(2));
+    } else if (part.startsWith('strut_')) {
+      // The OBJ length axis varies across the three profiles.
+      if (part.includes('nut-s')) rail(1,[b,a,c]);
+      else if (part.includes('holes-b')) rail(2,[b,c,a]);
+      else rail(0,[a,b,c]);
+      // Nominal 2.5 mm panel engagement. The long and side profiles are
+      // exported in different orientations, including the two side lengths.
+      const groove = part.includes('nut-s') ? unit(0,a === 120 ? -1 : 1) :
+        a === 200 ? unit(2) : unit(1);
+      for (const sign of part.includes('nut-d') ? signs : [1]) {
+        const n = groove.clone().multiplyScalar(sign);
+        const pos = n.clone().multiplyScalar(2.5);
+        if (c === 8) pos.z += 1;
+        const seat = add('groove','Groove ' + axisName(rotate(n)),pos,n);
+        seat.span = part.includes('nut-s') ? a-14 : a+5;
+      }
+    } else if (part === 'plate_105_085_03' && !item.variant) {
+      for (const axis of [0,1]) for (const s of signs) {
+        const normal = unit(axis,s);
+        const edge = add('edge','Edge ' + axisName(normal),unit(axis,s*(axis ? a : b)/2),normal);
+        edge.direction = body.axes[1-axis];
+        edge.span = axis ? b : a;
+      }
+    } else if (part.startsWith('connector_corner_')) {
+      for (const group of library?.parts[part] || []) {
+        for (const [id,[x,y]] of Object.entries(group.ports)) for (const s of signs) {
+          add('bracket',id + ' · ' + axisName(unit(2,s)),vector(x,y,s*c/2),unit(2,s));
+        }
+      }
+    } else if (part.startsWith('blade_')) {
+      body.blade = true;
+      for (const x of signs) for (const y of signs) {
+        add('blade',(y<0?'Front':'Rear') + (x<0?' · A':' · B'),vector(x*a/2,y*(b/2-5),0),unit(0,x));
+      }
+    } else if (part.startsWith('handle_')) {
+      const axis = a === 80 ? 0 : 2;
+      const side = a === 80 ? -1 : 1;
+      for (const s of signs) {
+        add('grip',s<0?'Base A':'Base B',unit(axis,s*(a/2-5)).setY(side*b/2),unit(1,side));
+      }
+    } else if (part === 'plate_face_vent_060_150_10') {
+      for (const x of signs) for (const y of signs) {
+        add('end','Strut ' + (y<0?'A':'B') + (x<0?' · left':' · right'),
+          vector(x*a/2,y*(b/2-5),0),unit(0,x));
+      }
+    } else if (part.startsWith('plate_face-')) {
+      body.face = true;
+      const depth = c ? c/2 : a === 120 ? 1.8 : 1.3;
+      for (const x of b === 10 ? [0] : signs) for (const y of signs) {
+        add('panel',(x===0?'Center':x<0?'Left':'Right') + (y<0?' · bottom':' · top'),
+          vector(x*(b/2-5),y*(a/2-5),-depth),unit(2,-1));
+      }
+      if (part.includes('rim-b')) {
+        for (const x of signs) for (const y of signs) {
+          add('handleSeat','Handle ' + (x<0?'left':'right') + (y<0?' · lower':' · upper'),
+            vector(x*(b/2-5),y*(a/2-5),depth-.6),unit(2));
+        }
+      }
+    } else if (part.startsWith('connector_corner-')) {
+      const top = part.startsWith('connector_corner-t_');
+      const sign = top ? 1 : -1;
+      body.stack = top ? 'Socket' : 'Foot';
+      body.centers = [world(vector(-6,sign*6,0))];
+      // The locating feature is 12 mm from each edge. The rail is 5 mm in.
+      add('corner','Corner seat',vector(-13,sign*13,-c/2),unit(2,-1));
+    } else if (/^frame-[bt]_/.test(part)) {
+      body.stack = part.startsWith('frame-t') ? 'Socket' : 'Foot';
+      body.centers = [];
+      for (const x of signs) for (const y of signs) {
+        body.centers.push(world(vector(x*(a/2-12),y*(b/2-12),0)));
+      }
+      // Modeled feet and sockets shift the centered mesh pivot.
+      for (const y of signs) for (let d=5;d<a;d+=10) {
+        add('rail',(y<0?'Front':'Rear') + ' · ' + d + ' mm',
+          vector(d-a/2,y*(b/2-5),-6.5),unit(2,-1));
+      }
+    } else if (part.startsWith('connector_pad_')) {
+      body.pad = true;
+      const raised = a === 50;
+      if (raised) body.lip = rotate(unit(1,-1));
+      add('pad','Joint center',vector(0,raised ? 1.5 : 0,raised ? 0 : c/2),unit(2));
+    } else if (part.startsWith('frame-s_fan_')) {
+      add('frame','Outer fan seat',vector(c/2,0,0),unit(0));
+      for (const y of signs) for (const z of signs) {
+        add('rail',(y<0?'Front':'Rear') + (z<0?' · lower':' · upper'),
+          vector(-c/2,y*(a/2-5),z*(b/2-5)),unit(0,-1));
+        add('panelSeat','Panel ' + (y<0?'A':'B') + (z<0?' · lower':' · upper'),
+          vector(0,y*a/2,z*(b/2-5)),unit(1,y));
+      }
+    } else if (part.startsWith('plate_vent_')) {
+      add('grille','Inner face',vector(-c/2,0,0),unit(0,-1));
+    } else if (placement?.kind === 'fan') {
+      const {size:[width,height,depth],patterns} = placement;
+      if (width === 60 && height === 60) {
+        for (const axis of [0,1]) for (const s of signs) {
+          add('bay','Bay edge ' + axisName(unit(axis,s)),unit(axis,s*width/2),unit(axis,s));
+        }
+      }
+      // Only the matching square footprint has a frame and grille in Parts.
+      const face = width === 120 && height === 120 ? 'fan' : 'fanReference';
+      for (const s of signs) {
+        const label = s < 0 ? 'Outlet' : 'Intake';
+        add(face,label + ' face',unit(2,s*depth/2),unit(2,s));
+        for (const [dx,dy] of patterns) {
+          let index = 0;
+          for (const x of signs) for (const y of signs) {
+            add('fanReference',label + ' · ' + dx + ' × ' + dy + ' mm · Hole ' + (++index),
+              vector(x*dx/2,y*dy/2,s*depth/2),unit(2,s));
+          }
+        }
+      }
+    }
+    return body;
+  }
+
+  // Two consecutive 60 mm posts, 70 mm on center, bound a square opening.
+  // Only expose its seats if both horizontal rails meet both post ends.
+  function sideBays(bodies) {
+    const posts = bodies.filter(b => b.rail && vertical(b.rail)).sort((a,b) => a.center.y-b.center.y);
+    for (const [i,left] of posts.entries()) {
+      const right = posts.slice(i+1).find(p => Math.abs(p.center.x-left.center.x)<tolerance &&
+        Math.abs(p.center.z-left.center.z)<tolerance);
+      if (!right || Math.abs(right.center.y-left.center.y-70)>tolerance ||
+          [left,right].some(b => Math.max(...b.size)!==60)) continue;
+      const center = left.center.clone().lerp(right.center,.5);
+      const seats = signs.map(sign => {
+        const normal = unit(2,sign);
+        const position = center.clone().addScaledVector(normal,-30);
+        const body = bodies.find(b => b.rail && parallel(b.rail,unit(1)) &&
+          signs.every(s => b.points.some(p => p.kind === 'rail' && parallel(p.normal,normal) &&
+            p.normal.dot(normal)>0 && same(p.position,position.clone().add(unit(1,s*35))))));
+        return {kind:'baySeat',normal,position,body,label:'Bay at Y ' + clean(center.y)};
+      });
+      if (seats.every(s => s.body)) for (const seat of seats) seat.body.points.push(seat);
+    }
+  }
+
+  // Derive splice seats from pairs of touching, coaxial rail ends.
+  function joints(bodies) {
+    const ends = bodies.filter(b => b.rail).flatMap(b => b.points.filter(p => p.kind === 'end'));
+    const seats = [];
+    for (const [i,a] of ends.entries()) for (const b of ends.slice(i+1)) {
+      if (!same(a.position,b.position) || !opposite(a.normal,b.normal)) continue;
+      for (const [axis,v] of a.body.axes.entries()) {
+        if (parallel(v,a.normal)) continue;
+        for (const s of signs) {
+          const normal = v.clone().multiplyScalar(s);
+          seats.push({kind:'joint',body:a.body,label:b.body.item.id + ' ' + axisName(normal),
+            normal,position:a.position.clone().addScaledVector(normal,a.body.size[axis]/2)});
+        }
+      }
+    }
+    return seats;
+  }
+
+  const mates = {
+    end:['end','rail'], blade:['rail'], grip:['end','rail','handleSeat'], corner:['rail'],
+    pad:['joint'], bay:['baySeat'], fan:['frame','grille'], panel:['end','rail','panelSeat'],
+    bracket:['rail'], edge:['groove'], deviceSeat:['mountSeat'], socket:['shaft']
+  };
+  function compatible(a,b) {
+    if (a.body === b.body || !opposite(a.normal,b.normal)) return false;
+    if (!mates[a.kind]?.includes(b.kind) && !mates[b.kind]?.includes(a.kind)) return false;
+    if (a.kind === 'deviceSeat' || b.kind === 'deviceSeat')
+      return a.body.device === b.body.device && a.body.axes[1].dot(b.body.axes[1]) > .999999;
+    if (a.kind === 'socket' || b.kind === 'socket')
+      return !!a.drive && a.drive === b.drive && (a.swivel || b.swivel || parallel(a.body.axes[0],b.body.axes[0]));
+    if (a.kind === 'pad' && !parallel(a.body.axes[0],b.body.rail)) return false;
+    if (a.kind === 'edge' || b.kind === 'edge') {
+      const [edge,groove] = a.kind === 'edge' ? [a,b] : [b,a];
+      return edge.span <= groove.span && parallel(edge.direction,groove.body.rail);
+    }
+    const corner = a.kind === 'corner' ? a : b.kind === 'corner' ? b : null;
+    if (corner) {
+      const rail = corner === a ? b : a;
+      if (!rail.outer || !vertical(corner.normal) || !parallel(rail.body.rail,unit(1))) return false;
+      if ((corner.body.stack === 'Socket') !== (rail.normal.z > 0)) return false;
+    }
+    if ((a.kind === 'blade' || b.kind === 'blade') && !vertical(a.normal)) return false;
+    if (['grip','panel'].some(k => a.kind === k || b.kind === k) && Math.abs(a.normal.y)<.999999) return false;
+    if ((a.kind === 'bay' || b.kind === 'bay') &&
+        !parallel((a.kind === 'bay' ? a : b).body.axes[2],unit(0))) return false;
+    return true;
+  }
+
+  function analyze(items,selected,library,references) {
+    const mounts = new Map();
+    for (const [device,{placement}] of Object.entries(references || {})) {
+      const options = placement?.mounts || (placement?.mount ? [placement] : []);
+      for (const option of options) mounts.set(option.mount,{...placement,...option,device});
+    }
+    const bodies = items.map(item => describe(item,library,item.helper ?
+      references?.[item.helper]?.placement : !item.variant && mounts.get(item.part)));
+    sideBays(bodies);
+    const current = bodies.find(b => b.item.id === selected);
+    const points = bodies.flatMap(b => b.points).concat(joints(bodies));
+    const rails = bodies.filter(b => b.rail);
+    const mid = new THREE.Box3().setFromPoints(rails.map(b => b.center)).getCenter(vector());
+    const occupied = new Map();
+    const conflicts = new Set();
+    const byPosition = new Map();
+    for (const p of points) {
+      const k = key(p.position);
+      const group = byPosition.get(k) || [];
+      for (const q of group) {
+        if (compatible(p,q)) {
+          if (occupied.has(p)) conflicts.add(occupied.get(p).body).add(q.body);
+          if (occupied.has(q)) conflicts.add(occupied.get(q).body).add(p.body);
+          occupied.set(p,q);
+          occupied.set(q,p);
+        }
+      }
+      group.push(p);
+      byPosition.set(k,group);
+    }
+    const matches = [];
+    for (const source of current?.points || []) {
+      for (const target of points) {
+        if (!compatible(source,target)) continue;
+        if (current.lip && current.lip.dot(mid.clone().sub(target.position)) < -tolerance) continue;
+        const owner = occupied.get(target);
+        if (owner && owner.body !== current) continue;
+        const delta = target.position.clone().sub(source.position);
+        const position = current.center.clone().add(delta).toArray().map(clean);
+        matches.push({source,target,position,distance:delta.length()});
+      }
+    }
+    matches.sort((a,b) => a.distance-b.distance);
+    return {points:current?.points || [],matches,issues:checks(bodies,occupied,conflicts,mid)};
+  }
+
+  // Axis drags must never change either of the other coordinates.
+  function snap(matches,position,axis,value) {
+    let best, distance = 2;
+    for (const match of matches) {
+      const diff = axis == null ? Math.hypot(match.position[0]-value[0],match.position[1]-value[1]) :
+        Math.abs(match.position[axis]-value);
+      if (diff > distance || match.position.some((n,i) =>
+          (axis == null ? i === 2 : i !== axis) && Math.abs(n-position[i]) > 1e-6)) continue;
+      best = match;
+      distance = diff;
+    }
+    return best;
+  }
+
+  function checks(bodies,occupied,conflicts,mid) {
+    const issues = [];
+    const stacks = bodies.filter(b => b.stack);
+    const boxes = [];
+    for (const b of bodies) {
+      const {item,axes,points} = b;
+      const warn = message => issues.push({id:item.id,message});
+      const linked = kind => points.filter(p => p.kind === kind && occupied.has(p));
+      if (points.some(p => p.kind === 'hardware'))
+        warn('Loose hardware. Use Fasteners on a connector or strut to create a joint.');
+      if (conflicts.has(b)) warn('Another component already uses this mounting point.');
+      if (points.some(p => p.kind === 'edge') && linked('edge').length < 4)
+        warn('Align all four panel edges with the surrounding grooves.');
+      if (points.some(p => p.kind === 'bracket') && new Set(linked('bracket').map(p => occupied.get(p).body)).size < 2)
+        warn('Bridge two frame members with the corner connector.');
+      if (b.blade) {
+        if (!vertical(axes[0])) warn('Rotate the blade so its height runs along Z.');
+        else if (linked('blade').length < 4) warn('Seat all four blade corners on rail stations.');
+      }
+      if (b.face) {
+        if (Math.abs(axes[2].y)<.999999 || !vertical(axes[1])) warn('Stand the panel upright facing the front or rear.');
+        else if (!linked('panel').length) warn('Seat the faceplate against the frame.');
+      }
+      if (b.stack) {
+        const top = b.stack === 'Socket';
+        if (axes[2].z*(top ? 1 : -1)<.999999) warn(top ? 'Point the socket up.' : 'Point the foot down.');
+        if (points.some(p => p.kind === 'corner') && !linked('corner').length) warn('Seat the corner on the rack.');
+        const peers = stacks.filter(other => other.stack !== b.stack);
+        if (b.centers.some(p => !peers.some(other => other.centers.some(q =>
+          Math.hypot(p.x-q.x,p.y-q.y)<tolerance)))) {
+          warn('Align foot and socket centers in XY. Mount feet below the rack and sockets on top.');
+        }
+      }
+      if (b.pad) {
+        if (!linked('pad').length) warn('Center the pad across two joined rail ends.');
+        if (b.lip && bodies.some(other => other.rail) && b.lip.dot(mid.clone().sub(b.center)) < -tolerance)
+          warn('Turn the raised lip toward the inside to keep the front clear.');
+      }
+      if (points.some(p => p.kind === 'grip') && linked('grip').length < 2)
+        warn('Seat both handle bases on the frame or panel.');
+      if (points.some(p => p.kind === 'frame') && Math.abs(axes[0].x)<.999999)
+        warn('Mount the fan frame on a side with its normal along X.');
+      if (points.some(p => p.kind === 'fan') && !linked('fan').some(p => occupied.get(p).kind === 'frame'))
+        warn('Center the 120 mm fan on a side frame.');
+      if (points.some(p => p.kind === 'grille') && !linked('grille').length)
+        warn('Seat the grille on an exposed fan face.');
+      if (points.some(p => p.kind === 'bay') && (!parallel(axes[2],unit(0)) || linked('bay').length < 2))
+        warn('Fit the 60 mm fan between the rails of a side bay.');
+      if (b.rail && !points.some(p => occupied.has(p)))
+        warn('This strut has no matching contact. Check the rail ends and stations.');
+      if (b.rail && axes.every(v => axisName(v))) {
+        const half = vector();
+        axes.forEach((v,i) => half.addScaledVector(vector(Math.abs(v.x),Math.abs(v.y),Math.abs(v.z)),b.size[i]/2));
+        const box = new THREE.Box3(b.center.clone().sub(half),b.center.clone().add(half));
+        for (const other of boxes) {
+          const size = box.clone().intersect(other.box).getSize(vector());
+          if (Math.min(size.x,size.y,size.z)>tolerance) warn('Rail overlaps ' + other.id + '.');
+        }
+        boxes.push({id:item.id,box});
+      }
+    }
+    return issues;
+  }
+  return {analyze,snap};
+})();

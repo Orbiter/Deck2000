@@ -1,0 +1,524 @@
+'use strict';
+
+const DeckViewer = (() => {
+  function isDark() {
+    return document.documentElement.dataset.theme === 'dark';
+  }
+
+  // A single WebGL context serves all the previews. Only visible cards need canvas buffers.
+  const T = THREE;
+  const scene = new T.Scene();
+  const parallel = new T.OrthographicCamera(-1,1,1,-1,.1,10000);
+  const perspective = new T.PerspectiveCamera();
+  let camera = parallel;
+  const key = new T.DirectionalLight(0xfffaf2, 2.15);
+  key.position.set(-2,-4,7);
+  const rim = new T.DirectionalLight(0xf0f6ff, 1.65);
+  rim.position.set(1,5,3);
+  scene.add(key, rim, new T.HemisphereLight(0xffffff,0x8995ac,1.22));
+  let renderer;
+  try { renderer = new T.WebGLRenderer({antialias:true, alpha:true}); } catch { /* Use the canvas fallback. */ }
+
+  function meshFor(data, format, instance) {
+    const obj = format === 'obj';
+    const model = obj ? new T.OBJLoader().parse(data) : new T.Mesh(new T.STLLoader().parse(data));
+    const {group, size} = preparePart(model, instance);
+    const material = new T.MeshStandardMaterial({
+      color:instance ? (instance.color || instance.defaultColor || '#566473') : 0xffb608, metalness:.24, roughness:.53, side:T.DoubleSide,
+      polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1
+    });
+    const edgeMaterial = new T.LineBasicMaterial({color:instance ? 0x21364a : obj ? 0xd7e3ef : 0xffef94, transparent:true, opacity:instance ? .68 : obj ? .32 : .48});
+    const meshes = [];
+    model.traverse(child => {
+      if (!child.isMesh) return;
+      child.geometry.computeVertexNormals();
+      child.material = material;
+      // Uniform OBJ vertex colors per object also work in the canvas renderer.
+      const tint = child.geometry.getAttribute('color');
+      if (instance && tint && tint.array.every((v,i) => v === tint.array[i % 3])) {
+        child.material = material.clone();
+        child.userData.tint = new T.Color().fromBufferAttribute(tint,0);
+        if (!instance.color) child.material.color.copy(child.userData.tint);
+      }
+      meshes.push(child);
+    });
+    if (!meshes.length) throw Error('No faces found');
+    const edges = meshes.map(mesh => {
+      const lines = new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 28), edgeMaterial);
+      mesh.add(lines);
+      return lines;
+    });
+    if (instance) return {group, edges, meshes};
+    // Thumbnail orientation only. Assembly instances keep the source axes.
+    const tolerance = .005;
+    if (size.z > Math.min(size.x,size.y) + tolerance) {
+      if (size.x + tolerance < size.y) group.rotation.y = Math.PI/2;
+      else group.rotation.x = -Math.PI/2;
+    }
+    const extent = new T.Box3().setFromObject(group).getSize(new T.Vector3());
+    const longY = extent.y + tolerance >= extent.x;
+    const initial = {angle:longY ? -.59 : -Math.PI/2-.59, elevation:.59, zoom:1};
+    return {group, extent, initial, material, edges, meshes};
+  }
+
+  function axes(view) {
+    const colors = isDark() ? ['#ff8279','#57da9f','#70b8ff'] : ['#d34844','#299565','#357ad3'];
+    const matrix = camera.matrixWorldInverse.elements;
+    const origin = '<circle r="2.7" fill="var(--muted)" stroke="none"/>';
+    view.axes.innerHTML = ['X','Y','Z'].map((axis,i) => {
+      const unit = new T.Vector3().setComponent(i,1).applyQuaternion(view.model.group.quaternion);
+      const x = unit.x*matrix[0]+unit.y*matrix[4]+unit.z*matrix[8];
+      const y = -unit.x*matrix[1]-unit.y*matrix[5]-unit.z*matrix[9];
+      return '<g stroke="'+colors[i]+'" fill="'+colors[i]+'"><path d="M0 0 L'+(x*21)+' '+(y*21)+'"/><text x="'+(x*29)+'" y="'+(y*29)+'">'+axis+'</text></g>';
+    }).join('') + origin;
+  }
+
+  function render(view) {
+    const {canvas, model, state} = view;
+    if (!model || !view.visible || !canvas.clientWidth) return;
+    const ratio = Math.min(2.5, Math.max(1.5, devicePixelRatio));
+    const w = Math.round(canvas.clientWidth*ratio), h = Math.round(canvas.clientHeight*ratio);
+    const {extent, initial, group, material, edges} = model;
+    const {angle, elevation, zoom} = state;
+    const wide = Math.max(extent.x,extent.y), short = Math.min(extent.x,extent.y);
+    const projectedWidth = wide*Math.cos(.59) + short*Math.sin(.59);
+    const projectedHeight = (wide*Math.sin(.59) + short*Math.cos(.59))*Math.sin(initial.elevation) + extent.z*Math.cos(initial.elevation);
+    const scale = Math.min(w*.76/projectedWidth,h*.74/projectedHeight)*zoom;
+    const distance = 2*extent.length();
+    camera = view.session?.perspective ? perspective : parallel;
+    if (camera.isPerspectiveCamera) {
+      // Match the orthographic scale at the orbit center on mode changes.
+      camera.aspect = w/h;
+      camera.fov = 360/Math.PI*Math.atan(h/(2*scale*distance));
+    } else {
+      camera.left = -w/(2*scale);
+      camera.right = -camera.left;
+      camera.top = h/(2*scale);
+      camera.bottom = -camera.top;
+    }
+    const x = Math.cos(angle), y = Math.sin(angle), z = Math.sin(elevation), r = Math.cos(elevation);
+    camera.position.set(x*r,y*r,z).multiplyScalar(distance);
+    // Keep an unambiguous screen up direction in the exact top and bottom views.
+    camera.up.set(-x*z,-y*z,r);
+    camera.far = 2*distance;
+    camera.updateProjectionMatrix();
+    camera.lookAt(0,0,0);
+    camera.updateMatrixWorld();
+    if (view.session?.ready) {
+      view.projection = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse);
+      view.renderZoom = zoom;
+      view.session.navigation.render(camera.matrixWorldInverse.elements);
+      view.session.handles.render(view.session.probe ? null : view.session.selected?.position, group.position, view.projection);
+    }
+    axes(view);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0,0,w,h);
+    if (!renderer) {
+      paintTriangles(view, ctx);
+      view.session?.probe?.draw(ctx,view.projection,group.position,ratio);
+      return;
+    }
+    if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w,h,false);
+    if (material && view.format === 'obj') material.color.setHex(isDark() ? 0xb6c8df : 0x535e6c);
+    for (const mesh of model.meshes) mesh.material.wireframe = view.wire;
+    for (const edge of edges) edge.visible = !view.wire;
+    scene.add(group);
+    renderer.render(scene,camera);
+    scene.remove(group);
+    ctx.drawImage(renderer.domElement,0,0);
+    view.session?.probe?.draw(ctx,view.projection,group.position,ratio);
+  }
+
+  // A depth buffer prevents long triangles on one object from covering closer
+  // objects in a multi-mesh assembly when WebGL is unavailable.
+  function softwareSurface(ctx) {
+    const {width:w, height:h} = ctx.canvas;
+    const image = ctx.createImageData(w,h);
+    const pixels = image.data;
+    const depth = new Float32Array(w*h).fill(Infinity);
+    function draw([a,b,c], color, intensity) {
+      for (const point of [a,b,c]) {
+        point.x = (1 + point.x) * w/2 - .5;
+        point.y = (1 - point.y) * h/2 - .5;
+      }
+      const bx = b.x-a.x, by = b.y-a.y, cx = c.x-a.x, cy = c.y-a.y;
+      const det = bx*cy - cx*by;
+      if (Math.abs(det) < 1e-8) return;
+      const left = Math.max(0,Math.ceil(Math.min(a.x,b.x,c.x)));
+      const right = Math.min(w-1,Math.floor(Math.max(a.x,b.x,c.x)));
+      const top = Math.max(0,Math.ceil(Math.min(a.y,b.y,c.y)));
+      const bottom = Math.min(h-1,Math.floor(Math.max(a.y,b.y,c.y)));
+      const [r,g,blue] = color.map(channel => channel*intensity);
+      for (let y=top; y<=bottom; y++) {
+        for (let x=left; x<=right; x++) {
+          const u = ((x-a.x)*cy - (y-a.y)*cx)/det;
+          const v = ((y-a.y)*bx - (x-a.x)*by)/det;
+          if (u<0 || v<0 || u+v>1) continue;
+          const i = y*w+x, z = a.z + u*(b.z-a.z) + v*(c.z-a.z);
+          if (z >= depth[i]) continue;
+          depth[i] = z;
+          pixels[4*i] = r;
+          pixels[4*i+1] = g;
+          pixels[4*i+2] = blue;
+          pixels[4*i+3] = 255;
+        }
+      }
+    }
+    return {draw, finish:() => ctx.putImageData(image,0,0)};
+  }
+
+  // A software preview keeps the catalog usable on systems without WebGL 2.
+  function paintTriangles(view, ctx) {
+    const {model} = view;
+    const {width:w, height:h} = ctx.canvas;
+    const surface = model.layered && !view.wire ? softwareSurface(ctx) : null;
+    const triangles = [];
+    const baseColor = view.format === 'stl' ? [255,183,12] : isDark() ? [170,188,210] : [78,89,102];
+    const light = new T.Vector3(-.2,-.55,1).normalize();
+    const normal = new T.Vector3(), edge = new T.Vector3();
+    view.model.group.updateMatrixWorld();
+    for (const mesh of view.model.meshes) {
+      const color = model.layered ? mesh.material.color.getHexString().match(/../g).map(v => parseInt(v,16)) : baseColor;
+      const points = mesh.geometry.attributes.position;
+      for (let i=0; i<points.count; i+=3) {
+        const p = [i,i+1,i+2].map(j => new T.Vector3().fromBufferAttribute(points,j).applyMatrix4(mesh.matrixWorld));
+        normal.subVectors(p[1],p[0]).cross(edge.subVectors(p[2],p[0])).normalize();
+        if (normal.dot(camera.position) < (camera.isPerspectiveCamera ? normal.dot(p[0]) : 0) && !view.wire) continue;
+        const intensity = .65 + Math.max(0,light.dot(normal))*(model.layered ? .42 : .65);
+        for (const v of p) v.project(camera);
+        if (surface) surface.draw(p,color,intensity);
+        else triangles.push({p, color, depth:p[0].z+p[1].z+p[2].z, intensity});
+      }
+    }
+    if (surface) return surface.finish();
+    triangles.sort((a,b) => b.depth-a.depth);
+    for (const {p,intensity,color} of triangles) {
+      ctx.beginPath();
+      for (const v of p) ctx.lineTo((v.x+1)*w/2,(1-v.y)*h/2);
+      ctx.closePath();
+      ctx.strokeStyle = ctx.fillStyle = 'rgb('+color.map(c => Math.min(255,Math.round(c*intensity))).join(',')+')';
+      if (!view.wire) ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function redraw(view) {
+    if (view.pending) return;
+    view.pending = requestAnimationFrame(() => { view.pending = 0; render(view); });
+  }
+  function change(view, dx=0, dy=0, factor=1) {
+    if (!view.state) return;
+    const state = view.state;
+    state.angle -= dx;
+    state.elevation = Math.max(-Math.PI/2,Math.min(Math.PI/2,state.elevation+dy));
+    state.zoom = Math.max(.25,Math.min(view.session ? 1000 : 8,state.zoom*factor));
+    redraw(view);
+  }
+  function controls(view) {
+    const {panel,canvas} = view;
+    const pointers = new Map();
+    const distance = () => {
+      const [a,b] = pointers.values();
+      return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    };
+    canvas.onpointerdown = e => {
+      if (view.session) return;
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId,e);
+    };
+    canvas.onpointermove = e => {
+      const prev = pointers.get(e.pointerId);
+      if (!prev) return;
+      const before = pointers.size === 2 ? distance() : 0;
+      pointers.set(e.pointerId,e);
+      if (before) change(view,0,0,distance()/before);
+      else change(view,(e.clientX-prev.clientX)*.012,(e.clientY-prev.clientY)*.012);
+    };
+    canvas.onlostpointercapture = e => pointers.delete(e.pointerId);
+    canvas.addEventListener('wheel', e => {
+      if (view.session) return;
+      if (document.activeElement !== canvas && !e.ctrlKey && !panel.closest('.expanded')) return;
+      e.preventDefault();
+      change(view,0,0,Math.exp(-Math.sign(e.deltaY)*Math.min(.2,Math.abs(e.deltaY)*.002)));
+    }, {passive:false});
+    canvas.onkeydown = e => {
+      if (view.session) return;
+      const keys = {ArrowUp:[0,-.12],ArrowDown:[0,.12],ArrowLeft:[-.12],ArrowRight:[.12],'+':[0,0,1.15],'-':[0,0,1/1.15]};
+      if (!Object.hasOwn(keys,e.key)) return;
+      e.preventDefault();
+      change(view,...keys[e.key]);
+    };
+    const wire = panel.querySelector('.wire');
+    wire.onclick = () => {
+      view.wire = !view.wire;
+      wire.setAttribute('aria-pressed',view.wire);
+      redraw(view);
+    };
+    canvas.ondblclick = () => { if (!view.session) reset(); };
+    panel.querySelector('.reset').onclick = reset;
+    function reset() {
+      if (!view.model) return;
+      if (view.session) fit(view.model);
+      view.state = {...view.model.initial};
+      change(view);
+    }
+  }
+
+
+  async function build(file, format, onComment) {
+    if (!file.layers) {
+      const data = format === 'obj' ? await file.blob.text() : await file.blob.arrayBuffer();
+      if (file.editable) onComment(file, data);
+      return meshFor(data, format);
+    }
+    const pieces = await Promise.all(file.layers.map(async ({encoded, instance}) => {
+      const blob = encoded && encoded === file.encoded ? file.blob : await DeckCatalog.unpack(encoded);
+      return meshFor(await blob.text(),'obj',instance);
+    }));
+    return assemble(pieces);
+  }
+
+  function fit(model) {
+    model.group.position.set(0,0,0);
+    const box = new T.Box3().setFromObject(model.group);
+    model.group.position.sub(box.getCenter(new T.Vector3()));
+    model.extent = box.getSize(new T.Vector3());
+  }
+
+  function assemble(pieces) {
+    const group = new T.Group(), edges = [], meshes = [];
+    for (const piece of pieces) {
+      group.add(piece.group);
+      meshes.push(...piece.meshes);
+      edges.push(...piece.edges);
+    }
+    const model = {group, edges, meshes, layered:true};
+    fit(model);
+    const {extent} = model;
+    let initial = {angle:-1.2,elevation:1.05,zoom:1.12};
+    if (pieces.length > 1) {
+      initial = extent.z < extent.x * .6 ?
+        {angle:-1.15,elevation:.42,zoom:1.16} : {angle:-1.17,elevation:.78,zoom:1.1};
+    }
+    model.initial = initial;
+    return model;
+  }
+
+  // Testing the triangle depth works in both renderers
+  // and lets the user reach parts through holes in the front mesh.
+  function pick(view,x,y) {
+    let hit, depth = Infinity;
+    const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+    view.model.group.updateMatrixWorld();
+    for (const mesh of view.model.meshes) {
+      const matrix = view.projection.clone().multiply(mesh.matrixWorld);
+      const points = mesh.geometry.attributes.position;
+      for (let i=0; i<points.count; i+=3) {
+        a.fromBufferAttribute(points,i).applyMatrix4(matrix);
+        b.fromBufferAttribute(points,i+1).applyMatrix4(matrix).sub(a);
+        c.fromBufferAttribute(points,i+2).applyMatrix4(matrix).sub(a);
+        const det = b.x*c.y - c.x*b.y;
+        if (Math.abs(det)<1e-12) continue;
+        const u = ((x-a.x)*c.y - (y-a.y)*c.x)/det;
+        const v = ((y-a.y)*b.x - (x-a.x)*b.y)/det;
+        if (u<0 || v<0 || u+v>1) continue;
+        const z = a.z + u*b.z + v*c.z;
+        if (z < depth || (z === depth && mesh.userData.instanceId === view.session.selected?.name)) {
+          depth = z;
+          hit = mesh.userData.instanceId;
+        }
+      }
+    }
+    return hit && {id:hit,depth};
+  }
+
+  // The draft owns its meshes. Reuse them across selections and transforms,
+  // and keep the preview center fixed until the user resets the camera.
+  function startSession(view,editor) {
+    const cache = new Map();
+    const session = {revision:0,handles:moveHandles(view.panel)};
+    view.session = session;
+    const detach = DeckControls.attach(view,editor,{pick,change,redraw});
+    const previousState = view.state && {...view.state};
+    function release({promise}) {
+      promise.then(piece => {
+        for (const node of [...piece.edges,...piece.meshes]) {
+          node.geometry.dispose();
+          node.material.dispose();
+        }
+      }, () => {});
+    }
+    function getPiece({encoded,instance}) {
+      const cached = cache.get(instance.id);
+      if (cached && cached.encoded === encoded) return cached.promise;
+      if (cached) release(cached);
+      const promise = DeckCatalog.unpack(encoded).then(blob => blob.text())
+        .then(data => meshFor(data,'obj',instance));
+      cache.set(instance.id,{encoded,promise});
+      return promise;
+    }
+    return {
+      guide(...args) { session.handles.guide(...args); redraw(view); },
+      bounds(selected,connections) {
+        return DeckLayout.bounds(session.bodies,selected,connections,view.model.group.position);
+      },
+      probe(tool) {
+        session.setProbe(tool);
+        if (tool) session.handles.guide([]);
+        redraw(view);
+      },
+      pose(apply) {
+        for (const {instance,piece} of session.bodies || []) {
+          placeInstance(piece.group,instance);
+          const color = apply(instance,piece.group);
+          for (const mesh of piece.meshes) mesh.material.color.set(color);
+        }
+        redraw(view);
+      },
+      async update(layers, selected) {
+        const revision = ++session.revision;
+        const pieces = await Promise.all(layers.map(getPiece));
+        if (session !== view.session || revision !== session.revision) return;
+        const active = new Set(layers.map(layer => layer.instance.id));
+        for (const [id,entry] of cache) {
+          if (active.has(id)) continue;
+          cache.delete(id);
+          release(entry);
+        }
+        const model = session.ready ? view.model : assemble(pieces);
+        model.group.clear();
+        model.meshes = [];
+        model.edges = [];
+        session.selected = null;
+        session.moving = [];
+        session.bodies = [];
+        pieces.forEach((piece,index) => {
+          const {instance} = layers[index];
+          session.bodies.push({piece,instance});
+          placeInstance(piece.group,instance);
+          if (instance.id === selected.at(-1)) session.selected = piece.group;
+          const owner = instance.owner || instance.id;
+          const highlighted = selected.includes(owner);
+          if (highlighted) session.moving.push({instance,group:piece.group});
+          for (const mesh of piece.meshes) {
+            mesh.userData.instanceId = owner;
+            mesh.material.color.set(highlighted ? '#00c6ba' : instance.color || mesh.userData.tint || '#566473');
+          }
+          model.group.add(piece.group);
+          model.meshes.push(...piece.meshes);
+          model.edges.push(...piece.edges);
+        });
+        view.model = model;
+        view.state ??= {...model.initial};
+        session.ready = true;
+        session.probe?.paint?.();
+        redraw(view);
+        return true;
+      },
+      close() {
+        detach();
+        session.handles.remove();
+        view.session = null;
+        view.model = null;
+        view.state = previousState;
+        view.projection = null;
+        load(view);
+        cache.forEach(release);
+      }
+    };
+  }
+
+  const views = new WeakMap();
+  const resize = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      const view = views.get(target);
+      if (view.visible) redraw(view);
+    }
+  });
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const view = views.get(entry.target);
+      view.visible = entry.isIntersecting;
+      if (view.visible) load(view);
+      else view.canvas.width = view.canvas.height = 1;
+    }
+  },{rootMargin:'450px 0px'});
+
+  async function load(view) {
+    const {file, format, panel} = view;
+    if (!file) return;
+    try {
+      file.loading ??= (async () => {
+        file.blob = await DeckCatalog.read(file);
+        return build(file, format, view.onComment);
+      })();
+      const model = await file.loading;
+      if (view.file !== file) return;
+      if (!view.session?.ready) view.model = model;
+      view.state ??= {...model.initial};
+      view.download.disabled = false;
+      redraw(view);
+    } catch (error) {
+      if (view.file !== file) return;
+      panel.querySelector('.warning').textContent = 'Could not load ' + file.name + '.';
+      panel.querySelector('.actions').hidden = true;
+      console.error(error);
+    }
+  }
+
+  function create(panel, onComment, onDownload) {
+    const canvas = panel.querySelector('canvas'), download = panel.querySelector('.download');
+    const view = {panel, canvas, download, axes:panel.querySelector('.axes'), onComment};
+    controls(view);
+    download.onclick = () => onDownload(view.file);
+    views.set(panel,view);
+    resize.observe(panel);
+    observer.observe(panel);
+    return {
+      select(file, format) {
+        if (view.file === file) return;
+        view.format = format;
+        view.file = file;
+        view.model = null;
+        canvas.width = canvas.height = 1;
+        canvas.setAttribute('aria-label',file?.name || 'Unavailable');
+        download.disabled = true;
+        download.title = 'Download ' + format.toUpperCase();
+        download.setAttribute('aria-label', download.title);
+        panel.querySelector('.warning').textContent = '';
+        panel.querySelector('.actions').hidden = false;
+        if (view.visible) load(view);
+      },
+      edit(editor) { return startSession(view,editor); },
+      redraw() { if (view.visible) redraw(view); },
+      focus() { canvas.focus({preventScroll:true}); }
+    };
+  }
+
+  function drawPoints(ctx,a,b) {
+    if (b) {
+      ctx.setLineDash([5,4]);
+      ctx.strokeStyle = '#d79500';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const [position,label,color] of [[a,'A','#00877f'],[b,'B','#ffc12e']]) {
+      if (!position) continue;
+      const [x,y] = position;
+      ctx.fillStyle = color;
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x,y,11,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = label==='A' ? 'white' : '#1c2125';
+      ctx.fillText(label,x,y+4);
+    }
+  }
+
+  return {create,drawPoints};
+})();

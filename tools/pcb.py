@@ -1,0 +1,64 @@
+"""Shared millimeter geometry and centered OBJ output for electronic helpers."""
+from pathlib import Path
+
+from manifold3d import Manifold as Solid, OpType
+
+ROOT = Path(__file__).resolve().parents[1] / 'docs/helpers'
+
+
+def box(x, y, z, w, d, h):
+    """Box centered at x, y with its base at z."""
+    return Solid.cube((w, d, h), center=True).translate((x, y, z+h/2))
+
+
+def cyl(x, y, z, r, h):
+    return Solid.cylinder(h, r, quality=32).translate((x, y, z))
+
+
+def export(name, groups, colors):
+    # The viewer centers the entire OBJ including overhangs and underside parts.
+    bounds = [s.bounding_box() for solids in groups.values() for s in solids]
+    center = [(min(b[i] for b in bounds)+max(b[i+3] for b in bounds))/2 for i in range(3)]
+    lines = [f'# {name} | Deck2000 layout reference in mm']
+    index = 1
+    for group, solids in groups.items():
+        lines.append('o ' + group)
+        rgb = ' '.join(f'{channel/255:.4f}' for channel in bytes.fromhex(colors[group]))
+        for solid in solids:
+            if solid.is_empty() or solid.volume() <= 0:
+                raise ValueError(f'Invalid geometry for {name} {group}')
+            mesh = solid.to_mesh64()
+            vertices = mesh.vert_properties[:, :3] - center
+            lines.extend('v ' + ' '.join(f'{v:.5f}' for v in xyz) + ' ' + rgb for xyz in vertices)
+            lines.extend('f %d %d %d' % tuple(face+index) for face in mesh.tri_verts)
+            index += len(vertices)
+    return '\n'.join(lines)+'\n', center
+
+
+# Stroke paths on a 3 × 5 grid. Text runs along local +Y.
+GLYPHS = {
+    '0': '02EC0', '1': '31D CE', '2': '0286CE', '3': '02EC 68', '4': '068 2E',
+    '5': '2068EC', '6': '2068EC6', '7': '02D', '8': '02EC0 68', '9': 'EC 2068E',
+    'A': 'C315E 68', 'C': '20CE', 'D': 'C015BDC', 'E': '20CE 68',
+    'G': '20CE87', 'I': '02 1D CE', 'M': 'C042E', 'N': 'C0E2', 'P': 'C0286',
+    'O': '02EC0', 'H': '0C 2E 68', 'L': '0CE', 'U': '0CE2',
+    'R': 'C0286 7E', 'S': '2068EC', 'T': '02 1D', 'V': '09DB2', 'X': '0E 2C',
+    'B': 'C0156 67BDC', 'F': 'C02 68', 'W': '0C7E2', 'Y': '04D 24',
+    '+': '68 1D', '-': '68', ' ': '',
+}
+
+
+def legend(groups, text, x, y, z, height, color):
+    scale = height/4
+    for i, char in enumerate(text):
+        mid = y+(i-(len(text)-1)/2)*4*scale
+        def dot(code):
+            row, col = divmod(int(code, 16), 3)
+            return Solid.cylinder(.025, .38*scale, quality=8).translate(
+                (x+(row-2)*scale, mid+(col-1)*scale, z))
+        strokes = []
+        for path in GLYPHS[char].split():
+            for a, b in zip(path, path[1:]):
+                strokes.append(Solid.batch_hull([dot(a), dot(b)]))
+        if strokes:
+            groups[color].append(Solid.batch_boolean(strokes, OpType.Add))

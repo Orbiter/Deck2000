@@ -1,0 +1,5 @@
+Original Deck2000 concept geometry generated with tools/fasteners.py.
+The 4 mm long installed envelope fits inside the declared 3.8 mm seat.
+The opposed knurl bands and pilot are illustrative. The smooth 3 mm bore
+accommodates the modeled screw envelope. No commercial insert dimensions,
+material, process or load rating are specified for this concept.

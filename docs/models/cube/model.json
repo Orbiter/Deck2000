@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "cube",
+  "name": "Cube",
+  "description": "120 × 120 × 120 mm frame with 100 mm clear on each axis. Twelve struts meet without aluminium-struts corner cubes.",
+  "units": "mm",
+  "instances": [
+    {"id":"front-bottom","part":"strut_holes-a_nut-s_120_10_10","position":[60,5,5],"rotation":[0,0,-90]},
+    {"id":"front-top","part":"strut_holes-a_nut-s_120_10_10","position":[60,5,115],"rotation":[180,0,-90]},
+    {"id":"rear-bottom","part":"strut_holes-a_nut-s_120_10_10","position":[60,115,5],"rotation":[0,0,90]},
+    {"id":"rear-top","part":"strut_holes-a_nut-s_120_10_10","position":[60,115,115],"rotation":[180,0,90]},
+    {"id":"left-bottom","part":"strut_holes-a_nut-f_100_10_10","position":[5,60,5],"rotation":[0,0,-90]},
+    {"id":"left-top","part":"strut_holes-a_nut-f_100_10_10","position":[5,60,115],"rotation":[180,0,90]},
+    {"id":"right-bottom","part":"strut_holes-a_nut-f_100_10_10","position":[115,60,5],"rotation":[0,0,90]},
+    {"id":"right-top","part":"strut_holes-a_nut-f_100_10_10","position":[115,60,115],"rotation":[180,0,-90]},
+    {"id":"left-front-post","part":"strut_holes-b_nut-f_100_10_10","position":[5,5,60],"rotation":[0,0,-90],"color":"#12638e"},
+    {"id":"right-front-post","part":"strut_holes-b_nut-f_100_10_10","position":[115,5,60],"rotation":[180,0,-90],"color":"#12638e"},
+    {"id":"left-rear-post","part":"strut_holes-b_nut-f_100_10_10","position":[5,115,60],"rotation":[180,0,90],"color":"#12638e"},
+    {"id":"right-rear-post","part":"strut_holes-b_nut-f_100_10_10","position":[115,115,60],"rotation":[0,0,90],"color":"#12638e"}
+  ]
+}
