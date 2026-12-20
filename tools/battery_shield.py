@@ -2,6 +2,8 @@
 from collections import defaultdict
 import json
 
+import deck9_layout
+
 from manifold3d import CrossSection, Manifold as Solid, OpType
 
 from pcb import ROOT, box, cyl, export, legend
@@ -314,7 +316,9 @@ def generate():
          changes='Estimated dimensions, mounting holes and pad positions. Underside based on a related V8 revision. Verify your board before fabrication.')
     quad = defaultdict(list)
     quad_board(quad)
-    entries[V8]['placement']['mountModels'] = ['rat01','rat01-pack']
+    entries[ID]['placement']['mountModels'] = ['rat01-mini']
+    entries[V8]['placement']['mountModels'] = ['rat01','rat01-pack','rat01-sprint']
+    deck9_layout.register(V8, entries[V8]['placement'])
     save(entries,V9,'18650 Battery Expansion Shield V9 · Quad',quad,
          dict(COLORS, spring='d9d3c7', gold='dba640', holder='393a40', trace='25272e'),
          V9_HOLES,V9_BORE,'unthreaded (estimated)',V9_PINS,
@@ -323,7 +327,7 @@ def generate():
          credit='Deck2000 · Original mesh based on the supplied photographs and V9 layout references',
          source=V9_SOURCE,
          changes='Estimated board, hole and pad dimensions. Underside simplified from a related V9 revision. Verify fit before fabrication.')
-    path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    path.write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
 
 if __name__ == '__main__':

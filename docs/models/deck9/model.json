@@ -4,7 +4,7 @@
   "id": "deck9",
   "name": "Deck 9 · HDMI touch frame",
   "units": "mm",
-  "description": "232 × 160 × 25.7 mm open-back display frame. Slide the tray into two 200 mm rails with grooves inward. Route the ribbons through the lower notches. Set the 8 mm panel stack on 1 mm foam strips and pad the inactive edges with 0.5 mm foam. Fit the side pieces from opposite ends. Secure with eight M3 × 6 screws and 4 mm inserts. Mount the boards on insulating pads. Check the stack and cable bends before printing.",
+  "description": "232 × 160 × 56.1 mm with a Raspberry Pi 4B and an empty dual 18650 V8 holder. Fit eight 20 mm standoffs with M2.5 × 6 countersunk screws from the screen side. Check that the heads sit flush. Slide the tray into the inward-facing grooves. Route both ribbons through the lower notches. Seat the 8 mm panel on 1 mm foam and pad its inactive edges with 0.5 mm foam. Fit both sides with eight M3 × 12 screws and 4 mm inserts. Fit the display boards on insulating pads, then the Pi and V8 with M2.5 × 6 small head screws. Check the V8 hole pitch and cable bends on your kit.",
   "instances": [
     {
       "id": "right",
@@ -82,6 +82,20 @@
       "color": "#24303b"
     },
     {
+      "id": "nameplate",
+      "part": "decor_deck2000_080_010_002",
+      "position": [
+        0,
+        -75,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
       "id": "monitor",
       "helper": "display_hdmi_9inch_pcb800168",
       "position": [
@@ -94,6 +108,394 @@
         0,
         0
       ]
+    },
+    {
+      "id": "pi",
+      "helper": "electronics_raspberry_pi_4b",
+      "position": [
+        -7.375,
+        9.5,
+        -34.52
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ]
+    },
+    {
+      "id": "pi-post-1",
+      "helper": "screw_standoff_m2p5_20",
+      "position": [
+        -30.5,
+        -31.0,
+        -16.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-base-1",
+      "helper": "screw_m2p5_06_csk",
+      "position": [
+        -30.5,
+        -31.0,
+        -6.65
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-cap-1",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        -30.5,
+        -31.0,
+        -26.39
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-post-2",
+      "helper": "screw_standoff_m2p5_20",
+      "position": [
+        -30.5,
+        27.0,
+        -16.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-base-2",
+      "helper": "screw_m2p5_06_csk",
+      "position": [
+        -30.5,
+        27.0,
+        -6.65
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-cap-2",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        -30.5,
+        27.0,
+        -26.39
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-post-3",
+      "helper": "screw_standoff_m2p5_20",
+      "position": [
+        18.5,
+        -31.0,
+        -16.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-base-3",
+      "helper": "screw_m2p5_06_csk",
+      "position": [
+        18.5,
+        -31.0,
+        -6.65
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-cap-3",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        18.5,
+        -31.0,
+        -26.39
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-post-4",
+      "helper": "screw_standoff_m2p5_20",
+      "position": [
+        18.5,
+        27.0,
+        -16.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-base-4",
+      "helper": "screw_m2p5_06_csk",
+      "position": [
+        18.5,
+        27.0,
+        -6.65
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-cap-4",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        18.5,
+        27.0,
+        -26.39
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery",
+      "helper": "electronics_18650_battery_shield_v8",
+      "position": [
+        65.275,
+        1.0,
+        -33.0
+      ],
+      "rotation": [
+        180,
+        0,
+        -90
+      ]
+    },
+    {
+      "id": "battery-post-1",
+      "helper": "screw_standoff_m2p5_20",
+      "position": [
+        49.5,
+        -47.25,
+        -16.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-base-1",
+      "helper": "screw_m2p5_06_csk",
+      "position": [
+        49.5,
+        -47.25,
+        -6.65
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-cap-1",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        49.5,
+        -47.25,
+        -26.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-post-2",
+      "helper": "screw_standoff_m2p5_20",
+      "position": [
+        49.5,
+        47.25,
+        -16.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-base-2",
+      "helper": "screw_m2p5_06_csk",
+      "position": [
+        49.5,
+        47.25,
+        -6.65
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-cap-2",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        49.5,
+        47.25,
+        -26.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-post-3",
+      "helper": "screw_standoff_m2p5_20",
+      "position": [
+        82.5,
+        -47.25,
+        -16.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-base-3",
+      "helper": "screw_m2p5_06_csk",
+      "position": [
+        82.5,
+        -47.25,
+        -6.65
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-cap-3",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        82.5,
+        -47.25,
+        -26.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-post-4",
+      "helper": "screw_standoff_m2p5_20",
+      "position": [
+        82.5,
+        47.25,
+        -16.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-base-4",
+      "helper": "screw_m2p5_06_csk",
+      "position": [
+        82.5,
+        47.25,
+        -6.65
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-cap-4",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        82.5,
+        47.25,
+        -26.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
     }
   ],
   "mechanics": {
@@ -111,7 +513,7 @@
           "port": "yp-3"
         },
         "insert": "insert_m3_04",
-        "screw": "screw_m3_06"
+        "screw": "screw_m3_12"
       },
       {
         "id": "right-lower-outer",
@@ -125,7 +527,7 @@
           "port": "yp-4"
         },
         "insert": "insert_m3_04",
-        "screw": "screw_m3_06"
+        "screw": "screw_m3_12"
       },
       {
         "id": "right-upper-inner",
@@ -139,7 +541,7 @@
           "port": "yp-2"
         },
         "insert": "insert_m3_04",
-        "screw": "screw_m3_06"
+        "screw": "screw_m3_12"
       },
       {
         "id": "right-upper-outer",
@@ -153,7 +555,7 @@
           "port": "yp-1"
         },
         "insert": "insert_m3_04",
-        "screw": "screw_m3_06"
+        "screw": "screw_m3_12"
       },
       {
         "id": "left-lower-inner",
@@ -167,7 +569,7 @@
           "port": "yp-2"
         },
         "insert": "insert_m3_04",
-        "screw": "screw_m3_06"
+        "screw": "screw_m3_12"
       },
       {
         "id": "left-lower-outer",
@@ -181,7 +583,7 @@
           "port": "yp-1"
         },
         "insert": "insert_m3_04",
-        "screw": "screw_m3_06"
+        "screw": "screw_m3_12"
       },
       {
         "id": "left-upper-inner",
@@ -195,7 +597,7 @@
           "port": "yp-3"
         },
         "insert": "insert_m3_04",
-        "screw": "screw_m3_06"
+        "screw": "screw_m3_12"
       },
       {
         "id": "left-upper-outer",
@@ -209,7 +611,7 @@
           "port": "yp-4"
         },
         "insert": "insert_m3_04",
-        "screw": "screw_m3_06"
+        "screw": "screw_m3_12"
       }
     ]
   }

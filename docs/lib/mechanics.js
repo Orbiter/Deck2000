@@ -62,6 +62,7 @@ const DeckMechanics = (() => {
     if (thread.diameter >= hole.diameter || screw.headDiameter <= hole.diameter) return 'Check shank clearance and head support.';
     const reach = screw.length-hole.depth;
     if (reach <= 0 || reach >= pocket.depth) return 'Screw cannot engage or bottoms out.';
+    if (Math.min(reach,insert.length) < (hole.minEngagement ?? 0)) return 'Insufficient thread engagement.';
     if (through.axis.dot(seat.axis) < 1-1e-8) return 'Incompatible bore directions.';
     return null;
   }

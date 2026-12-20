@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAT-01 Mini · Deck2000</title>
+<link rel="stylesheet" href="../rat01/guide.css">
+<style>
+@media screen{body{background:#0b0f19}}
+em,.k,th{color:#ff6382}
+a,summary{color:#6af4e1}
+a:hover{color:#ff94a9}
+.jump{background:#59efdc}
+.jump:hover{background:#97fff2}
+.hero{grid-template-columns:36% 1fr}
+.hero h1{font-size:clamp(54px,7vw,86px);letter-spacing:-.06em}
+.hero h1 em{display:block;font-style:italic}
+.service{display:grid;grid-template-columns:60% 1fr;align-items:center;gap:26px}
+@media(max-width:750px){.hero,.service{grid-template-columns:1fr}}
+</style>
+<main>
+<header><strong>Deck<em>2000</em></strong><nav><a href="../../index.html#view=models&amp;model=rat01-mini">Mini in 3D</a><a href="#build">Assembly</a><a href="#wiring">Wiring</a><a href="#list">Parts list</a><a href="../rat01-sprint/index.html">Sprint</a><a href="../rat01/index.html">Field Kit</a></nav></header>
+<div class="hero">
+<div><div class="k">Four-wheel drive &nbsp; / &nbsp; 01–M</div>
+<h1>RAT–01 <em>MINI</em></h1>
+<p>Half the height of the Sprint. Four gearmotors take up the corners. The batteries and control boards fill the space between them.</p>
+<p>The sonar looks straight ahead. A small OLED tilts up toward you for range and drive status.</p>
+<a class="jump" href="../../index.html#view=models&amp;model=rat01-mini">Open the 3D model ↗</a></div>
+<a href="mini.png"><img src="mini.png" alt="Low black robot with four cyan wheels, red vents, paired ultrasonic transducers and a tilted display"></a>
+</div>
+<section class="grid">
+<div><em>01 &nbsp; / &nbsp; HEIGHT</em><h2>64.5 mm</h2><p>Ground to display guards, down from 129 mm on the Sprint. The body drops from 80 to 40 mm, with a 10 mm raised edge at each end.</p></div>
+<div><em>02 &nbsp; / &nbsp; FOOTPRINT</em><h2>141 × 172 mm</h2><p>Same 110 mm shell and 141 mm track envelope as the Sprint. One 100 mm strut stiffens the top between the vents.</p></div>
+<div><em>03 &nbsp; / &nbsp; DRIVE</em><h2>4 mm clearance</h2><p>48 mm tires on a 100 mm wheelbase. The left and right sides turn at different speeds to steer. Start on a smooth floor.</p></div>
+</section>
+<section class="instruments" id="instrument">
+<a href="../rat01/options.png"><img loading="lazy" src="../rat01/options.png" alt="30 degree OLED pod with raised side guards and a striped bezel beside the flat blanking plate"></a>
+<div><div class="k">Instrument panel &nbsp; / &nbsp; 36 mm centers</div>
+<h2>OLED or blank plate</h2>
+<p>Center the instrument at X 0, Y −26. The Mini stands 54 mm tall with the plate fitted. Fit two M3 × 4 inserts under the selected part. Use two M3 × 6 screws from below.</p>
+<p><a href="../../index.html#view=models&amp;model=rat01-mini">OLED display</a> · Seat the board with its header uphill. Place the striped edge of the bezel toward the sonar. Fit four M1.6 × 6 screws with heads up to Ø3 × 1 mm. Check that the bezel clears the glass and ribbon.</p>
+<p><a href="../../index.html#view=models&amp;model=rat01-mini&amp;panel=blank">Blank plate</a> · The 44 × 34 × 6 mm plate replaces the entire pod. Skip the OLED, bezel, four small screws and cable. Use the recess for an asset label.</p>
+<p><a href="../../parts/plate_blank_044_034_006.stl" download>Plate STL ↓</a> &nbsp; <a href="../rat01/blank-template.svg">1:1 template</a> &nbsp; <a href="bom-blank.csv" download>Parts without OLED ↓</a> &nbsp; <a href="../../index.html#view=helpers&amp;helper=display_ssd1306_096&amp;connect=electronics_esp32_s3_devkitc_1">Wiring ↗</a></p>
+</div></section>
+<section class="service">
+<a href="mini-service.png"><img src="mini-service.png" alt="Open chassis with controller on the left, single cell in the center, three AAA cells between the two drivers on the right, and the removed panel beside it"></a>
+<div><div class="k">Service access</div><h2>Four screws and one plug</h2>
+<p>Switch off the motors. Use a 2.5 mm hex key to release the center screw in each yellow cover, two at the front and two at the rear. Leave the outer screws in place. Lift just enough to reach the OLED plug. Disconnect it if fitted, put the panel aside and isolate both packs.</p>
+<p>Choose <strong>Explode</strong> in the preview to separate the panel and wheels. In the workshop the wheels can stay on. Carry the Mini by the chassis.</p>
+<p class="foot"><a href="../rat01/index.html#locks">Fit and test the captive screws</a> · <a href="../rat01/lock-fit.stl" download>Test print ↓</a><br>The render adds the cells, AAA holder, a few leads, small fasteners and markings. The OLED graphic is a sample. The parts list includes the wiring and extra hardware.</p></div>
+</section>
+<section id="build">
+<h2>Build from the axles up</h2>
+<p>Download the two modified STLs from the <a href="../../index.html#view=models&amp;model=rat01-mini">model</a>. Use the standard files for the other prints and the <a href="#decor">19 glue-on pieces</a>. Check the wheel fit and one insert pocket before printing a set. Measurements are in mm from the center, with the sonar toward negative Y and the pan underside at Z 0.</p>
+<div class="grid">
+<div><h3><em>01</em> &nbsp; Prepare the pan</h3><p>Select <strong>Wall screws</strong> in the <a href="../../index.html#view=models&amp;model=rat01-mini">3D view</a> to inspect the pan and all four motor plates. The side skirts are part of the pan. Fit four M3 inserts at each end of the pan, at X ±35 and Z 5 and 25. Bolt the two end plates directly to the pan with eight M3 × 6 socket screws. The spare holes at Z 35 stay empty. Fit four more inserts in the raised rim seats of the lid at X ±20 and Z 45. At each motor station use the outer pair of side holes at Y ±40 and ±60, leaving the center hole empty. Match the brass to the Ø3.8 pilots.</p></div>
+<div><h3><em>02</em> &nbsp; Set the axes</h3><p>Fit each motor to a <a href="#drive">flat N20 mount</a>, then screw the foot to the pan. Set the lower edge flush with the pan underside. Both axles sit at Z 20. Fit the wheels last.</p></div>
+<div><h3><em>03</em> &nbsp; Lock the wheels</h3><p>Print the rims face down. Tap the radial Ø1.6 pilot M2 through the rim opening. Point the set screw at the D-flat. Leave 0.5 mm between the hub and mount. Tighten gently, then stretch the TPU tire over the rim. Align all four keys, seat the rib and match the tread direction on both sides.</p></div>
+<div><h3><em>04</em> &nbsp; Fit the ends</h3><p>Use the same 80 × 50 plates and 100 mm crossbar as the <a href="../rat01/index.html#modules">Sprint</a>. Omit the lower extension strips. Mount the HC-SR04 behind the mask with 4 mm spacers across opposite corners. Check both barrels are clear. Snap the rocker into the rear opening. Insulate its tabs and route the leads sideways before fitting the rear panel.</p></div>
+<div><h3><em>05</em> &nbsp; Fill the bays</h3><p>Use insulating pads and removable strips. Fit the ESP32 at X −34 with USB toward the rear. Place the V3 at X −5.5 with USB-A forward. Center the AAA holder at X 28.75, long side along Y. Fit the two drivers at X 33, Y ±35.5. Keep solder clear of the pan.</p></div>
+<div><h3><em>06</em> &nbsp; Fit the display</h3><p>Set four inserts under the strut and two under the selected instrument. Bolt both to the panel from below. If fitting the OLED, feed its four wires through the slot and leave a short service loop. Keep the plug beside the cell and clear of all four corners. Seat the cover level. Press and start all four center screws before tightening diagonally.</p></div>
+</div>
+<p class="foot">Use the <a href="https://www.pololu.com/product/1144">52 × 37 × 13 mm holder</a> or check the fit against it. The model uses a 10 mm shaft. A <a href="https://www.pololu.com/product/1098">9 mm D-shaft</a> leaves 5.5 mm in the hub. Choose motors for the actual pack voltage and starting load. Dry-fit the wiring, terminal boots, connectors and batteries before fastening the top.</p>
+</section>
+<section id="drive">
+<div class="line"><h2>N20 motor mount · Four alike</h2><a href="../../parts/mount_n20_030_030_03.stl" download>N20 mount STL ↓</a></div>
+<div class="drive-detail">
+<a href="n20-mount.png"><img src="n20-mount.png" loading="lazy" alt="Two upper screws join the N20 gearbox to its plate. Two lower screws hold the plate to brass inserts in a section of the pan."></a>
+<div><p>Each corner has its own drive. The two small screws hold the motor to the plate. The two larger screws let you remove the whole drive without disturbing the gearbox screws.</p><p>Choose <strong>Motor mount</strong> in the <a href="../../index.html#view=models&amp;model=rat01-mini">Mini preview</a> to see the front right corner. The two brass inserts sit in the pan. The preview hides the pan and wheel to show both screw pairs.</p><p>Disconnect both supplies and the motor leads before removal.</p></div>
+</div>
+<div class="grid">
+<div><h3>01 &nbsp; Gearbox to plate</h3><p>Pass the shaft through the 3 mm plate. From the wheel side fit two M1.6 × 4 screws through the small holes 9 mm apart. Their tips project 1 mm into the gearbox. Check your <a href="https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors-rev-6-1.pdf#page=8">gearbox drawing</a> and check that the tips clear the gears.</p></div>
+<div><h3>02 &nbsp; Plate to pan</h3><p>Use the two outer holes of each foot, 20 mm apart. Fit two M3 × 6 screws with Ø6 × 0.8 mm heads into the flush M3 inserts at Z 5. The screws engage 3 mm. Leave the center hole open. Keep the motor leads clear of the brass gears.</p></div>
+<div><h3>03 &nbsp; Hub clearance</h3><p>Use Ø2.8 × 0.85 mm heads on the gearbox. The hub passes within 0.25 mm of their edges in CAD. Leave a 0.5 mm gap between hub and plate. Check for rubbing through a full revolution before fitting the other three drives. Remove the wheel first for service.</p></div>
+</div>
+</section>
+<section id="wiring">
+<div class="line"><h2>Two drivers, one per axle</h2><a href="wiring.svg">Full-size diagram ↗</a></div>
+<a href="wiring.svg"><img src="wiring.svg" alt="System wiring for the two motor drivers, controller, sonar and OLED. Pin assignments and power checks follow."></a>
+<ol>
+<li>Isolate both packs. Check polarity and the regulated <a href="https://ormix.lv/files/item_uploads/3dbb78e4807cf4a81f3845bb6ac10955.pdf">V3 5 V output</a> before connecting it to the <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html">ESP32-S3 5V pin</a> and sonar. Join all grounds. Disconnect external power before plugging USB into the controller. Check cell protection, fit and the board’s current limit.</li>
+<li>Connect the optional <a href="https://joy-it.net/en/products/SBC-OLED01">OLED</a> to 3V3, GND, GPIO8 for SDA and GPIO9 for SCL. Check the printed pin order. Run an I²C scan. Connect GPIO15 to <a href="https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf">TRIG</a>. Run ECHO through 330 Ω to a junction with 470 Ω to ground. Verify about 2.94 V at that junction for a 5 V pulse before attaching GPIO16.</li>
+<li>Take the AAA positive through a fuse near the holder and the rear switch to VM on both <a href="https://www.ti.com/product/DRV8833">DRV8833 boards</a>. Return the motor current directly to pack negative. Fit a correctly polarized 100 µF capacitor at each VM and <a href="https://www.pololu.com/docs/0J15/9">100 nF across each motor</a>. Check the four motors’ combined stall demand against the pack, wiring, fuse and DC switch rating. Check each driver’s thermal limit and sleep pin configuration.</li>
+<li>Fan GPIO4, 5, 6 and 7 out to IN1, 2, 3 and 4 respectively on both drivers. Each board feeds its own left motor on OUT1/2 and right motor on OUT3/4. Keep every output pair independent.</li>
+<li>Start with the wheels raised and all motor inputs low. Power the logic first, test the display and sonar, then switch on the drive. Pulse one side at a time. If a wheel runs backward, disconnect both packs before swapping that motor’s wires. The rocker cuts the drive only.</li>
+</ol>
+<p class="foot">Prototype layout. The editor shows manually placed fasteners as loose hardware. The custom panels have no verified joint definitions. Check retention, clearances under load and steering current on the bench. No firmware or load rating is included.</p>
+</section>
+<section id="decor">
+<div class="line"><h2>Glue-on decor</h2><a href="decor/placement.svg">1:1 placement sheet ↗</a></div>
+<p>All three RATs use the same 2 mm tiles on a 10 mm grid. Try <a href="../rat01/decor/sample.stl" download="decor-sample.stl">one of each in a single print</a> or pick individual files from <a href="../../index.html#view=parts&amp;type=decor">Parts · Decor</a>. Turn or flip the tiles to change the pattern. The RAT and 01 badges are optional.</p>
+<p>Print one STL per color for all 19 pieces. The <a href="#list">parts list</a> gives the quantities by shape and color. The set fits both the OLED and the blank plate.</p>
+<div class="decor-files">
+<a href="decor/rat01-mini-cyan.stl" download style="--swatch:#3ef4e4">Cyan · 4×</a>
+<a href="decor/rat01-mini-ivory.stl" download style="--swatch:#edf1e8">Ivory · 1×</a>
+<a href="decor/rat01-mini-pink.stl" download style="--swatch:#ff2951">Pink · 9×</a>
+<a href="decor/rat01-mini-slate.stl" download style="--swatch:#53617a">Slate · 5×</a>
+</div>
+<div class="decor-guide">
+<a href="decor/placement.svg"><img src="decor/placement.svg" loading="lazy" alt="Mini trim positions on the lid and end panels, shown at full scale on A4 landscape."></a>
+<div><h3>Fit before gluing</h3><p>Use the current panels. Earlier reliefs and vent patterns differ. Print the sheet at 100% and check the 50 mm line. Dry-fit the tiles, then spread a thin film of compatible adhesive on their backs.</p>
+<p>Arrange the four grilles in two mirrored pairs on the rear deck. Flip the left pair and the left display strip to match the slots in the lid. Check every opening against a light before gluing.</p></div>
+</div>
+<p class="foot">The color sets contain only the glue-on pieces. Print the crossbrace in pink and the four rims in cyan. Print the four screw retainers in yellow. Keep adhesive away from slots, sensors and fasteners. The fine markings in the render are optional.</p>
+</section>
+<section id="list">
+<div class="line"><h2>Parts list</h2><a href="bom.csv" download>Download CSV ↓</a></div>
+<p>Stock links download STLs. Modified pieces link to the model and their individual OBJ files. Open a catalog entry for dimensions and connection details.</p>
+<table aria-label="Mini parts list">
+<tr><th>Qty</th><th colspan="2">Stock</th></tr>
+<tr><td>1</td><td><a href="../../parts/strut_holes-a_nut-f_100_10_10.stl">100 mm strut</a></td><td>Crossbrace with insert seats facing down</td></tr>
+<tr><td>4</td><td><a href="../../parts/retainer_m3_030_010_005.stl">M3 retainer</a></td><td>One per corner. Load the spring and center screw first.</td></tr>
+<tr><td>1</td><td><a href="../../parts/plate_sonar_080_050_007.stl">Sonar mask</a></td><td>Front</td></tr>
+<tr><td>1</td><td><a href="../../parts/plate_switch_080_050_006.stl">Switch panel</a></td><td>Rear. Snap the switch directly into the lip.</td></tr>
+<tr><td>1</td><td><a href="../../parts/bezel_ssd1306_030_029_004.stl">OLED protective bezel</a></td><td>Fit over the glass with the striped edge forward</td></tr>
+<tr><td>4</td><td><a href="../../parts/mount_n20_030_030_03.stl">N20 flat mount</a></td><td>Two M1.6 face screws per motor</td></tr>
+<tr><td>4</td><td><a href="../../parts/wheel_n20_038_038_014.stl">38 mm D-shaft wheel</a></td><td>Tap M2 through the hub before fitting</td></tr>
+<tr><td>4</td><td><a href="../../parts/tire_sport_048_048_014.stl">48 mm sport tire</a></td><td>Flexible TPU with four drive keys</td></tr>
+<tr><td>1</td><td><a href="../../parts/mount_ssd1306_044_034_020.stl">30° display cradle</a></td><td>36 mm mounting centers</td></tr>
+<tr><th>Qty</th><th colspan="2">Decor</th></tr>
+<tr><td>4</td><td><a href="../../parts/decor_grille_040_020_002.stl">Grille · 40 × 20</a></td><td>4× Slate · Three open slots. Stack in rows or flip one grille to form a chevron pair.</td></tr>
+<tr><td>9</td><td><a href="../../parts/decor_strip_030_010_002.stl">Strip · 30 × 10</a></td><td>1× Slate, 8× Pink · Use as a vent, edge trim or warning stripe. Turn upright for narrow rails.</td></tr>
+<tr><td>4</td><td><a href="../../parts/decor_mark_010_010_002.stl">Marker · 10 × 10</a></td><td>4× Cyan · One diagonal slash. Flip for the opposite angle or repeat in a row.</td></tr>
+<tr><td>1</td><td><a href="../../parts/decor_rat_046_016_002.stl">RAT lettering</a></td><td>1× Ivory · Optional badge. A shared baseline holds the three letters together.</td></tr>
+<tr><td>1</td><td><a href="../../parts/decor_digits_027_016_002.stl">01 numerals</a></td><td>1× Pink · Optional badge. Leave a 3 mm gap after the lettering.</td></tr>
+<tr><th>Qty</th><th colspan="2">Modified</th></tr>
+<tr><td>1</td><td><a href="../../index.html#view=models&amp;model=rat01-mini">Motor pan</a></td><td><a href="variants/pan.obj" download>pan.obj</a></td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=models&amp;model=rat01-mini">Service panel</a></td><td><a href="variants/fairing.obj" download>fairing.obj</a></td></tr>
+<tr><th>Qty</th><th colspan="2">Catalog</th></tr>
+<tr><td>8</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06_slim">M3 × 6 ultra-low head screw</a></td><td>Ø6 × 0.8 mm heads. Two per N20 foot.</td></tr>
+<tr><td>8</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m1p6_04_pan">M1.6 × 4 micro pan head</a></td><td>Two per gearbox. Ø2.8 × 0.85 mm heads. Check allowable thread depth.</td></tr>
+<tr><td>26</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06">M3 × 6 socket screw</a></td><td>Includes four lid screws and eight cover screws</td></tr>
+<tr><td>34</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04">M3 × 4 brass insert</a></td><td>Includes four lid sockets and eight retainer seats. Check actual insert fit.</td></tr>
+<tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=motor_n20">N20 D-shaft gearmotor</a></td><td>Matched gear ratios without encoders</td></tr>
+<tr><td>2</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_drv8833">DRV8833 breakout</a></td><td>One per axle</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_esp32_s3_devkitc_1">ESP32-S3-DevKitC-1</a></td><td>Left bay</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_hc_sr04">HC-SR04</a></td><td>Behind the front mask</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=display_ssd1306_096">SSD1306 OLED 0.96″</a></td><td>Four-pin I²C version for 3.3 V</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_kcd1">KCD1-101</a></td><td>Drive switch with suitable DC rating</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_18650_battery_shield_v3">18650 shield V3</a></td><td>Regulated 5 V logic feed</td></tr>
+<tr><th>Qty</th><th colspan="2">Hardware</th></tr>
+<tr><td>4</td><td>M3 return spring</td><td>Target ID 3.7 mm, OD 4.2 mm, free length 6 mm, solid height ≤1.2 mm. Check return on the test print.</td></tr>
+<tr><td>4</td><td>M2 × 3 flat point set screw</td><td>One per shaft flat</td></tr>
+<tr><td>2</td><td>M1.4 × 14 screw with nut</td><td>Diagonal sonar mounting holes</td></tr>
+<tr><td>2</td><td>M1.4 insulating spacer</td><td>4 mm long and Ø4 mm max</td></tr>
+<tr><td>4</td><td>M1.6 × 6 low head screw</td><td>OLED and bezel. Head ≤1 mm high and Ø3 mm max</td></tr>
+<tr><td>1</td><td>Pair of low-profile insulated sockets</td><td>ESP32 header rows</td></tr>
+<tr><td>1</td><td>Insulating pad and removable mounting tape kit</td><td>Secure boards and battery holder</td></tr>
+<tr><th>Qty</th><th colspan="2">Power</th></tr>
+<tr><td>1</td><td>Flat 3 × AAA holder with leads</td><td>52 × 37 × 13 mm in right bay</td></tr>
+<tr><td>3</td><td>Matched AAA NiMH cells</td><td>Drive supply</td></tr>
+<tr><td>1</td><td>Compatible 18650 cell</td><td>Use a protected system matched to the V3 and verify actual cell length</td></tr>
+<tr><td>1</td><td>Inline fuse and holder</td><td>Size for measured drive current and wiring</td></tr>
+<tr><td>2</td><td>Insulated right-angle terminals</td><td>Match rocker tabs and check rear clearance</td></tr>
+<tr><td>2</td><td>Polarized two-pin connector pair</td><td>Separate logic and drive disconnects</td></tr>
+<tr><td>1</td><td>Four-pin cable with disconnect</td><td>OLED service loop</td></tr>
+<tr><td>1</td><td>330 Ω 1% resistor</td><td>ECHO series</td></tr>
+<tr><td>1</td><td>470 Ω 1% resistor</td><td>GPIO16 to ground</td></tr>
+<tr><td>2</td><td>100 µF capacitor rated ≥10 V</td><td>One per motor board near VM</td></tr>
+<tr><td>4</td><td>100 nF ceramic capacitor</td><td>One across each motor</td></tr>
+<tr><td>1</td><td>Wire and insulation kit</td><td>Twist motor pairs and secure all leads</td></tr>
+<tr><th>Qty</th><th colspan="2">Tool</th></tr>
+<tr><td>1</td><td>2.5 mm hex key</td><td>Assembly and lid release</td></tr>
+<tr><th>Qty</th><th colspan="2">Finish</th></tr>
+<tr><td>1</td><td>Adhesive compatible with the printed material</td><td>Test on scrap first. Use a thin film for the separate trim.</td></tr>
+</table>
+</section>
+</main>
+</html>

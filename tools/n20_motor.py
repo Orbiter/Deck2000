@@ -165,6 +165,8 @@ def placement(center):
     x, y, z = (round(-v, 5) or 0 for v in center)
     return dict(kind='motor', drive='n20-d-3x2.5', thread='M1.6', diameter=1.6, pitch=PITCH,
                 shaftEnds=[[x, y, round(z-10, 5)]], seat=[x, y, z],
+                relatedParts={'wheel_n20_038_038_014':'38 mm D-shaft wheel',
+                              'tire_sport_048_048_014':'48 mm tire'},
                 mounts=[dict(mount=MOUNT, label='Flat face mount', mountSeat=[0, SEAT_Y, PLATE/2]),
                         dict(mount=ANGLE, label='Right-angle mount', mountSeat=[0, 2.5, -12])])
 
@@ -190,7 +192,7 @@ def generate():
         credit='Deck2000 · Original mesh based on the Pololu micro metal gearmotor drawing, page 8, and reference photo',
         source=SOURCE, license='Mesh notes',
         changes='Illustrative gears, posts, can and terminals. Check the gearbox length and screw depth on your motor.',
-        placement=placement(center))
+        placement=dict(placement(center),mountModels=['rat01-mini']))
     colors = dict(COLORS, pcb='294b46', socket='faf0db', magnet='39383b', chip='191c22')
     text, center = export('N20 micro metal gearmotor with 12 CPR encoder', encoded, colors)
     (helpers/(ENCODER+'.obj')).write_text(text, encoding='utf-8')

@@ -10,6 +10,7 @@ from variant_mesh import DOCS, save_obj, save_stl
 MOTOR = 'motor_tt_dual_shaft'
 DRIVE = 'tt-double-flat-5.4x3.6'
 MOUNT = 'mount_tt_030_038_03'
+SADDLE = 'mount_tt_saddle_036_027_007'
 SOURCE = 'https://www.electronicoscaldas.com/datasheet/TGP01D-A130_TT-Motor.pdf'
 COLORS = dict(case='ffcf0a', seam='e2a510', shaft='fff4d9', steel='aeb7c2',
               cap='252733', clip='e0e5e9', brass='dda447', dark='504f4a')
@@ -109,6 +110,22 @@ def mount():
     return part-slot
 
 
+def saddle():
+    """Local X runs toward the axle. Print flat, lips up. Reversible top to bottom."""
+    # The 1.5 mm web takes the place of loose washers. Both lips clear
+    # the 22.5 mm housing by .25 and stop before the Sprint shelf ledge.
+    web = CrossSection.square((32,23),center=True).offset(2,quality=32)
+    part = web.extrude(1.5).translate((13,0,0))
+    for sign in (-1,1):
+        # Relieve both rear corners for the Sprint's shelf supports.
+        part -= box(23,sign*14,-1,20,5,4)
+        part += box(4.5,sign*12.5,1.4,14,2,5.6)
+        part -= cyl(0,sign*PITCH/2,-1,1.45,4)
+    part -= cyl(-22.2-HOLE_X,0,-1,2.55,4)
+    part -= cyl(AXLE_X-HOLE_X,0,-1,8.2,4)
+    return part
+
+
 def generate():
     helpers = DOCS/'helpers'
     text, (cx, cy, cz) = export('TT motor with dual output shaft', motor(), COLORS)
@@ -122,15 +139,22 @@ def generate():
     entries[MOTOR] = dict(
         name='TT motor · Dual shaft', facetName='Servos, Motors & Drivers', spec='69.2 × 22.5 × 36.8 mm',
         previewRotation=[90, 0, 60],
-        description='Twin 5.4 mm output ends with 3.6 mm flats. Two Ø3 mm chassis bores on 17.5 mm centers. Use the TT side mount.',
+        description='Twin 5.4 mm output ends with 3.6 mm flats. Two Ø3 mm chassis bores on 17.5 mm centers. Use the flat strut mount or the side-panel saddle.',
         credit='Deck2000 · Original layout mesh based on the TGP01D-A130 drawing and reference photo',
         source=SOURCE, license='Mesh notes',
         changes='Simplified case details, clip, terminals and motor can. Check your motor revision before printing.',
         placement=dict(kind='motor', drive=DRIVE, shaftEnds=[local(AXLE_X, 0, z) for z in ENDS],
                        diameter=3, pitch=PITCH, seat=local(HOLE_X, 0, -HALF),
-                       mount=MOUNT, mountSeat=[0, SEAT_Y, PLATE/2],
-                       mountModels=['rat01','rat01-pack']))
+                       oppositeSeat=local(HOLE_X,0,HALF),
+                       mounts=[dict(mount=MOUNT,label='Flat strut mount',mountSeat=[0,SEAT_Y,PLATE/2]),
+                               dict(mount=SADDLE,label='Side-panel saddle',mountSeat=[-13,0,-2])],
+                       mountModels=['rat01','rat01-pack','rat01-deck','rat01-sprint']))
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+
+    support = saddle()
+    save_obj(DOCS/'parts'/(SADDLE+'.obj'), support,
+             'TT gearbox saddle for a 2 mm panel. Print with lips up. Fit the flat web against the panel, large hole around the axle. Use two M2.5 × 25 screws on 17.5 mm centers and two nuts.')
+    save_stl(DOCS/'parts'/(SADDLE+'.stl'),support,SADDLE)
 
     plate = mount()
     save_obj(DOCS/'parts'/(MOUNT+'.obj'), plate,

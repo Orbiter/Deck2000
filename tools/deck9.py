@@ -5,6 +5,8 @@ from math import cos, sin, pi
 
 from manifold3d import CrossSection as Section, Manifold as Solid
 
+import brand
+from deck9_layout import TRAY, SPACER, HEIGHT, PI, POWER, STATIONS, holes, location
 from pcb import ROOT, box, cyl, export, legend
 from variant_mesh import DOCS, blank, save_obj, save_stl
 
@@ -13,7 +15,10 @@ NAME = '9″ HDMI touch monitor · PCB800168'
 SOURCE = 'https://de.aliexpress.com/item/1005006015186751.html'
 MODEL = 'deck9'
 SIDE = 'mount_deck9_side_040_160_019'
-TRAY = 'mount_deck9_tray_192_145_03'
+FRONT_BOLT = 'screw_m2p5_06_csk'
+BOARD_BOLT = 'screw_m2p5_06_small'
+REAR = -6.5
+HEAD_TOP = -3.65
 RAIL = 'strut_holes-a_nut-f_200_10_10'
 # Measure the assembled LCD and bonded digitizer before printing. Keep the rear
 # datum and outer part dimensions fixed when adjusting the retaining lip.
@@ -36,7 +41,7 @@ def slot(x, y, z, w, d, h, r=1.2):
 
 def cheek():
     # Right-hand part in assembly coordinates. Turn a second copy 180° about Z.
-    # A bridge across each rail joins the outer spine to two verified insert seats.
+    # The screw lands and gussets share the flat Z=9 rim, the print bed in the STL.
     if not 6 <= STACK <= 9:
         raise ValueError('Rework the lip for a stack outside 6–9 mm')
     outline = [(76,-78),(78,-80),(109,-80),(116,-73),(116,73),(109,80),(78,80),(76,78)]
@@ -46,11 +51,10 @@ def cheek():
     body -= box(0,0,-11,192.6,140,21)          # tray ends at X=96
     for side in (-1, 1):
         body -= box(0,side*76,-11,200.6,12.4,11)  # clear the rail ends
-        body -= box(0,side*76,3,200.6,12.4,8)
-        gusset = polygon([(82,70),(96.4,65),(99,65),(99,71),(82,71)],0,3)
+        gusset = polygon([(82,70),(96.4,65),(99,65),(99,71),(82,71)],0,9)
         body += gusset if side == 1 else gusset.mirror((0,1,0))
         for x in (80,90):
-            body -= cyl(x,side*75,-1,1.8,5)
+            body -= cyl(x,side*75,-1,1.8,11)
         # Blind insert seats for an external hinge or bracket, clear of the glass.
         bore = cyl(0,0,0,1.9,7).rotate((0,-90,0)).translate((117,side*50,0))
         body -= bore
@@ -66,19 +70,60 @@ def cheek():
 def tray():
     # Edges enter the stock 3.2 mm grooves by 2.5 mm. The cutouts are open
     # toward the lower rail so the cables can be laid in without threading.
-    plate = box(0,0,-6.5,192,145,3)
+    plate = box(0,0,REAR,192,145,3)
     for x,w in [(0,48),(76,17)]:
         plate -= slot(x,-69,-7,w,24,5,3)
     # Vent banks and paired tie slots beside the insulated controller pads.
     for sign in (-1,1):
-        for i in range(6):
-            plate -= slot(sign*(8+i*12),49,-7,4.2,23,5,1.9)
-        for x in (29,42,55):
+        # Leave solid lands beside the battery posts. The negative-X bank
+        # keeps the original RAT test deck OLED slot centres.
+        top = (8,20,32,44,56,68) if sign < 0 else (8,20,32,42,57,68)
+        for x in top:
+            plate -= slot(sign*x,49,-7,4.2,23,5,1.9)
+        for x in (29,42,55 if sign < 0 else 57):
             plate -= slot(sign*x,-46,-7,4.2,16,5,1.9)
     for x in (-83,-50,-40,40,52,84):
         for y in (-19,19):
             plate -= slot(x,y,-7,3.4,11,5)
+    # The 90° head sits 0.15 mm below the LCD face. Print with the countersinks up.
+    for station in STATIONS:
+        for x,y in holes(station):
+            land = cyl(x,y,REAR,4,3)
+            if (land-plate).volume() > 1e-5:
+                raise ValueError(f'{station} hole at {x},{y} too close to a slot')
+            plate -= cyl(x,y,REAR-1,1.5,5)
+            plate -= Solid.cylinder(2,1.25,3.25,quality=32).translate((x,y,HEAD_TOP-1.5))
     return plate
+
+
+def hardware(entries):
+    """Reusable purchased parts, with clearance envelopes in place of threads."""
+    def hexagon(z, flats, h):
+        return Solid.cylinder(h,flats/3**.5,quality=6).translate((0,0,z))
+
+    post = hexagon(0,5,HEIGHT)-cyl(0,0,-1,1.27,HEIGHT+2)
+    flat = cyl(0,0,0,2.35,.4) + Solid.cylinder(1.1,2.35,1.25,quality=32).translate((0,0,.4))
+    flat += cyl(0,0,1.5,1.25,4.5)
+    for angle in (0,90):
+        flat -= box(0,0,-.1,2.6,.55,1).rotate((0,0,angle))
+    cap = cyl(0,0,-2.5,1.9,2.5) + cyl(0,0,0,1.25,6) - hexagon(-2.6,2,1.4)
+    for key, part, title, spec, text, source in [
+        (SPACER,post,'M2.5 × 20 female standoff','5 mm AF · M2.5 both ends',
+         'Raise each PCB on four posts. Fit the screws from the display side first, then attach the board from the rear.',
+         'https://www.harwin.com/products/R25-1002002'),
+        (FRONT_BOLT,flat,'M2.5 × 6 countersunk screw','DIN 965 · 90° · Ø4.7 mm',
+         '6 mm overall, including the head. Seat flush or below the tray surface and check against a straightedge before fitting the LCD.',
+         'https://www.westfieldfasteners.co.uk/Datasheets/ScrewBolt_PhilCsk_M.pdf'),
+        (BOARD_BOLT,cap,'M2.5 × 6 small head screw','Ø3.8 × 2.5 mm head · 2 mm hex',
+         '6 mm under the head. The narrow head clears the cell cradle on the modelled V8. Check the screw land and holder on your board.',
+         'https://www.nbk1560.com/products/specialscrew/nedzicom/socketheadcapscrew/SNSS-SD/SNSS-M2.5-SD/SNSS-M2.5-6-SD/')]:
+        save_obj(ROOT/(key+'.obj'), part, title+'. '+text)
+        entries[key] = dict(name=title, facet='screw', facetName='Screws & Nuts',
+                            spec=spec, description=text, source=source,
+                            credit='Deck2000 · Original procedural geometry',
+                            license='Mesh notes', licenseId='deck9_hardware',
+                            changes='Simplified threads and drive details. Verify the actual hardware.',
+                            color='#bec9d4', placement=dict(kind='manual', mountModel=MODEL))
 
 
 def artwork(g):
@@ -180,7 +225,7 @@ def monitor():
     return g
 
 
-def assembly(center):
+def assembly(center, entries):
     items, joints = [], []
     def add(name, part, pos, rotation, color):
         items.append(dict(id=name, part=part, position=pos, rotation=rotation, color=color))
@@ -193,18 +238,75 @@ def assembly(center):
                 joints.append(dict(id=f'{name}-{row}-{port}',kind='insertScrew',
                                    through=dict(instance=name,port=through),
                                    seat=dict(instance=row,port=seat),
-                                   insert='insert_m3_04',screw='screw_m3_06'))
+                                   insert='insert_m3_04',screw='screw_m3_12'))
     add('lower',RAIL,[0,-75,-5],[-90,0,0],'#354450')
     add('upper',RAIL,[0,75,-5],[-90,0,180],'#354450')
     add('tray',TRAY,[0,0,-5],[0,0,0],'#24303b')
+    items.append(dict(id='nameplate',part=brand.WIDE,position=[0,-75,1],rotation=[0,0,0]))
     items.append(dict(id='monitor',helper=ID,position=center,rotation=[0,0,0]))
+    for station,key in [('pi',PI), ('battery',POWER)]:
+        placement = entries[key]['placement']
+        x,y,z = location(placement)
+        items.append(dict(id=station, helper=key, position=[x,y,round(z-5,5)],
+                          rotation=placement['mountRotation']))
+        # The M2.5 hardware uses threaded standoffs, not insert joints.
+        board_face = REAR-HEIGHT-1.6-(.04 if key == PI else 0)
+        for i,(x,y) in enumerate(holes(station),1):
+            for label,asset,z,flip in [('post',SPACER,REAR-HEIGHT/2,0),
+                                       ('base',FRONT_BOLT,HEAD_TOP-3,180),
+                                       ('cap',BOARD_BOLT,board_face+(6-2.5)/2,0)]:
+                items.append(dict(id=f'{station}-{label}-{i}', helper=asset,
+                                  position=[x,y,round(z,5)], rotation=[flip,0,0], color='#bdc9d4'))
     model = {'$schema':'../../../tools/model.schema.json', 'version':1, 'id':MODEL,
              'name':'Deck 9 · HDMI touch frame', 'units':'mm',
-             'description':f'232 × 160 × 25.7 mm open-back display frame. Slide the tray into two 200 mm rails with grooves inward. Route the ribbons through the lower notches. Set the {STACK:g} mm panel stack on 1 mm foam strips and pad the inactive edges with 0.5 mm foam. Fit the side pieces from opposite ends. Secure with eight M3 × 6 screws and 4 mm inserts. Mount the boards on insulating pads. Check the stack and cable bends before printing.',
+             'description':f'232 × 160 × 56.1 mm with a Raspberry Pi 4B and an empty dual 18650 V8 holder. Fit eight 20 mm standoffs with M2.5 × 6 countersunk screws from the screen side. Check that the heads sit flush. Slide the tray into the inward-facing grooves. Route both ribbons through the lower notches. Seat the {STACK:g} mm panel on 1 mm foam and pad its inactive edges with 0.5 mm foam. Fit both sides with eight M3 × 12 screws and 4 mm inserts. Fit the display boards on insulating pads, then the Pi and V8 with M2.5 × 6 small head screws. Check the V8 hole pitch and cable bends on your kit.',
              'instances':items, 'mechanics':dict(version=1,joints=joints)}
     path = DOCS/'models'/MODEL
     path.mkdir(exist_ok=True)
     (path/'model.json').write_text(json.dumps(model,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+
+
+def template(plate):
+    """Rear view at actual size, generated from the same through-cut contours."""
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">',
+           '<title>Deck 9 · Rear mounting template</title>',
+           '<style>@page{size:A4;margin:0}text{font-family:Arial,sans-serif;font-size:3.5px;fill:#162535}'
+           '.h{font-weight:bold;font-size:6px}.k{font-weight:bold;font-size:3.6px;letter-spacing:.2px}</style>',
+           '<rect width="210" height="297" fill="white"/>',
+           '<text x="10" y="16" class="k">DECK2000.org   /   DECK 9</text>',
+           '<text x="10" y="26" class="h">Rear mounting template</text>',
+           '<text x="10" y="34">A4 · Print at 100% without scaling. Check the 50 mm line before marking holes.</text>',
+           '<path d="M149 17v5m0-2.5h50m0-2.5v5" stroke="#142739" stroke-width=".3"/>',
+           '<text x="174" y="26" text-anchor="middle">50 mm</text>',
+           '<text x="105" y="47" text-anchor="middle" class="k">TOP   /   USB + ETHERNET</text>',
+           '<g transform="translate(105 125) scale(-1 -1)">']
+    for outline in plate.slice(REAR+.5).to_polygons():
+        points = ' '.join(f'{x:.2f},{y:.2f}' for x,y in outline)
+        svg.append(f'<polygon points="{points}" stroke="#8495a2" stroke-width=".2" fill="none"/>')
+    for station,width,height,cx,cy,color in [
+            ('battery',48,100,66,.25,'#007669'), ('pi',56,85,-6,8,'#a84408')]:
+        svg.append(f'<rect x="{cx-width/2}" y="{cy-height/2}" width="{width}" height="{height}" '
+                   f'rx="4" fill="{color}" fill-opacity=".08" stroke="{color}" stroke-width=".4"/>')
+        for x,y in holes(station):
+            svg.append(f'<g transform="translate({x} {y})" stroke="{color}" stroke-width=".25">'
+                       '<circle r="1.5" fill="white"/><path d="M-3.5 0h7M0 -3.5v7"/></g>')
+    svg += ['</g>',
+            '<g text-anchor="middle">',
+            '<text x="39" y="112" class="h" style="fill:#007669">V8</text>',
+            '<text x="39" y="119">33 × 94.5 mm</text>',
+            '<text x="111" y="112" class="h" style="fill:#a84408">Pi</text>',
+            '<text x="111" y="119">49 × 58 mm</text>',
+            '<text x="105" y="205" class="k">BOTTOM   /   RIBBON EXIT</text></g>',
+            '<text x="10" y="220" class="h">Fit the posts before the screen</text>',
+            '<text x="10" y="230">1   Check the crosses against the actual PCB holes. V8 dual holders vary. The outlines show the boards only.</text>',
+            '<text x="10" y="238">2   The eight Ø3 holes have 90° countersinks on the opposite face, towards the LCD.</text>',
+            '<text x="10" y="246">3   Use M2.5 × 6 countersunk screws and 20 mm female standoffs. Check that no head stands proud.</text>',
+            '<text x="10" y="254">4   Fit the display boards and cables first. Keep both ribbons clear of the posts.</text>',
+            '<text x="10" y="262">5   Attach the Pi and V8 from the rear with M2.5 × 6 screws. Check the Ø3.8 heads against the cell cradle.</text>',
+            '<path d="M10 271h190" stroke="#8495a2" stroke-width=".25"/>',
+            '<text x="10" y="280">Pi 2B / 3B / 4B / 5   ·   Dual 18650 V8   ·   Mechanical fit only. Check the power budget separately.</text>',
+            '</svg>']
+    (DOCS/'models'/MODEL/'mounting.svg').write_text('\n'.join(svg)+'\n', encoding='utf-8')
 
 
 def generate():
@@ -217,10 +319,13 @@ def generate():
             if (part ^ other).volume()>1e-5:
                 raise ValueError('Frame interference at piece '+str(i))
     for key, part, description in [
-            (SIDE,side,'Deck 9 side rail. Print two with the outer edge down. Turn the second 180 degrees. Four M3 screws join each side to the struts. Outer insert seats are 100 mm apart.'),
-            (TRAY,plate,'Deck 9 controller tray. Slide both long edges into the 200 mm strut grooves. Place the cable notches at the bottom, narrow notch on the right as seen from the front. Use insulating pads and secure the leads through the paired slots.')]:
+            (SIDE,side,'Deck 9 side rail. Print two as oriented in the STL, flat rim and screw lands down, without supports. Turn the left rail 180 degrees for assembly. Use four M3 × 12 socket head screws per side. Outer insert seats are 100 mm apart.'),
+            (TRAY,plate,'Deck 9 tray. Print flat with the eight head recesses up, facing the LCD. Use M2.5 × 6 countersunk screws here, 20 mm female standoffs and M2.5 × 6 small heads at the boards. Pi 2B, 3B, 4B or 5 on 58 × 49 mm centres. Dual 18650 V8 on estimated 94.5 × 33 mm centres. Check your board. Keep the narrow cable notch on the right as seen from the front.')]:
         save_obj(DOCS/'parts'/(key+'.obj'), part, description)
-        save_stl(DOCS/'parts'/(key+'.stl'), part, 'Deck2000 '+key+' in mm')
+        # Keep the OBJ and port axes in assembly coordinates. Put the rim on
+        # the bed for printing, so the lip and both screw tabs start on layer 1.
+        printable = part.rotate((180,0,0)).translate((-76,80,9)) if key == SIDE else part.translate((96,72.5,-REAR))
+        save_stl(DOCS/'parts'/(key+'.stl'), printable, 'Deck2000 '+key+' in mm')
     text, pivot = export(NAME,groups,COLORS)
     center = [round(v,5) or 0 for v in pivot]
     (ROOT/(ID+'.obj')).write_text(text, encoding='utf-8')
@@ -235,8 +340,10 @@ def generate():
         placement=dict(kind='monitor',seat=[-center[0],-center[1],round(-3.5-center[2],5)],
                        mount=TRAY,mountSeat=[0,0,1.5],label='Controller tray',mountModel=MODEL,
                        relatedParts={SIDE:'Side rail × 2',RAIL:'200 mm strut × 2'}))
-    path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    assembly(center)
+    hardware(entries)
+    path.write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    assembly(center, entries)
+    template(plate)
 
 
 if __name__ == '__main__':

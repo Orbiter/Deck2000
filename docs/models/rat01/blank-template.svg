@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img" aria-labelledby="name">
+<title id="name">RAT-01 instrument plate and mounting holes · 1:1 in millimeters</title>
+<style>
+text{font:3.5px system-ui,sans-serif;fill:#16202e}
+.heading{font:bold 4.5px system-ui,sans-serif}
+.mono{font:3.4px monospace;fill:#225d73}
+.line{fill:none;stroke:#1b2b36;stroke-width:.2}
+.guide{fill:none;stroke:#006d84;stroke-width:.16}
+</style>
+<rect width="210" height="297" fill="white"/>
+<text x="20" y="24" class="heading">RAT–01   /   INSTRUMENT PANEL</text>
+<text x="20" y="32" class="mono">ROVER   +   SPRINT   +   MINI      /      1:1    MM</text>
+<path d="M140 25h50m-50 -2v4m50 -4v4" class="line"/>
+<text x="165" y="32" text-anchor="middle">50 mm</text>
+<text x="20" y="47">Print on A4 at 100%. Measure the 50 mm line before transferring any centers.</text>
+<text x="20" y="67" class="heading">01   BLANK PLATE</text>
+<text x="116" y="67" class="heading">02   MOUNTING SURFACE</text>
+<defs>
+<path id="outline" d="M-19 -17H19L22 -14V14L19 17H-19L-22 14V-14Z"/>
+<path id="centers" d="M-21 0h6M-18 -3v6M15 0h6M18 -3v6"/>
+</defs>
+<g transform="translate(57 105)">
+<use href="#outline" class="line"/>
+<g class="guide">
+<circle cx="-18" r="1.9"/><circle cx="18" r="1.9"/>
+<use href="#centers"/>
+<path d="M-22 -18v-6m44 6v-6m-44 2h44m-45 5h-6m6 34h-6m2 -34v34"/>
+<path d="M-18 4v22M18 4v22m-36 -2h36"/>
+</g>
+<g text-anchor="middle"><text y="-24">44</text><text x="-31" y="1">34</text><text y="29">36</text></g>
+</g>
+<g transform="translate(151 105)">
+<use href="#outline" class="line" stroke-dasharray="1 1"/>
+<g class="guide">
+<circle cx="-18" r="1.8"/><circle cx="18" r="1.8"/>
+<use href="#centers"/>
+<path d="M-6 -16H6L8 -14V-10L6 -8H-6L-8 -10V-14Z"/>
+<path d="M-1 0h2M0 -1v2"/>
+</g>
+<text y="-21" text-anchor="middle" class="mono">REAR</text>
+<text y="24" text-anchor="middle" class="mono">FRONT / SONAR</text>
+</g>
+<text x="20" y="146" class="mono">UNDERSIDE   /   6 mm STOCK</text>
+<text x="116" y="146" class="mono">TOP VIEW   /   CHASSIS</text>
+<text x="20" y="155">Cut 3 × 3 mm corners. Mark two Ø3.8 mm</text>
+<text x="20" y="161">blind pilots 36 mm apart. Stop at 4.6 mm.</text>
+<text x="20" y="167">Check the pilot size for your M3 × 4 inserts.</text>
+<text x="116" y="155">Drill two Ø3.6 mm through holes.</text>
+<text x="116" y="161">For the OLED only, cut a 16 × 8 mm slot</text>
+<text x="116" y="167">12 mm behind center. Clip corners by 2 mm.</text>
+<path d="M20 183H190" class="line"/>
+<text x="20" y="196" class="heading">ALIGNMENT</text>
+<text x="20" y="206">Measure from the center of the lid. Set X to zero, with the sonar facing you.</text>
+<text x="20" y="213">Move toward the front by 47 mm on the Rover, 38 mm on the Sprint or 26 mm on the Mini.</text>
+<text x="20" y="220">The printed lids already include the holes. The test deck uses the existing rear vent slots.</text>
+<text x="20" y="234">Attach either part from below with two M3 × 6 screws. Check engagement before tightening.</text>
+<text x="20" y="274" class="mono">DECK2000    /    https://orbiter.github.io/Deck2000/</text>
+</svg>

@@ -92,6 +92,8 @@ def audit(data, docs, helpers):
     for name, spec in data['profiles'].items():
         seat = spec['kind'] == 'insertSeat'
         dimensions = {'diameter','depth'}
+        if not seat and 'minEngagement' in spec:
+            dimensions.add('minEngagement')
         if seat and 'wallThickness' in spec:
             dimensions.add('wallThickness')
         require(set(spec) == {'kind'} | dimensions | ({'accepts'} if seat else set()) and

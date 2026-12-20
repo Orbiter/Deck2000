@@ -52,6 +52,20 @@
       "color": "#344251"
     },
     {
+      "id": "nameplate",
+      "part": "decor_deck2000_080_010_002",
+      "position": [
+        90,
+        0,
+        6
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ]
+    },
+    {
       "id": "matrix",
       "helper": "display_ws2812b_16x16",
       "position": [

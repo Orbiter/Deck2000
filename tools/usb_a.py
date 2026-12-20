@@ -10,7 +10,7 @@ from variant_mesh import DOCS, save_obj, save_stl
 ID = 'electronics_usb_a_2_wire'
 NAME = 'USB 2.0 Type-A · Snap-in power socket'
 SOURCE = 'https://www.adafruit.com/product/6072'
-PART = 'connector_usb-a_024_015_018'
+FIT = 'connector_usb-a_024_015_018'
 MOUNT = 'mount_usb-a_030_040_03'
 COLORS = dict(case='25272c', metal='ced0ca', tongue='35363b', contact='d2ad64',
               red='d52f3a', black='242329')
@@ -76,11 +76,11 @@ def generate():
     for solid in [replica, *(s for solids in groups.values() for s in solids)]:
         if (frame ^ solid.translate((0, 0, PLATE))).volume() > 1e-6:
             raise ValueError('USB-A socket intersects plate')
-    for name, solid, text in [
-            (PART, replica, 'USB 2.0 Type-A snap-in socket. Print this unpowered replica to check panel fit. For the wired socket and pinout, open the Power helper.'),
-            (MOUNT, frame, 'USB 2.0 Type-A mounting plate. Feed the wires through the 20.2 x 10.2 mm opening and press the bezel flat until both clips catch. Use M3 screws on the 10 mm grid.')]:
-        save_obj(DOCS/'parts'/(name+'.obj'), solid, text)
-        save_stl(DOCS/'parts'/(name+'.stl'), solid, 'Deck2000 '+name+' in mm')
+    for folder, name, solid, text in [
+            (ROOT, FIT, replica, 'USB 2.0 Type-A snap-in socket. Print this unpowered replica to check panel fit. For the wired socket and pinout, open the Power helper.'),
+            (DOCS/'parts', MOUNT, frame, 'USB 2.0 Type-A mounting plate. Feed the wires through the 20.2 x 10.2 mm opening and press the bezel flat until both clips catch. Use M3 screws on the 10 mm grid.')]:
+        save_obj(folder/(name+'.obj'), solid, text)
+        save_stl(folder/(name+'.stl'), solid, 'Deck2000 '+name+' in mm')
     text, center = export(NAME, groups, COLORS)
     (ROOT/(ID+'.obj')).write_text(text, encoding='utf-8')
     path = ROOT/'library.json'
@@ -92,9 +92,17 @@ def generate():
         license='Mesh notes', previewRotation=[62, -10, -5],
         changes='Approximate 20 × 10 mm cutout. The bezel, body and clips are estimates. Leads shown shortened. Check your socket before printing.',
         placement=dict(kind='panelSocket', seat=[round(-v, 5) or 0 for v in center],
-                       fitPart=PART, fitSeat=[0, 0, round(-(BACK+FRONT)/2, 5)],
                        mount=MOUNT, mountSeat=[0, 0, PLATE/2], label='Mounting plate'))
-    path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    entries[FIT] = dict(
+        name='USB 2.0 Type-A · Snap-in socket fit model', facet='power', facetName='Power',
+        spec='24 × 15 × 18 mm · USB-A · Unpowered',
+        description='Print this replica to test the panel opening and side clips. Use the wired socket helper for cable clearance and wiring.',
+        source=SOURCE, credit=entries[ID]['credit'], license='Mesh notes', licenseId=ID,
+        previewRotation=entries[ID]['previewRotation'],
+        changes='Mechanical fit only. The replica omits the leads and contacts.',
+        placement=dict(kind='panelSocket', fitFor=ID, seat=[0, 0, round(-(BACK+FRONT)/2, 5)],
+                       mount=MOUNT, mountSeat=[0, 0, PLATE/2], label='Mounting plate'))
+    path.write_text(json.dumps(entries, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

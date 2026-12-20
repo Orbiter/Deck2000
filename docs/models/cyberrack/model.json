@@ -6,6 +6,7 @@
   "description": "220 × 150 × 80 mm frame with a 200 × 60 mm opening and two 60 × 60 mm bays per side. A splice joins two 100 mm lower front rails. The left rear bay holds a slim fan. The vertical 60 × 150 mm grid blade accepts electronics via mounting adapters.",
   "units": "mm",
   "instances": [
+    {"id":"nameplate","part":"decor_deck2000_080_010_002","position":[110,5,81],"rotation":[0,0,0]},
     {"id":"left-bottom","part":"strut_holes-a_nut-s_150_10_10","position":[5,75,5],"rotation":[0,0,0]},
     {"id":"left-top","part":"strut_holes-a_nut-s_150_10_10","position":[5,75,75],"rotation":[180,0,0]},
     {"id":"right-bottom","part":"strut_holes-a_nut-s_150_10_10","position":[215,75,5],"rotation":[0,0,180]},

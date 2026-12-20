@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700" role="img" aria-labelledby="name description">
+<title id="name">RAT-01 Mini wiring</title>
+<desc id="description">The V3 powers the ESP32 and sonar. Each motor board gets four shared input signals and its own pair of motors. A switched AAA supply feeds both motor boards. Ground is common. ECHO uses a voltage divider.</desc>
+<style>
+text{font:17px system-ui,sans-serif;fill:#edf3f7}
+.head{font-weight:bold;font-size:21px}
+.note{font-size:15px;fill:#b5c3d6}
+.pin{font:bold 16px monospace}
+.c{ text-anchor:middle }
+.r{ text-anchor:end }
+.board{fill:#202d43;stroke:#596983;stroke-width:1.5}
+.wire{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.hot{stroke:#ff597b}.data{stroke:#5aead8}.alt{stroke:#80aaff}.io{stroke:#ffcd62}.g{stroke:#becbd5}
+</style>
+<defs>
+<g id="ground" class="wire g"><path d="M0 0v11m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g id="motor">
+<rect x="-32" y="-25" width="64" height="50" rx="8" fill="#43506b"/>
+<path d="M-32 -18h16v36h-16z" fill="#ffcd62"/><path d="M-50 0h18" stroke="#b7c8db" stroke-width="8"/>
+<path d="M32 -8h57" class="wire io"/><path d="M32 8h57" class="wire alt"/>
+</g>
+</defs>
+<rect width="1120" height="700" rx="14" fill="#111925"/>
+<text x="30" y="39" class="head">RAT–01 MINI  /  4WD</text>
+<text x="1090" y="39" class="note r">Wire by pin name. All ground symbols connect together.</text>
+<rect x="30" y="92" width="260" height="102" rx="9" class="board"/>
+<text x="50" y="123" class="head">V3 · 18650</text>
+<text x="50" y="151" class="note">Regulated output</text>
+<text x="270" y="128" class="pin r">5V</text><text x="270" y="176" class="pin r">GND</text>
+<path d="M290 122h170M365 122V68H812V122H875" class="wire hot"/>
+<circle cx="365" cy="122" r="6" fill="#ff597b"/>
+<path d="M290 170h40" class="wire g"/><use href="#ground" x="330" y="170"/>
+<rect x="460" y="92" width="210" height="395" rx="10" class="board"/>
+<text x="477" y="128" class="pin">5V</text><text x="477" y="176" class="pin">GND</text>
+<path d="M460 170h-42" class="wire g"/><use href="#ground" x="418" y="170"/>
+<text x="565" y="256" class="head c">ESP32-S3</text>
+<text x="565" y="279" class="note c">DevKitC-1</text>
+<g class="r">
+<text x="650" y="166" class="pin">GPIO15</text><text x="650" y="216" class="pin">GPIO16</text>
+<text x="650" y="340" class="pin">3V3</text><text x="650" y="382" class="pin">GPIO8</text><text x="650" y="424" class="pin">GPIO9</text>
+</g>
+<rect x="875" y="92" width="215" height="164" rx="9" class="board"/>
+<text x="894" y="128" class="pin">VCC</text><text x="894" y="166" class="pin">TRIG</text><text x="894" y="216" class="pin">ECHO</text>
+<text x="1076" y="128" class="head r">HC-SR04</text>
+<g fill="#0e1621" stroke="#9eafbf" stroke-width="6"><circle cx="993" cy="175" r="19"/><circle cx="1051" cy="175" r="19"/></g>
+<text x="1020" y="243" class="pin c">GND</text><use href="#ground" x="1020" y="256"/>
+<path d="M670 160H875" class="wire data"/>
+<path d="M670 210h100m53 0h52M720 210v24" class="wire io"/>
+<rect x="770" y="202" width="53" height="16" fill="none" stroke="#ffcd62" stroke-width="3"/>
+<text x="796" y="193" class="pin c">330 Ω</text><circle cx="720" cy="210" r="6" fill="#ffcd62"/>
+<rect x="712" y="234" width="16" height="40" fill="none" stroke="#ffcd62" stroke-width="3"/>
+<use href="#ground" x="720" y="274"/><text x="742" y="261" class="pin">470 Ω</text>
+<rect x="875" y="304" width="215" height="183" rx="9" class="board"/>
+<text x="894" y="340" class="pin">VCC</text><text x="894" y="382" class="pin">SDA</text><text x="894" y="424" class="pin">SCL</text>
+<text x="1075" y="340" class="head r">SSD1306</text>
+<rect x="960" y="359" width="110" height="68" rx="4" fill="#101620"/>
+<path d="M971 397h19l9 -12 12 23 14 -35 10 24h24" class="wire data"/>
+<text x="1020" y="474" class="pin c">GND</text><use href="#ground" x="1020" y="487"/>
+<path d="M670 334H875" class="wire hot"/><path d="M670 376H875" class="wire data"/><path d="M670 418H875" class="wire alt"/>
+<text x="30" y="238" class="head">Repeat for each axle</text>
+<rect x="170" y="263" width="200" height="224" rx="9" class="board"/>
+<text x="270" y="294" class="head c">DRV8833</text>
+<use href="#motor" x="81" y="342"/><use href="#motor" x="81" y="422"/>
+<text x="88" y="348" class="pin c">L</text><text x="88" y="428" class="pin c">R</text>
+<text x="186" y="340" class="pin">OUT1</text><text x="186" y="360" class="pin">OUT2</text>
+<text x="186" y="420" class="pin">OUT3</text><text x="186" y="440" class="pin">OUT4</text>
+<text x="350" y="340" class="pin r">IN1</text><text x="350" y="374" class="pin r">IN2</text>
+<text x="350" y="408" class="pin r">IN3</text><text x="350" y="442" class="pin r">IN4</text>
+<text x="477" y="340" class="pin">GPIO4</text><text x="477" y="374" class="pin">GPIO5</text>
+<text x="477" y="408" class="pin">GPIO6</text><text x="477" y="442" class="pin">GPIO7</text>
+<path d="M370 334h90M370 402h90" class="wire data"/><path d="M370 368h90M370 436h90" class="wire alt"/>
+<text x="213" y="475" class="pin c">GND</text><use href="#ground" x="213" y="487"/>
+<text x="315" y="475" class="pin c">VM</text>
+<path d="M315 487v72h97l36 -20M458 559h80m68 0h100" class="wire hot"/>
+<g fill="#ff597b"><circle cx="412" cy="559" r="5"/><circle cx="458" cy="559" r="5"/></g>
+<rect x="538" y="550" width="68" height="18" stroke="#ff597b" stroke-width="3" fill="none"/>
+<text x="435" y="590" class="pin c">KCD1</text><text x="572" y="590" class="pin c">Fuse</text>
+<rect x="706" y="518" width="250" height="80" rx="9" class="board"/>
+<text x="730" y="566" class="head c">+</text><text x="930" y="566" class="head c">−</text>
+<text x="830" y="554" class="head c">3 × AAA</text><text x="830" y="578" class="note c">NiMH drive pack</text>
+<path d="M956 559h68" class="wire g"/><use href="#ground" x="1024" y="559"/>
+<text x="30" y="555" class="note">100 µF from VM to GND</text><text x="30" y="580" class="note">100 nF across each motor</text>
+<path d="M30 616H1090" stroke="#47576b"/>
+<text x="560" y="648" class="c">Share the inputs. Keep each output pair on its own motor. Disconnect external power before USB.</text>
+<text x="560" y="676" class="note c">Without warranty. Be careful and read the original documentation.</text>
+</svg>

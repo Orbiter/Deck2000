@@ -1,0 +1,67 @@
+Group,Qty,Item,Catalog ID,Use
+Stock,1,Blanking plate,plate_blank_044_034_006,Use the two instrument inserts and screws
+Stock,2,150 mm side rail,rail_side_150_015_006,One per drive panel. Fit three inserts on the flat face before bolting to the loose panel.
+Stock,4,M3 retainer,retainer_m3_030_010_005,One per corner. Load the spring and center screw first.
+Stock,2,TT gearbox saddle,mount_tt_saddle_036_027_007,Flat side against the motor wall. Use one per gearbox.
+Stock,8,60 mm strut,strut_holes-b_nut-f_060_10_10,Four uprights and four horizontal end ties. Point the Ø3.8 sockets toward the end panels.
+Stock,4,End plate,plate_end_060_080_008,Two per end. Fit the retainer above the grille.
+Stock,2,Lift bridge,handle_bridge_020_084_032,Both support the optional test deck.
+Stock,1,Switch plate,mount_kcd1_030_040_03,Front right
+Stock,1,Sensor plate,mount_vl53l0x_030_030_05,Front left
+Stock,1,Rear panel,plate_face-a_rim-a_080_100,Unmodified 100 mm plate
+Stock,1,Reversible front glide,glide_round_030_022_008,"Round skid, dome down and forward for driving."
+Decor,10,Grille · 40 × 20,decor_grille_040_020_002,"8× Orange, 2× Slate · Three open slots. Stack in rows or flip one grille to form a chevron pair."
+Decor,9,Strip · 30 × 10,decor_strip_030_010_002,"7× Yellow, 2× Cyan · Use as a vent, edge trim or warning stripe. Turn upright for narrow rails."
+Decor,10,Marker · 10 × 10,decor_mark_010_010_002,"2× Cyan, 8× Orange · One diagonal slash. Flip for the opposite angle or repeat in a row."
+Decor,1,RAT lettering,decor_rat_046_016_002,1× Ivory · Optional badge. A shared baseline holds the three letters together.
+Decor,1,01 numerals,decor_digits_027_016_002,1× Orange · Optional badge. Leave a 3 mm gap after the lettering.
+Decor,1,DECK2000.org · 80 × 10,decor_deck2000_080_010_002,"1× Nameplate · Print flat, letters up. Change from graphite to ivory at Z 1.2 mm. Glue the flat back to the panel."
+Modified,1,Floor with glide seats,frame-b_holes-a_220_150_10,glide-base
+Modified,1,Lift-off lid,frame-t_holes-a_220_150_10,lift-off
+Modified,1,Instrument panel,plate_face-a_rim-a_080_100,instrument-panel
+Modified,2,Drive panel,plate_face-a_vent_080_150_02,drive-panel
+Catalog,4,M3 × 10 socket screw,screw_m3_10,Two per rail. Recessed ends through the panel into the posts.
+Catalog,18,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Five outside and three inside each motor wall. Two more for the glide.
+Catalog,22,M3 × 4 insert for Ø4 pilots,insert_m3_04_d4,"Eight post sides, six side rim seats and eight end seats at X ±45 and ±55."
+Catalog,4,M2.5 × 25 button head,screw_m2p5_25_button,Two per TT. Head height ≤1.5 mm.
+Catalog,4,M2.5 hex nut,nut_m2p5_02,Inboard of the gearboxes. 5 mm across flats.
+Catalog,50,M3 × 6 socket screw,screw_m3_06,"Includes twelve tie screws, twelve lower end screws and eight end-to-post screws."
+Catalog,50,M3 × 4 brass insert,insert_m3_04,"Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats."
+Catalog,4,M3 hex nut,aluminium-struts_10x10_nut_hex_m3,Instrument mount bolts
+Catalog,2,Dual-shaft TT motor,motor_tt_dual_shaft,Select a 3–6 V pair compatible with driver and load
+Catalog,2,65 mm TT wheel,wheel_tt_065,Press-fit on outer flats
+Catalog,1,DRV8833 breakout,electronics_drv8833,Two drive channels
+Catalog,1,ESP32-S3-DevKitC-1,electronics_esp32_s3_devkitc_1,Controller with headers
+Catalog,1,30-row MB-102 mini breadboard,electronics_mb102_breadboard,Prototype deck
+Catalog,1,V8 dual 18650 shield,electronics_18650_battery_shield_v8,Logic power only
+Catalog,1,KCD1-101 rocker,electronics_kcd1,Motor disconnect with verified DC rating
+Catalog,1,HC-SR04,electronics_hc_sr04,Central ultrasonic pair
+Catalog,1,VL53L0X V2,electronics_vl53l0x,Front optical ranging
+Catalog,1,SG90 with lead and horn,motor_sg90,Right foam pocket
+Catalog,1,MPU6050 GY-521,electronics_mpu6050_gy521,Left foam pocket
+Extra,4,M3 return spring,,"Target ID 3.7 mm, OD 4.2 mm, free length 6 mm, solid height ≤1.2 mm. Check return on the test print."
+Extra,4,M3 × 10 low-head screw,,Three for the rocker frame and one for the optical frame
+Extra,2,M2.5 × 12 screw,,VL53L0X board and mount
+Extra,2,M2.5 hex nut,,Optical board
+Extra,2,M1.4 × 12 screw with nut,,Diagonal HC-SR04 supports
+Extra,2,4 mm insulating spacer for M1.4,,"Behind the front panel, outside diameter ≤4 mm"
+Extra,2,12 × 250 mm hook-and-loop strap,,Bond the center of each strap inside the lid for the wheels
+Extra,2,12 × 200 mm hook-and-loop strap,,Retain the AA holder inside the lid
+Extra,1,Closed-cell foam sheet,,Cut two snug spare pockets and protective covers
+Extra,1,Small protective ESD pouch,,IMU in left well
+Extra,1,Insulating mounting tape and removable fastening strips,,"Electronics, foam pockets and straps. Allow 2 mm under lid straps."
+Extra,1,Flat 3 × AA holder with leads,,57 × 48 × 17 mm under lid
+Extra,3,Matched AA NiMH cells,,Motor pack
+Extra,1,V8-compatible protected two-cell set,,Have the V8 supplied as a protected assembled system
+Extra,2,Polarized two-pin pigtail pair,,One detachable motor feed and one logic feed
+Extra,1,Inline fuse and holder,,Motor feed sized after measuring current
+Extra,2,Insulated female spade terminal,,Match actual rocker tabs
+Extra,1,330 Ω 1% resistor,,ECHO series
+Extra,1,470 Ω 1% resistor,,ECHO divider to ground
+Extra,1,100 µF capacitor rated ≥10 V,,Local motor supply reservoir
+Extra,2,100 nF ceramic capacitor,,One across each motor
+Extra,1,Set of 20 low-profile jumper leads,,Signal wiring including sonar and range leads
+Extra,1,2 m red and black stranded wire pair,,Motor and supply wiring sized to measured current
+Extra,1,Small heat-shrink and cable tie kit,,Insulation and strain relief
+Tool,1,2.5 mm hex key,,Assembly and lid release
+Finish,1,Adhesive compatible with the printed material,,Test on scrap first. Use a thin film for the separate trim.

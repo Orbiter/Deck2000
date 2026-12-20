@@ -5,6 +5,7 @@ import json
 
 from manifold3d import CrossSection as Section, Manifold as Solid
 
+import brand
 from pcb import ROOT, box, cyl, export
 from variant_mesh import DOCS, blank, save_obj, save_stl
 
@@ -197,6 +198,8 @@ def frame(key, cols, rows, entries):
                     continue
                 if (solids[label]^v).volume()>1e-5:
                     raise ValueError(f'{key}: {group} intersects {label}')
+    if cols >= 16:
+        pieces.append(dict(id='nameplate',part=brand.WIDE,position=[a+10,0,6],rotation=[0,0,90]))
     pieces.extend([dict(id='matrix',helper=matrix,position=center,rotation=[0,0,0]),
                    dict(id='guard',helper=guard,position=[0,0,0],rotation=[0,0,0])])
     desc = (f'Check the panel against the assumed {2*a} × {2*b} mm footprint and rear cable exits before printing. '+note+

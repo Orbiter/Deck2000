@@ -1,6 +1,8 @@
 """Generate Raspberry Pi layout helpers in mm. Requires manifold3d 4.0.0."""
 import json
 
+import deck9_layout
+
 from manifold3d import Manifold as Solid, OpType
 
 from pcb import ROOT, box, cyl, export
@@ -305,7 +307,8 @@ def generate():
             changes='Approximate connector bodies and components. Verify clearances on the actual board.',
             placement=dict(kind='pcb', holes=[[round(x-cx, 5), round(y-cy, 5)] for x, y in holes],
                            bottom=round(-cz, 5), diameter=diameter, fastener=fastener))
-    path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+        deck9_layout.register(key, entries[key]['placement'])
+    path.write_text(json.dumps(entries, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

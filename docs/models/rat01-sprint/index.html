@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAT-01 Sprint · Deck2000</title>
+<link rel="stylesheet" href="../rat01/guide.css">
+<style>
+body{background:#0d101b}
+em,.k,th{color:#d2ff17}
+a,summary{color:#6af4e1}
+a:hover{color:#d2ff17}
+.jump{background:#d2ff17}
+.jump:hover{background:#e8ff90}
+.hero{grid-template-columns:38% 1fr}
+.hero h1{font-size:clamp(54px,7vw,86px);letter-spacing:-.06em}
+.hero h1 em{display:block;font-style:italic}
+.service{display:grid;grid-template-columns:55% 1fr;align-items:center;gap:26px}
+@media(max-width:750px){.hero,.service{grid-template-columns:1fr}}
+</style>
+<main>
+<header><strong>Deck<em>2000</em></strong><nav><a href="../../index.html#view=models&amp;model=rat01-sprint">Sprint in 3D</a><a href="#build">Assembly</a><a href="#list">Parts list</a><a href="../rat01/index.html">Full-size RAT-01</a><a href="../rat01-mini/index.html">Mini</a></nav></header>
+<div class="hero">
+<div><div class="k">Half-width scout &nbsp; / &nbsp; 01–S</div>
+<h1>RAT–01 <em>SPRINT</em></h1>
+<p>One 100 mm crossbar lifts the whole roof. The display sits just ahead of the grip. Both batteries stay in the chassis.</p>
+<p>The Sprint keeps the big rover’s tires and rangefinder. The motor driver fits between the two gearboxes. The controller rides on a removable shelf above it.</p>
+<a class="jump" href="../../index.html#view=models&amp;model=rat01-sprint">Open the 3D model ↗</a></div>
+<a href="sprint.png"><img src="sprint.png" alt="Compact violet and lime rover with paired sonar eyes, two recessed wheels, side ducts and one purple grip"></a>
+</div>
+<section class="grid">
+<div><em>01 &nbsp; / &nbsp; BODY</em><h2>110 mm</h2><p>The 80 mm floor leaves room for the wheels. The canopy and front intakes reach the full 110 mm width, half the original 220 mm rack.</p></div>
+<div><em>02 &nbsp; / &nbsp; TIRES</em><h2>141 mm</h2><p>Half the original 282 mm across the tires. The axle sits 38.6 mm behind center. The Sprint travels with its wheels fitted.</p></div>
+<div><em>03 &nbsp; / &nbsp; ENVELOPE</em><h2>141 × 176 × 129</h2><p>Width, depth and height in mm including the glide, wheels, screw covers and grip screws. The covers stay in place when open.</p></div>
+</section>
+<section class="instruments" id="instrument">
+<a href="../rat01/options.png"><img loading="lazy" src="../rat01/options.png" alt="30 degree OLED pod with raised side guards and a striped bezel beside the flat blanking plate"></a>
+<div><div class="k">Instrument panel &nbsp; / &nbsp; 36 mm centers</div>
+<h2>OLED or blank plate</h2>
+<p>Mount the instrument at X 0, Y −38 ahead of the grip. Take the cable through the rear slot. Fit two M3 × 4 inserts under the selected part. Use two M3 × 6 screws from below.</p>
+<p><a href="../../index.html#view=models&amp;model=rat01-sprint">OLED display</a> · Seat the board with its header uphill. Place the striped edge of the bezel toward the sonar. Fit four M1.6 × 6 screws with heads up to Ø3 × 1 mm. Check that the bezel clears the glass and ribbon.</p>
+<p><a href="../../index.html#view=models&amp;model=rat01-sprint&amp;panel=blank">Blank plate</a> · The 44 × 34 × 6 mm plate replaces the entire pod. Skip the OLED, bezel, four small screws and cable. Use the recess for an asset label.</p>
+<p><a href="../../parts/plate_blank_044_034_006.stl" download>Plate STL ↓</a> &nbsp; <a href="../rat01/blank-template.svg">1:1 template</a> &nbsp; <a href="bom-blank.csv" download>Parts without OLED ↓</a> &nbsp; <a href="../../index.html#view=helpers&amp;helper=display_ssd1306_096&amp;connect=electronics_esp32_s3_devkitc_1">Wiring ↗</a></p>
+</div></section>
+<section class="service">
+<a href="service.png"><img src="service.png" alt="Lift-off canopy beside the open Sprint. The V8 pack and ESP32 share the removable upper tray."></a>
+<div><div class="k">Service access</div>
+<h2>Release the four center screws</h2>
+<p>Switch off the drive. Use a straight 2.5 mm hex key in each yellow opening, two at each end. Back out the center screws until they spring clear. Leave the side screws in place. Lift by the crossbar just far enough to unplug the OLED cable, then lift clear. In the 3D preview, select <strong>Open lid</strong> to see the sequence.</p>
+<p>Reconnect the optional cable with power off. Lower the canopy level. Press in each center screw with the key. Start all four before tightening diagonally. Check each corner. Carry the assembled rover from underneath.</p>
+<p><a href="../rat01/lock.svg">Lock cross-section</a> · <a href="../rat01/index.html#locks">Retainer assembly</a> · <a href="../rat01/lock-fit.stl" download>Test print ↓</a></p>
+<p class="foot">The Sprint receivers are at X ±20 and Z 75 mm on both ends. Install one M3 × 4 insert per receiver. The full-size drilling patterns have different hole centers.</p></div>
+</section>
+<section id="build">
+<div class="line"><h2>Build the Sprint</h2><a href="bom.csv" download>Download the complete parts list ↓</a></div>
+<p>The OLED build uses 20 stock pieces, five modified pieces and <a href="#decor">24 glue-on pieces</a>. Face the sensors forward. Measure X to the right, Y toward the rocker and Z up from the lower rim. All dimensions below are in millimeters.</p>
+<div class="grid">
+<div><h3>01 &nbsp; Lock the corners</h3><p>Fit two screw covers to each 80 × 50 plate. These plates and the crossbar also fit the <a href="../rat01/index.html#modules">Mini</a>. Set the floor feet down, glide seats forward. Fit two 4 mm M3 inserts flush in the underside pilots. Point the 3.8 mm post seats toward the ends. At X ±35 fit stock 80 × 30 plates at Z 5 and 25. Stack the mask and switch plate above them at Z 55 and 65. Leave the holes at Z 35 open. The posts have no insert seats there.</p></div>
+<div><h3>02 &nbsp; Set up the drive</h3><p>Select <strong>Wall screws</strong> in the <a href="../../index.html#view=models&amp;model=rat01-sprint">3D view</a>. Try the <a href="../rat01/wall-fit.stl" download>test corner</a> first. Fit the <a href="../rat01/index.html#walls">150 mm rails</a> to the loose motor walls before fitting the motors. Flip the left gearbox so both outer shafts project equally. Keep the wide ducts forward and the shelf ledges inside.</p></div>
+<div><h3>03 &nbsp; Fit the controls</h3><p>Mount the sonar behind the front panel on two diagonal spacers. Snap the rocker directly into the rear plate. Fix the AA holder to the floor at Y −42.5. Insulate the driver and fasten it between the motor cans at Y +3.</p></div>
+<div><h3>04 &nbsp; Load the shelf</h3><p>Center the tray at Y +4, cable slots on the right. Align the three edge notches on each side with the low rail screw heads. Strap the V8 along the left edge. Support the ESP32 on insulated sockets on the right with USB facing back. Use removable tabs to retain the shelf on all four ledges. Allow service slack below it.</p></div>
+<div><h3>05 &nbsp; Build the grip</h3><p>Clear the print supports under both hooks. Fit four M3 inserts into the 100 mm strut. Slide it through the two end hooks, groove forward, insert seats up. Use four M3 × 6 screws from above. Test that the empty lid lifts freely before loading the chassis.</p></div>
+<div><h3>06 &nbsp; Check clearance</h3><p>Fasten the <a href="../rat01/index.html#glide">round front glide</a> with two M3 × 6 ultra-low heads. Point the dome forward and down. Fit both wheels and check all three contact points on a level surface. Spin each wheel a full turn. A 1.5 mm screw head leaves just 0.4 mm to the nominal tire envelope. Use lower heads where possible. Check wheel play and cable routing. Release the lid again and verify that the battery stays secure and the tray lifts out.</p></div>
+</div>
+<h3 id="drive">TT motor mounts</h3>
+<div class="drive-detail">
+<a href="../rat01/tt-mount.png"><img src="../rat01/tt-mount.png" loading="lazy" alt="TT gearbox and saddle shown on a cutaway of the full-size rover wall. The Sprint uses the same fasteners."></a>
+<div><p>Fit one <a href="../../parts/mount_tt_saddle_036_027_007.stl">saddle</a> per side with the flat face against the wall. Align the axle at Y 38.6, Z 24.5. Pass two M2.5 × 25 screws from outside through the wall, saddle and gearbox. Fit both nuts inside before installing the wall. On each side fit three M3 × 6 ultra-low heads from inside at Y −40, 0 and +40, Z 66. From outside fit two M3 × 10 socket screws through the rail ends into the posts at Z 60. Use two M3 × 6 ultra-low heads at Z 20 and three more along the bottom rim at Z 5. Check the <a href="../rat01/index.html#walls">shared mounting instructions</a> for insert locations and wheel clearance. Choose <strong>Motor mount</strong> in the <a href="../../index.html#view=models&amp;model=rat01-sprint">Sprint preview</a> to inspect the stack.</p><p class="foot">The cutaway shows the same mount on the wide rover. Use the Sprint intake panels here. Lift the shelf out before removing a motor wall.</p></div>
+</div>
+<p>Use the <a href="../rat01/index.html#wiring">RAT-01 drive, sonar and OLED connections</a>. Omit the optical rangefinder and breadboard. Use the combined pin assignments in the guide to avoid sharing motor pins with the sonar. Disconnect both supplies before servicing the lower bay.</p>
+<p class="foot">This is a fit model. Test the actual inserts, spring return, tire clearance, header height and battery envelope before assembly. The AA pack, leads, straps and low-profile hardware are listed separately. The renders include fine markings and example wiring. The grip has no rated carrying load.</p>
+</section>
+<section id="decor">
+<div class="line"><h2>Glue-on decor</h2><a href="decor/placement.svg">1:1 placement sheet ↗</a></div>
+<p>All three RATs use the same 2 mm tiles on a 10 mm grid. Try <a href="../rat01/decor/sample.stl" download="decor-sample.stl">one of each in a single print</a> or pick individual files from <a href="../../index.html#view=parts&amp;type=decor">Parts · Decor</a>. Turn or flip the tiles to change the pattern. The RAT and 01 badges are optional.</p>
+<p>Print each file once for all 24 pieces. The <a href="#list">parts list</a> covers both display options.</p>
+<p><strong>DECK2000.org · 60 × 8 mm</strong> &nbsp; Print the nameplate flat, letters up. Change from graphite to ivory after 1.2 mm, or paint the raised letters after printing. Center it on the violet 80 × 30 mm front plate below the sonar.</p>
+<div class="decor-files">
+<a href="decor/rat01-sprint-cyan.stl" download style="--swatch:#3ef4e4">Cyan · 4×</a>
+<a href="decor/rat01-sprint-ivory.stl" download style="--swatch:#edf1e8">Ivory · 1×</a>
+<a href="decor/rat01-sprint-lime.stl" download style="--swatch:#d2ff17">Lime · 7×</a>
+<a href="decor/rat01-sprint-nameplate.stl" download style="--swatch:linear-gradient(135deg,#172132 50%,#edf1e8 50%)">Nameplate · 1×</a>
+<a href="decor/rat01-sprint-slate.stl" download style="--swatch:#53617a">Slate · 1×</a>
+<a href="decor/rat01-sprint-violet.stl" download style="--swatch:#9864ff">Violet · 10×</a>
+</div>
+<div class="decor-guide">
+<a href="decor/placement.svg"><img src="decor/placement.svg" loading="lazy" alt="Sprint trim positions on the lid, end panels and side intakes, shown at full scale on A4 landscape."></a>
+<div><h3>Fit before gluing</h3><p>Use the current panels. Earlier reliefs and vent patterns differ. Print the sheet at 100% and check the 50 mm line. Dry-fit the tiles, then spread a thin film of compatible adhesive on their backs.</p>
+<p>Fit two lime grilles over each intake. Flip the left pair so all six slots line up. Place the violet strip between them, level with the tray supports. Fit a lime marker at each end of the handle, outside the two screw heads. Keep the screw seats clear.</p></div>
+</div>
+<p class="foot">The color sets contain only the glue-on pieces. Print the center grip, uprights and two lower end panels in violet. Use orange for the motor saddles and glide. Print the four screw retainers in yellow. Keep adhesive away from slots, sensors and fasteners. The fine markings in the render are optional.</p>
+</section>
+<section id="list">
+<div class="line"><h2>Parts for one Sprint</h2><a href="bom.csv" download>Full list · CSV</a></div>
+<p>Open <a href="../../index.html#view=models&amp;model=rat01-sprint">Sprint in 3D</a> for the STL downloads. Each modified print replaces its stock blank.</p>
+<table aria-label="Sprint parts list">
+<tr><th>Qty</th><th colspan="2">Stock</th></tr>
+<tr><td>1</td><td><a href="../../parts/strut_holes-a_nut-f_100_10_10.stl">100 mm center grip</a></td><td>Groove forward and four insert seats up</td></tr>
+<tr><td>1</td><td><a href="../../parts/mount_ssd1306_044_034_020.stl">30° display cradle</a></td><td>36 mm mounting centers</td></tr>
+<tr><td>2</td><td><a href="../../parts/rail_side_150_015_006.stl">150 mm side rail</a></td><td>One per drive panel. Fit three inserts on the flat face before bolting to the loose panel.</td></tr>
+<tr><td>4</td><td><a href="../../parts/retainer_m3_030_010_005.stl">M3 retainer</a></td><td>One per corner. Load the spring and center screw first.</td></tr>
+<tr><td>1</td><td><a href="../../parts/plate_sonar_080_050_007.stl">Sonar mask</a></td><td>Front</td></tr>
+<tr><td>1</td><td><a href="../../parts/plate_switch_080_050_006.stl">Switch panel</a></td><td>Rear. Snap the switch directly into the lip.</td></tr>
+<tr><td>2</td><td><a href="../../parts/plate_face-a_rim-a_080_030.stl">30 mm extension</a></td><td>Below the mask and switch panel</td></tr>
+<tr><td>1</td><td><a href="../../parts/bezel_ssd1306_030_029_004.stl">OLED protective bezel</a></td><td>Fit over the glass with the striped edge forward</td></tr>
+<tr><td>2</td><td><a href="../../parts/mount_tt_saddle_036_027_007.stl">TT gearbox saddle</a></td><td>Flat side against the motor wall. Use one per gearbox.</td></tr>
+<tr><td>4</td><td><a href="../../parts/strut_holes-b_nut-f_060_10_10.stl">60 mm upright</a></td><td>End faces take the 3.8 mm inserts</td></tr>
+<tr><td>1</td><td><a href="../../parts/glide_round_030_022_008.stl">Reversible front glide</a></td><td>Round skid, dome down and forward for driving.</td></tr>
+<tr><th>Qty</th><th colspan="2">Decor</th></tr>
+<tr><td>4</td><td><a href="../../parts/decor_grille_040_020_002.stl">Grille · 40 × 20</a></td><td>4× Lime · Three open slots. Stack in rows or flip one grille to form a chevron pair.</td></tr>
+<tr><td>11</td><td><a href="../../parts/decor_strip_030_010_002.stl">Strip · 30 × 10</a></td><td>1× Slate, 10× Violet · Use as a vent, edge trim or warning stripe. Turn upright for narrow rails.</td></tr>
+<tr><td>6</td><td><a href="../../parts/decor_mark_010_010_002.stl">Marker · 10 × 10</a></td><td>4× Cyan, 2× Lime · One diagonal slash. Flip for the opposite angle or repeat in a row.</td></tr>
+<tr><td>1</td><td><a href="../../parts/decor_rat_046_016_002.stl">RAT lettering</a></td><td>1× Ivory · Optional badge. A shared baseline holds the three letters together.</td></tr>
+<tr><td>1</td><td><a href="../../parts/decor_digits_027_016_002.stl">01 numerals</a></td><td>1× Lime · Optional badge. Leave a 3 mm gap after the lettering.</td></tr>
+<tr><td>1</td><td><a href="../../parts/decor_deck2000_060_008_002.stl">DECK2000.org · 60 × 8</a></td><td>1× Nameplate · Print flat, letters up. Change from graphite to ivory at Z 1.2 mm. Glue the flat back to the panel.</td></tr>
+<tr><th>Qty</th><th colspan="2">Modified</th></tr>
+<tr><td>1</td><td><a href="../../index.html#view=models&amp;model=rat01-sprint">80 mm floor</a></td><td><a href="variants/short-base.obj" download>short-base.obj</a></td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=models&amp;model=rat01-sprint">110 mm canopy</a></td><td><a href="variants/sprint-lid.obj" download>sprint-lid.obj</a></td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=models&amp;model=rat01-sprint">Left motor wall</a></td><td><a href="variants/intake-left.obj" download>intake-left.obj</a></td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=models&amp;model=rat01-sprint">Right motor wall</a></td><td><a href="variants/intake-right.obj" download>intake-right.obj</a></td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=models&amp;model=rat01-sprint">79 × 105 mm electronics tray</a></td><td><a href="variants/service-tray.obj" download>service-tray.obj</a></td></tr>
+<tr><th>Qty</th><th colspan="2">Catalog</th></tr>
+<tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_10">M3 × 10 socket screw</a></td><td>Two per rail. Recessed ends through the panel into the posts.</td></tr>
+<tr><td>18</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06_slim">M3 × 6 ultra-low head screw</a></td><td>Ø6 × 0.8 mm heads. Five outside and three inside each motor wall. Two more for the glide.</td></tr>
+<tr><td>14</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04_d4">M3 × 4 insert for Ø4 pilots</a></td><td>Eight post sides and six lower side seats. Check actual fit.</td></tr>
+<tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m2p5_25_button">M2.5 × 25 button head</a></td><td>Two per TT. Head height ≤1.5 mm.</td></tr>
+<tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=nut_m2p5_02">M2.5 hex nut</a></td><td>Inboard of the gearboxes. 5 mm across flats.</td></tr>
+<tr><td>34</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06">M3 × 6 socket screw</a></td><td>Includes four lid screws and eight cover screws</td></tr>
+<tr><td>42</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04">M3 × 4 brass insert</a></td><td>Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats.</td></tr>
+<tr><td>2</td><td><a href="../../index.html#view=helpers&amp;helper=motor_tt_dual_shaft">Dual-shaft TT motor</a></td><td>Left gearbox inverted</td></tr>
+<tr><td>2</td><td><a href="../../index.html#view=helpers&amp;helper=wheel_tt_065">65 mm wheel</a></td><td>Press onto the outer shafts</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_hc_sr04">HC-SR04</a></td><td>Front rangefinder</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_kcd1">KCD1-101</a></td><td>Rear drive disconnect</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_drv8833">DRV8833 breakout</a></td><td>Floor between the motors</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_esp32_s3_devkitc_1">ESP32-S3-DevKitC-1</a></td><td>Right side of tray</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_18650_battery_shield_v8">V8 dual 18650 shield</a></td><td>Left side of tray</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=display_ssd1306_096">SSD1306 OLED 0.96″</a></td><td>Four-pin I²C version for 3.3 V</td></tr>
+<tr><th>Qty</th><th colspan="2">Hardware</th></tr>
+<tr><td>4</td><td>M3 return spring</td><td>Target ID 3.7 mm, OD 4.2 mm, free length 6 mm, solid height ≤1.2 mm. Check return on the test print.</td></tr>
+<tr><td>4</td><td>M1.6 × 6 low head screw</td><td>OLED and bezel. Head ≤1 mm high and Ø3 mm max</td></tr>
+<tr><td>2</td><td>M1.4 × 14 screw with nut</td><td>Diagonal sonar seats</td></tr>
+<tr><td>2</td><td>Insulating spacer for M1.4</td><td>4 mm long and at most 4 mm outside diameter</td></tr>
+<tr><td>2</td><td>10 mm insulating straps</td><td>Trim to fit the V8 pack and tray slots</td></tr>
+<tr><td>1</td><td>Insulating pads and removable adhesive strips</td><td>Secure tray on ledges and insulate the boards</td></tr>
+<tr><td>1</td><td>Pair of low-profile insulated header sockets</td><td>Support the ESP32 clear of the tray</td></tr>
+<tr><th>Qty</th><th colspan="2">Power</th></tr>
+<tr><td>1</td><td>Four-pin cable with disconnect</td><td>OLED service loop</td></tr>
+<tr><td>1</td><td>Flat 3 × AA holder with leads</td><td>57 × 48 × 17 mm on floor</td></tr>
+<tr><td>3</td><td>Matched AA NiMH cells</td><td>Drive pack</td></tr>
+<tr><td>1</td><td>Protected V8-compatible two-cell set</td><td>Use a protected assembled system</td></tr>
+<tr><td>2</td><td>Polarized two-pin pigtail pair</td><td>Separate logic and motor feeds</td></tr>
+<tr><td>1</td><td>Inline fuse and holder</td><td>Size to the measured drive current</td></tr>
+<tr><td>2</td><td>Insulated female spade terminal</td><td>Match actual rocker tabs</td></tr>
+<tr><td>1</td><td>330 Ω 1% resistor</td><td>ECHO series</td></tr>
+<tr><td>1</td><td>470 Ω 1% resistor</td><td>ECHO divider to ground</td></tr>
+<tr><td>1</td><td>100 µF capacitor rated ≥10 V</td><td>Motor supply reservoir</td></tr>
+<tr><td>2</td><td>100 nF ceramic capacitor</td><td>One across each motor</td></tr>
+<tr><td>1</td><td>Hookup wire and detachable signal harness</td><td>Allow slack for tray removal</td></tr>
+<tr><td>1</td><td>Heat-shrink and cable tie kit</td><td>Insulation and strain relief</td></tr>
+<tr><th>Qty</th><th colspan="2">Tool</th></tr>
+<tr><td>1</td><td>2.5 mm hex key</td><td>Assembly and lid release</td></tr>
+<tr><th>Qty</th><th colspan="2">Finish</th></tr>
+<tr><td>1</td><td>Adhesive compatible with the printed material</td><td>Test on scrap first. Use a thin film for the separate trim.</td></tr>
+</table>
+</section>
+</main>
+</html>

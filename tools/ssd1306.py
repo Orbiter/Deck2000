@@ -91,7 +91,11 @@ def generate():
         changes='Estimated screen window, header height and component positions. Check the board revision and pin order.',
         placement=dict(kind='pcb', bottom=round(-cz, 5), holes=HOLES, diameter=1.9, fastener='unthreaded',
                        pins=[dict(name=name, x=x, y=PIN_Y) for name, x in PINS],
-                       pitch=2.54, pinHoleDiameter=1))
+                       pitch=2.54, pinHoleDiameter=1,
+                       mount='mount_ssd1306_044_034_020', seat=[0,0,2.35], mountSeat=[0,0,-.65],
+                       relatedParts={'bezel_ssd1306_030_029_004':'Protective bezel',
+                                     'plate_blank_044_034_006':'Blank plate'},
+                       mountTilt=30, mountModels=['rat01','rat01-pack','rat01-deck','rat01-sprint','rat01-mini']))
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

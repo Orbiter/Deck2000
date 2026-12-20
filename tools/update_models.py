@@ -158,6 +158,9 @@ def read_helpers(folder):
         if not (folder / f"{license_id}.LICENSE.txt").is_file():
             raise ValueError(f"{key} is missing its license file")
         entry["obj"] = bundle(folder / f"{key}.obj")
+        stl = folder / f"{key}.stl"
+        if stl.is_file():
+            entry["stl"] = bundle(stl)
     missing = {n for n, article in articles.items() if 'service' not in article} - covered
     if missing:
         raise ValueError(f"Unmapped articles: {sorted(missing)}")

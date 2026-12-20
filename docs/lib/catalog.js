@@ -15,7 +15,13 @@ const DeckCatalog = (() => {
       if (!match) continue;
       const id = match[1], format = match[2].toLowerCase();
       if (!entries.has(id)) entries.set(id, {id, name:id, spec:dimensions(id), description:descriptions[id], files:{}});
-      entries.get(id).files[format] = {name, encoded, editable:format === 'obj'};
+      const file = {name, encoded, editable:format === 'obj'};
+      if (id.startsWith('decor_deck2000_')) {
+        entries.get(id).name = 'DECK2000.org · ' + Number(id.split('_')[2]) + ' mm';
+        file.showFinish = format === 'obj';
+        file.initial = {angle:-1.45,elevation:1.28,zoom:1.1};
+      }
+      entries.get(id).files[format] = file;
     }
     return [...entries.values()];
   }
@@ -23,17 +29,20 @@ const DeckCatalog = (() => {
   function helpers(records, wiring) {
     return Object.entries(records).map(([id, item]) => ({
       id, name:item.name, spec:item.spec || dimensions(id), description:item.description,
-      wiring:wiring?.profile(id),
+      wiring:wiring?.profile(id), fitFor:item.placement?.fitFor,
       group:item.facet, facetName:item.facetName, keywords:Object.keys(item.articles || {}),
       details:[item.credit, item.changes],
       links:[[item.primary ? 'Article ' + item.primary : 'Source',item.source],
         ...Object.entries(item.articles || {}).filter(([sku]) => sku !== item.primary)
           .map(([sku,url]) => ['Also in ' + sku,url]),
         [item.license,'helpers/' + (item.licenseId || id) + '.LICENSE.txt']],
-      files:{obj:{
-        name:id + '.obj', encoded:item.obj,
-        layers:[{encoded:item.obj, instance:{id, position:[0,0,0], rotation:item.previewRotation || [0,0,0], color:item.color, defaultColor:'#bc793e'}}]
-      }}
+      files:{
+        obj:{
+          name:id + '.obj', encoded:item.obj,
+          layers:[{encoded:item.obj, instance:{id, position:[0,0,0], rotation:item.previewRotation || [0,0,0], color:item.color, defaultColor:'#bc793e'}}]
+        },
+        ...(item.stl ? {stl:{name:id + '.stl', encoded:item.stl, previewRotation:item.previewRotation}} : {})
+      }
     }));
   }
 
@@ -59,6 +68,22 @@ const DeckCatalog = (() => {
 
   // Count the same layers as the viewer, including hardware resolved from joints.
   // A placement or preview color never changes the file needed for printing.
+  // Old bookmarks open the corresponding tile. Never substitute a different
+  // size in a model or a saved assembly.
+  const trimReplacements = new Map();
+  for (const [part,old] of [
+    ['grille_040_020_002',['grille_036_054_002','louver_040_020_002','intake_052_056_002',
+      'radiator_036_055_001','screen_045_052_002']],
+    ['strip_030_010_002',['chin_038_010_002','fin_015_030_002','hazard_024_004_001',
+      'rib_008_034_001','signal_042_006_001','spine_008_056_001','tail_012_026_002','trace_044_016_001']],
+    ['mark_010_010_002',['cheek_011_008_001','grip_020_026_002','hex_015_015_002',
+      'hook_024_016_001','lamp_008_009_001']],
+    ['rat_046_016_002',['rat_072_025_002']],
+    ['digits_027_016_002',['digits_042_025_002']]
+  ]) {
+    for (const id of old) trimReplacements.set('decor_'+id,'decor_'+part);
+  }
+
   function billOfMaterials(modelId, layers, files, references) {
     const parts = new Map(), helpers = new Map();
     let count = 0, modified = 0, helperCount = 0;
@@ -79,9 +104,14 @@ const DeckCatalog = (() => {
         const file = variant ?
           {name:modelId + '-' + variant + '.stl', encoded, fromOBJ:true} :
           {name:part + '.stl', encoded:files[part + '.stl']};
-        parts.set(key, {part, variant, file, quantity:0});
+        const decor = part.startsWith('decor_');
+        parts.set(key, {part, variant, file, quantity:0, decor, colors:decor ? new Map() : null});
       }
-      parts.get(key).quantity++;
+      const row = parts.get(key);
+      row.quantity++;
+      if (row.colors) {
+        row.colors.set(instance.color,(row.colors.get(instance.color) || 0) + 1);
+      }
     }
     const sorted = rows => [...rows.keys()].sort().map(key => rows.get(key));
     return {parts:sorted(parts), helpers:sorted(helpers), count, modified, helperCount};
@@ -97,21 +127,45 @@ const DeckCatalog = (() => {
           instance.variant ? variants[id + '/' + instance.variant] : files[instance.part + '.obj']
       });
       const links = [['Model JSON','models/' + id + '/model.json']];
-      if (['rat01','rat01-pack','rat01-deck'].includes(id)) {
-        links.unshift(['Build guide and full parts list','models/rat01/index.html']);
+      if (id === 'deck9') links.unshift(['Rear view with cells','models/deck9/rear.png'],
+        ['1:1 mounting template','models/deck9/mounting.svg']);
+      const motion = id === 'rat01-mini' ? 'explode' :
+        ['rat01','rat01-pack','rat01-deck','rat01-sprint'].includes(id) ? 'lid' : null;
+      if (motion) {
+        const guide = ['rat01-sprint','rat01-mini'].includes(id) ? id : 'rat01';
+        const page = 'models/' + guide + '/index.html';
+        links.unshift(['Build guide and full parts list',page],['Motor mounting',page+'#drive'],['Decor by color',page+'#decor']);
       }
       if (id === 'rat01-deck') links.unshift(['Test deck hardware','models/rat01/index.html#test-deck']);
       const hardware = model.mechanics ? DeckMechanics.resolve(model,mechanics).pieces : [];
-      const layers = [...instances,...hardware].map(layer);
-      const bill = billOfMaterials(id, layers, files, references);
-      const {count, modified, helperCount:refs} = bill;
-      const summary = [count + (count === 1 ? ' part' : ' parts'), modified + ' modified',
-        refs + (refs === 1 ? ' helper' : ' helpers')].join(' · ');
+      function configuration(data, suffix = '') {
+        const layers = [...data.instances,...hardware].map(layer);
+        return {
+          assembly:{model:data, layer, mechanics, references, helperAliases, draftId:id+suffix},
+          bill:billOfMaterials(id, layers, files, references),
+          files:{json:{name:id+suffix+'.json', json:data, layers, motion}}
+        };
+      }
+      const original = configuration(model);
+      const pod = instances.find(i => i.part === 'mount_ssd1306_044_034_020');
+      let blank;
+      if (motion && pod && files['plate_blank_044_034_006.obj']) {
+        // Both components sit on the same pair of inserts. Keep the model ID
+        // for its local variant files and give the alternate a separate draft.
+        const prefix = pod.id.slice(0,-4);
+        const [x,y,z] = pod.position;
+        const alternate = instances.filter(i => ![prefix+'-display',prefix+'-bezel'].includes(i.id))
+          .map(i => i === pod ? {...i, part:'plate_blank_044_034_006', position:[x,y,z-7]} : i);
+        blank = configuration({...model, name:name+' · Blank plate', instances:alternate,
+          description:'Flat 44 × 34 mm blanking plate on the two instrument seats. The same screws and inserts fit the OLED cradle.'}, '-blank');
+      }
+      const summary = ({count,modified,helperCount:refs}) =>
+        [count + (count === 1 ? ' part' : ' parts'), modified + ' modified',
+          refs + (refs === 1 ? ' helper' : ' helpers')].join(' · ');
+      if (blank) blank.spec = summary(blank.bill);
       const spec = description.match(/\d+(?:\.\d+)?(?:\s*×\s*\d+(?:\.\d+)?){2}\s*mm/)?.[0];
       return {
-        id, name, description, assembly:{model, layer, mechanics, references, helperAliases}, spec:spec || summary,
-        bill, links,
-        files:{json:{name:id + '.json', json:model, layers}}
+        id, name, description, spec:spec || summary(original.bill), links, ...original, blank
       };
     });
   }
@@ -121,6 +175,12 @@ const DeckCatalog = (() => {
     entries.sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
     for (const item of entries) {
       item.group ??= key === 'helpers' ? item.id.split('_')[0] : item.id.split(/[_-]/)[0];
+      if (key === 'parts' && ['wheel','tire','glide'].includes(item.group)) {
+        item.group = 'moving-parts';
+        item.facetName = 'Moving Parts';
+      }
+      if (key === 'parts' && item.group === 'rail') item.group = 'strut';
+      if (key === 'parts' && item.group === 'retainer') item.group = 'mount';
       if (key === 'parts' && item.group === 'mount') item.facetName = 'Mounts';
       item.search = [item.id,item.name,item.facetName,item.description,item.wiring?.type,item.wiring?.summary,
         ...(item.keywords || [])].join(' ').toLowerCase();
@@ -143,6 +203,19 @@ const DeckCatalog = (() => {
       part.links ??= [];
       part.links.push([name,helperById.has(device.id) ? '#view=helpers&helper=' + device.id : '#view=parts&part=' + device.id]);
     }
+    const wheel = partById.get('wheel_n20_038_038_014');
+    if (wheel) linkPair(wheel,partById.get('tire_sport_048_048_014'),'48 mm tire','38 mm D-shaft wheel');
+    const badge = partById.get('decor_deck2000_080_010_002');
+    if (badge) linkPair(badge,partById.get('decor_deck2000_060_008_002'),'60 × 8 mm nameplate','80 × 10 mm nameplate');
+    for (const size of ['080','100','120']) {
+      const frame = partById.get(`frame-s_fan_${size}_${size}_10`);
+      if (frame) linkPair(frame,partById.get(`handle_${size}_25_10`),Number(size)+' mm handle',Number(size)+' mm fan frame');
+    }
+    const pod = partById.get('mount_ssd1306_044_034_020');
+    if (pod) {
+      linkPair(pod,partById.get('bezel_ssd1306_030_029_004'),'Protective bezel','30° display cradle');
+      linkPair(pod,partById.get('plate_blank_044_034_006'),'Blank plate','OLED alternative');
+    }
     for (const entry of equipment) {
       const placement = references[entry.id].placement;
       const guard = helperById.get(placement?.guard);
@@ -162,17 +235,16 @@ const DeckCatalog = (() => {
       for (const [part,label] of Object.entries(placement?.relatedParts || {})) {
         linkPair(entry,partById.get(part),label);
       }
-      const fit = partById.get(placement?.fitPart);
-      if (fit) {
-        linkPair(entry,fit,'Printable fit model');
-        for (const file of Object.values(fit.files)) file.previewRotation = references[entry.id].previewRotation;
+      const socket = helperById.get(entry.fitFor);
+      if (socket) {
+        socket.links.unshift(['Printable fit model','#view=helpers&helper=' + entry.id]);
+        entry.links.unshift(['Wired socket & wiring','#view=helpers&helper=' + socket.id]);
       }
       const options = placement?.mounts || (placement?.mount ? [placement] : []);
       for (const option of options) {
         const mount = partById.get(option.mount);
         const label = option.label || 'View mount';
         linkPair(entry,mount,label);
-        if (fit) linkPair(fit,mount,label,'Printable fit model');
         const adapter = helperById.get(option.adapter);
         if (adapter) linkPair(adapter,mount,label);
       }
@@ -181,16 +253,29 @@ const DeckCatalog = (() => {
         if (frame) entry.links.unshift([frame.name,'#view=models&model=' + frame.id]);
       }
     }
+    const tray = partById.get('mount_deck9_tray_192_145_03');
+    if (tray) (tray.links ??= []).push(['1:1 mounting template','models/deck9/mounting.svg']);
+    const rail = partById.get('rail_side_150_015_006');
+    if (rail) {
+      linkPair(rail,partById.get('plate_face-a_vent_080_150_02'),'Vent panel blank','150 mm side rail');
+      rail.links.push(['Wall mounting guide','models/rat01/index.html#walls']);
+    }
+    const retainer = 'retainer_m3_030_010_005';
+    for (const id of ['plate_end_060_080_008','plate_sonar_080_050_007','plate_switch_080_050_006']) {
+      const plate = partById.get(id);
+      if (plate) linkPair(plate,partById.get(retainer),'Screw cover',plate.name);
+    }
     // A mount can be reused without the device it was originally designed for.
     for (const model of Object.values(assemblies)) {
-      const mounts = new Set(model.instances.map(item => item.part).filter(id => id?.startsWith('mount_')));
+      const mounts = new Set(model.instances.map(item => item.part)
+        .filter(id => id?.startsWith('mount_') || id?.startsWith('glide_') || id?.startsWith('decor_') || id?.startsWith('rail_') || id === retainer));
       for (const id of mounts) {
         const part = partById.get(id);
         if (part) (part.links ??= []).unshift([model.name,'#view=models&model=' + model.id]);
       }
     }
     return {
-      parts:library('parts', 'Part', components, ['model']),
+      parts:{...library('parts', 'Part', components, ['model']), trimReplacements},
       models:library('models', 'Model', models(assemblies, files, variants, references, mechanics, helperAliases)),
       helpers:{...library('helpers', 'Helper', equipment), helperAliases}
     };

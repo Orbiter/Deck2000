@@ -317,6 +317,8 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
   <section class="parts-list" aria-label="Parts list">
     <h3 tabindex="-1">Parts list <span></span></h3>
     <ul class="print-parts"></ul>
+    <h3 hidden>Decor <span></span></h3>
+    <ul class="decor-parts" hidden></ul>
     <h3>Helpers <span></span></h3>
     <ul class="helper-parts"></ul>
   </section>
@@ -388,6 +390,7 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 <script src="lib/navigation.js"></script>
 <script src="lib/handles.js"></script>
 <script src="lib/editor-controls.js"></script>
+<script src="models/rat01/motion.js"></script>
 <script src="lib/viewer.js"></script>
 <script src="lib/mount-tools.js"></script>
 <script src="lib/joint-tools.js"></script>

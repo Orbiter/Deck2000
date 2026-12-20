@@ -225,15 +225,26 @@ function mountLibrary(catalogs) {
     };
   }
 
+  const trimColors = {
+    '#ff4819':'Orange', '#3ef4e4':'Cyan', '#edf1e8':'Ivory', '#ffbd20':'Yellow',
+    '#9864ff':'Violet', '#d2ff17':'Lime', '#ff2951':'Pink', '#53617a':'Slate'
+  };
+
   function addPartsList(el, bill) {
     const info = el.querySelector('.info');
     const section = $('#parts-list').content.firstElementChild.cloneNode(true);
     const parts = section.querySelector('.print-parts');
     const helpers = section.querySelector('.helper-parts');
-    const total = bill.count + (bill.count === 1 ? ' part' : ' parts');
+    const decor = section.querySelector('.decor-parts');
+    const count = bill.parts.reduce((n,row)=>n+(row.decor ? row.quantity : 0),0);
+    if (count) {
+      decor.hidden = decor.previousElementSibling.hidden = false;
+      decor.previousElementSibling.querySelector('span').textContent = count + (count === 1 ? ' glue-on piece' : ' glue-on pieces');
+    }
+    const total = count ? bill.count + ' total' : bill.count + (bill.count === 1 ? ' part' : ' parts');
     parts.previousElementSibling.querySelector('span').textContent =
       total + (bill.modified ? ' · ' + bill.modified + ' modified' : '');
-    for (const {part, variant, quantity, file} of bill.parts) {
+    for (const {part, variant, quantity, file, decor:trim, colors} of bill.parts) {
       const row = $('#print-part').content.firstElementChild.cloneNode(true);
       row.querySelector('.quantity').textContent = quantity + '×';
       const link = row.querySelector('a');
@@ -257,7 +268,16 @@ function mountLibrary(catalogs) {
           button.disabled = false;
         }
       };
-      parts.append(row);
+      if (colors) for (const [color,qty] of colors) {
+        const swatch = document.createElement('span');
+        swatch.className = 'filament';
+        const nameplate = !color && part.startsWith('decor_deck2000_');
+        const finish = nameplate ? 'Graphite → ivory at 1.2 mm' : trimColors[color] || color || 'As modeled';
+        swatch.style.setProperty('--swatch',nameplate ? 'linear-gradient(135deg,#172132 50%,#edf1e8 50%)' : color);
+        swatch.textContent = qty + '× ' + finish;
+        link.parentElement.append(swatch);
+      }
+      (trim ? decor : parts).append(row);
     }
     const heading = helpers.previousElementSibling;
     heading.hidden = helpers.hidden = !bill.helperCount;
@@ -476,6 +496,47 @@ function mountLibrary(catalogs) {
     el.querySelector('.extra').before(section);
   }
 
+  function instrumentSelector(row) {
+    const {item,el,view} = row;
+    const container = document.createElement('div');
+    container.className = 'instrument';
+    container.setAttribute('role','group');
+    container.setAttribute('aria-label','Instrument panel');
+    const json = el.querySelector('.references a[href$="/model.json"]');
+    const originalURL = json.href;
+    const controls = ['OLED display','Blank plate'].map((title,i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = title;
+      button.setAttribute('aria-pressed',!i);
+      button.onclick = () => {
+        row.selectPlate(!!i);
+        updateURL(true);
+      };
+      container.append(button);
+      return button;
+    });
+    let blankURL;
+    row.selectPlate = blank => {
+      if (!!row.blank === blank) return;
+      row.blank = blank;
+      row.item = blank ? {...item,...item.blank} : item;
+      controls.forEach((button,i) => button.setAttribute('aria-pressed',i === Number(blank)));
+      const file = row.item.files.json;
+      if (blank) {
+        blankURL ??= URL.createObjectURL(new Blob([JSON.stringify(file.json,null,2)],{type:'application/json'}));
+        json.href = blankURL;
+      } else json.href = originalURL;
+      el.querySelector('.size').textContent = row.item.spec;
+      el.querySelector('.comment').textContent = file.json.description;
+      el.querySelector('.show-parts').remove();
+      el.querySelector('.parts-list').remove();
+      addPartsList(el,row.item.bill);
+      view.select(file,'json');
+    };
+    el.querySelector('.model-actions').before(container);
+  }
+
   function createCard(item, index, entries) {
     const el = $('#row').content.firstElementChild.cloneNode(true);
     el.querySelector('h2 button').textContent = item.name;
@@ -523,6 +584,27 @@ function mountLibrary(catalogs) {
     }
     if (related.childElementCount) el.querySelector('.note').after(related);
     const panel = el.querySelector('.panel');
+    if (item.files.json?.motion) {
+      const lid = document.createElement('button');
+      lid.className = 'btn lid-toggle';
+      lid.disabled = true;
+      lid.textContent = item.files.json.motion === 'explode' ? 'Explode' : 'Open lid';
+      panel.append(lid);
+      const drive = document.createElement('button');
+      drive.className = 'btn drive-toggle';
+      drive.textContent = 'Motor mount';
+      drive.disabled = true;
+      drive.setAttribute('aria-pressed','false');
+      const walls = drive.cloneNode();
+      walls.className = 'btn wall-toggle';
+      walls.textContent = 'Wall screws';
+      el.querySelector('.model-actions').prepend(walls,drive);
+      const slider = document.createElement('label');
+      slider.className = 'drive-spacing';
+      slider.hidden = true;
+      slider.innerHTML = 'Fitted <input type="range" min="0" max="100" value="100" aria-label="Separate motor mounting parts"> Exploded';
+      panel.append(slider);
+    }
     panel.querySelector('.index').textContent = String(index+1).padStart(2,'0');
     const copy = $('.filters .copy-link').cloneNode(true);
     copy.onclick = copyLink;
@@ -533,6 +615,7 @@ function mountLibrary(catalogs) {
     add.setAttribute('aria-label','Add ' + item.name);
     add.onclick = () => picker.add(item);
     if (item.bill) addPartsList(el, item.bill);
+    if (item.blank) instrumentSelector(row);
     if (item.assembly) {
       const edit = el.querySelector('.edit-model');
       el.querySelector('.model-actions').hidden = false;
@@ -555,14 +638,22 @@ function mountLibrary(catalogs) {
       const label = document.createElement('span');
       label.textContent = 'Close';
       expand.append(label);
-      // A canvas drag or pinch can end with a click. Only expand on a tap.
+    }
+    if (item.assembly || entries === catalogs.helpers.entries) {
+      el.classList.add('click-to-expand');
+      setExpandButton(el,false);
+      // Wait for a deliberate drag before passing movement to the canvas.
+      // A drag or pinch can still produce a click when the pointer is released.
       let start;
       el.onpointerdown = e => {
-        start = e.isPrimary ? {x:e.clientX,y:e.clientY} : null;
+        start = e.isPrimary && e.button === 0 && !el.matches('.expanded,.inspected')
+          ? {x:e.clientX,y:e.clientY} : null;
       };
-      el.onpointermove = e => {
-        if (start && Math.hypot(e.clientX-start.x,e.clientY-start.y)>5) start = null;
-      };
+      el.addEventListener('pointermove', e => {
+        if (!start) return;
+        if (Math.hypot(e.clientX-start.x,e.clientY-start.y)>5) start = null;
+        else if (e.target === panel.querySelector('canvas')) e.stopPropagation();
+      }, true);
       el.onpointercancel = () => { start = null; };
       el.onclick = e => {
         if (el.matches('.expanded,.inspected') || e.target.closest('a,button,input,select,form')) return;
@@ -590,6 +681,7 @@ function mountLibrary(catalogs) {
       stopEditing?.();
       stopEditing = null;
       const {el} = expanded;
+      expanded.view.restoreAssembly();
       detail.close();
       el.querySelectorAll('.circuit,.circuit-tabs').forEach(node=>node.remove());
       el.querySelector('.wiring')?.remove();
@@ -605,7 +697,7 @@ function mountLibrary(catalogs) {
     }
     const {el,item,view} = row;
     // Keep even a partly visible card in place when opening from the grid.
-    if (!el.classList.contains('helper-card')) el.scrollIntoView({block:'nearest'});
+    if (!el.classList.contains('click-to-expand')) el.scrollIntoView({block:'nearest'});
     spacer.style.height = el.offsetHeight + 'px';
     el.replaceWith(spacer);
     el.classList.add('expanded');
@@ -623,6 +715,10 @@ function mountLibrary(catalogs) {
   }
 
   function setExpandButton(el, open) {
+    if (el.classList.contains('click-to-expand')) {
+      el.querySelector('canvas').title = open ? 'Drag to rotate · Scroll to zoom · Double-click to reset'
+        : 'Click to expand · Drag to rotate';
+    }
     const button = el.querySelector('.expand');
     const helper = open && el.classList.contains('helper-card');
     button.title = helper ? 'Close and return to Helpers' : open ? 'Exit expanded view' : 'Expand view';
@@ -667,6 +763,7 @@ function mountLibrary(catalogs) {
   function updateURL(replace = false) {
     const params = gridParams();
     if (expanded) params.set(library.param,expanded.item.id);
+    if (expanded?.blank) params.set('panel','blank');
     if (stopEditing) params.set('edit','1');
     const url = new URL(location.href);
     url.hash = params.toString();
@@ -713,6 +810,22 @@ function mountLibrary(catalogs) {
       history.replaceState(history.state,'','#' + params);
     }
     let key = params.get('view');
+    const target = params.has('part') ? 'part' : 'model';
+    const oldPart = params.get(target);
+    // Printable fit models moved from Parts to Helpers with the same IDs.
+    if ((!key || key === 'parts') && oldPart && catalogs.helpers.entries.some(item => item.id === oldPart && item.fitFor)) {
+      key = 'helpers';
+      params.delete(target);
+      params.set('view',key);
+      params.set('helper',oldPart);
+      history.replaceState(history.state,'','#' + params);
+    }
+    const replacement = (!key || key === 'parts') && catalogs.parts.trimReplacements.get(oldPart);
+    if (replacement) {
+      params.set(target,replacement);
+      if (params.get('q') === oldPart) params.set('q',replacement);
+      history.replaceState(history.state,'','#' + params);
+    }
     // Older Parts links omitted the view and used "model" for a part ID.
     if (!key) {
       const model = params.get('model');
@@ -749,7 +862,13 @@ function mountLibrary(catalogs) {
     const id = [library.param,...library.aliases].map(key => params.get(key)).find(Boolean);
     const row = rows.find(row => row.item.id === id && !row.el.hidden) || null;
     if (section==='helpers' && row && !expanded) row.el.scrollIntoView({block:'nearest'});
+    if (row?.selectPlate) {
+      const blank = params.get('panel') === 'blank';
+      if (stopEditing && expanded === row && !!row.blank !== blank) displayDetail(null);
+      row.selectPlate(blank);
+    }
     displayDetail(row,!!row?.item.assembly && params.get('edit') === '1',params.get('connect'));
+    if (replacement) notify('This trim has changed size. Check the current placement sheet before printing.');
   }
 
   async function copyLink() {

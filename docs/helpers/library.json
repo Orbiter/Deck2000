@@ -1372,6 +1372,39 @@
     },
     "facet": "screw"
   },
+  "connector_usb-a_024_015_018": {
+    "name": "USB 2.0 Type-A · Snap-in socket fit model",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "24 × 15 × 18 mm · USB-A · Unpowered",
+    "description": "Print this replica to test the panel opening and side clips. Use the wired socket helper for cable clearance and wiring.",
+    "source": "https://www.adafruit.com/product/6072",
+    "credit": "Deck2000 · Original geometry based on the supplied photo and Adafruit #6072",
+    "license": "Mesh notes",
+    "licenseId": "electronics_usb_a_2_wire",
+    "previewRotation": [
+      62,
+      -10,
+      -5
+    ],
+    "changes": "Mechanical fit only. The replica omits the leads and contacts.",
+    "placement": {
+      "kind": "panelSocket",
+      "fitFor": "electronics_usb_a_2_wire",
+      "seat": [
+        0,
+        0,
+        6.8
+      ],
+      "mount": "mount_usb-a_030_040_03",
+      "mountSeat": [
+        0,
+        0,
+        1.5
+      ],
+      "label": "Mounting plate"
+    }
+  },
   "display_hdmi_9inch_pcb800168": {
     "name": "9″ HDMI touch monitor · PCB800168",
     "facet": "displays",
@@ -1551,7 +1584,30 @@
         }
       ],
       "pitch": 2.54,
-      "pinHoleDiameter": 1
+      "pinHoleDiameter": 1,
+      "mount": "mount_ssd1306_044_034_020",
+      "seat": [
+        0,
+        0,
+        2.35
+      ],
+      "mountSeat": [
+        0,
+        0,
+        -0.65
+      ],
+      "relatedParts": {
+        "bezel_ssd1306_030_029_004": "Protective bezel",
+        "plate_blank_044_034_006": "Blank plate"
+      },
+      "mountTilt": 30,
+      "mountModels": [
+        "rat01",
+        "rat01-pack",
+        "rat01-deck",
+        "rat01-sprint",
+        "rat01-mini"
+      ]
     }
   },
   "display_ws2812b_16x16": {
@@ -1781,6 +1837,9 @@
           "x": 28.93,
           "y": -12.7
         }
+      ],
+      "mountModels": [
+        "rat01-mini"
       ]
     }
   },
@@ -1907,8 +1966,29 @@
       ],
       "mountModels": [
         "rat01",
-        "rat01-pack"
-      ]
+        "rat01-pack",
+        "rat01-sprint",
+        "deck9"
+      ],
+      "mount": "mount_deck9_tray_192_145_03",
+      "mountSeat": [
+        66,
+        0,
+        -21.5
+      ],
+      "seat": [
+        1.0,
+        -0.725,
+        -6.5
+      ],
+      "mountRotation": [
+        180,
+        0,
+        -90
+      ],
+      "mountSite": "battery",
+      "mountLabel": "V8 · 94.5 × 33 mm",
+      "label": "Deck 9 tray"
     }
   },
   "electronics_18650_battery_shield_v9": {
@@ -2605,8 +2685,13 @@
       "pinHoleDiameter": 1,
       "mountModels": [
         "rat01",
-        "rat01-pack"
-      ]
+        "rat01-pack",
+        "rat01-sprint",
+        "rat01-mini"
+      ],
+      "relatedParts": {
+        "plate_sonar_080_050_007": "80 mm sonar mask"
+      }
     }
   },
   "electronics_ina219": {
@@ -2720,7 +2805,10 @@
         0,
         0,
         1.5
-      ]
+      ],
+      "relatedParts": {
+        "plate_switch_080_050_006": "80 mm switch panel"
+      }
     }
   },
   "electronics_l9110s": {
@@ -3459,7 +3547,26 @@
       ],
       "bottom": -8.0,
       "diameter": 2.75,
-      "fastener": "M2.5"
+      "fastener": "M2.5",
+      "mount": "mount_deck9_tray_192_145_03",
+      "mountSeat": [
+        -6,
+        -2,
+        -21.5
+      ],
+      "seat": [
+        -11.05,
+        1.375,
+        -8.02
+      ],
+      "mountRotation": [
+        180,
+        0,
+        90
+      ],
+      "mountSite": "pi",
+      "mountLabel": "Pi · 58 × 49 mm",
+      "label": "Deck 9 tray"
     }
   },
   "electronics_raspberry_pi_3b": {
@@ -3495,7 +3602,26 @@
       ],
       "bottom": -8.0,
       "diameter": 2.75,
-      "fastener": "M2.5"
+      "fastener": "M2.5",
+      "mount": "mount_deck9_tray_192_145_03",
+      "mountSeat": [
+        -6,
+        -2,
+        -21.5
+      ],
+      "seat": [
+        -11.05,
+        1.375,
+        -8.02
+      ],
+      "mountRotation": [
+        180,
+        0,
+        90
+      ],
+      "mountSite": "pi",
+      "mountLabel": "Pi · 58 × 49 mm",
+      "label": "Deck 9 tray"
     }
   },
   "electronics_raspberry_pi_4b": {
@@ -3531,7 +3657,29 @@
       ],
       "bottom": -8.0,
       "diameter": 2.7,
-      "fastener": "M2.5"
+      "fastener": "M2.5",
+      "mount": "mount_deck9_tray_192_145_03",
+      "mountSeat": [
+        -6,
+        -2,
+        -21.5
+      ],
+      "seat": [
+        -11.5,
+        1.375,
+        -8.02
+      ],
+      "mountRotation": [
+        180,
+        0,
+        90
+      ],
+      "mountSite": "pi",
+      "mountLabel": "Pi · 58 × 49 mm",
+      "label": "Deck 9 tray",
+      "mountModels": [
+        "deck9"
+      ]
     }
   },
   "electronics_raspberry_pi_5": {
@@ -3567,7 +3715,26 @@
       ],
       "bottom": -8.0,
       "diameter": 2.7,
-      "fastener": "M2.5"
+      "fastener": "M2.5",
+      "mount": "mount_deck9_tray_192_145_03",
+      "mountSeat": [
+        -6,
+        -2,
+        -21.5
+      ],
+      "seat": [
+        -11.2,
+        0.75,
+        -8.02
+      ],
+      "mountRotation": [
+        180,
+        0,
+        90
+      ],
+      "mountSite": "pi",
+      "mountLabel": "Pi · 58 × 49 mm",
+      "label": "Deck 9 tray"
     }
   },
   "electronics_raspberry_pi_pico2": {
@@ -3717,12 +3884,6 @@
         -1.5,
         0,
         12.66
-      ],
-      "fitPart": "connector_usb-a_024_015_018",
-      "fitSeat": [
-        0,
-        0,
-        6.8
       ],
       "mount": "mount_usb-a_030_040_03",
       "mountSeat": [
@@ -4340,6 +4501,24 @@
     "source": "parts/mechanics.json",
     "changes": "Illustrative knurl and pilot. No commercial fit or load rating. The 5.7 mm insert requires a different pocket."
   },
+  "insert_m3_04_d4": {
+    "name": "M3 × 4 insert · Ø4 pilot concept",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "Ø4 × 4 mm · Installed envelope",
+    "description": "Installed envelope for the 4 mm side bores on the RAT rack. Select an insert for the actual pilot and test retention on a sample.",
+    "previewRotation": [
+      148,
+      0,
+      0
+    ],
+    "color": "#da9a42",
+    "source": "parts/mechanics.json",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "rat_drive",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
+  },
   "insert_m3_5p7": {
     "name": "M3 × 5.7 mm · Heat-set insert",
     "facet": "screw",
@@ -4389,6 +4568,10 @@
         0,
         -7.8
       ],
+      "relatedParts": {
+        "wheel_n20_038_038_014": "38 mm D-shaft wheel",
+        "tire_sport_048_048_014": "48 mm tire"
+      },
       "mounts": [
         {
           "mount": "mount_n20_030_030_03",
@@ -4408,6 +4591,9 @@
             -12
           ]
         }
+      ],
+      "mountModels": [
+        "rat01-mini"
       ]
     }
   },
@@ -4443,6 +4629,10 @@
         0,
         -11.0
       ],
+      "relatedParts": {
+        "wheel_n20_038_038_014": "38 mm D-shaft wheel",
+        "tire_sport_048_048_014": "48 mm tire"
+      },
       "mounts": [
         {
           "mount": "mount_n20_030_030_03",
@@ -4620,7 +4810,7 @@
       0,
       60
     ],
-    "description": "Twin 5.4 mm output ends with 3.6 mm flats. Two Ø3 mm chassis bores on 17.5 mm centers. Use the TT side mount.",
+    "description": "Twin 5.4 mm output ends with 3.6 mm flats. Two Ø3 mm chassis bores on 17.5 mm centers. Use the flat strut mount or the side-panel saddle.",
     "credit": "Deck2000 · Original layout mesh based on the TGP01D-A130 drawing and reference photo",
     "source": "https://www.electronicoscaldas.com/datasheet/TGP01D-A130_TT-Motor.pdf",
     "license": "Mesh notes",
@@ -4647,15 +4837,36 @@
         0.0,
         -8.9
       ],
-      "mount": "mount_tt_030_038_03",
-      "mountSeat": [
-        0,
-        5,
-        1.5
+      "oppositeSeat": [
+        -2.2,
+        0.0,
+        9.9
+      ],
+      "mounts": [
+        {
+          "mount": "mount_tt_030_038_03",
+          "label": "Flat strut mount",
+          "mountSeat": [
+            0,
+            5,
+            1.5
+          ]
+        },
+        {
+          "mount": "mount_tt_saddle_036_027_007",
+          "label": "Side-panel saddle",
+          "mountSeat": [
+            -13,
+            0,
+            -2
+          ]
+        }
       ],
       "mountModels": [
         "rat01",
-        "rat01-pack"
+        "rat01-pack",
+        "rat01-deck",
+        "rat01-sprint"
       ]
     }
   },
@@ -4775,6 +4986,60 @@
       ]
     }
   },
+  "nut_m2p5_02": {
+    "name": "M2.5 hex nut",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "5 mm AF × 2 mm",
+    "description": "Fit to the inboard end of each TT through bolt. 5 mm across flats, 2 mm thick.",
+    "previewRotation": [
+      148,
+      0,
+      0
+    ],
+    "color": "#bec9d4",
+    "source": "https://macdonaldindustrial.com/product/m2-5-0-45-metric-finished-hex-nut-class-8-zinc-din-934/",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "rat_drive",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
+  },
+  "screw_m1p6_04_pan": {
+    "name": "M1.6 × 4 micro pan head screw",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "Head Ø2.8 × 0.85 mm",
+    "description": "Two per N20 face. Projects 1 mm through the 3 mm plate. Check allowable thread depth on your gearbox.",
+    "previewRotation": [
+      148,
+      0,
+      0
+    ],
+    "color": "#bec9d4",
+    "source": "https://www.nbk1560.com/en/products/specialscrew/nedzicom/miniaturescrew/SNZ3S/SNZ3S-M1.6/SNZ3S-M1.6-4/",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "rat_drive",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
+  },
+  "screw_m2p5_25_button": {
+    "name": "M2.5 × 25 button head screw",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "Head Ø4.7 × 1.5 mm",
+    "description": "Pass through the side panel, TT saddle and gearbox. Check the head against the inside of the tire.",
+    "previewRotation": [
+      148,
+      0,
+      0
+    ],
+    "color": "#bec9d4",
+    "source": "https://www.aspenfasteners.com/m2-5-0-45-x-25mm-iso-7380-1-metric-button-head-hex-socket-cap-screws-class-10-9-steel-plain/",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "rat_drive",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
+  },
   "screw_m3_06": {
     "name": "M3 × 6 socket head screw",
     "facetName": "Screws & Nuts",
@@ -4783,6 +5048,44 @@
     "license": "Mesh notes",
     "source": "https://www.westfieldfasteners.co.uk/Bolts-Screws-Metric/Socket-Head-Cap-Screw-M3x6-Bright-Zinc-Plate-12.9.html",
     "changes": "Simplified thread and head. No material or strength class assigned."
+  },
+  "screw_m3_10": {
+    "name": "M3 × 10 socket head screw",
+    "facetName": "Screws & Nuts",
+    "licenseId": "rat_drive",
+    "description": "10 mm under the head. Fits the two end counterbores of the 150 mm side rail. The 4 mm rail web and 2 mm panel leave 4 mm for the post insert.",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "source": "parts/mechanics.json",
+    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket."
+  },
+  "screw_m3_12": {
+    "name": "M3 × 12 socket head screw",
+    "facetName": "Screws & Nuts",
+    "licenseId": "rat_drive",
+    "description": "12 mm under the head. Use four per Deck 9 side rail. The 9 mm screw lands leave 3 mm of thread engagement in the strut inserts.",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "source": "parts/mechanics.json",
+    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket."
+  },
+  "screw_m3_06_slim": {
+    "name": "M3 × 6 ultra-low head screw",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "Head Ø6 × 0.8 mm",
+    "description": "Use at wheel stations for the N20 feet or TT side walls. A standard socket cap head would foul the tire.",
+    "previewRotation": [
+      148,
+      0,
+      0
+    ],
+    "color": "#bec9d4",
+    "source": "https://www.nbk1560.com/en/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M3/SECS-M3-6/",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "rat_drive",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
   },
   "wheel_tt_065": {
     "name": "TT wheel · 65 mm",
@@ -4809,8 +5112,60 @@
       ],
       "mountModels": [
         "rat01",
-        "rat01-pack"
+        "rat01-pack",
+        "rat01-sprint"
       ]
+    }
+  },
+  "screw_standoff_m2p5_20": {
+    "name": "M2.5 × 20 female standoff",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "5 mm AF · M2.5 both ends",
+    "description": "Raise each PCB on four posts. Fit the screws from the display side first, then attach the board from the rear.",
+    "source": "https://www.harwin.com/products/R25-1002002",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "deck9_hardware",
+    "changes": "Simplified threads and drive details. Verify the actual hardware.",
+    "color": "#bec9d4",
+    "placement": {
+      "kind": "manual",
+      "mountModel": "deck9"
+    }
+  },
+  "screw_m2p5_06_csk": {
+    "name": "M2.5 × 6 countersunk screw",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "DIN 965 · 90° · Ø4.7 mm",
+    "description": "6 mm overall, including the head. Seat flush or below the tray surface and check against a straightedge before fitting the LCD.",
+    "source": "https://www.westfieldfasteners.co.uk/Datasheets/ScrewBolt_PhilCsk_M.pdf",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "deck9_hardware",
+    "changes": "Simplified threads and drive details. Verify the actual hardware.",
+    "color": "#bec9d4",
+    "placement": {
+      "kind": "manual",
+      "mountModel": "deck9"
+    }
+  },
+  "screw_m2p5_06_small": {
+    "name": "M2.5 × 6 small head screw",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "Ø3.8 × 2.5 mm head · 2 mm hex",
+    "description": "6 mm under the head. The narrow head clears the cell cradle on the modelled V8. Check the screw land and holder on your board.",
+    "source": "https://www.nbk1560.com/products/specialscrew/nedzicom/socketheadcapscrew/SNSS-SD/SNSS-M2.5-SD/SNSS-M2.5-6-SD/",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "deck9_hardware",
+    "changes": "Simplified threads and drive details. Verify the actual hardware.",
+    "color": "#bec9d4",
+    "placement": {
+      "kind": "manual",
+      "mountModel": "deck9"
     }
   }
 }

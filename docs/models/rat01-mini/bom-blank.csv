@@ -1,0 +1,45 @@
+Group,Qty,Item,Catalog ID,Use
+Stock,1,100 mm strut,strut_holes-a_nut-f_100_10_10,Crossbrace with insert seats facing down
+Stock,4,M3 retainer,retainer_m3_030_010_005,One per corner. Load the spring and center screw first.
+Stock,1,Sonar mask,plate_sonar_080_050_007,Front
+Stock,1,Switch panel,plate_switch_080_050_006,Rear. Snap the switch directly into the lip.
+Stock,4,N20 flat mount,mount_n20_030_030_03,Two M1.6 face screws per motor
+Stock,4,38 mm D-shaft wheel,wheel_n20_038_038_014,Tap M2 through the hub before fitting
+Stock,4,48 mm sport tire,tire_sport_048_048_014,Flexible TPU with four drive keys
+Stock,1,Blanking plate,plate_blank_044_034_006,Use the two instrument inserts and screws
+Decor,4,Grille · 40 × 20,decor_grille_040_020_002,4× Slate · Three open slots. Stack in rows or flip one grille to form a chevron pair.
+Decor,9,Strip · 30 × 10,decor_strip_030_010_002,"1× Slate, 8× Pink · Use as a vent, edge trim or warning stripe. Turn upright for narrow rails."
+Decor,4,Marker · 10 × 10,decor_mark_010_010_002,4× Cyan · One diagonal slash. Flip for the opposite angle or repeat in a row.
+Decor,1,RAT lettering,decor_rat_046_016_002,1× Ivory · Optional badge. A shared baseline holds the three letters together.
+Decor,1,01 numerals,decor_digits_027_016_002,1× Pink · Optional badge. Leave a 3 mm gap after the lettering.
+Modified,1,Motor pan,frame-b_holes-a_220_150_10,pan
+Modified,1,Service panel,frame-t_holes-a_220_150_10,fairing
+Catalog,8,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Two per N20 foot.
+Catalog,8,M1.6 × 4 micro pan head,screw_m1p6_04_pan,Two per gearbox. Ø2.8 × 0.85 mm heads. Check allowable thread depth.
+Catalog,26,M3 × 6 socket screw,screw_m3_06,Includes four lid screws and eight cover screws
+Catalog,34,M3 × 4 brass insert,insert_m3_04,Includes four lid sockets and eight retainer seats. Check actual insert fit.
+Catalog,4,N20 D-shaft gearmotor,motor_n20,Matched gear ratios without encoders
+Catalog,2,DRV8833 breakout,electronics_drv8833,One per axle
+Catalog,1,ESP32-S3-DevKitC-1,electronics_esp32_s3_devkitc_1,Left bay
+Catalog,1,HC-SR04,electronics_hc_sr04,Behind the front mask
+Catalog,1,KCD1-101,electronics_kcd1,Drive switch with suitable DC rating
+Catalog,1,18650 shield V3,electronics_18650_battery_shield_v3,Regulated 5 V logic feed
+Hardware,4,M3 return spring,,"Target ID 3.7 mm, OD 4.2 mm, free length 6 mm, solid height ≤1.2 mm. Check return on the test print."
+Hardware,4,M2 × 3 flat point set screw,,One per shaft flat
+Hardware,2,M1.4 × 14 screw with nut,,Diagonal sonar mounting holes
+Hardware,2,M1.4 insulating spacer,,4 mm long and Ø4 mm max
+Hardware,1,Pair of low-profile insulated sockets,,ESP32 header rows
+Hardware,1,Insulating pad and removable mounting tape kit,,Secure boards and battery holder
+Power,1,Flat 3 × AAA holder with leads,,52 × 37 × 13 mm in right bay
+Power,3,Matched AAA NiMH cells,,Drive supply
+Power,1,Compatible 18650 cell,,Use a protected system matched to the V3 and verify actual cell length
+Power,1,Inline fuse and holder,,Size for measured drive current and wiring
+Power,2,Insulated right-angle terminals,,Match rocker tabs and check rear clearance
+Power,2,Polarized two-pin connector pair,,Separate logic and drive disconnects
+Power,1,330 Ω 1% resistor,,ECHO series
+Power,1,470 Ω 1% resistor,,GPIO16 to ground
+Power,2,100 µF capacitor rated ≥10 V,,One per motor board near VM
+Power,4,100 nF ceramic capacitor,,One across each motor
+Power,1,Wire and insulation kit,,Twist motor pairs and secure all leads
+Tool,1,2.5 mm hex key,,Assembly and lid release
+Finish,1,Adhesive compatible with the printed material,,Test on scrap first. Use a thin film for the separate trim.

@@ -17,6 +17,11 @@ for (const {id,description} of [...catalog.parts.entries,...catalog.helpers.entr
 const hosts = [], devices = [];
 for (const item of catalog.helpers.entries) {
   const {id,group,wiring} = item;
+  if (item.fitFor) {
+    assert.ok(!wiring && catalog.helpers.entries.find(entry=>entry.id===item.fitFor)?.wiring,
+              id+' is an unpowered fit model and needs a wired counterpart');
+    continue;
+  }
   const electrical = ['electronics','power','controllers','displays','motor','fan'].includes(group);
   assert.equal(!!wiring,electrical,id+' electrical guide');
   if (!electrical) continue;

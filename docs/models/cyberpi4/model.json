@@ -6,6 +6,7 @@
   "description": "Open-top 100 × 120 × 120 mm chassis with opposing 120 mm fans, external grilles and two front handles. The front openings, rear holes and mounting posts are estimates from the reference image. Verify them before fabrication.",
   "units": "mm",
   "instances": [
+    {"id":"nameplate", "part":"decor_deck2000_060_008_002", "position":[50,-4,6.5], "rotation":[90,0,0]},
     {"id":"left-frame",  "part":"frame-s_fan_120_120_10", "position":[5,60,60],  "rotation":[0,180,0]},
     {"id":"right-frame", "part":"frame-s_fan_120_120_10", "position":[95,60,60], "rotation":[0,0,0]},
 

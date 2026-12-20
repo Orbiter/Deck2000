@@ -73,7 +73,7 @@ def generate():
         source=SOURCE, license='Mesh notes',
         changes='Nominal diameter. Tread, spokes, hub projection and seating depth are estimates. Check clearance on your wheel.',
         placement=dict(kind='wheel', drive=DRIVE, socket=[0,0,round(HUB_BACK+ENGAGEMENT-cz,5)],
-                       mountModels=['rat01','rat01-pack']))
+                       mountModels=['rat01','rat01-pack','rat01-sprint']))
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

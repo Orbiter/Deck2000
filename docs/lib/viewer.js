@@ -17,7 +17,7 @@ const DeckViewer = (() => {
   let renderer;
   try { renderer = new T.WebGLRenderer({antialias:true, alpha:true}); } catch { /* Use the canvas fallback. */ }
 
-  function meshFor(data, format, instance, previewRotation) {
+  function meshFor(data, format, instance, preview = {}) {
     const obj = format === 'obj';
     const model = obj ? new T.OBJLoader().parse(data) : new T.Mesh(new T.STLLoader().parse(data));
     const {group, size} = preparePart(model, instance);
@@ -38,6 +38,13 @@ const DeckViewer = (() => {
         child.userData.tint = new T.Color().fromBufferAttribute(tint,0);
         if (!instance.color) child.material.color.copy(child.userData.tint);
       }
+      // Painted face groups share the same vertices as the rest of the print.
+      const finish = /^finish_([0-9a-f]{6})$/i.exec(child.name);
+      if ((instance || preview.showFinish) && finish) {
+        child.material = material.clone();
+        child.userData.tint = new T.Color('#'+finish[1]);
+        if (!instance?.color) child.material.color.copy(child.userData.tint);
+      }
       // Only the named sheet is translucent. Keep the outline selectable.
       if (instance && child.name === 'clear_sheet') {
         child.material = child.material.clone();
@@ -54,16 +61,16 @@ const DeckViewer = (() => {
     if (instance) return {group, edges, meshes};
     // Thumbnail orientation only. Assembly instances keep the source axes.
     const tolerance = .005;
-    if (previewRotation) {
-      placeInstance(group,{id:'preview', rotation:previewRotation, position:[0,0,0]});
+    if (preview.previewRotation) {
+      placeInstance(group,{id:'preview', rotation:preview.previewRotation, position:[0,0,0]});
     } else if (size.z > Math.min(size.x,size.y) + tolerance) {
       if (size.x + tolerance < size.y) group.rotation.y = Math.PI/2;
       else group.rotation.x = -Math.PI/2;
     }
     const extent = new T.Box3().setFromObject(group).getSize(new T.Vector3());
     const longY = extent.y + tolerance >= extent.x;
-    const initial = {angle:longY ? -.59 : -Math.PI/2-.59, elevation:.59, zoom:1};
-    return {group, extent, initial, material, edges, meshes};
+    const initial = preview.initial || {angle:longY ? -.59 : -Math.PI/2-.59, elevation:.59, zoom:1};
+    return {group, extent, initial, material, edges, meshes, layered:preview.showFinish};
   }
 
   function axes(view) {
@@ -283,13 +290,18 @@ const DeckViewer = (() => {
     if (!file.layers) {
       const data = format === 'obj' ? await file.blob.text() : await file.blob.arrayBuffer();
       if (file.editable) onComment(file, data);
-      return meshFor(data, format, undefined, file.previewRotation);
+      return meshFor(data, format, undefined, file);
     }
     const pieces = await Promise.all(file.layers.map(async ({encoded, instance}) => {
       const blob = encoded && encoded === file.encoded ? file.blob : await DeckCatalog.unpack(encoded);
       return meshFor(await blob.text(),'obj',instance);
     }));
-    return assemble(pieces);
+    const model = assemble(pieces);
+    if (file.motion) {
+      model.initial = {angle:-1.19, elevation:.59, zoom:1.13};
+      model.motion = ratPreviewMotion(model, file);
+    }
+    return model;
   }
 
   function fit(model) {
@@ -461,6 +473,36 @@ const DeckViewer = (() => {
     }
   },{rootMargin:'450px 0px'});
 
+  function showMount(view, mode) {
+    const {panel,drive,walls} = view;
+    const active = !!mode;
+    const slider = panel.querySelector('.drive-spacing');
+    if (active) {
+      view.assembly ??= {model:view.model,state:view.state};
+      view.model = ratDrivePreview(view.file,view.assembly.model,assemble,fit,mode === walls);
+      view.state = {...view.model.initial};
+      const range = slider.querySelector('input');
+      range.setAttribute('aria-label',mode === walls ? 'Separate walls and screws' : 'Separate motor mounting parts');
+      range.value = 100;
+      range.oninput = () => {
+        view.model.separate(range.valueAsNumber/100);
+        redraw(view);
+      };
+      range.oninput();
+    } else {
+      Object.assign(view,view.assembly);
+      view.assembly = null;
+      slider.querySelector('input').oninput = null;
+    }
+    for (const [button,label] of [[drive,'Motor mount'],[walls,'Wall screws']]) {
+      button.textContent = button === mode ? 'Full model' : label;
+      button.setAttribute('aria-pressed',button === mode);
+    }
+    panel.querySelector('.lid-toggle').hidden = active;
+    slider.hidden = !active;
+    redraw(view);
+  }
+
   async function load(view) {
     const {file, format, panel} = view;
     if (!file) return;
@@ -471,6 +513,14 @@ const DeckViewer = (() => {
       })();
       const model = await file.loading;
       if (view.file !== file) return;
+      if (view.assembly) return redraw(view);
+      if (model.motion) {
+        view.walls.disabled = view.drive.disabled = false;
+        const toggle = panel.querySelector('.lid-toggle');
+        toggle.disabled = false;
+        model.motion(toggle, () => {}, true);
+        toggle.onclick = () => model.motion(toggle, () => redraw(view));
+      }
       if (!view.session?.ready) view.model = model;
       view.state ??= {...model.initial};
       view.download.disabled = false;
@@ -487,15 +537,25 @@ const DeckViewer = (() => {
     const canvas = panel.querySelector('canvas'), download = panel.querySelector('.download');
     const view = {panel, canvas, download, axes:panel.querySelector('.axes'), onComment};
     controls(view);
+    view.drive = panel.closest('article')?.querySelector('.drive-toggle');
+    view.walls = panel.closest('article')?.querySelector('.wall-toggle');
+    for (const button of [view.drive,view.walls]) {
+      if (button) button.onclick = () => showMount(view,button.getAttribute('aria-pressed') === 'true' ? null : button);
+    }
     download.onclick = () => onDownload(view.file);
     views.set(panel,view);
     resize.observe(panel);
     observer.observe(panel);
     return {
+      restoreAssembly() { if (view.assembly) showMount(view,null); },
       select(file, format) {
         if (view.file === file) return;
+        this.restoreAssembly();
+        if (view.drive) view.walls.disabled = view.drive.disabled = true;
         view.format = format;
         view.file = file;
+        const toggle = panel.querySelector('.lid-toggle');
+        if (toggle) toggle.disabled = true;
         view.model = null;
         canvas.width = canvas.height = 1;
         canvas.setAttribute('aria-label',file?.name || 'Unavailable');

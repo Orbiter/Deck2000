@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<title>RAT-01 lift-off lid · A4 landscape · top view</title>
+<style>text{font:3.5px sans-serif;fill:#16202e}.title{font:bold 4.5px sans-serif}</style>
+<text x="39" y="12" class="title">RAT-01   /   LIFT-OFF LID    ·    1:1    ·    mm</text>
+<text x="39" y="19">A4 landscape at 100%   /   Check the 50 mm line before marking</text>
+<path d="M208 11h50 M208 9v4 M258 9v4" stroke="black" stroke-width=".25"/>
+<text x="226" y="18">50 mm</text>
+<text x="148.5" y="27" text-anchor="middle" class="title">REAR</text>
+<g transform="translate(148.5 105) scale(1 -1)" fill="none" stroke="#1b2b36" stroke-width=".2">
+<rect x="-110" y="-75" width="220" height="150" stroke-dasharray="1 1"/>
+<rect x="-109.5" y="-74.5" width="219" height="149"/>
+<path d="M0 -70V70 M-102 0H102" stroke="#7793a3" stroke-dasharray="2 2"/>
+<g transform="translate(0 -47)" stroke="#14628a"><rect x="-22" y="-17" width="44" height="34" stroke-dasharray="2 1"/><path d="M-6 8H6L8 10V14L6 16H-6L-8 14V10Z"/><circle cx="-18" r="1.8"/><circle cx="18" r="1.8"/><path d="M-21 0h6M-18 -3v6M15 0h6M18 -3v6"/></g>
+<g transform="translate(-83 -19)" stroke="#c73b00"><circle r="1.8"/><path d="M-3 0H3 M0 -3V3"/></g>
+<g transform="translate(-83 19)" stroke="#c73b00"><circle r="1.8"/><path d="M-3 0H3 M0 -3V3"/></g>
+<g transform="translate(84 -19)" stroke="#c73b00"><circle r="1.8"/><path d="M-3 0H3 M0 -3V3"/></g>
+<g transform="translate(84 19)" stroke="#c73b00"><circle r="1.8"/><path d="M-3 0H3 M0 -3V3"/></g>
+<g transform="translate(-80 74.5) scale(1 -1)"><path d="M0 -6V5 M-1.4 -3L0 0L1.4 -3" stroke="#007676" stroke-width=".45"/></g>
+<text transform="translate(-80 65) scale(1 -1)" text-anchor="middle">X -80</text>
+<g transform="translate(80 74.5) scale(1 -1)"><path d="M0 -6V5 M-1.4 -3L0 0L1.4 -3" stroke="#007676" stroke-width=".45"/></g>
+<text transform="translate(80 65) scale(1 -1)" text-anchor="middle">X +80</text>
+<g transform="translate(-80 -74.5) scale(1 1)"><path d="M0 -6V5 M-1.4 -3L0 0L1.4 -3" stroke="#007676" stroke-width=".45"/></g>
+<text transform="translate(-80 -65) scale(1 -1)" text-anchor="middle">X -80</text>
+<g transform="translate(80 -74.5) scale(1 1)"><path d="M0 -6V5 M-1.4 -3L0 0L1.4 -3" stroke="#007676" stroke-width=".45"/></g>
+<text transform="translate(80 -65) scale(1 -1)" text-anchor="middle">X +80</text>
+</g>
+<g text-anchor="middle">
+<text x="148.5" y="79" class="title">4 × Ø3.6   /   DRILL THROUGH THE TOP</text>
+<text x="148.5" y="86">Orange crosshairs   ·   X −83 and +84    /    Y ±19</text>
+<text x="148.5" y="122" class="title">4 × Ø3.8   /   DRILL INTO THE EDGES ONLY</text>
+<text x="148.5" y="129">Teal arrows   ·   5 mm above underside   ·   5 mm deep from finished edge</text>
+<text x="148.5" y="51">Blue · 2 × Ø3.6 at X ±18, Y −47 · cable slot 16 × 8 at Y −35</text>
+<text x="148.5" y="188" class="title">FRONT    /    SENSORS</text>
+<text x="148.5" y="198">Trim 0.5 mm off each edge. Finished outline 219 × 149. All openings are included in the model.</text>
+</g></svg>

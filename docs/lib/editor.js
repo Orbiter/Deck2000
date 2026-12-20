@@ -5,11 +5,15 @@ const DeckEditor = (() => {
 
   // Update auto-generated names in the parsed draft while preserving custom IDs.
   function migrateHelpers(saved, assembly) {
-    if (!assembly.helperAliases?.size) return;
+    if (!assembly.references) return;
     const names = new Set(saved.instances.map(item => item?.id));
     for (const item of saved.instances) {
+      if (item?.part && !item.variant && !item.helper && assembly.references[item.part]?.placement?.fitFor) {
+        item.helper = item.part;
+        delete item.part;
+      }
       const before = item?.helper;
-      const after = assembly.helperAliases.get(before);
+      const after = assembly.helperAliases?.get(before);
       if (!after || !assembly.references[after]) continue;
       item.helper = after;
       if (typeof item.id !== 'string' || !item.id.startsWith(before)) continue;
@@ -30,6 +34,13 @@ const DeckEditor = (() => {
         !Array.isArray(saved.instances) || !saved.instances.length) return false;
     if (saved.mechanics && (!assembly.mechanics || !DeckMechanics.validFormat(saved.mechanics))) return false;
     migrateHelpers(saved,assembly);
+    // The Deck 9 screw lands grew from 3 to 9 mm. Preserve the original
+    // engagement in saved frames, including the RAT test deck.
+    const rails = new Set(saved.instances.filter(item =>
+      item?.part === 'mount_deck9_side_040_160_019' && !item.variant).map(item => item.id));
+    for (const joint of saved.mechanics?.joints || []) {
+      if (rails.has(joint.through.instance) && joint.screw === 'screw_m3_06') joint.screw = 'screw_m3_12';
+    }
     const ids = new Set();
     return saved.instances.every(item => {
       if (typeof item?.id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/.test(item.id) ||
@@ -43,8 +54,9 @@ const DeckEditor = (() => {
   // Persist only v1 model data. Each reference keeps its own draft and history.
   function draftFor(assembly) {
     const source = assembly.model;
-    if (sessions.has(source.id)) return sessions.get(source.id);
-    const key = 'deck2000.draft.v1.' + source.id;
+    const draftId = assembly.draftId || source.id;
+    if (sessions.has(draftId)) return sessions.get(draftId);
+    const key = 'deck2000.draft.v1.' + draftId;
     let data = structuredClone(source);
     let status = 'Original · edits stay in this browser';
     try {
@@ -224,7 +236,7 @@ const DeckEditor = (() => {
         save();
       }
     };
-    sessions.set(source.id,session);
+    sessions.set(draftId,session);
     return session;
   }
 
