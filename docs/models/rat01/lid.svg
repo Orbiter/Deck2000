@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134mm" height="52mm" viewBox="0 0 134 52" role="img" aria-labelledby="name">
+  <title id="name">RAT-01 lid decal, 134 by 52 mm. Print at actual size.</title>
+  <path fill="#313f50" d="M9 0H125L134 9V43L125 52H9L0 43V9Z"/>
+  <path fill="#ff622a" d="M10 3h4l-3.5 6h-4zm6 0h4l-3.5 6h-4zm6 0h4l-3.5 6h-4zm6 0h4l-3.5 6h-4zm6 0h4l-3.5 6h-4z"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="bold" text-anchor="middle" font-size="3.3">
+    <text x="94" y="7" textLength="52" lengthAdjust="spacingAndGlyphs" fill="#6defde">MOBILE TEST UNIT</text>
+    <text x="67" y="47" textLength="93" lengthAdjust="spacingAndGlyphs" fill="#f3f5e9">DECK 2000 / FIELD ROBOTICS</text>
+  </g>
+  <g fill="#f3f5e9" fill-rule="evenodd">
+    <path d="M16 37V14H28Q36 14 36 21Q36 26 31 27L37 37H29L24 28H23V37ZM23 19V23H27Q29 23 29 21T27 19Z"/>
+    <path d="M37 37L45 14H54L62 37H54.5L53.4 33H45.5L44.4 37ZM47 28H52L49.5 19Z"/>
+    <path d="M59 14H80V20H73V37H66V20H59Z"/>
+  </g>
+  <g fill="#ff622a" fill-rule="evenodd">
+    <path d="M94 13.6Q104 13.6 104 25.5T94 37.4T84 25.5T94 13.6ZM94 19Q91 19 91 25.5T94 32T97 25.5T94 19Z"/>
+    <path d="M105 19L113 14H119V37H112V21L105 25Z"/>
+  </g>
+</svg>

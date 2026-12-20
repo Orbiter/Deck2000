@@ -278,7 +278,7 @@ def save(entries,key,name,groups,colors,holes,diameter,fastener,pins,**metadata)
     text,(cx,cy,cz) = export(name,groups,colors)
     (ROOT/(key+'.obj')).write_text(text,encoding='utf-8')
     entries[key] = dict(
-        name=name, facetName='Electronics', **metadata, license='Mesh notes',
+        name=name, facet='power', facetName='Power', **metadata, license='Mesh notes',
         placement=dict(kind='pcb', bottom=round(-cz,5), diameter=diameter, fastener=fastener,
                        holes=[[round(x-cx,5),round(y-cy,5)] for x,y in holes],
                        pinHoleDiameter=PIN, pins=[dict(name=label,x=round(x-cx,5),y=round(y-cy,5))
@@ -314,6 +314,7 @@ def generate():
          changes='Estimated dimensions, mounting holes and pad positions. Underside based on a related V8 revision. Verify your board before fabrication.')
     quad = defaultdict(list)
     quad_board(quad)
+    entries[V8]['placement']['mountModels'] = ['rat01','rat01-pack']
     save(entries,V9,'18650 Battery Expansion Shield V9 · Quad',quad,
          dict(COLORS, spring='d9d3c7', gold='dba640', holder='393a40', trace='25272e'),
          V9_HOLES,V9_BORE,'unthreaded (estimated)',V9_PINS,

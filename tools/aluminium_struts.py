@@ -117,6 +117,12 @@ def bolt(length, style='square'):
 
 
 def fasteners(add):
+    uses = {
+        'wing': 'Tighten by hand for panels that need frequent removal.',
+        'button': 'The rounded head sits above the plate. Leave room for a hex key.',
+        'set': 'Locks a hub or fitting against a shaft without a projecting head.',
+        'countersunk': 'Use a matching countersink to keep the head flush with the plate.',
+    }
     for length, sku in [(6, 100359), (10, 104410), (12, 100360), (20, 104432), (25, 100371)]:
         add('bolt_square_m3_'+str(length).zfill(2), sku, f'Square-head M3 × {length}', bolt(length),
             'T-slot bolt with a recessed hex drive in the square head. Based on drawing 100359.', DRAWING)
@@ -126,7 +132,7 @@ def fasteners(add):
         ('button', 'Button screw', 14, 101147), ('countersunk', 'Countersunk screw', 4, 101619),
         ('countersunk', 'Countersunk screw', 6, 100988)]:
         add(f'bolt_{style}_m3_{length:02}', sku, f'{name} M3 × {length}', bolt(length, style),
-            f'M3 fastener, {length} mm nominal length. Simplified head and drive.', NOMINAL)
+            f'M3 × {length} mm. {uses[style]}', NOMINAL)
     nut = hexagon(5.5, 2.4) - cyl(1.5, 5)
     add('nut_hex_m3', 100416, 'M3 hex nut', nut, 'Standard hex nut for M3 screws and bolts.')
     add('nut_lock_m3', 100405, 'M3 locking nut', nut + ring(5.4, 3, 2).translate((0, 0, 1.8)), 'Self-locking nut with a raised collar.')
@@ -148,7 +154,9 @@ def accessories(add):
     base = drill(box(28, 9, 2), [(-10, 0), (10, 0)], 1.7)
     add('plate_eye', 100494, 'Eye plate', base + eye.translate((0, 0, 5.8)), 'Tie point with two M3 attachment holes.')
     bearing = ring(13, 10.5, 5) + ring(10.5, 5.5, 4.3) + ring(5.5, 3, 5)
-    add('bearing', 100438, 'Bearing · 3 × 13 × 5', bearing, '3 mm bore, 13 mm outside diameter, 5 mm width. Races shown schematically.', NOMINAL)
+    add('bearing', 100438, 'Bearing · 3 × 13 × 5', bearing, '3 mm bore, 13 mm outside diameter, 5 mm width. Races shown schematically.', NOMINAL,
+        placement=dict(kind='bearing',seat=[0,0,-2.5],mount='mount_bearing_opposed_046_040_020',
+                       mountSeat=[-11,0,-9],mountModel='robot-pan-tilt'))
     for length in (30, 50, 60):
         add('axle_'+str(length), 100427, f'Hex bolt M3 × {length}', bolt(length, 'axis'),
             'Long M3 bolt used as a bearing axle. Head is approximate.', NOMINAL)
@@ -164,8 +172,6 @@ def accessories(add):
     add('hinge_leaf', 101147, 'Hinge leaf', leaf, 'Use two opposing leaves with a 14 mm M3 pivot bolt and a locknut.', DRAWING, BLACK)
     spacer = hexagon(5.5, 8) - cyl(1.5, 6, (0, 0, 2))
     add('spacer_m3', 100539, 'M3 standoff · 8 mm', spacer + cyl(1.5, 5, (0, 0, -6.5)), '8 mm spacer body. External stud length is illustrative.', NOMINAL, '#b78c50')
-    add('sheet_clear_polycarbonate', 103699, 'Clear polycarbonate sheet', box(300, 200, 3),
-        'Nominal 300 × 200 mm stock panel for a T-slot enclosure.', NOMINAL, '#87c9de')
     neck = cyl(2.5, 200) + cyl(1.5, 6, (0, 0, -103)) - cyl(1.5, 7, (0, 0, 98))
     add('gooseneck', 104117, 'Gooseneck · 200 mm', neck.rotate((0, 90, 0)), 'Straight reference pose. Flexible Ø5 mm arm with male and female M3 ends. End lengths estimated.', NOMINAL, BLACK)
 
@@ -243,7 +249,7 @@ def helper_facet(key):
         'nut_hex_m3', 'nut_lock_m3', 'nut_cap_m3', 'nut_knurled_m3', 'nut_eye_m3', 'washer_m3'
     }:
         return 'screw', 'Screws & Nuts'
-    return None, 'aluminium-struts 10×10'
+    return None, 'Aluminium Struts'
 
 
 def generate():
@@ -280,8 +286,21 @@ def generate():
             entries[key_id]['facet'] = facet
 
     profiles(add)
+    uses = {
+        '45': 'Join a diagonal brace to a 10 mm profile at 45°.',
+        '60': 'Join a diagonal brace to a 10 mm profile at 60°.',
+        'l_20': 'Reinforce a right-angle joint with the short 20 mm leg across the narrower side.',
+        'l_30': 'Keep two profiles square with a flat 30 × 30 mm corner plate.',
+        'straight': 'Bridge two profiles end to end with five holes on 10 mm centers.',
+        'tee': 'Fasten the end of a crossbar to the middle of a continuous profile.',
+        'inside': 'Brace the inside of a corner while leaving the outer faces clear for panels.',
+        'nema17': 'Mount a NEMA 17 stepper by its front face. The 22.5 mm opening clears the shaft boss.',
+        'servo': 'Seat a servo in the 42 × 22 mm cutout and secure its tabs to the inner holes.',
+        'stepper_flat': 'Hold a stepper parallel to the mounting plate with its two tabs on 35 mm centers.',
+        'stepper_micro': 'Hold a small stepper upright with the shaft parallel to the base. Foot holes are 54 mm apart.',
+    }
     for sku, key, label, plate in plates():
-        add('bracket_'+key, sku, label, plate, 'Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.', DRAWING)
+        add('bracket_'+key, sku, label, plate, uses[key], DRAWING)
     fasteners(add)
     accessories(add)
     slides(add)

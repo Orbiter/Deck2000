@@ -109,16 +109,20 @@ def generate():
     path = helpers/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[SERVO] = dict(
-        name='SG90 · 9 g micro servo', facetName='Motors',
+        name='SG90 · 9 g micro servo', facetName='Servos, Motors & Drivers',
         spec='22.2 × 11.8 mm case · 32.2 mm across tabs',
         previewRotation=[-16,-32,-40],
-        description='Micro servo with a bare output spline and two mounting tabs on 27.5 mm centers. Fit the SG90 mount with the leads in the cable relief.',
+        description='Micro servo with a bare output spline and two mounting tabs on 27.5 mm centers. Route the leads through the relief in the chosen bracket.',
         credit='Deck2000 · Original mesh based on the SG90 dimension drawing and reference photo',
         source=SOURCE, license='Mesh notes',
         changes='Approximate bare shaft, cover and lead exit. Horn, plug and flexible cable run omitted. Check tab spacing on your servo.',
         placement=dict(kind='motor', drive='sg90-spline', shaftEnds=[[0,AXIS_Y,TIP-cz]],
                        diameter=2,pitch=PITCH,seat=[0,0,FLANGE-cz],
-                       mount=MOUNT,mountSeat=[SEAT_X,0,PLATE/2]))
+                       mountModels=['robot-pan-tilt','robot-twin-gripper'],
+                       mounts=[dict(mount=MOUNT,mountSeat=[SEAT_X,0,PLATE/2],label='Single rail plate'),
+                               dict(mount='mount_sg90_double_040_040_03',mountSeat=[0,0,1.5],label='Double-sided plate'),
+                               dict(mount='mount_sg90_tilt_040_049_015',mountSeat=[0,4.3,-4.5],label='Tilt bracket'),
+                               dict(mount='mount_sg90_twin_090_040_03',mountSeats=[[-25,0,1.5],[25,0,1.5]],label='Twin bracket')]))
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     plate = mount()
     save_obj(DOCS/'parts'/(MOUNT+'.obj'),plate,

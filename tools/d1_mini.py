@@ -132,7 +132,8 @@ def generate():
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
-        name=NAME, facetName='Electronics', spec='PCB ≈ 34 × 25 mm · 2 × 8 pins',
+        name=NAME, facet='controllers', facetName='Controllers & Computers',
+        spec='PCB ≈ 34 × 25 mm · 2 × 8 pins',
         description='D1-MINI-C with ESP8266, PCB antenna and underside USB-C. Two bare rows on 2.54 mm pitch, 22.86 mm apart. No mounting holes.',
         credit='Deck2000 · Original layout mesh based on BerryBase D1-MINI-C photos',
         source=SOURCE, license='Mesh notes',

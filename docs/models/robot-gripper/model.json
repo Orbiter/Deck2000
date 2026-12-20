@@ -1,0 +1,159 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "robot-gripper",
+  "units": "mm",
+  "name": "Gripper · RDS3218 swing jaw",
+  "description": "One stationary jaw and one pivoting finger, shown 24° open. Attach each jaw to its matching metal U with four M2.5 × 8 bolts and nuts (not shown). Fit the bolt heads inside the channels. Use the kit discs and screws. Start unloaded, keep fingers clear and limit travel before contact. See the RDS3218 helper for wiring.",
+  "instances": [
+    {
+      "id": "servo",
+      "position": [
+        0,
+        0.8,
+        -1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "motor_rds3218"
+    },
+    {
+      "id": "fork",
+      "position": [
+        3.457261,
+        0.8,
+        17.765136
+      ],
+      "rotation": [
+        180,
+        24,
+        0
+      ],
+      "helper": "moving-parts_rds3218_yoke"
+    },
+    {
+      "id": "base",
+      "position": [
+        -10,
+        -0.1,
+        26
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_rds3218_grip_fixed_060_030_112",
+      "color": "#57697f"
+    },
+    {
+      "id": "finger",
+      "position": [
+        11.911555,
+        0.8,
+        58.88113
+      ],
+      "rotation": [
+        180,
+        24,
+        0
+      ],
+      "part": "mount_rds3218_grip_moving_042_030_045",
+      "color": "#ff651c"
+    },
+    {
+      "id": "left",
+      "position": [
+        -15,
+        -0.1,
+        -35
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "color": "#303c4c"
+    },
+    {
+      "id": "right",
+      "position": [
+        15,
+        -0.1,
+        -35
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "color": "#303c4c"
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "left-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "left-front"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "left-rear"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "right-front"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "right-rear"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
+}

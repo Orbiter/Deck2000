@@ -1,0 +1,202 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "robot-twin-gripper",
+  "units": "mm",
+  "name": "Gripper · Twin SG90",
+  "description": "Two independent SG90 fingers shown 16° open per side. Flip one print over. Use four M2 × 8 servo bolts and nuts, two horn center screws and four horn screws sized for the 5 mm fingers (not shown). Center both servos unloaded. Use separate PWM channels with mirrored travel and stop before the jaws touch.",
+  "instances": [
+    {
+      "id": "base",
+      "position": [
+        0,
+        -5.2,
+        14.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_sg90_twin_090_040_03",
+      "color": "#303c4c"
+    },
+    {
+      "id": "servo-a",
+      "position": [
+        -25,
+        -5.2,
+        14.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "horn-a",
+      "position": [
+        -25,
+        0,
+        28.9
+      ],
+      "rotation": [
+        0,
+        0,
+        106
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "claw-a",
+      "position": [
+        -21.451405,
+        23.904131,
+        33.5
+      ],
+      "rotation": [
+        0,
+        0,
+        16
+      ],
+      "part": "mount_sg90_claw_030_084_05",
+      "color": "#ff651c"
+    },
+    {
+      "id": "servo-b",
+      "position": [
+        25,
+        -5.2,
+        14.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "horn-b",
+      "position": [
+        25,
+        0,
+        28.9
+      ],
+      "rotation": [
+        0,
+        0,
+        74
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "claw-b",
+      "position": [
+        21.451405,
+        23.904131,
+        33.5
+      ],
+      "rotation": [
+        0,
+        180,
+        -16
+      ],
+      "part": "mount_sg90_claw_030_084_05",
+      "color": "#ff651c"
+    },
+    {
+      "id": "left",
+      "position": [
+        -40,
+        -5.2,
+        8
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "color": "#303c4c"
+    },
+    {
+      "id": "right",
+      "position": [
+        40,
+        -5.2,
+        8
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "color": "#303c4c"
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "left-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "left-front"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "left-rear"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "right-front"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "right-rear"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
+}

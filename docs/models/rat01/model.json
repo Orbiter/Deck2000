@@ -1,0 +1,1122 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "rat01",
+  "units": "mm",
+  "name": "RAT-01 · Rover",
+  "description": "Field kit built from two 220 × 150 rack frames, four posts and eight faceplates. Move the wheels from the lid to the TT shafts. Fit the front glide before driving. Release the four orange M3 screws at the top corners, two front and two rear. See the guide for plate cuts, unshown hardware, restraints and wiring.",
+  "instances": [
+    {
+      "id": "base",
+      "position": [
+        0,
+        0,
+        3.5
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "part": "frame-b_holes-a_220_150_10",
+      "color": "#293342"
+    },
+    {
+      "id": "lid",
+      "position": [
+        0,
+        0,
+        76.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "frame-t_holes-a_220_150_10",
+      "color": "#465568"
+    },
+    {
+      "id": "front",
+      "position": [
+        0,
+        -76.3,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "part": "plate_face-a_rim-a_080_100",
+      "color": "#465568",
+      "variant": "instrument-panel"
+    },
+    {
+      "id": "front-left",
+      "position": [
+        -80,
+        -76.3,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "part": "plate_face-a_rim-a_080_060",
+      "color": "#293342"
+    },
+    {
+      "id": "front-left-post",
+      "position": [
+        -105,
+        -70,
+        40
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "part": "strut_holes-b_nut-f_060_10_10",
+      "color": "#ff561c"
+    },
+    {
+      "id": "front-left-lock",
+      "position": [
+        -105,
+        -75.5,
+        75
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "screw_m3_06",
+      "color": "#ff561c"
+    },
+    {
+      "id": "front-left-lock-insert",
+      "position": [
+        -105,
+        -73,
+        75
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "insert_m3_04",
+      "color": "#da9a42"
+    },
+    {
+      "id": "front-left-foot",
+      "position": [
+        -105,
+        -75.5,
+        5
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "screw_m3_06",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "front-left-foot-insert",
+      "position": [
+        -105,
+        -73,
+        5
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "insert_m3_04",
+      "color": "#da9a42"
+    },
+    {
+      "id": "front-left-splice",
+      "position": [
+        -55,
+        -74.25,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_bracket_straight",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "front-left-nut-45",
+      "position": [
+        -45,
+        -72.3,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "front-left-nut-55",
+      "position": [
+        -55,
+        -72.3,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "front-right",
+      "position": [
+        80,
+        -76.3,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "part": "plate_face-a_rim-a_080_060",
+      "color": "#293342"
+    },
+    {
+      "id": "front-right-post",
+      "position": [
+        105,
+        -70,
+        40
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "part": "strut_holes-b_nut-f_060_10_10",
+      "color": "#ff561c"
+    },
+    {
+      "id": "front-right-lock",
+      "position": [
+        105,
+        -75.5,
+        75
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "screw_m3_06",
+      "color": "#ff561c"
+    },
+    {
+      "id": "front-right-lock-insert",
+      "position": [
+        105,
+        -73,
+        75
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "insert_m3_04",
+      "color": "#da9a42"
+    },
+    {
+      "id": "front-right-foot",
+      "position": [
+        105,
+        -75.5,
+        5
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "screw_m3_06",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "front-right-foot-insert",
+      "position": [
+        105,
+        -73,
+        5
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "insert_m3_04",
+      "color": "#da9a42"
+    },
+    {
+      "id": "front-right-splice",
+      "position": [
+        55,
+        -74.25,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_bracket_straight",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "front-right-nut-45",
+      "position": [
+        45,
+        -72.3,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "front-right-nut-55",
+      "position": [
+        55,
+        -72.3,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "rear",
+      "position": [
+        0,
+        76.3,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "part": "plate_face-a_rim-a_080_100",
+      "color": "#465568",
+      "variant": "grip-panel"
+    },
+    {
+      "id": "rear-left",
+      "position": [
+        -80,
+        76.3,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "part": "plate_face-a_rim-a_080_060",
+      "color": "#293342"
+    },
+    {
+      "id": "rear-left-post",
+      "position": [
+        -105,
+        70,
+        40
+      ],
+      "rotation": [
+        0,
+        0,
+        -90
+      ],
+      "part": "strut_holes-b_nut-f_060_10_10",
+      "color": "#ff561c"
+    },
+    {
+      "id": "rear-left-lock",
+      "position": [
+        -105,
+        75.5,
+        75
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "screw_m3_06",
+      "color": "#ff561c"
+    },
+    {
+      "id": "rear-left-lock-insert",
+      "position": [
+        -105,
+        73,
+        75
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "insert_m3_04",
+      "color": "#da9a42"
+    },
+    {
+      "id": "rear-left-foot",
+      "position": [
+        -105,
+        75.5,
+        5
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "screw_m3_06",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "rear-left-foot-insert",
+      "position": [
+        -105,
+        73,
+        5
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "insert_m3_04",
+      "color": "#da9a42"
+    },
+    {
+      "id": "rear-left-splice",
+      "position": [
+        -55,
+        74.25,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "helper": "aluminium-struts_10x10_bracket_straight",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "rear-left-nut-45",
+      "position": [
+        -45,
+        72.3,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "rear-left-nut-55",
+      "position": [
+        -55,
+        72.3,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "rear-right",
+      "position": [
+        80,
+        76.3,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "part": "plate_face-a_rim-a_080_060",
+      "color": "#293342"
+    },
+    {
+      "id": "rear-right-post",
+      "position": [
+        105,
+        70,
+        40
+      ],
+      "rotation": [
+        180,
+        0,
+        -90
+      ],
+      "part": "strut_holes-b_nut-f_060_10_10",
+      "color": "#ff561c"
+    },
+    {
+      "id": "rear-right-lock",
+      "position": [
+        105,
+        75.5,
+        75
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "screw_m3_06",
+      "color": "#ff561c"
+    },
+    {
+      "id": "rear-right-lock-insert",
+      "position": [
+        105,
+        73,
+        75
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "insert_m3_04",
+      "color": "#da9a42"
+    },
+    {
+      "id": "rear-right-foot",
+      "position": [
+        105,
+        75.5,
+        5
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "screw_m3_06",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "rear-right-foot-insert",
+      "position": [
+        105,
+        73,
+        5
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "insert_m3_04",
+      "color": "#da9a42"
+    },
+    {
+      "id": "rear-right-splice",
+      "position": [
+        55,
+        74.25,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "helper": "aluminium-struts_10x10_bracket_straight",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "rear-right-nut-45",
+      "position": [
+        45,
+        72.3,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "rear-right-nut-55",
+      "position": [
+        55,
+        72.3,
+        65
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "grip",
+      "position": [
+        0,
+        89.5,
+        40
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "handle_080_25_10",
+      "color": "#ff561c"
+    },
+    {
+      "id": "power-plate",
+      "position": [
+        33,
+        -78.5,
+        29
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "part": "mount_kcd1_030_040_03",
+      "color": "#ff561c"
+    },
+    {
+      "id": "grip-nut-0",
+      "position": [
+        -35,
+        73.8,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "grip-nut-1",
+      "position": [
+        -20,
+        73.8,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "grip-nut-2",
+      "position": [
+        20,
+        73.8,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "grip-nut-3",
+      "position": [
+        35,
+        73.8,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "nose-nut-0",
+      "position": [
+        33,
+        -73.8,
+        14
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "nose-nut-1",
+      "position": [
+        23,
+        -73.8,
+        44
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "nose-nut-2",
+      "position": [
+        43,
+        -73.8,
+        44
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "nose-nut-3",
+      "position": [
+        -33,
+        -73.8,
+        16
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "color": "#a6b1bc"
+    },
+    {
+      "id": "power",
+      "position": [
+        33,
+        -72.98315,
+        29
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "electronics_kcd1"
+    },
+    {
+      "id": "range-plate",
+      "position": [
+        -33,
+        -79.5,
+        26
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "part": "mount_vl53l0x_030_030_05",
+      "color": "#ff561c"
+    },
+    {
+      "id": "range",
+      "position": [
+        -33,
+        -82.78,
+        31
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "electronics_vl53l0x"
+    },
+    {
+      "id": "sonar",
+      "position": [
+        0,
+        -75.22,
+        52.6
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "electronics_hc_sr04"
+    },
+    {
+      "id": "left-wall",
+      "position": [
+        -111,
+        0,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        90
+      ],
+      "part": "plate_face-a_vent_080_150_02",
+      "color": "#465568",
+      "variant": "drive-panel"
+    },
+    {
+      "id": "left-motor",
+      "position": [
+        -99.6,
+        17.2,
+        24.5
+      ],
+      "rotation": [
+        90,
+        0,
+        90
+      ],
+      "helper": "motor_tt_dual_shaft"
+    },
+    {
+      "id": "left-wheel",
+      "position": [
+        -126.0,
+        35.6,
+        24.5
+      ],
+      "rotation": [
+        90,
+        0,
+        -90
+      ],
+      "helper": "wheel_tt_065"
+    },
+    {
+      "id": "right-wall",
+      "position": [
+        111,
+        0,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        90
+      ],
+      "part": "plate_face-a_vent_080_150_02",
+      "color": "#465568",
+      "variant": "drive-panel"
+    },
+    {
+      "id": "right-motor",
+      "position": [
+        98.6,
+        17.2,
+        24.5
+      ],
+      "rotation": [
+        90,
+        0,
+        90
+      ],
+      "helper": "motor_tt_dual_shaft"
+    },
+    {
+      "id": "right-wheel",
+      "position": [
+        125.0,
+        35.6,
+        24.5
+      ],
+      "rotation": [
+        90,
+        0,
+        90
+      ],
+      "helper": "wheel_tt_065"
+    },
+    {
+      "id": "breadboard",
+      "position": [
+        0,
+        -25,
+        15.5
+      ],
+      "rotation": [
+        0,
+        0,
+        -90
+      ],
+      "helper": "electronics_mb102_breadboard"
+    },
+    {
+      "id": "controller",
+      "position": [
+        0.605,
+        -25,
+        20.6825
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "electronics_esp32_s3_devkitc_1"
+    },
+    {
+      "id": "logic-supply",
+      "position": [
+        0,
+        37,
+        22.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "electronics_18650_battery_shield_v8"
+    },
+    {
+      "id": "bridge",
+      "position": [
+        -57,
+        -6,
+        14
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "electronics_drv8833"
+    },
+    {
+      "id": "servo",
+      "position": [
+        79,
+        -43,
+        26
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "oled",
+      "position": [
+        -77,
+        -43,
+        17
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "display_ssd1306_096"
+    },
+    {
+      "id": "imu",
+      "position": [
+        -77,
+        -43,
+        27
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "electronics_mpu6050_gy521"
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "front-left-bottom",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-left",
+          "port": "left-bottom"
+        },
+        "seat": {
+          "instance": "front-left-post",
+          "port": "xp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "front-left-top",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-left",
+          "port": "left-top"
+        },
+        "seat": {
+          "instance": "front-left-post",
+          "port": "xp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "front-right-bottom",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-right",
+          "port": "right-bottom"
+        },
+        "seat": {
+          "instance": "front-right-post",
+          "port": "xp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "front-right-top",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-right",
+          "port": "right-top"
+        },
+        "seat": {
+          "instance": "front-right-post",
+          "port": "xp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-left-bottom",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-left",
+          "port": "right-bottom"
+        },
+        "seat": {
+          "instance": "rear-left-post",
+          "port": "xp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-left-top",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-left",
+          "port": "right-top"
+        },
+        "seat": {
+          "instance": "rear-left-post",
+          "port": "xp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-right-bottom",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-right",
+          "port": "left-bottom"
+        },
+        "seat": {
+          "instance": "rear-right-post",
+          "port": "xp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-right-top",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-right",
+          "port": "left-top"
+        },
+        "seat": {
+          "instance": "rear-right-post",
+          "port": "xp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
+}

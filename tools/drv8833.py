@@ -127,7 +127,8 @@ def generate():
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
-        name=NAME, facetName='Electronics', spec='18.4 × 16 mm PCB · 2 × 6 pins',
+        name=NAME, facet='motor', facetName='Servos, Motors & Drivers',
+        spec='18.4 × 16 mm PCB · 2 × 6 pins',
         previewRotation=[0,0,3],
         description='Dual H-bridge breakout for two DC motors. Two bare pin rows on 2.54 mm pitch. Retain the PCB by its edges without drilling.',
         credit='Deck2000 · Original mesh based on the black 12-pin module and reference photo',

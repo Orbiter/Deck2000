@@ -5,6 +5,7 @@ from math import cos, radians, sin
 
 from manifold3d import CrossSection, Manifold as Solid, OpType
 
+from fan_frames import PITCHES
 from variant_mesh import DOCS, save_obj
 
 ROOT = DOCS / 'helpers'
@@ -97,6 +98,15 @@ def generate():
         entry.update(name=name, facetName='Fans', spec=f'Mounting pitch · {pitches} mm',
                      description='Axial fan with Ø4.3 mm reference holes. Airflow toward local −Z.',
                      placement=dict(kind='fan', size=size, patterns=patterns, diameter=BORE))
+        if width == height and (width == 92 or width in PITCHES):
+            span = 100 if width == 92 else width
+            if not any((pitch, pitch) in patterns for pitch in PITCHES[span]):
+                raise ValueError(f'No matching pitch on the {span} mm frame for {name}')
+            entry['placement']['relatedParts'] = {
+                f'frame-s_fan_{span:03}_{span:03}_10': f'{span} mm fan frame'}
+        elif width == height == 120:
+            entry['placement']['relatedParts'] = {
+                'frame-s_fan_120_120_10': 'Fan frame', 'plate_vent_120_120_10': 'Fan grille'}
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

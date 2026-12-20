@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<title>RAT-01 · Deck2000 faceplate patterns in millimeters</title>
+<style>text{font:3.3px sans-serif;fill:#16202e} .title{font:bold 4px sans-serif}</style>
+<text x="12" y="10" class="title">RAT-01   /   PANEL CUTS     ·     1:1     ·     mm</text>
+<text x="12" y="16">A4 at 100%   /   Verify the 50 mm line before marking</text>
+<path d="M145 10h50 M145 8v4 M195 8v4" stroke="black" stroke-width=".25"/>
+<text x="165" y="16">50 mm</text>
+<text class="title" x="12" y="22">FRONT   /   1×</text>
+<text x="85" y="22">100 × 80   ·   View from outside</text>
+<g transform="translate(62.0 64) scale(1 -1)" fill="none" stroke-width=".2">
+<rect x="-50.0" y="-40" width="100" height="80" stroke="#333"/>
+<circle cx="-45.0" cy="-35" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<circle cx="-45.0" cy="35" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<circle cx="45.0" cy="-35" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<circle cx="45.0" cy="35" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<g transform="translate(33 -26)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(-33 -24)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(33 -11)" stroke="#bf3800">
+<rect x="-13.0" y="-9.0" width="26" height="18"/>
+</g>
+<g transform="translate(-33 -13)" stroke="#bf3800">
+<rect x="-8.5" y="-3.0" width="17" height="6"/>
+</g>
+<g transform="translate(-13.25 15.5)" stroke="#bf3800">
+<circle r="8.85"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(-21.5 6.6)" stroke="#bf3800">
+<circle r="0.85"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(23 4)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(-43 -9)" stroke="#bf3800">
+<circle r="1.45"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(13.25 15.5)" stroke="#bf3800">
+<circle r="8.85"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(21.5 24.4)" stroke="#bf3800">
+<circle r="0.85"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(43 4)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(-23 -9)" stroke="#bf3800">
+<circle r="1.45"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+</g>
+<text x="117" y="40">Ø17.7   Sonar</text>
+<text x="117" y="47">Ø1.7     Spacers</text>
+<text x="117" y="54">Ø2.9     Optical board</text>
+<text x="117" y="61">Ø3.6     Mounts</text>
+<text x="117" y="68">26 × 18   Switch relief</text>
+<text x="117" y="75">17 × 6     Header relief</text>
+<text class="title" x="12" y="112">REAR   /   1×</text>
+<text x="85" y="112">100 × 80   ·   View from outside</text>
+<g transform="translate(62.0 154) scale(1 -1)" fill="none" stroke-width=".2">
+<rect x="-50.0" y="-40" width="100" height="80" stroke="#333"/>
+<circle cx="-45.0" cy="-35" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<circle cx="-45.0" cy="35" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<circle cx="45.0" cy="-35" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<circle cx="45.0" cy="35" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<g transform="translate(-20 0)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(-35 0)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(20 0)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(35 0)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+</g>
+<text x="117" y="130">Ø3.6   Grip bolts</text>
+<text x="117" y="137">Use the 80 mm grip.</text>
+<text class="title" x="12" y="202">DRIVE   /   2×</text>
+<text x="85" y="202">150 × 80   ·   Front edge at left</text>
+<g transform="translate(87.0 244) scale(1 -1)" fill="none" stroke-width=".2">
+<rect x="-75.0" y="-40" width="150" height="80" stroke="#333"/>
+<circle cx="-70.0" cy="-25" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<circle cx="-70.0" cy="25" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<circle cx="70.0" cy="-25" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<circle cx="70.0" cy="25" r="1.8" stroke="#888" stroke-dasharray=".8 .5"/>
+<g transform="translate(35.6 -15.5)" stroke="#bf3800">
+<circle r="8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(24.6 -15.5)" stroke="#bf3800">
+<circle r="2.55"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(-70 -20)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(-70 20)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(15 -24.25)" stroke="#bf3800">
+<circle r="1.45"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(70 -20)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(70 20)" stroke="#bf3800">
+<circle r="1.8"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+<g transform="translate(15 -6.75)" stroke="#bf3800">
+<circle r="1.45"/><path d="M-1 0h2 M0 -1v2"/>
+</g>
+</g>
+<text x="167" y="220">Ø16     Hub</text>
+<text x="167" y="227">Ø5.1    Peg</text>
+<text x="167" y="234">Ø2.9    Gearbox</text>
+<text x="167" y="241">Ø3.6    Posts</text>
+<text x="167" y="248">Cut both vents</text>
+<text x="167" y="255">the same way.</text>
+<text x="12" y="291">Orange = new cuts     /     Dashed = existing holes for alignment     /     Keep the top edges up.</text>
+</svg>

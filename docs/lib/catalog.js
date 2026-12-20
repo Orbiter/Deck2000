@@ -8,21 +8,22 @@ const DeckCatalog = (() => {
     return suffix ? suffix.slice(1).split('_').map(Number).join(' × ') + ' mm' : '';
   }
 
-  function parts(files) {
+  function parts(files, descriptions) {
     const entries = new Map();
     for (const [name, encoded] of Object.entries(files)) {
       const match = name.match(/^(.+)\.(obj|stl)$/i);
       if (!match) continue;
       const id = match[1], format = match[2].toLowerCase();
-      if (!entries.has(id)) entries.set(id, {id, name:id, spec:dimensions(id), files:{}});
+      if (!entries.has(id)) entries.set(id, {id, name:id, spec:dimensions(id), description:descriptions[id], files:{}});
       entries.get(id).files[format] = {name, encoded, editable:format === 'obj'};
     }
     return [...entries.values()];
   }
 
-  function helpers(records) {
+  function helpers(records, wiring) {
     return Object.entries(records).map(([id, item]) => ({
       id, name:item.name, spec:item.spec || dimensions(id), description:item.description,
+      wiring:wiring?.profile(id),
       group:item.facet, facetName:item.facetName, keywords:Object.keys(item.articles || {}),
       details:[item.credit, item.changes],
       links:[[item.primary ? 'Article ' + item.primary : 'Source',item.source],
@@ -95,6 +96,11 @@ const DeckCatalog = (() => {
         encoded:instance.helper ? references[instance.helper]?.obj :
           instance.variant ? variants[id + '/' + instance.variant] : files[instance.part + '.obj']
       });
+      const links = [['Model JSON','models/' + id + '/model.json']];
+      if (['rat01','rat01-pack','rat01-deck'].includes(id)) {
+        links.unshift(['Build guide and full parts list','models/rat01/index.html']);
+      }
+      if (id === 'rat01-deck') links.unshift(['Test deck hardware','models/rat01/index.html#test-deck']);
       const hardware = model.mechanics ? DeckMechanics.resolve(model,mechanics).pieces : [];
       const layers = [...instances,...hardware].map(layer);
       const bill = billOfMaterials(id, layers, files, references);
@@ -104,7 +110,7 @@ const DeckCatalog = (() => {
       const spec = description.match(/\d+(?:\.\d+)?(?:\s*×\s*\d+(?:\.\d+)?){2}\s*mm/)?.[0];
       return {
         id, name, description, assembly:{model, layer, mechanics, references, helperAliases}, spec:spec || summary,
-        bill, links:[['Model JSON','models/' + id + '/model.json']],
+        bill, links,
         files:{json:{name:id + '.json', json:model, layers}}
       };
     });
@@ -116,36 +122,71 @@ const DeckCatalog = (() => {
     for (const item of entries) {
       item.group ??= key === 'helpers' ? item.id.split('_')[0] : item.id.split(/[_-]/)[0];
       if (key === 'parts' && item.group === 'mount') item.facetName = 'Mounts';
-      item.search = [item.id,item.name,item.facetName,...(item.keywords || [])].join(' ').toLowerCase();
+      item.search = [item.id,item.name,item.facetName,item.description,item.wiring?.type,item.wiring?.summary,
+        ...(item.keywords || [])].join(' ').toLowerCase();
     }
     return {key, noun, param:noun.toLowerCase(), aliases, entries, formats};
   }
 
-  function create({files = {}, assemblies = {}, variants = {}, references = {}, mechanics}) {
+  function create({files = {}, descriptions = {}, wiring, assemblies = {}, variants = {}, references = {}, mechanics}) {
     const helperAliases = legacyHelpers(references);
-    const components = parts(files);
-    const equipment = helpers(references);
+    const components = parts(files, descriptions);
+    const equipment = helpers(references, wiring);
+    const partById = new Map(components.map(item => [item.id,item]));
+    const helperById = new Map(equipment.map(item => [item.id,item]));
+    function linkPair(device, part, label, name=device.name) {
+      if (!part) return;
+      const target = '#view=parts&part=' + part.id;
+      device.links ??= [];
+      if (device.links.some(([,url]) => url === target)) return;
+      device.links.unshift([label,target]);
+      part.links ??= [];
+      part.links.push([name,helperById.has(device.id) ? '#view=helpers&helper=' + device.id : '#view=parts&part=' + device.id]);
+    }
     for (const entry of equipment) {
       const placement = references[entry.id].placement;
-      if (placement?.socket && placement.drive) {
+      const guard = helperById.get(placement?.guard);
+      if (guard) {
+        entry.links.unshift([guard.name,'#view=helpers&helper=' + guard.id]);
+        guard.links.unshift([entry.name,'#view=helpers&helper=' + entry.id]);
+      }
+      if ((placement?.socket || placement?.moving) && placement.drive) {
         for (const motor of equipment) {
           const output = references[motor.id].placement;
-          if (output?.kind !== 'motor' || output.drive !== placement.drive) continue;
+          if (output?.drive !== placement.drive || output.moving ||
+              !['motor','servoJoint'].includes(output.kind)) continue;
           entry.links.unshift([motor.name,'#view=helpers&helper=' + motor.id]);
           motor.links.push([entry.name,'#view=helpers&helper=' + entry.id]);
         }
       }
+      for (const [part,label] of Object.entries(placement?.relatedParts || {})) {
+        linkPair(entry,partById.get(part),label);
+      }
+      const fit = partById.get(placement?.fitPart);
+      if (fit) {
+        linkPair(entry,fit,'Printable fit model');
+        for (const file of Object.values(fit.files)) file.previewRotation = references[entry.id].previewRotation;
+      }
       const options = placement?.mounts || (placement?.mount ? [placement] : []);
       for (const option of options) {
-        const mount = components.find(p => p.id === option.mount);
-        if (!mount) continue;
-        entry.links.unshift([option.label || 'View mount','#view=parts&part=' + mount.id]);
-        mount.links ??= [];
-        mount.links.push([entry.name,'#view=helpers&helper=' + entry.id]);
-        if (option.adapter && references[option.adapter]) {
-          mount.links.push([references[option.adapter].name,'#view=helpers&helper=' + option.adapter]);
-          equipment.find(e => e.id === option.adapter).links.push([option.label,'#view=parts&part=' + mount.id]);
-        }
+        const mount = partById.get(option.mount);
+        const label = option.label || 'View mount';
+        linkPair(entry,mount,label);
+        if (fit) linkPair(fit,mount,label,'Printable fit model');
+        const adapter = helperById.get(option.adapter);
+        if (adapter) linkPair(adapter,mount,label);
+      }
+      for (const id of placement?.mountModels || (placement?.mountModel ? [placement.mountModel] : [])) {
+        const frame = assemblies[id];
+        if (frame) entry.links.unshift([frame.name,'#view=models&model=' + frame.id]);
+      }
+    }
+    // A mount can be reused without the device it was originally designed for.
+    for (const model of Object.values(assemblies)) {
+      const mounts = new Set(model.instances.map(item => item.part).filter(id => id?.startsWith('mount_')));
+      for (const id of mounts) {
+        const part = partById.get(id);
+        if (part) (part.links ??= []).unshift([model.name,'#view=models&model=' + model.id]);
       }
     }
     return {

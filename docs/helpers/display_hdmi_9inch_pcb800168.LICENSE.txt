@@ -1,0 +1,32 @@
+Deck2000 · 9-inch HDMI touch monitor and Deck 9 frame
+
+Original procedural geometry and original landscape artwork by Deck2000.
+Generated with tools/deck9.py. No seller imagery, screens, logos or meshes
+are distributed. Refer to the project terms for reuse.
+
+AliExpress listing 1005006015186751
+https://de.aliexpress.com/item/1005006015186751.html
+Full kit, LCD and digitizer options, respectively
+https://ae-pic-a1.aliexpress-media.com/kf/S266c0ec053dd4f92acd977b19c89dd298.jpg
+https://ae-pic-a1.aliexpress-media.com/kf/S680498323a76497ab05401e38ff66d2dv.jpg
+https://ae-pic-a1.aliexpress-media.com/kf/S86716fa93df84660b4c9cbd05823e5b90.jpg
+Connection diagram and PCB800168 port guide
+https://ae-pic-a1.aliexpress-media.com/kf/S57d4f40585fd4421b1e7e6b7069b7e81U.jpg
+https://ae-pic-a1.aliexpress-media.com/kf/S080eef3f58ba40f6bd774c0bd46ed139O.jpg
+
+The listing shows a 210 x 126 mm panel and a 70 x 50 mm HDMI board.
+This model represents the full kit. The touch-only selection has no LCD
+or video input. Stack thickness, inactive borders, controller positions,
+hole locations and cable bends are estimates. Screen artwork illustrates
+orientation only. Resolution and USB controller chipset are unconfirmed.
+Short wire harnesses, external cables, IR remote and foam strips are omitted.
+
+The front faces +Z. The two ribbons turn through the lower edge (-Y).
+The tray carries the HDMI, USB and button boards on 2 mm insulating pads.
+Leave clearance behind it for plug bodies, cable bends and strain relief.
+Do not place adhesive or ties on hot parts, solder joints or moving cables.
+The printed frame assumes an 8 mm assembled stack, 1 mm rear foam and
+0.5 mm under each retaining lip. Check the measured edge thickness and
+inactive border before printing. Adjust STACK in tools/deck9.py for a
+6 to 9 mm stack and rebuild the catalogs. Avoid pressure on active glass.
+The side insert seats are for brackets. No hinge or load rating is implied.

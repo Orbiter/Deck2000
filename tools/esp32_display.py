@@ -173,7 +173,7 @@ def generate():
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
-        name=NAME, facetName='Electronics', spec='86 × 50 mm PCB · 240 × 320 px · Dual USB',
+        name=NAME, facet='displays', facetName='Displays', spec='86 × 50 mm PCB · 240 × 320 px · Dual USB',
         previewRotation=[8,0,12],
         description='ESP32 Wi-Fi and Bluetooth board with a 2.8-inch touchscreen, USB-C, Micro-USB and microSD. Four Ø3.2 mm holes on a 78 × 42 mm pattern.',
         credit='Deck2000 · Original mesh based on the Shenzhen Jingcai drawing and supplied dual-USB photo',

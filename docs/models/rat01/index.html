@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAT-01 · Deck2000 field kit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101419;color:#eef2f4;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1100px,93%);margin:auto;padding-bottom:50px}
+header,nav,summary,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid #414a53}
+header strong{letter-spacing:-1px;font-size:21px}
+em{font-style:normal;color:#ff672f}
+a{color:#86e6de;text-underline-offset:4px}
+a:hover{color:#ff814b}
+.hero{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:12px;padding:22px 0}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(54px,8vw,95px);letter-spacing:-.08em;line-height:1;font-weight:925}
+h2{font-size:30px;letter-spacing:-1px;line-height:1.2}
+h3{font-size:18px}
+p,li,td{color:#c3ccd4}
+.k,nav,th,small,summary{font:600 13px/1.5 ui-monospace,monospace}
+.k,th{letter-spacing:.1em;text-transform:uppercase;color:#ff814b}
+.hero p{max-width:33ch}
+img{display:block;width:100%;height:auto}
+.jump{display:inline-block;background:#ff692c;color:#101419;text-decoration:none;padding:10px 16px;font-weight:bold;margin:8px 0}
+.jump:hover{color:#101419;background:#f9af7c}
+section{border-top:1px solid #47515a;padding:25px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.grid em{font-weight:bold;font-family:monospace}
+.foot{margin:14px 0;color:#9daeba;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #343d46}
+th{background:#1b222a}
+td:first-child{color:#f8f8fb;white-space:nowrap;width:60px;font-weight:bold}
+td:nth-child(2){width:40%;color:#fff}
+td{overflow-wrap:anywhere}
+details{margin-top:16px}
+summary{cursor:pointer;justify-content:start;padding:9px 0;color:#85e0d6}
+summary:before{content:'+'}details[open] summary:before{content:'−'}
+li{margin:8px 0}
+@media(max-width:750px){.hero,.grid{grid-template-columns:1fr;gap:14px}.hero p{max-width:none}table{font-size:13px}td{padding:7px 4px;overflow-wrap:anywhere}td:first-child{width:32px}.k,nav,th{font-size:12px}}
+@media print{body{background:white}body,p,td,td:first-child,td:nth-child(2),a,li{color:#111}tr,.grid{break-inside:avoid}header nav,.jump{display:none}main{width:100%}}
+</style>
+<main>
+<header><strong>Deck<em>2000</em></strong><nav><a href="../../index.html#view=models&amp;model=rat01">Rover in 3D</a><a href="../../index.html#view=models&amp;model=rat01-pack">Travel in 3D</a><a href="#test-deck">Test deck</a><a href="#kit">Parts list</a></nav></header>
+<div class="hero">
+<div><div class="k">Field kit &nbsp; / &nbsp; Rack edition</div>
+<h1>RAT<em>–01</em></h1>
+<p>Two standard rack frames form the floor and lid. Four 60 mm posts hold the corners. The eight faceplates come off individually.</p>
+<p>Release four orange screws, move the wheels from the lid to the TT shafts and close the case. The controls and both sensors stay wired.</p>
+<a class="jump" href="bom.csv" download>↓ &nbsp; Full parts list · CSV</a></div>
+<a href="rat-01.png"><img src="rat-01.png" alt="Graphite RAT-01 rover with a recessed rack lid, orange locks, silver sonar cans and vented motor panels"></a>
+</div>
+<section class="grid">
+<div><em>01 &nbsp; / &nbsp; FRAME</em><h2>220 × 150 × 80</h2><p>Rack dimensions in mm, excluding the feet, sockets and outer panels. Both frames and all four posts are stock parts.</p></div>
+<div><em>02 &nbsp; / &nbsp; PACKED</em><h2>≈ 235 × 188 × 91</h2><p>Includes the TT shaft tips, rocker, rear grip and front glide. Protect the exposed shaft ends in transit.</p></div>
+<div><em>03 &nbsp; / &nbsp; DRIVING</em><h2>≈ 282 × 188 × 91</h2><p>The 65 mm tires extend beyond the vents. The lower rim rides 8 mm above a level floor, with 5 mm under the stacking feet.</p></div>
+</section>
+<section>
+<h2>Four plates to cut</h2>
+<p>Keep the original frames intact. Use two 100 × 80 mm rimmed panels and two 150 × 80 mm vents. The nose and handle each have their own pattern. The motor panels use the same cuts on both sides.</p>
+<p><a href="drilling.svg">Open the A4 drilling template</a> · Print at actual size, with margins and scaling off. Check the 50 mm line before marking the stock. For a fresh print, open <a href="../../index.html#view=models&amp;model=rat01">Rover in 3D</a> and download the three <strong>Modified</strong> STL files. Print the drive panel twice. The stock blanks are already included in the parts count.</p>
+<a href="inside.png"><img src="inside.png" alt="Open rack base showing corner posts, seam ties, TT motors, controller and V8. The inverted roof carries the wheels and AA holder."></a>
+<p class="foot">Both layouts use the same parts. The renders show sample wiring, cells, fasteners, straps and graphics. The 3D models leave out wiring, consumables, the AA pack and some fasteners. The parts list includes them.</p>
+<div class="grid">
+<div><h3>01 &nbsp; Join the ends</h3><p>Set the bottom frame feet down. At each end arrange 60, 100 and 60 mm panels with rims out. Bridge each seam inside with a straight bracket at 65 mm above the lower rim. Use two adjacent holes, M3 × 10 screws and nuts. Keep the bracket below the lid.</p></div>
+<div><h3>02 &nbsp; Fit the corners</h3><p>Point the 3.8 mm post holes toward the ends. Bolt the outer panels to the posts at heights 15 and 65 mm. Bolt the vent panels to the post sides at 20 and 60 mm. Attach the lower edges as shown in the fastening map. The top frame lifts straight off.</p></div>
+<div><h3>03 &nbsp; Install the drive</h3><p>Keep both axle holes toward the rear and below center. Put the TT cans forward, with 1.5 mm spacers against the vents. Fit M2.5 × 25 bolts from outside. Verify free rotation, including the inner shafts. Stick the glide to the middle of the front lower rim.</p></div>
+<div><h3>04 &nbsp; Fit the controls</h3><p>Fit the 80 mm handle with four M3 bolts. Seat the HC-SR04 on two 4 mm spacers inside. Bolt the rocker frame through the upper pair and lower center, then fit the switch. Fix the optical mount through its lower center and pass both sensor bolts through the panel.</p></div>
+<div><h3>05 &nbsp; Load the kit</h3><p>Secure the insulated V8 at the rear and the breadboard forward with removable strips. Seat the ESP32 in B and I, rows 5–26, USB to the right. Insulate the driver. Cut snug foam pockets for the servo and separately sleeved OLED and IMU. Secure them to the floor.</p></div>
+<div><h3>06 &nbsp; Stow or deploy</h3><p>Bond the four straps under the lid. Secure the wheels hub first and the flat AA pack behind them. Disconnect both feeds in transit. To drive, unplug the lid lead, fit the wheels, secure loose straps and reconnect with the rocker off. Tighten the four orange screws and test with wheels raised.</p></div>
+</div>
+<details><summary>Fastening map and packing positions · mm</summary>
+<p>Measure X from the center to the right, Y from the center toward the grip and height from the bottom rim. Fit inserts before assembly. Check the pilot diameter and depth against the actual insert. Never force a loose or oversize insert into a thin rim.</p>
+<ul>
+<li><strong>Front and rear</strong> · At X ±105 use M3 × 6 socket screws in 3.8 mm pilot positions at heights 5, 15, 65 and 75. Only the four screws at 75 lock the lid. At X ±45 and ±55 use low heads into the lower frame at 5 and through bolts into the seam ties at 65.</li>
+<li><strong>Motor panels</strong> · Use low heads at Y ±70 on both post sides and at Y −60, 0 and +60 along each lower rim. The side and inner lower frame positions use 4 mm pilots. Keep screw heads near the tires under 1.5 mm high.</li>
+<li><strong>Inside the lid</strong> · Wheel centers at X ±39 and Y −15. Center the 57 × 48 × 17 mm drive pack at X 0 and Y +42. Keep straps and adhesive within the 2 mm gap above the hubs. Check cable slack before lowering the lid.</li>
+</ul></details>
+</section>
+<section id="test-deck">
+<div class="k">Optional &nbsp; / &nbsp; Bench setup</div>
+<div class="line"><h2>Turn a Deck 9 frame into a test deck</h2><a href="../../index.html#view=models&amp;model=rat01-deck">Test deck in 3D</a></div>
+<p>Move the breadboard, ESP32, OLED and IMU onto the bare <a href="../../index.html#view=models&amp;model=deck9">Deck 9</a> frame. All five printed pieces fit unchanged. The tray gives you a work surface above the closed case and the orange side rails protect its edges.</p>
+<a href="test-deck.png"><img loading="lazy" src="test-deck.png" alt="RAT-01 with orange Deck 9 rails, a breadboard, ESP32 and two modules on the slotted tray. Angled steel links connect the rails to the corner posts."></a>
+<div class="grid">
+<div><h3>01 &nbsp; Assemble the tray</h3><p>Use the empty display frame without the glass or controller boards. Slide the tray into the inward-facing grooves, large notch forward. Rotate the left side 180° and secure both sides with the eight rail screws.</p></div>
+<div><h3>02 &nbsp; Attach four links</h3><p>Fit two inserts in the outer face of each orange side. Bolt the end holes of each straight bracket to the rail and post. Replace the upper side screw at each post with an M3 × 12 and a 4 mm sleeve between the vent and bracket. Leave the orange lid screws in place.</p></div>
+<div><h3>03 &nbsp; Set up the bench</h3><p>Disconnect the drive. Move the breadboard with the ESP32 still seated, USB to the right. Use removable insulating strips under the modules. Pass the OLED pins through the rear left slot at X −50, Y +19. Route loose leads through the front notch, clear of the wheels.</p></div>
+</div>
+<p class="foot">The links lean 30° inward from vertical. Check that the joints hold their angle and the tray clears all four stacking sockets. The nominal gap is 1.6 mm. Test on a bench before use. Remove the deck before lifting the lid or carrying the kit, then refit the four short post screws. The render shows example leads and the four sleeves omitted from the 3D model.</p>
+<div class="line"><h3>Additional parts for one test deck</h3><a href="test-deck.csv" download>Download the add-on list</a></div>
+<table aria-label="Test deck additional parts">
+<tr><th>Qty</th><th>Part</th><th>Use</th></tr>
+<tr><td>2</td><td><a href="../../parts/mount_deck9_side_040_160_019.stl">Deck 9 side rail</a></td><td>One print design for both sides</td></tr>
+<tr><td>1</td><td><a href="../../parts/mount_deck9_tray_192_145_03.stl">Deck 9 tray</a></td><td>192 × 145 × 3 mm work surface</td></tr>
+<tr><td>2</td><td><a href="../../parts/strut_holes-a_nut-f_200_10_10.stl">200 mm strut</a></td><td>Front and rear edges</td></tr>
+<tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=aluminium-struts_10x10_bracket_straight">Straight bracket</a></td><td>Same 50 mm strip used at the case seams</td></tr>
+<tr><td>12</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04">M3 × 4 insert</a></td><td>Eight in the struts, four in the side rails</td></tr>
+<tr><td>12</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06">M3 × 6 socket screw</a></td><td>Eight rail screws and four upper link screws</td></tr>
+<tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=aluminium-struts_10x10_bolt_square_m3_12">M3 × 12 bolt</a></td><td>Lower link ends, using existing post inserts</td></tr>
+<tr><td>4</td><td>M3 clearance sleeve</td><td>4 mm long, 3.2 mm bore, about 6 mm outside diameter</td></tr>
+</table>
+</section>
+<section id="kit">
+<div class="line"><h2>One complete kit</h2><a href="bom.csv" download>Download the BOM</a></div>
+<p>Quantities cover the rover and travel configurations of one kit. The 17 printed pieces include 13 unmodified parts and four cut panels. The <a href="#test-deck">optional test deck</a> is listed separately.</p>
+<table aria-label="RAT-01 bill of materials">
+
+<tr><th>Qty</th><th colspan="2">Stock Deck2000 parts</th></tr>
+<tr><td>1</td><td><a href="../../parts/frame-b_holes-a_220_150_10.stl">Floor frame</a></td><td>Pattern A, feet down</td></tr>
+<tr><td>1</td><td><a href="../../parts/frame-t_holes-a_220_150_10.stl">Removable roof</a></td><td>Pattern A, sockets up</td></tr>
+<tr><td>4</td><td><a href="../../parts/strut_holes-b_nut-f_060_10_10.stl">Corner post</a></td><td>60 mm upright with two perpendicular hole rows</td></tr>
+<tr><td>4</td><td><a href="../../parts/plate_face-a_rim-a_080_060.stl">Outer panel</a></td><td>Two per end, rim out</td></tr>
+<tr><td>1</td><td><a href="../../parts/handle_080_25_10.stl">Rear handle</a></td><td>80 mm grip</td></tr>
+<tr><td>1</td><td><a href="../../parts/mount_kcd1_030_040_03.stl">Switch plate</a></td><td>Front right</td></tr>
+<tr><td>1</td><td><a href="../../parts/mount_vl53l0x_030_030_05.stl">Sensor plate</a></td><td>Front left</td></tr>
+<tr><th>Qty</th><th colspan="2">Cut from stock · included in both models</th></tr>
+<tr><td>1</td><td><a href="../../index.html#view=models&amp;model=rat01">Instrument panel</a></td><td><a href="variants/instrument-panel.obj" download>instrument-panel.obj</a> · plate_face-a_rim-a_080_100</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=models&amp;model=rat01">Grip panel</a></td><td><a href="variants/grip-panel.obj" download>grip-panel.obj</a> · plate_face-a_rim-a_080_100</td></tr>
+<tr><td>2</td><td><a href="../../index.html#view=models&amp;model=rat01">Drive panel</a></td><td><a href="variants/drive-panel.obj" download>drive-panel.obj</a> · plate_face-a_vent_080_150_02</td></tr>
+<tr><th>Qty</th><th colspan="2">Catalog hardware and electronics</th></tr>
+<tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=aluminium-struts_10x10_bracket_straight">Straight bracket</a></td><td>50 mm seam ties, shop 100269</td></tr>
+<tr><td>16</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06">M3 × 6 socket screw</a></td><td>Eight post screws, four lower corner screws and four orange lid locks</td></tr>
+<tr><td>16</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04">M3 × 4 brass insert</a></td><td>3.8 mm pilot positions only. Test the corner pockets on the rack frames.</td></tr>
+<tr><td>16</td><td><a href="../../index.html#view=helpers&amp;helper=aluminium-struts_10x10_nut_hex_m3">M3 hex nut</a></td><td>Eight seam bolts, four grip bolts and four instrument mount bolts</td></tr>
+<tr><td>2</td><td><a href="../../index.html#view=helpers&amp;helper=motor_tt_dual_shaft">Dual-shaft TT motor</a></td><td>Select a 3–6 V pair compatible with driver and load</td></tr>
+<tr><td>2</td><td><a href="../../index.html#view=helpers&amp;helper=wheel_tt_065">65 mm TT wheel</a></td><td>Press-fit on outer flats</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_drv8833">DRV8833 breakout</a></td><td>Two drive channels</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_esp32_s3_devkitc_1">ESP32-S3-DevKitC-1</a></td><td>Controller with headers</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_mb102_breadboard">30-row MB-102 mini breadboard</a></td><td>Prototype deck</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_18650_battery_shield_v8">V8 dual 18650 shield</a></td><td>Logic power only</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_kcd1">KCD1-101 rocker</a></td><td>Motor disconnect with verified DC rating</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_hc_sr04">HC-SR04</a></td><td>Central ultrasonic pair</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_vl53l0x">VL53L0X V2</a></td><td>Front optical ranging</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=motor_sg90">SG90 with lead and horn</a></td><td>Right foam pocket</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=display_ssd1306_096">0.96 in SSD1306 OLED</a></td><td>Left foam pocket</td></tr>
+<tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_mpu6050_gy521">MPU6050 GY-521</a></td><td>Left foam pocket</td></tr>
+<tr><th>Qty</th><th colspan="2">Additional hardware and supplies</th></tr>
+<tr><td>22</td><td>M3 inserts for Ø4 mm pilot holes</td><td>Length 4 mm. Eight post sides, eight lower end-panel holes and six lower side holes. Match the insert to the material and bore.</td></tr>
+<tr><td>22</td><td>M3 × 6 low-head screw</td><td>For the 4 mm pilot positions. Use heads at most 1.5 mm high near the wheels.</td></tr>
+<tr><td>16</td><td>M3 × 10 low-head screw</td><td>Eight for seam ties, four for grip, three for rocker frame and one for optical frame. Grip head diameter ≤5.5 mm.</td></tr>
+<tr><td>4</td><td>M2.5 × 25 low-head screw</td><td>TT motors, head height ≤1.5 mm</td></tr>
+<tr><td>4</td><td>M2.5 spacer, 1.5 mm thick</td><td>Between gearbox and drive panel</td></tr>
+<tr><td>2</td><td>M2.5 × 12 screw</td><td>VL53L0X board and mount</td></tr>
+<tr><td>6</td><td>M2.5 hex nut</td><td>Four gearbox and two optical board bolts</td></tr>
+<tr><td>2</td><td>M1.4 × 12 screw with nut</td><td>Diagonal HC-SR04 supports</td></tr>
+<tr><td>2</td><td>4 mm insulating spacer for M1.4</td><td>Behind the front panel, outside diameter ≤4 mm</td></tr>
+<tr><td>1</td><td>Low-friction glide, 7 mm wide × 8 mm high</td><td>Adhesive foot for the front lower rim</td></tr>
+<tr><td>2</td><td>12 × 250 mm hook-and-loop strap</td><td>Bond the center of each strap inside the lid for the wheels</td></tr>
+<tr><td>2</td><td>12 × 200 mm hook-and-loop strap</td><td>Retain the AA holder inside the lid</td></tr>
+<tr><td>1</td><td>Closed-cell foam sheet</td><td>Cut two snug spare pockets and protective covers</td></tr>
+<tr><td>2</td><td>Small protective ESD pouches</td><td>Separate stored boards in left well</td></tr>
+<tr><td>1</td><td>Insulating mounting tape and removable fastening strips</td><td>Electronics, foam pockets and straps. Allow 2 mm under lid straps.</td></tr>
+<tr><td>1</td><td>Flat 3 × AA holder with leads</td><td>57 × 48 × 17 mm under lid</td></tr>
+<tr><td>3</td><td>Matched AA NiMH cells</td><td>Motor pack</td></tr>
+<tr><td>1</td><td>V8-compatible protected two-cell set</td><td>Have the V8 supplied as a protected assembled system</td></tr>
+<tr><td>2</td><td>Polarized two-pin pigtail pair</td><td>One detachable motor feed and one logic feed</td></tr>
+<tr><td>1</td><td>Inline fuse and holder</td><td>Motor feed sized after measuring current</td></tr>
+<tr><td>2</td><td>Insulated female spade terminal</td><td>Match actual rocker tabs</td></tr>
+<tr><td>1</td><td>330 Ω 1% resistor</td><td>ECHO series</td></tr>
+<tr><td>1</td><td>470 Ω 1% resistor</td><td>ECHO divider to ground</td></tr>
+<tr><td>1</td><td>100 µF capacitor rated ≥10 V</td><td>Local motor supply reservoir</td></tr>
+<tr><td>2</td><td>100 nF ceramic capacitor</td><td>One across each motor</td></tr>
+<tr><td>1</td><td>Set of 20 low-profile jumper leads</td><td>Signal wiring including sonar and range leads</td></tr>
+<tr><td>1</td><td>2 m red and black stranded wire pair</td><td>Motor and supply wiring sized to measured current</td></tr>
+<tr><td>1</td><td>Small heat-shrink and cable tie kit</td><td>Insulation and strain relief</td></tr>
+<tr><th>Qty</th><th colspan="2">Tool</th></tr>
+<tr><td>1</td><td>2.5 mm hex key</td><td>Lid screws</td></tr>
+<tr><th>Qty</th><th colspan="2">Finish</th></tr>
+<tr><td>1</td><td>White printable vinyl and orange paint pen</td><td>Optional stencils and stripes</td></tr></table>
+<p class="foot"><a href="lid.svg" download>Download the lid decal</a> and print at 100% on white adhesive stock. Trim the 134 × 52 mm octagon and center it on the recessed top skin.</p>
+<p class="foot">Use normal workshop tools for printing, fitting inserts, soldering and crimping. The straps and electronics should be removable for service. The front rocker disconnects the drive only.</p>
+</section>
+<section>
+<div class="k">Bench notes &nbsp; / &nbsp; ESP32-S3</div>
+<h2>First power-up</h2>
+<p>Use the signal assignments below when the sensors and motors share the controller. The standalone sonar example in Helpers reuses two motor pins.</p>
+<ul>
+<li>Take the verified 5 V output of the <a href="https://www.iemrobotics.com/products/2-x-18650-lithium-battery-shield-v8-mobile-power-expansion-board-module-5v-3a-3v-1a-micro-usb-for-arduino-esp32-esp8266">assembled V8</a> to the 5V and G pins. Disconnect that feed before USB programming. The <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html">Espressif pinout</a> specifies mutually exclusive power inputs.</li>
+<li>Route the separate <a href="https://nowraelectronics.com.au/product_details/PH9274">flat AA pack</a> positive through the fuse and rocker to VM. Join the driver, pack negative and logic grounds. Keep motor current out of the breadboard. Put the 100 µF capacitor across VM and ground at the driver with the correct polarity. Fit <a href="https://www.pololu.com/docs/0J15/9">100 nF across each motor</a>.</li>
+<li>Connect GPIO4, 5, 6 and 7 to the four <a href="https://www.ti.com/product/DRV8833">DRV8833</a> inputs in order. Connect each motor to one output pair. Check the breakout’s sleep pull-up. Start with all inputs low. Verify <a href="https://www.adafruit.com/product/3777">motor stall current</a>, thermal limits, fuse, wire and switch DC ratings before applying drive power.</li>
+<li>Wire the <a href="https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf">HC-SR04</a> to 5 V and ground. GPIO15 drives TRIG. Run ECHO through 330 Ω to GPIO16 and connect 470 Ω from GPIO16 to ground. Check the divider before attaching GPIO16. A 5 V echo gives about 2.94 V at the junction.</li>
+<li>Use a <a href="https://www.pololu.com/product/2490/prod03415">VL53L0X carrier</a> suited to 3.3 V. Connect VIN to 3V3, ground to G, SDA to GPIO8 and SCL to GPIO9. Test both sensors against a flat target. Then pulse each raised wheel separately before testing on the floor.</li>
+</ul>
+<h3>Check the fit before assembly</h3>
+<p>Prototype dimensions only. Check the actual TT shaft, sensor holes, clip travel, battery pack and cable exits. The modeled socket mouths stop short of the breadboard pin depth. The post joints use measured ports. The frame corner inserts are shown for layout only. Their pockets have interrupted rims near the bottom. Test a sample before installing all the inserts. Test the grip over a bench and verify the lid, wheel clearance, strap adhesion and stability under braking before carrying the kit. No load rating or firmware is supplied.</p>
+</section>
+</main>
+</html>

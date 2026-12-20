@@ -1,0 +1,57 @@
+Group,Qty,Item,Catalog ID,Use
+Existing print,1,Floor frame,frame-b_holes-a_220_150_10,"Pattern A, feet down"
+Existing print,1,Removable roof,frame-t_holes-a_220_150_10,"Pattern A, sockets up"
+Existing print,4,Corner post,strut_holes-b_nut-f_060_10_10,60 mm upright with two perpendicular hole rows
+Existing print,4,Outer panel,plate_face-a_rim-a_080_060,"Two per end, rim out"
+Existing print,1,Rear handle,handle_080_25_10,80 mm grip
+Existing print,1,Switch plate,mount_kcd1_030_040_03,Front right
+Existing print,1,Sensor plate,mount_vl53l0x_030_030_05,Front left
+Cut plate,1,Instrument panel,plate_face-a_rim-a_080_100,instrument-panel
+Cut plate,1,Grip panel,plate_face-a_rim-a_080_100,grip-panel
+Cut plate,2,Drive panel,plate_face-a_vent_080_150_02,drive-panel
+Catalog,4,Straight bracket,aluminium-struts_10x10_bracket_straight,"50 mm seam ties, shop 100269"
+Catalog,16,M3 × 6 socket screw,screw_m3_06,"Eight post screws, four lower corner screws and four orange lid locks"
+Catalog,16,M3 × 4 brass insert,insert_m3_04,3.8 mm pilot positions only. Test the corner pockets on the rack frames.
+Catalog,16,M3 hex nut,aluminium-struts_10x10_nut_hex_m3,"Eight seam bolts, four grip bolts and four instrument mount bolts"
+Catalog,2,Dual-shaft TT motor,motor_tt_dual_shaft,Select a 3–6 V pair compatible with driver and load
+Catalog,2,65 mm TT wheel,wheel_tt_065,Press-fit on outer flats
+Catalog,1,DRV8833 breakout,electronics_drv8833,Two drive channels
+Catalog,1,ESP32-S3-DevKitC-1,electronics_esp32_s3_devkitc_1,Controller with headers
+Catalog,1,30-row MB-102 mini breadboard,electronics_mb102_breadboard,Prototype deck
+Catalog,1,V8 dual 18650 shield,electronics_18650_battery_shield_v8,Logic power only
+Catalog,1,KCD1-101 rocker,electronics_kcd1,Motor disconnect with verified DC rating
+Catalog,1,HC-SR04,electronics_hc_sr04,Central ultrasonic pair
+Catalog,1,VL53L0X V2,electronics_vl53l0x,Front optical ranging
+Catalog,1,SG90 with lead and horn,motor_sg90,Right foam pocket
+Catalog,1,0.96 in SSD1306 OLED,display_ssd1306_096,Left foam pocket
+Catalog,1,MPU6050 GY-521,electronics_mpu6050_gy521,Left foam pocket
+Extra,22,M3 inserts for Ø4 mm pilot holes,,"Length 4 mm. Eight post sides, eight lower end-panel holes and six lower side holes. Match the insert to the material and bore."
+Extra,22,M3 × 6 low-head screw,,For the 4 mm pilot positions. Use heads at most 1.5 mm high near the wheels.
+Extra,16,M3 × 10 low-head screw,,"Eight for seam ties, four for grip, three for rocker frame and one for optical frame. Grip head diameter ≤5.5 mm."
+Extra,4,M2.5 × 25 low-head screw,,"TT motors, head height ≤1.5 mm"
+Extra,4,"M2.5 spacer, 1.5 mm thick",,Between gearbox and drive panel
+Extra,2,M2.5 × 12 screw,,VL53L0X board and mount
+Extra,6,M2.5 hex nut,,Four gearbox and two optical board bolts
+Extra,2,M1.4 × 12 screw with nut,,Diagonal HC-SR04 supports
+Extra,2,4 mm insulating spacer for M1.4,,"Behind the front panel, outside diameter ≤4 mm"
+Extra,1,"Low-friction glide, 7 mm wide × 8 mm high",,Adhesive foot for the front lower rim
+Extra,2,12 × 250 mm hook-and-loop strap,,Bond the center of each strap inside the lid for the wheels
+Extra,2,12 × 200 mm hook-and-loop strap,,Retain the AA holder inside the lid
+Extra,1,Closed-cell foam sheet,,Cut two snug spare pockets and protective covers
+Extra,2,Small protective ESD pouches,,Separate stored boards in left well
+Extra,1,Insulating mounting tape and removable fastening strips,,"Electronics, foam pockets and straps. Allow 2 mm under lid straps."
+Extra,1,Flat 3 × AA holder with leads,,57 × 48 × 17 mm under lid
+Extra,3,Matched AA NiMH cells,,Motor pack
+Extra,1,V8-compatible protected two-cell set,,Have the V8 supplied as a protected assembled system
+Extra,2,Polarized two-pin pigtail pair,,One detachable motor feed and one logic feed
+Extra,1,Inline fuse and holder,,Motor feed sized after measuring current
+Extra,2,Insulated female spade terminal,,Match actual rocker tabs
+Extra,1,330 Ω 1% resistor,,ECHO series
+Extra,1,470 Ω 1% resistor,,ECHO divider to ground
+Extra,1,100 µF capacitor rated ≥10 V,,Local motor supply reservoir
+Extra,2,100 nF ceramic capacitor,,One across each motor
+Extra,1,Set of 20 low-profile jumper leads,,Signal wiring including sonar and range leads
+Extra,1,2 m red and black stranded wire pair,,Motor and supply wiring sized to measured current
+Extra,1,Small heat-shrink and cable tie kit,,Insulation and strain relief
+Tool,1,2.5 mm hex key,,Lid screws
+Finish,1,White printable vinyl and orange paint pen,,Optional stencils and stripes

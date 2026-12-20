@@ -1,0 +1,400 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "robot-pan-tilt",
+  "units": "mm",
+  "name": "Pan and tilt · SG90 camera head",
+  "description": "Two SG90 servos steer an OV5647. Assemble the cradle between the vertical brackets before tightening their feet. Use two servo center screws, four horn screws, four M2 × 8 servo bolts and four M2 × 10 camera bolts with nuts (not shown). Retain the outer race and secure the pivot nut without binding. Leave ribbon slack and test small movements first.",
+  "instances": [
+    {
+      "id": "base",
+      "position": [
+        0,
+        -5.2,
+        14.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_sg90_double_040_040_03",
+      "color": "#ff651c"
+    },
+    {
+      "id": "pan",
+      "position": [
+        0,
+        -5.2,
+        14.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "pan-horn",
+      "position": [
+        0,
+        0,
+        28.9
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "deck",
+      "position": [
+        0,
+        0,
+        32.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_sg90_pan_090_040_03",
+      "color": "#303c4c"
+    },
+    {
+      "id": "tilt-stand",
+      "position": [
+        -35.5,
+        0,
+        58.5
+      ],
+      "rotation": [
+        90,
+        0,
+        90
+      ],
+      "part": "mount_sg90_tilt_040_049_015",
+      "color": "#ff651c"
+    },
+    {
+      "id": "tilt",
+      "position": [
+        -41.5,
+        0,
+        62.8
+      ],
+      "rotation": [
+        90,
+        0,
+        90
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "tilt-horn",
+      "position": [
+        -27.1,
+        0,
+        68
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "bearing-stand",
+      "position": [
+        37,
+        0,
+        57
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "part": "mount_bearing_opposed_046_040_020",
+      "color": "#ff651c"
+    },
+    {
+      "id": "bearing",
+      "position": [
+        30.5,
+        0,
+        68
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_bearing"
+    },
+    {
+      "id": "pivot",
+      "position": [
+        28.2,
+        0,
+        68
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_bolt_button_m3_14"
+    },
+    {
+      "id": "pivot-nut",
+      "position": [
+        34.2,
+        0,
+        68
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3"
+    },
+    {
+      "id": "cradle",
+      "position": [
+        1.5,
+        0,
+        68
+      ],
+      "rotation": [
+        90,
+        90,
+        0
+      ],
+      "part": "mount_ov5647_yoke_040_053_018",
+      "color": "#57697f"
+    },
+    {
+      "id": "camera",
+      "position": [
+        0,
+        -9.5,
+        68
+      ],
+      "rotation": [
+        90,
+        90,
+        0
+      ],
+      "helper": "electronics_ov5647_wide"
+    },
+    {
+      "id": "drive-bolt-0",
+      "position": [
+        -35,
+        -10,
+        35.25
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_bolt_square_m3_10"
+    },
+    {
+      "id": "drive-nut-0",
+      "position": [
+        -35,
+        -10,
+        38.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3"
+    },
+    {
+      "id": "drive-bolt-1",
+      "position": [
+        -35,
+        10,
+        35.25
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_bolt_square_m3_10"
+    },
+    {
+      "id": "drive-nut-1",
+      "position": [
+        -35,
+        10,
+        38.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3"
+    },
+    {
+      "id": "support-bolt-0",
+      "position": [
+        40,
+        -10,
+        35.25
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_bolt_square_m3_10"
+    },
+    {
+      "id": "support-nut-0",
+      "position": [
+        40,
+        -10,
+        38.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3"
+    },
+    {
+      "id": "support-bolt-1",
+      "position": [
+        40,
+        10,
+        35.25
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_bolt_square_m3_10"
+    },
+    {
+      "id": "support-nut-1",
+      "position": [
+        40,
+        10,
+        38.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_nut_hex_m3"
+    },
+    {
+      "id": "left",
+      "position": [
+        -15,
+        -5.2,
+        8
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "color": "#303c4c"
+    },
+    {
+      "id": "right",
+      "position": [
+        15,
+        -5.2,
+        8
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "color": "#303c4c"
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "left-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "left-front"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "left-rear"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "right-front"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "base",
+          "port": "right-rear"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
+}

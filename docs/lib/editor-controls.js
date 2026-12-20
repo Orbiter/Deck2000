@@ -67,7 +67,7 @@ const DeckControls = (() => {
       const rect = canvas.getBoundingClientRect();
       const u = 2*(x-rect.left)/rect.width-1, v = 1-2*(y-rect.top)/rect.height;
       const hit = pick(view,u,v);
-      if (hit && (session.perspective || session.probe)) {
+      if (hit) {
         hit.point = new THREE.Vector3(u,v,hit.depth).applyMatrix4(view.projection.clone().invert());
       }
       return hit;
@@ -82,7 +82,7 @@ const DeckControls = (() => {
     function zoomAt(x,y,factor,dx=0,dy=0) {
       const rect = canvas.getBoundingClientRect();
       const old = view.state.zoom;
-      const depth = session.perspective ? depthScale(hitAt(x,y)?.point) : 1;
+      const depth = depthScale(hitAt(x,y)?.point);
       change(view,0,0,factor);
       // Wheel events can outpace rendering. Convert both pixel distances
       // to the scale of the latest projection before applying the offset.
@@ -185,7 +185,7 @@ const DeckControls = (() => {
       const point = hit?.point || (handle && session.selected ?
         session.selected.position.clone().add(view.model.group.position) : undefined);
       drag = {mode,axis,axes:axes(mode==='position' ? point : undefined),x:e.clientX,y:e.clientY,copy:e.altKey,click,priorSelection};
-      if (mode === 'pan') drag.depth = session.perspective ? depthScale(hitAt(e.clientX,e.clientY)?.point) : 1;
+      if (mode === 'pan') drag.depth = depthScale(hitAt(e.clientX,e.clientY)?.point);
       if (mode === 'rotation' || mode === 'position') drag.start = mode==='rotation' ? editor.rotation() : editor.current().position;
       if (mode === 'rotation') {
         const origin = session.selected.position.clone().add(view.model.group.position).applyMatrix4(view.projection);

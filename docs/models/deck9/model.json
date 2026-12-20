@@ -1,0 +1,216 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "deck9",
+  "name": "Deck 9 · HDMI touch frame",
+  "units": "mm",
+  "description": "232 × 160 × 25.7 mm open-back display frame. Slide the tray into two 200 mm rails with grooves inward. Route the ribbons through the lower notches. Set the 8 mm panel stack on 1 mm foam strips and pad the inactive edges with 0.5 mm foam. Fit the side pieces from opposite ends. Secure with eight M3 × 6 screws and 4 mm inserts. Mount the boards on insulating pads. Check the stack and cable bends before printing.",
+  "instances": [
+    {
+      "id": "right",
+      "part": "mount_deck9_side_040_160_019",
+      "position": [
+        96,
+        0,
+        -0.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#f4a51e"
+    },
+    {
+      "id": "left",
+      "part": "mount_deck9_side_040_160_019",
+      "position": [
+        -96,
+        0,
+        -0.5
+      ],
+      "rotation": [
+        0,
+        0,
+        180
+      ],
+      "color": "#f4a51e"
+    },
+    {
+      "id": "lower",
+      "part": "strut_holes-a_nut-f_200_10_10",
+      "position": [
+        0,
+        -75,
+        -5
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#354450"
+    },
+    {
+      "id": "upper",
+      "part": "strut_holes-a_nut-f_200_10_10",
+      "position": [
+        0,
+        75,
+        -5
+      ],
+      "rotation": [
+        -90,
+        0,
+        180
+      ],
+      "color": "#354450"
+    },
+    {
+      "id": "tray",
+      "part": "mount_deck9_tray_192_145_03",
+      "position": [
+        0,
+        0,
+        -5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#24303b"
+    },
+    {
+      "id": "monitor",
+      "helper": "display_hdmi_9inch_pcb800168",
+      "position": [
+        0,
+        -2.45,
+        -5.6055
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "right-lower-inner",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "bottom-inner"
+        },
+        "seat": {
+          "instance": "lower",
+          "port": "yp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-lower-outer",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "bottom-outer"
+        },
+        "seat": {
+          "instance": "lower",
+          "port": "yp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-upper-inner",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "top-inner"
+        },
+        "seat": {
+          "instance": "upper",
+          "port": "yp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-upper-outer",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "top-outer"
+        },
+        "seat": {
+          "instance": "upper",
+          "port": "yp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-lower-inner",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "top-inner"
+        },
+        "seat": {
+          "instance": "lower",
+          "port": "yp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-lower-outer",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "top-outer"
+        },
+        "seat": {
+          "instance": "lower",
+          "port": "yp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-upper-inner",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "bottom-inner"
+        },
+        "seat": {
+          "instance": "upper",
+          "port": "yp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-upper-outer",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "bottom-outer"
+        },
+        "seat": {
+          "instance": "upper",
+          "port": "yp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
+}

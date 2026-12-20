@@ -15,3 +15,14 @@ by smooth nominal diameter holes. Verify the actual motor before assembly.
 
 The gears, spacers, screw heads, vents, tabs and cap are illustrative.
 No specific gear ratio, motor performance or load capacity is implied.
+
+Both N20 variants fit the flat face plate and the right-angle mount.
+The 3 mm face leaves 7 mm of shaft beyond the plate. Check hub and
+screw-head clearances. The M1.6 motor screws are fitted manually.
+
+For a horizontal axle, print the right-angle mount on its outer shaft
+face. Install the base screws before the motor. The axle sits 15 mm
+above the rail surface. Two adjacent strut_holes-a_nut-f_060_10_10
+rails with their insert seats facing the base accept the four outer
+M3 holes. Center the mount across the length of the rails and align
+each rail with one hole row. The center holes are alternate positions.

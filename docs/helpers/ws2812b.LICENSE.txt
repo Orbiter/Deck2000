@@ -1,0 +1,29 @@
+Deck2000 WS2812B flexible matrices and clear front guards
+
+Original procedural geometry and example LED patterns by Deck2000.
+Generated with tools/matrices.py. No seller artwork, photos or meshes are
+included. Refer to the project terms for reuse.
+
+The BST Lighting listing and supplied photograph show three 5 V matrix
+options with separate input and output harnesses and auxiliary power.
+https://de.aliexpress.com/item/4001296811800.html
+
+Comparable WS2812B panels with 10 mm pitch
+https://pmdway.com/products/flexible-ws2812b-rgb-led-panel
+https://www.bestlightingbuy.com/flexible-ws2812b-led-matrix.html
+
+The 80 x 80, 160 x 160 and 320 x 80 mm outlines are nominal. The 8 x 32
+panel is horizontal. The flex, packages, harness exits and shortened wires
+are estimates. Wire colors and plug positions do not establish polarity or
+the data direction. Verify measurements and rear labels before fabrication.
+Colors show a static example. Chain order and LED current depend on revision.
+
+Clear 3 mm polycarbonate sheet stock reference
+https://www.varicoltd.com/3mm-clear-polycarbonate-sheet-cut-to-size.html
+
+Cut sizes are original to these frames. The plain unperforated sheet sits
+in two stock rail grooves, 2.5 mm into each. The model allows 0.4 mm for
+insulating adhesive, 0.5 mm for the flex and 1.7 mm for each LED, leaving
+0.9 mm nominal clearance under the sheet. Check for bowing, heat buildup
+and wires pinched under the carrier. Use mechanically appropriate sheet
+thickness and restraint for the intended environment.

@@ -175,7 +175,11 @@ def generate():
         changes='Estimated 28 × 28 mm hole pattern, Ø2.2 mm bores, lens profile and connector. Check your board before printing.',
         placement=dict(kind='pcb',bottom=PAD-12.5,holes=HOLES,diameter=2.2,fastener='M2',
                        seat=[0,0,-12.5],opticalCenter=[0,0,12.5],
+                       mountModel='robot-pan-tilt',
                        mounts=[dict(mount=FIXED,label='Strut mount',mountSeat=[0,5,3]),
+                               dict(mount='mount_ov5647_yoke_040_053_018',label='Tilt U-bracket',
+                                    mountSeat=[0,-1.5,-3],adapter=HORN,socket=[0,-26.5,0],
+                                    socketNormal=[0,-1,0]),
                                dict(mount=PAN,label='Servo mount',mountSeat=[0,0,11],adapter=HORN,
                                     socket=[0,-20,-4],socketNormal=[0,-1,0])]))
     entries[HORN] = dict(
@@ -184,7 +188,11 @@ def generate():
         credit='Deck2000 · Original SG90 accessory mesh based on a typical double horn',
         source='https://www.nznelectronics.co.nz/apps/nzn/doc/sg90-micro-servo-9g/46760462090336#page=2',
         license='Mesh notes',changes='Illustrative socket, thickness and Ø1.3 mm linkage holes. Verify screw fit and clearance on your horn.',
-        placement=dict(kind='horn',drive='sg90-spline',socket=[0,0,.1],face=[0,0,2.1],radii=ARM_RADII))
+        placement=dict(kind='horn',drive='sg90-spline',socket=[0,0,.1],face=[0,0,2.1],radii=ARM_RADII,
+                       mountModels=['robot-pan-tilt','robot-twin-gripper'],
+                       mounts=[dict(mount='mount_sg90_pan_090_040_03',label='Pan deck',mountSeat=[0,0,-1.5]),
+                               dict(mount='mount_sg90_claw_030_084_05',label='Gripper finger',
+                                    mountSeat=[-10,-22,-2.5],reversible=True,slotAxis=1)]))
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
 

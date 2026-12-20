@@ -1,0 +1,357 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "matrix-8x32",
+  "units": "mm",
+  "name": "WS2812B 8×32 · RGB frame",
+  "description": "Check the panel against the assumed 320 × 80 mm footprint and rear cable exits before printing. Print two identical halves. Turn one 180° and bolt two 60 mm struts across the back seam from the front. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 335 × 94 × 3 mm clear sheet into the inward-facing grooves. Fasten the side struts from behind with M3 × 6 screws and 4 mm inserts. Check LED clearance before tightening.",
+  "instances": [
+    {
+      "id": "right",
+      "part": "mount_ws2812b_8x32_175_120_13",
+      "position": [
+        87.5,
+        0,
+        -1.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ec9827"
+    },
+    {
+      "id": "left",
+      "part": "mount_ws2812b_8x32_175_120_13",
+      "position": [
+        -87.5,
+        0,
+        -1.5
+      ],
+      "rotation": [
+        0,
+        0,
+        180
+      ],
+      "color": "#ec9827"
+    },
+    {
+      "id": "right-rail",
+      "part": "strut_holes-a_nut-f_120_10_10",
+      "position": [
+        170,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": "#344251"
+    },
+    {
+      "id": "left-rail",
+      "part": "strut_holes-a_nut-f_120_10_10",
+      "position": [
+        -170,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        -90
+      ],
+      "color": "#344251"
+    },
+    {
+      "id": "lower-splice",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        0,
+        -54,
+        -13
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#344251"
+    },
+    {
+      "id": "upper-splice",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        0,
+        54,
+        -13
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#344251"
+    },
+    {
+      "id": "matrix",
+      "helper": "display_ws2812b_8x32",
+      "position": [
+        0,
+        -8.75,
+        -10.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "guard",
+      "helper": "guard_clear_335_094_03",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "right-right-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "right-1"
+        },
+        "seat": {
+          "instance": "right-rail",
+          "port": "zp-1"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "right-right-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "right-2"
+        },
+        "seat": {
+          "instance": "right-rail",
+          "port": "zp-2"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "right-right-3",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "right-3"
+        },
+        "seat": {
+          "instance": "right-rail",
+          "port": "zp-3"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "right-right-4",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "right-4"
+        },
+        "seat": {
+          "instance": "right-rail",
+          "port": "zp-4"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "left-right-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "right-1"
+        },
+        "seat": {
+          "instance": "left-rail",
+          "port": "zp-1"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "left-right-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "right-2"
+        },
+        "seat": {
+          "instance": "left-rail",
+          "port": "zp-2"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "left-right-3",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "right-3"
+        },
+        "seat": {
+          "instance": "left-rail",
+          "port": "zp-3"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "left-right-4",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "right-4"
+        },
+        "seat": {
+          "instance": "left-rail",
+          "port": "zp-4"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "left-upper-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "upper-1"
+        },
+        "seat": {
+          "instance": "lower-splice",
+          "port": "zp-2"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "left-upper-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "upper-2"
+        },
+        "seat": {
+          "instance": "lower-splice",
+          "port": "zp-1"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "right-lower-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "lower-1"
+        },
+        "seat": {
+          "instance": "lower-splice",
+          "port": "zp-3"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "right-lower-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "lower-2"
+        },
+        "seat": {
+          "instance": "lower-splice",
+          "port": "zp-4"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "left-lower-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "lower-1"
+        },
+        "seat": {
+          "instance": "upper-splice",
+          "port": "zp-2"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "left-lower-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "lower-2"
+        },
+        "seat": {
+          "instance": "upper-splice",
+          "port": "zp-1"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "right-upper-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "upper-1"
+        },
+        "seat": {
+          "instance": "upper-splice",
+          "port": "zp-3"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "right-upper-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "upper-2"
+        },
+        "seat": {
+          "instance": "upper-splice",
+          "port": "zp-4"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      }
+    ]
+  }
+}

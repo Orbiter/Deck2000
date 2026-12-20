@@ -1,0 +1,200 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "matrix-8x8",
+  "units": "mm",
+  "name": "WS2812B 8×8 · RGB frame",
+  "description": "Check the panel against the assumed 80 × 80 mm footprint and rear cable exits before printing. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 95 × 94 × 3 mm clear sheet into the inward-facing grooves. Fasten the side struts from behind with M3 × 6 screws and 4 mm inserts. Check LED clearance before tightening.",
+  "instances": [
+    {
+      "id": "carrier",
+      "part": "mount_ws2812b_8x8_110_120_13",
+      "position": [
+        0,
+        0,
+        -1.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ec9827"
+    },
+    {
+      "id": "right-rail",
+      "part": "strut_holes-a_nut-f_120_10_10",
+      "position": [
+        50,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": "#344251"
+    },
+    {
+      "id": "left-rail",
+      "part": "strut_holes-a_nut-f_120_10_10",
+      "position": [
+        -50,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        -90
+      ],
+      "color": "#344251"
+    },
+    {
+      "id": "matrix",
+      "helper": "display_ws2812b_8x8",
+      "position": [
+        0,
+        -8.75,
+        -10.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "guard",
+      "helper": "guard_clear_095_094_03",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "carrier-right-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "right-1"
+        },
+        "seat": {
+          "instance": "right-rail",
+          "port": "zp-1"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "carrier-right-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "right-2"
+        },
+        "seat": {
+          "instance": "right-rail",
+          "port": "zp-2"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "carrier-right-3",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "right-3"
+        },
+        "seat": {
+          "instance": "right-rail",
+          "port": "zp-3"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "carrier-right-4",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "right-4"
+        },
+        "seat": {
+          "instance": "right-rail",
+          "port": "zp-4"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "carrier-left-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "left-1"
+        },
+        "seat": {
+          "instance": "left-rail",
+          "port": "zp-4"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "carrier-left-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "left-2"
+        },
+        "seat": {
+          "instance": "left-rail",
+          "port": "zp-3"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "carrier-left-3",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "left-3"
+        },
+        "seat": {
+          "instance": "left-rail",
+          "port": "zp-2"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      },
+      {
+        "id": "carrier-left-4",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "left-4"
+        },
+        "seat": {
+          "instance": "left-rail",
+          "port": "zp-1"
+        },
+        "screw": "screw_m3_06",
+        "insert": "insert_m3_04"
+      }
+    ]
+  }
+}

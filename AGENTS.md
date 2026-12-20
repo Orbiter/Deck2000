@@ -35,6 +35,26 @@
   Adapt source data in `docs/lib/catalog.js`. Keep the shared controls in
   `docs/lib/library.js`, rendering in `docs/lib/viewer.js` and styles in
   `docs/lib/library.css`. Derive file choices and editing from the entry data.
+- For each helper mount, declare `placement.mount` or `placement.mounts` on
+  every compatible helper. Use `placement.relatedParts` for accessories with
+  their own placement rules. Run `node tools/check_mounts.cjs` to verify
+  the links from each helper to its parts and back in the offline library.
+
+## Electrical parts
+
+- Always include an offline wiring diagram when adding an electrical part,
+  even if the user only names the part. Add or reuse a profile in
+  `docs/lib/wiring.js`. Draw original component views and label their contact
+  points in `docs/lib/wiring-art.js`. Connect those points in
+  `docs/lib/wiring-diagrams.js` for each supported pairing. Keep the SVG
+  illustrations, pin tables and setup steps consistent in both directions.
+- Cover every compatible controller or computer in the library. When adding
+  a controller, cover existing devices too. Explain incompatible pairings.
+- Verify pin labels, supply and logic voltages, and current limits against
+  the module documentation. Show any required drivers, level shifters or
+  separate supplies. Include a short setup guide and a first test.
+- Run `node tools/check_wiring.cjs` and check the new diagrams offline.
+  Update the check if you introduce a new electrical category.
 
 ## Local use without a web server
 
@@ -44,7 +64,7 @@ to use the page. Catalog generation is a maintenance task for contributors.
 
 - Keep libraries in `docs/lib/` and load them and the catalogs via relative
   paths that work over `file://`.
-- Open the parts grid by default. Never prompt for a folder or offer a
+- Open the models grid by default. Never prompt for a folder or offer a
   folder switcher. Only open a file picker when the user explicitly saves an
   edited OBJ. Keep the download fallback.
 - After web app changes, open `docs/index.html` directly. Verify navigation

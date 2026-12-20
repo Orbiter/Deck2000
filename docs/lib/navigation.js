@@ -14,9 +14,7 @@ const DeckNavigation = (() => {
   const directionName = direction => sides.filter(([,normal]) => dot(direction,normal)>0)
     .map(([name]) => name).join(' / ');
 
-  // Local scale and direction of each axis at the object's center. The
-  // homogeneous divisor is constant in parallel projection and varies with
-  // depth in perspective.
+  // Local scale and direction of each axis vary with depth in perspective.
   function basis(projection,w,h,point=new THREE.Vector3()) {
     const m = projection.elements;
     const divisor = m[3]*point.x + m[7]*point.y + m[11]*point.z + m[15];
@@ -41,18 +39,7 @@ const DeckNavigation = (() => {
     home.setAttribute('aria-label',home.title);
     button('home').replaceWith(home);
     panel.append(tools);
-    const projection = button('projection');
     const refocus = () => canvas.focus({preventScroll:true});
-    function setProjection(perspective) {
-      session.perspective = perspective;
-      const title = perspective ? 'Switch to orthographic view' : 'Switch to perspective view';
-      projection.title = title;
-      projection.setAttribute('aria-label',title);
-      projection.setAttribute('aria-pressed',String(perspective));
-      if (session.ready) change(view);
-    }
-    setProjection(false);
-    projection.onclick = () => setProjection(!session.perspective);
     button('fit').onclick = () => { if (session.ready && view.projection) focus(); };
     button('in').onclick = () => change(view,0,0,1.25);
     button('out').onclick = () => change(view,0,0,1/1.25);

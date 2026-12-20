@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deck2000 · Part Library</title>
+<title>Deck2000 · Model Library</title>
+<link rel="license" href="https://github.com/Orbiter/Deck2000/blob/main/LICENSE" title="MITNC-1.0 · Copyright © 2026 Michael Christen">
 <script>
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 let theme;
@@ -20,14 +21,18 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
       <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" style="stroke:none;fill:currentColor">
         <path fill-rule="evenodd" d="M20 1 39 11 20 21 1 11ZM20 7 12.5 11 20 15 27.5 11Z"/>
         <path d="M1 15.5 20 25.5 39 15.5V22L20 32 1 22Z M1 26 20 36 39 26V30L20 40 1 30Z"/>
-      </svg>Deck<span>2000</span><small>Cyberdecks &amp; Robotics</small>
+      </svg>Deck<span>2000</span>
+      <div class="brand-info">
+        <small>Cyberdecks &amp; Robotics</small>
+        <a href="https://orbiter.github.io/Deck2000/" target="_blank" rel="noopener">https://orbiter.github.io/Deck2000/</a>
+      </div>
     </div>
     <nav class="sections" aria-label="Main navigation">
-      <a href="#view=parts" data-view="parts" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>Parts
-      </a>
-      <a href="#view=models" data-view="models">
+      <a href="#view=models" data-view="models" aria-current="page">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Models
+      </a>
+      <a href="#view=parts" data-view="parts">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>Parts
       </a>
       <a href="#view=helpers" data-view="helpers">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 10C4 2 15 0 17 4l-3 6m0 1c10-2 8 9 3 9l-5-5m-2-2c-4 9-12 1-9-3l8 1"/></svg>Helpers
@@ -44,18 +49,18 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 </header>
 <main class="wrap">
   <div class="tools">
-    <div class="heading"><h1 id="page-title">Part Library</h1><span id="count" aria-live="polite" hidden></span></div>
+    <div class="heading"><h1 id="page-title">Model Library</h1><span id="count" aria-live="polite" hidden></span></div>
     <div class="filters">
-      <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search parts…" aria-label="Search parts"><kbd>/</kbd></label>
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search models…" aria-label="Search models"><kbd>/</kbd></label>
       <button class="btn copy-link" aria-label="Copy link" title="Copy link to this view">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-10-4-3 3a5 5 0 1 0 7 7l2-2"/></svg>
         <span>Copy link</span>
       </button>
     </div>
   </div>
-  <p id="models-intro" hidden>Choose <strong>Edit model</strong> to customize a local copy. The original stays in the library.</p>
+  <p id="models-intro">Choose <strong>Edit model</strong> to customize a local copy. The original stays in the library.</p>
   <div class="library" id="library">
-    <nav class="facets" aria-label="Part filters">
+    <nav class="facets" aria-label="Model filters">
       <div class="format">
         <div class="facet-heading" id="format-heading">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5Z M14 3v6h5 M9 13h6m-6 4h4"/></svg>
@@ -66,11 +71,11 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
       </div>
       <div class="facet-heading">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
-        <span class="type-label">Part types</span>
+        <span class="type-label">Model types</span>
       </div>
       <button id="facet-toggle" class="facet-heading" aria-expanded="false" aria-controls="facet-options">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
-        <span class="type-label">Part types</span> <span id="selection">All</span>
+        <span class="type-label">Model types</span> <span id="selection">All</span>
         <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div id="facet-options">
@@ -82,8 +87,8 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
       </div>
     </nav>
     <div>
-      <section id="list" aria-label="Parts"></section>
-      <section id="empty" hidden><p>No matching parts found.</p><button class="btn" id="clear">Reset filters</button></section>
+      <section id="list" aria-label="Models"></section>
+      <section id="empty" hidden><p>No matching models found.</p><button class="btn" id="clear">Reset filters</button></section>
     </div>
   </div>
 </main>
@@ -125,7 +130,6 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
       <button data-camera="fit" title="Fit selection or entire model (F)" aria-label="Fit selection or entire model"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button>
       <button data-camera="in" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
       <button data-camera="out" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
-      <button data-camera="projection"><svg viewBox="0 0 24 24"><path d="m3 5 10-2 8 4v10l-8 4-10-2ZM3 5l8 5 10-3m-10 3v10"/></svg></button>
     </div>
   </div>
 </template>
@@ -224,7 +228,7 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
       <p>In Lift test, drag a part up to check its fasteners. In Load &amp; twist, click to pull at A and Shift-click to fix another part at B. Esc returns to editing.</p>
       <p>Alt-drag to copy. Ctrl + D duplicates in place. Delete removes. Ctrl + Z undoes. Ctrl + Y or Ctrl + Shift + Z redoes.</p>
       <p>Right drag or Ctrl-drag to orbit. Press and drag the wheel, Shift + right drag or Ctrl + Shift + left drag to pan. Scroll to zoom at the pointer. Use + / − to zoom at the center.</p>
-      <p>Click a cube face, edge or corner for a fixed view, or drag the cube to orbit. F frames the selection or the whole model. Home resets the view. Switch between perspective and orthographic with the projection button.</p>
+      <p>Click a cube face, edge or corner for a fixed view, or drag the cube to orbit. F frames the selection or the whole model. Home resets the view.</p>
       <p>On Mac, use Command for Ctrl and Option for Alt.</p>
     </details>
     <div class="edit-block">
@@ -377,6 +381,9 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 <script src="parts/catalog.js"></script>
 <script src="helpers/catalog.js"></script>
 <script src="models/catalog.js"></script>
+<script src="lib/wiring.js"></script>
+<script src="lib/wiring-art.js"></script>
+<script src="lib/wiring-diagrams.js"></script>
 <script src="lib/catalog.js"></script>
 <script src="lib/navigation.js"></script>
 <script src="lib/handles.js"></script>
@@ -394,6 +401,8 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 mountLibrary(DeckCatalog.create({
   mechanics:typeof mechanicsCatalog === 'undefined' ? undefined : mechanicsCatalog,
   files:typeof partCatalog === 'undefined' ? undefined : partCatalog,
+  descriptions:typeof partDescriptions === 'undefined' ? undefined : partDescriptions,
+  wiring:DeckWiring,
   assemblies:typeof modelCatalog === 'undefined' ? undefined : modelCatalog,
   variants:typeof variantCatalog === 'undefined' ? undefined : variantCatalog,
   references:typeof helperCatalog === 'undefined' ? undefined : helperCatalog

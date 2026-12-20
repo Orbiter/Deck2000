@@ -10,6 +10,11 @@
         "insert_m3_04"
       ]
     },
+    "pass-m3-2mm": {
+      "kind": "clearance",
+      "diameter": 3.6,
+      "depth": 2
+    },
     "pass-m3": {
       "kind": "clearance",
       "diameter": 3.6,
@@ -52,6 +57,22 @@
     }
   },
   "parts": {
+    "plate_face-a_rim-a_080_060": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-low": [-25, -35, 0.7],
+          "left-bottom": [-25, -25, 0.7],
+          "left-top": [-25, 25, 0.7],
+          "left-high": [-25, 35, 0.7],
+          "right-low": [25, -35, 0.7],
+          "right-bottom": [25, -25, 0.7],
+          "right-top": [25, 25, 0.7],
+          "right-high": [25, 35, 0.7]
+        }
+      }
+    ],
     "strut_holes-a_nut-d_200_10_10": [
       {
         "profile": "seat-m3",
@@ -315,6 +336,26 @@
         }
       }
     ],
+    "mount_deck9_side_040_160_019": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "top-inner": [-16, 75, 3.5],
+          "top-outer": [-6, 75, 3.5],
+          "bottom-inner": [-16, -75, 3.5],
+          "bottom-outer": [-6, -75, 3.5]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [-1, 0, 0],
+        "ports": {
+          "bracket-top": [20, 50, 0.5],
+          "bracket-bottom": [20, -50, 0.5]
+        }
+      }
+    ],
     "mount_drv8833_030_040_05": [
       {
         "profile": "pass-m3",
@@ -346,6 +387,20 @@
         }
       }
     ],
+    "mount_kcd1_030_040_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "front-left": [-10, -15, 1.5],
+          "front-center": [0, -15, 1.5],
+          "front-right": [10, -15, 1.5],
+          "rear-left": [-10, 15, 1.5],
+          "rear-center": [0, 15, 1.5],
+          "rear-right": [10, 15, 1.5]
+        }
+      }
+    ],
     "mount_n20_030_030_03": [
       {
         "profile": "pass-m3",
@@ -354,6 +409,20 @@
           "rail-left": [-10, -10, -1.5],
           "rail-center": [0, -10, -1.5],
           "rail-right": [10, -10, -1.5]
+        }
+      }
+    ],
+    "mount_n20_angle_030_025_030": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, -1, 0],
+        "ports": {
+          "front-left": [-10, -9.5, 0],
+          "front-center": [0, -9.5, 0],
+          "front-right": [10, -9.5, 0],
+          "rear-left": [-10, -9.5, 10],
+          "rear-center": [0, -9.5, 10],
+          "rear-right": [10, -9.5, 10]
         }
       }
     ],
@@ -368,6 +437,88 @@
         }
       }
     ],
+    "mount_rds3218_040_030_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-front": [-15, -10, 1.5],
+          "left-center": [-15, 0, 1.5],
+          "left-rear": [-15, 10, 1.5],
+          "right-front": [15, -10, 1.5],
+          "right-center": [15, 0, 1.5],
+          "right-rear": [15, 10, 1.5]
+        }
+      }
+    ],
+    "mount_rds3218_angle_050_030_025": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-front": [-15, -10, -9.5],
+          "left-center": [-15, 0, -9.5],
+          "left-rear": [-15, 10, -9.5],
+          "right-front": [15, -10, -9.5],
+          "right-center": [15, 0, -9.5],
+          "right-rear": [15, 10, -9.5]
+        }
+      },
+      {
+        "profile": "pass-m3",
+        "inward": [-1, 0, 0],
+        "ports": {
+          "low-front": [-22, -10, -2.5],
+          "low-center": [-22, 0, -2.5],
+          "low-rear": [-22, 10, -2.5],
+          "high-front": [-22, -10, 7.5],
+          "high-center": [-22, 0, 7.5],
+          "high-rear": [-22, 10, 7.5]
+        }
+      }
+    ],
+    "mount_rds3218_grip_fixed_060_030_112": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-front": [-5, -10, -53],
+          "left-center": [-5, 0, -53],
+          "left-rear": [-5, 10, -53],
+          "right-front": [25, -10, -53],
+          "right-center": [25, 0, -53],
+          "right-rear": [25, 10, -53]
+        }
+      }
+    ],
+    "mount_sg90_double_040_040_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-front": [-15, -10, 1.5],
+          "left-center": [-15, 0, 1.5],
+          "left-rear": [-15, 10, 1.5],
+          "right-front": [15, -10, 1.5],
+          "right-center": [15, 0, 1.5],
+          "right-rear": [15, 10, 1.5]
+        }
+      }
+    ],
+    "mount_sg90_twin_090_040_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-front": [-40, -10, 1.5],
+          "left-center": [-40, 0, 1.5],
+          "left-rear": [-40, 10, 1.5],
+          "right-front": [40, -10, 1.5],
+          "right-center": [40, 0, 1.5],
+          "right-rear": [40, 10, 1.5]
+        }
+      }
+    ],
     "mount_sg90_030_040_03": [
       {
         "profile": "pass-m3",
@@ -379,6 +530,20 @@
         }
       }
     ],
+    "mount_usb-a_030_040_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "front-left": [-10, -15, 1.5],
+          "front-center": [0, -15, 1.5],
+          "front-right": [10, -15, 1.5],
+          "rear-left": [-10, 15, 1.5],
+          "rear-center": [0, 15, 1.5],
+          "rear-right": [10, 15, 1.5]
+        }
+      }
+    ],
     "mount_vl53l0x_030_030_05": [
       {
         "profile": "pass-m3",
@@ -387,6 +552,60 @@
           "rail-left": [-10, -10, 0.5],
           "rail-center": [0, -10, 0.5],
           "rail-right": [10, -10, 0.5]
+        }
+      }
+    ],
+    "mount_ws2812b_8x8_110_120_13": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "left-1": [-50, -50, -6.5],
+          "left-2": [-50, -40, -6.5],
+          "left-3": [-50, 40, -6.5],
+          "left-4": [-50, 50, -6.5],
+          "right-1": [50, -50, -6.5],
+          "right-2": [50, -40, -6.5],
+          "right-3": [50, 40, -6.5],
+          "right-4": [50, 50, -6.5]
+        }
+      }
+    ],
+    "mount_ws2812b_16x16_190_200_13": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "left-1": [-90, -90, -6.5],
+          "left-2": [-90, -80, -6.5],
+          "left-3": [-90, 80, -6.5],
+          "left-4": [-90, 90, -6.5],
+          "right-1": [90, -90, -6.5],
+          "right-2": [90, -80, -6.5],
+          "right-3": [90, 80, -6.5],
+          "right-4": [90, 90, -6.5]
+        }
+      }
+    ],
+    "mount_ws2812b_8x32_175_120_13": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "right-1": [82.5, -50, -6.5],
+          "right-2": [82.5, -40, -6.5],
+          "right-3": [82.5, 40, -6.5],
+          "right-4": [82.5, 50, -6.5]
+        }
+      },
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "upper-1": [-77.5, 54, -3.5],
+          "upper-2": [-67.5, 54, -3.5],
+          "lower-1": [-77.5, -54, -3.5],
+          "lower-2": [-67.5, -54, -3.5]
         }
       }
     ],

@@ -16,7 +16,7 @@ const DeckMounts = (() => {
     Math.abs(v.getComponent(i)) > .999999 ? (v.getComponent(i)>0 ? '+' : '−') + a : '').join('');
   const key = v => v.toArray().map(clean).join(',');
 
-  function describe(item,library,placement) {
+  function describe(item,library,placement,showInsertSeats) {
     const group = new THREE.Group();
     placeInstance(group,item);
     const rotate = v => v.clone().applyQuaternion(group.quaternion);
@@ -51,26 +51,58 @@ const DeckMounts = (() => {
     }
     const hardware = item.helper && library?.hardware[part];
     const onMount = !!placement?.mount && item.part === placement.mount;
-    if (placement?.mount || placement?.mounts) {
-      body.device = onMount ? placement.device : item.helper;
-      const label = placement.kind === 'pcb' ? 'PCB seat' : 'Motor seat · ' + placement.pitch + ' mm pitch';
-      add(onMount ? 'mountSeat' : 'deviceSeat',label,
-        vector(...(onMount ? placement.mountSeat : placement.seat)),unit(2,onMount ? 1 : -1));
+    const seats = onMount ? placement.mountSeats || [placement.mountSeat] : [placement?.seat];
+    if ((placement?.mount || placement?.mounts) && placement.kind !== 'horn') {
+      if (!onMount) body.mounts = placement.mounts || [placement];
+      const label = placement.kind === 'motor' ? 'Motor seat · ' + placement.pitch + ' mm pitch' :
+        {pcb:'PCB seat', switch:'Rocker switch seat', panelSocket:'Panel socket seat',
+          monitor:'Display tray seat', matrix:'Matrix carrier', servoJoint:'U-bracket mounting face',
+          bearing:'Bearing shoulder'}[placement.kind];
+      seats.forEach((seat,i) => add(onMount ? 'mountSeat' : 'deviceSeat',
+        seats.length > 1 ? label+' · '+(i+1) : label,vector(...seat),unit(2,onMount ? 1 : -1)));
     }
-    if (placement?.kind === 'profile') {
+    if (onMount) {
+      for (const group of library?.parts[part] || []) {
+        if (group.profile !== 'pass-m3') continue;
+        const direction = vector(...group.inward);
+        for (const [id,entry] of Object.entries(group.ports)) {
+          const exit = vector(...entry).addScaledVector(direction,library.profiles[group.profile].depth);
+          add('adapterHole',id,exit,direction);
+        }
+      }
+    }
+    if (placement?.kind === 'guard') {
+      add('guard','Inside face',vector(0,0,-1.5),unit(2,-1)).matrix = placement.matrix;
+    } else if (placement?.guard && !onMount) {
+      add('guardSeat','Clear front guard',vector(...placement.guardSeat),unit(2));
+    } else if (placement?.kind === 'profile') {
       rail(0,[placement.length,10,10]);
+    } else if (placement?.kind === 'servoJoint') {
+      if (!onMount) {
+        const pivot = add(placement.moving ? 'socket' : 'shaft','Joint axis',
+          vector(...placement.pivot),unit(1));
+        pivot.drive = placement.drive;
+        pivot.swivel = true;
+      }
     } else if (placement?.kind === 'motor') {
-      const [x,y,z] = onMount ? placement.mountSeat : placement.seat;
+      const z = seats[0][2];
       const outward = unit(2,onMount ? 1 : -1);
       const bore = !onMount && placement.thread ? placement.thread + ' thread ' : 'Through hole ';
-      for (const sign of signs) {
+      for (const [x,y,height] of seats) for (const sign of signs) {
         add('motorReference', bore + (sign < 0 ? 'A' : 'B'),
-          vector(x,y + sign*placement.pitch/2,z),outward);
+          vector(x,y + sign*placement.pitch/2,height),outward);
       }
       if (!onMount) placement.shaftEnds.forEach((tip,i) => {
         const side = Math.sign(tip[2]-z);
         add('shaft','Output shaft ' + (i ? 'B' : 'A'),vector(...tip),unit(2,side)).drive = placement.drive;
       });
+    } else if (onMount && placement.kind === 'horn') {
+      const [x,y,z] = placement.mountSeat;
+      for (const sign of placement.reversible ? signs : [1]) {
+        const socket = add('socket','Horn seat',vector(x,y,z*sign),unit(2,-sign));
+        socket.drive = placement.driver;
+        socket.slotAxis = placement.slotAxis;
+      }
     } else if (placement?.kind === 'wheel' || placement?.kind === 'horn') {
       const horn = placement.kind === 'horn';
       const socket = add('socket',horn ? 'Horn hub' : 'Wheel hub',vector(...placement.socket),unit(2,-1));
@@ -112,6 +144,14 @@ const DeckMounts = (() => {
       if (part.includes('nut-s')) rail(1,[b,a,c]);
       else if (part.includes('holes-b')) rail(2,[b,c,a]);
       else rail(0,[a,b,c]);
+      // The verified bores can be offset from the nominal rail stations.
+      if (showInsertSeats && !item.variant) {
+        for (const group of library?.parts[part] || []) {
+          if (group.profile !== 'seat-m3') continue;
+          for (const [id,entry] of Object.entries(group.ports))
+            add('insertSeat',id,vector(...entry),vector(...group.inward).negate());
+        }
+      }
       // Nominal 2.5 mm panel engagement. The long and side profiles are
       // exported in different orientations, including the two side lengths.
       const groove = part.includes('nut-s') ? unit(0,a === 120 ? -1 : 1) :
@@ -190,11 +230,12 @@ const DeckMounts = (() => {
       add('pad','Joint center',vector(0,raised ? 1.5 : 0,raised ? 0 : c/2),unit(2));
     } else if (part.startsWith('frame-s_fan_')) {
       add('frame','Outer fan seat',vector(c/2,0,0),unit(0));
+      const panelInset = a === 120 ? 5 : 15;
       for (const y of signs) for (const z of signs) {
         add('rail',(y<0?'Front':'Rear') + (z<0?' · lower':' · upper'),
           vector(-c/2,y*(a/2-5),z*(b/2-5)),unit(0,-1));
         add('panelSeat','Panel ' + (y<0?'A':'B') + (z<0?' · lower':' · upper'),
-          vector(0,y*a/2,z*(b/2-5)),unit(1,y));
+          vector(0,y*a/2,z*(b/2-panelInset)),unit(1,y));
       }
     } else if (part.startsWith('plate_vent_')) {
       add('grille','Inner face',vector(-c/2,0,0),unit(0,-1));
@@ -205,8 +246,8 @@ const DeckMounts = (() => {
           add('bay','Bay edge ' + axisName(unit(axis,s)),unit(axis,s*width/2),unit(axis,s));
         }
       }
-      // Only the matching square footprint has a frame and grille in Parts.
-      const face = width === 120 && height === 120 ? 'fan' : 'fanReference';
+      body.fanParts = placement.relatedParts;
+      const face = body.fanParts ? 'fan' : 'fanReference';
       for (const s of signs) {
         const label = s < 0 ? 'Outlet' : 'Intake';
         add(face,label + ' face',unit(2,s*depth/2),unit(2,s));
@@ -265,15 +306,30 @@ const DeckMounts = (() => {
   const mates = {
     end:['end','rail'], blade:['rail'], grip:['end','rail','handleSeat'], corner:['rail'],
     pad:['joint'], bay:['baySeat'], fan:['frame','grille'], panel:['end','rail','panelSeat'],
-    bracket:['rail'], edge:['groove'], deviceSeat:['mountSeat'], socket:['shaft']
+    bracket:['rail'], edge:['groove'], deviceSeat:['mountSeat'], socket:['shaft'], guard:['guardSeat'],
+    adapterHole:['insertSeat']
   };
   function compatible(a,b) {
     if (a.body === b.body || !opposite(a.normal,b.normal)) return false;
     if (!mates[a.kind]?.includes(b.kind) && !mates[b.kind]?.includes(a.kind)) return false;
-    if (a.kind === 'deviceSeat' || b.kind === 'deviceSeat')
-      return a.body.device === b.body.device && a.body.axes[1].dot(b.body.axes[1]) > .999999;
-    if (a.kind === 'socket' || b.kind === 'socket')
-      return !!a.drive && a.drive === b.drive && (a.swivel || b.swivel || parallel(a.body.axes[0],b.body.axes[0]));
+    if (a.kind === 'fan' || b.kind === 'fan') {
+      const [fan,seat] = a.kind === 'fan' ? [a,b] : [b,a];
+      return Object.hasOwn(fan.body.fanParts,seat.body.item.part);
+    }
+    if (a.kind === 'guard' || b.kind === 'guard') {
+      const [guard,seat] = a.kind === 'guard' ? [a,b] : [b,a];
+      return guard.matrix === seat.body.item.helper && parallel(guard.body.axes[0],seat.body.axes[0]);
+    }
+    if (a.kind === 'deviceSeat' || b.kind === 'deviceSeat') {
+      const [device,mount] = a.kind === 'deviceSeat' ? [a.body,b.body] : [b.body,a.body];
+      return device.mounts.some(option => option.mount === mount.item.part) &&
+        device.axes[1].dot(mount.axes[1]) > .999999;
+    }
+    if (a.kind === 'socket' || b.kind === 'socket') {
+      const [socket,shaft] = a.kind === 'socket' ? [a,b] : [b,a];
+      return !!a.drive && a.drive === b.drive &&
+        (a.swivel || b.swivel || parallel(socket.body.axes[socket.slotAxis ?? 0],shaft.body.axes[0]));
+    }
     if (a.kind === 'pad' && !parallel(a.body.axes[0],b.body.rail)) return false;
     if (a.kind === 'edge' || b.kind === 'edge') {
       const [edge,groove] = a.kind === 'edge' ? [a,b] : [b,a];
@@ -294,12 +350,18 @@ const DeckMounts = (() => {
 
   function analyze(items,selected,library,references) {
     const mounts = new Map();
-    for (const [device,{placement}] of Object.entries(references || {})) {
+    for (const [driver,{placement}] of Object.entries(references || {})) {
+      if (placement?.fitPart) mounts.set(placement.fitPart,{...placement,seat:placement.fitSeat});
       const options = placement?.mounts || (placement?.mount ? [placement] : []);
-      for (const option of options) mounts.set(option.mount,{...placement,...option,device});
+      // Shared mounts use the same seat coordinates for each compatible device.
+      for (const option of options) {
+        if (!mounts.has(option.mount)) mounts.set(option.mount,{...placement,...option,driver});
+      }
     }
+    const showInsertSeats = items.some(item => !item.variant && mounts.has(item.part) &&
+      library?.parts[item.part]?.some(group => group.profile === 'pass-m3'));
     const bodies = items.map(item => describe(item,library,item.helper ?
-      references?.[item.helper]?.placement : !item.variant && mounts.get(item.part)));
+      references?.[item.helper]?.placement : !item.variant && mounts.get(item.part),showInsertSeats));
     sideBays(bodies);
     const current = bodies.find(b => b.item.id === selected);
     const points = bodies.flatMap(b => b.points).concat(joints(bodies));
@@ -394,12 +456,14 @@ const DeckMounts = (() => {
         warn('Seat both handle bases on the frame or panel.');
       if (points.some(p => p.kind === 'frame') && Math.abs(axes[0].x)<.999999)
         warn('Mount the fan frame on a side with its normal along X.');
-      if (points.some(p => p.kind === 'fan') && !linked('fan').some(p => occupied.get(p).kind === 'frame'))
-        warn('Center the 120 mm fan on a side frame.');
+      const framed = linked('fan').some(p => occupied.get(p).kind === 'frame');
+      const bayFan = points.some(p => p.kind === 'bay');
+      if (b.fanParts && !framed && !bayFan)
+        warn('Center the fan on a compatible side frame.');
       if (points.some(p => p.kind === 'grille') && !linked('grille').length)
         warn('Seat the grille on an exposed fan face.');
-      if (points.some(p => p.kind === 'bay') && (!parallel(axes[2],unit(0)) || linked('bay').length < 2))
-        warn('Fit the 60 mm fan between the rails of a side bay.');
+      if (bayFan && !framed && (!parallel(axes[2],unit(0)) || linked('bay').length < 2))
+        warn('Fit the 60 mm fan in a side bay or on its side frame.');
       if (b.rail && !points.some(p => occupied.has(p)))
         warn('This strut has no matching contact. Check the rail ends and stations.');
       if (b.rail && axes.every(v => axisName(v))) {

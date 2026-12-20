@@ -72,7 +72,19 @@
     "facetName": "Moving Parts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
-      "kind": "manual"
+      "kind": "bearing",
+      "seat": [
+        0,
+        0,
+        -2.5
+      ],
+      "mount": "mount_bearing_opposed_046_040_020",
+      "mountSeat": [
+        -11,
+        0,
+        -9
+      ],
+      "mountModel": "robot-pan-tilt"
     },
     "facet": "moving-parts"
   },
@@ -97,7 +109,7 @@
   },
   "aluminium-struts_10x10_bolt_button_m3_04": {
     "name": "Button screw M3 × 4",
-    "description": "M3 fastener, 4 mm nominal length. Simplified head and drive.",
+    "description": "M3 × 4 mm. The rounded head sits above the plate. Leave room for a hex key.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-t-slot-nuts-for-makerbeam-25p.html",
     "license": "Mesh notes",
@@ -116,7 +128,7 @@
   },
   "aluminium-struts_10x10_bolt_button_m3_05": {
     "name": "Button screw M3 × 5",
-    "description": "M3 fastener, 5 mm nominal length. Simplified head and drive.",
+    "description": "M3 × 5 mm. The rounded head sits above the plate. Leave room for a hex key.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/linear-slide-kit-t-slot-nuts-5p-and-5mm-bolts-m3-1.html",
     "license": "Mesh notes",
@@ -135,7 +147,7 @@
   },
   "aluminium-struts_10x10_bolt_button_m3_14": {
     "name": "Button screw M3 × 14",
-    "description": "M3 fastener, 14 mm nominal length. Simplified head and drive.",
+    "description": "M3 × 14 mm. The rounded head sits above the plate. Leave room for a hex key.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-hinges-for-makerbeam-8p-4p.html",
     "license": "Mesh notes",
@@ -154,7 +166,7 @@
   },
   "aluminium-struts_10x10_bolt_countersunk_m3_04": {
     "name": "Countersunk screw M3 × 4",
-    "description": "M3 fastener, 4 mm nominal length. Simplified head and drive.",
+    "description": "M3 × 4 mm. Use a matching countersink to keep the head flush with the plate.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-t-slot-nuts-for-makerbeam-25p.html",
     "license": "Mesh notes",
@@ -173,7 +185,7 @@
   },
   "aluminium-struts_10x10_bolt_countersunk_m3_06": {
     "name": "Countersunk screw M3 × 6",
-    "description": "M3 fastener, 6 mm nominal length. Simplified head and drive.",
+    "description": "M3 × 6 mm. Use a matching countersink to keep the head flush with the plate.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-corner-cubes-12p-black-for-makerbeam.html",
     "license": "Mesh notes",
@@ -193,7 +205,7 @@
   },
   "aluminium-struts_10x10_bolt_set_m3_03": {
     "name": "Set screw M3 × 3",
-    "description": "M3 fastener, 3 mm nominal length. Simplified head and drive.",
+    "description": "M3 × 3 mm. Locks a hub or fitting against a shaft without a projecting head.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/beam-lengthening-set-12p-for-makerbeam.html",
     "license": "Mesh notes",
@@ -212,7 +224,7 @@
   },
   "aluminium-struts_10x10_bolt_set_m3_16": {
     "name": "Set screw M3 × 16",
-    "description": "M3 fastener, 16 mm nominal length. Simplified head and drive.",
+    "description": "M3 × 16 mm. Locks a hub or fitting against a shaft without a projecting head.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/beam-lengthening-set-12p-for-makerbeam.html",
     "license": "Mesh notes",
@@ -251,7 +263,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -270,7 +282,7 @@
       "104410",
       "100438"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -289,7 +301,7 @@
       "100360",
       "100247"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -307,7 +319,7 @@
     "articles": [
       "104432"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -325,7 +337,7 @@
     "articles": [
       "100371"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -333,7 +345,7 @@
   },
   "aluminium-struts_10x10_bolt_wing_m3_06": {
     "name": "aluminium-struts · Wing bolt M3 × 6",
-    "description": "M3 fastener, 6 mm nominal length. Simplified head and drive.",
+    "description": "M3 × 6 mm. Tighten by hand for panels that need frequent removal.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-wing-type-bolts-6mm-100p-for-makerbeam.html",
     "license": "Mesh notes",
@@ -343,7 +355,7 @@
     "articles": [
       "100348"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -351,7 +363,7 @@
   },
   "aluminium-struts_10x10_bracket_45": {
     "name": "aluminium-struts · 45° bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Join a diagonal brace to a 10 mm profile at 45°.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-45-degree-brackets-12p-for-makerbeam.html",
     "license": "Mesh notes",
@@ -365,7 +377,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "plate",
@@ -392,7 +404,7 @@
   },
   "aluminium-struts_10x10_bracket_60": {
     "name": "aluminium-struts · 60° bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Join a diagonal brace to a 10 mm profile at 60°.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-60-degree-brackets-12p-for-makerbeam.html",
     "license": "Mesh notes",
@@ -407,7 +419,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "plate",
@@ -434,7 +446,7 @@
   },
   "aluminium-struts_10x10_bracket_inside": {
     "name": "aluminium-struts · Inside corner bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Brace the inside of a corner while leaving the outer faces clear for panels.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-corner-brackets-12p.html",
     "license": "Mesh notes",
@@ -448,7 +460,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -456,7 +468,7 @@
   },
   "aluminium-struts_10x10_bracket_l_20": {
     "name": "aluminium-struts · 90° L bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Reinforce a right-angle joint with the short 20 mm leg across the narrower side.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-90-degree-brackets-12p.html",
     "license": "Mesh notes",
@@ -470,7 +482,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "plate",
@@ -497,7 +509,7 @@
   },
   "aluminium-struts_10x10_bracket_l_30": {
     "name": "aluminium-struts · Right-angle bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Keep two profiles square with a flat 30 × 30 mm corner plate.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-right-angle-brackets-12p.html",
     "license": "Mesh notes",
@@ -512,7 +524,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "plate",
@@ -543,7 +555,7 @@
   },
   "aluminium-struts_10x10_bracket_nema17": {
     "name": "aluminium-struts · NEMA 17 motor bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Mount a NEMA 17 stepper by its front face. The 22.5 mm opening clears the shaft boss.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-nema-17-stepper-bracket-1p-for-makerbeam.html",
     "license": "Mesh notes",
@@ -553,7 +565,7 @@
     "articles": [
       "100225"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "plate",
@@ -596,7 +608,7 @@
   },
   "aluminium-struts_10x10_bracket_servo": {
     "name": "aluminium-struts · Servo bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Seat a servo in the 42 × 22 mm cutout and secure its tabs to the inner holes.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-servo-bracket-1p-for-makerbeam.html",
     "license": "Mesh notes",
@@ -606,7 +618,7 @@
     "articles": [
       "101114"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "plate",
@@ -657,7 +669,7 @@
   },
   "aluminium-struts_10x10_bracket_stepper_flat": {
     "name": "aluminium-struts · Flat stepper bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Hold a stepper parallel to the mounting plate with its two tabs on 35 mm centers.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-stepper-bracket-flat-1p-for-makerbeam.html",
     "license": "Mesh notes",
@@ -667,7 +679,7 @@
     "articles": [
       "100236"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -675,7 +687,7 @@
   },
   "aluminium-struts_10x10_bracket_stepper_micro": {
     "name": "aluminium-struts · Micro stepper bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Hold a small stepper upright with the shaft parallel to the base. Foot holes are 54 mm apart.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-micro-stepper-bracket-1p-for-makerbeam.html",
     "license": "Mesh notes",
@@ -685,7 +697,7 @@
     "articles": [
       "100247"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -693,7 +705,7 @@
   },
   "aluminium-struts_10x10_bracket_straight": {
     "name": "aluminium-struts · Straight bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Bridge two profiles end to end with five holes on 10 mm centers.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-straight-brackets-12p.html",
     "license": "Mesh notes",
@@ -703,7 +715,7 @@
     "articles": [
       "100269"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "plate",
@@ -734,7 +746,7 @@
   },
   "aluminium-struts_10x10_bracket_tee": {
     "name": "aluminium-struts · T bracket",
-    "description": "Mounting plate for the 10 mm profile system. See the article drawing for hole tolerances.",
+    "description": "Fasten the end of a crossbar to the middle of a continuous profile.",
     "credit": "Deck2000 · Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-t-brackets-12p.html",
     "license": "Mesh notes",
@@ -744,7 +756,7 @@
     "articles": [
       "100337"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "plate",
@@ -801,7 +813,7 @@
       "103318",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -819,7 +831,7 @@
     "articles": [
       "104117"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -837,7 +849,7 @@
     "articles": [
       "101147"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -967,7 +979,7 @@
       "105972",
       "102340"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -985,7 +997,7 @@
     "articles": [
       "100494"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -1009,7 +1021,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "profile",
@@ -1036,7 +1048,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "profile",
@@ -1063,7 +1075,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "profile",
@@ -1089,7 +1101,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "profile",
@@ -1115,7 +1127,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "profile",
@@ -1141,7 +1153,7 @@
       "100034",
       "103329"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "profile",
@@ -1165,7 +1177,7 @@
       "106119",
       "106108"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "profile",
@@ -1189,7 +1201,7 @@
       "106131",
       "106120"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "profile",
@@ -1211,7 +1223,7 @@
       "101024",
       "100135"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "profile",
@@ -1319,24 +1331,6 @@
     },
     "facet": "moving-parts"
   },
-  "aluminium-struts_10x10_sheet_clear_polycarbonate": {
-    "name": "aluminium-struts · Clear polycarbonate sheet",
-    "description": "Nominal 300 × 200 mm stock panel for a T-slot enclosure.",
-    "credit": "Deck2000 · Original geometry based on supplier product data",
-    "source": "https://www.makerbeam.com/polycarbonate-sheet-transparent-1p.html",
-    "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
-    "spec": "Nominal · 300 × 200 × 3 mm",
-    "color": "#87c9de",
-    "articles": [
-      "103699"
-    ],
-    "facetName": "aluminium-struts 10×10",
-    "licenseId": "aluminium-struts_10x10",
-    "placement": {
-      "kind": "manual"
-    }
-  },
   "aluminium-struts_10x10_spacer_m3": {
     "name": "aluminium-struts · M3 standoff · 8 mm",
     "description": "8 mm spacer body. External stud length is illustrative.",
@@ -1349,7 +1343,7 @@
     "articles": [
       "100539"
     ],
-    "facetName": "aluminium-struts 10×10",
+    "facetName": "Aluminium Struts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
@@ -1378,9 +1372,319 @@
     },
     "facet": "screw"
   },
+  "display_hdmi_9inch_pcb800168": {
+    "name": "9″ HDMI touch monitor · PCB800168",
+    "facet": "displays",
+    "facetName": "Displays",
+    "spec": "210 × 126 mm · HDMI + USB",
+    "description": "AliExpress 1005006015186751 complete monitor kit. The 70 × 50 mm HDMI driver, USB touch board and button strip sit behind the panel in the Deck 9 layout.",
+    "source": "https://de.aliexpress.com/item/1005006015186751.html",
+    "credit": "Deck2000 · Original geometry and screen artwork based on the listing dimensions",
+    "license": "Mesh notes",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "changes": "Assumed 8 mm LCD and touch stack. Board positions, control strip, flex bends and screen image are illustrative. Measure the stack and verify ribbon reach before printing.",
+    "placement": {
+      "kind": "monitor",
+      "seat": [
+        0,
+        2.45,
+        2.1055
+      ],
+      "mount": "mount_deck9_tray_192_145_03",
+      "mountSeat": [
+        0,
+        0,
+        1.5
+      ],
+      "label": "Controller tray",
+      "mountModel": "deck9",
+      "relatedParts": {
+        "mount_deck9_side_040_160_019": "Side rail × 2",
+        "strut_holes-a_nut-f_200_10_10": "200 mm strut × 2"
+      }
+    }
+  },
+  "display_raspberry_pi_touch_2_5inch": {
+    "name": "Raspberry Pi Touch Display 2 · 5″",
+    "facet": "displays",
+    "facetName": "Displays",
+    "previewRotation": [
+      8,
+      0,
+      -68
+    ],
+    "spec": "91.46 × 143.4 × 14.92 mm · 720 × 1280 px",
+    "description": "5-inch DSI touchscreen. Active area 62.1 × 110.4 mm. Rear mounting pattern 51 × 103.7 mm. Raspberry Pi posts 49 × 58 mm apart.",
+    "credit": "Deck2000 · Original geometry based on Raspberry Pi Ltd’s physical specifications",
+    "source": "https://pip.raspberrypi.com/documents/RP-010430-MM-touch-display-2-5-inch-product-brief.pdf#page=5",
+    "license": "Mesh notes",
+    "licenseId": "display_raspberry_pi_touch_2",
+    "changes": "Approximate rear housing, sockets and mounting details. Check clearances on the actual display.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -7.46,
+      "holes": [
+        [
+          -24.5,
+          -37.79
+        ],
+        [
+          24.5,
+          -37.79
+        ],
+        [
+          -24.5,
+          20.21
+        ],
+        [
+          24.5,
+          20.21
+        ]
+      ],
+      "diameter": 2.5,
+      "fastener": "M2.5"
+    }
+  },
+  "display_raspberry_pi_touch_2_7inch": {
+    "name": "Raspberry Pi Touch Display 2 · 7″",
+    "facet": "displays",
+    "facetName": "Displays",
+    "previewRotation": [
+      8,
+      0,
+      -68
+    ],
+    "spec": "120.24 × 189.32 × 14.92 mm · 720 × 1280 px",
+    "description": "7-inch DSI touchscreen. Active area 86.94 × 154.56 mm. Rear mounting pattern 70.71 × 140 mm. Raspberry Pi posts 49 × 58 mm apart.",
+    "credit": "Deck2000 · Original geometry based on Raspberry Pi Ltd’s physical specifications",
+    "source": "https://pip.raspberrypi.com/documents/RP-010429-MM-touch-display-2-7-inch-product-brief.pdf#page=5",
+    "license": "Mesh notes",
+    "licenseId": "display_raspberry_pi_touch_2",
+    "changes": "Approximate rear housing, sockets and mounting details. Check clearances on the actual display.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -7.46,
+      "holes": [
+        [
+          -24.5,
+          -37.79
+        ],
+        [
+          24.5,
+          -37.79
+        ],
+        [
+          -24.5,
+          20.21
+        ],
+        [
+          24.5,
+          20.21
+        ]
+      ],
+      "diameter": 2.5,
+      "fastener": "M2.5"
+    }
+  },
+  "display_ssd1306_096": {
+    "name": "SSD1306 OLED · 0.96″",
+    "facet": "displays",
+    "facetName": "Displays",
+    "previewRotation": [
+      16,
+      0,
+      12
+    ],
+    "spec": "27.4 × 27.8 × 11.2 mm · 128 × 64 px",
+    "description": "Joy-IT SBC-OLED01 with a four-pin I²C header on 2.54 mm pitch. Four Ø1.9 mm holes on a 23.7 mm square.",
+    "credit": "Deck2000 · Original geometry based on the Joy-IT SBC-OLED01 datasheet",
+    "source": "https://www.joy-it.net/files/files/Produkte/SBC-OLED01/SBC-OLED01_Datasheet_2022-01-06.pdf",
+    "license": "Mesh notes",
+    "changes": "Estimated screen window, header height and component positions. Check the board revision and pin order.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": 2.4,
+      "holes": [
+        [
+          -11.7,
+          -11.85
+        ],
+        [
+          12,
+          -11.85
+        ],
+        [
+          -11.7,
+          11.85
+        ],
+        [
+          12,
+          11.85
+        ]
+      ],
+      "diameter": 1.9,
+      "fastener": "unthreaded",
+      "pins": [
+        {
+          "name": "GND",
+          "x": -3.81,
+          "y": 12.35
+        },
+        {
+          "name": "VCC",
+          "x": -1.27,
+          "y": 12.35
+        },
+        {
+          "name": "SCL",
+          "x": 1.27,
+          "y": 12.35
+        },
+        {
+          "name": "SDA",
+          "x": 3.81,
+          "y": 12.35
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
+    }
+  },
+  "display_ws2812b_16x16": {
+    "name": "WS2812B · 16×16 RGB matrix",
+    "facet": "displays",
+    "facetName": "Displays",
+    "spec": "160 × 160 mm · 256 LEDs",
+    "description": "BST Lighting flexible WS2812B panel. 16 columns and 16 rows in the preview. Keep the flex flat in its frame and route the two signal harnesses and auxiliary power pair through the back.",
+    "source": "https://de.aliexpress.com/item/4001296811800.html",
+    "credit": "Deck2000 · Original geometry based on BST Lighting item 4001296811800",
+    "license": "Mesh notes",
+    "licenseId": "ws2812b",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "changes": "Assumed 10 mm pitch, 0.5 mm flex and 1.7 mm LED height. Wire lengths are shortened. The colors show an example pattern. Confirm the footprint, pin labels and lead positions on your panel.",
+    "placement": {
+      "kind": "matrix",
+      "seat": [
+        0,
+        8.75,
+        5.45
+      ],
+      "mount": "mount_ws2812b_16x16_190_200_13",
+      "mountSeat": [
+        0,
+        0,
+        -3.5
+      ],
+      "label": "Carrier",
+      "mountModel": "matrix-16x16",
+      "relatedParts": {
+        "strut_holes-a_nut-f_200_10_10": "200 mm strut × 2"
+      },
+      "guard": "guard_clear_175_174_03",
+      "guardSeat": [
+        0,
+        8.75,
+        8.95
+      ]
+    }
+  },
+  "display_ws2812b_8x32": {
+    "name": "WS2812B · 8×32 RGB matrix",
+    "facet": "displays",
+    "facetName": "Displays",
+    "spec": "320 × 80 mm · 256 LEDs",
+    "description": "BST Lighting flexible WS2812B panel. 32 columns and 8 rows in the preview. Keep the flex flat in its frame and route the two signal harnesses and auxiliary power pair through the back.",
+    "source": "https://de.aliexpress.com/item/4001296811800.html",
+    "credit": "Deck2000 · Original geometry based on BST Lighting item 4001296811800",
+    "license": "Mesh notes",
+    "licenseId": "ws2812b",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "changes": "Assumed 10 mm pitch, 0.5 mm flex and 1.7 mm LED height. Wire lengths are shortened. The colors show an example pattern. Confirm the footprint, pin labels and lead positions on your panel.",
+    "placement": {
+      "kind": "matrix",
+      "seat": [
+        0,
+        8.75,
+        5.45
+      ],
+      "mount": "mount_ws2812b_8x32_175_120_13",
+      "mountSeat": [
+        -87.5,
+        0,
+        -3.5
+      ],
+      "label": "Carrier × 2",
+      "mountModel": "matrix-8x32",
+      "relatedParts": {
+        "strut_holes-a_nut-f_120_10_10": "120 mm strut × 2",
+        "strut_holes-a_nut-f_060_10_10": "60 mm splice × 2"
+      },
+      "guard": "guard_clear_335_094_03",
+      "guardSeat": [
+        0,
+        8.75,
+        8.95
+      ]
+    }
+  },
+  "display_ws2812b_8x8": {
+    "name": "WS2812B · 8×8 RGB matrix",
+    "facet": "displays",
+    "facetName": "Displays",
+    "spec": "80 × 80 mm · 64 LEDs",
+    "description": "BST Lighting flexible WS2812B panel. 8 columns and 8 rows in the preview. Keep the flex flat in its frame and route the two signal harnesses and auxiliary power pair through the back.",
+    "source": "https://de.aliexpress.com/item/4001296811800.html",
+    "credit": "Deck2000 · Original geometry based on BST Lighting item 4001296811800",
+    "license": "Mesh notes",
+    "licenseId": "ws2812b",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "changes": "Assumed 10 mm pitch, 0.5 mm flex and 1.7 mm LED height. Wire lengths are shortened. The colors show an example pattern. Confirm the footprint, pin labels and lead positions on your panel.",
+    "placement": {
+      "kind": "matrix",
+      "seat": [
+        0,
+        8.75,
+        5.45
+      ],
+      "mount": "mount_ws2812b_8x8_110_120_13",
+      "mountSeat": [
+        0,
+        0,
+        -3.5
+      ],
+      "label": "Carrier",
+      "mountModel": "matrix-8x8",
+      "relatedParts": {
+        "strut_holes-a_nut-f_120_10_10": "120 mm strut × 2"
+      },
+      "guard": "guard_clear_095_094_03",
+      "guardSeat": [
+        0,
+        8.75,
+        8.95
+      ]
+    }
+  },
   "electronics_18650_battery_shield_v3": {
     "name": "18650 Battery Expansion Shield V3",
-    "facetName": "Electronics",
+    "facet": "power",
+    "facetName": "Power",
     "previewRotation": [
       -12,
       7,
@@ -1482,7 +1786,8 @@
   },
   "electronics_18650_battery_shield_v8": {
     "name": "18650 Battery Expansion Shield V8 · Dual",
-    "facetName": "Electronics",
+    "facet": "power",
+    "facetName": "Power",
     "previewRotation": [
       -4,
       2,
@@ -1599,12 +1904,17 @@
           "x": 11.79,
           "y": -23.375
         }
+      ],
+      "mountModels": [
+        "rat01",
+        "rat01-pack"
       ]
     }
   },
   "electronics_18650_battery_shield_v9": {
     "name": "18650 Battery Expansion Shield V9 · Quad",
-    "facetName": "Electronics",
+    "facet": "power",
+    "facetName": "Power",
     "previewRotation": [
       -13,
       8,
@@ -1726,7 +2036,8 @@
   },
   "electronics_d1_mini_esp8266_usb_c": {
     "name": "D1 Mini ESP8266 USB-C",
-    "facetName": "Electronics",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
     "spec": "PCB ≈ 34 × 25 mm · 2 × 8 pins",
     "description": "D1-MINI-C with ESP8266, PCB antenna and underside USB-C. Two bare rows on 2.54 mm pitch, 22.86 mm apart. No mounting holes.",
     "credit": "Deck2000 · Original layout mesh based on BerryBase D1-MINI-C photos",
@@ -1826,7 +2137,8 @@
   },
   "electronics_drv8833": {
     "name": "DRV8833 · Dual H-bridge motor driver",
-    "facetName": "Electronics",
+    "facet": "motor",
+    "facetName": "Servos, Motors & Drivers",
     "spec": "18.4 × 16 mm PCB · 2 × 6 pins",
     "previewRotation": [
       0,
@@ -1940,7 +2252,8 @@
   },
   "electronics_esp32_2432s028r": {
     "name": "ESP32-2432S028R · 2.8″ TFT display",
-    "facetName": "Electronics",
+    "facet": "displays",
+    "facetName": "Displays",
     "spec": "86 × 50 mm PCB · 240 × 320 px · Dual USB",
     "previewRotation": [
       8,
@@ -1987,6 +2300,691 @@
         5.0
       ]
     }
+  },
+  "electronics_esp32_s3_devkitc_1": {
+    "name": "ESP32-S3-DevKitC-1",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "PCB 62.74 × 25.4 mm · 2 × 22 pins",
+    "description": "Espressif v1.1 with ESP32-S3-WROOM-1, PCB antenna and two Micro-USB ports. Header rows 22.86 mm apart on 2.54 mm pitch.",
+    "credit": "Deck2000 · Original geometry based on Espressif Systems drawings",
+    "source": "https://dl.espressif.com/dl/schematics/esp_idf/DXF_ESP32-S3-DevKitC-1_V1.1_20220429.pdf",
+    "license": "Mesh notes",
+    "changes": "Estimated USB overhang, heights and component outlines. Allow space for plugs and the antenna.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": 1.8575,
+      "holes": [],
+      "pins": [
+        {
+          "name": "3V3",
+          "x": -27.275,
+          "y": -11.43
+        },
+        {
+          "name": "3V3",
+          "x": -24.735,
+          "y": -11.43
+        },
+        {
+          "name": "RST",
+          "x": -22.195,
+          "y": -11.43
+        },
+        {
+          "name": "4",
+          "x": -19.655,
+          "y": -11.43
+        },
+        {
+          "name": "5",
+          "x": -17.115,
+          "y": -11.43
+        },
+        {
+          "name": "6",
+          "x": -14.575,
+          "y": -11.43
+        },
+        {
+          "name": "7",
+          "x": -12.035,
+          "y": -11.43
+        },
+        {
+          "name": "15",
+          "x": -9.495,
+          "y": -11.43
+        },
+        {
+          "name": "16",
+          "x": -6.955,
+          "y": -11.43
+        },
+        {
+          "name": "17",
+          "x": -4.415,
+          "y": -11.43
+        },
+        {
+          "name": "18",
+          "x": -1.875,
+          "y": -11.43
+        },
+        {
+          "name": "8",
+          "x": 0.665,
+          "y": -11.43
+        },
+        {
+          "name": "3",
+          "x": 3.205,
+          "y": -11.43
+        },
+        {
+          "name": "46",
+          "x": 5.745,
+          "y": -11.43
+        },
+        {
+          "name": "9",
+          "x": 8.285,
+          "y": -11.43
+        },
+        {
+          "name": "10",
+          "x": 10.825,
+          "y": -11.43
+        },
+        {
+          "name": "11",
+          "x": 13.365,
+          "y": -11.43
+        },
+        {
+          "name": "12",
+          "x": 15.905,
+          "y": -11.43
+        },
+        {
+          "name": "13",
+          "x": 18.445,
+          "y": -11.43
+        },
+        {
+          "name": "14",
+          "x": 20.985,
+          "y": -11.43
+        },
+        {
+          "name": "5V",
+          "x": 23.525,
+          "y": -11.43
+        },
+        {
+          "name": "G",
+          "x": 26.065,
+          "y": -11.43
+        },
+        {
+          "name": "G",
+          "x": -27.275,
+          "y": 11.43
+        },
+        {
+          "name": "TX",
+          "x": -24.735,
+          "y": 11.43
+        },
+        {
+          "name": "RX",
+          "x": -22.195,
+          "y": 11.43
+        },
+        {
+          "name": "1",
+          "x": -19.655,
+          "y": 11.43
+        },
+        {
+          "name": "2",
+          "x": -17.115,
+          "y": 11.43
+        },
+        {
+          "name": "42",
+          "x": -14.575,
+          "y": 11.43
+        },
+        {
+          "name": "41",
+          "x": -12.035,
+          "y": 11.43
+        },
+        {
+          "name": "40",
+          "x": -9.495,
+          "y": 11.43
+        },
+        {
+          "name": "39",
+          "x": -6.955,
+          "y": 11.43
+        },
+        {
+          "name": "38",
+          "x": -4.415,
+          "y": 11.43
+        },
+        {
+          "name": "37",
+          "x": -1.875,
+          "y": 11.43
+        },
+        {
+          "name": "36",
+          "x": 0.665,
+          "y": 11.43
+        },
+        {
+          "name": "35",
+          "x": 3.205,
+          "y": 11.43
+        },
+        {
+          "name": "0",
+          "x": 5.745,
+          "y": 11.43
+        },
+        {
+          "name": "45",
+          "x": 8.285,
+          "y": 11.43
+        },
+        {
+          "name": "48",
+          "x": 10.825,
+          "y": 11.43
+        },
+        {
+          "name": "47",
+          "x": 13.365,
+          "y": 11.43
+        },
+        {
+          "name": "21",
+          "x": 15.905,
+          "y": 11.43
+        },
+        {
+          "name": "20",
+          "x": 18.445,
+          "y": 11.43
+        },
+        {
+          "name": "19",
+          "x": 20.985,
+          "y": 11.43
+        },
+        {
+          "name": "G",
+          "x": 23.525,
+          "y": 11.43
+        },
+        {
+          "name": "G",
+          "x": 26.065,
+          "y": 11.43
+        }
+      ],
+      "pitch": 2.54,
+      "rowSpacing": 22.86,
+      "pinHoleDiameter": 1.0
+    }
+  },
+  "electronics_hc_sr04": {
+    "name": "HC-SR04 · Ultrasonic distance sensor",
+    "facetName": "Electronics",
+    "spec": "PCB 45.5 × 20.3 mm · 40 kHz",
+    "previewRotation": [
+      8,
+      0,
+      10
+    ],
+    "description": "Joy-IT SEN-US01 with two ultrasonic transducers and a four-pin right-angle header. Pin order is VCC, TRIG, ECHO, GND.",
+    "credit": "Deck2000 · Original geometry based on the Joy-IT SEN-US01 datasheet",
+    "source": "https://joy-it.net/files/files/Produkte/SEN-US01/SEN-US01_Datasheet_2023-08-25.pdf",
+    "license": "Mesh notes",
+    "changes": "Estimated hole pattern, transducer spacing, rear components and header dimensions. Check your module before printing.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -5.85,
+      "diameter": 1.6,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -21.5,
+          -6.0
+        ],
+        [
+          21.5,
+          -6.0
+        ],
+        [
+          -21.5,
+          11.8
+        ],
+        [
+          21.5,
+          11.8
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -3.81,
+          "y": -5.75
+        },
+        {
+          "name": "TRIG",
+          "x": -1.27,
+          "y": -5.75
+        },
+        {
+          "name": "ECHO",
+          "x": 1.27,
+          "y": -5.75
+        },
+        {
+          "name": "GND",
+          "x": 3.81,
+          "y": -5.75
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1,
+      "mountModels": [
+        "rat01",
+        "rat01-pack"
+      ]
+    }
+  },
+  "electronics_ina219": {
+    "name": "INA219 · DC current and power monitor",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "PCB 25.4 × 20.32 mm · I²C",
+    "description": "Adafruit #904 with two STEMMA QT sockets, a six-pin solder row and an installed screw terminal. Four Ø2.5 mm mounting holes on 20.32 × 15.24 mm centers.",
+    "previewRotation": [
+      17,
+      6,
+      12
+    ],
+    "source": "https://learn.adafruit.com/adafruit-ina219-current-sensor-breakout",
+    "credit": "Deck2000 · Original geometry based on Adafruit #904",
+    "license": "Mesh notes",
+    "changes": "STEMMA QT revision. Connector bodies and heights are approximate. Allow clearance for wires above the terminal block.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.43,
+      "diameter": 2.5,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -10.16,
+          -7.62
+        ],
+        [
+          10.16,
+          -7.62
+        ],
+        [
+          -10.16,
+          7.62
+        ],
+        [
+          10.16,
+          7.62
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -6.35,
+          "y": -7.62
+        },
+        {
+          "name": "GND",
+          "x": -3.81,
+          "y": -7.62
+        },
+        {
+          "name": "SCL",
+          "x": -1.27,
+          "y": -7.62
+        },
+        {
+          "name": "SDA",
+          "x": 1.27,
+          "y": -7.62
+        },
+        {
+          "name": "VIN-",
+          "x": 3.81,
+          "y": -7.62
+        },
+        {
+          "name": "VIN+",
+          "x": 6.35,
+          "y": -7.62
+        },
+        {
+          "name": "VIN- terminal",
+          "x": -1.8,
+          "y": 6.35
+        },
+        {
+          "name": "VIN+ terminal",
+          "x": 1.7,
+          "y": 6.35
+        }
+      ],
+      "pinHoleDiameter": 1,
+      "pitch": 2.54
+    }
+  },
+  "electronics_kcd1": {
+    "name": "KCD1-101 · Rocker switch",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "Cutout 19.2 × 13.2 mm · SPST",
+    "description": "Snap into a 1–1.5 mm panel from the front. The 21 × 15 mm bezel covers the opening. Leave 19.4 mm behind the panel face for the switch, plus room for insulated connectors and wiring.",
+    "source": "https://www.ecbazis.hu/pdf/switchkcd1-101.pdf",
+    "credit": "Deck2000 · Original geometry based on the Daier KCD1-101 drawing",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -18,
+      -16,
+      1
+    ],
+    "changes": "Shown in the OFF position. Clip shape, actuator profile and terminal holes are approximate. Verify the panel fit on your switch.",
+    "placement": {
+      "kind": "switch",
+      "seat": [
+        0,
+        0,
+        7.01685
+      ],
+      "mount": "mount_kcd1_030_040_03",
+      "mountSeat": [
+        0,
+        0,
+        1.5
+      ]
+    }
+  },
+  "electronics_l9110s": {
+    "name": "L9110S · Dual H-bridge motor driver",
+    "facet": "motor",
+    "facetName": "Servos, Motors & Drivers",
+    "spec": "29.2 × 23 mm PCB · 6 pins",
+    "description": "Two L9110S chips drive two brushed DC motors independently. Connect motor A to the left screw block and B to the right with the wire openings facing you.",
+    "previewRotation": [
+      0,
+      0,
+      4
+    ],
+    "source": "https://docs.sunfounder.com/projects/3in1-kit-r4/en/latest/components/component_l9110s.html",
+    "credit": "Deck2000 · Original geometry based on the supplied photo and SunFounder module dimensions",
+    "license": "Mesh notes",
+    "changes": "Estimated hole centers and connector heights. Check your board before designing a mount.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.65,
+      "diameter": 3.1,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -9.1,
+          -4.65
+        ],
+        [
+          9.1,
+          -4.65
+        ],
+        [
+          -9.1,
+          8.75
+        ],
+        [
+          9.1,
+          8.75
+        ]
+      ],
+      "pins": [
+        {
+          "name": "A-1B",
+          "x": -6.35,
+          "y": 13.1
+        },
+        {
+          "name": "A-1A",
+          "x": -3.81,
+          "y": 13.1
+        },
+        {
+          "name": "VCC",
+          "x": -1.27,
+          "y": 13.1
+        },
+        {
+          "name": "GND",
+          "x": 1.27,
+          "y": 13.1
+        },
+        {
+          "name": "B-1B",
+          "x": 3.81,
+          "y": 13.1
+        },
+        {
+          "name": "B-1A",
+          "x": 6.35,
+          "y": 13.1
+        }
+      ],
+      "pinHoleDiameter": 1,
+      "pitch": 2.54
+    }
+  },
+  "electronics_lm2596": {
+    "name": "LM2596S · Adjustable step-down converter",
+    "spec": "43 × 21 × 13 mm · Buck",
+    "previewRotation": [
+      24,
+      6,
+      8
+    ],
+    "source": "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+    "description": "LM2596S-ADJ module with IN on the left and OUT on the right. Two diagonal mounting holes. Leave room above the trimmer for a screwdriver.",
+    "placement": {
+      "holes": [
+        [
+          -14.6,
+          7.8
+        ],
+        [
+          15,
+          -7.65
+        ]
+      ],
+      "diameter": 3.2,
+      "fastener": "unthreaded",
+      "pins": [
+        {
+          "name": "IN+",
+          "x": -19.8,
+          "y": 8.75
+        },
+        {
+          "name": "IN-",
+          "x": -19.8,
+          "y": -8.75
+        },
+        {
+          "name": "OUT+",
+          "x": 19.8,
+          "y": 8.75
+        },
+        {
+          "name": "OUT-",
+          "x": 19.8,
+          "y": -8.75
+        }
+      ],
+      "kind": "pcb",
+      "bottom": -5.95,
+      "pinHoleDiameter": 1.5
+    },
+    "facet": "power",
+    "facetName": "Power",
+    "license": "Mesh notes",
+    "credit": "Deck2000 · Original geometry based on the ProtoSupplies module",
+    "changes": "Estimated pad and bore locations, hole diameters and component outlines. Check your revision before printing."
+  },
+  "electronics_mb102_breadboard": {
+    "name": "MB-102 mini breadboard · 30 rows",
+    "facetName": "Electronics",
+    "spec": "54 × 82 × 9 mm · 400 points",
+    "description": "Half-size solderless breadboard with 30 numbered rows, 300 terminal holes and 100 power rail holes. The center channel separates the two banks for DIP chips.",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "source": "https://www.nznelectronics.co.nz/products/solderless-breadboard-400-point",
+    "credit": "Deck2000 · Original model of the 400-point MB-102 layout",
+    "license": "Mesh notes",
+    "changes": "Nominal 54 × 82 × 9 mm body. Check the actual board and any edge tabs before sizing a mount. Internal spring clips and interlocking tabs are omitted."
+  },
+  "electronics_mpu6050_gy521": {
+    "name": "MPU6050 · GY-521 motion sensor",
+    "facetName": "Electronics",
+    "spec": "21.2 × 16.4 × 3.3 mm · I²C",
+    "description": "Measures acceleration and rotation on three axes each. Fix the board rigidly to the chassis to track tilt and turns. Leave space for an eight-pin header.",
+    "previewRotation": [
+      8,
+      0,
+      6
+    ],
+    "source": "https://www.addicore.com/collections/all-products/products/gy-521-mpu6050-3-axis-gyroscope-and-accelerometer-imu",
+    "credit": "Deck2000 · Original geometry based on the Addicore GY-521",
+    "license": "Mesh notes",
+    "changes": "Estimated hole centers, bore sizes and component positions. Check your board before printing.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.62,
+      "diameter": 3.2,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          6.1,
+          -8.4
+        ],
+        [
+          6.1,
+          8.4
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -6.9,
+          "y": 8.89
+        },
+        {
+          "name": "GND",
+          "x": -6.9,
+          "y": 6.35
+        },
+        {
+          "name": "SCL",
+          "x": -6.9,
+          "y": 3.81
+        },
+        {
+          "name": "SDA",
+          "x": -6.9,
+          "y": 1.27
+        },
+        {
+          "name": "XDA",
+          "x": -6.9,
+          "y": -1.27
+        },
+        {
+          "name": "XCL",
+          "x": -6.9,
+          "y": -3.81
+        },
+        {
+          "name": "AD0",
+          "x": -6.9,
+          "y": -6.35
+        },
+        {
+          "name": "INT",
+          "x": -6.9,
+          "y": -8.89
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
+    }
+  },
+  "electronics_mt3608": {
+    "name": "MT3608 · Adjustable step-up converter",
+    "spec": "37 × 17 × 7 mm · Boost",
+    "previewRotation": [
+      8,
+      0,
+      6
+    ],
+    "source": "https://protosupplies.com/product/mt3608-mini-adjustable-dc-dc-boost-module/",
+    "description": "Solder-pad module with VIN on the right and OUT on the left. Support the board by its edges and leave the side screw accessible.",
+    "placement": {
+      "holes": [],
+      "pins": [
+        {
+          "name": "VIN+",
+          "x": 15.7,
+          "y": 3.4
+        },
+        {
+          "name": "VIN-",
+          "x": 15.7,
+          "y": -3.4
+        },
+        {
+          "name": "OUT+",
+          "x": -15.7,
+          "y": 3.4
+        },
+        {
+          "name": "OUT-",
+          "x": -15.7,
+          "y": -3.4
+        }
+      ],
+      "kind": "pcb",
+      "bottom": -3.0,
+      "pinHoleDiameter": 1.5
+    },
+    "facet": "power",
+    "facetName": "Power",
+    "license": "Mesh notes",
+    "credit": "Deck2000 · Original geometry based on the ProtoSupplies module",
+    "changes": "Estimated pad and bore locations, hole diameters and component outlines. Check your revision before printing."
   },
   "electronics_ov5647_wide": {
     "name": "Denash OV5647 · 5 MP wide-angle camera",
@@ -2035,6 +3033,7 @@
         0,
         12.5
       ],
+      "mountModel": "robot-pan-tilt",
       "mounts": [
         {
           "mount": "mount_ov5647_strut_040_050_06",
@@ -2043,6 +3042,26 @@
             0,
             5,
             3
+          ]
+        },
+        {
+          "mount": "mount_ov5647_yoke_040_053_018",
+          "label": "Tilt U-bracket",
+          "mountSeat": [
+            0,
+            -1.5,
+            -3
+          ],
+          "adapter": "moving-parts_sg90_double_horn",
+          "socket": [
+            0,
+            -26.5,
+            0
+          ],
+          "socketNormal": [
+            0,
+            -1,
+            0
           ]
         },
         {
@@ -2068,9 +3087,349 @@
       ]
     }
   },
+  "electronics_pca9685": {
+    "name": "PCA9685 · 16-channel servo driver",
+    "facet": "motor",
+    "facetName": "Servos, Motors & Drivers",
+    "spec": "PCB 62.23 × 25.4 mm · 16 × 3 pins",
+    "description": "Adafruit #815 rev C. I²C servo driver with four banks of PWM outputs. Four Ø2.5 mm holes on a 55.88 × 19.05 mm pattern.",
+    "credit": "Deck2000 · Original geometry based on Adafruit Industries board dimensions",
+    "source": "https://learn.adafruit.com/16-channel-pwm-servo-driver/downloads",
+    "license": "Mesh notes",
+    "changes": "Estimated component heights, terminal block and header shapes. Allow space for servo plugs and wiring.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.445,
+      "holes": [
+        [
+          -27.94,
+          -9.525
+        ],
+        [
+          27.94,
+          -9.525
+        ],
+        [
+          -27.94,
+          9.525
+        ],
+        [
+          27.94,
+          9.525
+        ]
+      ],
+      "diameter": 2.5,
+      "fastener": "unthreaded",
+      "pitch": 2.54,
+      "pinHoleDiameter": 1,
+      "pins": [
+        {
+          "name": "0 PWM",
+          "x": -24.13,
+          "y": -6.223
+        },
+        {
+          "name": "0 V+",
+          "x": -24.13,
+          "y": -8.763
+        },
+        {
+          "name": "0 GND",
+          "x": -24.13,
+          "y": -11.303
+        },
+        {
+          "name": "1 PWM",
+          "x": -21.59,
+          "y": -6.223
+        },
+        {
+          "name": "1 V+",
+          "x": -21.59,
+          "y": -8.763
+        },
+        {
+          "name": "1 GND",
+          "x": -21.59,
+          "y": -11.303
+        },
+        {
+          "name": "2 PWM",
+          "x": -19.05,
+          "y": -6.223
+        },
+        {
+          "name": "2 V+",
+          "x": -19.05,
+          "y": -8.763
+        },
+        {
+          "name": "2 GND",
+          "x": -19.05,
+          "y": -11.303
+        },
+        {
+          "name": "3 PWM",
+          "x": -16.51,
+          "y": -6.223
+        },
+        {
+          "name": "3 V+",
+          "x": -16.51,
+          "y": -8.763
+        },
+        {
+          "name": "3 GND",
+          "x": -16.51,
+          "y": -11.303
+        },
+        {
+          "name": "4 PWM",
+          "x": -11.43,
+          "y": -6.223
+        },
+        {
+          "name": "4 V+",
+          "x": -11.43,
+          "y": -8.763
+        },
+        {
+          "name": "4 GND",
+          "x": -11.43,
+          "y": -11.303
+        },
+        {
+          "name": "5 PWM",
+          "x": -8.89,
+          "y": -6.223
+        },
+        {
+          "name": "5 V+",
+          "x": -8.89,
+          "y": -8.763
+        },
+        {
+          "name": "5 GND",
+          "x": -8.89,
+          "y": -11.303
+        },
+        {
+          "name": "6 PWM",
+          "x": -6.35,
+          "y": -6.223
+        },
+        {
+          "name": "6 V+",
+          "x": -6.35,
+          "y": -8.763
+        },
+        {
+          "name": "6 GND",
+          "x": -6.35,
+          "y": -11.303
+        },
+        {
+          "name": "7 PWM",
+          "x": -3.81,
+          "y": -6.223
+        },
+        {
+          "name": "7 V+",
+          "x": -3.81,
+          "y": -8.763
+        },
+        {
+          "name": "7 GND",
+          "x": -3.81,
+          "y": -11.303
+        },
+        {
+          "name": "8 PWM",
+          "x": 3.81,
+          "y": -6.223
+        },
+        {
+          "name": "8 V+",
+          "x": 3.81,
+          "y": -8.763
+        },
+        {
+          "name": "8 GND",
+          "x": 3.81,
+          "y": -11.303
+        },
+        {
+          "name": "9 PWM",
+          "x": 6.35,
+          "y": -6.223
+        },
+        {
+          "name": "9 V+",
+          "x": 6.35,
+          "y": -8.763
+        },
+        {
+          "name": "9 GND",
+          "x": 6.35,
+          "y": -11.303
+        },
+        {
+          "name": "10 PWM",
+          "x": 8.89,
+          "y": -6.223
+        },
+        {
+          "name": "10 V+",
+          "x": 8.89,
+          "y": -8.763
+        },
+        {
+          "name": "10 GND",
+          "x": 8.89,
+          "y": -11.303
+        },
+        {
+          "name": "11 PWM",
+          "x": 11.43,
+          "y": -6.223
+        },
+        {
+          "name": "11 V+",
+          "x": 11.43,
+          "y": -8.763
+        },
+        {
+          "name": "11 GND",
+          "x": 11.43,
+          "y": -11.303
+        },
+        {
+          "name": "12 PWM",
+          "x": 16.51,
+          "y": -6.223
+        },
+        {
+          "name": "12 V+",
+          "x": 16.51,
+          "y": -8.763
+        },
+        {
+          "name": "12 GND",
+          "x": 16.51,
+          "y": -11.303
+        },
+        {
+          "name": "13 PWM",
+          "x": 19.05,
+          "y": -6.223
+        },
+        {
+          "name": "13 V+",
+          "x": 19.05,
+          "y": -8.763
+        },
+        {
+          "name": "13 GND",
+          "x": 19.05,
+          "y": -11.303
+        },
+        {
+          "name": "14 PWM",
+          "x": 21.59,
+          "y": -6.223
+        },
+        {
+          "name": "14 V+",
+          "x": 21.59,
+          "y": -8.763
+        },
+        {
+          "name": "14 GND",
+          "x": 21.59,
+          "y": -11.303
+        },
+        {
+          "name": "15 PWM",
+          "x": 24.13,
+          "y": -6.223
+        },
+        {
+          "name": "15 V+",
+          "x": 24.13,
+          "y": -8.763
+        },
+        {
+          "name": "15 GND",
+          "x": 24.13,
+          "y": -11.303
+        },
+        {
+          "name": "GND",
+          "x": -29.21,
+          "y": 6.477
+        },
+        {
+          "name": "OE",
+          "x": -29.21,
+          "y": 3.937
+        },
+        {
+          "name": "SCL",
+          "x": -29.21,
+          "y": 1.397
+        },
+        {
+          "name": "SDA",
+          "x": -29.21,
+          "y": -1.143
+        },
+        {
+          "name": "VCC",
+          "x": -29.21,
+          "y": -3.683
+        },
+        {
+          "name": "V+",
+          "x": -29.21,
+          "y": -6.223
+        },
+        {
+          "name": "GND",
+          "x": 29.21,
+          "y": 6.477
+        },
+        {
+          "name": "OE",
+          "x": 29.21,
+          "y": 3.937
+        },
+        {
+          "name": "SCL",
+          "x": 29.21,
+          "y": 1.397
+        },
+        {
+          "name": "SDA",
+          "x": 29.21,
+          "y": -1.143
+        },
+        {
+          "name": "VCC",
+          "x": 29.21,
+          "y": -3.683
+        },
+        {
+          "name": "V+",
+          "x": 29.21,
+          "y": -6.223
+        }
+      ]
+    }
+  },
   "electronics_raspberry_pi_2b": {
     "name": "Raspberry Pi 2 Model B",
-    "facetName": "Electronics",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
     "spec": "PCB 85 × 56 mm · 4 × M2.5",
     "description": "Micro-USB power, full-size HDMI, audio, four USB 2.0 ports and Ethernet. Mounting pitch 58 × 49 mm.",
     "credit": "Deck2000 · Original layout mesh based on Raspberry Pi mechanical drawings",
@@ -2105,7 +3464,8 @@
   },
   "electronics_raspberry_pi_3b": {
     "name": "Raspberry Pi 3 Model B",
-    "facetName": "Electronics",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
     "spec": "PCB 85 × 56 mm · 4 × M2.5",
     "description": "Micro-USB power, full-size HDMI, audio, four USB 2.0 ports, Ethernet and onboard wireless. Mounting pitch 58 × 49 mm.",
     "credit": "Deck2000 · Original layout mesh based on Raspberry Pi mechanical drawings",
@@ -2140,7 +3500,8 @@
   },
   "electronics_raspberry_pi_4b": {
     "name": "Raspberry Pi 4 Model B",
-    "facetName": "Electronics",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
     "spec": "PCB 85 × 56 mm · 4 × M2.5",
     "description": "USB-C, dual micro HDMI and audio. Ethernet at the GPIO edge. Mounting pitch 58 × 49 mm.",
     "credit": "Deck2000 · Original layout mesh based on Raspberry Pi mechanical drawings",
@@ -2175,7 +3536,8 @@
   },
   "electronics_raspberry_pi_5": {
     "name": "Raspberry Pi 5",
-    "facetName": "Electronics",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
     "spec": "PCB 85 × 56 mm · 4 × M2.5",
     "description": "USB-C, dual micro HDMI, dual camera/display sockets, PCIe and a power button. Mounting pitch 58 × 49 mm.",
     "credit": "Deck2000 · Original layout mesh based on Raspberry Pi mechanical drawings",
@@ -2210,7 +3572,8 @@
   },
   "electronics_raspberry_pi_pico2": {
     "name": "Raspberry Pi Pico 2",
-    "facetName": "Electronics",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
     "spec": "PCB 51 × 21 mm · 4 × M2",
     "description": "RP2350, micro-USB, BOOTSEL button and 40 castellated side pads. No headers. Mounting pitch 47 × 11.4 mm.",
     "credit": "Deck2000 · Original layout mesh based on Raspberry Pi mechanical drawings",
@@ -2245,7 +3608,8 @@
   },
   "electronics_raspberry_pi_zero2w": {
     "name": "Raspberry Pi Zero 2 W",
-    "facetName": "Electronics",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
     "spec": "PCB 65 × 30 mm · 4 × M2.5",
     "description": "Mini HDMI, two micro-USB ports, microSD, camera socket and wireless. No GPIO header. Mounting pitch 58 × 23 mm.",
     "credit": "Deck2000 · Original layout mesh based on Raspberry Pi mechanical drawings",
@@ -2280,7 +3644,8 @@
   },
   "electronics_tp4056_usb_c": {
     "name": "TP4056 USB-C · Li-ion charger with protection",
-    "facetName": "Electronics",
+    "facet": "power",
+    "facetName": "Power",
     "spec": "PCB ≈ 28 × 17 mm · USB-C · 1S",
     "description": "Single-cell Li-ion charger with two status LEDs and protection. Six solder pads for input, battery and protected output. No screw holes.",
     "credit": "Deck2000 · Original mesh based on the supplied front and rear photos and NZN Electronics module data",
@@ -2329,6 +3694,116 @@
           "y": -11.25
         }
       ]
+    }
+  },
+  "electronics_usb_a_2_wire": {
+    "name": "USB 2.0 Type-A · Snap-in power socket",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "USB-A female · 5 V · 2 wires",
+    "description": "Snap the socket into the plate from the front. Check both side clips and leave room for the leads behind the panel.",
+    "source": "https://www.adafruit.com/product/6072",
+    "credit": "Deck2000 · Original geometry based on the supplied photo and Adafruit #6072",
+    "license": "Mesh notes",
+    "previewRotation": [
+      62,
+      -10,
+      -5
+    ],
+    "changes": "Approximate 20 × 10 mm cutout. The bezel, body and clips are estimates. Leads shown shortened. Check your socket before printing.",
+    "placement": {
+      "kind": "panelSocket",
+      "seat": [
+        -1.5,
+        0,
+        12.66
+      ],
+      "fitPart": "connector_usb-a_024_015_018",
+      "fitSeat": [
+        0,
+        0,
+        6.8
+      ],
+      "mount": "mount_usb-a_030_040_03",
+      "mountSeat": [
+        0,
+        0,
+        1.5
+      ],
+      "label": "Mounting plate"
+    }
+  },
+  "electronics_usb_c_pd_trigger": {
+    "name": "USB-C PD trigger module · HUSB238",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "29.1 × 20.3 × 10.1 mm · USB PD",
+    "description": "Adafruit #5991 with a six-position DIP switch, STEMMA QT socket and screw terminals. Leave room for the USB-C plug, side cable and terminal screwdriver.",
+    "previewRotation": [
+      19,
+      5,
+      11
+    ],
+    "source": "https://learn.adafruit.com/adafruit-usb-type-c-power-delivery-switchable-breakout",
+    "credit": "Deck2000 · Original geometry based on Adafruit #5991",
+    "license": "Mesh notes",
+    "changes": "PCB and hole coordinates from the board drawing. Connector shapes and heights are approximate. The preview shows 5 V selected.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.43,
+      "diameter": 2.5,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -7.62,
+          -12.01
+        ],
+        [
+          7.62,
+          -12.01
+        ],
+        [
+          -7.747,
+          10.723
+        ],
+        [
+          7.493,
+          10.723
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VOUT+",
+          "x": -1.7,
+          "y": -10.74
+        },
+        {
+          "name": "GND",
+          "x": 1.8,
+          "y": -10.74
+        },
+        {
+          "name": "D-",
+          "x": 6.35,
+          "y": 7.294
+        },
+        {
+          "name": "D+",
+          "x": 8.89,
+          "y": 7.294
+        },
+        {
+          "name": "OFF 1",
+          "x": 6.35,
+          "y": -8.2
+        },
+        {
+          "name": "OFF 2",
+          "x": 8.89,
+          "y": -8.2
+        }
+      ],
+      "pinHoleDiameter": 1
     }
   },
   "electronics_vl53l0x": {
@@ -2435,7 +3910,10 @@
           32
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_040_040_10": "40 mm fan frame"
+      }
     }
   },
   "fan_040_040_20": {
@@ -2461,7 +3939,10 @@
           32
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_040_040_10": "40 mm fan frame"
+      }
     }
   },
   "fan_060_060_10": {
@@ -2486,7 +3967,10 @@
           50
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_060_060_10": "60 mm fan frame"
+      }
     }
   },
   "fan_060_060_15": {
@@ -2512,7 +3996,10 @@
           50
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_060_060_10": "60 mm fan frame"
+      }
     }
   },
   "fan_060_060_25": {
@@ -2538,7 +4025,10 @@
           50
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_060_060_10": "60 mm fan frame"
+      }
     }
   },
   "fan_080_080_25": {
@@ -2564,7 +4054,10 @@
           71.5
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_080_080_10": "80 mm fan frame"
+      }
     }
   },
   "fan_092_092_14": {
@@ -2590,7 +4083,10 @@
           82.5
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_100_100_10": "100 mm fan frame"
+      }
     }
   },
   "fan_092_092_25": {
@@ -2616,7 +4112,10 @@
           82.5
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_100_100_10": "100 mm fan frame"
+      }
     }
   },
   "fan_120_120_15": {
@@ -2642,7 +4141,11 @@
           105
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_120_120_10": "Fan frame",
+        "plate_vent_120_120_10": "Fan grille"
+      }
     }
   },
   "fan_120_120_25": {
@@ -2667,7 +4170,11 @@
           105
         ]
       ],
-      "diameter": 4.3
+      "diameter": 4.3,
+      "relatedParts": {
+        "frame-s_fan_120_120_10": "Fan frame",
+        "plate_vent_120_120_10": "Fan grille"
+      }
     }
   },
   "fan_140_140_25": {
@@ -2756,9 +4263,70 @@
       "diameter": 4.3
     }
   },
+  "guard_clear_095_094_03": {
+    "name": "Clear guard · 8×8 matrix",
+    "facet": "guards",
+    "facetName": "Clear guards",
+    "spec": "95 × 94 × 3 mm",
+    "description": "Cut clear polycarbonate to size and deburr all edges. The 3 mm sheet slides into the 3.2 mm strut grooves without drilling. Fit it before closing the frame.",
+    "source": "https://www.varicoltd.com/3mm-clear-polycarbonate-sheet-cut-to-size.html",
+    "credit": "Deck2000 · Original cut dimensions for the WS2812B frame",
+    "license": "Mesh notes",
+    "licenseId": "ws2812b",
+    "changes": "Nominal sheet thickness. Test a scrap in the printed groove. Allow clearance for thermal expansion.",
+    "placement": {
+      "kind": "guard",
+      "matrix": "display_ws2812b_8x8",
+      "mountModel": "matrix-8x8",
+      "relatedParts": {
+        "mount_ws2812b_8x8_110_120_13": "Carrier"
+      }
+    }
+  },
+  "guard_clear_175_174_03": {
+    "name": "Clear guard · 16×16 matrix",
+    "facet": "guards",
+    "facetName": "Clear guards",
+    "spec": "175 × 174 × 3 mm",
+    "description": "Cut clear polycarbonate to size and deburr all edges. The 3 mm sheet slides into the 3.2 mm strut grooves without drilling. Fit it before closing the frame.",
+    "source": "https://www.varicoltd.com/3mm-clear-polycarbonate-sheet-cut-to-size.html",
+    "credit": "Deck2000 · Original cut dimensions for the WS2812B frame",
+    "license": "Mesh notes",
+    "licenseId": "ws2812b",
+    "changes": "Nominal sheet thickness. Test a scrap in the printed groove. Allow clearance for thermal expansion.",
+    "placement": {
+      "kind": "guard",
+      "matrix": "display_ws2812b_16x16",
+      "mountModel": "matrix-16x16",
+      "relatedParts": {
+        "mount_ws2812b_16x16_190_200_13": "Carrier"
+      }
+    }
+  },
+  "guard_clear_335_094_03": {
+    "name": "Clear guard · 8×32 matrix",
+    "facet": "guards",
+    "facetName": "Clear guards",
+    "spec": "335 × 94 × 3 mm",
+    "description": "Cut clear polycarbonate to size and deburr all edges. The 3 mm sheet slides into the 3.2 mm strut grooves without drilling. Fit it before closing the frame.",
+    "source": "https://www.varicoltd.com/3mm-clear-polycarbonate-sheet-cut-to-size.html",
+    "credit": "Deck2000 · Original cut dimensions for the WS2812B frame",
+    "license": "Mesh notes",
+    "licenseId": "ws2812b",
+    "changes": "Nominal sheet thickness. Test a scrap in the printed groove. Allow clearance for thermal expansion.",
+    "placement": {
+      "kind": "guard",
+      "matrix": "display_ws2812b_8x32",
+      "mountModel": "matrix-8x32",
+      "relatedParts": {
+        "mount_ws2812b_8x32_175_120_13": "Carrier × 2"
+      }
+    }
+  },
   "insert_m3_04": {
     "name": "M3 × 4 mm · Seat concept",
-    "facetName": "Heat-set inserts",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
     "color": "#e4b458",
     "previewRotation": [
       148,
@@ -2774,7 +4342,8 @@
   },
   "insert_m3_5p7": {
     "name": "M3 × 5.7 mm · Heat-set insert",
-    "facetName": "Heat-set inserts",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
     "color": "#e4b458",
     "previewRotation": [
       148,
@@ -2789,15 +4358,15 @@
     "changes": "Incompatible with the current Ø3.8 × 6 mm strut seats. Knurl shape, lead-in and thread runout are illustrative."
   },
   "motor_n20": {
-    "name": "N20 · Micro metal gearmotor",
-    "facetName": "Motors",
+    "name": "N20 gearmotor · Without encoder",
+    "facetName": "Servos, Motors & Drivers",
     "spec": "10 × 12 × 35.6 mm · Ø3 mm D-shaft",
     "previewRotation": [
       -115,
       -29,
       -8
     ],
-    "description": "9 mm gearbox without encoder. Two M1.6 face threads on 9 mm centers. Use the N20 face mount.",
+    "description": "Micro metal gearmotor with a 9 mm gearbox. Fits both N20 mounts using two M1.6 face screws on 9 mm centers.",
     "credit": "Deck2000 · Original mesh based on the Pololu micro metal gearmotor drawing, page 8, and reference photo",
     "source": "https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors-rev-6-1.pdf#page=8",
     "license": "Mesh notes",
@@ -2805,6 +4374,9 @@
     "placement": {
       "kind": "motor",
       "drive": "n20-d-3x2.5",
+      "thread": "M1.6",
+      "diameter": 1.6,
+      "pitch": 9,
       "shaftEnds": [
         [
           0,
@@ -2812,32 +4384,161 @@
           -17.8
         ]
       ],
-      "thread": "M1.6",
-      "diameter": 1.6,
-      "pitch": 9,
       "seat": [
         0,
         0,
         -7.8
       ],
-      "mount": "mount_n20_030_030_03",
-      "mountSeat": [
-        0,
-        5,
-        1.5
+      "mounts": [
+        {
+          "mount": "mount_n20_030_030_03",
+          "label": "Flat face mount",
+          "mountSeat": [
+            0,
+            5,
+            1.5
+          ]
+        },
+        {
+          "mount": "mount_n20_angle_030_025_030",
+          "label": "Right-angle mount",
+          "mountSeat": [
+            0,
+            2.5,
+            -12
+          ]
+        }
       ]
     }
   },
+  "motor_n20_encoder": {
+    "name": "N20 gearmotor · With encoder",
+    "facetName": "Servos, Motors & Drivers",
+    "spec": "14 × 13.6 × 42 mm · Ø3 mm D-shaft",
+    "previewRotation": [
+      -115,
+      -29,
+      -8
+    ],
+    "description": "Pololu #5133, 30:1 MP 6 V gearmotor. 12 CPR quadrature encoder with a six-pin side socket. Fits both N20 mounts.",
+    "credit": "Deck2000 · Original geometry based on Pololu motor dimensions",
+    "source": "https://www.pololu.com/file/0J949/micro-metal-gearmotors-dimensions.pdf#page=2",
+    "license": "Mesh notes",
+    "changes": "Allow 32.5 mm behind the face and extra space for the side plug. Encoder internals and socket details are approximate.",
+    "placement": {
+      "kind": "motor",
+      "drive": "n20-d-3x2.5",
+      "thread": "M1.6",
+      "diameter": 1.6,
+      "pitch": 9,
+      "shaftEnds": [
+        [
+          -2.0,
+          0,
+          -21.0
+        ]
+      ],
+      "seat": [
+        -2.0,
+        0,
+        -11.0
+      ],
+      "mounts": [
+        {
+          "mount": "mount_n20_030_030_03",
+          "label": "Flat face mount",
+          "mountSeat": [
+            0,
+            5,
+            1.5
+          ]
+        },
+        {
+          "mount": "mount_n20_angle_030_025_030",
+          "label": "Right-angle mount",
+          "mountSeat": [
+            0,
+            2.5,
+            -12
+          ]
+        }
+      ]
+    }
+  },
+  "motor_rds3218": {
+    "credit": "Deck2000 · Original parametric layout based on the DSSERVO kit dimensions",
+    "source": "https://aifitlab.com/products/dsservo-rds3218-servo-motor",
+    "license": "Mesh notes",
+    "licenseId": "motor_rds3218",
+    "placement": {
+      "kind": "servoJoint",
+      "mountModels": [
+        "rds3218",
+        "robot-gripper"
+      ],
+      "mounts": [
+        {
+          "mount": "mount_rds3218_040_030_03",
+          "mountSeat": [
+            0,
+            0,
+            1.5
+          ],
+          "label": "Flat grid adapter"
+        },
+        {
+          "mount": "mount_rds3218_angle_050_030_025",
+          "mountSeat": [
+            0,
+            0,
+            -9.5
+          ],
+          "label": "Right-angle grid adapter"
+        },
+        {
+          "mount": "mount_rds3218_grip_fixed_060_030_112",
+          "mountSeat": [
+            10,
+            0,
+            -53
+          ],
+          "label": "Fixed jaw"
+        }
+      ],
+      "seat": [
+        -0.0,
+        -0.9,
+        -26.0
+      ],
+      "pivot": [
+        -0.0,
+        -0.0,
+        11.0
+      ],
+      "drive": "rds3218-discs",
+      "moving": false
+    },
+    "changes": "Simplified metalwork, holes and hubs. Verify the bracket revision, fasteners, cable path and travel. No load rating.",
+    "name": "RDS3218 · Robot servo",
+    "facetName": "Servos, Motors & Drivers",
+    "spec": "40 × 20 × 40 mm body · 180° PWM",
+    "previewRotation": [
+      -12,
+      0,
+      -35
+    ],
+    "description": "Robot joint servo with the fixed short U, 25T drive disc and opposite support disc. Add the long U to carry the moving link on both sides. The cable is shown at its exit only."
+  },
   "motor_sg90": {
     "name": "SG90 · 9 g micro servo",
-    "facetName": "Motors",
+    "facetName": "Servos, Motors & Drivers",
     "spec": "22.2 × 11.8 mm case · 32.2 mm across tabs",
     "previewRotation": [
       -16,
       -32,
       -40
     ],
-    "description": "Micro servo with a bare output spline and two mounting tabs on 27.5 mm centers. Fit the SG90 mount with the leads in the cable relief.",
+    "description": "Micro servo with a bare output spline and two mounting tabs on 27.5 mm centers. Route the leads through the relief in the chosen bracket.",
     "credit": "Deck2000 · Original mesh based on the SG90 dimension drawing and reference photo",
     "source": "https://www.sigmaelectronica.net/manuals/SG90.pdf",
     "license": "Mesh notes",
@@ -2859,17 +4560,60 @@
         0,
         1.5
       ],
-      "mount": "mount_sg90_030_040_03",
-      "mountSeat": [
-        4,
-        0,
-        1.5
+      "mountModels": [
+        "robot-pan-tilt",
+        "robot-twin-gripper"
+      ],
+      "mounts": [
+        {
+          "mount": "mount_sg90_030_040_03",
+          "mountSeat": [
+            4,
+            0,
+            1.5
+          ],
+          "label": "Single rail plate"
+        },
+        {
+          "mount": "mount_sg90_double_040_040_03",
+          "mountSeat": [
+            0,
+            0,
+            1.5
+          ],
+          "label": "Double-sided plate"
+        },
+        {
+          "mount": "mount_sg90_tilt_040_049_015",
+          "mountSeat": [
+            0,
+            4.3,
+            -4.5
+          ],
+          "label": "Tilt bracket"
+        },
+        {
+          "mount": "mount_sg90_twin_090_040_03",
+          "mountSeats": [
+            [
+              -25,
+              0,
+              1.5
+            ],
+            [
+              25,
+              0,
+              1.5
+            ]
+          ],
+          "label": "Twin bracket"
+        }
       ]
     }
   },
   "motor_tt_dual_shaft": {
     "name": "TT motor · Dual shaft",
-    "facetName": "Motors",
+    "facetName": "Servos, Motors & Drivers",
     "spec": "69.2 × 22.5 × 36.8 mm",
     "previewRotation": [
       90,
@@ -2908,8 +4652,71 @@
         0,
         5,
         1.5
+      ],
+      "mountModels": [
+        "rat01",
+        "rat01-pack"
       ]
     }
+  },
+  "moving-parts_rds3218_yoke": {
+    "credit": "Deck2000 · Original parametric layout based on the DSSERVO kit dimensions",
+    "source": "https://aifitlab.com/products/dsservo-rds3218-servo-motor",
+    "license": "Mesh notes",
+    "licenseId": "motor_rds3218",
+    "placement": {
+      "kind": "servoJoint",
+      "mountModels": [
+        "rds3218",
+        "robot-gripper"
+      ],
+      "mounts": [
+        {
+          "mount": "mount_rds3218_040_030_03",
+          "mountSeat": [
+            0,
+            0,
+            1.5
+          ],
+          "label": "Flat grid adapter"
+        },
+        {
+          "mount": "mount_rds3218_angle_050_030_025",
+          "mountSeat": [
+            0,
+            0,
+            -9.5
+          ],
+          "label": "Right-angle grid adapter"
+        },
+        {
+          "mount": "mount_rds3218_grip_moving_042_030_045",
+          "mountSeat": [
+            9,
+            0,
+            22.5
+          ],
+          "label": "Moving finger"
+        }
+      ],
+      "seat": [
+        -0.0,
+        0.0,
+        -18.5
+      ],
+      "pivot": [
+        -0.0,
+        0.0,
+        8.5
+      ],
+      "drive": "rds3218-discs",
+      "moving": true
+    },
+    "changes": "Simplified metalwork, holes and hubs. Verify the bracket revision, fasteners, cable path and travel. No load rating.",
+    "name": "RDS3218 · Moving U-bracket",
+    "facetName": "Moving Parts",
+    "spec": "20 × 55.6 × 37 mm · aluminum",
+    "description": "Long U from the servo kit. Join the driven disc and opposite support with the kit screws. Fit a grid adapter to the four central holes. Turn 180° about X for the straight pose."
   },
   "moving-parts_sg90_double_horn": {
     "name": "SG90 · Double servo horn",
@@ -2939,6 +4746,32 @@
         11,
         13,
         15
+      ],
+      "mountModels": [
+        "robot-pan-tilt",
+        "robot-twin-gripper"
+      ],
+      "mounts": [
+        {
+          "mount": "mount_sg90_pan_090_040_03",
+          "label": "Pan deck",
+          "mountSeat": [
+            0,
+            0,
+            -1.5
+          ]
+        },
+        {
+          "mount": "mount_sg90_claw_030_084_05",
+          "label": "Gripper finger",
+          "mountSeat": [
+            -10,
+            -22,
+            -2.5
+          ],
+          "reversible": true,
+          "slotAxis": 1
+        }
       ]
     }
   },
@@ -2953,7 +4786,8 @@
   },
   "wheel_tt_065": {
     "name": "TT wheel · 65 mm",
-    "facetName": "Wheels",
+    "facet": "moving-parts",
+    "facetName": "Moving Parts",
     "spec": "Ø65 × 26.6 mm tire · 31 mm with hub",
     "previewRotation": [
       50,
@@ -2972,6 +4806,10 @@
         0,
         0,
         -8.0
+      ],
+      "mountModels": [
+        "rat01",
+        "rat01-pack"
       ]
     }
   }

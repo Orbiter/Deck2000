@@ -297,7 +297,8 @@ def generate():
         text, (cx, cy, cz) = export(name, groups, COLORS)
         (ROOT/(key+'.obj')).write_text(text, encoding='utf-8')
         entries[key] = dict(
-            name=name, facetName='Electronics', spec=f'PCB {length} × {width} mm · 4 × {fastener}',
+            name=name, facet='controllers', facetName='Controllers & Computers',
+            spec=f'PCB {length} × {width} mm · 4 × {fastener}',
             description=description + f' Mounting pitch {pitch_x:g} × {pitch_y:g} mm.',
             credit='Deck2000 · Original layout mesh based on Raspberry Pi mechanical drawings',
             source=source, license='Mesh notes', licenseId=FAMILY,

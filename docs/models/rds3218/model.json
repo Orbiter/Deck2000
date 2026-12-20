@@ -1,0 +1,159 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "rds3218",
+  "units": "mm",
+  "name": "RDS3218 · Robot joint",
+  "description": "Fixed short U on two 60 mm struts. Moving long U shown 30° from straight. Use the kit discs and screws. Bolt one flat adapter to each U with four M2.5 × 8 screws and nuts per face (not shown). Fit screw heads inside the channels. Check head and cable clearance before applying load. The modeled pose is not a travel limit.",
+  "instances": [
+    {
+      "id": "servo",
+      "helper": "motor_rds3218",
+      "position": [
+        0.0,
+        0.8,
+        -1.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "fork",
+      "helper": "moving-parts_rds3218_yoke",
+      "position": [
+        4.25,
+        0.8,
+        17.361216
+      ],
+      "rotation": [
+        180,
+        30,
+        0
+      ]
+    },
+    {
+      "id": "foot",
+      "part": "mount_rds3218_040_030_03",
+      "position": [
+        0,
+        -0.1,
+        -28.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ff671c"
+    },
+    {
+      "id": "link",
+      "part": "mount_rds3218_040_030_03",
+      "position": [
+        14.25,
+        0.8,
+        34.681724
+      ],
+      "rotation": [
+        180,
+        30,
+        0
+      ],
+      "color": "#ff671c"
+    },
+    {
+      "id": "left",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        -15,
+        -0.1,
+        -35
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "color": "#394651"
+    },
+    {
+      "id": "right",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        15,
+        -0.1,
+        -35
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "color": "#394651"
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "left-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "foot",
+          "port": "left-front"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "foot",
+          "port": "left-rear"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "foot",
+          "port": "right-front"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "foot",
+          "port": "right-rear"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
+}

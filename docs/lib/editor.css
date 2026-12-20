@@ -156,7 +156,6 @@
 .camera-buttons button+button { border-top:1px solid var(--line) }
 .camera-buttons svg { width:19px; height:19px }
 .camera-tools button:hover { color:var(--ink); background:var(--hover) }
-.camera-tools button[aria-pressed=true] { background:var(--yellow); color:#191c20 }
 @media (max-width:760px), (max-height:510px) {
   .view-cube { width:78px; height:78px }
   .camera-buttons { flex-direction:row; position:absolute; top:5px; left:76px; margin:0 }

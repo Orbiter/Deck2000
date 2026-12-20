@@ -156,7 +156,7 @@ def generate():
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
-        name=NAME, facetName='Electronics', spec='PCB ≈ 28 × 17 mm · USB-C · 1S',
+        name=NAME, facet='power', facetName='Power', spec='PCB ≈ 28 × 17 mm · USB-C · 1S',
         description='Single-cell Li-ion charger with two status LEDs and protection. Six solder pads for input, battery and protected output. No screw holes.',
         credit='Deck2000 · Original mesh based on the supplied front and rear photos and NZN Electronics module data',
         source=SOURCE, license='Mesh notes', previewRotation=[-6,5,142],

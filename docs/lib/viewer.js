@@ -8,9 +8,7 @@ const DeckViewer = (() => {
   // A single WebGL context serves all the previews. Only visible cards need canvas buffers.
   const T = THREE;
   const scene = new T.Scene();
-  const parallel = new T.OrthographicCamera(-1,1,1,-1,.1,10000);
-  const perspective = new T.PerspectiveCamera();
-  let camera = parallel;
+  const camera = new T.PerspectiveCamera();
   const key = new T.DirectionalLight(0xfffaf2, 2.15);
   key.position.set(-2,-4,7);
   const rim = new T.DirectionalLight(0xf0f6ff, 1.65);
@@ -19,7 +17,7 @@ const DeckViewer = (() => {
   let renderer;
   try { renderer = new T.WebGLRenderer({antialias:true, alpha:true}); } catch { /* Use the canvas fallback. */ }
 
-  function meshFor(data, format, instance) {
+  function meshFor(data, format, instance, previewRotation) {
     const obj = format === 'obj';
     const model = obj ? new T.OBJLoader().parse(data) : new T.Mesh(new T.STLLoader().parse(data));
     const {group, size} = preparePart(model, instance);
@@ -40,6 +38,11 @@ const DeckViewer = (() => {
         child.userData.tint = new T.Color().fromBufferAttribute(tint,0);
         if (!instance.color) child.material.color.copy(child.userData.tint);
       }
+      // Only the named sheet is translucent. Keep the outline selectable.
+      if (instance && child.name === 'clear_sheet') {
+        child.material = child.material.clone();
+        Object.assign(child.material,{side:T.FrontSide,transparent:true,opacity:.16,depthWrite:false});
+      }
       meshes.push(child);
     });
     if (!meshes.length) throw Error('No faces found');
@@ -51,7 +54,9 @@ const DeckViewer = (() => {
     if (instance) return {group, edges, meshes};
     // Thumbnail orientation only. Assembly instances keep the source axes.
     const tolerance = .005;
-    if (size.z > Math.min(size.x,size.y) + tolerance) {
+    if (previewRotation) {
+      placeInstance(group,{id:'preview', rotation:previewRotation, position:[0,0,0]});
+    } else if (size.z > Math.min(size.x,size.y) + tolerance) {
       if (size.x + tolerance < size.y) group.rotation.y = Math.PI/2;
       else group.rotation.x = -Math.PI/2;
     }
@@ -85,21 +90,15 @@ const DeckViewer = (() => {
     const projectedHeight = (wide*Math.sin(.59) + short*Math.cos(.59))*Math.sin(initial.elevation) + extent.z*Math.cos(initial.elevation);
     const scale = Math.min(w*.76/projectedWidth,h*.74/projectedHeight)*zoom;
     const distance = 2*extent.length();
-    camera = view.session?.perspective ? perspective : parallel;
-    if (camera.isPerspectiveCamera) {
-      // Match the orthographic scale at the orbit center on mode changes.
-      camera.aspect = w/h;
-      camera.fov = 360/Math.PI*Math.atan(h/(2*scale*distance));
-    } else {
-      camera.left = -w/(2*scale);
-      camera.right = -camera.left;
-      camera.top = h/(2*scale);
-      camera.bottom = -camera.top;
-    }
+    // Keep the requested scale at the orbit center in every view.
+    camera.aspect = w/h;
+    camera.fov = 360/Math.PI*Math.atan(h/(2*scale*distance));
     const x = Math.cos(angle), y = Math.sin(angle), z = Math.sin(elevation), r = Math.cos(elevation);
     camera.position.set(x*r,y*r,z).multiplyScalar(distance);
     // Keep an unambiguous screen up direction in the exact top and bottom views.
     camera.up.set(-x*z,-y*z,r);
+    // Scale the near plane with the orbit to preserve thin surface details.
+    camera.near = distance*.05;
     camera.far = 2*distance;
     camera.updateProjectionMatrix();
     camera.lookAt(0,0,0);
@@ -140,7 +139,7 @@ const DeckViewer = (() => {
     const image = ctx.createImageData(w,h);
     const pixels = image.data;
     const depth = new Float32Array(w*h).fill(Infinity);
-    function draw([a,b,c], color, intensity) {
+    function draw([a,b,c], color, intensity, opacity) {
       for (const point of [a,b,c]) {
         point.x = (1 + point.x) * w/2 - .5;
         point.y = (1 - point.y) * h/2 - .5;
@@ -161,6 +160,15 @@ const DeckViewer = (() => {
           const i = y*w+x, z = a.z + u*(b.z-a.z) + v*(c.z-a.z);
           if (z >= depth[i]) continue;
           depth[i] = z;
+          if (opacity < 1) {
+            const under = (1-opacity)*pixels[4*i+3]/255;
+            const alpha = opacity+under;
+            pixels[4*i] = (r*opacity+pixels[4*i]*under)/alpha;
+            pixels[4*i+1] = (g*opacity+pixels[4*i+1]*under)/alpha;
+            pixels[4*i+2] = (blue*opacity+pixels[4*i+2]*under)/alpha;
+            pixels[4*i+3] = 255*alpha;
+            continue;
+          }
           pixels[4*i] = r;
           pixels[4*i+1] = g;
           pixels[4*i+2] = blue;
@@ -181,16 +189,18 @@ const DeckViewer = (() => {
     const light = new T.Vector3(-.2,-.55,1).normalize();
     const normal = new T.Vector3(), edge = new T.Vector3();
     view.model.group.updateMatrixWorld();
-    for (const mesh of view.model.meshes) {
+    // Draw the clear face after everything behind it, independent of insertion order.
+    const meshes = [...model.meshes].sort((a,b)=>b.material.opacity-a.material.opacity);
+    for (const mesh of meshes) {
       const color = model.layered ? mesh.material.color.getHexString().match(/../g).map(v => parseInt(v,16)) : baseColor;
       const points = mesh.geometry.attributes.position;
       for (let i=0; i<points.count; i+=3) {
         const p = [i,i+1,i+2].map(j => new T.Vector3().fromBufferAttribute(points,j).applyMatrix4(mesh.matrixWorld));
         normal.subVectors(p[1],p[0]).cross(edge.subVectors(p[2],p[0])).normalize();
-        if (normal.dot(camera.position) < (camera.isPerspectiveCamera ? normal.dot(p[0]) : 0) && !view.wire) continue;
+        if (!view.wire && normal.dot(camera.position) < normal.dot(p[0])) continue;
         const intensity = .65 + Math.max(0,light.dot(normal))*(model.layered ? .42 : .65);
         for (const v of p) v.project(camera);
-        if (surface) surface.draw(p,color,intensity);
+        if (surface) surface.draw(p,color,intensity,mesh.material.opacity);
         else triangles.push({p, color, depth:p[0].z+p[1].z+p[2].z, intensity});
       }
     }
@@ -273,7 +283,7 @@ const DeckViewer = (() => {
     if (!file.layers) {
       const data = format === 'obj' ? await file.blob.text() : await file.blob.arrayBuffer();
       if (file.editable) onComment(file, data);
-      return meshFor(data, format);
+      return meshFor(data, format, undefined, file.previewRotation);
     }
     const pieces = await Promise.all(file.layers.map(async ({encoded, instance}) => {
       const blob = encoded && encoded === file.encoded ? file.blob : await DeckCatalog.unpack(encoded);
@@ -301,7 +311,10 @@ const DeckViewer = (() => {
     const {extent} = model;
     let initial = {angle:-1.2,elevation:1.05,zoom:1.12};
     if (pieces.length > 1) {
-      initial = extent.z < extent.x * .6 ?
+      // Shallow panels are most useful with their front face in view.
+      if (extent.z < .24*Math.min(extent.x,extent.y)) {
+        initial = {angle:-1.27,elevation:1.09,zoom:1.1};
+      } else initial = extent.z < extent.x * .6 ?
         {angle:-1.15,elevation:.42,zoom:1.16} : {angle:-1.17,elevation:.78,zoom:1.1};
     }
     model.initial = initial;

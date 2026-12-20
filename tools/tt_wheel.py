@@ -66,13 +66,14 @@ def generate():
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[WHEEL] = dict(
-        name='TT wheel · 65 mm', facetName='Wheels',
+        name='TT wheel · 65 mm', facet='moving-parts', facetName='Moving Parts',
         spec='Ø65 × 26.6 mm tire · 31 mm with hub', previewRotation=[50, 0, 77],
         description='Five-spoke wheel with a treaded rubber tire. Slide the double-flat hub onto either TT motor output shaft.',
         credit='Deck2000 · Original layout mesh based on the ASS1101 wheel guide and reference photo',
         source=SOURCE, license='Mesh notes',
         changes='Nominal diameter. Tread, spokes, hub projection and seating depth are estimates. Check clearance on your wheel.',
-        placement=dict(kind='wheel', drive=DRIVE, socket=[0,0,round(HUB_BACK+ENGAGEMENT-cz,5)]))
+        placement=dict(kind='wheel', drive=DRIVE, socket=[0,0,round(HUB_BACK+ENGAGEMENT-cz,5)],
+                       mountModels=['rat01','rat01-pack']))
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

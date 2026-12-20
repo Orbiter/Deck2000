@@ -120,7 +120,7 @@ def generate():
         return [round(x-cx, 5), round(y-cy, 5), round(z-cz, 5)]
 
     entries[MOTOR] = dict(
-        name='TT motor · Dual shaft', facetName='Motors', spec='69.2 × 22.5 × 36.8 mm',
+        name='TT motor · Dual shaft', facetName='Servos, Motors & Drivers', spec='69.2 × 22.5 × 36.8 mm',
         previewRotation=[90, 0, 60],
         description='Twin 5.4 mm output ends with 3.6 mm flats. Two Ø3 mm chassis bores on 17.5 mm centers. Use the TT side mount.',
         credit='Deck2000 · Original layout mesh based on the TGP01D-A130 drawing and reference photo',
@@ -128,7 +128,8 @@ def generate():
         changes='Simplified case details, clip, terminals and motor can. Check your motor revision before printing.',
         placement=dict(kind='motor', drive=DRIVE, shaftEnds=[local(AXLE_X, 0, z) for z in ENDS],
                        diameter=3, pitch=PITCH, seat=local(HOLE_X, 0, -HALF),
-                       mount=MOUNT, mountSeat=[0, SEAT_Y, PLATE/2]))
+                       mount=MOUNT, mountSeat=[0, SEAT_Y, PLATE/2],
+                       mountModels=['rat01','rat01-pack']))
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
     plate = mount()

@@ -1,0 +1,18 @@
+Deck2000 USB 2.0 Type-A snap-in power socket
+
+Original procedural geometry in tools/usb_a.py using the supplied photo
+for appearance. No vendor mesh, logo or photograph is included. Refer
+to the project terms for reuse.
+
+Reference for the nominal opening, panel thickness and wire functions
+Adafruit #6072, Snap-In Panel Mount Cable, USB-A Socket to 2 Wires
+https://www.adafruit.com/product/6072
+
+The reference calls for an opening of about 20 x 10 mm in a panel up to
+4 mm thick. The plate uses 20.2 x 10.2 mm in a 3 mm panel. Check the
+actual socket and print tolerances. The pictured manufacturer, current
+rating, bezel, shell and latch dimensions are unconfirmed.
+
+The port faces +Z. Leads are shortened to show the exit and bend.
+Only VBUS and GND are wired. The printed fit model omits the leads
+and contacts. It is a mechanical reference with no electrical function.
