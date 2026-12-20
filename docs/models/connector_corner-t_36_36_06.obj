@@ -1,4 +1,4 @@
-# Object Export From Tinkercad Server 2015
+# 36 x 36 x 6 mm top stacking socket. Mount on top of the lower rack corner, opening up. Align its footprint exactly in XY with connector_corner-b under the upper rack to prevent wobble.
 
 mtllib obj.mtl
 
