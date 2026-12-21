@@ -1,5 +1,6 @@
 """Generate original aluminium-struts layout helpers. Requires manifold3d 4.0.0."""
 import json
+from chick_layout import register as register_chick
 from math import cos, pi
 from pathlib import Path
 
@@ -282,6 +283,7 @@ def generate():
                                spec=quality+' · '+dimensions, color=color, articles=numbers,
                                facetName=facet_name,
                                licenseId=FAMILY, placement=placement or dict(kind='manual'))
+        register_chick(key_id, entries[key_id]['placement'])
         if facet:
             entries[key_id]['facet'] = facet
 

@@ -64,6 +64,11 @@ to use the page. Catalog generation is a maintenance task for contributors.
 
 - Keep libraries in `docs/lib/` and load them and the catalogs via relative
   paths that work over `file://`.
+- Include the generated `mesh-*.js` bundles alongside their catalogs. The
+  Models grid uses saved first views from `docs/models/previews.js`. New or
+  changed models fall back to live 3D until you refresh them with
+  `node tools/render_previews.cjs`. Run `node tools/check_model_grid.cjs` to
+  test the grid. These two maintenance tools use Chrome and `playwright-core`.
 - Open the models grid by default. Never prompt for a folder or offer a
   folder switcher. Only open a file picker when the user explicitly saves an
   edited OBJ. Keep the download fallback.

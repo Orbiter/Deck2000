@@ -67,10 +67,30 @@ for (const model of catalog.models.entries) {
     assert.equal(links?.length,1,part+' should link once to '+model.id);
   }
 }
+// The rear hatch has its own joints, all removable from behind the head.
+const chick = DeckMechanics.resolve(models.chick,mechanics);
+assert.equal(chick.issues.length,0,JSON.stringify(chick.issues));
+const rearJoints = chick.connections.filter(c=>c.through.instance === 'head-cover');
+assert.equal(rearJoints.length,4);
+for (const joint of rearJoints) {
+  assert.equal(joint.seat.instance,'head-shell');
+  assert.equal(joint.engagement,3);
+  assert.equal(joint.axis[1],-1);
+  assert.equal(joint.origin[1],40);
+}
 // The moving bracket must mate at the pivot even in the angled example pose.
 checkPair('motor_rds3218','moving-parts_rds3218_yoke');
 const rails = ['left','left','right','right'];
 const examples = {
+  chick: {
+    carrier:['drive','pan','imu'], pan:['carrier','neck-horn'], 'neck-horn':['pan','neck-yoke'],
+    'neck-yoke':['neck-horn','neck-tilt','head-bearing'],
+    'neck-tilt':['neck-yoke','head-pitch-horn'], 'head-pitch-horn':['neck-tilt','head-shell'],
+    breast:['range','bridge','controller','buck'], 'head-tray':['head-pack'],
+    'head-shell':['head-screen','head-jaw','head-pitch-horn'], 'head-jaw':['head-shell','beak-horn'],
+    'beak-horn':['head-jaw','beak-jaw'], 'beak-jaw':['beak-horn'],
+    'corner-0':['rail-5','rail-5','rail-0','rail-0']
+  },
   rds3218: {servo:['foot','fork'],fork:['servo','link'],foot:['servo',...rails]},
   'robot-gripper': {base:['servo',...rails],fork:['servo','finger']},
   'robot-pan-tilt': {

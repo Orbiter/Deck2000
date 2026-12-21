@@ -437,6 +437,52 @@ const DeckWiring = (() => {
         ['Wiring and code','https://learn.adafruit.com/adafruit-usb-type-c-power-delivery-switchable-breakout?view=all']]
     })
   };
+  const buckDocs = ['Pololu #2851','https://www.pololu.com/product/2851'];
+  const packDocs = ['LiPo safety','https://genstattu.com/blog/lipo-lithium-battery-safety-guide'];
+  function fiveVoltPath(pack) {
+    return h => {
+      if (h.pi && h.amps === 5) return unsupported('This 5 V path has no USB-PD negotiation or guaranteed 5 A margin. Use the recommended Pi 5 supply.');
+      const buck = 'D24V50F5';
+      const source = pack ? 'Fused 2S cutoff' : '12 V bench supply';
+      const blocks = [
+        block(source,buck,power('OUT+','VIN'),ground('OUT−','GND · input')),
+        block(buck,'DC meter',power('VOUT','V · red'),ground('GND · output','COM'))
+      ];
+      if (pack) blocks.unshift(block('2S discharge plug','Protected harness',power('Pack +','BAT+'),ground('Pack −','BAT−')));
+      if (h.pi) {
+        blocks.push(block(buck,'Rated 5 V USB source adapter',power('VOUT','IN+'),ground('GND · output','IN−')),
+          block('USB adapter',h.name,power('5 V cable',h.usb)));
+      } else {
+        blocks.push(block(buck,h.name,power('VOUT',h.dcInput),ground('GND · output',h.g)));
+      }
+      return {
+        supply:'Regulated 5 V via '+(h.pi?h.usb:h.dcInput),
+        caution:(pack?'Use a compatible assembled harness with a fuse close to the pack, a disconnect and a two-cell low-voltage cutoff. Never connect the pack directly to a controller. ':'')+
+          'Leave EN disconnected. It is pulled toward VIN. Keep raw voltage off the GPIO and disconnect other power sources.',
+        blocks,
+        steps:[
+          ...(pack?['Check the label, connector polarity and current rating. The balance plug stays off the load. Remove the pack for supervised charging with a suitable 2S balance charger. Never use a 1S charger or a damaged pack.']:[]),
+          'Test the regulator first on a current-limited bench supply. Facing the components, the bottom pads read EN, VIN, GND, GND, VOUT from left to right. Both grounds are common.',
+          'Measure VOUT against GND before attaching anything. Expect +5 V. Test with a dummy load matching the peak demand. Check temperature and the voltage at the far end of the cable.',
+          (pack?'Allow for input sag and converter losses. Confirm the full current path, including the cutoff, connector and cable. ':'')+
+            'At high load allow up to 1.5 V above the output. The regulator lockout cannot protect individual cells.',
+          h.pi?'Use a compliant 5 V USB source adapter and cable rated for at least '+h.amps+' A. If voltage drops or you see a power warning, stop and use the recommended Pi supply.':
+            'Power off. Unplug USB before wiring '+h.dcInput+' and '+h.g+'. Power up and check that the board boots reliably. Disconnect the regulator before attaching USB.'
+        ],
+        docs:[buckDocs,...(pack?[packDocs,['JST RCY limits','https://www.jst-mfg.com/product/index.php?lang=2&series=521']]:[]),...(h.pi?[piPower]:[])]
+      };
+    };
+  }
+  devices.electronics_tattu_450_2s = {
+    name:'Tattu 2S', type:'LiPo · 450 mAh', preferred:pico,
+    summary:'7.4 V nominal and 8.4 V fully charged. This example uses a protected discharge harness and a fixed 5 V buck. The JST RCY reference lists 3 A with 22 AWG. Verify the actual mating pair. The cell C rating is not a connector rating.',
+    connect:fiveVoltPath(true)
+  };
+  devices.electronics_d24v50f5 = {
+    name:'D24V50F5', type:'Buck · 5 V fixed', preferred:pico,
+    summary:'6–38 V input subject to dropout. Up to 5 A typical continuous output depending on load, input and cooling. Two common ground pads. No adjustment required.',
+    connect:fiveVoltPath(false)
+  };
   function converter(name, input, source, adjustment) {
     return h=>{
       if (h.pi) return unsupported('This module’s continuous output rating falls short of the recommended '+h.supply+' for '+h.name+'. Use a Pi-rated power supply. Select Pico 2 for a lower-power example.');

@@ -1,6 +1,7 @@
 """Generate the Addicore GY-521 without headers. Requires manifold3d 4.0.0."""
 from collections import defaultdict
 import json
+from chick_layout import register as register_chick
 
 from pcb import ROOT, box, cyl, export, legend
 
@@ -78,6 +79,7 @@ def generate():
         license='Mesh notes', changes='Estimated hole centers, bore sizes and component positions. Check your board before printing.',
         placement=dict(kind='pcb', bottom=round(-cz, 5), diameter=3.2, fastener='unthreaded',
                        holes=HOLES, pins=pins, pitch=2.54, pinHoleDiameter=1))
+    register_chick(ID, entries[ID]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

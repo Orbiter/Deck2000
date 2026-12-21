@@ -16,6 +16,10 @@ const DeckCatalog = (() => {
       const id = match[1], format = match[2].toLowerCase();
       if (!entries.has(id)) entries.set(id, {id, name:id, spec:dimensions(id), description:descriptions[id], files:{}});
       const file = {name, encoded, editable:format === 'obj'};
+      if (id.startsWith('decor_pip_')) {
+        entries.get(id).name = 'PIP · Nameplate';
+        file.initial = {angle:-1.55,elevation:1.28,zoom:1.1};
+      }
       if (id.startsWith('decor_deck2000_')) {
         entries.get(id).name = 'DECK2000.org · ' + Number(id.split('_')[2]) + ' mm';
         file.showFinish = format === 'obj';
@@ -117,7 +121,15 @@ const DeckCatalog = (() => {
     return {parts:sorted(parts), helpers:sorted(helpers), count, modified, helperCount};
   }
 
-  function models(records, files, variants, references, mechanics, helperAliases) {
+  // Invalidate a still when an instance, finish, variant or generated fastener changes.
+  function previewKey(layers) {
+    const data = JSON.stringify(layers.map(({instance,encoded})=>[instance,encoded?.key]));
+    let hash = 2166136261;
+    for (let i=0;i<data.length;i++) hash = Math.imul(hash ^ data.charCodeAt(i),16777619);
+    return (hash >>> 0).toString(16);
+  }
+
+  function models(records, files, variants, references, mechanics, helperAliases, previews) {
     return Object.values(records).map(model => {
       const {id, name, description = '', instances} = model;
       const layer = instance => ({
@@ -127,6 +139,8 @@ const DeckCatalog = (() => {
           instance.variant ? variants[id + '/' + instance.variant] : files[instance.part + '.obj']
       });
       const links = [['Model JSON','models/' + id + '/model.json']];
+      if (id === 'chick') links.unshift(['Mechanism & build notes','models/chick/index.html'],
+        ['Power & wiring','models/chick/index.html#power']);
       if (id === 'deck9') links.unshift(['Rear view with cells','models/deck9/rear.png'],
         ['1:1 mounting template','models/deck9/mounting.svg']);
       const motion = id === 'rat01-mini' ? 'explode' :
@@ -147,6 +161,8 @@ const DeckCatalog = (() => {
         };
       }
       const original = configuration(model);
+      const file = original.files.json, preview = previews?.[id];
+      if (preview && preview.key === previewKey(file.layers)) file.preview = preview;
       const pod = instances.find(i => i.part === 'mount_ssd1306_044_034_020');
       let blank;
       if (motion && pod && files['plate_blank_044_034_006.obj']) {
@@ -179,6 +195,7 @@ const DeckCatalog = (() => {
         item.group = 'moving-parts';
         item.facetName = 'Moving Parts';
       }
+      if (key === 'parts' && item.group === 'chick') item.facetName = 'PIP · Chick';
       if (key === 'parts' && item.group === 'rail') item.group = 'strut';
       if (key === 'parts' && item.group === 'retainer') item.group = 'mount';
       if (key === 'parts' && item.group === 'mount') item.facetName = 'Mounts';
@@ -188,7 +205,7 @@ const DeckCatalog = (() => {
     return {key, noun, param:noun.toLowerCase(), aliases, entries, formats};
   }
 
-  function create({files = {}, descriptions = {}, wiring, assemblies = {}, variants = {}, references = {}, mechanics}) {
+  function create({files = {}, descriptions = {}, wiring, assemblies = {}, variants = {}, references = {}, mechanics, previews}) {
     const helperAliases = legacyHelpers(references);
     const components = parts(files, descriptions);
     const equipment = helpers(references, wiring);
@@ -253,6 +270,8 @@ const DeckCatalog = (() => {
         if (frame) entry.links.unshift([frame.name,'#view=models&model=' + frame.id]);
       }
     }
+    linkPair(partById.get('connector_hex-60_036_040_03'),partById.get('connector_hex-120_025_052_03'),
+      '120° hexagon corner','60° triangle corner');
     const tray = partById.get('mount_deck9_tray_192_145_03');
     if (tray) (tray.links ??= []).push(['1:1 mounting template','models/deck9/mounting.svg']);
     const rail = partById.get('rail_side_150_015_006');
@@ -268,7 +287,8 @@ const DeckCatalog = (() => {
     // A mount can be reused without the device it was originally designed for.
     for (const model of Object.values(assemblies)) {
       const mounts = new Set(model.instances.map(item => item.part)
-        .filter(id => id?.startsWith('mount_') || id?.startsWith('glide_') || id?.startsWith('decor_') || id?.startsWith('rail_') || id === retainer));
+        .filter(id => id?.startsWith('mount_') || id?.startsWith('glide_') || id?.startsWith('decor_') || id?.startsWith('rail_') ||
+          id?.startsWith('chick_') || id?.startsWith('connector_hex-') || id === retainer));
       for (const id of mounts) {
         const part = partById.get(id);
         if (part) (part.links ??= []).unshift([model.name,'#view=models&model=' + model.id]);
@@ -276,14 +296,45 @@ const DeckCatalog = (() => {
     }
     return {
       parts:{...library('parts', 'Part', components, ['model']), trimReplacements},
-      models:library('models', 'Model', models(assemblies, files, variants, references, mechanics, helperAliases)),
+      models:library('models', 'Model', models(assemblies, files, variants, references, mechanics, helperAliases, previews)),
       helpers:{...library('helpers', 'Helper', equipment), helperAliases}
     };
   }
 
+  // Script tags work offline where fetch() of a neighboring file is blocked.
+  // Concurrent requests for different meshes in one bundle share a single load.
+  const bundles = new Map();
+  function loadBundle(src) {
+    if (!bundles.has(src)) {
+      const promise = new Promise((resolve,reject) => {
+        const script = document.createElement('script');
+        script.onload = script.onerror = () => {
+          script.remove();
+          if (script.meshes) resolve(script.meshes);
+          else reject(new Error('Could not load '+src));
+        };
+        script.src = src;
+        document.head.append(script);
+      });
+      bundles.set(src,promise);
+      promise.catch(() => bundles.delete(src));
+    }
+    return bundles.get(src);
+  }
+
   async function unpack(encoded) {
     if (!encoded) throw new Error('Missing mesh data');
-    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    if (encoded.src) {
+      const {src,key} = encoded;
+      const bundle = await loadBundle(src);
+      encoded = bundle[key];
+      // A cached Pages script may predate the catalog that referenced it.
+      if (!encoded) encoded = (await loadBundle(src+'?v='+key))[key];
+      if (!encoded) throw new Error('Missing mesh in '+src);
+    }
+    const raw = atob(encoded);
+    const bytes = new Uint8Array(raw.length);
+    for (let i=0;i<raw.length;i++) bytes[i] = raw.charCodeAt(i);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream).blob();
   }
@@ -334,5 +385,5 @@ const DeckCatalog = (() => {
     return file.fromOBJ ? variantSTL(await blob.text()) : blob;
   }
 
-  return {create, read, unpack};
+  return {create, read, unpack, previewKey};
 })();

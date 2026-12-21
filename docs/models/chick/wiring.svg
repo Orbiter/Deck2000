@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 538" font-family="system-ui,sans-serif" font-size="15" fill="#e4edf7" role="img" aria-labelledby="name description">
+  <title id="name">PIP power and control connections</title>
+  <desc id="description">A protected 2S battery feeds a five volt regulator. The Pico connects to both sensors on I2C, drives three servos and commands the N20 via a DRV8833 H-bridge. The ESP32 display has its own USB power branch. All returns share ground.</desc>
+  <style>
+    .part{fill:#1e324c;stroke:#436282;stroke-width:1.2}
+    .name{fill:#f4faff;font-weight:700;font-size:17px}
+    .power{fill:#ffb963}
+    .signal{fill:#66eddd}
+    .note{fill:#b6cadd;font-size:14px}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#66eddd" d="M0 0 6 3 0 6Z"/></marker>
+    <marker id="bus" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#ffb963" d="M0 0 6 3 0 6Z"/></marker>
+  </defs>
+  <rect width="850" height="538" rx="14" fill="#142236"/>
+  <g class="part">
+    <rect x="22" y="24" width="147" height="80" rx="8"/>
+    <rect x="206" y="24" width="220" height="80" rx="8"/>
+    <rect x="463" y="24" width="152" height="80" rx="8"/>
+    <rect x="652" y="24" width="176" height="80" rx="8"/>
+    <rect x="22" y="184" width="178" height="284" rx="8"/>
+    <rect x="408" y="184" width="192" height="78" rx="8"/>
+    <rect x="636" y="184" width="192" height="78" rx="8"/>
+    <rect x="408" y="287" width="192" height="78" rx="8"/>
+    <rect x="636" y="287" width="192" height="78" rx="8"/>
+    <rect x="408" y="390" width="192" height="78" rx="8"/>
+    <rect x="636" y="390" width="192" height="78" rx="8"/>
+  </g>
+  <g fill="none" stroke="#ffb963" stroke-width="2.4" marker-end="url(#bus)">
+    <path d="M169 64H204"/><path d="M426 64H461"/><path d="M615 64H650"/>
+    <path d="M740 104V133H111V182"/><path d="M800 104V182"/>
+  </g>
+  <text class="power" x="239" y="156">Separate 5 V feeds to all loads marked 5 V</text>
+  <g fill="none" stroke="#66eddd" stroke-width="2.4" marker-end="url(#arrow)">
+    <path d="M200 225H406"/><path d="M200 327H406"/><path d="M600 327H634"/>
+    <path d="M200 431H406"/><path d="M356 431V380H732V388"/>
+  </g>
+  <circle cx="356" cy="431" r="4" fill="#66eddd"/>
+  <g text-anchor="middle">
+    <g class="name">
+      <text x="95" y="54">2S LiPo</text><text x="316" y="54">Protected harness</text>
+      <text x="539" y="54">D24V50F5</text><text x="740" y="54">Distribution</text>
+      <text x="111" y="213">Pico 2</text>
+      <text x="504" y="214">3 × SG90</text><text x="732" y="214">ESP32 display</text>
+      <text x="504" y="318">DRV8833</text><text x="732" y="318">N20 · 150:1 HP</text>
+      <text x="504" y="420">GY-521</text><text x="732" y="420">VL53L0X V2</text>
+    </g>
+    <text class="power" x="95" y="80">7.4 V nominal</text>
+    <text x="316" y="76" font-size="14">Fuse · disconnect</text><text x="316" y="94" font-size="14">Per-cell cutoff</text>
+    <text class="power" x="539" y="80">5 V out</text><text class="power" x="740" y="80">5 V · common GND</text>
+    <text class="power" x="111" y="240">5 V to VSYS</text>
+    <text class="note" x="111" y="261">39 · GND 8</text>
+    <text x="111" y="319">Logic</text><text class="signal" x="111" y="341">3.3 V</text>
+    <text x="111" y="408">I²C0</text><text class="note" x="111" y="433">100 kHz</text>
+    <g class="signal">
+      <text x="302" y="213">GP10 · 11 · 12</text><text x="302" y="249">Pan · nod · beak</text>
+      <text x="302" y="315">GP6 · GP7</text><text x="302" y="351">IN1 · IN2</text>
+      <text x="302" y="417">GP4 · GP5</text><text x="302" y="456">SDA · SCL</text>
+    </g>
+    <g class="power">
+      <text x="504" y="241">5 V servo branch</text><text x="732" y="241">5 V USB adapter</text>
+      <text x="504" y="345">5 V · VM</text><text x="732" y="345" class="signal">OUT1 · OUT2</text>
+      <text x="504" y="447">5 V VCC · 0x68</text><text x="732" y="447">3V3 pin 36 · 0x29</text>
+    </g>
+    <text class="note" x="425" y="497">All grounds connected. Check logic levels before connecting GPIO.</text>
+    <text class="note" x="425" y="520">Without warranty. Be careful and read the original documentation.</text>
+  </g>
+</svg>

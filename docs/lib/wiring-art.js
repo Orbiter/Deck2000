@@ -242,6 +242,45 @@ const WiringArt = (() => {
         box(125,y,30,51,silver,4);dot(140,y+34,6,black);pin('tab'+i,140,y+34,'Tab '+(i+1));
       }
       text(140,108,'REAR');break;
+    case 'tattu_450_2s':
+      box(28,114,155,212,black,13);box(38,133,135,174,'#e6edf3',6);
+      box(40,140,130,21,'#fd8422');box(40,167,130,8,'#fd8422');
+      text(104,206,'2S LiPo',18,black);text(104,232,'450 mAh',14,black);
+      text(104,260,'7.4 V',16,black);
+      for(const [i,s] of ['+','−'].entries()){
+        const y=179+i*69;
+        line(182,y,236,y,i?black:red,6);box(222,y-13,42,26,'#ba2729');
+        pad(s,249,y,'Pack '+s);text(205,y-18,s,16,black);
+      }
+      for(let i=0;i<3;i++)line(89+i*14,326,89+i*14,352,i?black:red,4);
+      box(74,346,60,24,silver);text(104,388,'Balance · unused',12,black);break;
+    case 'd24v50f5':
+      board(26,86,228,268,green);
+      holeAt(224,115);holeAt(55,319);
+      box(46,102,92,85,black,8);text(92,144,'1R8',19);
+      for(const [x,y] of [[85,239],[197,256]]){
+        dot(x,y,44,silver,black,2);dot(x,y,26,'#90a6b8');text(x,y,'47',18,black);
+      }
+      for(const y of [125,159,193])box(159,y,40,19,'#cbab84');
+      ['EN','VIN','GND in','GND out','VOUT'].forEach((label,i)=>{
+        const x=89+36*i;
+        pad(label,x,337,label);text(x,314,['EN','VIN','GND','GND','OUT'][i],10);
+      });break;
+    case 'cutoff_2s':
+      board(39,93,202,254,pcb);text(140,126,'2S cutoff',16);
+      text(140,145,'+ fuse / switch',12);
+      for(const [i,s] of ['+','−'].entries()){
+        const y=195+i*84;
+        pad('BAT'+s,64,y);pad('OUT'+s,216,y);
+        text(86,y-20,'BAT'+s);text(193,y-20,'OUT'+s);
+        line(76,y,203,y,i?silver:red,4);
+        if(!i){box(106,y-10,63,20,gold);text(137,y,'FUSE',11,black);}
+      }break;
+    case 'usb_source_5v':
+      board(28,142,225,156,pcb);
+      pad('IN+',54,189);text(90,189,'IN+');
+      pad('IN−',54,251);text(90,251,'IN−');
+      socket(151,184,96,72);pin('usb',201,220,'USB-A');break;
     case 'lm2596':case 'mt3608':{
       const boost=id==='mt3608';
       board(5,137,270,166);

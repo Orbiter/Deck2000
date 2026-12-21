@@ -1,6 +1,7 @@
 """Denash wide-angle camera, strut plate and SG90 pan bracket. Requires manifold3d 4.0.0."""
 from collections import defaultdict
 import json
+from chick_layout import register as register_chick
 
 from manifold3d import CrossSection, Manifold as Solid
 
@@ -193,6 +194,7 @@ def generate():
                        mounts=[dict(mount='mount_sg90_pan_090_040_03',label='Pan deck',mountSeat=[0,0,-1.5]),
                                dict(mount='mount_sg90_claw_030_084_05',label='Gripper finger',
                                     mountSeat=[-10,-22,-2.5],reversible=True,slotAxis=1)]))
+    register_chick(HORN, entries[HORN]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
 

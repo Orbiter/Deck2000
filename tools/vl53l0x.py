@@ -1,6 +1,7 @@
 """Generate the purple VL53L0X V2 breakout and rail mount with manifold3d 4.0.0."""
 from collections import defaultdict
 import json
+from chick_layout import register as register_chick
 
 from manifold3d import CrossSection, Manifold as Solid
 
@@ -115,6 +116,7 @@ def generate():
                        pins=[dict(name=label,x=x,y=PIN_Y) for label,x in PINS],pitch=PITCH,pinHoleDiameter=1,
                        seat=[0,0,round(-COPPER-cz,5)], mount=MOUNT, mountSeat=[0,SEAT_Y,HEIGHT/2],
                        opticalCenter=[0,OPTIC_Y,round(TOP+1-cz,5)]))
+    register_chick(ID, entries[ID]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     plate = mount()
     save_obj(DOCS/'parts'/(MOUNT+'.obj'),plate,

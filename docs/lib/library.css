@@ -292,6 +292,18 @@ canvas:focus-visible { outline-offset:-4px }
 .model-actions .btn { flex:1 0 auto; padding:0 9px; font-size:13px; gap:6px }
 .edit-model svg { width:16px; height:16px }
 .expanded .model-actions { margin:0 }
+.pip-controls { display:none }
+.expanded:not(.editing) .pip-controls {
+  display:grid; gap:12px; padding:12px; border:1px solid var(--border);
+  background:var(--stage); border-radius:12px; font:600 13px var(--mono);
+}
+.pip-controls div,.pip-controls label { display:flex; align-items:center; gap:7px }
+.pip-controls .btn { flex:1; height:36px; font-size:13px; padding:0 6px }
+.pip-controls :is([aria-pressed=true],[data-hop]) { background:var(--yellow); color:#191c20 }
+.pip-controls input { accent-color:var(--yellow); cursor:pointer; margin:0 }
+.pip-controls [type=range] { min-width:48px; flex:1 }
+.pip-controls .pip-balance { font:500 12px/1.35 var(--mono); color:var(--secondary) }
+.pip-controls output { min-width:4ch; text-align:right }
 .instrument { display:none }
 .expanded .instrument { display:flex; background:var(--stage); padding:3px; border:1px solid var(--border); border-radius:9px }
 .instrument button { flex:1; padding:9px 3px; border:0; border-radius:6px; background:transparent; color:var(--secondary); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer }

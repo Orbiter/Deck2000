@@ -383,6 +383,7 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 <script src="parts/catalog.js"></script>
 <script src="helpers/catalog.js"></script>
 <script src="models/catalog.js"></script>
+<script src="models/previews.js"></script>
 <script src="lib/wiring.js"></script>
 <script src="lib/wiring-art.js"></script>
 <script src="lib/wiring-diagrams.js"></script>
@@ -391,6 +392,7 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 <script src="lib/handles.js"></script>
 <script src="lib/editor-controls.js"></script>
 <script src="models/rat01/motion.js"></script>
+<script src="models/chick/motion.js"></script>
 <script src="lib/viewer.js"></script>
 <script src="lib/mount-tools.js"></script>
 <script src="lib/joint-tools.js"></script>
@@ -406,6 +408,7 @@ mountLibrary(DeckCatalog.create({
   files:typeof partCatalog === 'undefined' ? undefined : partCatalog,
   descriptions:typeof partDescriptions === 'undefined' ? undefined : partDescriptions,
   wiring:DeckWiring,
+  previews:typeof modelPreviews === 'undefined' ? undefined : modelPreviews,
   assemblies:typeof modelCatalog === 'undefined' ? undefined : modelCatalog,
   variants:typeof variantCatalog === 'undefined' ? undefined : variantCatalog,
   references:typeof helperCatalog === 'undefined' ? undefined : helperCatalog

@@ -1,0 +1,1493 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "chick",
+  "units": "mm",
+  "name": "PIP · Hopping chick",
+  "description": "A nod shifts the battery and tips PIP onto its toes or heels. The N20 winds two springs through a variable-pitch cam. Choose Forward and Hop for a three-hop preview at the 2 Hz design target. Speed, balance and reach need bench tests.",
+  "instances": [
+    {
+      "id": "rail-0",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        51.0,
+        29.444863729,
+        78.0
+      ],
+      "rotation": [
+        180,
+        0,
+        120
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "corner-0",
+      "part": "connector_hex-120_025_052_03",
+      "position": [
+        60.5,
+        0,
+        84.5
+      ],
+      "rotation": [
+        0,
+        0,
+        180
+      ],
+      "color": "#ffac08"
+    },
+    {
+      "id": "rail-1",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        0,
+        58.889727457,
+        78.0
+      ],
+      "rotation": [
+        180,
+        0,
+        180
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "corner-1",
+      "part": "connector_hex-120_025_052_03",
+      "position": [
+        30.25,
+        52.394536929,
+        84.5
+      ],
+      "rotation": [
+        0,
+        0,
+        240
+      ],
+      "color": "#ffac08"
+    },
+    {
+      "id": "rail-2",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        -51.0,
+        29.444863729,
+        78.0
+      ],
+      "rotation": [
+        180,
+        0,
+        240
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "corner-2",
+      "part": "connector_hex-120_025_052_03",
+      "position": [
+        -30.25,
+        52.394536929,
+        84.5
+      ],
+      "rotation": [
+        0,
+        0,
+        300
+      ],
+      "color": "#ffac08"
+    },
+    {
+      "id": "rail-3",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        -51.0,
+        -29.444863729,
+        78.0
+      ],
+      "rotation": [
+        180,
+        0,
+        300
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "corner-3",
+      "part": "connector_hex-120_025_052_03",
+      "position": [
+        -60.5,
+        0,
+        84.5
+      ],
+      "rotation": [
+        0,
+        0,
+        360
+      ],
+      "color": "#ffac08"
+    },
+    {
+      "id": "rail-4",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        0,
+        -58.889727457,
+        78.0
+      ],
+      "rotation": [
+        180,
+        0,
+        360
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "corner-4",
+      "part": "connector_hex-120_025_052_03",
+      "position": [
+        -30.25,
+        -52.394536929,
+        84.5
+      ],
+      "rotation": [
+        0,
+        0,
+        420
+      ],
+      "color": "#ffac08"
+    },
+    {
+      "id": "rail-5",
+      "part": "strut_holes-a_nut-f_060_10_10",
+      "position": [
+        51.0,
+        -29.444863729,
+        78.0
+      ],
+      "rotation": [
+        180,
+        0,
+        420
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "corner-5",
+      "part": "connector_hex-120_025_052_03",
+      "position": [
+        30.25,
+        -52.394536929,
+        84.5
+      ],
+      "rotation": [
+        0,
+        0,
+        480
+      ],
+      "color": "#ffac08"
+    },
+    {
+      "id": "imu",
+      "helper": "electronics_mpu6050_gy521",
+      "position": [
+        0,
+        -28.0,
+        83.65
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ]
+    },
+    {
+      "id": "carrier",
+      "part": "chick_carrier_116_102_73",
+      "position": [
+        0,
+        0,
+        55.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "pan",
+      "helper": "motor_sg90",
+      "position": [
+        0,
+        13.8,
+        76.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "neck-horn",
+      "helper": "moving-parts_sg90_double_horn",
+      "position": [
+        0,
+        19.0,
+        90.9
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "drive",
+      "helper": "motor_n20",
+      "position": [
+        0,
+        7.8,
+        27.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "face-bolt-0",
+      "helper": "screw_m1p6_04_pan",
+      "position": [
+        0,
+        -1.425,
+        22.5
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "face-bolt-2",
+      "helper": "screw_m1p6_04_pan",
+      "position": [
+        0,
+        -1.425,
+        31.5
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "cam",
+      "part": "chick_cam_025_004_30",
+      "position": [
+        3.108818772,
+        -6.5,
+        28.965428186
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "foot-left",
+      "part": "chick_foot_042_076_50",
+      "position": [
+        -35.0,
+        -10.0,
+        25.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "guide-left",
+      "helper": "screw_shoulder_04_030",
+      "position": [
+        -24.0,
+        -6.5,
+        60.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "spring-left",
+      "helper": "spring_od9_025",
+      "position": [
+        -24.0,
+        -6.5,
+        62.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#00eddf"
+    },
+    {
+      "id": "foot-right",
+      "part": "chick_foot_042_076_50",
+      "position": [
+        35.0,
+        -10.0,
+        25.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "guide-right",
+      "helper": "screw_shoulder_04_030",
+      "position": [
+        24.0,
+        -6.5,
+        60.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "spring-right",
+      "helper": "spring_od9_025",
+      "position": [
+        24.0,
+        -6.5,
+        62.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#00eddf"
+    },
+    {
+      "id": "slider",
+      "part": "chick_slider_082_012_17",
+      "position": [
+        0,
+        -6.5,
+        41.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "range",
+      "helper": "electronics_vl53l0x",
+      "position": [
+        0,
+        -43.7,
+        60.0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "controller",
+      "helper": "electronics_raspberry_pi_pico2",
+      "position": [
+        -0.65,
+        -27.0,
+        42.91
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bridge",
+      "helper": "electronics_drv8833",
+      "position": [
+        -17.0,
+        22.0,
+        43.7
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "buck",
+      "helper": "electronics_d24v50f5",
+      "position": [
+        17.0,
+        21.5,
+        45.285
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "breast",
+      "part": "chick_breast_100_098_48",
+      "position": [
+        0,
+        0,
+        51.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#fff2ca"
+    },
+    {
+      "id": "wing-left",
+      "part": "chick_wing_027_043_44",
+      "position": [
+        -63.5,
+        0,
+        46.0
+      ],
+      "rotation": [
+        0,
+        0,
+        180
+      ],
+      "color": "#ffcb28"
+    },
+    {
+      "id": "wing-right",
+      "part": "chick_wing_027_043_44",
+      "position": [
+        63.5,
+        0,
+        46.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ffcb28"
+    },
+    {
+      "id": "neck-yoke",
+      "part": "chick_yoke_052_048_31",
+      "position": [
+        0,
+        12.0,
+        108.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "neck-tilt",
+      "helper": "motor_sg90",
+      "position": [
+        6.0,
+        11.8,
+        114.0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "id": "head-pitch-horn",
+      "helper": "moving-parts_sg90_double_horn",
+      "position": [
+        20.4,
+        17.0,
+        114.0
+      ],
+      "rotation": [
+        90,
+        0,
+        90
+      ]
+    },
+    {
+      "id": "head-bearing",
+      "helper": "aluminium-struts_10x10_bearing",
+      "position": [
+        -17.0,
+        17.0,
+        114.0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "head-axle",
+      "helper": "aluminium-struts_10x10_bolt_button_m3_14",
+      "position": [
+        -19.3,
+        17.0,
+        114.0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "head-nut",
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "position": [
+        -13.3,
+        17.0,
+        114.0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "head-bolt-0-128",
+      "helper": "screw_m2p5_12_button",
+      "position": [
+        -40.9,
+        -40.75,
+        141.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "head-nut-0-128",
+      "helper": "nut_m2p5_02",
+      "position": [
+        -40.9,
+        -35.47,
+        141.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "head-bolt-0-170",
+      "helper": "screw_m2p5_12_button",
+      "position": [
+        -40.9,
+        -40.75,
+        183.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "head-nut-0-170",
+      "helper": "nut_m2p5_02",
+      "position": [
+        -40.9,
+        -35.47,
+        183.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "head-bolt-2-128",
+      "helper": "screw_m2p5_12_button",
+      "position": [
+        37.1,
+        -40.75,
+        141.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "head-nut-2-128",
+      "helper": "nut_m2p5_02",
+      "position": [
+        37.1,
+        -35.47,
+        141.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "head-bolt-2-170",
+      "helper": "screw_m2p5_12_button",
+      "position": [
+        37.1,
+        -40.75,
+        183.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "head-nut-2-170",
+      "helper": "nut_m2p5_02",
+      "position": [
+        37.1,
+        -35.47,
+        183.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#a8bed2"
+    },
+    {
+      "id": "head-cover",
+      "part": "chick_cover_113_003_87",
+      "position": [
+        0,
+        41.5,
+        150.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "head-name",
+      "part": "decor_pip_026_009_02",
+      "position": [
+        32.5,
+        -47.0,
+        125.0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "head-cover-name",
+      "part": "decor_pip_026_009_02",
+      "position": [
+        0,
+        44.0,
+        150.0
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "color": "#ffac08"
+    },
+    {
+      "id": "head-cover-mark-left",
+      "part": "decor_mark_010_010_002",
+      "position": [
+        -29.0,
+        44.0,
+        150.0
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "head-cover-mark-right",
+      "part": "decor_mark_010_010_002",
+      "position": [
+        29.0,
+        44.0,
+        150.0
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "head-shell",
+      "part": "chick_helmet_114_086_88",
+      "position": [
+        0,
+        -3.0,
+        150.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ffcb28"
+    },
+    {
+      "id": "head-screen",
+      "helper": "electronics_esp32_2432s028r",
+      "position": [
+        -1.9,
+        -37.5,
+        162.0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "head-jaw",
+      "helper": "motor_sg90",
+      "position": [
+        -10.0,
+        -25.0,
+        127.0
+      ],
+      "rotation": [
+        -90,
+        0,
+        -90
+      ]
+    },
+    {
+      "id": "beak-horn",
+      "helper": "moving-parts_sg90_double_horn",
+      "position": [
+        4.4,
+        -25.0,
+        121.8
+      ],
+      "rotation": [
+        -90,
+        0,
+        -90
+      ]
+    },
+    {
+      "id": "head-bill",
+      "part": "chick_bill_031_020_11",
+      "position": [
+        0,
+        -56.0,
+        132.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "beak-jaw",
+      "part": "chick_jaw_027_057_07",
+      "position": [
+        0,
+        -37.5,
+        121.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "head-crest",
+      "part": "chick_crest_030_043_24",
+      "position": [
+        0,
+        2.5,
+        206.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "head-mark-left",
+      "part": "decor_mark_010_010_002",
+      "position": [
+        -43.0,
+        -47.0,
+        158.0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "head-mark-right",
+      "part": "decor_mark_010_010_002",
+      "position": [
+        43.0,
+        -47.0,
+        158.0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#ff6412"
+    },
+    {
+      "id": "head-tray",
+      "part": "chick_cradle_069_032_29",
+      "position": [
+        0,
+        -5.0,
+        177.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#243044"
+    },
+    {
+      "id": "head-pack",
+      "helper": "electronics_tattu_450_2s",
+      "position": [
+        0,
+        -5.0,
+        172.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "corner-0-next-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-0",
+          "port": "next-1"
+        },
+        "seat": {
+          "instance": "rail-0",
+          "port": "zp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-0-prev-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-0",
+          "port": "prev-1"
+        },
+        "seat": {
+          "instance": "rail-5",
+          "port": "zp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-0-next-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-0",
+          "port": "next-2"
+        },
+        "seat": {
+          "instance": "rail-0",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-0-prev-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-0",
+          "port": "prev-2"
+        },
+        "seat": {
+          "instance": "rail-5",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-0-hub",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-0",
+          "port": "hub"
+        },
+        "seat": {
+          "instance": "carrier",
+          "port": "hub-0"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-1-next-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-1",
+          "port": "next-1"
+        },
+        "seat": {
+          "instance": "rail-1",
+          "port": "zp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-1-prev-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-1",
+          "port": "prev-1"
+        },
+        "seat": {
+          "instance": "rail-0",
+          "port": "zp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-1-next-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-1",
+          "port": "next-2"
+        },
+        "seat": {
+          "instance": "rail-1",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-1-prev-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-1",
+          "port": "prev-2"
+        },
+        "seat": {
+          "instance": "rail-0",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-1-hub",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-1",
+          "port": "hub"
+        },
+        "seat": {
+          "instance": "carrier",
+          "port": "hub-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-2-next-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-2",
+          "port": "next-1"
+        },
+        "seat": {
+          "instance": "rail-2",
+          "port": "zp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-2-prev-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-2",
+          "port": "prev-1"
+        },
+        "seat": {
+          "instance": "rail-1",
+          "port": "zp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-2-next-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-2",
+          "port": "next-2"
+        },
+        "seat": {
+          "instance": "rail-2",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-2-prev-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-2",
+          "port": "prev-2"
+        },
+        "seat": {
+          "instance": "rail-1",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-2-hub",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-2",
+          "port": "hub"
+        },
+        "seat": {
+          "instance": "carrier",
+          "port": "hub-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-3-next-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-3",
+          "port": "next-1"
+        },
+        "seat": {
+          "instance": "rail-3",
+          "port": "zp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-3-prev-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-3",
+          "port": "prev-1"
+        },
+        "seat": {
+          "instance": "rail-2",
+          "port": "zp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-3-next-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-3",
+          "port": "next-2"
+        },
+        "seat": {
+          "instance": "rail-3",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-3-prev-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-3",
+          "port": "prev-2"
+        },
+        "seat": {
+          "instance": "rail-2",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-3-hub",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-3",
+          "port": "hub"
+        },
+        "seat": {
+          "instance": "carrier",
+          "port": "hub-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-4-next-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-4",
+          "port": "next-1"
+        },
+        "seat": {
+          "instance": "rail-4",
+          "port": "zp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-4-prev-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-4",
+          "port": "prev-1"
+        },
+        "seat": {
+          "instance": "rail-3",
+          "port": "zp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-4-next-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-4",
+          "port": "next-2"
+        },
+        "seat": {
+          "instance": "rail-4",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-4-prev-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-4",
+          "port": "prev-2"
+        },
+        "seat": {
+          "instance": "rail-3",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-4-hub",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-4",
+          "port": "hub"
+        },
+        "seat": {
+          "instance": "carrier",
+          "port": "hub-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-5-next-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-5",
+          "port": "next-1"
+        },
+        "seat": {
+          "instance": "rail-5",
+          "port": "zp-1"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-5-prev-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-5",
+          "port": "prev-1"
+        },
+        "seat": {
+          "instance": "rail-4",
+          "port": "zp-4"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-5-next-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-5",
+          "port": "next-2"
+        },
+        "seat": {
+          "instance": "rail-5",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-5-prev-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-5",
+          "port": "prev-2"
+        },
+        "seat": {
+          "instance": "rail-4",
+          "port": "zp-3"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "corner-5-hub",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "corner-5",
+          "port": "hub"
+        },
+        "seat": {
+          "instance": "carrier",
+          "port": "hub-5"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "vest-0-0",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "vest-0-0"
+        },
+        "seat": {
+          "instance": "breast",
+          "port": "vest-0-0"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "vest-0-74",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "vest-0-74"
+        },
+        "seat": {
+          "instance": "breast",
+          "port": "vest-0-74"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "vest-2-0",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "vest-2-0"
+        },
+        "seat": {
+          "instance": "breast",
+          "port": "vest-2-0"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "vest-2-74",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "carrier",
+          "port": "vest-2-74"
+        },
+        "seat": {
+          "instance": "breast",
+          "port": "vest-2-74"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "head-cover-left-low",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "head-cover",
+          "port": "left-low"
+        },
+        "seat": {
+          "instance": "head-shell",
+          "port": "left-low"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "head-cover-left-high",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "head-cover",
+          "port": "left-high"
+        },
+        "seat": {
+          "instance": "head-shell",
+          "port": "left-high"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "head-cover-right-low",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "head-cover",
+          "port": "right-low"
+        },
+        "seat": {
+          "instance": "head-shell",
+          "port": "right-low"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "head-cover-right-high",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "head-cover",
+          "port": "right-high"
+        },
+        "seat": {
+          "instance": "head-shell",
+          "port": "right-high"
+        },
+        "insert": "insert_m3_04",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
+}

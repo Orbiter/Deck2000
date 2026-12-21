@@ -1,6 +1,7 @@
 """Generate the black 12-pin DRV8833 breakout and edge holder with manifold3d 4.0.0."""
 from collections import defaultdict
 import json
+from chick_layout import register as register_chick
 
 from manifold3d import CrossSection, Manifold as Solid, OpType
 
@@ -138,6 +139,7 @@ def generate():
                        pins=[dict(name=n,x=x,y=y) for n,x,y in PINS],pinHoleDiameter=BORE,
                        seat=[0,0,round(-cz,5)],mount=MOUNT,mountSeat=[0,SEAT_Y,SEAT_Z-HEIGHT/2],
                        mountBolts=[dict(name='M3 edge clamp',position=[x,y,HEIGHT/2]) for x,y in CLAMPS]))
+    register_chick(ID, entries[ID]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     plate = mount()
     save_obj(DOCS/'parts'/(MOUNT+'.obj'),plate,

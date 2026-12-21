@@ -84,7 +84,37 @@
         0,
         -9
       ],
-      "mountModel": "robot-pan-tilt"
+      "mountModel": "robot-pan-tilt",
+      "mounts": [
+        {
+          "mount": "mount_bearing_opposed_046_040_020",
+          "mountSeat": [
+            -11,
+            0,
+            -9
+          ]
+        },
+        {
+          "mount": "chick_yoke_052_048_31",
+          "label": "PIP · Pitch bearing",
+          "mountSeat": [
+            -19.5,
+            5,
+            5.5
+          ],
+          "mountRotation": [
+            0,
+            90,
+            0
+          ],
+          "mountSite": "aluminium-struts_10x10_bearing",
+          "mountLabel": "PIP · Pitch bearing"
+        }
+      ],
+      "mountModels": [
+        "robot-pan-tilt",
+        "chick"
+      ]
     },
     "facet": "moving-parts"
   },
@@ -2327,6 +2357,35 @@
             2.5
           ]
         }
+      ],
+      "mounts": [
+        {
+          "mount": "mount_drv8833_030_040_05",
+          "mountSeat": [
+            0,
+            5,
+            1.0
+          ]
+        },
+        {
+          "mount": "chick_breast_100_098_48",
+          "label": "PIP · Motor driver",
+          "mountSeat": [
+            -17,
+            22,
+            -9
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_drv8833",
+          "mountLabel": "PIP · Motor driver"
+        }
+      ],
+      "mountModels": [
+        "chick"
       ]
     }
   },
@@ -2378,6 +2437,35 @@
         0,
         0,
         5.0
+      ],
+      "mounts": [
+        {
+          "mount": "mount_esp32_2432s028r_090_070_10",
+          "mountSeat": [
+            0,
+            0,
+            5.0
+          ]
+        },
+        {
+          "mount": "chick_helmet_114_086_88",
+          "label": "PIP · Visor",
+          "mountSeat": [
+            -1.9,
+            -33.47,
+            12
+          ],
+          "mountRotation": [
+            90,
+            0,
+            0
+          ],
+          "mountSite": "electronics_esp32_2432s028r",
+          "mountLabel": "PIP · Visor"
+        }
+      ],
+      "mountModels": [
+        "chick"
       ]
     }
   },
@@ -3027,7 +3115,33 @@
         }
       ],
       "pitch": 2.54,
-      "pinHoleDiameter": 1
+      "pinHoleDiameter": 1,
+      "seat": [
+        0,
+        0,
+        -1.65
+      ],
+      "mounts": [
+        {
+          "mount": "chick_carrier_116_102_73",
+          "label": "PIP · IMU",
+          "mountSeat": [
+            0,
+            -28,
+            26.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            90
+          ],
+          "mountSite": "electronics_mpu6050_gy521",
+          "mountLabel": "PIP · IMU"
+        }
+      ],
+      "mountModels": [
+        "chick"
+      ]
     }
   },
   "electronics_mt3608": {
@@ -3770,7 +3884,33 @@
       ],
       "bottom": -1.89,
       "diameter": 2.1,
-      "fastener": "M2"
+      "fastener": "M2",
+      "seat": [
+        0,
+        0,
+        -1.91
+      ],
+      "mounts": [
+        {
+          "mount": "chick_breast_100_098_48",
+          "label": "PIP · Controller",
+          "mountSeat": [
+            -0.65,
+            -27,
+            -10
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_raspberry_pi_pico2",
+          "mountLabel": "PIP · Controller"
+        }
+      ],
+      "mountModels": [
+        "chick"
+      ]
     }
   },
   "electronics_raspberry_pi_zero2w": {
@@ -4045,6 +4185,35 @@
         0,
         1.85,
         1.85
+      ],
+      "mounts": [
+        {
+          "mount": "mount_vl53l0x_030_030_05",
+          "mountSeat": [
+            0,
+            5,
+            2.5
+          ]
+        },
+        {
+          "mount": "chick_breast_100_098_48",
+          "label": "PIP · Distance sensor",
+          "mountSeat": [
+            0,
+            -42.92,
+            9
+          ],
+          "mountRotation": [
+            90,
+            0,
+            0
+          ],
+          "mountSite": "electronics_vl53l0x",
+          "mountLabel": "PIP · Distance sensor"
+        }
+      ],
+      "mountModels": [
+        "chick"
       ]
     }
   },
@@ -4570,7 +4739,9 @@
       ],
       "relatedParts": {
         "wheel_n20_038_038_014": "38 mm D-shaft wheel",
-        "tire_sport_048_048_014": "48 mm tire"
+        "tire_sport_048_048_014": "48 mm tire",
+        "chick_cam_023_004_28": "PIP · Linear cam",
+        "chick_cam_025_004_30": "PIP · Variable-pitch cam"
       },
       "mounts": [
         {
@@ -4590,10 +4761,27 @@
             2.5,
             -12
           ]
+        },
+        {
+          "mount": "chick_carrier_116_102_73",
+          "label": "PIP · Lift motor",
+          "mountSeat": [
+            0,
+            0,
+            -28.5
+          ],
+          "mountRotation": [
+            -90,
+            0,
+            0
+          ],
+          "mountSite": "motor_n20",
+          "mountLabel": "PIP · Lift motor"
         }
       ],
       "mountModels": [
-        "rat01-mini"
+        "rat01-mini",
+        "chick"
       ]
     }
   },
@@ -4752,7 +4940,8 @@
       ],
       "mountModels": [
         "robot-pan-tilt",
-        "robot-twin-gripper"
+        "robot-twin-gripper",
+        "chick"
       ],
       "mounts": [
         {
@@ -4797,6 +4986,54 @@
             ]
           ],
           "label": "Twin bracket"
+        },
+        {
+          "mount": "chick_carrier_116_102_73",
+          "label": "PIP · Neck",
+          "mountSeat": [
+            0,
+            13.8,
+            22.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "motor_sg90",
+          "mountLabel": "PIP · Neck"
+        },
+        {
+          "mount": "chick_helmet_114_086_88",
+          "label": "PIP · Beak servo",
+          "mountSeat": [
+            -8.5,
+            -22,
+            -23
+          ],
+          "mountRotation": [
+            -90,
+            0,
+            -90
+          ],
+          "mountSite": "motor_sg90",
+          "mountLabel": "PIP · Beak servo"
+        },
+        {
+          "mount": "chick_yoke_052_048_31",
+          "label": "PIP · Pitch servo",
+          "mountSeat": [
+            7.5,
+            -0.2,
+            5.5
+          ],
+          "mountRotation": [
+            0,
+            90,
+            0
+          ],
+          "mountSite": "motor_sg90",
+          "mountLabel": "PIP · Pitch servo"
         }
       ]
     }
@@ -4960,7 +5197,8 @@
       ],
       "mountModels": [
         "robot-pan-tilt",
-        "robot-twin-gripper"
+        "robot-twin-gripper",
+        "chick"
       ],
       "mounts": [
         {
@@ -4981,6 +5219,56 @@
             -2.5
           ],
           "reversible": true,
+          "slotAxis": 1
+        },
+        {
+          "mount": "chick_yoke_052_048_31",
+          "label": "PIP · Neck horn",
+          "mountSeat": [
+            0,
+            7,
+            -15.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "moving-parts_sg90_double_horn",
+          "mountLabel": "PIP · Neck horn"
+        },
+        {
+          "mount": "chick_helmet_114_086_88",
+          "label": "PIP · Pitch horn",
+          "mountSeat": [
+            22.5,
+            20,
+            -36
+          ],
+          "mountRotation": [
+            90,
+            0,
+            90
+          ],
+          "mountSite": "moving-parts_sg90_double_horn",
+          "mountLabel": "PIP · Pitch horn",
+          "slotAxis": 1
+        },
+        {
+          "mount": "chick_jaw_027_057_07",
+          "label": "PIP · Beak horn",
+          "mountSeat": [
+            6.5,
+            12.5,
+            0.3
+          ],
+          "mountRotation": [
+            -90,
+            0,
+            -90
+          ],
+          "mountSite": "moving-parts_sg90_double_horn",
+          "mountLabel": "PIP · Beak horn",
           "slotAxis": 1
         }
       ]
@@ -5166,6 +5454,202 @@
     "placement": {
       "kind": "manual",
       "mountModel": "deck9"
+    }
+  },
+  "electronics_d24v50f5": {
+    "name": "Pololu D24V50F5 · 5 V buck",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "17.8 × 20.3 × 8.8 mm · 5 V fixed",
+    "description": "Synchronous step-down regulator. Input 6–38 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.",
+    "credit": "Deck2000 · Original geometry from the Pololu dimensional drawing",
+    "source": "https://www.pololu.com/product/2851",
+    "license": "Mesh notes",
+    "licenseId": "pip_power",
+    "changes": "Capacitors and chip packages are envelopes. Check the header, solder and thermal clearance.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -3.285,
+      "seat": [
+        0,
+        0,
+        -3.285
+      ],
+      "holes": [
+        [
+          -6.75,
+          -8
+        ],
+        [
+          6.75,
+          8
+        ]
+      ],
+      "fastener": "M2",
+      "diameter": 2.18,
+      "pins": [
+        {
+          "name": "EN",
+          "x": -3.17,
+          "y": -8.88
+        },
+        {
+          "name": "VIN",
+          "x": -0.63,
+          "y": -8.88
+        },
+        {
+          "name": "GND",
+          "x": 1.91,
+          "y": -8.88
+        },
+        {
+          "name": "GND",
+          "x": 4.45,
+          "y": -8.88
+        },
+        {
+          "name": "VOUT",
+          "x": 6.99,
+          "y": -8.88
+        }
+      ],
+      "pinHoleDiameter": 1.02,
+      "pitch": 2.54,
+      "mounts": [
+        {
+          "mount": "chick_breast_100_098_48",
+          "label": "PIP · 5 V buck",
+          "mountSeat": [
+            17,
+            21.5,
+            -9
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_d24v50f5",
+          "mountLabel": "PIP · 5 V buck"
+        }
+      ],
+      "mountModels": [
+        "chick"
+      ]
+    }
+  },
+  "electronics_tattu_450_2s": {
+    "name": "Tattu 450 mAh · 2S LiPo",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "7.4 V nominal · 8.4 V full · JST-SYP · 45 × 24 × 13 mm nominal",
+    "description": "Two-cell pack with a separate balance lead. Use a protected, fused power path and a regulator. Remove for balance charging. Never power logic directly.",
+    "credit": "Deck2000 · Original envelope based on the Tattu 75C short JST-SYP version",
+    "source": "https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-jst-syp-plug.html",
+    "license": "Mesh notes",
+    "licenseId": "pip_power",
+    "changes": "No leads, plug or protection circuitry drawn. Dimensions vary. Measure the actual pack and leave clearance for its leads.",
+    "placement": {
+      "kind": "pack",
+      "seat": [
+        0,
+        0,
+        -6.5
+      ],
+      "mounts": [
+        {
+          "mount": "chick_cradle_069_032_29",
+          "label": "PIP · High battery bed",
+          "mountSeat": [
+            0,
+            0,
+            -11.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_tattu_450_2s",
+          "mountLabel": "PIP · High battery bed"
+        },
+        {
+          "mount": "chick_cradle_069_032_43",
+          "label": "PIP · Low battery bed",
+          "mountSeat": [
+            0,
+            0,
+            -18.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_tattu_450_2s",
+          "mountLabel": "PIP · Low battery bed"
+        }
+      ],
+      "mountModels": [
+        "chick"
+      ]
+    }
+  },
+  "screw_m2p5_12_button": {
+    "name": "M2.5 × 12 button screw",
+    "description": "Four screws secure the display to the visor through its front bosses. Use M2.5 nuts behind the board.",
+    "spec": "12 mm under head · Ø4.8 × 1.5 mm head",
+    "facetName": "Screws & Nuts",
+    "facet": "screw",
+    "credit": "Deck2000 · Original layout geometry",
+    "source": "https://github.com/orbiter/Deck2000/blob/main/tools/chick.py",
+    "license": "Mesh notes",
+    "licenseId": "chick_hardware",
+    "changes": "Simplified drive and smooth shank. Check head clearance on your display.",
+    "placement": {
+      "kind": "manual",
+      "mountModel": "chick"
+    }
+  },
+  "screw_shoulder_04_030": {
+    "name": "Shoulder screw · Ø4 × 30 mm",
+    "description": "A smooth shoulder guides the foot crosshead. The head stops the return stroke. Check shoulder length and thread fit.",
+    "spec": "Ø4 × 30 mm shoulder · M3 × 5 tip",
+    "facetName": "Screws & Nuts",
+    "facet": "screw",
+    "credit": "Deck2000 · Original layout geometry",
+    "source": "https://github.com/orbiter/Deck2000/blob/main/tools/chick.py",
+    "license": "Mesh notes",
+    "licenseId": "chick_hardware",
+    "changes": "Nominal envelope only. No thread helix or spring end grinding.",
+    "placement": {
+      "kind": "manual",
+      "mountModel": "chick",
+      "relatedParts": {
+        "chick_carrier_116_102_73": "PIP · Motor deck",
+        "chick_slider_082_012_17": "PIP · Crosshead"
+      }
+    }
+  },
+  "spring_od9_025": {
+    "name": "Compression spring · Ø9 × 25 mm",
+    "description": "PIP crosshead return. Target 2 N at 25 mm and 17.4 N at 14 mm per spring. Verify the loads, fatigue life and solid height before installation.",
+    "spec": "25 mm installed · 14 mm compressed · approximate winding",
+    "facetName": "Moving Parts",
+    "facet": "moving-parts",
+    "credit": "Deck2000 · Original layout geometry",
+    "source": "https://github.com/orbiter/Deck2000/blob/main/tools/chick.py",
+    "license": "Mesh notes",
+    "licenseId": "chick_hardware",
+    "changes": "Nominal envelope only. No thread helix or spring end grinding.",
+    "placement": {
+      "kind": "manual",
+      "mountModel": "chick",
+      "relatedParts": {
+        "chick_carrier_116_102_73": "PIP · Motor deck",
+        "chick_slider_082_012_17": "PIP · Crosshead"
+      }
     }
   }
 }

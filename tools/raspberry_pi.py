@@ -1,5 +1,6 @@
 """Generate Raspberry Pi layout helpers in mm. Requires manifold3d 4.0.0."""
 import json
+from chick_layout import register as register_chick
 
 import deck9_layout
 
@@ -308,6 +309,7 @@ def generate():
             placement=dict(kind='pcb', holes=[[round(x-cx, 5), round(y-cy, 5)] for x, y in holes],
                            bottom=round(-cz, 5), diameter=diameter, fastener=fastener))
         deck9_layout.register(key, entries[key]['placement'])
+        register_chick(key, entries[key]['placement'])
     path.write_text(json.dumps(entries, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

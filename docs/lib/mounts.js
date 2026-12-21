@@ -52,17 +52,24 @@ const DeckMounts = (() => {
         }
       }
     }
-    // A tray can support several independent boards, including on its back.
+    // A single print can carry multiple devices on different faces.
     // The seat is at the top of the standoffs, not on the printed surface.
     for (const board of boardSeats || []) {
       const pose = new THREE.Group();
       placeInstance(pose,{position:board.mountSeat,rotation:board.mountRotation});
       const normal = unit(2).applyQuaternion(pose.quaternion);
+      if (board.kind === 'horn') {
+        const socket = add('socket',board.mountLabel,pose.position,normal.negate());
+        socket.drive = board.driver;
+        socket.slotAxis = board.slotAxis;
+        continue;
+      }
       const seat = add('mountSeat',board.mountLabel,pose.position,normal);
       seat.seatY = rotate(unit(1).applyQuaternion(pose.quaternion));
       seat.site = board.mountSite;
       const origin = vector(...board.seat);
-      board.holes.forEach(([x,y],i) => {
+      const holes = board.kind === 'motor' ? signs.map(sign => [0,sign*board.pitch/2]) : board.holes || [];
+      holes.forEach(([x,y],i) => {
         const offset = vector(x,y,origin.z).sub(origin).applyQuaternion(pose.quaternion);
         add('mountReference',board.mountLabel+' · '+(i+1),offset.add(pose.position),normal);
       });
@@ -78,11 +85,11 @@ const DeckMounts = (() => {
       const label = placement.kind === 'motor' ? 'Motor seat · ' + placement.pitch + ' mm pitch' :
         {pcb:'PCB seat', switch:'Rocker switch seat', panelSocket:'Panel socket seat',
           monitor:'Display tray seat', matrix:'Matrix carrier', servoJoint:'U-bracket mounting face',
-          bearing:'Bearing shoulder'}[placement.kind];
+          pack:'Battery bed', bearing:'Bearing shoulder'}[placement.kind];
       seats.forEach((seat,i) => add(onMount ? 'mountSeat' : 'deviceSeat',
         seats.length > 1 ? label+' · '+(i+1) : label,vector(...seat),seatNormal));
     }
-    if (onMount) {
+    if (onMount || part.startsWith('connector_hex-')) {
       for (const group of library?.parts[part] || []) {
         if (group.profile !== 'pass-m3') continue;
         const direction = vector(...group.inward);
@@ -402,11 +409,11 @@ const DeckMounts = (() => {
       for (const option of options) {
         if (option.mountRotation) {
           if (!boardSeats.has(option.mount)) boardSeats.set(option.mount,new Map());
-          boardSeats.get(option.mount).set(option.mountSite,{...placement,...option});
+          boardSeats.get(option.mount).set(option.mountSite,{...placement,...option,driver});
         } else if (!mounts.has(option.mount)) mounts.set(option.mount,{...placement,...option,driver});
       }
     }
-    const showInsertSeats = items.some(item => !item.variant && mounts.has(item.part) &&
+    const showInsertSeats = items.some(item => !item.variant && (mounts.has(item.part) || item.part?.startsWith('connector_hex-')) &&
       library?.parts[item.part]?.some(group => group.profile === 'pass-m3'));
     const bodies = items.map(item => describe(item,library,item.helper ?
       references?.[item.helper]?.placement : !item.variant && mounts.get(item.part),showInsertSeats,boardSeats.get(item.part)?.values()));

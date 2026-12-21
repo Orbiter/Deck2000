@@ -1,6 +1,7 @@
 """Rebuild both N20 references and their shared mounts with manifold3d 4.0.0."""
 from collections import defaultdict
 import json
+from chick_layout import register as register_chick
 from math import cos, sin, tau
 
 from manifold3d import CrossSection, Manifold as Solid
@@ -204,6 +205,7 @@ def generate():
         source=ENCODER_SOURCE, license='Mesh notes',
         changes='Allow 32.5 mm behind the face and extra space for the side plug. Encoder internals and socket details are approximate.',
         placement=placement(center))
+    register_chick(MOTOR, entries[MOTOR]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     save_obj(DOCS/'parts'/(MOUNT+'.obj'), plate,
              '30 x 30 x 3 mm N20 face mount for both motor versions. Use two M1.6 screws on 9 mm centers and two M3 screws on the 10 mm strut grid. Check screw depth.')

@@ -15,11 +15,75 @@ const DeckViewer = (() => {
   rim.position.set(1,5,3);
   scene.add(key, rim, new T.HemisphereLight(0xffffff,0x8995ac,1.22));
   let renderer;
-  try { renderer = new T.WebGLRenderer({antialias:true, alpha:true}); } catch { /* Use the canvas fallback. */ }
+  // Geometry is immutable. Share the in-flight parse and the expensive edge
+  // extraction, but keep transforms, tints and selection local to each copy.
+  const sources = new Map(), outlines = new WeakMap();
+  async function instanceFor({encoded,instance},blob) {
+    const key = encoded?.key || encoded;
+    let source = sources.get(key);
+    if (!source) {
+      const ready = (async () => {
+        const data = blob || await DeckCatalog.unpack(encoded);
+        return new T.OBJLoader().parse(await data.text());
+      })();
+      source = {ready,count:0};
+      sources.set(key,source);
+      ready.catch(() => sources.delete(key));
+    }
+    source.count++;
+    const piece = meshFor((await source.ready).clone(),'obj',instance);
+    piece.source = source;
+    return piece;
+  }
 
-  function meshFor(data, format, instance, preview = {}) {
+  // Match Three's 28° outlines on flat triangle lists. Weld at 0.0001 mm,
+  // then key directed edges by vertex IDs instead of pairs of XYZ strings.
+  // This avoids allocating a normal and long property names per edge.
+  function outline(geometry) {
+    const p = geometry.getAttribute('position'), n = p.count;
+    if (geometry.index || p.itemSize !== 3 || n*n > Number.MAX_SAFE_INTEGER)
+      return new T.EdgesGeometry(geometry,28);
+    const vertices = new Map(), pending = new Map(), lines = [];
+    const normals = new Float64Array(n);
+    const threshold = Math.cos(28*Math.PI/180);
+    const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+    function id(v) {
+      const key = Math.round(v.x*1e4)+','+Math.round(v.y*1e4)+','+Math.round(v.z*1e4);
+      let index = vertices.get(key);
+      if (index === undefined) {
+        index = vertices.size;
+        vertices.set(key,index);
+      }
+      return index;
+    }
+    function emit(i) {
+      const j = i%3===2 ? i-2 : i+1;
+      lines.push(p.getX(i),p.getY(i),p.getZ(i),p.getX(j),p.getY(j),p.getZ(j));
+    }
+    function edge(from,to,i) {
+      const back = to*n+from, other = pending.get(back);
+      if (other >= 0) {
+        const k = other-other%3;
+        if (c.x*normals[k]+c.y*normals[k+1]+c.z*normals[k+2] <= threshold) emit(i);
+        pending.set(back,-1);
+      } else if (!pending.has(from*n+to)) pending.set(from*n+to,i);
+    }
+    for (let i=0;i<n;i+=3) {
+      const x = id(a.fromBufferAttribute(p,i));
+      const y = id(b.fromBufferAttribute(p,i+1));
+      const z = id(c.fromBufferAttribute(p,i+2));
+      if (x===y || y===z || z===x) continue;
+      c.sub(b).cross(a.sub(b)).normalize().toArray(normals,i);
+      edge(x,y,i);
+      edge(y,z,i+1);
+      edge(z,x,i+2);
+    }
+    for (const i of pending.values()) if (i>=0) emit(i);
+    return new T.EdgesGeometry().setAttribute('position',new p.constructor(new Float32Array(lines),3));
+  }
+
+  function meshFor(model, format, instance, preview = {}) {
     const obj = format === 'obj';
-    const model = obj ? new T.OBJLoader().parse(data) : new T.Mesh(new T.STLLoader().parse(data));
     const {group, size} = preparePart(model, instance);
     const material = new T.MeshStandardMaterial({
       color:instance ? (instance.color || instance.defaultColor || '#566473') : 0xffb608, metalness:.24, roughness:.53, side:T.DoubleSide,
@@ -29,7 +93,10 @@ const DeckViewer = (() => {
     const meshes = [];
     model.traverse(child => {
       if (!child.isMesh) return;
-      child.geometry.computeVertexNormals();
+      if (!outlines.has(child.geometry)) {
+        child.geometry.computeVertexNormals();
+        outlines.set(child.geometry,outline(child.geometry));
+      }
       child.material = material;
       // Uniform OBJ vertex colors per object also work in the canvas renderer.
       const tint = child.geometry.getAttribute('color');
@@ -54,10 +121,14 @@ const DeckViewer = (() => {
     });
     if (!meshes.length) throw Error('No faces found');
     const edges = meshes.map(mesh => {
-      const lines = new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 28), edgeMaterial);
+      const lines = new T.LineSegments(outlines.get(mesh.geometry), edgeMaterial);
       mesh.add(lines);
       return lines;
     });
+    if (instance?.helper === 'electronics_esp32_2432s028r' && instance.id === 'head-screen') {
+      group.userData.screen = pipScreen(group,meshes);
+      group.userData.screen('sweet');
+    }
     if (instance) return {group, edges, meshes};
     // Thumbnail orientation only. Assembly instances keep the source axes.
     const tolerance = .005;
@@ -87,7 +158,7 @@ const DeckViewer = (() => {
 
   function render(view) {
     const {canvas, model, state} = view;
-    if (!model || !view.visible || !canvas.clientWidth) return;
+    if (!model || !view.visible || !canvas.clientWidth || (model.image && !model.image.naturalWidth)) return;
     const ratio = Math.min(2.5, Math.max(1.5, devicePixelRatio));
     const w = Math.round(canvas.clientWidth*ratio), h = Math.round(canvas.clientHeight*ratio);
     const {extent, initial, group, material, edges} = model;
@@ -123,6 +194,19 @@ const DeckViewer = (() => {
     }
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0,0,w,h);
+    if (model.image) {
+      // The reference is square. Match the live camera's scale even on
+      // very wide cards, keeping the transparent background and axes.
+      const size = Math.min(w*.76/projectedWidth,h*.74/projectedHeight) /
+        Math.min(.76/projectedWidth,.74/projectedHeight);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(model.image,(w-size)/2,(h-size)/2,size,size);
+      return;
+    }
+    if (renderer === undefined) {
+      try { renderer = new T.WebGLRenderer({antialias:true, alpha:true}); }
+      catch { renderer = null; }
+    }
     if (!renderer) {
       paintTriangles(view, ctx);
       view.session?.probe?.draw(ctx,view.projection,group.position,ratio);
@@ -132,6 +216,8 @@ const DeckViewer = (() => {
     if (material && view.format === 'obj') material.color.setHex(isDark() ? 0xb6c8df : 0x535e6c);
     for (const mesh of model.meshes) mesh.material.wireframe = view.wire;
     for (const edge of edges) edge.visible = !view.wire;
+    // Front fill keeps the chick's visor and fine facial details readable.
+    key.intensity = view.file?.json?.id === 'chick' ? 3.65 : 2.15;
     scene.add(group);
     renderer.render(scene,camera);
     scene.remove(group);
@@ -199,6 +285,7 @@ const DeckViewer = (() => {
     // Draw the clear face after everything behind it, independent of insertion order.
     const meshes = [...model.meshes].sort((a,b)=>b.material.opacity-a.material.opacity);
     for (const mesh of meshes) {
+      if (!mesh.visible || !mesh.parent.visible || mesh.parent.parent?.visible === false) continue;
       const color = model.layered ? mesh.material.color.getHexString().match(/../g).map(v => parseInt(v,16)) : baseColor;
       const points = mesh.geometry.attributes.position;
       for (let i=0; i<points.count; i+=3) {
@@ -229,6 +316,7 @@ const DeckViewer = (() => {
   }
   function change(view, dx=0, dy=0, factor=1) {
     if (!view.state) return;
+    activate(view);
     const state = view.state;
     state.angle -= dx;
     state.elevation = Math.max(-Math.PI/2,Math.min(Math.PI/2,state.elevation+dy));
@@ -244,6 +332,7 @@ const DeckViewer = (() => {
     };
     canvas.onpointerdown = e => {
       if (view.session) return;
+      if (e.pointerType === 'mouse') activate(view);
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId,e);
     };
@@ -271,6 +360,7 @@ const DeckViewer = (() => {
     };
     const wire = panel.querySelector('.wire');
     wire.onclick = () => {
+      activate(view);
       view.wire = !view.wire;
       wire.setAttribute('aria-pressed',view.wire);
       redraw(view);
@@ -290,13 +380,15 @@ const DeckViewer = (() => {
     if (!file.layers) {
       const data = format === 'obj' ? await file.blob.text() : await file.blob.arrayBuffer();
       if (file.editable) onComment(file, data);
-      return meshFor(data, format, undefined, file);
+      const mesh = format === 'obj' ? new T.OBJLoader().parse(data) : new T.Mesh(new T.STLLoader().parse(data));
+      return meshFor(mesh, format, undefined, file);
     }
-    const pieces = await Promise.all(file.layers.map(async ({encoded, instance}) => {
-      const blob = encoded && encoded === file.encoded ? file.blob : await DeckCatalog.unpack(encoded);
-      return meshFor(await blob.text(),'obj',instance);
-    }));
+    const pieces = await Promise.all(file.layers.map(layer =>
+      instanceFor(layer,layer.encoded === file.encoded ? file.blob : undefined)));
     const model = assemble(pieces);
+    if (file.json?.id === 'chick') {
+      model.initial = {angle:-1.30,elevation:.12,zoom:1.16};
+    }
     if (file.motion) {
       model.initial = {angle:-1.19, elevation:.59, zoom:1.13};
       model.motion = ratPreviewMotion(model, file);
@@ -340,6 +432,7 @@ const DeckViewer = (() => {
     const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
     view.model.group.updateMatrixWorld();
     for (const mesh of view.model.meshes) {
+      if (!mesh.visible) continue;
       const matrix = view.projection.clone().multiply(mesh.matrixWorld);
       const points = mesh.geometry.attributes.position;
       for (let i=0; i<points.count; i+=3) {
@@ -369,10 +462,12 @@ const DeckViewer = (() => {
     view.session = session;
     const detach = DeckControls.attach(view,editor,{pick,change,redraw});
     const previousState = view.state && {...view.state};
-    function release({promise}) {
+    function release({promise,encoded}) {
       promise.then(piece => {
+        const last = --piece.source.count === 0;
+        if (last) sources.delete(encoded.key || encoded);
         for (const node of [...piece.edges,...piece.meshes]) {
-          node.geometry.dispose();
+          if (last || (node.isMesh && !outlines.has(node.geometry))) node.geometry.dispose();
           node.material.dispose();
         }
       }, () => {});
@@ -381,8 +476,7 @@ const DeckViewer = (() => {
       const cached = cache.get(instance.id);
       if (cached && cached.encoded === encoded) return cached.promise;
       if (cached) release(cached);
-      const promise = DeckCatalog.unpack(encoded).then(blob => blob.text())
-        .then(data => meshFor(data,'obj',instance));
+      const promise = instanceFor({encoded,instance});
       cache.set(instance.id,{encoded,promise});
       return promise;
     }
@@ -503,16 +597,52 @@ const DeckViewer = (() => {
     redraw(view);
   }
 
-  async function load(view) {
+  // A grid card needs the initial pose only. Keep the same canvas and
+  // camera when it becomes interactive, including inputs during the load.
+  function showPreview(view,file) {
+    if (view.model?.image) return redraw(view);
+    const {initial,extent,image:src} = file.preview;
+    const image = new Image();
+    const model = {initial,extent:new T.Vector3(...extent),group:new T.Group(),image};
+    view.model = model;
+    view.state = {...initial};
+    image.onload = () => { if (view.model === model) redraw(view); };
+    image.onerror = () => { if (view.model === model) activate(view); };
+    image.src = src;
+    if (file.motion) {
+      const toggle = view.panel.querySelector('.lid-toggle');
+      toggle.disabled = false;
+      toggle.onclick = async () => {
+        toggle.disabled = true;
+        await load(view,true);
+        if (view.file === file && view.model?.motion) toggle.click();
+      };
+    }
+  }
+
+  function activate(view) {
+    if (view.model?.image && !view.file.loading && !view.session) load(view,true);
+  }
+
+  async function load(view,live=false) {
     const {file, format, panel} = view;
     if (!file) return;
     try {
+      if (file.preview && !file.loading && !live && !view.session) {
+        showPreview(view,file);
+        file.blob ??= await DeckCatalog.read(file);
+        if (view.file !== file) return;
+        view.download.disabled = false;
+        if (!panel.closest('.expanded')) return;
+      }
       file.loading ??= (async () => {
-        file.blob = await DeckCatalog.read(file);
+        file.blob ??= await DeckCatalog.read(file);
         return build(file, format, view.onComment);
       })();
       const model = await file.loading;
       if (view.file !== file) return;
+      panel.querySelector('.warning').textContent = '';
+      panel.querySelector('.actions').hidden = false;
       if (view.assembly) return redraw(view);
       if (model.motion) {
         view.walls.disabled = view.drive.disabled = false;
@@ -521,12 +651,16 @@ const DeckViewer = (() => {
         model.motion(toggle, () => {}, true);
         toggle.onclick = () => model.motion(toggle, () => redraw(view));
       }
+      if (file.json?.id === 'chick') {
+        view.resetPip ??= pipControls(panel.closest('article'),model,() => redraw(view),() => view.state);
+      }
       if (!view.session?.ready) view.model = model;
       view.state ??= {...model.initial};
       view.download.disabled = false;
       redraw(view);
     } catch (error) {
       if (view.file !== file) return;
+      file.loading = null;
       panel.querySelector('.warning').textContent = 'Could not load ' + file.name + '.';
       panel.querySelector('.actions').hidden = true;
       console.error(error);
@@ -547,7 +681,10 @@ const DeckViewer = (() => {
     resize.observe(panel);
     observer.observe(panel);
     return {
-      restoreAssembly() { if (view.assembly) showMount(view,null); },
+      restoreAssembly() {
+        view.resetPip?.();
+        if (view.assembly) showMount(view,null);
+      },
       select(file, format) {
         if (view.file === file) return;
         this.restoreAssembly();
@@ -568,7 +705,10 @@ const DeckViewer = (() => {
       },
       edit(editor) { return startSession(view,editor); },
       redraw() { if (view.visible) redraw(view); },
-      focus() { canvas.focus({preventScroll:true}); }
+      focus() {
+        if (panel.closest('.expanded')) activate(view);
+        canvas.focus({preventScroll:true});
+      }
     };
   }
 

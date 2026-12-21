@@ -142,6 +142,20 @@ const WiringDiagrams = (() => {
       sheet('Check output',aux('meter','V DC'),board(),pair('+','−'),'Red probe in V, black in COM. Keep the output off the controller.');
       sheet('Optional I²C',host,board(),[v(h.v,'VIN'),g(h.g,'GND'),link(h.sda,'SDA','c'),link(h.scl,'SCL','yellow')],
         'Use the labeled STEMMA QT leads. Black GND, red VIN, blue SDA and yellow SCL.');break;
+    case 'tattu_450_2s':case 'd24v50f5':{
+      const pack=key==='tattu_450_2s', buck=board('d24v50f5','D24V50F5');
+      const cutoff=board('cutoff_2s','2S protection');
+      if(pack)sheet('Discharge',board(),cutoff,pair('BAT+','BAT−'),'Use the protected discharge path. The balance lead is for the external charger.');
+      sheet('DC input',pack?cutoff:supply('12 V DC'),buck,pack?[v('OUT+','VIN'),g('OUT−','GND in')]:pair('VIN','GND in'),
+        'Leave EN open. Check polarity before connecting. Keep the controller unplugged.');
+      sheet('Check 5 V',aux('meter','V DC'),buck,pair('VOUT','GND out'),'Verify 5 V at the expected load, then switch off.');
+      if(h.pi){
+        const adapter=board('usb_source_5v','USB source');
+        sheet('5 V adapter',adapter,buck,[v('IN+','VOUT'),g('IN−','GND out')],'Use a rated USB source adapter for '+h.supply+'.');
+        powerUSB(adapter);
+      }else sheet('5 V output',host,buck,[v(h.dcInput,'VOUT'),g(h.g,'GND out')],'Keep USB unplugged. Use only the verified 5 V output.');
+      break;
+    }
     case 'mt3608':case 'lm2596':
       sheet('DC input',supply(key==='mt3608'?'3.7 V DC':'12 V DC'),board(),pair('IN+','IN−'),'Leave the controller disconnected while adjusting the output.');
       sheet('Measure',aux('meter','5.00 V DC'),board(),pair('OUT+','OUT−'),'Check the output with a meter and a dummy load. Turn off and discharge before wiring.');

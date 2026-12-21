@@ -1,6 +1,7 @@
 """Generate the dual-USB 2.8 inch ESP32 display and open mount with manifold3d 4.0.0."""
 from collections import defaultdict
 import json
+from chick_layout import register as register_chick
 
 from manifold3d import CrossSection, Manifold as Solid
 
@@ -181,6 +182,7 @@ def generate():
         changes='Estimated stack height, connector positions and component outlines. Check the hole pattern on your board revision before printing.',
         placement=dict(kind='pcb', bottom=round(-cz,5), holes=HOLES, diameter=3.2, fastener='M2.5',
                        seat=[0,0,round(-PAD-cz,5)], mount=MOUNT, mountSeat=[0,0,HEIGHT/2]))
+    register_chick(ID, entries[ID]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     save_obj(DOCS/'parts'/(MOUNT+'.obj'),frame,
              '90 x 70 x 10 mm ESP32-2432S028R mount. Bolt the display to the four posts with M2.5 screws and nuts. Use M3 screws on the two rail rows, 60 mm apart.')
