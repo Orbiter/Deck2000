@@ -8,13 +8,22 @@ const DeckEditor = (() => {
     if (!assembly.references) return;
     const names = new Set(saved.instances.map(item => item?.id));
     for (const item of saved.instances) {
-      if (item?.part && !item.variant && !item.helper && assembly.references[item.part]?.placement?.fitFor) {
+      if (item?.part && !item.variant && !item.helper && assembly.helperAliases?.get(item.part) === 'electronics_usb_a_2_wire') {
         item.helper = item.part;
         delete item.part;
       }
       const before = item?.helper;
       const after = assembly.helperAliases?.get(before);
       if (!after || !assembly.references[after]) continue;
+      if (after === 'insert_m3_5p7' || after === 'electronics_usb_a_2_wire') {
+        // Keep the mounting face fixed. The wired socket's leads shift its mesh center.
+        const group = new THREE.Group();
+        placeInstance(group,item);
+        const shift = after === 'insert_m3_5p7' ? new THREE.Vector3(0,0,(5.7-4)/2) :
+          new THREE.Vector3(0,0,6.8).sub(new THREE.Vector3(...assembly.references[after].placement.seat));
+        shift.applyQuaternion(group.quaternion);
+        item.position = group.position.add(shift).toArray().map(n=>Number(n.toFixed(8)) || 0);
+      }
       item.helper = after;
       if (typeof item.id !== 'string' || !item.id.startsWith(before)) continue;
       const suffix = item.id.slice(before.length);
@@ -39,7 +48,9 @@ const DeckEditor = (() => {
     const rails = new Set(saved.instances.filter(item =>
       item?.part === 'mount_deck9_side_040_160_019' && !item.variant).map(item => item.id));
     for (const joint of saved.mechanics?.joints || []) {
-      if (rails.has(joint.through.instance) && joint.screw === 'screw_m3_06') joint.screw = 'screw_m3_12';
+      joint.insert = assembly.helperAliases?.get(joint.insert) || joint.insert;
+      if (rails.has(joint.through.instance) && /^(top|bottom)-(inner|outer)$/.test(joint.through.port) &&
+          joint.screw === 'screw_m3_06') joint.screw = 'screw_m3_12';
     }
     const ids = new Set();
     return saved.instances.every(item => {
@@ -250,8 +261,37 @@ const DeckEditor = (() => {
     const select = find('.instance');
     const grid = find('.grid-step');
     const fields = [];
+    // Keep view settings local to this editor, outside draft history and exports.
+    const transparent = new Set();
+    const allParts = button('transparent-all');
+    const selectedParts = button('transparent-selection');
+    const restoreOpacity = button('transparent-reset');
+    function updateTransparency() {
+      const ids = new Set(draft.data.instances.map(item => item.id));
+      for (const id of transparent) if (!ids.has(id)) transparent.delete(id);
+      function pressed(control, count, total) {
+        control.setAttribute('aria-pressed', !count ? 'false' : count === total ? 'true' : 'mixed');
+      }
+      pressed(allParts,transparent.size,ids.size);
+      pressed(selectedParts,draft.selection.filter(id=>transparent.has(id)).length,draft.selection.length);
+      selectedParts.disabled = !draft.selected;
+      restoreOpacity.disabled = !transparent.size;
+    }
+    function toggleTransparency(ids) {
+      const clear = ids.every(id=>transparent.has(id));
+      for (const id of ids) {
+        if (clear) transparent.delete(id);
+        else transparent.add(id);
+      }
+      updateTransparency();
+      stage.updateTransparency();
+    }
+    allParts.onclick = () => toggleTransparency(draft.data.instances.map(item=>item.id));
+    selectedParts.onclick = () => toggleTransparency(draft.selection);
+    restoreOpacity.onclick = () => toggleTransparency([...transparent]);
     let connections = [];
     const stage = view.edit({
+      transparent,
       current:() => draft.selected,
       rotation:() => draft.rotation,
       internal:item => connections.some(j=>j.id===item.id.split('/')[0] &&
@@ -303,6 +343,7 @@ const DeckEditor = (() => {
         view.focus();
       }
       const count = draft.selection.length;
+      updateTransparency();
       const all = count === instances.length;
       find('.amount').textContent = count + ' of ' + instances.length + ' selected';
       select.replaceChildren(...instances.map(i => new Option(i.id,i.id)));

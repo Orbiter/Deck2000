@@ -23,11 +23,10 @@ Modified,1,Right motor wall,plate_face-a_vent_080_150_02,intake-right
 Modified,1,79 × 105 mm electronics tray,plate_105_085_03,service-tray
 Catalog,4,M3 × 10 socket screw,screw_m3_10,Two per rail. Recessed ends through the panel into the posts.
 Catalog,18,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Five outside and three inside each motor wall. Two more for the glide.
-Catalog,14,M3 × 4 insert for Ø4 pilots,insert_m3_04_d4,Eight post sides and six lower side seats. Check actual fit.
 Catalog,4,M2.5 × 25 button head,screw_m2p5_25_button,Two per TT. Head height ≤1.5 mm.
 Catalog,4,M2.5 hex nut,nut_m2p5_02,Inboard of the gearboxes. 5 mm across flats.
 Catalog,34,M3 × 6 socket screw,screw_m3_06,Includes four lid screws and eight cover screws
-Catalog,42,M3 × 4 brass insert,insert_m3_04,"Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats."
+Catalog,56,M3 × 5.7 mm heat-set insert,insert_m3_5p7,"Layout only. Revise the seats before installation. Eight post sides and six lower side seats. Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats."
 Catalog,2,Dual-shaft TT motor,motor_tt_dual_shaft,Left gearbox inverted
 Catalog,2,65 mm wheel,wheel_tt_065,Press onto the outer shafts
 Catalog,1,HC-SR04,electronics_hc_sr04,Front rangefinder

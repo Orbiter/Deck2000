@@ -30,23 +30,38 @@ const DeckCatalog = (() => {
     return [...entries.values()];
   }
 
+  const electronicGroups = new Set(['connector','displays','power','controllers','motor','electronics','fan','emitter']);
+
+  function helperFile(id, item) {
+    const encoded = item.detailObj || item.obj;
+    const instance = {id, position:[0,0,0], rotation:item.previewRotation || [0,0,0],
+      color:item.color, defaultColor:'#bc793e'};
+    if (item.detailObj || (item.facet || id.split('_')[0]) === 'screw') {
+      // Show the drive and the flanks together, or look into the threaded bore.
+      instance.fastener = true;
+      const spacer = id === 'aluminium-struts_10x10_spacer_m3';
+      if (!spacer && !id.startsWith('insert_')) instance.color = '#b4c1ce';
+      if (spacer) instance.rotation = [0,-43,10];
+      else if (id.startsWith('screw_standoff_')) instance.rotation = [0,143,12];
+      else if (/^(screw_|.*_(bolt|axle)_)/.test(id)) instance.rotation = [0,130,6];
+      else if (id.endsWith('_nut_eye_m3')) instance.rotation = [150,0,15];
+      else if (/_nut_(cap|lock)_/.test(id)) instance.rotation = [170,0,15];
+      else if (!id.startsWith('insert_')) instance.rotation = [-10,0,12];
+    }
+    return {name:id + '.obj', encoded, layers:[{encoded,instance}]};
+  }
+
   function helpers(records, wiring) {
     return Object.entries(records).map(([id, item]) => ({
       id, name:item.name, spec:item.spec || dimensions(id), description:item.description,
-      wiring:wiring?.profile(id), fitFor:item.placement?.fitFor,
-      group:item.facet, facetName:item.facetName, keywords:Object.keys(item.articles || {}),
+      wiring:wiring?.profile(id),
+      group:item.facet || id.split('_')[0], facetName:item.facetName, keywords:Object.keys(item.articles || {}),
       details:[item.credit, item.changes],
       links:[[item.primary ? 'Article ' + item.primary : 'Source',item.source],
         ...Object.entries(item.articles || {}).filter(([sku]) => sku !== item.primary)
           .map(([sku,url]) => ['Also in ' + sku,url]),
         [item.license,'helpers/' + (item.licenseId || id) + '.LICENSE.txt']],
-      files:{
-        obj:{
-          name:id + '.obj', encoded:item.obj,
-          layers:[{encoded:item.obj, instance:{id, position:[0,0,0], rotation:item.previewRotation || [0,0,0], color:item.color, defaultColor:'#bc793e'}}]
-        },
-        ...(item.stl ? {stl:{name:id + '.stl', encoded:item.stl, previewRotation:item.previewRotation}} : {})
-      }
+      files:{obj:helperFile(id,item)}
     }));
   }
 
@@ -54,6 +69,10 @@ const DeckCatalog = (() => {
   // Only migrate known article references. Unrelated or unknown IDs stay intact.
   function legacyHelpers(records) {
     const aliases = new Map();
+    if (records.electronics_usb_a_2_wire) aliases.set('connector_usb-a_024_015_018','electronics_usb_a_2_wire');
+    if (records.insert_m3_5p7) {
+      for (const old of ['insert_m3_04','insert_m3_04_d4']) aliases.set(old,'insert_m3_5p7');
+    }
     for (const [id,item] of Object.entries(records)) {
       if (!id.startsWith('aluminium-struts_10x10_')) continue;
       const supplier = item.source.match(/^https:\/\/www\.([a-z0-9-]+)\./)?.[1];
@@ -143,6 +162,10 @@ const DeckCatalog = (() => {
         ['Power & wiring','models/chick/index.html#power']);
       if (id === 'deck9') links.unshift(['Rear view with cells','models/deck9/rear.png'],
         ['1:1 mounting template','models/deck9/mounting.svg']);
+      if (id === 'deck9' && records['deck9-case'])
+        links.unshift(['Compact enclosure','#view=models&model=deck9-case']);
+      if (id === 'deck9-case') links.unshift(['Inside view without floor','models/deck9-case/rear.png'],
+        ['Open frame instructions','#view=models&model=deck9']);
       const motion = id === 'rat01-mini' ? 'explode' :
         ['rat01','rat01-pack','rat01-deck','rat01-sprint'].includes(id) ? 'lid' : null;
       if (motion) {
@@ -151,7 +174,8 @@ const DeckCatalog = (() => {
         links.unshift(['Build guide and full parts list',page],['Motor mounting',page+'#drive'],['Decor by color',page+'#decor']);
       }
       if (id === 'rat01-deck') links.unshift(['Test deck hardware','models/rat01/index.html#test-deck']);
-      const hardware = model.mechanics ? DeckMechanics.resolve(model,mechanics).pieces : [];
+      const resolved = model.mechanics && DeckMechanics.resolve(model,mechanics);
+      const hardware = resolved?.pieces || [];
       function configuration(data, suffix = '') {
         const layers = [...data.instances,...hardware].map(layer);
         return {
@@ -173,15 +197,17 @@ const DeckCatalog = (() => {
         const alternate = instances.filter(i => ![prefix+'-display',prefix+'-bezel'].includes(i.id))
           .map(i => i === pod ? {...i, part:'plate_blank_044_034_006', position:[x,y,z-7]} : i);
         blank = configuration({...model, name:name+' · Blank plate', instances:alternate,
-          description:'Flat 44 × 34 mm blanking plate on the two instrument seats. The same screws and inserts fit the OLED cradle.'}, '-blank');
+          description:'Flat 44 × 34 mm blanking plate on the same two mounting centers as the OLED cradle. The M3 × 5.7 mm inserts require revised seats.'}, '-blank');
       }
       const summary = ({count,modified,helperCount:refs}) =>
         [count + (count === 1 ? ' part' : ' parts'), modified + ' modified',
-          refs + (refs === 1 ? ' helper' : ' helpers')].join(' · ');
+          refs + (refs === 1 ? ' reference' : ' references')].join(' · ');
       if (blank) blank.spec = summary(blank.bill);
       const spec = description.match(/\d+(?:\.\d+)?(?:\s*×\s*\d+(?:\.\d+)?){2}\s*mm/)?.[0];
+      const warning = resolved?.warnings?.length ?
+        'The M3 × 5.7 mm inserts are shown for layout only. The current seats need modification before installation.' : '';
       return {
-        id, name, description, spec:spec || summary(original.bill), links, ...original, blank
+        id, name, description:[warning,description].filter(Boolean).join(' '), spec:spec || summary(original.bill), links, ...original, blank
       };
     });
   }
@@ -190,7 +216,7 @@ const DeckCatalog = (() => {
     const formats = [...new Set(entries.flatMap(item => Object.keys(item.files)))].sort();
     entries.sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
     for (const item of entries) {
-      item.group ??= key === 'helpers' ? item.id.split('_')[0] : item.id.split(/[_-]/)[0];
+      item.group ??= item.id.split(/[_-]/)[0];
       if (key === 'parts' && ['wheel','tire','glide'].includes(item.group)) {
         item.group = 'moving-parts';
         item.facetName = 'Moving Parts';
@@ -199,16 +225,28 @@ const DeckCatalog = (() => {
       if (key === 'parts' && item.group === 'rail') item.group = 'strut';
       if (key === 'parts' && item.group === 'retainer') item.group = 'mount';
       if (key === 'parts' && item.group === 'mount') item.facetName = 'Mounts';
+      // Slot bolts and nuts belong with the profiles and in Screws & Nuts.
+      item.groups = [item.group];
+      if (item.group === 'aluminium-struts' && /_(bolt|nut)_/.test(item.id)) {
+        item.groups.push('screw');
+        item.keywords.push('Screws & Nuts');
+      }
       item.search = [item.id,item.name,item.facetName,item.description,item.wiring?.type,item.wiring?.summary,
         ...(item.keywords || [])].join(' ').toLowerCase();
     }
-    return {key, noun, param:noun.toLowerCase(), aliases, entries, formats};
+    const label = key[0].toUpperCase()+key.slice(1);
+    return {key, noun, label, param:noun.toLowerCase(), aliases, entries, formats};
   }
 
   function create({files = {}, descriptions = {}, wiring, assemblies = {}, variants = {}, references = {}, mechanics, previews}) {
     const helperAliases = legacyHelpers(references);
     const components = parts(files, descriptions);
     const equipment = helpers(references, wiring);
+    // Both catalogs use the same helper IDs in assemblies and saved drafts.
+    for (const item of equipment) {
+      item.section = electronicGroups.has(item.group) ? 'electronics' : 'construction';
+      item.href = '#view=' + item.section + '&helper=' + item.id;
+    }
     const partById = new Map(components.map(item => [item.id,item]));
     const helperById = new Map(equipment.map(item => [item.id,item]));
     function linkPair(device, part, label, name=device.name) {
@@ -218,7 +256,7 @@ const DeckCatalog = (() => {
       if (device.links.some(([,url]) => url === target)) return;
       device.links.unshift([label,target]);
       part.links ??= [];
-      part.links.push([name,helperById.has(device.id) ? '#view=helpers&helper=' + device.id : '#view=parts&part=' + device.id]);
+      part.links.push([name,device.href || '#view=parts&part=' + device.id]);
     }
     const wheel = partById.get('wheel_n20_038_038_014');
     if (wheel) linkPair(wheel,partById.get('tire_sport_048_048_014'),'48 mm tire','38 mm D-shaft wheel');
@@ -235,27 +273,27 @@ const DeckCatalog = (() => {
     }
     for (const entry of equipment) {
       const placement = references[entry.id].placement;
+      const partner = helperById.get(references[entry.id].pairedWith);
+      if (partner) {
+        entry.links.unshift(['Paired with '+partner.name,partner.href]);
+        entry.keywords.push(partner.name);
+      }
       const guard = helperById.get(placement?.guard);
       if (guard) {
-        entry.links.unshift([guard.name,'#view=helpers&helper=' + guard.id]);
-        guard.links.unshift([entry.name,'#view=helpers&helper=' + entry.id]);
+        entry.links.unshift([guard.name,guard.href]);
+        guard.links.unshift([entry.name,entry.href]);
       }
       if ((placement?.socket || placement?.moving) && placement.drive) {
         for (const motor of equipment) {
           const output = references[motor.id].placement;
           if (output?.drive !== placement.drive || output.moving ||
               !['motor','servoJoint'].includes(output.kind)) continue;
-          entry.links.unshift([motor.name,'#view=helpers&helper=' + motor.id]);
-          motor.links.push([entry.name,'#view=helpers&helper=' + entry.id]);
+          entry.links.unshift([motor.name,motor.href]);
+          motor.links.push([entry.name,entry.href]);
         }
       }
       for (const [part,label] of Object.entries(placement?.relatedParts || {})) {
         linkPair(entry,partById.get(part),label);
-      }
-      const socket = helperById.get(entry.fitFor);
-      if (socket) {
-        socket.links.unshift(['Printable fit model','#view=helpers&helper=' + entry.id]);
-        entry.links.unshift(['Wired socket & wiring','#view=helpers&helper=' + socket.id]);
       }
       const options = placement?.mounts || (placement?.mount ? [placement] : []);
       for (const option of options) {
@@ -297,7 +335,10 @@ const DeckCatalog = (() => {
     return {
       parts:{...library('parts', 'Part', components, ['model']), trimReplacements},
       models:library('models', 'Model', models(assemblies, files, variants, references, mechanics, helperAliases, previews)),
-      helpers:{...library('helpers', 'Helper', equipment), helperAliases}
+      construction:{...library('construction', 'Construction', equipment.filter(item => item.section === 'construction')),
+        param:'helper', helperAliases},
+      electronics:{...library('electronics', 'Electronics', equipment.filter(item => item.section === 'electronics')),
+        param:'helper', helperAliases}
     };
   }
 

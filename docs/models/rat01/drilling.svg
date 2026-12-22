@@ -113,8 +113,8 @@
 <g transform="translate(10 3.6)" stroke="#bf3800"><circle r="1.9"/><path d="M-1 0h2 M0 -1v2"/></g>
 </g>
 <text x="99" y="230">20 mm pitch   /   3.6 mm from the front edge</text>
-<text x="99" y="237">2 × Ø3.8   /   4.8 mm deep   /   M3 × 4 inserts</text>
-<text x="12" y="256">Use a depth stop. Check pilot size and retention on a sample of the same material.</text>
+<text x="99" y="237">Ø3.8 × 4.8 mm is too small for M3 × 5.7 mm</text>
+<text x="12" y="256">Use these centers only. Revise the floor for Ø4 mm bores at least 6.7 mm deep.</text>
 <text x="12" y="264">Fit the two low heads from underneath. Point the dome forward and down for driving.</text>
 <text x="12" y="291">Orange = new cuts     /     Dashed = existing holes for alignment     /     Keep the top edges up.</text>
 </svg>

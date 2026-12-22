@@ -73,7 +73,7 @@ def generate():
     path = ROOT / 'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
-        name=NAME, facetName='Electronics', spec='21.2 × 16.4 × 3.3 mm · I²C',
+        name=NAME, facetName='Sensors', spec='21.2 × 16.4 × 3.3 mm · I²C',
         description='Measures acceleration and rotation on three axes each. Fix the board rigidly to the chassis to track tilt and turns. Leave space for an eight-pin header.',
         previewRotation=[8, 0, 6], source=SOURCE, credit='Deck2000 · Original geometry based on the Addicore GY-521',
         license='Mesh notes', changes='Estimated hole centers, bore sizes and component positions. Check your board before printing.',

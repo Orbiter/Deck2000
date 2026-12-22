@@ -1,0 +1,15 @@
+ESP-12E - ESP8266 WiFi Serial Module
+
+Original procedural mesh by Deck2000 in tools/esp12e.py. See project
+terms for reuse. No third-party CAD files or images are included.
+
+The supplied photo and BerryBase listing identify the module.
+https://www.berrybase.de/en/detail/019234a3c10d704bbe636b8f7ac099e8
+
+Ai-Thinker's ESP-12E drawing specifies 16 × 24 × 3 mm with 22 contacts
+on 2 mm pitch. These dimensions take precedence over the 17 × 12 mm
+size in the shop listing. The shield, markings, antenna, status LED and
+castellations are illustrative. This mesh is for placement, not PCB layout.
+Verify the actual solder footprint and antenna keep-out on your revision.
+https://docs.ai-thinker.com/_media/esp8266/docs/esp12e_datasheet.pdf
+https://www.espressif.com/sites/default/files/documentation/esp8266_hardware_design_guidelines_en.pdf

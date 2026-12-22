@@ -1,0 +1,909 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "deck9-case",
+  "name": "Deck 9 · Compact enclosure",
+  "units": "mm",
+  "description": "236 × 160 × 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 × 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, −7), touch board at (2, −48) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor, then the 80 + 60 + 80 mm modules at each end with two M3 × 6 screws per module. Put the USB window at rear left and the cable opening at rear center. Flip the front right vent so its upper hole faces the corner.",
+  "instances": [
+    {
+      "id": "right",
+      "part": "mount_deck9_side_040_160_019",
+      "position": [
+        96,
+        0,
+        -0.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#f4a51e"
+    },
+    {
+      "id": "left",
+      "part": "mount_deck9_side_040_160_019",
+      "position": [
+        -96,
+        0,
+        -0.5
+      ],
+      "rotation": [
+        0,
+        0,
+        180
+      ],
+      "color": "#f4a51e"
+    },
+    {
+      "id": "lower",
+      "part": "strut_holes-a_nut-f_200_10_10",
+      "position": [
+        0,
+        -75,
+        -5
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "color": "#354450"
+    },
+    {
+      "id": "upper",
+      "part": "strut_holes-a_nut-f_200_10_10",
+      "position": [
+        0,
+        75,
+        -5
+      ],
+      "rotation": [
+        -90,
+        0,
+        180
+      ],
+      "color": "#354450"
+    },
+    {
+      "id": "tray",
+      "part": "mount_deck9_tray_192_145_03",
+      "position": [
+        0,
+        0,
+        -5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#24303b"
+    },
+    {
+      "id": "nameplate",
+      "part": "decor_deck2000_080_010_002",
+      "position": [
+        0,
+        -75,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "monitor",
+      "helper": "display_hdmi_9inch_pcb800168_compact",
+      "position": [
+        0,
+        0.3,
+        -5.6055
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "pi",
+      "helper": "electronics_raspberry_pi_4b",
+      "position": [
+        -67.375,
+        9.5,
+        -27.52
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ]
+    },
+    {
+      "id": "pi-cap-1",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        -90.5,
+        -31.0,
+        -19.39
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-cap-2",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        -90.5,
+        27.0,
+        -19.39
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-cap-3",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        -41.5,
+        -31.0,
+        -19.39
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "pi-cap-4",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        -41.5,
+        27.0,
+        -19.39
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery",
+      "helper": "electronics_18650_battery_shield_v8",
+      "position": [
+        65.275,
+        5.0,
+        -24.0
+      ],
+      "rotation": [
+        180,
+        0,
+        -90
+      ]
+    },
+    {
+      "id": "battery-cap-1",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        49.5,
+        -43.25,
+        -17.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-cap-2",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        49.5,
+        51.25,
+        -17.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-cap-3",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        82.5,
+        -43.25,
+        -17.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "battery-cap-4",
+      "helper": "screw_m2p5_06_small",
+      "position": [
+        82.5,
+        51.25,
+        -17.35
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#bdc9d4"
+    },
+    {
+      "id": "floor",
+      "part": "frame-b_holes-a_220_150_10",
+      "position": [
+        0,
+        0,
+        -46.5
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#354450"
+    },
+    {
+      "id": "left-wall",
+      "part": "plate_face-a_pi_040_150_074",
+      "position": [
+        -75,
+        0,
+        -30
+      ],
+      "rotation": [
+        90,
+        0,
+        -90
+      ],
+      "color": "#354450"
+    },
+    {
+      "id": "left-link-bottom",
+      "part": "connector_pad_25_10_03",
+      "position": [
+        -113.5,
+        50,
+        -7.5
+      ],
+      "rotation": [
+        -90,
+        90,
+        -90
+      ],
+      "color": "#687987"
+    },
+    {
+      "id": "left-link-top",
+      "part": "connector_pad_25_10_03",
+      "position": [
+        -113.5,
+        -50,
+        -7.5
+      ],
+      "rotation": [
+        -90,
+        90,
+        -90
+      ],
+      "color": "#687987"
+    },
+    {
+      "id": "right-wall",
+      "part": "plate_face-a_v8_040_150_066",
+      "position": [
+        79,
+        0,
+        -30
+      ],
+      "rotation": [
+        90,
+        0,
+        90
+      ],
+      "color": "#354450"
+    },
+    {
+      "id": "right-link-bottom",
+      "part": "connector_pad_25_10_03",
+      "position": [
+        113.5,
+        -50,
+        -7.5
+      ],
+      "rotation": [
+        -90,
+        90,
+        90
+      ],
+      "color": "#687987"
+    },
+    {
+      "id": "right-link-top",
+      "part": "connector_pad_25_10_03",
+      "position": [
+        113.5,
+        50,
+        -7.5
+      ],
+      "rotation": [
+        -90,
+        90,
+        90
+      ],
+      "color": "#687987"
+    },
+    {
+      "id": "front-center",
+      "part": "plate_face-a_vent_040_060_02",
+      "position": [
+        0,
+        -76,
+        -30
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#354450"
+    },
+    {
+      "id": "front-left",
+      "part": "plate_face-a_vent_040_080_02",
+      "position": [
+        -70,
+        -76,
+        -30
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#24303b"
+    },
+    {
+      "id": "front-right",
+      "part": "plate_face-a_vent_040_080_02",
+      "position": [
+        70,
+        -76,
+        -30
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "color": "#24303b"
+    },
+    {
+      "id": "rear-center",
+      "part": "plate_face-a_cable_040_060_02",
+      "position": [
+        0,
+        76,
+        -30
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "color": "#354450"
+    },
+    {
+      "id": "rear-left",
+      "part": "plate_face-a_usb_040_080_02",
+      "position": [
+        -70,
+        76,
+        -30
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "color": "#24303b"
+    },
+    {
+      "id": "rear-right",
+      "part": "plate_face-a_vent_040_080_02",
+      "position": [
+        70,
+        76,
+        -30
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ],
+      "color": "#24303b"
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "right-lower-inner",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "bottom-inner"
+        },
+        "seat": {
+          "instance": "lower",
+          "port": "yp-3"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_12"
+      },
+      {
+        "id": "right-lower-outer",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "bottom-outer"
+        },
+        "seat": {
+          "instance": "lower",
+          "port": "yp-4"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_12"
+      },
+      {
+        "id": "right-upper-inner",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "top-inner"
+        },
+        "seat": {
+          "instance": "upper",
+          "port": "yp-2"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_12"
+      },
+      {
+        "id": "right-upper-outer",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "top-outer"
+        },
+        "seat": {
+          "instance": "upper",
+          "port": "yp-1"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_12"
+      },
+      {
+        "id": "left-lower-inner",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "top-inner"
+        },
+        "seat": {
+          "instance": "lower",
+          "port": "yp-2"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_12"
+      },
+      {
+        "id": "left-lower-outer",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "top-outer"
+        },
+        "seat": {
+          "instance": "lower",
+          "port": "yp-1"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_12"
+      },
+      {
+        "id": "left-upper-inner",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "bottom-inner"
+        },
+        "seat": {
+          "instance": "upper",
+          "port": "yp-3"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_12"
+      },
+      {
+        "id": "left-upper-outer",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "bottom-outer"
+        },
+        "seat": {
+          "instance": "upper",
+          "port": "yp-4"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_12"
+      },
+      {
+        "id": "left-link-bottom-zp-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left-link-bottom",
+          "port": "zp-1"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "bracket-bottom"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-link-bottom-zp-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left-link-bottom",
+          "port": "zp-2"
+        },
+        "seat": {
+          "instance": "left-wall",
+          "port": "top-a"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-link-top-zp-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left-link-top",
+          "port": "zp-1"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "bracket-top"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-link-top-zp-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left-link-top",
+          "port": "zp-2"
+        },
+        "seat": {
+          "instance": "left-wall",
+          "port": "top-b"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-wall-low-a",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left-wall",
+          "port": "low-a"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "xp-25"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-wall-low-b",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left-wall",
+          "port": "low-b"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "xp-125"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-link-bottom-zp-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right-link-bottom",
+          "port": "zp-1"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "bracket-bottom"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-link-bottom-zp-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right-link-bottom",
+          "port": "zp-2"
+        },
+        "seat": {
+          "instance": "right-wall",
+          "port": "top-a"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-link-top-zp-1",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right-link-top",
+          "port": "zp-1"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "bracket-top"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-link-top-zp-2",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right-link-top",
+          "port": "zp-2"
+        },
+        "seat": {
+          "instance": "right-wall",
+          "port": "top-b"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-wall-low-a",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right-wall",
+          "port": "low-a"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "xn-125"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-wall-low-b",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right-wall",
+          "port": "low-b"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "xn-25"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "front-center-low-a",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-center",
+          "port": "low-a"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "yn-85"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "front-left-high",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-left",
+          "port": "high"
+        },
+        "seat": {
+          "instance": "left-wall",
+          "port": "end-b"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "front-left-low",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-left",
+          "port": "low"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "yn-75"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "front-center-low-b",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-center",
+          "port": "low-b"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "yn-135"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "front-right-high-back",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-right",
+          "port": "high-back"
+        },
+        "seat": {
+          "instance": "right-wall",
+          "port": "end-a"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "front-right-low-back",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "front-right",
+          "port": "low-back"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "yn-145"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-center-low-b",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-center",
+          "port": "low-b"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "yp-85"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-left-high",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-left",
+          "port": "high"
+        },
+        "seat": {
+          "instance": "left-wall",
+          "port": "end-a"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-left-low",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-left",
+          "port": "low"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "yp-75"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-center-low-a",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-center",
+          "port": "low-a"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "yp-135"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-right-high",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-right",
+          "port": "high"
+        },
+        "seat": {
+          "instance": "right-wall",
+          "port": "end-b"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "rear-right-low",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "rear-right",
+          "port": "low"
+        },
+        "seat": {
+          "instance": "floor",
+          "port": "yp-145"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
+}

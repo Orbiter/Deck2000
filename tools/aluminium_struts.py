@@ -49,7 +49,11 @@ def extrusion(length):
 
 
 def cube():
-    tool = cyl(1.5, 12) + Solid.cylinder(1.5, 1.5, 3, 32).translate((0, 0, 3.5))
+    # Circumscribe the nominal diameters so the polygon flats clear the shank and head.
+    sides = 96
+    scale = 1 / cos(pi / sides)
+    # Leave an estimated 1.5 mm flat seat at the beam end of each bore.
+    tool = cyl(1.5 * scale, 12, sides=sides) + cyl(3 * scale, 9, (0, 0, 1), sides)
     return box(10, 10, 10) - tool - tool.rotate((90, 0, 0)) - tool.rotate((0, 90, 0))
 
 
@@ -117,6 +121,13 @@ def bolt(length, style='square'):
     return (shank + head) - hexagon(2, 2).translate((0, 0, -1.6))
 
 
+def slot_nut_blank():
+    """Unbored sliding nut with its narrow face at Z = 0."""
+    section = prism([(-1.45, 0), (1.45, 0), (1.45, .9), (2.75, .9), (2.75, 1.7),
+                     (1.65, 2.8), (-1.65, 2.8), (-2.75, 1.7), (-2.75, .9), (-1.45, .9)], 9.5)
+    return section.rotate((90, 0, 90))
+
+
 def fasteners(add):
     uses = {
         'wing': 'Tighten by hand for panels that need frequent removal.',
@@ -143,9 +154,7 @@ def fasteners(add):
         knob -= cyl(.33, 3, (6, 0, 1.75), 8).rotate((0, 0, angle))
     add('nut_knurled_m3', 100382, 'M3 knurled nut', knob - cyl(1.5, 8), 'DIN 466 type thumb nut for tool-free adjustment.')
     add('washer_m3', 104230, 'M3 washer', ring(7, 3.2, .5), 'Washer for the M3 accessories.')
-    section = prism([(-1.45, 0), (1.45, 0), (1.45, .9), (2.75, .9), (2.75, 1.7),
-                     (1.65, 2.8), (-1.65, 2.8), (-2.75, 1.7), (-2.75, .9), (-1.45, .9)], 9.5)
-    tnut = section.rotate((90, 0, 90)) - cyl(1.5, 10)
+    tnut = slot_nut_blank() - cyl(1.5, 10)
     add('nut_slot_m3', 106096, 'M3 T-slot nut', tnut, 'Sliding nut for a 10 mm profile. Based on drawing 101619.', DRAWING)
 
 
@@ -170,9 +179,11 @@ def accessories(add):
     lug = cyl(3.5, 5).rotate((90, 0, 0)).translate((15, 2.5, 5))
     leaf += box(5, 5, 5, (12.5, 2.5, 2.5)) + lug
     leaf -= cyl(1.5, 8).rotate((90, 0, 0)).translate((15, 2.5, 5))
-    add('hinge_leaf', 101147, 'Hinge leaf', leaf, 'Use two opposing leaves with a 14 mm M3 pivot bolt and a locknut.', DRAWING, BLACK)
+    add('hinge_leaf', 101147, 'Hinge leaf', leaf, 'Use two opposing leaves with a 14 mm M3 pivot bolt and a locknut.', DRAWING, CLEAR)
     spacer = hexagon(5.5, 8) - cyl(1.5, 6, (0, 0, 2))
-    add('spacer_m3', 100539, 'M3 standoff · 8 mm', spacer + cyl(1.5, 5, (0, 0, -6.5)), '8 mm spacer body. External stud length is illustrative.', NOMINAL, '#b78c50')
+    add('spacer_m3', 100539, 'M3 standoff · 8 mm', spacer + cyl(1.5, 5, (0, 0, -6.5)),
+        '8 mm hex body with an M3 × 0.5 external stud and an M3 × 0.5 internal thread at the opposite end. The 5 mm stud length and 5 mm blind hole depth are illustrative.',
+        NOMINAL, '#b78c50')
     neck = cyl(2.5, 200) + cyl(1.5, 6, (0, 0, -103)) - cyl(1.5, 7, (0, 0, 98))
     add('gooseneck', 104117, 'Gooseneck · 200 mm', neck.rotate((0, 90, 0)), 'Straight reference pose. Flexible Ø5 mm arm with male and female M3 ends. End lengths estimated.', NOMINAL, BLACK)
 
@@ -202,7 +213,9 @@ def profiles(add):
             DRAWING, CLEAR, dict(kind='profile', length=length, endThread='M3', threadDepth=8),
             alternate_skus=(black,))
     add('cube_clear', 100270, 'Clear corner cube', cube(),
-        '10 mm aluminium junction with three perpendicular countersunk holes.', DRAWING, CLEAR,
+        '10 mm aluminium junction with three unthreaded Ø3 mm holes for M3 screws. '
+        'Each opposite face has a straight Ø6 mm opening for the screw head. '
+        'The flat seats are an estimated 1.5 mm thick.', NOMINAL, CLEAR,
         alternate_skus=(100988,))
 
 
@@ -247,7 +260,7 @@ def helper_facet(key):
         return 'moving-parts', 'Moving Parts'
     # Square and wing heads and sliding nuts depend on the 10 mm extrusion's slot.
     if key.startswith(('bolt_button_', 'bolt_countersunk_', 'bolt_set_', 'axle_')) or key in {
-        'nut_hex_m3', 'nut_lock_m3', 'nut_cap_m3', 'nut_knurled_m3', 'nut_eye_m3', 'washer_m3'
+        'nut_hex_m3', 'nut_lock_m3', 'nut_cap_m3', 'nut_knurled_m3', 'nut_eye_m3', 'washer_m3', 'spacer_m3'
     }:
         return 'screw', 'Screws & Nuts'
     return None, 'Aluminium Struts'

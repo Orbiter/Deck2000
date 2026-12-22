@@ -12,6 +12,15 @@ const DeckWiring = (() => {
   const piDocs = 'https://www.raspberrypi.com/documentation/';
   const piPower = ['Pi power supplies',piDocs+'computers/getting-started.html'];
   const hosts = {};
+  hosts.electronics_arduino_nano_v3 = {
+    name:'Nano V3.0', nano:true, usb:'Mini-B USB', supply:'5 V USB', dcInput:'5V',
+    summary:'Classic ATmega328P Nano with 5 V GPIO. Select Arduino Nano and ATmega328P in Arduino AVR Boards. Test Blink on D13 over Mini-B USB. Limit each I/O pin to 20 mA and the USB-powered 3V3 output to 50 mA total. A6 and A7 are analog inputs only.',
+    v:'3V3', five:'5V', g:'GND', sda:'A4', scl:'A5', tx:'D7', rx:'D8',
+    a:'D9', b:'D10', c:'D3', d:'D5', pixelPin:9,
+    bus:'In Arduino select Nano with ATmega328P. Use Wire.begin() on A4 (SDA) and A5 (SCL). Set Wire.setClock(100000) and run an I²C scanner.',
+    docs:[['Nano pinout','https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf'],
+      ['Classic Nano','https://docs.arduino.cc/hardware/nano/']]
+  };
   function pi(id, name, amps, usb, camera, display) {
     const zero = id === 'zero2w';
     hosts['electronics_raspberry_pi_'+id] = {
@@ -22,6 +31,7 @@ const DeckWiring = (() => {
       summary:'Linux computer with a 40-pin, 3.3 V GPIO interface. '+(zero ? 'Solder a 2 × 20 header before using GPIO. ' : '')+
         'GPIO numbers use BCM numbering. Pin numbers refer to the physical header.',
       five:'5 V · pin 2', v:'3V3 · pin 1', g:'GND · pin 6', sda:'GPIO2 · pin 3', scl:'GPIO3 · pin 5',
+      tx:'GPIO14 · pin 8', rx:'GPIO15 · pin 10',
       a:'GPIO18 · pin 12', b:'GPIO23 · pin 16', c:'GPIO24 · pin 18', d:'GPIO25 · pin 22',
       bus:'Enable I²C in raspi-config under Interface Options. Use bus 1. Check a single connected module with i2cdetect -y 1 from i2c-tools.',
       docs:[['GPIO reference',piDocs+'computers/raspberry-pi.html'],piPower]
@@ -37,6 +47,7 @@ const DeckWiring = (() => {
     dcInput:'VSYS · pin 39',
     summary:'RP2350 microcontroller with 3.3 V logic. Solder two 20-pin headers or wire to the pads. Use 3V3 OUT for small sensors. Leave 3V3_EN alone.',
     five:'VBUS · pin 40', v:'3V3 OUT · pin 36', g:'GND · pin 8', sda:'GP4 · pin 6', scl:'GP5 · pin 7',
+    tx:'GP0 · pin 1', rx:'GP1 · pin 2',
     a:'GP6 · pin 9', b:'GP7 · pin 10', c:'GP8 · pin 11', d:'GP9 · pin 12', pixelPin:6,
     bus:'In MicroPython use machine.I2C(0, sda=machine.Pin(4), scl=machine.Pin(5), freq=100000). Call scan() on this bus.',
     docs:[['Pico 2 pinout','https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008301-DS-1-Pico-2-Pinout.pdf']]
@@ -45,21 +56,74 @@ const DeckWiring = (() => {
     name:'ESP32-S3', usb:'USB-to-UART', supply:'5 V Micro-USB',
     dcInput:'5V',
     summary:'Wi-Fi and Bluetooth LE microcontroller with 3.3 V GPIO. Use the USB-to-UART port for initial programming. The numbers printed on the headers are GPIO numbers.',
+    tx:'GPIO17', rx:'GPIO18',
     v:'3V3', g:'G · GND', sda:'GPIO8', scl:'GPIO9', a:'GPIO4', b:'GPIO5', c:'GPIO6', d:'GPIO7', pixelPin:4,
     bus:'In Arduino include Wire.h and start Wire.begin(8, 9, 100000). Run an I²C scanner with the same pins.',
     docs:[['Espressif pinout','https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html']]
   };
-  hosts.electronics_d1_mini_esp8266_usb_c = {
-    name:'D1 Mini', usb:'USB-C', supply:'5 V USB',
-    dcInput:'5V',
-    summary:'ESP8266 Wi-Fi controller with 3.3 V GPIO. Solder the two header rows. Use the D labels on the board or the corresponding GPIO numbers in firmware.',
-    v:'3V3', g:'GND', sda:'D2 · GPIO4', scl:'D1 · GPIO5',
+  const esp8266 = {
+    esp8266:true, sda:'D2 · GPIO4', scl:'D1 · GPIO5',
+    tx:'D5 · GPIO14', rx:'D6 · GPIO12',
     a:'D5 · GPIO14', b:'D6 · GPIO12', c:'D7 · GPIO13', d:'D2 · GPIO4', pixelPin:14,
-    bus:'In Arduino include Wire.h and start Wire.begin(D2, D1). Set Wire.setClock(100000) and run an I²C scanner.',
+    bus:'In Arduino include Wire.h and start Wire.begin(D2, D1). Set Wire.setClock(100000) and run an I²C scanner.'
+  };
+  hosts.electronics_d1_mini_esp8266_usb_c = {
+    ...esp8266, name:'D1 Mini', usb:'USB-C', supply:'5 V USB',
+    dcInput:'5V', v:'3V3', g:'GND',
+    summary:'ESP8266 Wi-Fi controller with 3.3 V GPIO. Solder the two header rows. Use the D labels on the board or the corresponding GPIO numbers in firmware.',
     docs:[['D1 pinout','https://docs.wemos.cc/en/latest/d1/d1_mini_3.1.0.html']]
   };
+  hosts.electronics_d1_mini_lite_esp8285 = {
+    ...esp8266, lite:true, name:'D1 Mini Lite', usb:'Micro-USB', supply:'5 V USB',
+    dcInput:'5V', v:'3V3', g:'GND',
+    summary:'ESP8285 with 1 MB flash and a CH340 USB bridge. Use a Micro-B data cable. In the ESP8266 Arduino core select LOLIN(WEMOS) D1 mini Lite and upload Blink to check the D4 LED. Solder headers before using jumper wires. Use 3.3 V logic, stay below 12 mA per GPIO and limit A0 to 3.2 V. Keep D3, D4 and D8 free during boot.',
+    docs:[['Lite pinout','https://docs.wemos.cc/en/latest/d1/d1_mini_lite.html'],
+      ['Lite schematic','https://docs.wemos.cc/en/latest/_static/files/sch_d1_mini_lite_v1.0.0.pdf'],
+      ['ESP8285 limits','https://documentation.espressif.com/0a-esp8285_datasheet_en.pdf']]
+  };
+  hosts.electronics_nodemcu_lolin_v3 = {
+    ...esp8266, lolin:true, name:'NodeMCU LoLin V3', usb:'Micro-USB', supply:'5 V USB · 1 A recommended',
+    dcInput:'VIN · 5 V in', five:'VU · USB 5 V', v:'3V · 3.3 V', g:'G · GND',
+    summary:'ESP8266 ESP-12F with CH340G. In the ESP8266 Arduino core select NodeMCU 1.0 (ESP-12E Module). Upload WiFiScan over Micro-USB and open Serial Monitor at 115200 baud. Keep GPIO at 3.3 V and below 12 mA per pin. Leave flash pins S3 through SK and boot pins D3, D4 and D8 free. Use regulated 5 V at VIN only with USB unplugged. VU is USB power out on this revision.',
+    docs:[['LoLin V3 pinout','https://olerast.com/en/tools/pinout/nodemcu-v3-lolin'],
+      ['ESP8266 Arduino core','https://arduino-esp8266.readthedocs.io/en/stable/boards.html'],
+      ['ESP8266EX limits','https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf']]
+  };
 
-  // Only for low-current 5 V breakouts and USB-powered controllers.
+  hosts.electronics_esp12e_esp8266 = {
+    name:'ESP-12E', esp8266:true, bare:true, supply:'Regulated 3.3 V · ≥500 mA plus peripherals',
+    dcInput:'VCC', v:'VCC', g:'GND', sda:'GPIO4', scl:'GPIO5',
+    tx:'GPIO14', rx:'GPIO12', a:'GPIO14', b:'GPIO12', c:'GPIO13', d:'GPIO4', pixelPin:14,
+    summary:'Bare ESP8266 module. Solder it to a carrier with the antenna clear of metal. It has no USB port or voltage regulator. Use 3.3 V logic, keep GPIO loads below 12 mA per pin and limit ADC to 1 V. Leave all six flash pads on the short edge free.',
+    bus:'In Arduino include Wire.h and start Wire.begin(4, 5). Set Wire.setClock(100000) and run an I²C scanner.',
+    docs:[['ESP-12E pinout','https://docs.ai-thinker.com/_media/esp8266/docs/esp12e_datasheet.pdf'],
+      ['Power and layout','https://www.espressif.com/sites/default/files/documentation/esp8266_hardware_design_guidelines_en.pdf'],
+      ['Boot and upload','https://arduino-esp8266.readthedocs.io/en/latest/boards.html'],
+      ['ESP8266EX limits','https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf']]
+  };
+
+  function esp12Setup(h,plan) {
+    const regulator = plan.regulator;
+    return {...plan,supply:h.supply,
+      caution:'VCC is the shared regulated 3.3 V input. Never apply 5 V to the module. '+(plan.caution || ''),
+      blocks:[...plan.blocks,
+        block(h.name,'Same supply',power(h.v,'3.3 V'),ground(h.g,'GND'),
+          ...['RST','EN','GPIO0','GPIO2'].map(pin=>power(pin,'3.3 V via 10 kΩ')),
+          ground('GPIO15','GND via 10 kΩ')),
+        block(h.name,'3.3 V UART',wire('TXD','RX'),wire('RXD','TX'),ground(h.g,'GND'))],
+      steps:[
+        'Prepare the ESP-12E carrier first. Fit one 10 kΩ resistor per pull shown, plus 10 µF and 100 nF in parallel across VCC and GND close to the module. Check the rail under load before connecting VCC.',
+        ...(regulator ? plan.steps : []),
+        'Use a 3.3 V logic serial adapter with its power pin disconnected. With AT firmware, start normally and send AT with CRLF at the firmware baud rate. Expect OK.',
+        'Flashing your own program replaces AT firmware. For Arduino select Generic ESP8266 Module and match the flash size. To upload, hold GPIO0 low while pulsing RST to ground, then release GPIO0. Reset again to run. Use GPIO numbers and leave the six flash pads free.',
+        ...(regulator ? [] : plan.steps)]
+    };
+  }
+  const wirePins=h=>h.nano ? '' : h.bare ? '4, 5' : h.esp8266 ? 'D2, D1' : '8, 9';
+  const powerController=h=>h.bare ? 'Power the ESP-12E from regulated 3.3 V' : 'Power the controller over USB';
+  const needsRegulator=()=>unsupported('The ESP-12E has no USB port or onboard regulator. Do not connect 5 V to VCC. Add a regulated 3.3 V supply rated for at least 500 mA plus peripherals.');
+
+  // Only for low-current 5 V breakouts.
   function sensorPower(h) {
     return [power('VCC',h.five || 'External 5 V'),ground('GND',h.five ? h.g : h.g+' and supply −')];
   }
@@ -83,9 +147,453 @@ const DeckWiring = (() => {
         'Start with the board empty and row 1 at the top. In continuity mode, check that A1 connects to E1. F1 and A2 should each be isolated from A1.',
         'Check each left rail for continuity between the two holes you plan to use. Red and blue must be isolated. The right pair stays unused.',
         'Wire the rails and jumpers using separate holes on each rail. Fit the resistor and LED. B5 connects to C5 through the clip under row 5. C6 returns to ground through A6.',
-        'Power the controller over USB. The red LED should light steadily. If it stays dark, disconnect power and check the LED polarity, row numbers and rail connections.'
+        powerController(h)+'. The red LED should light steadily. If it stays dark, disconnect power and check the LED polarity, row numbers and rail connections.'
       ],
       docs:[['Breadboard layout','https://learn.adafruit.com/breadboards-for-beginners?view=all']]
+    })
+  };
+  function thresholdTest(h,{event,activeLow,sampleUs}) {
+    if (h.pi) return {title:'Python 3 · gpiozero',code:`from gpiozero import DigitalInputDevice
+from signal import pause
+
+sensor = DigitalInputDevice(18, pull_up=${activeLow?'True':'False'})
+sensor.when_activated = lambda: print("${event}")
+print("Ready")
+pause()`};
+    if (h.name==='Pico 2') return {title:'MicroPython · GP6',code:`from machine import Pin
+from time import sleep_us
+
+sensor = Pin(6, Pin.IN)
+previous = sensor.value()
+print("Ready")
+while True:
+    current = sensor.value()
+    if ${activeLow?'not current and previous':'current and not previous'}:
+        print("${event}")
+    previous = current
+    sleep_us(${sampleUs})`};
+    return {title:'Arduino · digital input',code:`const int sensorPin = ${h.pixelPin};
+int previous;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(sensorPin, INPUT);
+  previous = digitalRead(sensorPin);
+  Serial.println("Ready");
+}
+
+void loop() {
+  int current = digitalRead(sensorPin);
+  if (current == ${activeLow?'LOW':'HIGH'} && previous == ${activeLow?'HIGH':'LOW'})
+    Serial.println("${event}");
+  previous = current;
+  delayMicroseconds(${sampleUs});
+}`};
+  }
+  devices.electronics_hc_sr501 = {
+    name:'HC-SR501', type:'PIR · digital · active HIGH',
+    summary:'Passive infrared motion detector. The lens divides the field of view into zones. A warm object moving across them raises OUT. The two trimmers set sensitivity and how long OUT stays HIGH.',
+    connect:h=>({
+      caution:'Use regulated 5 V on VCC. The listed board accepts 4.5–20 V and specifies less than 50 µA supply current. OUT is a 0/3.3 V logic signal. Connect it only to an input. Never apply the supply voltage to GPIO.',
+      blocks:[block('HC-SR501',h.name+(h.five?'':' / supply'),...sensorPower(h),wire('OUT',h.a))],
+      steps:[
+        'View the rear of the board with the two orange trimmers at the top. Check the bottom header against the markings on your revision. The illustrated order is VCC, OUT, GND from left to right.',
+        'Set the jumper to H for repeat triggering. Turn the left trimmer (T) toward minimum delay and set the right one (S) near midrange. Keep the white lens clear of obstructions and direct sunlight.',
+        'Configure '+h.a+' as a digital input. '+(h.five?'Power VCC from '+h.five+'.':'Use a separate regulated 5 V supply for the sensor. Join its negative terminal to controller GND. Keep the positive rails separate.'),
+        (h.pi?'Install python3-gpiozero and run the example using BCM numbering. ':h.name==='Pico 2'?'Run the example in the MicroPython console. ':'Upload the sketch and open Serial Monitor at 115200 baud. ')+
+          'Allow 60 seconds after power-up for stabilization. Ignore any Motion messages during this time.',
+        'Walk across the lens. Expect Motion once each time OUT rises. In H mode movement restarts the delay. Stand still until OUT drops, then move again. For a fixed pulse per trigger, power down and move the jumper to L.'
+      ],
+      example:thresholdTest(h,{event:'Motion',activeLow:false,sampleUs:5000}),
+      docs:[['HC-SR501 specifications','https://www.rasppishop.de/PIR-Infrarot-Bewegungssensor-PIR-Sensor-HC-SR501'],
+        ['Pinout and adjustments','https://smartxpwiki.ewi.utwente.nl/lib/exe/fetch.php?media=hc-sr501_passive_infrared_pir_motion_sensor.pdf']]
+    })
+  };
+  devices.electronics_sound_lm393 = {
+    name:'LM393 sound sensor', type:'Digital · active LOW',
+    summary:'The electret microphone detects sounds above an adjustable threshold. The trigger LED lights and OUT goes LOW. This three-pin board reports events only, with no audio or calibrated decibel output.',
+    connect:h=>({
+      caution:'Use '+(h.nano?'5 V on the classic Nano.':'3.3 V for VCC and GPIO. Keep 5 V off the input.')+
+        ' DHM gives no maximum module current. Power it from a supply rail with sufficient capacity. Use OUT only as a logic signal.',
+      blocks:[block('LM393 sound sensor',h.name,wire('OUT',h.a),ground('GND',h.g),power('VCC',h.nano?h.five:h.v))],
+      steps:[
+        'With power off, face the component side toward you and the microphone up. Check the three pins from left to right against the markings. They should read OUT, GND, VCC.',
+        'Connect OUT to '+h.a+' as a digital input. '+powerController(h)+' and check that the power LED lights. Leave the microphone opening clear.',
+        'In a quiet room, adjust the blue trimmer until the trigger LED stays off. Turn clockwise for greater sensitivity or counterclockwise for less on the DHM board.',
+        (h.pi?'Install python3-gpiozero and run the example using BCM numbering. ':h.name==='Pico 2'?'Run the example in the MicroPython console. ':'Upload the sketch and open Serial Monitor at 115200 baud. ')+
+          'After Ready, clap near the microphone. The trigger LED should flash and the console should print Sound on a falling edge. One clap can produce several pulses.'
+      ],
+      example:thresholdTest(h,{event:'Sound',activeLow:true,sampleUs:100}),
+      docs:[['DHM sound detector','https://www.dhm-online.com/en/arduino-modules/2060-sound-detection-sensor-module-arduino-pic-pi-lm393.html']]
+    })
+  };
+  devices.electronics_grove_piezo_vibration = {
+    name:'Grove Piezo', type:'Digital · active HIGH',
+    summary:'Seeed Studio 101020031 detects motion of an LDT0-028 piezo film. The comparator drives OUT high when vibration crosses the threshold set by R6. Each pulse signals a vibration event.',
+    connect:h=>({
+      caution:'Use '+(h.nano?'5 V with the classic Nano.':'3.3 V for both the board and GPIO. Keep 5 V off the input.')+
+        ' Power the board from the supply rail. Seeed does not specify a module current limit in the guide. Connect only the conditioned OUT signal to GPIO. The raw film can generate high voltage when bent.',
+      blocks:[block('J2 · Grove cable',h.name,wire('OUT · yellow',h.a),
+        power('VCC · red',h.nano?h.five:h.v),ground('GND · black',h.g))],
+      steps:[
+        'Plug the two-contact LDT0-028 element into J1. Secure the board and leave the flexible end free to vibrate. Keep the R6 screw accessible.',
+        'Use a keyed Grove-to-jumper cable on J2. Leave the white NC lead disconnected. Match the other three leads to the board labels.',
+        (h.pi?'Install python3-gpiozero and run the example using BCM numbering. ':h.name==='Pico 2'?'Run the example in the MicroPython console. ':'Open the serial monitor at 115200 baud and run the sketch. ')+
+          'After Ready, gently tap the support. Expect Vibration on each rising edge. A single tap may cause several pulses.',
+        'If it triggers while still, turn R6 clockwise a little to raise the threshold. If taps give no response, check J1 and lower the threshold in small steps.'
+      ],
+      example:thresholdTest(h,{event:'Vibration',activeLow:false,sampleUs:1000}),
+      docs:[['Seeed sensor guide','https://wiki.seeedstudio.com/Grove-Piezo_Vibration_Sensor/'],
+        ['Grove cable colors','https://wiki.seeedstudio.com/Grove_System/'],
+        ['Piezo film','https://files.seeedstudio.com/wiki/Grove-Piezo_Vibration_Sensor/res/Piezo_Vibration_Sensor.pdf']]
+    })
+  };
+  function ads1115Test(h) {
+    // Config 0xC383 starts one A0-to-GND conversion at ±4.096 V, 128 SPS.
+    if (h.pi || h.name==='Pico 2') {
+      const setup = h.pi ? `from smbus2 import SMBus
+bus = SMBus(1)` : `from machine import I2C, Pin
+bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)`;
+      const write = h.pi ? 'write_i2c_block_data' : 'writeto_mem';
+      const read = h.pi ? 'read_i2c_block_data' : 'readfrom_mem';
+      return {title:h.pi?'Python 3 · smbus2':'MicroPython · I²C0',code:`from time import sleep
+${setup}
+
+addr = 0x48
+while True:
+    # A0 against GND, ±4.096 V, single shot at 128 SPS
+    bus.${write}(addr, 0x01, bytes([0xC3, 0x83]))
+    sleep(0.012)
+    hi, lo = bus.${read}(addr, 0x00, 2)
+    raw = (hi << 8) | lo
+    if raw >= 32768:
+        raw -= 65536
+    print("A0", raw * 0.000125, "V")
+    sleep(0.5)`};
+    }
+    return {title:'Arduino · Serial Monitor at 115200 baud',code:`#include <Wire.h>
+const uint8_t addr = 0x48;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(${wirePins(h)});
+  Wire.setClock(100000);
+}
+
+bool readA0(int16_t &raw) {
+  Wire.beginTransmission(addr);
+  Wire.write(0x01);  // Config register
+  Wire.write(0xC3);  // A0 against GND, ±4.096 V, single shot
+  Wire.write(0x83);  // 128 SPS, comparator off
+  if (Wire.endTransmission()) return false;
+  delay(12);
+  Wire.beginTransmission(addr);
+  Wire.write(0x00);  // Conversion register
+  if (Wire.endTransmission()) return false;
+  if (Wire.requestFrom(addr, uint8_t(2)) != 2) return false;
+  uint16_t highByteValue = uint16_t(Wire.read()) << 8;
+  raw = int16_t(highByteValue | Wire.read());
+  return true;
+}
+
+void loop() {
+  int16_t raw;
+  if (readA0(raw)) {
+    Serial.print("A0 ");
+    Serial.print(raw * 0.000125, 4);
+    Serial.println(" V");
+  } else {
+    Serial.println("Check wiring and address");
+  }
+  delay(500);
+}`};
+  }
+  devices.electronics_ads1115 = {
+    name:'ADS1115', type:'16-bit ADC · I²C · 0x48–0x4B',
+    summary:'Analog-to-digital converter with programmable gain. Read four single-ended inputs or two differential pairs, one conversion at a time at up to 860 samples per second.',
+    connect:h=>({
+      caution:'The chip accepts a 2–5.5 V supply and typically draws 150 µA while converting, plus board and pull-up current. Use 3.3 V for VDD and the module side of I²C. Keep every analog input between GND and VDD even with the ±4.096 V range selected.',
+      blocks:[block('ADS1115',h.name,...bus(h,'VDD')),
+        block('ADS1115','Test divider',power('VDD','3.3 V'),ground('GND','GND'),
+          ground('ADDR','GND'),wire('A0','Midpoint'))],
+      steps:[
+        'Solder wires or a 2.54 mm header to the pads. Connect ADDR to GND for address 0x48. Leave ALRT and A1–A3 open. '+i2c,
+        'Connect two 10 kΩ resistors in series between VDD and GND. Connect their midpoint to A0. Use the same supply and ground as the module.',
+        h.bus+' Look for 0x48.'+(h.pi?' Install python3-smbus2 for the example.':''),
+        'Run the example. At 128 samples per second, each single conversion takes about 8 ms. The example waits 12 ms and scales the signed result by 125 µV per count. Expect about 1.65 V on A0.',
+        'To check zero, switch off, move A0 from the midpoint to GND and restart. Expect close to 0 V. Disconnect the divider before attaching a sensor.'
+      ],
+      example:ads1115Test(h),
+      docs:[['ADS1115-M board drawing','https://www.hestore.eu/en/prod_getfile.php?id=16090#page=2'],
+        ['TI ADS1115 datasheet','https://www.ti.com/lit/ds/symlink/ads1115.pdf']]
+    })
+  };
+  function lightTest(h) {
+    if (h.pi) return {title:'Python 3 · smbus2',code:`from smbus2 import SMBus, i2c_msg
+from time import sleep
+
+addr = 0x23
+with SMBus(1) as bus:
+    bus.write_byte(addr, 0x01)
+    bus.write_byte(addr, 0x10)
+    while True:
+        sleep(0.5)
+        data = i2c_msg.read(addr, 2)
+        bus.i2c_rdwr(data)
+        hi, lo = list(data)
+        print((hi * 256 + lo) / 1.2, "lx")`};
+    if (h.name==='Pico 2') return {title:'MicroPython · I²C0',code:`from machine import I2C, Pin
+from time import sleep_ms
+
+bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)
+addr = 0x23
+bus.writeto(addr, bytes([0x01]))
+bus.writeto(addr, bytes([0x10]))
+while True:
+    sleep_ms(500)
+    hi, lo = bus.readfrom(addr, 2)
+    print((hi * 256 + lo) / 1.2, "lx")`};
+    return {title:'Arduino · Serial Monitor at 115200 baud',code:`#include <Wire.h>
+const uint8_t addr = 0x23;
+
+void command(uint8_t value) {
+  Wire.beginTransmission(addr);
+  Wire.write(value);
+  Wire.endTransmission();
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(${wirePins(h)});
+  Wire.setClock(100000);
+  command(0x01);
+  command(0x10);
+}
+
+void loop() {
+  delay(500);
+  if (Wire.requestFrom(addr, uint8_t(2)) == 2) {
+    uint16_t raw = uint16_t(Wire.read()) << 8;
+    raw |= Wire.read();
+    Serial.print(raw / 1.2);
+    Serial.println(" lx");
+  } else {
+    Serial.println("Check wiring and address");
+  }
+}`};
+  }
+  devices.electronics_bh1750_gy302 = {
+    name:'BH1750 · GY-302', type:'I²C · 0x23 / 0x5C',
+    summary:'Digital ambient light sensor. The BH1750FVI measures illuminance in lux through the window on top of the GY-302 board.',
+    connect:h=>({
+      caution:'Use 3.3 V for VCC and I²C. Keep 5 V off SDA, SCL and ADDR. At 100 lx the chip draws 120 µA typical and 190 µA maximum under datasheet conditions. The regulator and pull-ups draw additional current.',
+      blocks:[block('GY-302',h.name,...bus(h))],
+      steps:[
+        'Solder the five-pin header or wire directly to the pads. Keep the optical window clear. '+i2c,
+        'Leave ADDR open on this module for 0x23. To use a second GY-302, connect its ADDR to 3.3 V with power off and use 0x5C for that board.',
+        h.bus+' Check for 0x23.'+(h.pi ? ' Install python3-smbus2 for the example.' : ''),
+        'Run the example in room light. It sends 0x01 to power on and 0x10 for continuous high resolution. Allow at least 180 ms before the first read. At default sensitivity, divide the two-byte value (high byte first) by 1.2 for lux.',
+        'Shade the sensor with your hand, then uncover it. The readings should fall and rise again.'
+      ],
+      example:lightTest(h),
+      docs:[['GY-302 pinout and setup','https://www.nznelectronics.co.nz/apps/nzn/doc/bh1750-gy-302-light-sensor-module-digital-lux-i2c-3v-to-5v/46239850070112'],
+        ['ROHM BH1750FVI datasheet','https://s3.amazonaws.com/snapeda/datasheet/BH1750FVI_ROHM_Semiconductor.pdf']]
+    })
+  };
+  function compassTest(h) {
+    if (!h.pi && h.name!=='Pico 2') return {title:'Arduino · Serial Monitor at 115200 baud',code:`#include <Wire.h>
+#include <math.h>
+
+const uint8_t addr = 0x0D;
+
+bool configure(uint8_t reg, uint8_t value) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  Wire.write(value);
+  return Wire.endTransmission() == 0;
+}
+
+bool readBytes(uint8_t reg, uint8_t count) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  return Wire.endTransmission(false) == 0 &&
+         Wire.requestFrom(addr, count) == count;
+}
+
+int16_t axis() {
+  uint16_t lo = Wire.read();
+  return int16_t(lo | (uint16_t(Wire.read()) << 8));
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(${wirePins(h)});
+  Wire.setClock(100000);
+  if (!configure(0x0B, 0x01) || !configure(0x09, 0x01)) {
+    Serial.println("Check QMC5883L at 0x0D");
+    while (true) delay(1000);
+  }
+}
+
+void loop() {
+  delay(100);
+  if (!readBytes(0x06, 1)) return;
+  uint8_t status = Wire.read();
+  if (!(status & 1) || !readBytes(0x00, 6)) return;
+  int16_t x = axis(), y = axis(), z = axis();
+  if (status & 2) {
+    Serial.println("Overflow");
+    return;
+  }
+  Serial.print("XYZ uT  ");
+  Serial.print(x / 120.0); Serial.print("  ");
+  Serial.print(y / 120.0); Serial.print("  ");
+  Serial.print(z / 120.0);
+  if (x || y) {
+    float angle = atan2(y, x) * 180.0 / PI;
+    Serial.print("  XY deg  ");
+    Serial.print(angle < 0 ? angle + 360 : angle);
+  }
+  Serial.println();
+}`};
+    const setup = h.pi ? `from smbus2 import SMBus
+bus = SMBus(1)
+def read(reg, n):
+    return bytes(bus.read_i2c_block_data(0x0D, reg, n))
+def write(reg, value):
+    bus.write_byte_data(0x0D, reg, value)` :
+      `from machine import I2C, Pin
+bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)
+def read(reg, n):
+    return bus.readfrom_mem(0x0D, reg, n)
+def write(reg, value):
+    bus.writeto_mem(0x0D, reg, bytes([value]))`;
+    return {title:h.pi?'Python 3 · smbus2':'MicroPython · I²C0',code:`from math import atan2, pi
+from struct import unpack
+from time import sleep
+${setup}
+
+write(0x0B, 0x01)  # set/reset period
+write(0x09, 0x01)  # continuous, 10 Hz, +/-2 G
+while True:
+    sleep(0.1)
+    status = read(0x06, 1)[0]
+    if not (status & 1):
+        continue
+    x, y, z = unpack("<hhh", read(0x00, 6))
+    if status & 2:
+        print("Overflow")
+        continue
+    angle = (atan2(y, x) * 180 / pi) % 360 if x or y else None
+    print("XYZ uT", x / 120, y / 120, z / 120, "XY deg", angle)`};
+  }
+  devices.electronics_gy271_qmc5883l = {
+    name:'GY-271 · QMC5883L', type:'I²C · 0x0D',
+    summary:'The QMC5883L measures the magnetic field along three axes. The example displays X, Y and Z in microtesla and the uncalibrated field angle from +X toward +Y.',
+    connect:h=>({
+      caution:'The module accepts 3.3–5 V at VCC. Use 3.3 V here to keep its I²C pull-ups at a safe level. Keep 5 V off the sensor data lines. QST lists 2.6 mA peak chip current. Allow additional current for the regulator and pull-ups.',
+      blocks:[block('GY-271',h.name,...bus(h))],
+      steps:[
+        'With the components facing you and the pads on the left, wire the top four pads. Leave DRDY open. The example polls register 0x06. '+i2c,
+        h.bus+' Expect 0x0D. If the scanner shows 0x1E instead, check the chip version before running this QMC5883L example.'+(h.pi?' Install python3-smbus2.':''),
+        'Run the example away from magnets, motors and steel. It selects continuous sampling at 10 Hz and ±2 gauss. Each axis returns a signed 16-bit value, low byte first, at 120 counts per µT.',
+        'Hold the board level and turn it slowly. X and Y should change while Z stays roughly steady. Tilt it to check Z. If you see Overflow, move away from strong magnetic fields.',
+        'For a heading, calibrate offsets and scale with the board installed, account for the mounting direction and compensate for tilt. Apply local magnetic declination for true north.'
+      ],
+      example:compassTest(h),
+      docs:[['vipitec GY-271','https://www.vipitec.de/produkt/gy-271-digitaler-3-achsen-kompass-3-3-5-v-i2c-qmc5883l_06-0002-00004A'],
+        ['QST QMC5883L datasheet','https://www.qstcorp.com/upload/pdf/202512/13-52-04%20QMC5883L%20Datasheet%20Rev.%20B.pdf']]
+    })
+  };
+  function pressureTest(h) {
+    if (!h.pi && h.name!=='Pico 2') return {title:'Arduino · Serial Monitor at 115200 baud',code:`#include <Wire.h>
+#include <Adafruit_BMP085.h>
+
+Adafruit_BMP085 sensor;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(${wirePins(h)});
+  Wire.setClock(100000);
+  if (!sensor.begin()) {
+    Serial.println("Check BMP180 at 0x77");
+    while (true) delay(1000);
+  }
+}
+
+void loop() {
+  Serial.print(sensor.readTemperature());
+  Serial.print(" C   ");
+  Serial.print(sensor.readPressure() / 100.0);
+  Serial.println(" hPa");
+  delay(1000);
+}`};
+
+    const setup = h.pi ? `from smbus2 import SMBus
+bus = SMBus(1)
+def read(reg, n):
+    return bytes(bus.read_i2c_block_data(0x77, reg, n))
+def write(reg, value):
+    bus.write_byte_data(0x77, reg, value)` :
+      `from machine import I2C, Pin
+bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)
+def read(reg, n):
+    return bus.readfrom_mem(0x77, reg, n)
+def write(reg, value):
+    bus.writeto_mem(0x77, reg, bytes([value]))`;
+    return {title:h.pi ? 'Python 3 · smbus2' : 'MicroPython · I²C0',code:`from struct import unpack
+from time import sleep
+${setup}
+
+if read(0xD0, 1)[0] != 0x55:
+    raise ValueError("Check BMP180 at 0x77")
+
+# Bosch calibration words, high byte first
+cal = unpack(">hhhHHHhhhhh", read(0xAA, 22))
+ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, _, mc, md = cal
+
+def sample(command):
+    write(0xF4, command)
+    sleep(0.01)
+    return unpack(">H", read(0xF6, 2))[0]
+
+while True:
+    # Temperature compensation, then pressure at OSS 0
+    ut = sample(0x2E)
+    x = ((ut - ac6) * ac5) >> 15
+    b5 = x + (mc << 11) // (x + md)
+    temp = ((b5 + 8) >> 4) / 10
+    up = sample(0x34)
+    b6 = b5 - 4000
+    sq = (b6 * b6) >> 12
+    x = ((b2 * sq) >> 11) + ((ac2 * b6) >> 11)
+    b3 = (4 * ac1 + x + 2) >> 2
+    x = ((ac3 * b6) >> 13) + ((b1 * sq) >> 16)
+    b4 = (ac4 * (32768 + ((x + 2) >> 2))) >> 15
+    p = (up - b3) * 100000 // b4
+    x = (3038 * (p >> 8) ** 2) >> 16
+    p += (x + ((-7357 * p) >> 16) + 3791) >> 4
+    print(temp, "C", p / 100, "hPa")
+    sleep(1)`};
+  }
+  devices.electronics_bmp180_gy68 = {
+    name:'BMP180 · GY-68', type:'I²C · 0x77',
+    summary:'Barometric pressure from 300 to 1100 hPa and temperature in °C. The pressure port is the small hole in the metal cap.',
+    connect:h=>({
+      caution:'Use this wiring only if your module supports direct power at the 3.3 pad. Leave VCC disconnected. Never feed both pads or apply 5 V to 3.3, SDA or SCL. The BMP180 draws up to 1 mA during conversion, plus board and bus current.',
+      blocks:[block('GY-68',h.name,...bus(h,'3.3'))],
+      steps:[
+        'With the metal cap facing you and the pads at the top, the rightmost pad is 3.3. Connect it to regulated 3.3 V. This revision has pull-ups to the same rail. Keep the pressure port clear and shield it from direct airflow.',
+        h.bus+' Expect 0x77. Register 0xD0 should read 0x55. The address is fixed, so use a separate bus or multiplexer for another device at 0x77.',
+        h.pi ? 'Install python3-smbus2 and run the Python example.' : h.name==='Pico 2' ?
+          'Run the example in MicroPython. It reads the factory calibration directly from the sensor.' :
+          'Install the Adafruit BMP085 Library and its dependencies in Arduino Library Manager. This driver also supports BMP180. Upload the sketch and open the Serial Monitor.',
+        'Check for a temperature and pressure reading each second. Move upstairs and let the sensor settle. Pressure should decrease. Compare with local station pressure at your elevation, since weather reports often correct to sea level.'
+      ],
+      example:pressureTest(h),
+      docs:[['GY-68 power and pins','https://www.addicore.com/products/bmp180-digital-barometric-pressure-temperature-altitude-sensor'],
+        ['Bosch BMP180 datasheet','https://cdn-shop.adafruit.com/datasheets/BST-BMP180-DS000-09.pdf'],
+        ...(!h.pi && h.name!=='Pico 2' ? [['Arduino driver','https://github.com/adafruit/Adafruit-BMP085-Library']] : [])]
     })
   };
   devices.electronics_ina219 = {
@@ -130,6 +638,175 @@ const DeckWiring = (() => {
       docs:[['Sensor datasheet','https://www.st.com/resource/en/datasheet/vl53l0x.pdf']]
     })
   };
+  // The monochrome Grove controller accepts a control byte and one data byte.
+  // Address the LCD alone, without probing or initializing an RGB driver.
+  function groveLcdTest(h) {
+    if (h.pi || h.name==='Pico 2') {
+      const setup = h.pi ? `from smbus2 import SMBus
+bus = SMBus(1)
+def send(control, value):
+    bus.write_byte_data(0x3E, control, value)` :
+        `from machine import I2C, Pin
+bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)
+def send(control, value):
+    bus.writeto(0x3E, bytes([control, value]))`;
+      return {title:h.pi?'Python 3 · smbus2':'MicroPython · I²C0',code:`from time import sleep
+${setup}
+
+sleep(0.06)
+for cmd in (0x28, 0x28, 0x28, 0x28, 0x0C, 0x01, 0x06):
+    send(0x80, cmd)
+    sleep(0.005)
+
+for pos, line in ((0x84, "DECK2000"), (0xC1, "GROVE LCD 16x2")):
+    send(0x80, pos)
+    for char in line:
+        send(0x40, ord(char))`};
+    }
+    return {title:'Arduino · Wire',code:`#include <Wire.h>
+
+void sendLCD(uint8_t control, uint8_t value) {
+  Wire.beginTransmission(0x3E);
+  Wire.write(control);
+  Wire.write(value);
+  Wire.endTransmission();
+}
+
+void lineAt(uint8_t pos, const char *text) {
+  sendLCD(0x80, pos);
+  while (*text) sendLCD(0x40, *text++);
+}
+
+void setup() {
+  Wire.begin(${wirePins(h)});
+  Wire.setClock(100000);
+  delay(60);
+  const uint8_t initLCD[] = {0x28, 0x28, 0x28, 0x28, 0x0C, 0x01, 0x06};
+  for (uint8_t cmd : initLCD) {
+    sendLCD(0x80, cmd);
+    delay(5);
+  }
+  lineAt(0x84, "DECK2000");
+  lineAt(0xC1, "GROVE LCD 16x2");
+}
+
+void loop() {}`};
+  }
+  devices.display_grove_lcd_16x2_white_blue = {
+    name:'Grove 16×2 LCD', type:'I²C · 0x3E',
+    summary:'Seeed Studio 104020111 displays two rows of 16 white characters on a blue backlight. It has a four-wire Grove I²C socket and a fixed backlight color.',
+    connect:h=>{
+      const i2cVoltage = h.nano ? 5 : 3.3;
+      const vcc = h.nano ? h.five : h.v;
+      return {
+        i2cVoltage, vcc,
+        caution:'Use '+i2cVoltage+' V for VCC and the I²C pull-ups with this controller. Seeed rates the module at 200 mA at 5 V. Check the available rail current with the backlight on. Never power the LCD from a GPIO pin.'+
+          (h.nano ? ' Use the 5V pin. The Nano’s 3V3 output is limited to 50 mA.' :
+            ' Keep 5 V off SDA and SCL. If the board cannot supply the display, use a separate regulated 3.3 V supply with common ground and disconnect the controller’s VCC lead.'),
+        blocks:[block('Grove cable',h.name,ground('GND · black',h.g),power('VCC · red',vcc),
+          wire('SDA · white',h.sda),clock('SCL · yellow',h.scl))],
+        steps:[
+          'Use a keyed Grove-to-jumper cable on J1. Connect the leads by signal name. Leave room below the display for the cable.',
+          'Newer boards include pull-ups. If neither the display nor the host bus has them, fit one 10 kΩ resistor from SDA to VCC and another from SCL to VCC.',
+          h.bus+' Expect the 7-bit address 0x3E.'+(h.pi?' Install python3-smbus2 for the example.':''),
+          'Run the example. You should see DECK2000 above GROVE LCD 16x2. The commands set the cursor to column 4 on the first row and column 1 on the second, counting from zero.',
+          'If the backlight comes on without text, check the address and the white and yellow leads. Use the Grove character LCD protocol. RGB backlight commands are unsupported.'
+        ],
+        example:groveLcdTest(h),
+        docs:[['Seeed pinout and setup','https://wiki.seeedstudio.com/Grove-16x2_LCD_Series/'],
+          ['Module rating','https://files.seeedstudio.com/Seeed_Certificate/documents_certificate/104020111-CE.pdf'],
+          ['Seeed LCD driver','https://github.com/Seeed-Studio/Grove_LCD_RGB_Backlight']]
+      };
+    }
+  };
+  function max7219Test(h) {
+    if (h.pi || h.name==='Pico 2') {
+      const setup = h.pi ? `from gpiozero import DigitalOutputDevice
+din, cs, clk = [DigitalOutputDevice(n) for n in (18, 23, 24)]
+
+def set_pin(pin, state):
+    pin.value = state` : `from machine import Pin
+din, cs, clk = [Pin(n, Pin.OUT, value=0) for n in (6, 7, 8)]
+
+def set_pin(pin, state):
+    pin.value(state)`;
+      return {title:h.pi?'Python 3 · gpiozero':'MicroPython · GPIO',code:`${setup}
+
+def write_reg(reg, data):
+    set_pin(cs, 0)
+    word = (reg << 8) | data
+    for bit in range(15, -1, -1):
+        set_pin(din, (word >> bit) & 1)
+        set_pin(clk, 1)
+        set_pin(clk, 0)
+    set_pin(cs, 1)
+
+write_reg(0x0C, 0)  # shutdown during setup
+write_reg(0x0F, 0)  # display test off
+write_reg(0x09, 0)  # raw LED bits
+write_reg(0x0B, 7)  # scan all eight digits
+write_reg(0x0A, 0)  # minimum brightness
+for i in range(8):
+    write_reg(i + 1, (1 << i) | (128 >> i))
+write_reg(0x0C, 1)`};
+    }
+    const pins = h.nano ? [9,10,3] : h.esp8266 ? [14,12,13] : [4,5,6];
+    return {title:'Arduino · shiftOut',code:`const int dataPin = ${pins[0]}, csPin = ${pins[1]}, clockPin = ${pins[2]};
+
+void writeReg(byte reg, byte data) {
+  digitalWrite(csPin, LOW);
+  shiftOut(dataPin, clockPin, MSBFIRST, reg);
+  shiftOut(dataPin, clockPin, MSBFIRST, data);
+  digitalWrite(csPin, HIGH);
+}
+
+void setup() {
+  pinMode(dataPin, OUTPUT);
+  pinMode(csPin, OUTPUT);
+  pinMode(clockPin, OUTPUT);
+  digitalWrite(clockPin, LOW);
+  writeReg(0x0C, 0);  // shutdown during setup
+  writeReg(0x0F, 0);  // display test off
+  writeReg(0x09, 0);  // raw LED bits
+  writeReg(0x0B, 7);  // scan all eight digits
+  writeReg(0x0A, 0);  // minimum brightness
+  for (int i = 0; i < 8; ++i)
+    writeReg(i + 1, (1 << i) | (128 >> i));
+  writeReg(0x0C, 1);
+}
+
+void loop() {}`};
+  }
+  devices.display_max7219_8x8 = {
+    name:'MAX7219 · 8×8', type:'5 V · DIN / CS / CLK',
+    summary:'The MAX7219 scans 64 single-color LEDs. It shifts data in on rising clock edges and latches each 16-bit word when CS (LOAD) rises. Use the DIN end for a single module.',
+    connect:h=>({
+      caution:'Use a separate regulated 5 V supply rated for at least 500 mA for one module. The driver typically draws 330 mA with all segments on at 40 mA per segment. Actual current depends on the fitted resistor and brightness. '+powerController(h)+' and share ground only. Keep the 5 V DOUT pin disconnected.',
+      blocks:[
+        block('External 5 V','Matrix input',power('Supply +','VCC'),ground('Supply −','GND')),
+        ...(h.nano ? [
+          block(h.name,'Matrix input',wire(h.a,'DIN'),wire(h.b,'CS'),clock(h.c,'CLK'),ground(h.g,'GND'))
+        ] : [
+          block('Same 5 V supply','74AHCT125 · DIP-14',power('Supply +','14 · VCC'),ground('Supply −','7 · GND'),
+            ground('Supply −','1, 4, 10 · OE'),power('Supply +','13 · 4OE'),ground('Supply −','12 · 4A')),
+          block(h.name,'74AHCT125 inputs',wire(h.a,'2 · 1A'),wire(h.b,'5 · 2A'),clock(h.c,'9 · 3A'),ground(h.g,'7 · GND')),
+          block('74AHCT125 outputs','Matrix input',wire('3 · 1Y','DIN'),wire('6 · 2Y','CS'),clock('8 · 3Y','CLK'))
+        ])
+      ],
+      steps:[
+        'Use the header marked DIN. The opposite row is for chaining another display. Check for 10 µF and 100 nF across VCC and GND near the driver. Add them if missing, with the electrolytic negative lead at GND.',
+        h.nano ? 'The classic Nano has 5 V outputs. Connect its three signal pins directly. Keep the external supply positive off the Nano.' :
+          'The MAX7219 requires at least 3.5 V for HIGH. Use a 5 V 74AHCT125 to translate all three signals. Fit 100 nF between 14 and 7. Tie 1, 4 and 10 low to enable the first three gates. Leave pin 11 open.',
+        'Fit a separate 10 kΩ pull-down from each '+(h.nano?'signal to ground.':'buffer input (2, 5, 9) to ground.')+' Power the display before sending data.',
+        (h.pi?'Install python3-gpiozero. Use BCM numbering. ':'')+'Run the example with one module. It sends the register byte first, most significant bit first, using ordinary digital outputs.',
+        'Expect a dim X across both diagonals. If the screen stays dark, check the DIN end, common ground and CS and CLK labels before increasing brightness.'
+      ],
+      example:max7219Test(h),
+      docs:[['SigmaNortec module','https://sigmanortec.ro/de/8x8-led-matrixmodul-max7219-5v'],
+        ['MAX7219 registers','https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf'],
+        ...(!h.nano ? [['74AHCT125 pinout','https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf']] : [])]
+    })
+  };
   devices.display_ssd1306_096 = {
     name:'SSD1306', type:'I²C · 3.3 V',
     summary:'Monochrome 128 × 64 OLED for status text and graphics. The SBC-OLED01 accepts 3.3–5 V power and uses 3.3 V logic.',
@@ -144,10 +821,12 @@ const DeckWiring = (() => {
     name:'HC-SR04', type:'Pulse · 5 V',
     summary:'Sends a 40 kHz burst and returns the round-trip time as a pulse. TRIG is an input. ECHO is a 5 V output.',
     connect:h=>({
-      caution:'Build the voltage divider before connecting ECHO. Direct 5 V can damage the controller. The two resistors meet at the input pin.',
+      caution:h.nano ? 'The classic Nano accepts the 5 V ECHO pulse directly. Configure D10 as an input. Do not use this wiring on a 3.3 V board.' :
+        'Build the voltage divider before connecting ECHO. Direct 5 V can damage the controller. The two resistors meet at the input pin.',
       blocks:[block('HC-SR04',h.name,...sensorPower(h),
-        wire('TRIG',h.a),wire('ECHO → 330 Ω',h.b),ground(h.b,'470 Ω → GND'))],
-      steps:['Use 1% resistors. The junction should reach about 2.94 V when ECHO is high. Configure TRIG as an output initially low and the junction as an input.',
+        wire('TRIG',h.a),...(h.nano ? [wire('ECHO',h.b)] : [wire('ECHO → 330 Ω',h.b),ground(h.b,'470 Ω → GND')]))],
+      steps:[h.nano ? 'Set D9 to OUTPUT and hold it LOW. Set D10 to INPUT and use pulseIn(10, HIGH, 30000UL) after each trigger.' :
+        'Use 1% resistors. The junction should reach about 2.94 V when ECHO is high. Configure TRIG as an output initially low and the junction as an input.',
         'Drive TRIG high for 10 µs, then low. Time the high pulse on ECHO with a 30 ms timeout. Wait at least 60 ms between measurements.',
         'Divide microseconds by 58 for centimeters. A flat target 20 cm away should give about 1160 µs. Treat a timeout as a missing reading.'],
       docs:[['Echo divider','https://gpiozero.readthedocs.io/en/stable/api_input.html#distancesensor-hc-sr04'],['Timing','https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf']]
@@ -171,14 +850,26 @@ const DeckWiring = (() => {
         ],
         steps:[
           'With power off, find DIN by the arrow pointing into the panel. Check +5 V and GND by label. Use the center power pair after confirming polarity. Insulate unused power leads and leave DOUT open.',
-          'Use a 14-pin 74AHCT125 to raise the 3.3 V data signal to 5 V. Leave outputs 6, 8 and 11 open. Place 100 nF between pins 14 and 7, a 10 kΩ pull-down from pin 2 to ground and the 330 Ω resistor close to DIN.',
+          'Use a 14-pin 74AHCT125 '+(h.nano?'as a 5 V data buffer.':'to raise the 3.3 V data signal to 5 V.')+' Leave outputs 6, 8 and 11 open. Place 100 nF between pins 14 and 7, a 10 kΩ pull-down from pin 2 to ground and the 330 Ω resistor close to DIN.',
           'Fit 1000 µF rated 10 V across the panel input, negative stripe to GND. Connect ground first. Verify 5 V and polarity before attaching the panel. Power the matrix and buffer before sending data.',
           h.pi ? 'Enable SPI0 and install Blinka and adafruit-circuitpython-neopixel-spi. Reserve SPI0 for this panel. Only MOSI is wired.'+
             (count===256?' For 256 pixels allow an SPI transfer buffer of at least 8192 bytes. Check /sys/module/spidev/parameters/bufsiz if the data breaks up.':'') :
+            h.nano ? 'Install Adafruit NeoPixel in Arduino Library Manager. Upload the example to the classic Nano. The RGB buffer uses '+(3*count)+' bytes of its 2048 bytes of SRAM.' :
             'Run the test in MicroPython with the neopixel module. The example uses GPIO numbers and 800 kHz timing.',
           'Expect one dim red LED at the input end. Move the index from 0 to 1 to check direction. Map row turns on your actual panel before sending graphics. Swap red and green in software if the color order differs.'
         ],
-        example:{
+        example:h.nano ? {
+          title:'First pixel · Arduino',
+          code:`#include <Adafruit_NeoPixel.h>
+Adafruit_NeoPixel pixels(${count}, ${h.pixelPin}, NEO_GRB + NEO_KHZ800);
+void setup() {
+  pixels.begin();
+  pixels.clear();
+  pixels.setPixelColor(0, 16, 0, 0);
+  pixels.show();
+}
+void loop() {}`
+        } : {
           title:h.pi?'First pixel · Python':'First pixel · MicroPython',
           code:(h.pi ? ['import board','import neopixel_spi','pixels = neopixel_spi.NeoPixel_SPI(',
             '    board.SPI(), '+count+',','    auto_write=False',')'] :
@@ -189,6 +880,7 @@ const DeckWiring = (() => {
           ['Wiring precautions','https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices'],
           ['Buffer pins','https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf'],
           h.pi?['NeoPixel SPI','https://docs.circuitpython.org/projects/neopixel_spi/en/latest/examples.html']:
+            h.nano?['Arduino NeoPixel','https://github.com/adafruit/Adafruit_NeoPixel']:
             ['MicroPython NeoPixel','https://docs.micropython.org/en/latest/library/neopixel.html']]
       })
     };
@@ -218,6 +910,7 @@ const DeckWiring = (() => {
       };
     }
   };
+  devices.display_hdmi_9inch_pcb800168_compact = devices.display_hdmi_9inch_pcb800168;
   for (const size of [5,7]) {
     devices['display_raspberry_pi_touch_2_'+size+'inch'] = {
       name:size+'″ Touch Display 2', type:'DSI · 5 V',
@@ -255,7 +948,7 @@ const DeckWiring = (() => {
     name:'ESP32 TFT', type:'USB · 3.3 V I²C',
     summary:'The onboard ESP32 drives the 240 × 320 TFT and resistive touch panel. To use it as a second screen, run firmware on it that draws incoming data.',
     connect:h=>({
-      caution:'Check the CN1 labels. If GPIO22 is marked NC, this hookup requires a different revision. Keep both boards on their own USB power. Leave the CN1 power pin open.',
+      caution:'Check the CN1 labels. If GPIO22 is marked NC, this hookup requires a different revision. '+(h.bare?'Power the TFT over USB and the ESP-12E from regulated 3.3 V.':'Keep both boards on their own USB power.')+' Leave the CN1 power pin open.',
       blocks:[block('ESP32 TFT',h.name,ground('CN1 · GND',h.g),wire('CN1 · GPIO27',h.sda),clock('CN1 · GPIO22',h.scl)),
         block('Power','Supply',power('TFT USB','5 V USB'))],
       steps:['First upload a working display demo for your board over USB. GPIO21 drives the backlight on the reference board.',
@@ -285,7 +978,8 @@ const DeckWiring = (() => {
     connect:h=>({
       caution:servoCaution,
       blocks:[block('SG90',h.name+' / supply',power('Red · power','4.8–5 V supply'),ground('Brown · GND',h.g+' and supply −'),wire('Orange · signal',h.a))],
-      steps:['Check wire colors and confirm the servo accepts a 3.3 V signal. Use a 3.3-to-5 V logic buffer if required.',
+      steps:[h.nano ? 'Verify the lead colors and 5 V signal rating. Use the Arduino Servo library on D9.' :
+        'Check wire colors and confirm the servo accepts a 3.3 V signal. Use a 3.3-to-5 V logic buffer if required.',
         'Remove the horn for the first test. Set a steady 50 Hz pulse train at 1.5 ms high, then apply servo power. Try 1.4 and 1.6 ms. Stop if it binds or buzzes.',
         'Center the shaft before fitting the horn with power off. Use the PCA9685 guide for multiple servos or if software timing causes jitter.'],
       docs:[servoDocs]
@@ -300,7 +994,8 @@ const DeckWiring = (() => {
       blocks:[block('RDS3218',h.name+' / supply',
         wire('Orange · PWM',h.a),power('Red · power','External 5 V +'),ground('Brown · GND',h.g+' and supply −'))],
       steps:[
-        'Confirm the connector order. Some versions use white for signal and black for ground. Check that the input accepts 3.3 V logic before connecting GPIO. Use a 3.3-to-5 V logic buffer if required.',
+        h.nano ? 'Confirm the connector order and verify the input accepts a 5 V signal. Use the Arduino Servo library on D9.' :
+          'Confirm the connector order. Some versions use white for signal and black for ground. Check that the input accepts 3.3 V logic before connecting GPIO. Use a 3.3-to-5 V logic buffer if required.',
         'Leave the long U off. Set '+h.a+' to 50 Hz with 1500 µs high. Apply servo power, check centering, then try 1450 and 1550 µs. Return to center and switch off.',
         'Fit both discs and the moving U using the kit hardware. Test small steps without load. Stop if the linkage binds or buzzes. The 500–2500 µs specification covers different 180° and 270° versions. Establish safe limits for the fitted arm.'
       ],
@@ -321,18 +1016,18 @@ const DeckWiring = (() => {
     if (encoder) blocks.push(block('Encoder',h.name,power('3 · blue VCC',h.v),ground('6 · green GND',h.g),
       wire('4 · yellow A',h.c),wire('5 · white B',h.d)));
     const steps = [
-      'Use the DRV8833 breakout shown in Helpers. Check EEP (nSLEEP). Leave it open if already pulled high. If unconnected on your revision, tie it to '+h.v+'. Leave ULT (fault) open.',
+      'Use the DRV8833 breakout shown in Electronics. Check EEP (nSLEEP). Leave it open if already pulled high. If unconnected on your revision, tie it to '+h.v+'. Leave ULT (fault) open.',
       'Lift the wheels. Start with all inputs low. Apply motor power. Pulse IN1 with IN2 low for forward. Set both low to coast. Stop before swapping the inputs for reverse.'+
         (dual?' IN3 and IN4 do the same for motor B.':' Leave OUT3 and OUT4 disconnected.'),
     ];
     if (encoder) steps.push('Use the Pololu cable. Black is a motor lead. Green is encoder ground. Set A and B as inputs and count both edges on both channels. Expect 12 counts per motor revolution, about 358 per output turn.');
-    if ((dual || encoder) && h.d===h.sda) steps.push('D2 is also SDA. This example reserves it for the motor circuit. Disconnect other I²C devices first.');
+    if ((dual || encoder) && h.d===h.sda) steps.push(h.d+' is also SDA. This example reserves it for the motor circuit. Disconnect other I²C devices first.');
     return {blocks,steps,docs:encoder?[driverDocs,n20Docs]:[driverDocs],
       caution:'Use a separate motor supply. Check winding voltage and stall current against the supply and the breakout’s thermal and current limits. Never connect motor leads to GPIO.'};
   }
   devices.electronics_drv8833 = {
     name:'DRV8833', type:'Dual H-bridge',
-    summary:'Drives two brushed DC motors. The chip accepts 2.7–10.8 V at VM and 3.3 V control signals. Continuous current depends on the package, board and cooling.',
+    summary:'Drives two brushed DC motors. The chip accepts 2.7–10.8 V at VM and 3.3 V or 5 V control signals. Continuous current depends on the package, board and cooling.',
     connect:h=>drive(h,'DC motors','Motor supply +',false,true)
   };
   devices.electronics_l9110s = {
@@ -352,8 +1047,8 @@ const DeckWiring = (() => {
       ],
       steps:[
         'Face the wire openings toward you. Read the rear header from left to right as A-1B, A-1A, VCC, GND, B-1B, B-1A. Check the printed labels on your board.',
-        'Use a 14-pin 74AHCT125 to raise 3.3 V GPIO signals to 5 V. The UMW chip needs at least 3.5 V for HIGH at 5 V. Fit 100 nF between pins 14 and 7 and a separate 10 kΩ pull-down from each buffer input to ground.',
-        ...(h.d===h.sda ? ['This setup uses D2 for B-1B. Disconnect other devices using D2 as I²C SDA first.'] : []),
+        'Use a 14-pin 74AHCT125 '+(h.nano?'as a 5 V signal buffer.':'to raise 3.3 V GPIO signals to 5 V.')+' The UMW chip needs at least 3.5 V for HIGH at 5 V. Fit 100 nF between pins 14 and 7 and a separate 10 kΩ pull-down from each buffer input to ground.',
+        ...(h.d===h.sda ? ['This setup uses '+h.d+' for B-1B. Disconnect other devices using '+h.d+' as I²C SDA first.'] : []),
         'Lift the wheels. Set all four GPIO outputs LOW before switching on the 5 V motor supply. Pulse '+h.a+' HIGH briefly and return it LOW. Only motor A should turn. Once stopped, pulse '+h.b+' to reverse.',
         'Repeat with '+h.c+' and '+h.d+' for B. For speed control, apply PWM to one input and hold its partner LOW. Bring both LOW to stop.'
       ],
@@ -384,7 +1079,7 @@ const DeckWiring = (() => {
     name:'KCD1-101', type:'SPST · ON/OFF',
     summary:'Two-terminal, non-illuminated rocker that stays in position. Press I to close the contact or O to open it. Your controller can read the switch to enable a feature or request shutdown.',
     connect:h=>({
-      caution:'This example reads a 3.3 V input. It leaves controller power on. Keep both tabs isolated from other circuits. Daier lists 6 A at 250 V AC and 10 A at 125 V AC. Check for an explicit DC rating before switching a DC load.',
+      caution:'This example reads a '+(h.nano?'5':'3.3')+' V input. It leaves controller power on. Keep both tabs isolated from other circuits. Daier lists 6 A at 250 V AC and 10 A at 125 V AC. Check for an explicit DC rating before switching a DC load.',
       blocks:[block('KCD1-101',h.name,wire('Either tab',h.a),ground('Other tab',h.g))],
       steps:[
         'Use the two plain 4.8 mm tabs. Before wiring, test continuity across them with a meter. Expect continuity at I and an open circuit at O. The tabs are interchangeable.',
@@ -393,12 +1088,164 @@ const DeckWiring = (() => {
       ]
     })
   };
+  function playerTest(h) {
+    // UART frames without feedback. Sum version through parameter, then negate.
+    function frame(command,high,low) {
+      const body = [0xff,6,command,0,high,low];
+      const check = -body.reduce((sum,n)=>sum+n,0);
+      return [0x7e,...body,(check>>8)&255,check&255,0xef].join(', ');
+    }
+    const quiet = frame(6,0,5), play = frame(15,1,1);
+    if (h.pi || h.name==='Pico 2') {
+      const port = h.name==='Pi 5' ? '/dev/ttyAMA0' : '/dev/serial0';
+      const setup = h.pi ? "import serial\nuart = serial.Serial('"+port+"', 9600)" :
+        'from machine import UART, Pin\nuart = UART(0, 9600, tx=Pin(0), rx=Pin(1))';
+      return {title:h.pi ? 'Python 3 · pySerial' : 'MicroPython · UART0',
+        code:['from time import sleep',setup,'sleep(3)',
+          'uart.write(bytes(['+quiet+']))  # Volume 5/30','sleep(0.3)',
+          'uart.write(bytes(['+play+']))  # 01/001.mp3'].join('\n')};
+    }
+    const soft = h.nano || h.esp8266, uart = soft ? 'player' : 'Serial1';
+    return {title:soft ? 'Arduino · SoftwareSerial' : 'Arduino · UART1',
+      code:[...(soft ? ['#include <SoftwareSerial.h>', 'SoftwareSerial player('+(h.nano?'8, 7':h.bare?'12, 14':'D6, D5')+');  // RX, TX'] : []),
+        'const uint8_t quiet[] = {'+quiet+'};','const uint8_t play[] = {'+play+'};',
+        'void setup() {',soft ? '  player.begin(9600);' : '  Serial1.begin(9600, SERIAL_8N1, 18, 17);',
+        '  delay(3000);','  '+uart+'.write(quiet, sizeof quiet);','  delay(300);',
+        '  '+uart+'.write(play, sizeof play);','}', 'void loop() {}'].join('\n')};
+  }
+
+  function clockDisplayTest(h) {
+    if (!h.pi && h.name!=='Pico 2') {
+      const pins=h.nano?'9, 10':h.esp8266?'14, 12':'4, 5';
+      return {title:'Arduino · TM1637Display',code:`#include <TM1637Display.h>
+
+TM1637Display display(${pins});  // CLK, DIO
+
+void setup() {
+  display.setBrightness(0);
+  display.showNumberDecEx(120, 0x40, true);  // 01:20
+}
+
+void loop() {}`};
+    }
+    const setup=h.pi?`from gpiozero import DigitalOutputDevice
+from gpiozero.devices import GPIODevice
+
+clk = DigitalOutputDevice(18, initial_value=True)
+dio = GPIODevice(23)
+
+def clock(level):
+    clk.value = level
+    sleep(0.0001)
+
+def data(bit):
+    if bit:
+        dio.pin.input_with_pull("up")
+    else:
+        dio.pin.output_with_state(False)
+    sleep(0.0001)`:`from machine import Pin
+
+clk = Pin(6, Pin.OUT, value=1)
+dio = Pin(7, Pin.IN, Pin.PULL_UP)
+
+def clock(level):
+    clk.value(level)
+    sleep(0.0001)
+
+def data(bit):
+    if bit:
+        dio.init(Pin.IN, Pin.PULL_UP)
+    else:
+        dio.init(Pin.OUT, value=0)
+    sleep(0.0001)`;
+    return {title:h.pi?'Python 3 · gpiozero':'MicroPython · GP6 / GP7',code:`from time import sleep
+${setup}
+
+def send(*values):
+    data(0)  # start while CLK is high
+    clock(0)
+    for value in values:
+        for i in range(8):
+            data((value >> i) & 1)
+            clock(1)
+            clock(0)
+        data(1)  # release DIO for the display to acknowledge
+        clock(1)
+        clock(0)
+    data(0)
+    clock(1)
+    data(1)  # stop
+
+data(1)
+send(0x40)  # auto-increment
+send(0xC0, 0x3F, 0x86, 0x5B, 0x3F)  # 01:20
+send(0x88)  # display on, minimum brightness`};
+  }
+  devices.electronics_hw069_tm1637 = {
+    name:'HW-069', type:'TM1637 · CLK / DIO',
+    summary:'Four red 0.36-inch digits with a center colon. The TM1637 uses its own two-wire protocol with a clock and bidirectional data. It has no I²C address.',
+    connect:h=>({
+      blocks:[block('HW-069',h.name,clock('CLK',h.a),wire('DIO',h.b),
+        power('VCC',h.nano?h.five:h.v),ground('GND',h.g))],
+      caution:(h.nano?'Use the classic Nano’s 5 V rail.':'Use 3.3 V for the module and both signals. The onboard pull-ups can put VCC on the GPIO pins.')+
+        ' A comparable module draws about 30 mA at 5 V. Current varies with brightness and lit segments. Check the rail budget before increasing brightness. Never power the display from GPIO.',
+      steps:[
+        'Disconnect power. Look at the back with the four pins pointing left. Check the labels from top to bottom. They should read CLK, DIO, VCC, GND.',
+        'Connect CLK to '+h.a+' and DIO to '+h.b+'. Connect ground and VCC as shown. '+powerController(h)+'.',
+        h.pi?'Install python3-gpiozero and run the Python example. Pin numbers in the code use BCM numbering.':
+          h.name==='Pico 2'?'Run the example in MicroPython on the Pico 2. It drives CLK and releases DIO for each acknowledge pulse.':
+          'Install the TM1637 library by Avishay Orpaz in Arduino Library Manager, select your board and upload the sketch.',
+        'Expect a steady 01:20 with the colon lit at minimum brightness. This is a fixed test pattern. If blank, disconnect power and check the header order and the two signal wires.'
+      ],
+      example:clockDisplayTest(h),
+      docs:[['HW-069','https://electronicspanga.com/shop/hw-069-4-digit-digital-display-module-with-four-serial-driver-board-pack-and-7-segment-4-bits-0-36-inch-clock-red-anode-digital-tube/'],
+        ['Reference module and current','https://make.net.za/product/4-digit-7-seg-display-module-tm1637/'],
+        ['TM1637 datasheet','https://files.seeedstudio.com/wiki/Grove-4-Digit_Display/res/TM1637_datasheet.pdf'],
+        ...(!h.pi && h.name!=='Pico 2'?[['Arduino TM1637','https://github.com/avishorp/TM1637']]:[])]
+    })
+  };
+  devices.electronics_mp3_tf_16p = {
+    name:'MP3-TF-16P', type:'Audio · UART 9600', preferred:pico,
+    summary:'MP3 player with a microSD slot, a mono speaker amplifier and stereo DAC outputs. Two rows of eight pins on a 20.5 mm square board.',
+    connect:h=>{
+      const setup = h.pi ? (h.name==='Pi 5' ?
+        'Enable the header UART with dtoverlay=uart0-pi5 in /boot/firmware/config.txt and reboot. Check that /dev/ttyAMA0 serves pins 8 and 10. The Pi 5 debug port is separate.' :
+        'In raspi-config enable serial port hardware and disable the serial login console. Reboot and check /dev/serial0.')+
+        ' Install python3-serial and keep the UART free of console traffic.' :
+        h.nano ? 'Use SoftwareSerial on D8 (RX) and D7 (TX) through the level converter. Keep D0 and D1 free for uploading.' :
+        h.bare ? 'Use SoftwareSerial on GPIO12 (RX) and GPIO14 (TX). Keep TXD and RXD for programming.' :
+        h.esp8266 ? 'Use the ESP8266 Arduino core’s SoftwareSerial on D6 and D5. Leave the USB serial port free for uploading.' :
+        h.name==='Pico 2' ? 'Use UART0 on GP0 and GP1 in MicroPython. Keep the USB console available for testing.' :
+        'Use UART1 with RX on GPIO18 and TX on GPIO17. Keep the USB programming port free.';
+      return {
+        caution:'Use a separate regulated supply within 3.2–5.0 V. The specified 20 mA is standby current only. Playback peaks are unspecified. Check supply capacity under load. Use 3.3 V logic and keep both speaker terminals isolated from ground.',
+        blocks:[
+          block('Player supply','MP3-TF-16P',power('Regulated 4.2 V +','VCC · 1'),ground('Supply −','GND · 7')),
+          block(h.name,'MP3-TF-16P',wire(h.tx,'RX · 2'),wire(h.rx,'TX · 3'),ground(h.g,'GND · 7')),
+          block('4 Ω speaker · 3 W','MP3-TF-16P',wire('Terminal A','SPK1'),wire('Terminal B','SPK2'))
+        ],
+        steps:[
+          'Copy a quiet MP3 to /01/001.mp3 on a FAT32 microSD card up to 32 GB. Insert it with power off.',
+          'Face the metal socket up with the card opening towards you. VCC is at the top left. Use the two speaker pads on either side of GND on the left. Pages 3 and 4 reverse their names. Leave DAC_L and DAC_R open.',
+          setup,
+          'Join the grounds and cross TX to RX. Power both boards. The module may start at full volume. Wait for card detection, then run the example once at 9600 baud, 8N1. It sets volume to 5 of 30 and plays the file once.',
+          'If silent, check the card path, supply voltage during playback and TX/RX direction. Retry after startup. For an external stereo amplifier use the DAC outputs and GND instead of the speaker pair.'
+        ],
+        example:playerTest(h),
+        docs:[['MP3-TF-16P datasheet','https://make.net.za/wp-content/datasheets/MP3-TF-16P.pdf'],
+          ['Speaker load','https://make.net.za/product/mp3-player-module-mp3-tf-16p/'],
+          ...(h.pi ? [['UART setup',piDocs+'computers/configuration.html#configure-uarts']] : [])]
+      };
+    }
+  };
+
   devices.electronics_usb_a_2_wire = {
     name:'USB-A power socket', type:'5 V · Power only', preferred:pico,
     summary:'Two-wire USB 2.0 Type-A outlet for a regulated 5 V supply. Red carries VBUS and black is ground. No USB data, programming or power negotiation.',
     connect(h) {
+      if (h.bare) return needsRegulator();
       if (h.pi) return unsupported(h.name+' calls for '+h.supply+'. The socket has no verified current rating for this load. Use a Pi-rated power supply directly. Select Pico 2 for a low-power wiring example.');
-      const plug = h.usb === 'USB-C' ? 'USB-C' : 'Micro-B';
+      const plug = h.nano ? 'Mini-B' : h.usb === 'USB-C' ? 'USB-C' : 'Micro-B';
       return {
         supply:'5 V through the panel socket',
         caution:'This is a passive outlet. Use a protected, current-limited 5 V source. Check the socket, leads and cable ratings against peak load current. No current limit is specified for the pictured socket. Never connect raw battery voltage or a second USB supply.',
@@ -441,6 +1288,7 @@ const DeckWiring = (() => {
   const packDocs = ['LiPo safety','https://genstattu.com/blog/lipo-lithium-battery-safety-guide'];
   function fiveVoltPath(pack) {
     return h => {
+      if (h.bare) return needsRegulator();
       if (h.pi && h.amps === 5) return unsupported('This 5 V path has no USB-PD negotiation or guaranteed 5 A margin. Use the recommended Pi 5 supply.');
       const buck = 'D24V50F5';
       const source = pack ? 'Fused 2S cutoff' : '12 V bench supply';
@@ -478,24 +1326,223 @@ const DeckWiring = (() => {
     summary:'7.4 V nominal and 8.4 V fully charged. This example uses a protected discharge harness and a fixed 5 V buck. The JST RCY reference lists 3 A with 22 AWG. Verify the actual mating pair. The cell C rating is not a connector rating.',
     connect:fiveVoltPath(true)
   };
+  // Both ends of the bench test use the same short pulse-width pattern.
+  function radioTest(h,tx) {
+    const word='0xD2A5';
+    if (h.pi || h.name==='Pico 2') {
+      const title=h.pi?'Python 3 · gpiozero':'MicroPython · GP6';
+      if (tx) return {title,code:(h.pi?`from gpiozero import DigitalOutputDevice
+from time import sleep
+data = DigitalOutputDevice(18, initial_value=False)`:`from machine import Pin
+from time import sleep
+data = Pin(6, Pin.OUT, value=0)`)+`
+
+def pulse(bit):
+    data.on()
+    sleep(0.002 if bit else 0.001)
+    data.off()
+    sleep(0.001 if bit else 0.002)
+
+try:
+    for burst in range(3):
+        sleep(1)
+        for i in range(12):
+            pulse(i & 1)
+        for i in range(15, -1, -1):
+            pulse((${word} >> i) & 1)
+finally:
+    data.off()`};
+      const input=h.pi?`from gpiozero import DigitalInputDevice
+from time import monotonic_ns
+data = DigitalInputDevice(18, pull_up=False)
+
+def widths():
+    stop = monotonic_ns() + 30000000000
+    start = None
+    while monotonic_ns() < stop:
+        if data.value:
+            if start is None:
+                start = monotonic_ns()
+        elif start is not None:
+            yield (monotonic_ns() - start) // 1000
+            start = None`:`from machine import Pin, time_pulse_us
+data = Pin(6, Pin.IN)
+
+def widths():
+    while True:
+        yield time_pulse_us(data, 1, 10000)`;
+      return {title,code:input+`
+
+print("Listening")
+bits = 0
+for width in widths():
+    if 500 <= width <= 2600:
+        bits = ((bits << 1) | int(width >= 1500)) & 0xFFFF
+        if bits == ${word}:
+            print("Received ${word}")
+    else:
+        bits = 0`};
+    }
+    const pin='const int dataPin = '+h.pixelPin+';\n';
+    if (tx) return {title:'Arduino · three bursts',code:pin+`
+void pulse(int bitValue) {
+  digitalWrite(dataPin, HIGH);
+  delayMicroseconds(bitValue ? 2000 : 1000);
+  digitalWrite(dataPin, LOW);
+  delayMicroseconds(bitValue ? 1000 : 2000);
+}
+
+void setup() {
+  pinMode(dataPin, OUTPUT);
+  digitalWrite(dataPin, LOW);
+  for (int burst = 0; burst < 3; ++burst) {
+    delay(1000);
+    for (int i = 0; i < 12; ++i) pulse(i & 1);
+    for (int i = 15; i >= 0; --i) pulse((${word}u >> i) & 1);
+  }
+}
+
+void loop() {}`};
+    return {title:'Arduino · Serial Monitor at 115200 baud',code:pin+`uint16_t bits = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(dataPin, INPUT);
+  Serial.println("Listening");
+}
+
+void loop() {
+  unsigned long width = pulseIn(dataPin, HIGH, 10000);
+  if (width < 500 || width > 2600) {
+    bits = 0;
+    return;
+  }
+  bits = (bits << 1) | (width >= 1500);
+  if (bits == ${word}) Serial.println("Received ${word}");
+}`};
+  }
+  for (const tx of [true,false]) {
+    const name=tx?'433 MHz TX':'433 MHz RX';
+    devices['electronics_433mhz_'+(tx?'transmitter':'receiver')] = {
+      name, type:'433.92 MHz · ASK / OOK',
+      summary:tx?'FS1000A transmitter from the 433 MHz pair. A HIGH on DATA turns on the carrier. Use the paired receiver on a second controller.':
+        'Receiver from the 433 MHz pair. The layout matches the XY-MK-5V type. Both middle pins carry the same raw data. Start this side before the FS1000A transmitter.',
+      connect:h=>{
+        const blocks=[block('External 5 V DC',name,power('Supply +','VCC'),ground('Supply −','GND'))];
+        let logic;
+        if (h.nano) {
+          blocks.push(block(h.name,name,wire(h.a,'DATA'),ground(h.g,'GND')));
+          logic='Use the classic 5 V Nano. Configure '+h.a+' as '+(tx?'an output with a 10 kΩ pull-down to ground.':'an input. Leave the second DATA pin open.');
+        } else if (tx) {
+          blocks.push(block(h.name,'74AHCT125 · DIP-14',wire(h.a,'2 · 1A'),ground(h.g,'7 · GND')),
+            block('Same 5 V supply','74AHCT125 · DIP-14',power('Supply +','14 · VCC'),ground('Supply −','1 and 7'),
+              power('Supply +','4, 10 and 13'),ground('Supply −','5, 9 and 12')),
+            block('74AHCT125',name,wire('3 · 1Y','DATA')));
+          logic='Use a 5 V 74AHCT125 to raise the 3.3 V output. Add a 10 kΩ pull-down from pin 2 to ground and 100 nF between 14 and 7. Leave 6, 8 and 11 open.';
+        } else {
+          blocks.push(block(h.name,'SN74LVC1G17 · DBV',power(h.v,'5 · VCC'),ground(h.g,'3 · GND'),wire(h.a,'4 · Y')),
+            block(name,'SN74LVC1G17 · DBV',wire('DATA','2 · A'),ground('GND','3 · GND')));
+          logic='Keep 5 V off GPIO. Use the 5 V tolerant input of a 3.3 V SN74LVC1G17 on a DBV adapter. Fit 100 nF between 5 and 3. Leave pin 1 and the duplicate DATA open.';
+        }
+        return {
+          blocks,
+          caution:(tx?'The transmitter accepts 3.5–12 V. Use only 5 V in this test. Allow at least 40 mA for the transmitter. Transmit only where local rules permit this frequency, power and duty cycle.':
+            'The receiver needs 5 V and draws about 4 mA at idle on the reference design. Verify the actual pin labels before applying power.')+
+            ' '+powerController(h)+'. At each end, join the local grounds and keep the two positive supplies separate.',
+          steps:[
+            'Use two controllers with one radio each. With components up and pins pointing down, check the header from left to right against the markings. '+(tx?'DATA, VCC, GND.':'VCC, DATA, DATA, GND.'),
+            logic,
+            'Place 100 nF across each radio supply at the board. Fit a straight wire about 17 cm long to each ANT pad. Keep the two radios about a metre apart for the first test.',
+            (h.pi?'Install python3-gpiozero. The Pi receiver listens for 30 seconds. Linux scheduling can distort pulse timing. ':'')+
+              'Run the receiver first, then start the transmitter on the other controller. The test sends 0xD2A5 three times, with a one-second pause before each burst.',
+            'Look for Received 0xD2A5 on the receiver console. The receiver can show noise with no signal. This test checks a pattern only. It provides no sender authentication.'
+          ],
+          example:radioTest(h,tx),
+          docs:[['SigmaNortec set','https://sigmanortec.ro/en/433mhz-transmitter-receiver-module'],
+            ['Radio specifications','https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2016/05/FS1000A-datasheet.pdf'],
+            ...(!h.nano?[tx?['TX buffer','https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf']:
+              ['RX buffer','https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf']]:[])]
+        };
+      }
+    };
+  }
+  function relayTest(h) {
+    if (h.pi) return {title:'Python 3 · gpiozero',code:`from gpiozero import OutputDevice
+from time import sleep
+
+# Test without a load. HIGH may release the relay.
+with OutputDevice(18, initial_value=False) as signal:
+    sleep(2)
+    signal.on()
+    sleep(2)
+    signal.off()
+    sleep(2)`};
+    if (h.name==='Pico 2') return {title:'MicroPython · GP6',code:`from machine import Pin
+from time import sleep
+
+# Test without a load. HIGH may release the relay.
+signal = Pin(6, Pin.OUT, value=0)
+sleep(2)
+signal.value(1)
+sleep(2)
+signal.value(0)`};
+    return {title:'Arduino · GPIO',code:`const int signalPin = ${h.pixelPin};
+
+// Test without a load. HIGH may release the relay.
+void setup() {
+  pinMode(signalPin, OUTPUT);
+  digitalWrite(signalPin, LOW);
+  delay(2000);
+  digitalWrite(signalPin, HIGH);
+  delay(2000);
+  digitalWrite(signalPin, LOW);
+}
+
+void loop() {}`};
+  }
+  devices.electronics_relay_5v_1ch = {
+    name:'1-channel relay', type:'5 V · digital input',
+    summary:'The VCC, GND and IN pins control a single changeover relay. One LED indicates power and the other follows the relay. The three screw terminals are separate switch contacts.',
+    connect:h=>({
+      caution:'Unloaded test only. Leave all three screw terminals empty. Never connect mains. The module may switch at startup or remain energized at LOW. The supplier lists 15–18 mA control current. Use the driver shown to keep that current off the GPIO.',
+      blocks:[
+        block(h.name,'TC4420 · DIP-8',wire(h.a,'2 · INPUT'),ground(h.g,'4 · GND')),
+        block('External 5 V DC','TC4420 · DIP-8',power('Supply +','1 and 8 · VDD'),ground('Supply −','4 and 5 · GND')),
+        block('Same 5 V supply','Relay header',power('Supply +','VCC'),ground('Supply −','GND')),
+        block('TC4420 · DIP-8','Relay header',wire('6 and 7 · OUTPUT','IN'))
+      ],
+      steps:[
+        'Use the non-inverting TC4420 with the notch up. Pin 1 is at the top left. Join pins 1 and 8, 4 and 5, and 6 and 7 in pairs. Leave pin 3 open.',
+        'Fit 10 kΩ from pin 2 to pin 4 and a 1 µF ceramic capacitor from pin 1 to pin 4 close to the driver. The resistor holds IN low when the controller pin floats.',
+        'Use a separate regulated 5 V supply with at least 250 mA available for the driver and module. '+powerController(h)+'. Share ground only between supplies. Check the header labels with the screw terminals at the top.',
+        (h.pi?'Install python3-gpiozero and use BCM numbering. ':'')+'Power the driver and module before running the example. It drives IN low for two seconds, high for two seconds, then low. Listen for two clicks and watch for one LED changing while the other stays on.',
+        'Switch off both supplies after testing. With the coil unpowered, COM connects to NC. When energized it connects to NO. Verify the terminal markings and trigger polarity on your revision before use. The relay case ratings do not establish safe board limits.'
+      ],
+      example:relayTest(h),
+      docs:[['Paradisetronic module','https://paradisetronic.com/products/1-kanal-relais-modul-2-leds-5v'],
+        ['TC4420 pinout','https://www.microchip.com/content/dam/mchp/documents/APID/ProductDocuments/DataSheets/21419D.pdf#page=8']]
+    })
+  };
   devices.electronics_d24v50f5 = {
     name:'D24V50F5', type:'Buck · 5 V fixed', preferred:pico,
-    summary:'6–38 V input subject to dropout. Up to 5 A typical continuous output depending on load, input and cooling. Two common ground pads. No adjustment required.',
+    summary:'Step-Down Voltage Regulator D24V50F5. Fixed 5 V output from a 6–38 V input, subject to dropout. Up to 5 A typical continuous output depending on input and cooling. Two common ground pads.',
     connect:fiveVoltPath(false)
   };
   function converter(name, input, source, adjustment) {
     return h=>{
+      if (h.bare && name==='MT3608') return unsupported('This boost board cannot lower the cell voltage to 3.3 V. Use a regulated 3.3 V buck-boost converter for a single Li-ion cell.');
+      const target = h.bare ? '3.3' : '5';
       if (h.pi) return unsupported('This module’s continuous output rating falls short of the recommended '+h.supply+' for '+h.name+'. Use a Pi-rated power supply. Select Pico 2 for a lower-power example.');
       return {
-        supply:'5 V via '+h.dcInput,
-        caution:'Leave USB unplugged. Measure the output before connecting the controller. Never feed 5 V into 3V3 or a GPIO pin.',
+        regulator:true, supply:target+' V via '+h.dcInput,
+        caution:(h.bare?'':'Leave USB unplugged. ')+'Measure the output before connecting the controller. Never feed 5 V into a 3.3 V rail or GPIO pin.',
         blocks:[block('DC source',name,power(source+' +',input+'+'),ground('Supply −',input+'−')),
-          block(name,h.name,power('OUT+ · 5 V',h.dcInput),ground('OUT−',h.g))],
+          block(name,h.name,power('OUT+ · '+target+' V',h.dcInput),ground('OUT−',h.g))],
         steps:[
           'Check the pad labels on your board. Wire only the input pair to a current-limited '+source+' DC supply. The input and output share ground.',
-          'Set a multimeter to DC volts. Connect black to OUT− and red to OUT+. Turn on the source. '+adjustment+' Adjust slowly to +5.00 V. Some trimmers need several full turns.',
+          'Set a multimeter to DC volts. Connect black to OUT− and red to OUT+. Turn on the source. '+adjustment+' Adjust slowly to +'+Number(target).toFixed(2)+' V. Some trimmers need several full turns.',
           'Test with a dummy load matching the peak draw of your controller and peripherals. Check for voltage drop, excessive ripple and overheating. Use another supply if the output is unstable.',
-          'Switch off and let the output discharge. Connect OUT+ to '+h.dcInput+' and OUT− to '+h.g+'. Power up and check that the board boots reliably. Disconnect the converter before plugging in USB.'
+          'Switch off and let the output discharge. Connect OUT+ to '+h.dcInput+' and OUT− to '+h.g+'. Power up and check that the board boots reliably.'+(h.bare?'':' Disconnect the converter before plugging in USB.')
         ]
       };
     };
@@ -515,6 +1562,7 @@ const DeckWiring = (() => {
       name:'18650 '+version, type:'5 V USB output', preferred:pico,
       summary:count+'-slot battery shield with a boosted 5 V USB-A output. The '+version+' reference lists up to '+amps+' A. Check the actual board’s continuous USB rating under load.',
       connect:h=>{
+        if (h.bare) return needsRegulator();
         if (h.amps>amps) return unsupported('The '+version+' rating falls short of the recommended '+h.supply+' supply for '+h.name+'. Use a suitable dedicated adapter or select a smaller controller.');
         return {
           caution:batterySafety,
@@ -531,6 +1579,7 @@ const DeckWiring = (() => {
     name:'TP4056', type:'1S · 4.2 V cutoff', preferred:pico,
     summary:'Linear USB charger for one 3.7 V nominal Li-ion pack. OUT follows battery voltage up to 4.2 V. A separate regulated boost converter is required for 5 V USB power.',
     connect:h=>{
+      if (h.bare) return unsupported('OUT can reach 4.2 V. Use a protected cell and a separate 3.3 V buck-boost regulator rated for at least 500 mA plus peripherals. Disconnect the load during charging.');
       if (h.pi) return unsupported('This charger has no regulated 5 V output. Use a Pi-rated power supply or a managed UPS rated for '+h.supply+'.');
       return {
         caution:batterySafety+' Disconnect the load while charging. This module lacks power-path management.',
@@ -561,9 +1610,47 @@ const DeckWiring = (() => {
     })
   };
 
+  // Keep the 3.3 V device wiring and insert a bidirectional translator only
+  // in the two signal paths. The diagram uses the same channel assignments.
+  function nanoBus(h,plan,uart) {
+    const channels = uart ? [h.tx,h.rx] : [h.sda,h.scl];
+    const converter = 'BSS138 converter';
+    const blocks = plan.blocks.flatMap(group=>{
+      const atLeft = group.left===h.name;
+      const hostPin = row=>row[atLeft?0:1];
+      if (!group.rows.some(row=>hostPin(row)===channels[0])) return [group];
+      const direct = group.rows.filter(row=>!channels.includes(hostPin(row)));
+      const signals = channels.map(pin=>group.rows.find(row=>hostPin(row)===pin));
+      return [
+        block(group.left,group.right,...direct),
+        block(h.name,converter,power(h.five,'HV'),power(h.v,'LV'),ground(h.g,'GND')),
+        block(h.name,converter,...signals.map((row,i)=>[hostPin(row),'HV'+(i+1),row[2]])),
+        block(converter,atLeft?group.right:group.left,...signals.map((row,i)=>['LV'+(i+1),row[atLeft?1:0],row[2]]))
+      ];
+    });
+    const warning = 'The classic Nano uses 5 V logic. Route both signals through the bidirectional converter. Power the Nano by USB. Keep total 3V3 current below 50 mA. If the load needs more, disconnect it and LV from 3V3 and use a separate regulated 3.3 V supply with common ground.';
+    const setup = 'Use a four-channel BSS138 board. Connect HV to 5V, LV to 3V3 and GND to common ground. Leave channels 3 and 4 open. '+
+      (uart?'Send D7 through channel 1 to RX. Return TX through channel 2 to D8.':
+        'Use channel 1 for SDA and 2 for SCL. Check the pull-ups on each side, including those on the converter. The low side must idle at 3.3 V.');
+    return {...plan,channels,blocks,caution:[warning,plan.caution].filter(Boolean).join(' '),
+      steps:[setup,...plan.steps],docs:[['Level converter','https://www.sparkfun.com/products/12009'],...(plan.docs || [])]};
+  }
+
   function profile(id) {
-    if (hosts[id]) return {...hosts[id],host:true,type:'3.3 V GPIO'};
-    return id.startsWith('fan_') ? fan : devices[id];
+    if (hosts[id]) return {...hosts[id],host:true,type:hosts[id].nano?'5 V GPIO':'3.3 V GPIO'};
+    const device = id.startsWith('fan_') ? fan : devices[id];
+    if (!device) return;
+    return {...device,connect:h=>{
+      const plan = device.connect(h);
+      if (h.bare && !plan.reason) return esp12Setup(h,plan);
+      if (h.lolin && !plan.reason && plan.blocks.some(b=>b.rows.some(row=>row.includes(h.five)))) {
+        plan.steps.unshift('Check the third pad down on the left with the antenna at the top. With USB power and no sensor attached, verify about 5 V between VU and G. Unplug USB before wiring. If the pad is reserved or unpowered, use a separate regulated 5 V supply for the sensor with a common ground. Never feed power into VU.');
+      }
+      if (!h.nano || plan.reason || plan.i2cVoltage===5) return plan;
+      if (id==='electronics_mp3_tf_16p') return nanoBus(h,plan,true);
+      if (plan.blocks.some(b=>b.rows.some(([a,b])=>a===h.sda || b===h.sda))) return nanoBus(h,plan,false);
+      return plan;
+    }};
   }
 
   return {profile};

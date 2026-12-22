@@ -1,0 +1,14 @@
+Sound Detection Sensor Module LM393 · DHM 08020248
+
+Original procedural mesh by Deck2000 in tools/sound_lm393.py.
+See the project terms for reuse. No supplier CAD or artwork is embedded.
+
+Product reference for nominal 45 × 17 × 10 mm overall dimensions, supply
+voltage, sensitivity adjustment and active-low output
+https://www.dhm-online.com/en/arduino-modules/2060-sound-detection-sensor-module-arduino-pic-pi-lm393.html
+
+The user-supplied photo shows the three-pin version with OUT, GND and VCC
+from left to right with the microphone at +Y and components facing up.
+The 32 × 17 mm board, header projection, capsule, traces, markings, LED
+colors and Ø3.26 mm clearance hole are estimates. Check the physical board
+before making a mount. No threaded connection is implied.

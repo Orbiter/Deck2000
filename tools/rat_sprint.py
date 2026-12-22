@@ -115,7 +115,7 @@ def model():
     for x in (-40,-30,30,40):
         key = 'lid-bar-'+str(x+50)
         add(key+'-screw','screw_m3_06',(x,0,116.5),(180,0,0),SILVER)
-        add(key+'-insert','insert_m3_04',(x,0,113),(180,0,0),BRASS)
+        add(key+'-insert',rat_drive.INSERT,(x,0,112.15),(180,0,0),BRASS)
 
     for end,f in [('front',1),('rear',-1)]:
         face = (90,0,0 if f==1 else 180)
@@ -130,11 +130,11 @@ def model():
                 joints.append(dict(id=key+'-post-'+str(z), kind='insertScrew',
                                    through=dict(instance=end, port=edge+str(z-30)),
                                    seat=dict(instance=key+'-post', port='xp-'+str(port)),
-                                   insert='insert_m3_04',screw='screw_m3_06'))
+                                   insert='insert_m3_5p7',screw='screw_m3_06'))
             # Lower feet use a trimmed frame. Keep these positions as layout hardware.
             for z in (5,25):
                 add(key+'-screw-'+str(z),'screw_m3_06',(35*s,-75.5*f,z),(-90*f,0,0),SILVER)
-                add(key+'-insert-'+str(z),'insert_m3_04',(35*s,-73*f,z),(-90*f,0,0),BRASS)
+                add(key+'-insert-'+str(z),rat_drive.INSERT,(35*s,-72.15*f,z),(-90*f,0,0),BRASS)
     for label,s in [('left',-1),('right',1)]:
         add(label+'-wall',VENT,(44.5*s,0,35),(90,0,90*s),variant='intake-'+label)
         # Flip the left gearbox about the axle plane to seat both wheels

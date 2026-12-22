@@ -16,7 +16,7 @@ TT_BOLT = 'screw_m2p5_25_button'
 TT_NUT = 'nut_m2p5_02'
 FACE = 'screw_m1p6_04_pan'
 LOW = 'screw_m3_06_slim'
-INSERT = 'insert_m3_04_d4'
+INSERT = 'insert_m3_5p7'
 STEEL = '#bec9d4'
 BRASS = '#da9a42'
 # Head diameter, head height, shank diameter and length under head.
@@ -81,7 +81,7 @@ def front_glide(add,packed=False):
     add('front-glide',GLIDE,(0,-RIM_Y-sign*HOLE_Y,2 if packed else -4),
         (0 if packed else 180,0,0),'#ff651e')
     for x,side in zip(GLIDE_X,('left','right')):
-        add('glide-'+side+'-insert','insert_m3_04',(x,-RIM_Y,2),(0,0,0),BRASS)
+        add('glide-'+side+'-insert',INSERT,(x,-RIM_Y,2.85),(0,0,0),BRASS)
         add('glide-'+side+'-screw',LOW,(x,-RIM_Y,.6),(0,0,0),STEEL)
 
 
@@ -110,10 +110,8 @@ def publish():
         (FACE,'M1.6 × 4 micro pan head screw','Two per N20 face. Projects 1 mm through the 3 mm plate. Check allowable thread depth on your gearbox.',
          NBK+'miniaturescrew/SNZ3S/SNZ3S-M1.6/SNZ3S-M1.6-4/'),
         (LOW,'M3 × 6 ultra-low head screw','Use at wheel stations for the N20 feet or TT side walls. A standard socket cap head would foul the tire.',
-         NBK+'lowsmallheadscrew/SECS/SECS-M3/SECS-M3-6/'),
-        (INSERT,'M3 × 4 insert · Ø4 pilot concept','Installed envelope for the 4 mm side bores on the RAT rack. Select an insert for the actual pilot and test retention on a sample.',
-         'parts/mechanics.json')]:
-        spec = 'Ø4 × 4 mm · Installed envelope' if key==INSERT else '5 mm AF × 2 mm'
+         NBK+'lowsmallheadscrew/SECS/SECS-M3/SECS-M3-6/')]:
+        spec = '5 mm AF × 2 mm'
         if key in SIZES:
             d,h,_,_ = SIZES[key]
             spec = f'Head Ø{d:g} × {h:g} mm'
@@ -123,7 +121,7 @@ def publish():
             save_obj(folder/(key+'.obj'),nut,title+'. '+spec)
         entries[key] = dict(name=title,facet='screw',facetName='Screws & Nuts',
                             spec=spec,description=note,previewRotation=[148,0,0],
-                            color=BRASS if key==INSERT else STEEL,source=source,
+                            color=STEEL,source=source,
                             credit='Deck2000 · Original procedural geometry',license='Mesh notes',
                             licenseId='rat_drive',changes='Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware.')
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n')
@@ -155,7 +153,7 @@ def tt_drive(add,label,s,wall,axle,height):
     for i,station in enumerate(RAIL_TIES):
         k = label+'-rail-'+str(i)
         bolt(add,k+'-bolt',LOW,-s,-wall,station,RAIL_Z)
-        add(k+'-seat','insert_m3_04',(s*(wall+4),station,RAIL_Z),(0,90*s,0),BRASS)
+        add(k+'-seat',INSERT,(s*(wall+4.85),station,RAIL_Z),(0,90*s,0),BRASS)
 
     # These are explicit side-wall layouts. A cut panel inherits no ports.
     seats = [(end+'-'+str(z),station,z) for end,station in [('nose',-70),('tail',70)] for z in (20,60)]
@@ -164,11 +162,11 @@ def tt_drive(add,label,s,wall,axle,height):
     for name,y,z in seats:
         k = label+'-wall-'+name
         if z==60:
-            # 10 mm shank through 4 mm of rail and the 2 mm wall, then 4 mm of brass.
+            # 10 mm shank through 4 mm of rail and the 2 mm wall, then 4 mm of engagement.
             add(k+'-bolt','screw_m3_10',(s*(wall+2.5),y,z),(0,-90*s,0),STEEL)
         else:
             bolt(add,k+'-bolt',LOW,s,wall+2,y,z)
-        add(k+'-seat',INSERT,(s*(wall-2),y,z),(0,-90*s,0),BRASS)
+        add(k+'-seat',INSERT,(s*(wall-2.85),y,z),(0,-90*s,0),BRASS)
 
 
 def n20_drive(add,k,s,y):
@@ -176,7 +174,7 @@ def n20_drive(add,k,s,y):
         bolt(add,k+'-face-'+str(1+sign),FACE,s,55,y,20+sign*4.5)
         base = k+'-foot-'+str(10+10*sign)
         bolt(add,base+'-bolt',LOW,s,55,y+10*sign,5)
-        add(base,'insert_m3_04',(50*s,y+10*sign,5),(0,-90*s,0),BRASS)
+        add(base,INSERT,(49.15*s,y+10*sign,5),(0,-90*s,0),BRASS)
 
 
 if __name__ == '__main__':

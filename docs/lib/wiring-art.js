@@ -56,7 +56,34 @@ const WiringArt = (() => {
 
   function controller(h) {
     const d=drawing(h.name);
-    const {board,box,chip,cap,holeAt,socket,pin,pad,text,dot,line}=d;
+    const {board,box,chip,cap,holeAt,socket,pin,pad,text,dot,line,add}=d;
+    if(h.bare) {
+      board(16,18,248,386,black);
+      add(`<path d="M56 123 V40 H76 V93 H96 V40 H116 V93 H136 V40 H156 V93 H176 V40 H235 M56 108 H180" fill="none" stroke="${gold}" stroke-width="9"/>`);
+      cap(223,108,'#b5e3fc');
+      box(78,123,124,236,silver,6);
+      box(82,126,116,227,'#ece8d9',5);
+      text(140,173,'WiFi',22,'#716857');
+      text(140,236,'ESP-12E',20,'#716857');
+      text(140,268,'ESP8266MOD',13,'#716857');
+      const rows=[['RST','ADC','EN','GPIO16',h.a,h.b,h.c,h.v],
+        ['TXD','RXD',h.scl,h.sda,'GPIO0','GPIO2','GPIO15',h.g]];
+      rows.forEach((row,side)=>row.forEach((k,i)=>{
+        const x=side?253:27,y=140+i*30;
+        pad(k,x,y,k,9);
+        text(side?223:57,y,k.replace('GPIO',''),13);
+        // Route left leads between pads. Keep the opposite ground lead clear of VCC.
+        if(!side) d.pins[k].across=15;
+        if(k===h.g) d.pins[k].across=1;
+      }));
+      ['CS0','MISO','9','10','MOSI','CLK'].forEach((k,i)=>{
+        const x=50+i*36;
+        pad(k,x,395,k,8);
+        text(x,375,k,11);
+      });
+      text(140,428,'Flash pads · leave free',14,pcb);
+      return d;
+    }
     if(h.pi) {
       // Pi turned clockwise. Pin 1 is on the inner row, at the top.
       const zero=h.usbOTG, five=h.name==='Pi 5', old=h.hdmi==='HDMI';
@@ -98,28 +125,89 @@ const WiringArt = (() => {
       const usbY=zero?350:60, hdmiY=zero?90:old?168:121;
       socket(x-4,usbY-17,30,34);pin('usb',x+5,usbY,zero?'PWR IN':h.usb);
       socket(x-4,hdmiY-17,old?50:30,old?59:34);pin('hdmi',x+6,hdmiY,h.hdmi.split(' ·')[0]);
-      for(const key of [h.g,h.v,h.five,h.a,h.b,h.c,h.d,h.sda,h.scl,'GPIO10 · pin 19']){
+      for(const key of [h.g,h.v,h.five,h.a,h.b,h.c,h.d,h.sda,h.scl,h.tx,h.rx,'GPIO10 · pin 19']){
         const n=key.split('pin ')[1];
         d.pins[key]={...d.pins[n],label:key.replace(' · pin ',' · #'),inner:n%2===1};
       }
       return d;
     }
     const pico=h.name==='Pico 2', esp=h.name==='ESP32-S3';
-    const rows = pico ? [
+    const rows = h.lolin ? [
+      'A0 G VU S3 S2 S1 SC S0 SK G 3V EN RST G VIN',
+      'D0 D1 D2 D3 D4 3V G D5 D6 D7 D8 RX TX G 3V'
+    ] : h.nano ? [
+      'D13 3V3 REF A0 A1 A2 A3 A4 A5 A6 A7 5V RST GND VIN',
+      'D12 D11 D10 D9 D8 D7 D6 D5 D4 D3 D2 GND RST RX0 TX1'
+    ] : pico ? [
       'GP0 GP1 GND GP2 GP3 GP4 GP5 GND GP6 GP7 GP8 GP9 GND GP10 GP11 GP12 GP13 GND GP14 GP15',
       'VBUS VSYS GND EN 3V3 VREF GP28 AGND GP27 GP26 RUN GP22 GND GP21 GP20 GP19 GP18 GND GP17 GP16'
     ] : esp ? [
       '3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5V G',
       'G TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 G G'
     ] : ['RST A0 D0 D5 D6 D7 D8 3V3','TX RX D1 D2 D3 D4 GND 5V'];
-    const y0=pico?42:esp?40:135, dy=pico?19:esp?16:27;
-    board(36,pico?28:esp?4:74,208,pico?390:esp?422:287,pico?green:esp?black:blue);
+    const y0=h.lolin?89:h.nano?55:pico?42:esp?40:135, dy=h.lolin?18:h.nano?24:pico?19:esp?16:27;
+    if(h.lolin) {
+      board(26,7,228,416,black);
+      for(const x of [46,234]) for(const y of [33,397]) holeAt(x,y);
+      box(81,11,118,169,'#142837');
+      for(let i=0;i<5;i++) {
+        const x=90+20*i;
+        line(x,52,x,18,gold,3);line(x,18,x+10,18,gold,3);
+        line(x+10,18,x+10,40,gold,3);line(x+10,40,x+20,40,gold,3);
+      }
+      for(let i=0;i<8;i++) for(const x of [78,194]) box(x,68+i*14,8,7,silver);
+      box(88,56,104,116,silver,5);
+      text(140,106,'ESP-12F',16,pcb);text(140,127,'ESP8266',13,pcb);
+      text(140,198,'LoLin V3',14);
+      chip(89,224,53,75,8,'CH340G');
+      chip(162,233,29,53,3);
+      box(82,315,68,26,silver,13);
+      for(const y of [312,327,342])cap(177,y);
+      for(const x of [84,196]) {
+        box(x-17,378,34,32,silver);dot(x,394,11,black);
+        text(x,365,x===84?'RST':'FLASH',11);
+      }
+      socket(113,387,54,44);pin('usb',140,423,h.usb);
+    } else if(h.nano) {
+      board(53,19,174,408,'#007d84');
+      for (const x of [68,212]) for (const y of [31,415]) dot(x,y,8,white,pcb);
+      socket(103,3,74,80);pin('usb',140,12,h.usb);
+      for (let i=0;i<4;i++) {
+        cap(106+i*23,108,black);
+        box(100+i*23,121,12,17,i===3?'#a7d863':'#ffb946');
+      }
+      text(140,159,'NANO',14);
+      chip(113,200,54,54,8,'328P');
+      box(114,299,52,40,silver);dot(140,319,14,black);
+      box(105,367,70,44,black);
+      for(const x of [118,140,162]) for(const y of [378,400]) box(x-4,y-4,8,8,gold,0);
+    } else {
+      board(36,pico?28:esp?4:74,208,pico?390:esp?422:287,pico?green:esp?black:blue);
+    }
     if(pico) {
       socket(114,12,52,48);pin('usb',140,23,h.usb);
       chip(109,186,62,64,7,'RP2350');chip(120,284,40,44);
       box(117,86,46,38,silver);dot(140,105,14,black);
       text(140,154,'PICO 2');for(let i=0;i<4;i++)cap(133,349+i*12);
-    } else {
+    } else if(h.lite) {
+      add(`<path d="M81 120V85H116V105H136V85H156V105H176V85H196V116 M97 85V120"
+        fill="none" stroke="${gold}" stroke-width="5"/>`);
+      add('<g transform="rotate(45 130 188)">');
+      chip(102,160,56,56,8);
+      add('</g>');
+      text(130,182,'ESP',11);text(130,195,'8285',11);
+      box(172,142,24,16,silver,4);
+      for (const y of [145,157,169]) cap(92,y);
+      chip(126,242,76,34,4,'CH340');
+      chip(83,243,21,31,3);
+      text(102,298,'Lite',14);text(102,316,'1 MB',12);
+      box(39,333,23,24,white);box(32,338,9,13,black);
+      box(124,306,67,52,silver,3);
+      for (const x of [133,175]) box(x,323,6,12,pcb,1);
+      add(`<path d="M124 348h67l-7 11h-53Z" fill="${black}" stroke="${silver}" stroke-width="3"/>`);
+      pin('usb',157,353,h.usb);
+      text(157,387,'Micro-B',14,pcb);
+    } else if(!h.nano && !h.lolin) {
       const t=esp?19:81;
       for(let j=0;j<4;j++) {
         const u=101+j*20;
@@ -132,11 +220,12 @@ const WiringArt = (() => {
       pin('usb',esp?109:140,esp?423:362,esp?'UART USB':h.usb);
     }
     rows.forEach((row,side)=>row.split(' ').forEach((label,i)=>{
-      const x=side?231:49, y=y0+i*dy;
+      const x=h.lolin?(side?242:38):h.nano?(side?212:68):(side?231:49), y=y0+i*dy;
       const n=side?40-i:i+1;
       pad('',x,y);text(x+(side?-11:11),y,label,11,white,side?'end':'start');
-      for(const key of [h.v,h.g,h.five,h.dcInput,h.sda,h.scl,h.a,h.b,h.c,h.d].filter(Boolean)){
+      for(const key of [h.v,h.g,h.five,h.dcInput,h.sda,h.scl,h.a,h.b,h.c,h.d,h.tx,h.rx].filter(Boolean)){
         const match=pico ? key.endsWith('pin '+n) : key.split(' ')[0].replace('GPIO','')===label;
+        if(!side && (h.lolin && (key===h.g || key===h.v) || h.nano && key===h.g)) continue;
         if(match && !d.pins[key]) {
           pin(key,x,y,key===h.g && esp?'GND':pico?key.replace(' · pin ',' · #'):key.replace(' · ','/'));
           if(!side) d.pins[key].across=dy/2;
@@ -165,6 +254,258 @@ const WiringArt = (() => {
     }
     function powerSocket(y) {socket(113,y,54,34);pin('usb',140,y+12,'USB')}
     switch(id) {
+    case 'hw069_tm1637':{
+      text(151,30,'Back · header on the left',15,pcb);
+      board(39,51,230,158,'#085587');
+      for (const x of [54,254]) for (const y of [66,194]) holeAt(x,y);
+      text(103,69,'HW-069',13);
+      ['CLK','DIO','VCC','GND'].forEach((label,i)=>{
+        const y=88+i*28;
+        line(12,y,56,y,silver,5);
+        dot(56,y,6,silver,pcb);
+        text(81,y,label,13);
+        pin(label,12,y);
+      });
+      for(let i=0;i<6;i++) for(const y of [97,165]) dot(111+i*13,y,4,silver);
+      for(const x of [134,160]) for(const y of [123,138]) cap(x,y,y===123?black:undefined);
+      chip(199,83,44,96,10);
+      add('<g transform="rotate(90 221 131)">');
+      text(221,131,'TM1637',14,silver);
+      add('</g>');
+      text(140,250,'Front · test pattern',15,pcb);
+      board(14,270,230,132,'#085587');
+      for(const x of [27,231]) for(const y of [283,389]) holeAt(x,y);
+      for(let i=0;i<4;i++) line(233,312+i*16,271,312+i*16,silver,4);
+      box(224,303,14,66,black);
+      box(47,291,171,89,'#1c1c23',4);
+      const segments=[[0,0,24,0],[27,3,27,24],[27,30,27,51],[0,54,24,54],
+                      [-3,30,-3,51],[-3,3,-3,24],[0,27,24,27]];
+      [0x3f,0x06,0x5b,0x3f].forEach((mask,i)=>{
+        const x=60+i*38+(i>1?8:0);
+        segments.forEach(([a,b,c,d],bit)=>line(x+a,308+b,x+c,308+d,mask&(1<<bit)?'#ff2834':'#54545a',5));
+      });
+      for (const y of [322,348]) dot(133,y,3.8,'#ff2834');
+      break;
+    }
+    case 'mp3_tf_16p':{
+      board(8,88,264,264,green);
+      text(140,106,'MP3-TF-16P',14);
+      const rows = [
+        ['VCC','RX','TX','DAC_R','DAC_L','SPK1','GND','SPK2'],
+        ['BUSY','USB−','USB+','ADKEY2','ADKEY1','IO2','GND','IO1']
+      ];
+      rows.forEach((row,side)=>row.forEach((label,i)=>{
+        const x=side?255:25, y=116+i*30, n=side?16-i:i+1;
+        if(n===1) box(x-8,y-8,16,16,gold,1);
+        pad(n,x,y,label+' · '+n);
+        text(x+(side?-12:12),y,label,11,white,side?'end':'start');
+      }));
+      // Socket side, with the card slot at the bottom. Follow the page 3 drawing.
+      for(let i=0;i<8;i++) box(97+i*11,126,6,16,gold);
+      box(82,137,113,193,black,4);
+      box(82,135,113,181,silver,4,pcb);
+      box(87,140,103,170,'#d8e1e6',2);
+      for(const x of [98,179]){
+        box(x-4,151,8,13,pcb);
+        box(x-5,190,10,57,black,3);
+        box(x-3,187,6,55,silver);
+        box(x-4,285,8,13,pcb);
+      }
+      text(138,215,'microSD',14,pcb);
+      box(91,317,95,10,hole,2);
+      text(138,340,'CARD SLOT',11);
+      text(140,384,'Socket side · pin 1 at top left',14,pcb);
+      break;
+    }
+    case 'hc_sr501':{
+      // Rear view. The two trimmers face up and the lens faces away.
+      board(8,109,264,198,'#14784b');
+      for (const x of [26,254]) {
+        holeAt(x,208);
+        for(const y of [134,282]) {
+          dot(x,y,16,black);
+          dot(x,y,12,silver);
+          line(x-7,y-7,x+7,y+7,pcb);
+          line(x+7,y-7,x-7,y+7,pcb);
+        }
+      }
+      for(const [x,caption] of [[87,'Delay'],[157,'Sensitivity']]) {
+        text(x,88,caption,13,pcb);
+        box(x-26,114,52,48,'#edeae1',5);
+        dot(x,138,21,'#fa9023','#874515',2);
+        line(x-12,138,x+12,138,'#914215',5);
+        line(x,126,x,150,'#914215',5);
+      }
+      text(216,88,'Mode',13,pcb);
+      box(206,114,20,59,black);
+      box(205,114,22,39,'#ffcb42',3);
+      for(const y of [124,143,162]) dot(216,y,4,gold,pcb);
+      text(195,124,'H');text(195,162,'L');
+      chip(173,178,34,78,8);
+      for (let i=0;i<5;i++) for(const x of [60,89,118,146]) cap(x,178+15*i,i%3?black:undefined);
+      text(100,256,'HC-SR501',14);
+      box(80,281,120,23,black);
+      horizontal(['VCC','OUT','GND'],293,99,41,-21);
+      text(140,365,'Rear view · lens facing away',14,pcb);
+      break;
+    }
+    case 'sound_lm393':{
+      board(58,70,164,260,'#174982');
+      box(97,10,86,52,silver,8,pcb);
+      box(105,12,17,46,'#e1e6e9',5);
+      box(97,55,86,12,'#82939c',5,pcb);
+      box(102,58,76,7,'#184838',4);
+      text(140,34,'MIC',14,pcb);
+      for (const x of [128,152]) {
+        line(x,61,x,85,silver,5);
+        dot(x,85,5,silver,pcb);
+      }
+      for (const [x,y] of [[85,86],[194,86],[85,109],[140,109],[194,109],
+                            [85,132],[140,132],[85,155],[85,236],[194,236]]) {
+        box(x-17,y-8,34,16,'none',2,white);
+        cap(x,y,y===155||y===109&&x!==85?undefined:black);
+      }
+      chip(72,175,54,38,4,'LM393');
+      box(145,156,64,65,'#287cea',5,pcb);
+      dot(177,188,23,'#1461b8',pcb);
+      dot(177,188,15,silver,pcb,2);
+      line(167,188,187,188,pcb,4);line(177,178,177,198,pcb,4);
+      holeAt(140,261);
+      for (const [x,c,label] of [[74,'#36d581','TRIG'],[206,red,'PWR']]){
+        box(x-7,254,14,24,white);
+        box(x-6,261,12,10,c);
+        text(x,287,label,10);
+      }
+      ['OUT','GND','VCC'].forEach((label,i)=>{
+        const x=103+i*37;
+        text(x,299,label,13);
+        box(x-17,310,34,22,black);
+        box(x-3,318,6,47,silver);
+        pin(label,x,365);
+      });
+      break;
+    }
+    case 'grove_piezo_vibration':{
+      // J2 faces up. The white lead ends at the cable and is never wired.
+      const mask='#105477';
+      board(113,81,138,264,mask);
+      for (const x of [113,251]) {
+        dot(x,146,14,mask);holeAt(x,146);
+        dot(x,278,17,'#f8fafc');
+      }
+      dot(182,345,14,mask);holeAt(182,345);
+      chip(162,161,40,35,4,'U2');
+      chip(162,238,40,35,4,'U1');
+      for (const x of [144,170,196,222]) cap(x,215,x===144?undefined:black);
+      box(213,164,29,29,white);
+      dot(227,178,11,silver,pcb);line(220,178,234,178,pcb,3);line(227,171,227,185,pcb,3);
+      text(227,201,'R6',11);
+      box(137,90,90,37,white,3);text(239,109,'J2',11);
+      const leads=[['OUT','#e5af00'],['NC',white],['VCC',red],['GND',black]];
+      for (const [i,[key,color]] of leads.entries()) {
+        const x=149+i*22, y=111-i*29;
+        const path='M'+x+' 122V'+(y+8)+'q0 -8 -8 -8H30';
+        for(const [c,w] of [[pcb,7],[color,4]]) add(`<path d="${path}" fill="none" stroke="${c}" stroke-width="${w}"/>`);
+        dot(30,y,6,color,pcb,2);pin(key,30,y);
+        text(69,y-12,key==='NC'?'NC · open':key,12,pcb);
+      }
+      box(158,296,48,34,white,3);text(141,312,'J1');
+      for (const x of [173,191]) {
+        dot(x,311,5,silver,pcb);
+        line(x,311,x,372,pcb,4);
+      }
+      box(153,369,58,65,'#d0e7f2',3,pcb);
+      box(160,375,44,52,silver,2);
+      text(95,393,'Piezo film',14,pcb);
+      text(95,412,'LDT0-028',12,pcb);
+      break;
+    }
+    case 'ads1115':
+      // Component side rotated clockwise so the pad row faces the wires.
+      board(26,35,228,370,'#074568');
+      for(const y of [66,374]) dot(222,y,19,'#f8fafc',white,3);
+      for(let i=0;i<10;i++) {
+        const y=67+34*i;
+        line(47,y,i<6?163:134,y,'#166a87',3);
+        if(i<6) {
+          box(136,y-12,44,24,'none',2,white);
+          box(141,y-8,34,16,silver);
+          box(148,y-8,20,16,i<2?'#485360':black);
+          if(i>=2) text(158,y,'103',9);
+        }
+      }
+      header(['VDD','GND','SCL','SDA','ADDR','ALRT','A0','A1','A2','A3'],47,67,34);
+      for(const [x,y] of [[115,84],[189,315]]) {
+        box(x-11,y-22,22,44,'none',2,white);
+        box(x-8,y-17,16,34,silver);
+        box(x-8,y-10,16,20,'#baa07d');
+      }
+      add('<g transform="translate(219 220) rotate(90)">');
+      text(0,-5,'16BIT I2C ADC+PGA',14);
+      text(-27,16,'ADS1115',17);
+      add('</g><g transform="translate(144 315) rotate(90)">');
+      chip(-21,-21,42,42,5,'1115');
+      add('</g>');
+      text(140,426,'Component side · ALRT open',14,pcb);
+      break;
+    case 'gy271_qmc5883l':
+      board(10,98,260,244,'#092f88');
+      header(['VCC','GND','SCL','SDA','DRDY'],33,126,47);
+      chip(120,111,30,51,3);
+      chip(96,225,32,31,3);
+      cap(92,136);cap(127,187,black);cap(182,187);
+      for (const y of [216,262]) cap(86,y,black);
+      for (const x of [115,173,228]) cap(x,315,x===115?black:undefined);
+      box(178,111,78,33,silver);
+      box(187,110,60,35,'#ffa012');
+      chip(153,219,57,56,3);
+      text(182,239,'QMC',12);text(182,255,'5883L',12);
+      box(234,221,17,51,silver);box(234,230,17,33,'#c39c73');
+      dot(222,171,4,white);
+      line(222,171,254,171,white);line(248,166,254,171,white);line(248,176,254,171,white);
+      line(222,171,222,204,white);line(217,198,222,204,white);line(227,198,222,204,white);
+      text(211,162,'Z');text(254,157,'Y');text(239,201,'X');
+      text(140,365,'Component side · DRDY open',14,pcb);
+      break;
+    case 'bmp180_gy68':
+      board(14,80,252,280,'#064572');
+      box(20,86,240,49,'none',2,white);
+      horizontal(['VCC','GND','SCL','SDA','3.3'],110,46,47,44);
+      for (const x of [56,224]) dot(x,314,32,'#f8fafc',silver,3);
+      for (const x of [39,147,178,209,240]) {
+        box(x-14,171,28,58,'none',1,white);
+        box(x-9,177,18,46,silver);
+        box(x-9,187,18,26,x>190?black:'#c39c73');
+      }
+      chip(74,173,32,55,3);
+      for (const [i,ref] of ['C2','C3','R2','R1'].entries()) text(147+31*i,242,ref,12);
+      box(99,274,82,80,'none',2,white);
+      box(106,279,68,70,'#e3ddd1',9);
+      box(111,284,58,60,'#817771',7);
+      text(140,305,'BMP',13);
+      text(135,322,'180',13);
+      dot(158,327,5,hole);
+      text(140,386,'Component side · VCC open',14,pcb);
+      break;
+    case 'bh1750_gy302':
+      board(11,126,258,188);
+      box(23,142,16,16,gold,1);
+      header(['VCC','GND','SCL','SDA','ADDR'],31,150,35);
+      for (const y of [157,283]) dot(238,y,20,'#f8fafc',gold,4);
+      text(155,146,'GY-302',16);
+      text(155,294,'BH1750',16);
+      for (const y of [178,262]) {cap(116,y);cap(161,y,black)}
+      cap(234,220,black);
+      box(101,205,12,6,silver);box(101,229,12,6,silver);box(121,217,12,6,silver);
+      box(107,200,19,40,black);
+      for (const x of [147,161,175]) box(x-3,204,6,32,silver,1);
+      box(139,208,44,24,black);
+      box(141,210,40,20,'#96c9d2');
+      box(148,212,26,16,pcb);
+      for (let i=0;i<4;i++) box(150+i*6,215,4,10,'#96c9d2',0);
+      dot(144,214,1.8,gold);
+      text(140,342,'Component side · ADDR open',14,pcb);
+      break;
     case 'mpu6050_gy521':
       board(24,88,232,264);header(['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT'],40,115,30);
       for(const y of [114,326]) holeAt(230,y);
@@ -181,6 +522,48 @@ const WiringArt = (() => {
       box(102,178,76,37,black);dot(117,196,9,'#522049');dot(160,196,11,'#3f4054');
       for(const x of [70,207]) {cap(x,189);cap(x,206,black)}
       text(140,233,'VL53L0X');break;
+    case 'grove_lcd_16x2_white_blue':{
+      board(10,79,260,130,'#095a9e');
+      for (const x of [18,262]) for (const y of [87,201]) dot(x,y,4.2,white,gold,2);
+      box(27,94,226,76,'#141b24',4);
+      box(35,104,210,56,'#153fc0',2);
+      for (const [i,s] of ['DECK2000','GROVE LCD 16x2'].entries()) {
+        for(let j=0;j<16;j++) box(44+j*12,111+i*23,10,19,'#244cc3',0);
+        text(140,120+i*23,s,15);
+      }
+      text(180,188,'Grove · 16×2 LCD',13);
+      text(56,188,'J1',11);
+      box(68,177,49,32,white,3);
+      box(73,186,39,19,silver);
+      const leads=[['GND','black',black],['VCC','red',red],['SDA','white',white],['SCL','yellow','#e5af00']];
+      leads.forEach(([key,color,fill],i)=>{
+        const x=77+10*i,y=245+39*i;
+        const path='M'+x+' 198V'+(y-10)+'q0 10 -10 10H32';
+        for (const [c,w] of [[pcb,7],[fill,4]]) add(`<path d="${path}" fill="none" stroke="${c}" stroke-width="${w}"/>`);
+        dot(32,y,7,fill,pcb,2);pin(key,32,y);
+        text(130,y,key+' · '+color,14,pcb,'start');
+      });
+      text(140,406,'J1 · Grove I²C cable',14,pcb);
+      break;
+    }
+    case 'max7219_8x8':
+      board(26,139,248,162,green);
+      for (const y of [151,289]) dot(49,y,7,'#f8fafc',gold,2);
+      ['VCC','GND','DIN','CS','CLK'].forEach((key,i)=>{
+        const y=170+25*i;
+        line(6,y,36,y,silver,4);pin(key,7,y);
+        box(21,y-9,13,18,black);
+        text(38,y,key,11,white,'start');
+      });
+      chip(74,146,32,148,12);
+      add('<text transform="translate(95 220) rotate(-90)" fill="#ddd" font-size="13">MAX7219</text>');
+      box(117,142,154,156,'#edead9',4);
+      box(117,142,154,152,black,4);
+      for(let y=0;y<8;y++) for(let x=0;x<8;x++)
+        dot(131+18*x,155+18*y,6.6,x===y || x+y===7 ? red : '#eee9d9');
+      text(140,327,'Input side · DIN',15,pcb);
+      text(140,351,'Test pattern · X',13,pcb);
+      break;
     case 'ssd1306_096':
       board(9,73,262,294,'#17386a');fourHoles(25,91);
       horizontal(['GND','VCC','SCL','SDA'],89,71,46,19);
@@ -254,18 +637,98 @@ const WiringArt = (() => {
       }
       for(let i=0;i<3;i++)line(89+i*14,326,89+i*14,352,i?black:red,4);
       box(74,346,60,24,silver);text(104,388,'Balance · unused',12,black);break;
-    case 'd24v50f5':
-      board(26,86,228,268,green);
-      holeAt(224,115);holeAt(55,319);
-      box(46,102,92,85,black,8);text(92,144,'1R8',19);
-      for(const [x,y] of [[85,239],[197,256]]){
-        dot(x,y,44,silver,black,2);dot(x,y,26,'#90a6b8');text(x,y,'47',18,black);
+    case '433mhz_transmitter':case '433mhz_receiver':{
+      const tx=id==='433mhz_transmitter';
+      function coil(x,y,n,r){
+        for(let i=0;i<n;i++) {
+          const cx=x+6*i;
+          add(`<ellipse cx="${cx}" cy="${y}" rx="5" ry="${r}" fill="none" stroke="#74361c" stroke-width="6"/>`);
+          line(cx+1,y-r+2,cx+4,y+r-2,'#e78d43',4);
+        }
       }
-      for(const y of [125,159,193])box(159,y,40,19,'#cbab84');
+      if(tx){
+        board(29,60,222,223,green);
+        text(94,83,'FS1000A',17);
+        pad('ANT',229,81);text(197,81,'ANT');
+        dot(94,174,48,silver,pcb,3);dot(94,174,40,'#a4aeb9');
+        text(94,174,'R433',18,black);
+        coil(187,127,6,20);coil(169,185,9,25);
+        for(const x of [65,98,131]) cap(x,112,black);
+      }else{
+        board(5,125,270,131,green);
+        pad('ANT',21,238);text(29,218,'ANT',10);
+        coil(44,231,5,11);
+        for(const x of [35,74,113,152,191]) for(const y of [145,166])cap(x,y,y===145?black:undefined);
+        chip(225,136,35,60,4,'358');
+        chip(63,182,32,18,2);chip(107,201,23,24,2);
+        dot(162,203,26,'#139d82',pcb,3);dot(162,203,16,'#a54720');
+        line(158,191,166,215,black,4);
+        for (const x of [208,244]) cap(x,214,black);
+        text(140,90,'XY-MK-5V type',16,pcb);
+      }
+      const labels=tx?['DATA','VCC','GND']:['VCC','DATA','DATA','GND'];
+      labels.forEach((s,i)=>{
+        const x=tx?88+52*i:111+43*i, y=tx?260:246;
+        text(x,y-20,s,12);
+        box(x-14,y-7,28,30,black);box(x-3,y+10,6,63,silver);
+        pin(!tx && i===2?'DATA2':s,x,y+72,s);
+      });
+      text(140,389,tx?'TX · DATA input':'RX · use one DATA pin',15,pcb);
+      break;
+    }
+    case 'relay_5v_1ch':
+      // Rotate the component side clockwise so the header faces the controller.
+      board(7,150,266,140,'#06616b');
+      box(14,183,26,74,black);
+      header(['VCC','GND','IN'],27,195,25);
+      for (const [y,c] of [[169,'#25cd71'],[271,red]]) {
+        dot(27,y,11,c,white,1.5);dot(24,y-3,3,'#ffffffaa');
+      }
+      for (const y of [170,191,212]) cap(81,y,black);
+      chip(72,226,18,22,2);cap(81,267,red);
+      box(98,159,118,122,'#1c496d',5);
+      box(99,159,115,117,'#307bae',5);
+      text(157,188,'JQC3F-05VDC-C',12);
+      text(157,221,'5 V DC',19);
+      text(157,251,'Relay',14);
+      for (const y of [178,220,262]) {
+        box(222,y-21,45,42,'#155898',3,pcb);
+        dot(244,y,14,silver,hole,3);line(237,y+7,251,y-7,pcb,4);
+      }
+      text(140,321,'Leave terminals empty',15,pcb);
+      break;
+    case 'd24v50f5':{
+      board(26,86,228,268,green);
+      for (const [x,y] of [[226,115],[54,324]]) dot(x,y,14,'#f8fafc',gold,9);
+      for (let y=100;y<=176;y+=15) dot(39,y,2,hole);
+      dot(186,103,6,gold);dot(44,285,6,gold);
+      text(177,126,'Pololu',15);
+      for (const x of [44,103]) box(x,98,20,76,silver);
+      box(47,104,75,68,black,6);
+      box(63,99,43,78,black,4);
+      box(50,107,69,62,'#444a53',5);
+      text(84,138,'1R8',21);
+      for (const [x,y,w,h] of [[134,153,19,44],[161,155,15,28],[167,176,43,19],
+                                [131,220,19,45],[104,289,45,17]]){
+        box(x,y,w,h,silver);
+        const dx=w>h?9:0,dy=w>h?0:8;
+        box(x+dx,y+dy,w-2*dx,h-2*dy,'#d9aa7a');
+      }
+      for(const [x,y,band,value] of [[82,237,black,'47'],[201,257,blue,'330']]){
+        box(x-11,y-51,22,102,silver);
+        box(x-42,y-42,84,84,black,10);
+        dot(x,y,41,silver,black,2);dot(x,y,37,'#edf0ef');
+        const dy=band===blue?19:-19;
+        add(`<path d="M${x-31} ${y+dy}a36 36 0 0 ${dy>0?0:1} 62 0Z" fill="${band}"/>`);
+        text(x,y-dy*.28,value,20,band);
+      }
       ['EN','VIN','GND in','GND out','VOUT'].forEach((label,i)=>{
-        const x=89+36*i;
-        pad(label,x,337,label);text(x,314,['EN','VIN','GND','GND','OUT'][i],10);
+        const x=99+33*i;
+        if (label.startsWith('GND')) box(x-11,326,22,22,gold);
+        pad(label,x,337,label,11);
+        text(x,316,['EN','VIN','GND','GND','OUT'][i],11);
       });break;
+    }
     case 'cutoff_2s':
       board(39,93,202,254,pcb);text(140,126,'2S cutoff',16);
       text(140,145,'+ fuse / switch',12);
@@ -371,6 +834,74 @@ const WiringArt = (() => {
       text(x+21,y,'+',18);text(x+21,y+55,'−',18);
     }
     switch(type){
+    case 'adc-divider':{
+      box(14,48,252,344,'#e7edf4',14);
+      text(140,75,'Use the module supply',15,pcb);
+      line(38,109,38,356,red,4);
+      line(38,356,101,356,red,4);
+      line(101,162,101,202,black,4);
+      line(101,202,101,356,pcb,4);
+      for(const y of [240,318]){
+        box(72,y-21,58,42,'#ffdc97',7,'#985300');
+        text(101,y,'10 kΩ',15,pcb);
+      }
+      for(const [key,x,y,label,c] of [['high',38,109,'3.3 V',red],['low',101,162,'GND',black],
+        ['addr',101,202,'GND',black],['mid',101,279,'Midpoint','#008764']]) {
+        line(x,y,239,y,c,4);
+        dot(x,y,5,c);
+        contact(key,239,y,label,c);
+        text(177,y-15,label,14,pcb);
+      }
+      break;
+    }
+    case 'esp-power':case 'esp-straps':{
+      const power=type==='esp-power';
+      const keys=power?['RST','EN','VCC','GND']:['GPIO0','GPIO2','GPIO15'];
+      box(52,80,176,302,pcb,14);
+      text(140,111,'Regulated DC',17);
+      line(182,150,182,242,red,6);
+      keys.forEach((k,i)=>{
+        const low=i===keys.length-1, y=low?331:150+i*(power?46:92);
+        const label=low?'GND':'3.3 V', c=low?hole:red;
+        line(70,y,182,y,c,6);
+        contact(k,70,y,label,c);
+        dot(182,y,7,c,white);
+        text(126,y-14,label,16);
+      });
+      break;
+    }
+    case 'esp-uart':
+      board(33,130,206,214,blue);
+      header(['RX','TX','GND'],52,195,46);
+      chip(121,205,49,66,6);
+      socket(194,204,53,68);
+      text(136,158,'3.3 V logic',18);
+      text(136,318,'Leave VCC open',14);
+      break;
+    case 'level':
+      board(22,79,236,282,'#8e2844');
+      // Component side, high-voltage row on the left, channel 1 at the bottom.
+      header(['LV4','LV3','GND','LV','LV2','LV1'],238,115,42,-1);
+      header(['HV4','HV3','GND','HV','HV2','HV1'],42,115,42);
+      for(const y of [115,157,283,325]){
+        cap(102,y,black);chip(126,y-12,28,24,2);cap(178,y,black);
+      }
+      text(140,199,'BSS138',15);
+      text(140,228,'5 V ↔ 3.3 V',13);
+      text(140,388,'Match the HV and LV labels',14,pcb);
+      break;
+    case 'speaker':
+      box(39,112,202,202,pcb,25);
+      for(const x of [54,226]) for(const y of [127,299]) dot(x,y,6,hole,silver,3);
+      dot(140,213,94,black,silver,4);
+      dot(140,213,77,'#39495d','#53677e',6);
+      for(const r of [62,54,46]) dot(140,213,r,'none',pcb,2);
+      dot(140,213,35,black,'#53677e',3);
+      text(140,213,'4 Ω',18);
+      box(207,187,49,89,pcb,7);
+      contact('A',242,205,'A',gold);contact('B',242,260,'B',gold);
+      text(221,205,'A');text(221,260,'B');
+      break;
     case 'power':case 'meter':case 'pack':case 'load':case 'usb':
       box(36,101,208,238,type==='meter'?'#ffbf2f':pcb,16);
       box(51,119,178,73,'#c4d7cb',7,black);text(140,155,name,Math.min(21,258/name.length),black);
@@ -401,6 +932,37 @@ const WiringArt = (() => {
       board(27,128,226,184,green);header(['VIN+','VIN−'],42,187,68);
       box(98,178,66,74,black);text(131,215,'5 V');socket(188,183,70,69);
       pin('usb',230,218,'USB-A');break;
+    case 'lvc1g17':
+      box(78,123,124,193,black,7);dot(94,137,5,silver);
+      for (const [n,name,y] of [[1,'NC',160],[2,'A',220],[3,'GND',280],[4,'Y',280],[5,'VCC',160]]) {
+        const x=n<4?59:221;
+        box(x-19,y-9,38,18,silver,2,'#616e75');
+        text(n<4?110:170,y,n+' '+name,12);
+        pin(n,x,y,n+' · '+name);
+        d.pins[n].bank=22;
+      }
+      text(140,98,'DBV · top view',15,pcb);
+      text(140,345,'100 nF across 5 and 3',14,pcb);
+      break;
+    case 'tc4420':
+      box(76,99,128,242,black,8);dot(140,100,12,'#f8fafc');
+      dot(90,112,4,silver);
+      ['VDD','IN','NC','GND','GND','OUT','OUT','VDD'].forEach((label,i)=>{
+        const right=i>3, x=right?220:60, y=130+(right?7-i:i)*60;
+        box(x-17,y-8,34,16,silver,2,'#616e75');
+        pin(i+1,x,y,(i+1)+' · '+label);
+        text(right?169:111,y,(i+1)+' '+label,12);
+      });
+      for (const [y,dy,c] of [[130,-58,red],[310,58,pcb]]) {
+        add(`<path d="M60 ${y}v${dy}h160v${-dy}" fill="none" stroke="${c}" stroke-width="4"/>`);
+      }
+      line(220,190,220,250,green,4);
+      for(const i of [1,4,5,6,7,8]){
+        const {x,y}=d.pins[i];dot(x,y,5,[1,8].includes(i)?red:i===4||i===5?pcb:green);
+      }
+      text(140,31,'1 µF across 1 and 4',14,pcb);
+      text(140,406,'10 kΩ across 2 and 4',14,pcb);
+      break;
     case 'buffer':
       box(76,74,128,292,black,10);dot(140,75,13,'#f8fafc');
       dot(98,93,4,silver);

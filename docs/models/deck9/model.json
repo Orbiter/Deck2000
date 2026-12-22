@@ -4,7 +4,7 @@
   "id": "deck9",
   "name": "Deck 9 · HDMI touch frame",
   "units": "mm",
-  "description": "232 × 160 × 56.1 mm with a Raspberry Pi 4B and an empty dual 18650 V8 holder. Fit eight 20 mm standoffs with M2.5 × 6 countersunk screws from the screen side. Check that the heads sit flush. Slide the tray into the inward-facing grooves. Route both ribbons through the lower notches. Seat the 8 mm panel on 1 mm foam and pad its inactive edges with 0.5 mm foam. Fit both sides with eight M3 × 12 screws and 4 mm inserts. Fit the display boards on insulating pads, then the Pi and V8 with M2.5 × 6 small head screws. Check the V8 hole pitch and cable bends on your kit.",
+  "description": "232 × 160 × 56.1 mm with a Raspberry Pi 4B and an empty dual 18650 V8 holder. Fit eight 20 mm standoffs with M2.5 × 6 countersunk screws from the screen side. Check that the heads sit flush. Slide the tray into the inward-facing grooves. Route both ribbons through the lower notches. Seat the 8 mm panel on 1 mm foam and pad its inactive edges with 0.5 mm foam. The layout shows eight M3 × 12 screws and M3 × 5.7 mm heat-set inserts. Modify the seats before installation. Fit the display boards on insulating pads, then the Pi and V8 with M2.5 × 6 small head screws. Check the V8 hole pitch and cable bends on your kit.",
   "instances": [
     {
       "id": "right",
@@ -512,7 +512,7 @@
           "instance": "lower",
           "port": "yp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_12"
       },
       {
@@ -526,7 +526,7 @@
           "instance": "lower",
           "port": "yp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_12"
       },
       {
@@ -540,7 +540,7 @@
           "instance": "upper",
           "port": "yp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_12"
       },
       {
@@ -554,7 +554,7 @@
           "instance": "upper",
           "port": "yp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_12"
       },
       {
@@ -568,7 +568,7 @@
           "instance": "lower",
           "port": "yp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_12"
       },
       {
@@ -582,7 +582,7 @@
           "instance": "lower",
           "port": "yp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_12"
       },
       {
@@ -596,7 +596,7 @@
           "instance": "upper",
           "port": "yp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_12"
       },
       {
@@ -610,7 +610,7 @@
           "instance": "upper",
           "port": "yp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_12"
       }
     ]

@@ -7,12 +7,16 @@ from pathlib import Path
 DOCS = Path(__file__).resolve().parents[1] / 'docs'
 
 
-def internal_thread(vertices, faces, entry, end, radius, pitch, half):
-    """Sweep a single-start right-hand 60 degree thread between the two chamfers."""
+def thread_surface(vertices, faces, entry, end, radius, pitch, half, *, external=False):
+    """Sweep a single-start 60° right-hand helix. Faces point into the bore."""
     count = len(entry)
     depth = 5 * math.sqrt(3) * pitch / 16
     # Axial fractions of one pitch and inward offset from the major radius.
     profile = [(0, 0), (1/8, 0), (7/16, depth), (11/16, depth)]
+    if external:
+        # Truncated crest, deeper root and a small root land on the male thread.
+        depth = 17 * math.sqrt(3) * pitch / 48
+        profile = [(0, 0), (1/8, 0), (23/48, depth), (31/48, depth)]
     turns = math.ceil(2*half/pitch)
 
     def column(i):
@@ -27,7 +31,12 @@ def internal_thread(vertices, faces, entry, end, radius, pitch, half):
                 elif z >= half - 1e-8:
                     indices.append(end[i])
                 else:
-                    r = radius - inset * min(1, (half-abs(z))/(pitch*.45))
+                    if external:
+                        # Run out under the head and taper the last turn at the tip.
+                        r = radius - inset * min(1, (half+z)/pitch)
+                        r = min(r, radius-depth+half-z)
+                    else:
+                        r = radius - inset * min(1, (half-abs(z))/(pitch*.45))
                     vertices.append((r*math.cos(angle), r*math.sin(angle), z))
                     indices.append(len(vertices))
         return indices
@@ -118,7 +127,7 @@ def mesh(item, thread):
         entry = ring(-half+.11, r)
         rings.append(end)
         if item['qualification'] == 'reference':
-            internal_thread(vertices, faces, entry, end, r, thread['pitch'], half-.11)
+            thread_surface(vertices, faces, entry, end, r, thread['pitch'], half-.11)
         else:
             bridge(end,entry)
         bridge(entry,rings[0])

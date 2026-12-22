@@ -5,5 +5,8 @@ or artwork is included. Sources for the dimensional references are
 https://www.pololu.com/file/0J1436/d24v50f5-step-down-voltage-regulator-dimensions.pdf
 https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-jst-syp-plug.html
 
-Approximate components and pack wrapping. Check all dimensions and the
+The regulator layout and markings reference Pololu's reg15d board photos
+https://www.pololu.com/product/2851/pictures
+
+Approximate components, traces and pack wrapping. Check all dimensions and the
 actual connector, wiring, mounting and power limits before use.

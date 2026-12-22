@@ -96,12 +96,12 @@ def latch(add,joints,key,cover,x,sign,z,plate,row):
     rot = (90*sign,0,0)
     add(key+'-cap',CAP,(x,83.5*sign,z),(90,0,180 if sign>0 else 0),'#'+GOLD)
     add(key+'-lock','screw_m3_06',(x,76.5*sign,z),rot,'#a6b1bc')
-    add(cover+'-'+key+'-socket','insert_m3_04',(x,72.5*sign,z),rot,'#da9a42')
+    add(cover+'-'+key+'-socket','insert_m3_5p7',(x,71.65*sign,z),rot,'#da9a42')
     for side in ('a','b'):
         joints.append(dict(id=key+'-cap-'+side,kind='insertScrew',
                            through=dict(instance=key+'-cap',port=side),
                            seat=dict(instance=plate,port=row+side),
-                           insert='insert_m3_04',screw='screw_m3_06'))
+                           insert='insert_m3_5p7',screw='screw_m3_06'))
 
 
 def guard():

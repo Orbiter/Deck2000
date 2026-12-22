@@ -1,0 +1,14 @@
+ADS1115 ADC ultra-compact 16-precision ADC module
+
+Original procedural mesh by Deck2000 in tools/ads1115.py. See project
+terms for reuse. No third-party image, drawing or CAD file is embedded.
+
+The supplied photo sets the appearance and pin order. The HESTORE
+ADS1115-M drawing gives the 27.5 × 17 mm board, 2.54 mm pin pitch,
+two 3 mm clearance holes 22.86 mm apart and 2.5 mm overall height.
+https://www.hestore.eu/en/prod_getfile.php?id=16090#page=2
+
+The header is omitted. Solder pad and via details, trace routing, legends
+and component envelopes are illustrative. Check fit on your own board.
+Electrical specifications and register settings are from Texas Instruments.
+https://www.ti.com/lit/ds/symlink/ads1115.pdf

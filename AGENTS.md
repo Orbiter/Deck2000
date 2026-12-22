@@ -2,6 +2,12 @@
 
 ## Parts and models
 
+- Design parts for reuse beyond their initial application. Prefer generic,
+  symmetric shapes and matching features on opposite sides so a part can be
+  installed in multiple orientations. Include the usual press-fit recesses
+  for threaded inserts at compatible mounting positions, even where the
+  intended assembly does not need them. Make exceptions only when a specific
+  functional, strength or manufacturing constraint requires one.
 - A part is an individual component. Store its OBJ and STL files with the
   same base name in `docs/parts/`. After adding, changing, renaming or removing
   part files, run `python3 tools/update_parts.py` from the repository root and

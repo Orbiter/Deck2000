@@ -1,0 +1,19 @@
+HW-069 4-digit 7-segment display · TM1637
+
+Original procedural mesh by Deck2000 in tools/hw069.py. See project terms
+for reuse. The supplied front and back photographs inform the layout.
+No supplier artwork or CAD data is embedded.
+
+Product reference
+https://electronicspanga.com/shop/hw-069-4-digit-digital-display-module-with-four-serial-driver-board-pack-and-7-segment-4-bits-0-36-inch-clock-red-anode-digital-tube/
+
+Nominal 42 × 24 mm PCB and approximately 11 mm assembled height
+https://www.akimla.com/hw-069-4-digit-dijital-display-modul
+
+Comparable TM1637 module for hole spacing and typical current
+https://make.net.za/product/4-digit-7-seg-display-module-tm1637/
+
+The 38 × 20 mm hole pattern, Ø2.6 mm clearance bores, 2.54 mm header
+pitch, component heights and markings are estimates. Check your revision.
+The fitted header projects 5.3 mm beyond the +X edge. The static red
+01:20 readout illustrates the first wiring test.

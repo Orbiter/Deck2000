@@ -4,7 +4,7 @@
   "id": "matrix-8x32",
   "units": "mm",
   "name": "WS2812B 8×32 · RGB frame",
-  "description": "Check the panel against the assumed 320 × 80 mm footprint and rear cable exits before printing. Print two identical halves. Turn one 180° and bolt two 60 mm struts across the back seam from the front. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 335 × 94 × 3 mm clear sheet into the inward-facing grooves. Fasten the side struts from behind with M3 × 6 screws and 4 mm inserts. Check LED clearance before tightening.",
+  "description": "Check the panel against the assumed 320 × 80 mm footprint and rear cable exits before printing. Print two identical halves. Turn one 180° and bolt two 60 mm struts across the back seam from the front. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 335 × 94 × 3 mm clear sheet into the inward-facing grooves. The rear M3 × 6 screws align with M3 × 5.7 mm heat-set inserts. Modify the strut seats before installation. Check LED clearance before tightening.",
   "instances": [
     {
       "id": "right",
@@ -154,7 +154,7 @@
           "port": "zp-1"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "right-right-2",
@@ -168,7 +168,7 @@
           "port": "zp-2"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "right-right-3",
@@ -182,7 +182,7 @@
           "port": "zp-3"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "right-right-4",
@@ -196,7 +196,7 @@
           "port": "zp-4"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "left-right-1",
@@ -210,7 +210,7 @@
           "port": "zp-1"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "left-right-2",
@@ -224,7 +224,7 @@
           "port": "zp-2"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "left-right-3",
@@ -238,7 +238,7 @@
           "port": "zp-3"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "left-right-4",
@@ -252,7 +252,7 @@
           "port": "zp-4"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "left-upper-1",
@@ -266,7 +266,7 @@
           "port": "zp-2"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "left-upper-2",
@@ -280,7 +280,7 @@
           "port": "zp-1"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "right-lower-1",
@@ -294,7 +294,7 @@
           "port": "zp-3"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "right-lower-2",
@@ -308,7 +308,7 @@
           "port": "zp-4"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "left-lower-1",
@@ -322,7 +322,7 @@
           "port": "zp-2"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "left-lower-2",
@@ -336,7 +336,7 @@
           "port": "zp-1"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "right-upper-1",
@@ -350,7 +350,7 @@
           "port": "zp-3"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "right-upper-2",
@@ -364,7 +364,7 @@
           "port": "zp-4"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       }
     ]
   }

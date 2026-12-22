@@ -2,10 +2,14 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png" sizes="180x180">
 <title>RAT-01 · Deck2000 field kit</title>
 <link rel="stylesheet" href="guide.css">
 <main>
 <header><strong>Deck<em>2000</em></strong><nav><a href="../rat01-sprint/index.html">Half-width Sprint</a><a href="../rat01-mini/index.html">Mini</a><a href="#locks">Lid locks</a><a href="#modules">Shared parts</a><a href="../../index.html#view=models&amp;model=rat01">Rover in 3D</a><a href="../../index.html#view=models&amp;model=rat01-pack">Travel in 3D</a><a href="#test-deck">Test deck</a><a href="#kit">Parts list</a></nav></header>
+<p><strong>Insert fit before printing</strong> The model and parts list use M3 × 5.7 mm heat-set inserts for layout. The current seats and test pieces are too shallow. Revise them before following the assembly steps. Allow a Ø4 mm bore at least 6.7 mm deep with at least 1.6 mm of surrounding wall. Thin parts need more material.</p>
 <div class="hero">
 <div><div class="k">Field kit &nbsp; / &nbsp; Lift-off edition</div>
 <h1>RAT<em>–01</em></h1>
@@ -23,7 +27,7 @@
 <a href="../rat01/options.png"><img loading="lazy" src="../rat01/options.png" alt="30 degree OLED pod with raised side guards and a striped bezel beside the flat blanking plate"></a>
 <div><div class="k">Instrument panel &nbsp; / &nbsp; 36 mm centers</div>
 <h2>OLED or blank plate</h2>
-<p>Center the pod at X 0, Y −47 on the lid. Route the plug between the packed wheels. Fit two M3 × 4 inserts under the selected part. Use two M3 × 6 screws from below.</p>
+<p>Center the pod at X 0, Y −47 on the lid. Route the plug between the packed wheels. The selected part needs two revised seats on the underside. Use two M3 × 6 screws from below.</p>
 <p><a href="../../index.html#view=models&amp;model=rat01">OLED display</a> · Seat the board with its header uphill. Place the striped edge of the bezel toward the sonar. Fit four M1.6 × 6 screws with heads up to Ø3 × 1 mm. Check that the bezel clears the glass and ribbon.</p>
 <p><a href="../../index.html#view=models&amp;model=rat01&amp;panel=blank">Blank plate</a> · The 44 × 34 × 6 mm plate replaces the entire pod. Skip the OLED, bezel, four small screws and cable. Use the recess for an asset label.</p>
 <p><a href="../../parts/plate_blank_044_034_006.stl" download>Plate STL ↓</a> &nbsp; <a href="../rat01/blank-template.svg">1:1 template</a> &nbsp; <a href="bom-blank.csv" download>Parts without OLED ↓</a> &nbsp; <a href="../../index.html#view=helpers&amp;helper=display_ssd1306_096&amp;connect=electronics_esp32_s3_devkitc_1">Wiring ↗</a></p>
@@ -38,9 +42,9 @@
 <a href="lock.svg"><img src="lock.svg" alt="Section through the recessed center screw, shown engaged 2.5 mm in a brass insert and retracted 1.15 mm clear of the lid."></a>
 <p class="foot">The brass insert takes the threads. The spring only retracts the screw. The cover captures its head even with the lid removed. Carry the loaded kit from underneath. Check the fasteners after transport.</p>
 <div class="line"><h3>Try one corner first</h3><a href="lock-fit.stl" download>Three-piece fit test STL ↓</a></div>
-<p>Print the wall sample, rim seat and cover together at 100%. Use three M3 × 6 socket screws, three 4 mm brass inserts and one small compression spring. Reuse the cover, screws and spring on the case. The sample consumes three extra inserts.</p>
+<p>Print the wall sample, rim seat and cover together at 100%. Use three M3 × 6 socket screws, three M3 × 5.7 mm heat-set inserts and one small compression spring. Reuse the cover, screws and spring on the case. The sample consumes three extra inserts.</p>
 <ol>
-<li>Test the inserts in the Ø3.8 mm pilots. Seat two flush in the wall and one flush in the rim. Keep brass clear of the back face. The 30 × 10 × 5 mm cover fits two holes 20 mm apart. Each side screw has 1 mm clearance at the bottom of its seat.</li>
+<li>Test the inserts in the revised sample. Seat two flush in the wall and one flush in the rim. Keep brass clear of the back face. The 30 × 10 × 5 mm cover fits two holes 20 mm apart. Each side screw has 1 mm clearance at the bottom of its seat.</li>
 <li>Slip the spring over the center screw and seat it in the Ø4.5 mm recess. Target 3.7 mm ID, 4.2 mm OD, 6 mm free length and at most 1.2 mm fully compressed. Fit the cover over the head with the two outer screws. Check the head moves freely in the bore.</li>
 <li>Hold the rim behind the wall with a 0.5 mm gap. Press through the cover with the key and engage the thread. After release the tip must return inside the wall. Repeat with the sample facing up and down. Reject a binding screw, loose insert or spring that bottoms out before the head seats.</li>
 </ol>
@@ -61,7 +65,7 @@
 <p>In <a href="../../index.html#view=models&amp;model=rat01">Rover in 3D</a>, download the four <strong>Modified</strong> STLs. Point the two underside insert seats toward the sonar. Print the drive panel twice. Print four identical end plates, four screw covers and two lift bridges from the parts list. Print bridges on their sides so the layers follow the arch. Keep the spring recesses, holes and contact faces free of paint.</p>
 <p>To reuse stock blanks, follow the <a href="drilling.svg">faceplate template</a> and <a href="lid-drilling.svg">lid template</a>. Print both at 100% and check the 50 mm lines. Trim 0.5 mm off each edge of the top frame. The <a href="#decor">separate trim</a> fits the printed panels.</p>
 <p>With the sensors facing you, X increases to the right and Y toward the rear. Use the reinforced rim in the printable lid. The four horizontal Ø3.8 mm pilots sit at X ±80 on both ends, 5 mm above the underside and 5 mm deep. Check for solid backing before adapting a stock frame. Drill four Ø3.6 mm holes through the skin at X −83 and +84, Y ±19. Add two Ø3.6 mm instrument holes at X ±18, Y −47. Cut the 16 × 8 mm wiring slot at X 0, Y −35 if fitting the OLED.</p>
-<p>Fit two 4 mm M3 inserts into the underside of each bridge. Fasten the bridges from below with four M3 × 6 screws. The 38 mm spacing matches the slots in the test tray. The bridges stay on the lid in all three configurations.</p>
+<p>Allow two inserts under each bridge after revising the seats. Fasten the bridges from below with four M3 × 6 screws. The 38 mm spacing matches the slots in the test tray. The bridges stay on the lid in all three configurations.</p>
 <a href="inside.png"><img src="inside.png" alt="Open rack base showing corner posts, seam ties, TT motors, controller and V8. The inverted roof carries the wheels and AA holder."></a>
 <p class="foot">Both layouts use the same parts. The renders show sample wiring, cells, fasteners, straps and graphics. The 3D models leave out wiring, consumables, the AA pack and some fasteners. The parts list includes them.</p>
 <div class="grid">
@@ -89,15 +93,15 @@
 <div><a href="glide-park.png"><img src="glide-park.png" loading="lazy" alt="The same glide turned over and tucked into the recess behind the front rim."></a>
 <h3>Travel · back and up</h3><p>When packing the wheels, remove both screws. Flip the glide over so the dome points up into the recess behind the rim. Refit the same screws. Their heads clear the bench by just 0.2 mm. Check that the case rests on all four feet.</p></div>
 </div>
-<p>Use the two Ø3.8 mm pilots in the modified floor. Seat two 4 mm M3 inserts flush from below. Fit two M3 × 6 screws with 0.8 mm heads through the glide on 20 mm centers. For an existing solid rim, the <a href="drilling.svg">1:1 drilling template</a> marks both holes at X ±10, 3.6 mm behind the bare frame edge. Use a 4.8 mm depth stop and test the insert fit first.</p>
+<p>Use the two floor pilots as center marks only. The floor needs deeper seats for both inserts. Fit two M3 × 6 screws with 0.8 mm heads through the glide on 20 mm centers. For an existing solid rim, the <a href="drilling.svg">1:1 drilling template</a> marks both holes at X ±10, 3.6 mm behind the bare frame edge. Use a 4.8 mm depth stop and test the insert fit first.</p>
 </section>
 <section id="walls">
 <div class="line"><h2>Side rails · Rover and Sprint</h2><a href="../../parts/rail_side_150_015_006.stl" download>150 mm rail STL ↓</a></div>
-<p><a href="wall-fit.stl" download>Print a test corner · STL ↓</a> at 100%. The sample contains a section of the rail, panel and upright. Align the long top edges and the right ends. Use a flush M3 × 4 insert in the Ø3.8 rail socket and one suited to the Ø4 post bore. Fit one screw of each length as shown below. Check for gaps, spinning inserts and cracks before printing the full set.</p>
+<p><a href="wall-fit.stl" download>Print a test corner · STL ↓</a> at 100%. The sample contains a section of the rail, panel and upright. Align the long top edges and the right ends. Revise the rail and post seats before fitting either heat-set insert. Fit one screw of each length as shown below. Check for gaps, spinning inserts and cracks before printing the full set.</p>
 <p>Select <strong>Wall screws</strong> in the <a href="../../index.html#view=models&amp;model=rat01">Rover</a> or <a href="../../index.html#view=models&amp;model=rat01-sprint">Sprint</a> preview. Drag from Fitted to Exploded to see both faces of each wall. Leave the wheels off until all seven outside screws are tight.</p>
 <div class="grid">
-<div><h3>01 &nbsp; Work from inside</h3><p>Fit three M3 × 4 inserts flush in the Ø3.8 holes on the flat back of each rail. Lay the rail against the outside of the loose wall, tabs down. At Y −40, 0 and +40, Z 66, drive three M3 × 6 ultra-low heads from inside the panel. Install the gearbox next.</p></div>
-<div><h3>02 &nbsp; Catch both posts</h3><p>Fit inserts sized for the Ø4 pilots in the post sides and floor rim. Start the two M3 × 10 socket screws in the rail ends at Y ±70, Z 60. Each passes through 4 mm of rail and 2 mm of panel, leaving 4 mm of thread in the upright. A 6 mm screw cannot reach that thread.</p></div>
+<div><h3>01 &nbsp; Work from inside</h3><p>The flat back of each rail needs three deeper insert seats. Lay the rail against the outside of the loose wall, tabs down. At Y −40, 0 and +40, Z 66, drive three M3 × 6 ultra-low heads from inside the panel. Install the gearbox next.</p></div>
+<div><h3>02 &nbsp; Catch both posts</h3><p>Revise the depth of the Ø4 pilots in the post sides and floor rim before fitting inserts. Start the two M3 × 10 socket screws in the rail ends at Y ±70, Z 60. Each passes through 4 mm of rail and 2 mm of panel, leaving 4 mm of thread in the upright. A 6 mm screw cannot reach that thread.</p></div>
 <div><h3>03 &nbsp; Close the lower row</h3><p>Use five M3 × 6 ultra-low heads from outside. Two enter the posts at Y ±70, Z 20. Three enter the rim at Y −60, 0 and +60, Z 5. Seat all seven outside screws evenly. Check for gaps and twist with the lid off before installing the wheels.</p></div>
 </div>
 <p class="foot">For an earlier Rover, use the updated motor wall or add the three Ø3.6 rail holes using the <a href="drilling.svg">1:1 pattern</a>. Use the revised end tiles with recessed tie holes. Sprint needs the revised intake walls and notched tray. Check insert retention on scrap before loading the chassis.</p>
@@ -133,7 +137,7 @@
 <tr><td>1</td><td><a href="../../parts/mount_deck9_tray_192_145_03.stl">Deck 9 tray</a></td><td>Work surface with large notch forward</td></tr>
 <tr><td>2</td><td><a href="../../parts/strut_holes-a_nut-f_200_10_10.stl">200 mm strut</a></td><td>Grooves face inward</td></tr>
 <tr><td>1</td><td><a href="../../parts/decor_deck2000_080_010_002.stl">DECK2000.org · 80 × 10</a></td><td>Center on the front strut of the removable deck</td></tr>
-<tr><td>12</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04">M3 × 4 insert</a></td><td>Eight rail joints and the four upper bridge seats</td></tr>
+<tr><td>12</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_5p7">M3 × 5.7 mm heat-set insert</a></td><td>Layout only. Revise the seats before installation. Eight rail joints and the four upper bridge seats</td></tr>
 <tr><td>8</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_12">M3 × 12 socket screw</a></td><td>Four per side through the 9 mm screw lands</td></tr>
 <tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06">M3 × 6 socket screw</a></td><td>Four tray slots</td></tr>
 <tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=aluminium-struts_10x10_washer_m3">M3 washer</a></td><td>7 mm OD × 0.5 mm. Under the four screw heads on the tray</td></tr>
@@ -191,11 +195,10 @@
 <tr><th>Qty</th><th colspan="2">Catalog</th></tr>
 <tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_10">M3 × 10 socket screw</a></td><td>Two per rail. Recessed ends through the panel into the posts.</td></tr>
 <tr><td>18</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06_slim">M3 × 6 ultra-low head screw</a></td><td>Ø6 × 0.8 mm heads. Five outside and three inside each motor wall. Two more for the glide.</td></tr>
-<tr><td>22</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04_d4">M3 × 4 insert for Ø4 pilots</a></td><td>Eight post sides, six side rim seats and eight end seats at X ±45 and ±55.</td></tr>
 <tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m2p5_25_button">M2.5 × 25 button head</a></td><td>Two per TT. Head height ≤1.5 mm.</td></tr>
 <tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=nut_m2p5_02">M2.5 hex nut</a></td><td>Inboard of the gearboxes. 5 mm across flats.</td></tr>
 <tr><td>50</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06">M3 × 6 socket screw</a></td><td>Includes twelve tie screws, twelve lower end screws and eight end-to-post screws.</td></tr>
-<tr><td>50</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04">M3 × 4 brass insert</a></td><td>Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats.</td></tr>
+<tr><td>72</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_5p7">M3 × 5.7 mm heat-set insert</a></td><td>Layout only. Revise the seats before installation. Eight post sides, six side rim seats and eight end seats at X ±45 and ±55. Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats.</td></tr>
 <tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=aluminium-struts_10x10_nut_hex_m3">M3 hex nut</a></td><td>Instrument mount bolts</td></tr>
 <tr><td>2</td><td><a href="../../index.html#view=helpers&amp;helper=motor_tt_dual_shaft">Dual-shaft TT motor</a></td><td>Select a 3–6 V pair compatible with driver and load</td></tr>
 <tr><td>2</td><td><a href="../../index.html#view=helpers&amp;helper=wheel_tt_065">65 mm TT wheel</a></td><td>Press-fit on outer flats</td></tr>

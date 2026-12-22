@@ -62,10 +62,10 @@ function mountTools(find,button,stage,draft,refresh,fasteners,references) {
       mountButton.setAttribute('aria-expanded',false);
       button('joints').setAttribute('aria-expanded',false);
     }
-    analysis = DeckMounts.analyze(draft.data.instances,item?.id,fasteners.library,references);
+    analysis = DeckMounts.analyze(draft.data.instances,item?.id,fasteners.library,references,resolved.connections);
     analysis.matches = analysis.matches.filter(m => !draft.selection.includes(m.target.body.item.id));
     const {points,matches,issues} = analysis;
-    issues.unshift(...resolved.issues);
+    issues.unshift(...resolved.issues,...(resolved.warnings || []));
     const keep = selected === item && source.selectedIndex >= 0;
     const index = keep ? source.selectedIndex : points.indexOf(matches[0]?.source);
     selected = item;

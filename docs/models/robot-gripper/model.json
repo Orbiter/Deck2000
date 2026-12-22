@@ -109,7 +109,7 @@
           "instance": "left",
           "port": "zp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -123,7 +123,7 @@
           "instance": "left",
           "port": "zp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -137,7 +137,7 @@
           "instance": "right",
           "port": "zp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -151,7 +151,7 @@
           "instance": "right",
           "port": "zp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       }
     ]

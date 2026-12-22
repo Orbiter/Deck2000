@@ -215,7 +215,7 @@ def save_model(key,title,text,items,base,rail_y,rail_z,span=15):
         for end,port in [('front','zp-2'),('rear','zp-3')]:
             name = side+'-'+end
             joints.append(dict(id=name,kind='insertScrew',through=dict(instance=base,port=name),
-                               seat=dict(instance=side,port=port),insert='insert_m3_04',screw='screw_m3_06'))
+                               seat=dict(instance=side,port=port),insert='insert_m3_5p7',screw='screw_m3_06'))
     model = {'$schema':'../../../tools/model.schema.json','version':1,'id':key,'units':'mm',
              'name':title,'description':text,'instances':items,'mechanics':dict(version=1,joints=joints)}
     path = DOCS/'models'/key

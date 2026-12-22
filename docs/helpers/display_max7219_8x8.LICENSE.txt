@@ -1,0 +1,17 @@
+Deck2000 MAX7219 8×8 LED matrix module, 5 V
+
+Original procedural mesh by Deck2000, generated with tools/max7219.py.
+See the project terms for reuse. No supplier CAD or photo is embedded.
+
+Product and input pin names from SigmaNortec
+https://sigmanortec.ro/de/8x8-led-matrixmodul-max7219-5v
+https://sigmanortec.ro/modul-matrice-led-8x8-max7219-5v
+
+Reference for the assumed 50 × 32 mm PCB and four 3 mm holes
+https://chiptronicx.com/product/max7219-8x8-led-dot-matrix-module/
+
+Layout follows the supplied photo with a DIP driver, 64 unlit lenses and
+a right-angle input at -Y. The loose cable set is omitted. Hole centers
+(26 × 44 mm), pad order and pitch, sockets, solder joints, LED package,
+pin projection and passive component locations are illustrative. Verify
+the physical module, including the output row, before making a carrier.

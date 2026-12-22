@@ -131,7 +131,7 @@ def model():
     for x in (-40,-30,30,40):
         key = 'shell-'+str(50+x)
         add(key+'-screw','screw_m3_06',(x,0,38.5),color=SILVER)
-        add(key+'-insert','insert_m3_04',(x,0,42),color=BRASS)
+        add(key+'-insert',rat_drive.INSERT,(x,0,42.85),color=BRASS)
 
     for end,f in [('front',-1),('rear',1)]:
         add(end,MASK if f==-1 else TAIL,(0,f*(78.5 if f==-1 else 78),25),(90,0,0 if f==-1 else 180))
@@ -140,7 +140,7 @@ def model():
             latch(add,joints,k,'shell',20*s,f,45,end,'right-' if s!=f else 'left-')
             for z in (5,25):
                 add(f'{k}-fix-{z}','screw_m3_06',(s*35,f*75.5,z),(90*f,0,0),SILVER)
-                add(f'{k}-nut-{z}','insert_m3_04',(s*35,f*73,z),(90*f,0,0),BRASS)
+                add(f'{k}-nut-{z}',rat_drive.INSERT,(s*35,f*72.15,z),(90*f,0,0),BRASS)
             # Stock N20 flat mount. Outer face X ±55, shaft shoulder X ±52.
             add(k+'-mount','mount_n20_030_030_03',(s*53.5,f*50,15),(90,0,-90*s),INK)
             add(k+'-motor','motor_n20',(s*44.2,f*50,20),(90,0,-90*s))

@@ -84,12 +84,14 @@ const DeckViewer = (() => {
 
   function meshFor(model, format, instance, preview = {}) {
     const obj = format === 'obj';
+    const metal = instance?.fastener;
     const {group, size} = preparePart(model, instance);
     const material = new T.MeshStandardMaterial({
-      color:instance ? (instance.color || instance.defaultColor || '#566473') : 0xffb608, metalness:.24, roughness:.53, side:T.DoubleSide,
+      color:instance ? (instance.color || instance.defaultColor || '#566473') : 0xffb608,
+      metalness:metal ? .4 : .24, roughness:metal ? .32 : .53, side:T.DoubleSide,
       polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1
     });
-    const edgeMaterial = new T.LineBasicMaterial({color:instance ? 0x21364a : obj ? 0xd7e3ef : 0xffef94, transparent:true, opacity:instance ? .68 : obj ? .32 : .48});
+    const edgeMaterial = new T.LineBasicMaterial({color:instance ? 0x21364a : obj ? 0xd7e3ef : 0xffef94, transparent:true, opacity:metal ? .12 : instance ? .68 : obj ? .32 : .48});
     const meshes = [];
     model.traverse(child => {
       if (!child.isMesh) return;
@@ -215,7 +217,14 @@ const DeckViewer = (() => {
     if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w,h,false);
     if (material && view.format === 'obj') material.color.setHex(isDark() ? 0xb6c8df : 0x535e6c);
     for (const mesh of model.meshes) mesh.material.wireframe = view.wire;
-    for (const edge of edges) edge.visible = !view.wire;
+    const darkEditor = view.session && isDark();
+    for (const edge of edges) {
+      edge.visible = !view.wire;
+      if (view.session) {
+        const faded = view.session.transparent.has(edge.parent.userData.instanceId);
+        edge.material.color.setHex(faded && darkEditor ? 0xb9cddd : 0x21364a);
+      }
+    }
     // Front fill keeps the chick's visor and fine facial details readable.
     key.intensity = view.file?.json?.id === 'chick' ? 3.65 : 2.15;
     scene.add(group);
@@ -252,7 +261,6 @@ const DeckViewer = (() => {
           if (u<0 || v<0 || u+v>1) continue;
           const i = y*w+x, z = a.z + u*(b.z-a.z) + v*(c.z-a.z);
           if (z >= depth[i]) continue;
-          depth[i] = z;
           if (opacity < 1) {
             const under = (1-opacity)*pixels[4*i+3]/255;
             const alpha = opacity+under;
@@ -262,6 +270,7 @@ const DeckViewer = (() => {
             pixels[4*i+3] = 255*alpha;
             continue;
           }
+          depth[i] = z;
           pixels[4*i] = r;
           pixels[4*i+1] = g;
           pixels[4*i+2] = blue;
@@ -280,11 +289,12 @@ const DeckViewer = (() => {
     const triangles = [];
     const baseColor = view.format === 'stl' ? [255,183,12] : isDark() ? [170,188,210] : [78,89,102];
     const light = new T.Vector3(-.2,-.55,1).normalize();
+    const highlight = model.fastener && camera.position.clone().normalize().add(light).normalize();
     const normal = new T.Vector3(), edge = new T.Vector3();
     view.model.group.updateMatrixWorld();
-    // Draw the clear face after everything behind it, independent of insertion order.
-    const meshes = [...model.meshes].sort((a,b)=>b.material.opacity-a.material.opacity);
-    for (const mesh of meshes) {
+    // Opaque faces fill the depth buffer first. Blend the remaining triangles
+    // back to front without letting a transparent wall hide another layer.
+    for (const mesh of model.meshes) {
       if (!mesh.visible || !mesh.parent.visible || mesh.parent.parent?.visible === false) continue;
       const color = model.layered ? mesh.material.color.getHexString().match(/../g).map(v => parseInt(v,16)) : baseColor;
       const points = mesh.geometry.attributes.position;
@@ -292,15 +302,22 @@ const DeckViewer = (() => {
         const p = [i,i+1,i+2].map(j => new T.Vector3().fromBufferAttribute(points,j).applyMatrix4(mesh.matrixWorld));
         normal.subVectors(p[1],p[0]).cross(edge.subVectors(p[2],p[0])).normalize();
         if (!view.wire && normal.dot(camera.position) < normal.dot(p[0])) continue;
-        const intensity = .65 + Math.max(0,light.dot(normal))*(model.layered ? .42 : .65);
+        const diffuse = Math.max(0,light.dot(normal));
+        const intensity = highlight ? .42 + .69*diffuse + .38*Math.max(0,highlight.dot(normal))**24 :
+          .65 + diffuse*(model.layered ? .42 : .65);
         for (const v of p) v.project(camera);
-        if (surface) surface.draw(p,color,intensity,mesh.material.opacity);
-        else triangles.push({p, color, depth:p[0].z+p[1].z+p[2].z, intensity});
+        const opacity = mesh.material.opacity;
+        if (surface && opacity === 1) surface.draw(p,color,intensity,opacity);
+        else triangles.push({p, color, depth:p[0].z+p[1].z+p[2].z, intensity, opacity});
       }
     }
-    if (surface) return surface.finish();
     triangles.sort((a,b) => b.depth-a.depth);
-    for (const {p,intensity,color} of triangles) {
+    for (const {p,intensity,color,opacity} of triangles) {
+      if (surface) {
+        surface.draw(p,color,intensity,opacity);
+        continue;
+      }
+      ctx.globalAlpha = opacity;
       ctx.beginPath();
       for (const v of p) ctx.lineTo((v.x+1)*w/2,(1-v.y)*h/2);
       ctx.closePath();
@@ -308,6 +325,8 @@ const DeckViewer = (() => {
       if (!view.wire) ctx.fill();
       ctx.stroke();
     }
+    if (surface) surface.finish();
+    else ctx.globalAlpha = 1;
   }
 
   function redraw(view) {
@@ -386,6 +405,10 @@ const DeckViewer = (() => {
     const pieces = await Promise.all(file.layers.map(layer =>
       instanceFor(layer,layer.encoded === file.encoded ? file.blob : undefined)));
     const model = assemble(pieces);
+    if (file.layers.length === 1 && file.layers[0].instance.fastener) {
+      model.fastener = true;
+      model.initial.zoom = 1.28;
+    }
     if (file.json?.id === 'chick') {
       model.initial = {angle:-1.30,elevation:.12,zoom:1.16};
     }
@@ -428,11 +451,15 @@ const DeckViewer = (() => {
   // Testing the triangle depth works in both renderers
   // and lets the user reach parts through holes in the front mesh.
   function pick(view,x,y) {
-    let hit, depth = Infinity;
+    let hit, depth = Infinity, through = false;
     const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
     view.model.group.updateMatrixWorld();
     for (const mesh of view.model.meshes) {
       if (!mesh.visible) continue;
+      // Prefer a solid part behind a faded cover. If every hit is faded,
+      // keep the nearest one selectable, including in the all-parts view.
+      const faded = view.session.transparent.has(mesh.userData.instanceId);
+      if (hit && !through && faded) continue;
       const matrix = view.projection.clone().multiply(mesh.matrixWorld);
       const points = mesh.geometry.attributes.position;
       for (let i=0; i<points.count; i+=3) {
@@ -445,7 +472,8 @@ const DeckViewer = (() => {
         const v = ((y-a.y)*b.x - (x-a.x)*b.y)/det;
         if (u<0 || v<0 || u+v>1) continue;
         const z = a.z + u*b.z + v*c.z;
-        if (z < depth || (z === depth && mesh.userData.instanceId === view.session.selected?.name)) {
+        if ((through && !faded) || z < depth || (z === depth && mesh.userData.instanceId === view.session.selected?.name)) {
+          through = faded;
           depth = z;
           hit = mesh.userData.instanceId;
         }
@@ -458,7 +486,7 @@ const DeckViewer = (() => {
   // and keep the preview center fixed until the user resets the camera.
   function startSession(view,editor) {
     const cache = new Map();
-    const session = {revision:0,handles:moveHandles(view.panel)};
+    const session = {revision:0,handles:moveHandles(view.panel),transparent:editor.transparent};
     view.session = session;
     const detach = DeckControls.attach(view,editor,{pick,change,redraw});
     const previousState = view.state && {...view.state};
@@ -480,7 +508,37 @@ const DeckViewer = (() => {
       cache.set(instance.id,{encoded,promise});
       return promise;
     }
+    function fade(piece,owner) {
+      const active = session.transparent.has(owner);
+      if (active === !!piece.originalMaterials) return;
+      // Materials belong to one instance, but several meshes can share one.
+      // Preserve the original sheet opacity, sidedness and outline settings.
+      if (active) {
+        piece.originalMaterials = new Map();
+        for (const node of [...piece.meshes,...piece.edges]) {
+          const m = node.material;
+          if (piece.originalMaterials.has(m)) continue;
+          const {opacity,transparent,depthWrite,side} = m;
+          piece.originalMaterials.set(m,{opacity,transparent,depthWrite,side});
+          m.transparent = true;
+          m.depthWrite = false;
+          m.opacity = opacity * (node.isMesh ? .24 : .22);
+          if (node.isMesh) m.side = T.FrontSide;
+          m.needsUpdate = true;
+        }
+      } else {
+        for (const [material,original] of piece.originalMaterials) {
+          Object.assign(material,original);
+          material.needsUpdate = true;
+        }
+        delete piece.originalMaterials;
+      }
+    }
     return {
+      updateTransparency() {
+        for (const {piece,instance} of session.bodies || []) fade(piece,instance.owner || instance.id);
+        redraw(view);
+      },
       guide(...args) { session.handles.guide(...args); redraw(view); },
       bounds(selected,connections) {
         return DeckLayout.bounds(session.bodies,selected,connections,view.model.group.position);
@@ -521,6 +579,7 @@ const DeckViewer = (() => {
           placeInstance(piece.group,instance);
           if (instance.id === selected.at(-1)) session.selected = piece.group;
           const owner = instance.owner || instance.id;
+          fade(piece,owner);
           const highlighted = selected.includes(owner);
           if (highlighted) session.moving.push({instance,group:piece.group});
           for (const mesh of piece.meshes) {

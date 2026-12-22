@@ -426,11 +426,11 @@ const partCatalog = {
   },
   "mount_deck9_side_040_160_019.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "c44bd993bda03ef15af52048"
+    "key": "6a713882faf0e127a0921160"
   },
   "mount_deck9_side_040_160_019.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "d802d6f5cdf9366f10906d21"
+    "key": "7335fcb4747ae0e0c60412e3"
   },
   "mount_deck9_tray_192_145_03.obj": {
     "src": "parts/mesh-obj.js",
@@ -626,11 +626,11 @@ const partCatalog = {
   },
   "mount_ws2812b_16x16_190_200_13.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "f4bd802270266ca2b8701826"
+    "key": "71f986db2409e9d0b37a857d"
   },
   "mount_ws2812b_16x16_190_200_13.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "b0eff8c29ba34384b347b142"
+    "key": "6d2651b9493a851fc06daeb4"
   },
   "mount_ws2812b_8x32_175_120_13.obj": {
     "src": "parts/mesh-obj.js",
@@ -642,11 +642,11 @@ const partCatalog = {
   },
   "mount_ws2812b_8x8_110_120_13.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "05f6557acc2b3066dcd94ea3"
+    "key": "182f2a609d73696f7656458c"
   },
   "mount_ws2812b_8x8_110_120_13.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "5346a27dd4f8f44bd7458bf5"
+    "key": "e559d5d1430536fbd54835f8"
   },
   "plate_105_085_03.obj": {
     "src": "parts/mesh-obj.js",
@@ -687,6 +687,22 @@ const partCatalog = {
   "plate_face-a_080_010_03.stl": {
     "src": "parts/mesh-stl.js",
     "key": "c0f0fe5a5dd866f16f95b7c0"
+  },
+  "plate_face-a_cable_040_060_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "db352ba3f30d831a561472b1"
+  },
+  "plate_face-a_cable_040_060_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "cf94cdb6600f613204c85ad0"
+  },
+  "plate_face-a_pi_040_150_074.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "217e9bb4d36d6605666715e6"
+  },
+  "plate_face-a_pi_040_150_074.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "2cb196ffb77be6294f982860"
   },
   "plate_face-a_rim-a_080_020.obj": {
     "src": "parts/mesh-obj.js",
@@ -823,6 +839,54 @@ const partCatalog = {
   "plate_face-a_rim-b_120_100.stl": {
     "src": "parts/mesh-stl.js",
     "key": "b25521b58761421596941154"
+  },
+  "plate_face-a_usb_040_080_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "4be72814bede79f7660e5015"
+  },
+  "plate_face-a_usb_040_080_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "46cafa424b22abe16152b53e"
+  },
+  "plate_face-a_usb_040_220_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "ab6054e79b854b192f5b36d7"
+  },
+  "plate_face-a_usb_040_220_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "4bb38b31b13aa1dd105f89eb"
+  },
+  "plate_face-a_v8_040_150_066.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "7319f056a8aa85d5947d86b2"
+  },
+  "plate_face-a_v8_040_150_066.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "bf7908a9a97f077590241b97"
+  },
+  "plate_face-a_vent_040_060_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "6918a061211c7e0129b2c596"
+  },
+  "plate_face-a_vent_040_060_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "6e07636b1700aebbf2746184"
+  },
+  "plate_face-a_vent_040_080_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "bb1c2ae90e7f7a454be72b74"
+  },
+  "plate_face-a_vent_040_080_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "6624fb5605e3ae84c472f508"
+  },
+  "plate_face-a_vent_040_220_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "ee170fa7e41763ba06b76cc9"
+  },
+  "plate_face-a_vent_040_220_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "147d16ba5cb8e8ce70033d3f"
   },
   "plate_face-a_vent_080_010_02.obj": {
     "src": "parts/mesh-obj.js",
@@ -1087,7 +1151,7 @@ const partDescriptions = {
   "handle_120_25_10": "120 x 25 x 10 mm front or rear rack handle. Connects blades to frames and protects switches and plugs from impact.",
   "handle_bridge_020_084_032": "Lift bridge with paired M3 insert seats on 38 mm centers. The top pair accepts a slotted Deck 9 tray.",
   "mount_bearing_opposed_046_040_020": "Opposing bearing support for the tilt joint. Seat a 3 x 13 x 5 mm bearing against the shoulder and retain the outer race. Check the 13.2 mm pocket on a test print.",
-  "mount_deck9_side_040_160_019": "Deck 9 side rail. Print two as oriented in the STL, flat rim and screw lands down, without supports. Turn the left rail 180 degrees for assembly. Use four M3 \u00d7 12 socket head screws per side. Outer insert seats are 100 mm apart.",
+  "mount_deck9_side_040_160_019": "Deck 9 side rail. Print two with the flat rim down as in the STL. Turn the left rail 180 degrees for assembly. Use four M3 \u00d7 12 screws per side. Twin sockets on 100 mm centers. The \u00d83.8 \u00d7 5 mm blind seats are too small for M3 \u00d7 5.7 mm inserts. For a sliding clamp, leave the seat empty. The dovetail opens below with a 16 mm bed, 11.6 mm mouth and 1.6 mm latch ledge.",
   "mount_deck9_tray_192_145_03": "Deck 9 tray. Print flat with the eight head recesses up, facing the LCD. Use M2.5 \u00d7 6 countersunk screws here, 20 mm female standoffs and M2.5 \u00d7 6 small heads at the boards. Pi 2B, 3B, 4B or 5 on 58 \u00d7 49 mm centres. Dual 18650 V8 on estimated 94.5 \u00d7 33 mm centres. Check your board. Keep the narrow cable notch on the right as seen from the front.",
   "mount_drv8833_030_040_05": "30 x 40 x 5 mm DRV8833 holder. Clamp the bare PCB edges with two M3 bolts and 7 mm OD washers. Use two M3 screws on the strut grid.",
   "mount_esp32_2432s028r_090_070_10": "90 x 70 x 10 mm ESP32-2432S028R mount. Bolt the display to the four posts with M2.5 screws and nuts. Use M3 screws on the two rail rows, 60 mm apart.",
@@ -1112,14 +1176,16 @@ const partDescriptions = {
   "mount_tt_saddle_036_027_007": "TT gearbox saddle for a 2 mm panel. Print with lips up. Fit the flat web against the panel, large hole around the axle. Use two M2.5 \u00d7 25 screws on 17.5 mm centers and two nuts.",
   "mount_usb-a_030_040_03": "USB 2.0 Type-A mounting plate. Feed the wires through the 20.2 x 10.2 mm opening and press the bezel flat until both clips catch. Use M3 screws on the 10 mm grid.",
   "mount_vl53l0x_030_030_05": "30 x 30 x 5 mm VL53L0X mount. Seat the PCB on both bosses with two M2.5 bolts at 20 mm pitch. Use two M3 screws on the strut grid.",
-  "mount_ws2812b_16x16_190_200_13": "WS2812B 16\u00d716 carrier. Print flat back down. Feed the leads through the slots. Slide the clear guard into both side struts before bolting them to the carrier.",
+  "mount_ws2812b_16x16_190_200_13": "WS2812B 16\u00d716 carrier. Print flat back down. Feed the leads through the three slots at either end. Slide the clear guard into both side struts before bolting them to the carrier.",
   "mount_ws2812b_8x32_175_120_13": "WS2812B 8\u00d732 carrier. Print two identical halves. Turn one 180\u00b0 and bolt two 60 mm struts across the back seam from the front. Print flat back down. Feed the leads through the slots. Slide the clear guard into both side struts before bolting them to the carrier.",
-  "mount_ws2812b_8x8_110_120_13": "WS2812B 8\u00d78 carrier. Print flat back down. Feed the leads through the slots. Slide the clear guard into both side struts before bolting them to the carrier.",
+  "mount_ws2812b_8x8_110_120_13": "WS2812B 8\u00d78 carrier. Print flat back down. Feed the leads through the three slots at either end. Slide the clear guard into both side struts before bolting them to the carrier.",
   "plate_105_085_03": "105 x 85 x 3 mm enclosure panel. All four edges press-fit into the grooves of the surrounding struts in the assembled frame.",
   "plate_blank_044_034_006": "RAT-01 blanking plate. Replaces the complete display assembly on the same two M3 screws. Flat 28 \u00d7 21 mm label field.",
   "plate_end_060_080_008": "60 mm end tile. Fit one M3 retainer to the upper row. The pad takes two 40 \u00d7 20 grilles and a 30 \u00d7 10 strip.",
   "plate_face-a_080_010_02": "80 x 10 x 2 mm plain type A faceplate. Close an unused rack opening or cut to fit a switch or socket.",
   "plate_face-a_080_010_03": "80 x 10 x 3 mm plain type A faceplate. Close an unused rack opening or cut to fit a switch or socket.",
+  "plate_face-a_cable_040_060_02": "Deck 9 compact enclosure \u00b7 60 mm center panel with a 26 \u00d7 15 mm cable opening. Interchangeable with the center vent. Both holes face the floor. Fit two M3 \u00d7 6 screws.",
+  "plate_face-a_pi_040_150_074": "Deck 9 compact enclosure \u00b7 left panel. 40 mm high. Pi 4B support. Tap the four \u00d82.05 pilots M2.5. The \u00d83.8 end and side seats for the 25 mm links need modification for M3 \u00d7 5.7 mm inserts.",
   "plate_face-a_rim-a_080_020": "80 x 20 mm type A faceplate with a 2 mm base. A decorative rim frames the entire face. Add labels and cutouts for connectors or switches as needed.",
   "plate_face-a_rim-a_080_030": "80 x 30 mm type A faceplate with a 2 mm base. A decorative rim frames the entire face. Add labels and cutouts for connectors or switches as needed.",
   "plate_face-a_rim-a_080_040": "80 x 40 mm type A faceplate with a 2 mm base. A decorative rim frames the entire face. Add labels and cutouts for connectors or switches as needed.",
@@ -1137,6 +1203,12 @@ const partDescriptions = {
   "plate_face-a_rim-b_080_080": "80 x 80 mm type A faceplate with a 2 mm base. An inset decorative rim leaves a margin for handles or other structural parts. Add labels and cutouts for connectors or switches as needed.",
   "plate_face-a_rim-b_080_100": "80 x 100 mm type A faceplate with a 2 mm base. An inset decorative rim leaves a margin for handles or other structural parts. Add labels and cutouts for connectors or switches as needed.",
   "plate_face-a_rim-b_120_100": "120 x 100 mm type A faceplate with a 2 mm base. An inset decorative rim leaves a margin for handles or other structural parts. Add labels and cutouts for connectors or switches as needed.",
+  "plate_face-a_usb_040_080_02": "Deck 9 compact enclosure \u00b7 80 mm rear left panel for Pi USB and Ethernet. Place the upper hole at the outer corner. Fit two M3 \u00d7 6 screws.",
+  "plate_face-a_usb_040_220_02": "Deck 9 compact enclosure \u00b7 rear panel. 40 mm high. Attach to both side ribs and the floor with four M3 \u00d7 6 screws.",
+  "plate_face-a_v8_040_150_066": "Deck 9 compact enclosure \u00b7 right panel. 40 mm high. V8 support. Tap the four \u00d82.05 pilots M2.5. The \u00d83.8 end and side seats for the 25 mm links need modification for M3 \u00d7 5.7 mm inserts.",
+  "plate_face-a_vent_040_060_02": "Deck 9 compact enclosure \u00b7 60 mm center vent. Interchangeable with the cable panel. Both holes face the floor. Fit two M3 \u00d7 6 screws.",
+  "plate_face-a_vent_040_080_02": "Deck 9 compact enclosure \u00b7 80 mm reversible vent. Print three for both front corners and the rear right. Turn the panel over to put the upper hole at the outer corner. Fit two M3 \u00d7 6 screws.",
+  "plate_face-a_vent_040_220_02": "Deck 9 compact enclosure \u00b7 front panel. 40 mm high. Attach to both side ribs and the floor with four M3 \u00d7 6 screws.",
   "plate_face-a_vent_080_010_02": "80 x 10 x 2 mm type A faceplate with ventilation holes. Leave the slots clear for air to pass through the rack.",
   "plate_face-a_vent_080_010_03": "80 x 10 x 3 mm type A faceplate with ventilation holes. Leave the slots clear for air to pass through the rack.",
   "plate_face-a_vent_080_050_02": "80 x 50 x 2 mm type A faceplate with ventilation holes. Leave the slots clear for air to pass through the rack.",

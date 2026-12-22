@@ -177,6 +177,7 @@ function liftTools({el,ui,view,find,button,stage,draft,refresh,library}) {
     find('.test-members div').textContent = [...ids].join(' · ');
     results.replaceChildren();
     if (analysis.issues.length) line(analysis.issues.length+' invalid fastener(s) excluded. See Checks.',true);
+    if (joints.some(j => j.layoutOnly)) line('Layout only. Insert seats require modification before assembly.',true);
     note.textContent = loading ? loadTest() : !pull ? 'Pick a part to start.' :
       joints.length ? 'Teal parts lift together. Gray parts stay in place.' :
       'This part lifts alone. Snapped positions and loose hardware do not fasten parts.';

@@ -106,7 +106,7 @@ def generate():
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
-        name=NAME, facetName='Electronics', spec='25 × 10.6 mm PCB · 6 pins · 2.54 mm pitch',
+        name=NAME, facetName='Sensors', spec='25 × 10.6 mm PCB · 6 pins · 2.54 mm pitch',
         previewRotation=[0,0,15],
         description='Six-pin VL53L0X V2 breakout. Aim the optical windows along +Z and route the header through the mount slot.',
         credit='Deck2000 · Original mesh based on the V2 module drawing, ST package data and reference photo',

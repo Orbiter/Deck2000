@@ -33,7 +33,7 @@ function report(model,library) {
     if (library.hardware[joint.insert].qualification !== 'qualified') missing.push(joint.id + ' · qualified insert and installation');
   }
   return {version:1,model:model.id,units:{length:'mm',angle:'deg',mass:'kg',force:'N',inertia:'kg m²'},
-    bodies,connections:resolved.connections,missing,simulationReady:false,
+    bodies,connections:resolved.connections,warnings:resolved.warnings,missing,simulationReady:false,
     scope:'Declared joints only. Loads, supports, contacts and a validated solver model are still required.'};
 }
 

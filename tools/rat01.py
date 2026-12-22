@@ -104,8 +104,8 @@ def template():
                    '<circle r="1.9"/><path d="M-1 0h2 M0 -1v2"/></g>')
     svg += ['</g>',
             '<text x="99" y="230">20 mm pitch   /   3.6 mm from the front edge</text>',
-            '<text x="99" y="237">2 × Ø3.8   /   4.8 mm deep   /   M3 × 4 inserts</text>',
-            '<text x="12" y="256">Use a depth stop. Check pilot size and retention on a sample of the same material.</text>',
+            '<text x="99" y="237">Ø3.8 × 4.8 mm is too small for M3 × 5.7 mm</text>',
+            '<text x="12" y="256">Use these centers only. Revise the floor for Ø4 mm bores at least 6.7 mm deep.</text>',
             '<text x="12" y="264">Fit the two low heads from underneath. Point the dome forward and down for driving.</text>']
     svg += ['<text x="12" y="291">Orange = new cuts     /     Dashed = existing holes for alignment     /     Keep the top edges up.</text>','</svg>']
     (DOCS/'models/rat01/drilling.svg').write_text('\n'.join(svg)+'\n',encoding='utf-8')
@@ -140,7 +140,7 @@ def test_deck(rover):
 
     for i,(x,y) in enumerate(hardware.FEET):
         for key,asset,z,color in [('washer',STOCK+'washer_m3',108.25,SILVER),
-                                  ('insert','insert_m3_04',103,'#da9a42'),
+                                  ('insert',rat_drive.INSERT,102.15,'#da9a42'),
                                   ('screw','screw_m3_06',107,SILVER)]:
             items.append(dict(id=f'deck-{key}-{i}',helper=asset,position=[x,y,z],
                               rotation=[180,0,0],color=color))
@@ -175,7 +175,7 @@ def assembly(packed,bench=False):
         if y < 0:
             add(f'lid-bridge-{i}',hardware.HANDLE,(x,0,89),color=INK)
         add(f'lid-screw-{i}','screw_m3_06',(x,y,71.5),color=SILVER)
-        add(f'lid-insert-{i}','insert_m3_04',(x,y,75),color='#da9a42')
+        add(f'lid-insert-{i}',rat_drive.INSERT,(x,y,75.85),color='#da9a42')
     for end,f in [('front',1),('rear',-1)]:
         face = (90,0,0 if f==1 else 180)
         add(end,PANEL,(0,-76.3*f,40),face,None if f==1 else SLATE,'instrument-panel' if f==1 else None)
@@ -191,15 +191,15 @@ def assembly(packed,bench=False):
                 joints.append(dict(id=key+'-'+label,kind='insertScrew',
                                    through=dict(instance=key,port=edge+label),
                                    seat=dict(instance=key+'-post',port='xp-'+str(port)),
-                                   insert='insert_m3_04',screw='screw_m3_06'))
+                                   insert='insert_m3_5p7',screw='screw_m3_06'))
             # The two pieces on each side of a seam bolt independently into
             # the lower frame. The corner uses a smaller pilot than these two.
             add(key+'-foot','screw_m3_06',(105*s,-75.5*f,5),(-90*f,0,0),SILVER)
-            add(key+'-foot-insert','insert_m3_04',(105*s,-73*f,5),(-90*f,0,0),'#da9a42')
+            add(key+'-foot-insert',rat_drive.INSERT,(105*s,-72.15*f,5),(-90*f,0,0),'#da9a42')
             for x in (45,55):
                 k = key+'-base-'+str(x)
                 add(k+'-bolt','screw_m3_06',(x*s,-75.5*f,5),(-90*f,0,0),SILVER)
-                add(k+'-insert',rat_drive.INSERT,(x*s,-73*f,5),(-90*f,0,0),rat_drive.BRASS)
+                add(k+'-insert',rat_drive.INSERT,(x*s,-72.15*f,5),(-90*f,0,0),rat_drive.BRASS)
 
             # Turn the same 60 mm upright across each seam. Its first two
             # sockets join the panels and its far end butts against the post.
@@ -209,20 +209,20 @@ def assembly(packed,bench=False):
             joints.append(dict(id=tie+'-outer',kind='insertScrew',
                                through=dict(instance=key,port=inner+'top'),
                                seat=dict(instance=tie,port='xp-2' if flipped else 'xp-3'),
-                               insert='insert_m3_04',screw='screw_m3_06'))
+                               insert='insert_m3_5p7',screw='screw_m3_06'))
             joints.append(dict(id=tie+'-corner',kind='insertScrew',
                                through=dict(instance=key,port=edge+'tie'),
                                seat=dict(instance=tie,port='xp-4' if flipped else 'xp-1'),
-                               insert='insert_m3_04',screw='screw_m3_06'))
+                               insert='insert_m3_5p7',screw='screw_m3_06'))
             if f<0:
                 joints.append(dict(id=tie+'-center',kind='insertScrew',
                                    through=dict(instance=end,port=edge+'tie'),
                                    seat=dict(instance=tie,port='xp-1' if flipped else 'xp-4'),
-                                   insert='insert_m3_04',screw='screw_m3_06'))
+                                   insert='insert_m3_5p7',screw='screw_m3_06'))
             else:
                 # The cut instrument plate does not inherit the stock ports.
                 add(tie+'-bolt','screw_m3_06',(45*s,-75.5,65),(-90,0,0),SILVER)
-                add(tie+'-insert','insert_m3_04',(45*s,-73,65),(-90,0,0),rat_drive.BRASS)
+                add(tie+'-insert',rat_drive.INSERT,(45*s,-72.15,65),(-90,0,0),rat_drive.BRASS)
 
     add('power-plate','mount_kcd1_030_040_03',(33,-78.5,29),(90,0,0),ORANGE)
     for i,(x,z) in enumerate([(33,14),(23,44),(43,44),(-33,16)]):

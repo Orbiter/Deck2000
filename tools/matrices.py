@@ -105,10 +105,9 @@ def carrier(a,b,exit_x,split):
             lip -= tool
             plate -= tool
         plate += lip
-        # The second wide half is turned through 180°. Mirror the wire exits.
-        if split or sign < 0:
-            for x in ([0,exit_x] if split else [-exit_x,0,exit_x]):
-                plate -= slot(x,sign*(b-9),18,13,2.3)
+        # Either end can take the leads. Split halves share the center slot.
+        for x in ([0,exit_x] if split else [-exit_x,0,exit_x]):
+            plate -= slot(x,sign*(b-9),18,13,2.3)
         for x in ([a+10] if split else [-a-10,a+10]):
             for dy in (0,10):
                 plate -= cyl(x,sign*(b+dy),-9,1.8,5)
@@ -144,8 +143,9 @@ def frame(key, cols, rows, entries):
     clear, _ = export(sheet_name,{'clear_sheet':[sheet]},COLORS)
     (ROOT/(guard+'.obj')).write_text(clear,encoding='utf-8')
     note = ('Print two identical halves. Turn one 180° and bolt two 60 mm struts across the back seam from the front. ' if split else '')
+    routing = 'Feed the leads through the slots.' if split else 'Feed the leads through the three slots at either end.'
     save_obj(DOCS/'parts'/(mount+'.obj'),plate,
-             f'WS2812B {name} carrier. '+note+'Print flat back down. Feed the leads through the slots. Slide the clear guard into both side struts before bolting them to the carrier.')
+             f'WS2812B {name} carrier. {note}Print flat back down. {routing} Slide the clear guard into both side struts before bolting them to the carrier.')
     save_stl(DOCS/'parts'/(mount+'.stl'),plate,'Deck2000 '+mount+' in mm')
 
     # Stock rail grooves face inward and the four declared insert seats face -Z.
@@ -157,7 +157,7 @@ def frame(key, cols, rows, entries):
     def bolt(part,port,target,seat):
         joints.append(dict(id=part+'-'+port,kind='insertScrew',
                            through=dict(instance=part,port=port),seat=dict(instance=target,port=seat),
-                           screw='screw_m3_06',insert='insert_m3_04'))
+                           screw='screw_m3_06',insert='insert_m3_5p7'))
     offset = width/2 if split else 0
     add('right' if split else 'carrier',mount,[offset,0,-1.5],[0,0,0],'#ec9827')
     if split:
@@ -203,7 +203,7 @@ def frame(key, cols, rows, entries):
     pieces.extend([dict(id='matrix',helper=matrix,position=center,rotation=[0,0,0]),
                    dict(id='guard',helper=guard,position=[0,0,0],rotation=[0,0,0])])
     desc = (f'Check the panel against the assumed {2*a} × {2*b} mm footprint and rear cable exits before printing. '+note+
-            f'Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the {2*a+15} × {2*b+14} × 3 mm clear sheet into the inward-facing grooves. Fasten the side struts from behind with M3 × 6 screws and 4 mm inserts. Check LED clearance before tightening.')
+            f'Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the {2*a+15} × {2*b+14} × 3 mm clear sheet into the inward-facing grooves. The rear M3 × 6 screws align with M3 × 5.7 mm heat-set inserts. Modify the strut seats before installation. Check LED clearance before tightening.')
     model = {'$schema':'../../../tools/model.schema.json','version':1,'id':mid,'units':'mm',
              'name':f'WS2812B {name} · RGB frame','description':desc,'instances':pieces,
              'mechanics':dict(version=1,joints=joints)}
@@ -224,7 +224,7 @@ def frame(key, cols, rows, entries):
                        mount=mount,mountSeat=[-offset,0,-3.5],label='Carrier × 2' if split else 'Carrier',
                        mountModel=mid,relatedParts=related,guard=guard,guardSeat=[0,-center[1],round(-1.5-center[2],4)]))
     entries[guard] = dict(
-        name=sheet_name,facet='guards',facetName='Clear guards',spec=f'{2*a+15} × {2*b+14} × 3 mm',
+        name=sheet_name,facet='guards',facetName='Panels',spec=f'{2*a+15} × {2*b+14} × 3 mm',
         description='Cut clear polycarbonate to size and deburr all edges. The 3 mm sheet slides into the 3.2 mm strut grooves without drilling. Fit it before closing the frame.',
         source='https://www.varicoltd.com/3mm-clear-polycarbonate-sheet-cut-to-size.html',
         credit='Deck2000 · Original cut dimensions for the WS2812B frame',

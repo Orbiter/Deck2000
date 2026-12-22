@@ -17,7 +17,7 @@ Modified,1,Service panel,frame-t_holes-a_220_150_10,fairing
 Catalog,8,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Two per N20 foot.
 Catalog,8,M1.6 × 4 micro pan head,screw_m1p6_04_pan,Two per gearbox. Ø2.8 × 0.85 mm heads. Check allowable thread depth.
 Catalog,26,M3 × 6 socket screw,screw_m3_06,Includes four lid screws and eight cover screws
-Catalog,34,M3 × 4 brass insert,insert_m3_04,Includes four lid sockets and eight retainer seats. Check actual insert fit.
+Catalog,34,M3 × 5.7 mm heat-set insert,insert_m3_5p7,Layout only. Revise the seats before installation. Includes four lid sockets and eight retainer seats.
 Catalog,4,N20 D-shaft gearmotor,motor_n20,Matched gear ratios without encoders
 Catalog,2,DRV8833 breakout,electronics_drv8833,One per axle
 Catalog,1,ESP32-S3-DevKitC-1,electronics_esp32_s3_devkitc_1,Left bay

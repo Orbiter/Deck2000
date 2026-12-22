@@ -28,7 +28,8 @@ function jointTools(find,button,stage,draft,refresh,library) {
     const aligned = DeckMechanics.aligned(choices);
     const batch = button('fasten-all');
     batch.hidden = aligned.length < 2;
-    batch.textContent = 'Install ' + aligned.length + ' aligned fasteners';
+    const layout = choices.some(c => c.layoutOnly && aligned.includes(c.joint));
+    batch.textContent = (layout ? 'Preview ' : 'Install ') + aligned.length + ' aligned fasteners';
     batch.onclick = () => { draft.fasten(aligned); refresh(); };
     const nearest = choices.find(c => pendingPair && c.through.label === pendingPair.through.label &&
       c.seat.label === pendingPair.seat.label) || choices[0];
@@ -47,7 +48,9 @@ function jointTools(find,button,stage,draft,refresh,library) {
       const info = document.createElement('button');
       const remove = document.createElement('button');
       info.textContent = joint.id + ' · ' + key(joint.through) + ' → ' + key(joint.seat);
-      if (!analysis.connections.some(c => c.id === joint.id)) {
+      const connection = analysis.connections.find(c => c.id === joint.id);
+      if (connection?.layoutOnly) info.textContent += ' · Layout only';
+      if (!connection) {
         info.textContent += ' · Invalid';
         info.className = 'invalid';
       }
@@ -84,7 +87,7 @@ function jointTools(find,button,stage,draft,refresh,library) {
       key(j.through) === port.label || key(j.seat) === port.label);
     if (port) {
       const p = port.profile;
-      const state = installed ? 'Insert installed' : 'Unthreaded seat';
+      const state = installed?.layoutOnly ? 'Layout only' : installed ? 'Insert installed' : 'Unthreaded seat';
       description = (p.kind === 'insertSeat' ? state : 'Clearance') +
         ' · Ø' + p.diameter + ' × ' + p.depth + ' mm';
       if (analysis.used.has(port.label)) description += ' · In use';
@@ -94,7 +97,7 @@ function jointTools(find,button,stage,draft,refresh,library) {
     find('.bore-info').textContent = description;
     const info = find('.pair-info');
     if (installed) {
-      action.textContent = 'Installed · ' + installed.id;
+      action.textContent = (installed.layoutOnly ? 'Preview · ' : 'Installed · ') + installed.id;
       info.textContent = installed.screw + ' + ' + installed.insert + ' · ' + installed.engagement + ' mm nominal engagement';
     } else if (!choice) info.textContent = 'Choose a free bore and face both axes in the insertion direction.';
     else {
@@ -103,6 +106,10 @@ function jointTools(find,button,stage,draft,refresh,library) {
       const reach = screw.length-choice.through.profile.depth;
       info.textContent = 'M' + thread.diameter + ' × ' + thread.pitch + ' · ' + screw.length +
         ' mm screw · ' + insert.length + ' mm insert · ' + Math.min(insert.length,reach) + ' mm nominal engagement';
+    }
+    if (installed?.layoutOnly || choice?.layoutOnly) {
+      if (aligned && !installed) action.textContent = 'Preview screw and insert';
+      info.textContent += '\nLayout only. The insert needs a larger seat. See Checks after placement.';
     }
     const start = port && (port.profile.kind === 'clearance' ? port.exit : port.position);
     const end = choice && (other(choice) === choice.through ? choice.through.exit : choice.seat.position);

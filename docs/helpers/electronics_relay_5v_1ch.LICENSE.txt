@@ -1,0 +1,14 @@
+Deck2000 single-channel 5 V relay module with two status LEDs
+
+Original procedural mesh made by Deck2000 in tools/relay_5v.py. Refer to
+the project terms for reuse. No supplier CAD, photos or logos are embedded.
+
+Based on the user-supplied reference photograph and the dimensions from
+Paradisetronic, 1-Kanal-Relais-Modul mit 2 LEDs, 5V
+https://paradisetronic.com/products/1-kanal-relais-modul-2-leds-5v
+
+Nominal envelope 43 × 18 × 20 mm. Component positions, contact spacing,
+housing, markings and underside solder joints are approximate. The screw
+terminal openings face +Y and the input header faces +Z at the -Y end.
+Case markings identify the illustrated relay and do not rate the assembly
+for a specific load. Verify the actual board before mechanical integration.

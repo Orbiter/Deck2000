@@ -113,6 +113,8 @@ def validate(model, directory, part_files, helpers, variants, mechanics=None):
 
 
 def read_helpers(folder, geometry):
+    for path in folder.glob("*.stl"):
+        raise ValueError(f"{path}: helpers must use OBJ only")
     library = folder / "library.json"
     if not library.exists():
         return {}
@@ -125,7 +127,12 @@ def read_helpers(folder, geometry):
     for key, entry in helpers.items():
         check_id(key, "helper id")
         check_fields(entry, key, {"name", "description", "credit", "source", "license", "changes"},
-                     {"facet", "facetName", "articles", "spec", "color", "licenseId", "placement", "previewRotation"})
+                     {"facet", "facetName", "articles", "spec", "color", "licenseId", "placement", "previewRotation", "pairedWith"})
+        if "pairedWith" in entry:
+            partner = entry["pairedWith"]
+            check_id(partner, key + ".pairedWith")
+            if partner == key or helpers.get(partner, {}).get("pairedWith") != key:
+                raise ValueError(f"{key} needs a reciprocal link to {partner}")
         if "facet" in entry:
             check_id(entry["facet"], key + ".facet")
         if "previewRotation" in entry:
@@ -153,12 +160,15 @@ def read_helpers(folder, geometry):
         if not (folder / f"{license_id}.LICENSE.txt").is_file():
             raise ValueError(f"{key} is missing its license file")
         group = entry.get("facet")
-        if group not in ("controllers", "displays", "power"):
+        if group not in ("controllers", "displays", "power", "connector"):
             group = "boards" if key.startswith("electronics_") else "hardware"
         entry["obj"] = geometry.add((folder / f"{key}.obj").read_bytes(), group)
-        stl = folder / f"{key}.stl"
-        if stl.is_file():
-            entry["stl"] = geometry.add(stl.read_bytes(), "stl")
+        # Assemblies and fit checks use the nominal envelope. Only load the
+        # higher resolution thread mesh when viewing standalone hardware.
+        detail = folder / "details" / f"{key}.obj"
+        if detail.is_file():
+            entry["detailObj"] = geometry.add(detail.read_bytes(), "threads")
+            entry["changes"] += " The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope."
     missing = {n for n, article in articles.items() if 'service' not in article} - covered
     if missing:
         raise ValueError(f"Unmapped articles: {sorted(missing)}")

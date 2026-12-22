@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from manifold3d import CrossSection, Manifold as Solid, OpType
 
-from pcb import ROOT, box, cyl, export, legend
+from pcb import ROOT, box, cyl, esp12, export, legend, rounded
 
 ID = 'electronics_d1_mini_esp8266_usb_c'
 NAME = 'D1 Mini ESP8266 USB-C'
@@ -19,11 +19,6 @@ PINS = [(label, 7.75+i*PITCH, WIDTH/2+side*SPACING/2)
 COLORS = dict(pcb='0c509c', trace='103571', module='211d32', gold='edc665',
               metal='c4cbd2', shield='a9a9a2', ink='ffffff', chip='252632',
               socket='181824', plastic='f3eee1', ceramic='be995b', mark='4a4b50')
-
-
-def rounded(x, y, z, w, d, h, r):
-    return Solid.batch_hull([cyl(x+sx*(w/2-r), y+sy*(d/2-r), z, r, h)
-                             for sx in (-1, 1) for sy in (-1, 1)])
 
 
 def carrier(groups):
@@ -48,37 +43,6 @@ def carrier(groups):
             x, y = 25.95-i*.65, 13.25+side*(4.8+i*.75)
             groups['trace'].append(box(x, y, TOP, .17, 3.4, .02) +
                                    box(x+2, y+1.62*side, TOP, 4, .16, .02))
-
-
-def radio(groups):
-    # ESP module with castellated contacts, a meander antenna and a shield can.
-    base = TOP+.15
-    board = box(12, 12.5, base, 24, 16, .85)
-    notches = []
-    for side in (-1, 1):
-        for i in range(8):
-            x, y = 8+2*i, 12.5+8*side
-            notches.append(cyl(x, y, TOP, .37, 1.2))
-            groups['metal'].append(box(x, y, TOP, 1.05, 1.15, .15))
-            groups['metal'].append(box(x, y+side*.24, base, .68, .48, .55))
-    for i in range(6):
-        y = 7.5+2*i
-        notches.append(cyl(24, y, TOP, .37, 1.2))
-        groups['metal'].append(box(24, y, TOP, 1.05, 1.05, .15))
-        groups['metal'].append(box(24.23, y, base, .46, .68, .55))
-    groups['module'].append(Solid.batch_boolean([board, *notches], OpType.Subtract))
-    z = base+.85
-    copper = []
-    path = [(5.9, 5.2), (.7, 5.2), (.7, 7.4), (3.3, 7.4), (3.3, 9.5),
-            (.7, 9.5), (.7, 11.6), (3.3, 11.6), (3.3, 13.7), (.7, 13.7),
-            (.7, 15.8), (3.3, 15.8), (3.3, 17.9), (.7, 17.9), (.7, 19.8), (5.9, 19.8)]
-    for (a, b), (x, y) in zip(path, path[1:]):
-        copper.append(box((a+x)/2, (b+y)/2, z, abs(x-a)+.46, abs(y-b)+.46, .045))
-    copper.append(box(3.35, 7.4, z, 5.76, .46, .045))
-    groups['gold'].append(Solid.batch_boolean(copper, OpType.Add))
-    groups['metal'].append(rounded(14.55, 12.5, z, 16.4, 14.4, .24, .45))
-    groups['shield'].append(rounded(14.55, 12.5, z+.24, 16, 14, 1.86, .4))
-    return z+2.1
 
 
 def underside(groups):
@@ -116,7 +80,7 @@ def underside(groups):
 def board():
     groups = defaultdict(list)
     carrier(groups)
-    shield_top = radio(groups)
+    shield_top = esp12(groups, TOP)
     underside(groups)
     legend(groups, 'D1 MINI-C', 13.3, 12.5, shield_top, 1.42, 'mark')
     legend(groups, 'ESP8266', 16.3, 12.5, shield_top, 1.1, 'mark')

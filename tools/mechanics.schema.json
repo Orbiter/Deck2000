@@ -26,11 +26,17 @@
           "depth": {"$ref": "#/$defs/positive"},
           "wallThickness": {"$ref": "#/$defs/positive"},
           "minEngagement": {"$ref": "#/$defs/positive"},
-          "accepts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+          "layoutInsert": {"$ref": "#/$defs/id"},
+          "accepts": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
         },
         "if": {"properties": {"kind": {"const": "insertSeat"}}},
-        "then": {"required": ["accepts"], "properties": {"minEngagement": false}},
-        "else": {"properties": {"accepts": false, "wallThickness": false}}
+        "then": {
+          "required": ["accepts"], "properties": {"minEngagement": false},
+          "if": {"required": ["layoutInsert"]},
+          "then": {"properties": {"accepts": {"maxItems": 0}}},
+          "else": {"properties": {"accepts": {"minItems": 1}}}
+        },
+        "else": {"properties": {"accepts": false, "layoutInsert": false, "wallThickness": false}}
       }
     },
     "hardware": {

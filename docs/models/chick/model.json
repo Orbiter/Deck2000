@@ -967,7 +967,7 @@
           "instance": "rail-0",
           "port": "zp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -981,7 +981,7 @@
           "instance": "rail-5",
           "port": "zp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -995,7 +995,7 @@
           "instance": "rail-0",
           "port": "zp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1009,7 +1009,7 @@
           "instance": "rail-5",
           "port": "zp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1023,7 +1023,7 @@
           "instance": "carrier",
           "port": "hub-0"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1037,7 +1037,7 @@
           "instance": "rail-1",
           "port": "zp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1051,7 +1051,7 @@
           "instance": "rail-0",
           "port": "zp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1065,7 +1065,7 @@
           "instance": "rail-1",
           "port": "zp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1079,7 +1079,7 @@
           "instance": "rail-0",
           "port": "zp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1093,7 +1093,7 @@
           "instance": "carrier",
           "port": "hub-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1107,7 +1107,7 @@
           "instance": "rail-2",
           "port": "zp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1121,7 +1121,7 @@
           "instance": "rail-1",
           "port": "zp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1135,7 +1135,7 @@
           "instance": "rail-2",
           "port": "zp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1149,7 +1149,7 @@
           "instance": "rail-1",
           "port": "zp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1163,7 +1163,7 @@
           "instance": "carrier",
           "port": "hub-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1177,7 +1177,7 @@
           "instance": "rail-3",
           "port": "zp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1191,7 +1191,7 @@
           "instance": "rail-2",
           "port": "zp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1205,7 +1205,7 @@
           "instance": "rail-3",
           "port": "zp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1219,7 +1219,7 @@
           "instance": "rail-2",
           "port": "zp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1233,7 +1233,7 @@
           "instance": "carrier",
           "port": "hub-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1247,7 +1247,7 @@
           "instance": "rail-4",
           "port": "zp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1261,7 +1261,7 @@
           "instance": "rail-3",
           "port": "zp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1275,7 +1275,7 @@
           "instance": "rail-4",
           "port": "zp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1289,7 +1289,7 @@
           "instance": "rail-3",
           "port": "zp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1303,7 +1303,7 @@
           "instance": "carrier",
           "port": "hub-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1317,7 +1317,7 @@
           "instance": "rail-5",
           "port": "zp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1331,7 +1331,7 @@
           "instance": "rail-4",
           "port": "zp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1345,7 +1345,7 @@
           "instance": "rail-5",
           "port": "zp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1359,7 +1359,7 @@
           "instance": "rail-4",
           "port": "zp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1373,7 +1373,7 @@
           "instance": "carrier",
           "port": "hub-5"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1387,7 +1387,7 @@
           "instance": "breast",
           "port": "vest-0-0"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1401,7 +1401,7 @@
           "instance": "breast",
           "port": "vest-0-74"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1415,7 +1415,7 @@
           "instance": "breast",
           "port": "vest-2-0"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1429,7 +1429,7 @@
           "instance": "breast",
           "port": "vest-2-74"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1443,7 +1443,7 @@
           "instance": "head-shell",
           "port": "left-low"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1457,7 +1457,7 @@
           "instance": "head-shell",
           "port": "left-high"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1471,7 +1471,7 @@
           "instance": "head-shell",
           "port": "right-low"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -1485,7 +1485,7 @@
           "instance": "head-shell",
           "port": "right-high"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       }
     ]

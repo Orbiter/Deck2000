@@ -4,7 +4,7 @@
   "id": "matrix-16x16",
   "units": "mm",
   "name": "WS2812B 16×16 · RGB frame",
-  "description": "Check the panel against the assumed 160 × 160 mm footprint and rear cable exits before printing. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 175 × 174 × 3 mm clear sheet into the inward-facing grooves. Fasten the side struts from behind with M3 × 6 screws and 4 mm inserts. Check LED clearance before tightening.",
+  "description": "Check the panel against the assumed 160 × 160 mm footprint and rear cable exits before printing. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 175 × 174 × 3 mm clear sheet into the inward-facing grooves. The rear M3 × 6 screws align with M3 × 5.7 mm heat-set inserts. Modify the strut seats before installation. Check LED clearance before tightening.",
   "instances": [
     {
       "id": "carrier",
@@ -109,7 +109,7 @@
           "port": "yp-4"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "carrier-right-2",
@@ -123,7 +123,7 @@
           "port": "yp-3"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "carrier-right-3",
@@ -137,7 +137,7 @@
           "port": "yp-2"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "carrier-right-4",
@@ -151,7 +151,7 @@
           "port": "yp-1"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "carrier-left-1",
@@ -165,7 +165,7 @@
           "port": "yp-1"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "carrier-left-2",
@@ -179,7 +179,7 @@
           "port": "yp-2"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "carrier-left-3",
@@ -193,7 +193,7 @@
           "port": "yp-3"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       },
       {
         "id": "carrier-left-4",
@@ -207,7 +207,7 @@
           "port": "yp-4"
         },
         "screw": "screw_m3_06",
-        "insert": "insert_m3_04"
+        "insert": "insert_m3_5p7"
       }
     ]
   }

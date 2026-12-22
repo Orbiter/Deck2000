@@ -96,11 +96,17 @@ def audit(data, docs, helpers):
             dimensions.add('minEngagement')
         if seat and 'wallThickness' in spec:
             dimensions.add('wallThickness')
-        require(set(spec) == {'kind'} | dimensions | ({'accepts'} if seat else set()) and
+        fields = {'accepts'} if seat else set()
+        if seat and 'layoutInsert' in spec:
+            fields.add('layoutInsert')
+            part = data['hardware'].get(spec['layoutInsert'], {})
+            require(part.get('kind') == 'insert' and spec.get('accepts') == [],
+                    f'{name} layout insert cannot be approved for installation')
+        require(set(spec) == {'kind'} | dimensions | fields and
                 (seat or spec['kind'] == 'clearance') and
                 all(number(spec[k]) and spec[k] > 0 for k in dimensions), name)
         if seat:
-            require(isinstance(spec['accepts'], list) and spec['accepts'], name)
+            require(isinstance(spec['accepts'], list) and (spec['accepts'] or 'layoutInsert' in spec), name)
             for insert in spec['accepts']:
                 part = data['hardware'].get(insert, {})
                 require(part.get('kind') == 'insert' and part['seatDiameter'] == spec['diameter'] and

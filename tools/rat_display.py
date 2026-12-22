@@ -89,7 +89,7 @@ def install(add, prefix, x, y, top, thickness):
     for s,side in [(-1,'left'),(1,'right')]:
         key = prefix+'-pod-'+side
         add(key+'-screw','screw_m3_06',(x+s*18,y,top-thickness+1.5),color='#a6b1bc')
-        add(key+'-insert','insert_m3_04',(x+s*18,y,top+2),color='#da9a42')
+        add(key+'-insert','insert_m3_5p7',(x+s*18,y,top+2.85),color='#da9a42')
 
 
 def blank_list(folder):

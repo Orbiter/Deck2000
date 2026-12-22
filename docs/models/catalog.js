@@ -1059,7 +1059,7 @@ const modelCatalog = {
             "instance": "rail-0",
             "port": "zp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1073,7 +1073,7 @@ const modelCatalog = {
             "instance": "rail-5",
             "port": "zp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1087,7 +1087,7 @@ const modelCatalog = {
             "instance": "rail-0",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1101,7 +1101,7 @@ const modelCatalog = {
             "instance": "rail-5",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1115,7 +1115,7 @@ const modelCatalog = {
             "instance": "carrier",
             "port": "hub-0"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1129,7 +1129,7 @@ const modelCatalog = {
             "instance": "rail-1",
             "port": "zp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1143,7 +1143,7 @@ const modelCatalog = {
             "instance": "rail-0",
             "port": "zp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1157,7 +1157,7 @@ const modelCatalog = {
             "instance": "rail-1",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1171,7 +1171,7 @@ const modelCatalog = {
             "instance": "rail-0",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1185,7 +1185,7 @@ const modelCatalog = {
             "instance": "carrier",
             "port": "hub-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1199,7 +1199,7 @@ const modelCatalog = {
             "instance": "rail-2",
             "port": "zp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1213,7 +1213,7 @@ const modelCatalog = {
             "instance": "rail-1",
             "port": "zp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1227,7 +1227,7 @@ const modelCatalog = {
             "instance": "rail-2",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1241,7 +1241,7 @@ const modelCatalog = {
             "instance": "rail-1",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1255,7 +1255,7 @@ const modelCatalog = {
             "instance": "carrier",
             "port": "hub-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1269,7 +1269,7 @@ const modelCatalog = {
             "instance": "rail-3",
             "port": "zp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1283,7 +1283,7 @@ const modelCatalog = {
             "instance": "rail-2",
             "port": "zp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1297,7 +1297,7 @@ const modelCatalog = {
             "instance": "rail-3",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1311,7 +1311,7 @@ const modelCatalog = {
             "instance": "rail-2",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1325,7 +1325,7 @@ const modelCatalog = {
             "instance": "carrier",
             "port": "hub-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1339,7 +1339,7 @@ const modelCatalog = {
             "instance": "rail-4",
             "port": "zp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1353,7 +1353,7 @@ const modelCatalog = {
             "instance": "rail-3",
             "port": "zp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1367,7 +1367,7 @@ const modelCatalog = {
             "instance": "rail-4",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1381,7 +1381,7 @@ const modelCatalog = {
             "instance": "rail-3",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1395,7 +1395,7 @@ const modelCatalog = {
             "instance": "carrier",
             "port": "hub-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1409,7 +1409,7 @@ const modelCatalog = {
             "instance": "rail-5",
             "port": "zp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1423,7 +1423,7 @@ const modelCatalog = {
             "instance": "rail-4",
             "port": "zp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1437,7 +1437,7 @@ const modelCatalog = {
             "instance": "rail-5",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1451,7 +1451,7 @@ const modelCatalog = {
             "instance": "rail-4",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1465,7 +1465,7 @@ const modelCatalog = {
             "instance": "carrier",
             "port": "hub-5"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1479,7 +1479,7 @@ const modelCatalog = {
             "instance": "breast",
             "port": "vest-0-0"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1493,7 +1493,7 @@ const modelCatalog = {
             "instance": "breast",
             "port": "vest-0-74"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1507,7 +1507,7 @@ const modelCatalog = {
             "instance": "breast",
             "port": "vest-2-0"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1521,7 +1521,7 @@ const modelCatalog = {
             "instance": "breast",
             "port": "vest-2-74"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1535,7 +1535,7 @@ const modelCatalog = {
             "instance": "head-shell",
             "port": "left-low"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1549,7 +1549,7 @@ const modelCatalog = {
             "instance": "head-shell",
             "port": "left-high"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1563,7 +1563,7 @@ const modelCatalog = {
             "instance": "head-shell",
             "port": "right-low"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -1577,7 +1577,7 @@ const modelCatalog = {
             "instance": "head-shell",
             "port": "right-high"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         }
       ]
@@ -2432,7 +2432,7 @@ const modelCatalog = {
     "id": "deck9",
     "name": "Deck 9 \u00b7 HDMI touch frame",
     "units": "mm",
-    "description": "232 \u00d7 160 \u00d7 56.1 mm with a Raspberry Pi 4B and an empty dual 18650 V8 holder. Fit eight 20 mm standoffs with M2.5 \u00d7 6 countersunk screws from the screen side. Check that the heads sit flush. Slide the tray into the inward-facing grooves. Route both ribbons through the lower notches. Seat the 8 mm panel on 1 mm foam and pad its inactive edges with 0.5 mm foam. Fit both sides with eight M3 \u00d7 12 screws and 4 mm inserts. Fit the display boards on insulating pads, then the Pi and V8 with M2.5 \u00d7 6 small head screws. Check the V8 hole pitch and cable bends on your kit.",
+    "description": "232 \u00d7 160 \u00d7 56.1 mm with a Raspberry Pi 4B and an empty dual 18650 V8 holder. Fit eight 20 mm standoffs with M2.5 \u00d7 6 countersunk screws from the screen side. Check that the heads sit flush. Slide the tray into the inward-facing grooves. Route both ribbons through the lower notches. Seat the 8 mm panel on 1 mm foam and pad its inactive edges with 0.5 mm foam. The layout shows eight M3 \u00d7 12 screws and M3 \u00d7 5.7 mm heat-set inserts. Modify the seats before installation. Fit the display boards on insulating pads, then the Pi and V8 with M2.5 \u00d7 6 small head screws. Check the V8 hole pitch and cable bends on your kit.",
     "instances": [
       {
         "id": "right",
@@ -2940,7 +2940,7 @@ const modelCatalog = {
             "instance": "lower",
             "port": "yp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -2954,7 +2954,7 @@ const modelCatalog = {
             "instance": "lower",
             "port": "yp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -2968,7 +2968,7 @@ const modelCatalog = {
             "instance": "upper",
             "port": "yp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -2982,7 +2982,7 @@ const modelCatalog = {
             "instance": "upper",
             "port": "yp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -2996,7 +2996,7 @@ const modelCatalog = {
             "instance": "lower",
             "port": "yp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -3010,7 +3010,7 @@ const modelCatalog = {
             "instance": "lower",
             "port": "yp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -3024,7 +3024,7 @@ const modelCatalog = {
             "instance": "upper",
             "port": "yp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -3038,8 +3038,917 @@ const modelCatalog = {
             "instance": "upper",
             "port": "yp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
+        }
+      ]
+    }
+  },
+  "deck9-case": {
+    "$schema": "../../../tools/model.schema.json",
+    "version": 1,
+    "id": "deck9-case",
+    "name": "Deck 9 \u00b7 Compact enclosure",
+    "units": "mm",
+    "description": "236 \u00d7 160 \u00d7 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 \u00d7 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, \u22127), touch board at (2, \u221248) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 \u00d7 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 \u00d7 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor, then the 80 + 60 + 80 mm modules at each end with two M3 \u00d7 6 screws per module. Put the USB window at rear left and the cable opening at rear center. Flip the front right vent so its upper hole faces the corner.",
+    "instances": [
+      {
+        "id": "right",
+        "part": "mount_deck9_side_040_160_019",
+        "position": [
+          96,
+          0,
+          -0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#f4a51e"
+      },
+      {
+        "id": "left",
+        "part": "mount_deck9_side_040_160_019",
+        "position": [
+          -96,
+          0,
+          -0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          180
+        ],
+        "color": "#f4a51e"
+      },
+      {
+        "id": "lower",
+        "part": "strut_holes-a_nut-f_200_10_10",
+        "position": [
+          0,
+          -75,
+          -5
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "color": "#354450"
+      },
+      {
+        "id": "upper",
+        "part": "strut_holes-a_nut-f_200_10_10",
+        "position": [
+          0,
+          75,
+          -5
+        ],
+        "rotation": [
+          -90,
+          0,
+          180
+        ],
+        "color": "#354450"
+      },
+      {
+        "id": "tray",
+        "part": "mount_deck9_tray_192_145_03",
+        "position": [
+          0,
+          0,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#24303b"
+      },
+      {
+        "id": "nameplate",
+        "part": "decor_deck2000_080_010_002",
+        "position": [
+          0,
+          -75,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "monitor",
+        "helper": "display_hdmi_9inch_pcb800168_compact",
+        "position": [
+          0,
+          0.3,
+          -5.6055
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "pi",
+        "helper": "electronics_raspberry_pi_4b",
+        "position": [
+          -67.375,
+          9.5,
+          -27.52
+        ],
+        "rotation": [
+          180,
+          0,
+          90
+        ]
+      },
+      {
+        "id": "pi-cap-1",
+        "helper": "screw_m2p5_06_small",
+        "position": [
+          -90.5,
+          -31.0,
+          -19.39
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#bdc9d4"
+      },
+      {
+        "id": "pi-cap-2",
+        "helper": "screw_m2p5_06_small",
+        "position": [
+          -90.5,
+          27.0,
+          -19.39
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#bdc9d4"
+      },
+      {
+        "id": "pi-cap-3",
+        "helper": "screw_m2p5_06_small",
+        "position": [
+          -41.5,
+          -31.0,
+          -19.39
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#bdc9d4"
+      },
+      {
+        "id": "pi-cap-4",
+        "helper": "screw_m2p5_06_small",
+        "position": [
+          -41.5,
+          27.0,
+          -19.39
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#bdc9d4"
+      },
+      {
+        "id": "battery",
+        "helper": "electronics_18650_battery_shield_v8",
+        "position": [
+          65.275,
+          5.0,
+          -24.0
+        ],
+        "rotation": [
+          180,
+          0,
+          -90
+        ]
+      },
+      {
+        "id": "battery-cap-1",
+        "helper": "screw_m2p5_06_small",
+        "position": [
+          49.5,
+          -43.25,
+          -17.35
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#bdc9d4"
+      },
+      {
+        "id": "battery-cap-2",
+        "helper": "screw_m2p5_06_small",
+        "position": [
+          49.5,
+          51.25,
+          -17.35
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#bdc9d4"
+      },
+      {
+        "id": "battery-cap-3",
+        "helper": "screw_m2p5_06_small",
+        "position": [
+          82.5,
+          -43.25,
+          -17.35
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#bdc9d4"
+      },
+      {
+        "id": "battery-cap-4",
+        "helper": "screw_m2p5_06_small",
+        "position": [
+          82.5,
+          51.25,
+          -17.35
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#bdc9d4"
+      },
+      {
+        "id": "floor",
+        "part": "frame-b_holes-a_220_150_10",
+        "position": [
+          0,
+          0,
+          -46.5
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "color": "#354450"
+      },
+      {
+        "id": "left-wall",
+        "part": "plate_face-a_pi_040_150_074",
+        "position": [
+          -75,
+          0,
+          -30
+        ],
+        "rotation": [
+          90,
+          0,
+          -90
+        ],
+        "color": "#354450"
+      },
+      {
+        "id": "left-link-bottom",
+        "part": "connector_pad_25_10_03",
+        "position": [
+          -113.5,
+          50,
+          -7.5
+        ],
+        "rotation": [
+          -90,
+          90,
+          -90
+        ],
+        "color": "#687987"
+      },
+      {
+        "id": "left-link-top",
+        "part": "connector_pad_25_10_03",
+        "position": [
+          -113.5,
+          -50,
+          -7.5
+        ],
+        "rotation": [
+          -90,
+          90,
+          -90
+        ],
+        "color": "#687987"
+      },
+      {
+        "id": "right-wall",
+        "part": "plate_face-a_v8_040_150_066",
+        "position": [
+          79,
+          0,
+          -30
+        ],
+        "rotation": [
+          90,
+          0,
+          90
+        ],
+        "color": "#354450"
+      },
+      {
+        "id": "right-link-bottom",
+        "part": "connector_pad_25_10_03",
+        "position": [
+          113.5,
+          -50,
+          -7.5
+        ],
+        "rotation": [
+          -90,
+          90,
+          90
+        ],
+        "color": "#687987"
+      },
+      {
+        "id": "right-link-top",
+        "part": "connector_pad_25_10_03",
+        "position": [
+          113.5,
+          50,
+          -7.5
+        ],
+        "rotation": [
+          -90,
+          90,
+          90
+        ],
+        "color": "#687987"
+      },
+      {
+        "id": "front-center",
+        "part": "plate_face-a_vent_040_060_02",
+        "position": [
+          0,
+          -76,
+          -30
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "color": "#354450"
+      },
+      {
+        "id": "front-left",
+        "part": "plate_face-a_vent_040_080_02",
+        "position": [
+          -70,
+          -76,
+          -30
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "color": "#24303b"
+      },
+      {
+        "id": "front-right",
+        "part": "plate_face-a_vent_040_080_02",
+        "position": [
+          70,
+          -76,
+          -30
+        ],
+        "rotation": [
+          90,
+          0,
+          180
+        ],
+        "color": "#24303b"
+      },
+      {
+        "id": "rear-center",
+        "part": "plate_face-a_cable_040_060_02",
+        "position": [
+          0,
+          76,
+          -30
+        ],
+        "rotation": [
+          90,
+          0,
+          180
+        ],
+        "color": "#354450"
+      },
+      {
+        "id": "rear-left",
+        "part": "plate_face-a_usb_040_080_02",
+        "position": [
+          -70,
+          76,
+          -30
+        ],
+        "rotation": [
+          90,
+          0,
+          180
+        ],
+        "color": "#24303b"
+      },
+      {
+        "id": "rear-right",
+        "part": "plate_face-a_vent_040_080_02",
+        "position": [
+          70,
+          76,
+          -30
+        ],
+        "rotation": [
+          90,
+          0,
+          180
+        ],
+        "color": "#24303b"
+      }
+    ],
+    "mechanics": {
+      "version": 1,
+      "joints": [
+        {
+          "id": "right-lower-inner",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right",
+            "port": "bottom-inner"
+          },
+          "seat": {
+            "instance": "lower",
+            "port": "yp-3"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_12"
+        },
+        {
+          "id": "right-lower-outer",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right",
+            "port": "bottom-outer"
+          },
+          "seat": {
+            "instance": "lower",
+            "port": "yp-4"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_12"
+        },
+        {
+          "id": "right-upper-inner",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right",
+            "port": "top-inner"
+          },
+          "seat": {
+            "instance": "upper",
+            "port": "yp-2"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_12"
+        },
+        {
+          "id": "right-upper-outer",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right",
+            "port": "top-outer"
+          },
+          "seat": {
+            "instance": "upper",
+            "port": "yp-1"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_12"
+        },
+        {
+          "id": "left-lower-inner",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left",
+            "port": "top-inner"
+          },
+          "seat": {
+            "instance": "lower",
+            "port": "yp-2"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_12"
+        },
+        {
+          "id": "left-lower-outer",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left",
+            "port": "top-outer"
+          },
+          "seat": {
+            "instance": "lower",
+            "port": "yp-1"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_12"
+        },
+        {
+          "id": "left-upper-inner",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left",
+            "port": "bottom-inner"
+          },
+          "seat": {
+            "instance": "upper",
+            "port": "yp-3"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_12"
+        },
+        {
+          "id": "left-upper-outer",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left",
+            "port": "bottom-outer"
+          },
+          "seat": {
+            "instance": "upper",
+            "port": "yp-4"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_12"
+        },
+        {
+          "id": "left-link-bottom-zp-1",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left-link-bottom",
+            "port": "zp-1"
+          },
+          "seat": {
+            "instance": "left",
+            "port": "bracket-bottom"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "left-link-bottom-zp-2",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left-link-bottom",
+            "port": "zp-2"
+          },
+          "seat": {
+            "instance": "left-wall",
+            "port": "top-a"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "left-link-top-zp-1",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left-link-top",
+            "port": "zp-1"
+          },
+          "seat": {
+            "instance": "left",
+            "port": "bracket-top"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "left-link-top-zp-2",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left-link-top",
+            "port": "zp-2"
+          },
+          "seat": {
+            "instance": "left-wall",
+            "port": "top-b"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "left-wall-low-a",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left-wall",
+            "port": "low-a"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "xp-25"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "left-wall-low-b",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left-wall",
+            "port": "low-b"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "xp-125"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-link-bottom-zp-1",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right-link-bottom",
+            "port": "zp-1"
+          },
+          "seat": {
+            "instance": "right",
+            "port": "bracket-bottom"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-link-bottom-zp-2",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right-link-bottom",
+            "port": "zp-2"
+          },
+          "seat": {
+            "instance": "right-wall",
+            "port": "top-a"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-link-top-zp-1",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right-link-top",
+            "port": "zp-1"
+          },
+          "seat": {
+            "instance": "right",
+            "port": "bracket-top"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-link-top-zp-2",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right-link-top",
+            "port": "zp-2"
+          },
+          "seat": {
+            "instance": "right-wall",
+            "port": "top-b"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-wall-low-a",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right-wall",
+            "port": "low-a"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "xn-125"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-wall-low-b",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right-wall",
+            "port": "low-b"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "xn-25"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "front-center-low-a",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "front-center",
+            "port": "low-a"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "yn-85"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "front-left-high",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "front-left",
+            "port": "high"
+          },
+          "seat": {
+            "instance": "left-wall",
+            "port": "end-b"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "front-left-low",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "front-left",
+            "port": "low"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "yn-75"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "front-center-low-b",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "front-center",
+            "port": "low-b"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "yn-135"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "front-right-high-back",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "front-right",
+            "port": "high-back"
+          },
+          "seat": {
+            "instance": "right-wall",
+            "port": "end-a"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "front-right-low-back",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "front-right",
+            "port": "low-back"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "yn-145"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "rear-center-low-b",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "rear-center",
+            "port": "low-b"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "yp-85"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "rear-left-high",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "rear-left",
+            "port": "high"
+          },
+          "seat": {
+            "instance": "left-wall",
+            "port": "end-a"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "rear-left-low",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "rear-left",
+            "port": "low"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "yp-75"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "rear-center-low-a",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "rear-center",
+            "port": "low-a"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "yp-135"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "rear-right-high",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "rear-right",
+            "port": "high"
+          },
+          "seat": {
+            "instance": "right-wall",
+            "port": "end-b"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "rear-right-low",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "rear-right",
+            "port": "low"
+          },
+          "seat": {
+            "instance": "floor",
+            "port": "yp-145"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
         }
       ]
     }
@@ -3050,7 +3959,7 @@ const modelCatalog = {
     "id": "matrix-16x16",
     "units": "mm",
     "name": "WS2812B 16\u00d716 \u00b7 RGB frame",
-    "description": "Check the panel against the assumed 160 \u00d7 160 mm footprint and rear cable exits before printing. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 175 \u00d7 174 \u00d7 3 mm clear sheet into the inward-facing grooves. Fasten the side struts from behind with M3 \u00d7 6 screws and 4 mm inserts. Check LED clearance before tightening.",
+    "description": "Check the panel against the assumed 160 \u00d7 160 mm footprint and rear cable exits before printing. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 175 \u00d7 174 \u00d7 3 mm clear sheet into the inward-facing grooves. The rear M3 \u00d7 6 screws align with M3 \u00d7 5.7 mm heat-set inserts. Modify the strut seats before installation. Check LED clearance before tightening.",
     "instances": [
       {
         "id": "carrier",
@@ -3155,7 +4064,7 @@ const modelCatalog = {
             "port": "yp-4"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-right-2",
@@ -3169,7 +4078,7 @@ const modelCatalog = {
             "port": "yp-3"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-right-3",
@@ -3183,7 +4092,7 @@ const modelCatalog = {
             "port": "yp-2"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-right-4",
@@ -3197,7 +4106,7 @@ const modelCatalog = {
             "port": "yp-1"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-left-1",
@@ -3211,7 +4120,7 @@ const modelCatalog = {
             "port": "yp-1"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-left-2",
@@ -3225,7 +4134,7 @@ const modelCatalog = {
             "port": "yp-2"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-left-3",
@@ -3239,7 +4148,7 @@ const modelCatalog = {
             "port": "yp-3"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-left-4",
@@ -3253,7 +4162,7 @@ const modelCatalog = {
             "port": "yp-4"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         }
       ]
     }
@@ -3264,7 +4173,7 @@ const modelCatalog = {
     "id": "matrix-8x32",
     "units": "mm",
     "name": "WS2812B 8\u00d732 \u00b7 RGB frame",
-    "description": "Check the panel against the assumed 320 \u00d7 80 mm footprint and rear cable exits before printing. Print two identical halves. Turn one 180\u00b0 and bolt two 60 mm struts across the back seam from the front. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 335 \u00d7 94 \u00d7 3 mm clear sheet into the inward-facing grooves. Fasten the side struts from behind with M3 \u00d7 6 screws and 4 mm inserts. Check LED clearance before tightening.",
+    "description": "Check the panel against the assumed 320 \u00d7 80 mm footprint and rear cable exits before printing. Print two identical halves. Turn one 180\u00b0 and bolt two 60 mm struts across the back seam from the front. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 335 \u00d7 94 \u00d7 3 mm clear sheet into the inward-facing grooves. The rear M3 \u00d7 6 screws align with M3 \u00d7 5.7 mm heat-set inserts. Modify the strut seats before installation. Check LED clearance before tightening.",
     "instances": [
       {
         "id": "right",
@@ -3414,7 +4323,7 @@ const modelCatalog = {
             "port": "zp-1"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "right-right-2",
@@ -3428,7 +4337,7 @@ const modelCatalog = {
             "port": "zp-2"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "right-right-3",
@@ -3442,7 +4351,7 @@ const modelCatalog = {
             "port": "zp-3"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "right-right-4",
@@ -3456,7 +4365,7 @@ const modelCatalog = {
             "port": "zp-4"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "left-right-1",
@@ -3470,7 +4379,7 @@ const modelCatalog = {
             "port": "zp-1"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "left-right-2",
@@ -3484,7 +4393,7 @@ const modelCatalog = {
             "port": "zp-2"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "left-right-3",
@@ -3498,7 +4407,7 @@ const modelCatalog = {
             "port": "zp-3"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "left-right-4",
@@ -3512,7 +4421,7 @@ const modelCatalog = {
             "port": "zp-4"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "left-upper-1",
@@ -3526,7 +4435,7 @@ const modelCatalog = {
             "port": "zp-2"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "left-upper-2",
@@ -3540,7 +4449,7 @@ const modelCatalog = {
             "port": "zp-1"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "right-lower-1",
@@ -3554,7 +4463,7 @@ const modelCatalog = {
             "port": "zp-3"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "right-lower-2",
@@ -3568,7 +4477,7 @@ const modelCatalog = {
             "port": "zp-4"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "left-lower-1",
@@ -3582,7 +4491,7 @@ const modelCatalog = {
             "port": "zp-2"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "left-lower-2",
@@ -3596,7 +4505,7 @@ const modelCatalog = {
             "port": "zp-1"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "right-upper-1",
@@ -3610,7 +4519,7 @@ const modelCatalog = {
             "port": "zp-3"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "right-upper-2",
@@ -3624,7 +4533,7 @@ const modelCatalog = {
             "port": "zp-4"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         }
       ]
     }
@@ -3635,7 +4544,7 @@ const modelCatalog = {
     "id": "matrix-8x8",
     "units": "mm",
     "name": "WS2812B 8\u00d78 \u00b7 RGB frame",
-    "description": "Check the panel against the assumed 80 \u00d7 80 mm footprint and rear cable exits before printing. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 95 \u00d7 94 \u00d7 3 mm clear sheet into the inward-facing grooves. Fasten the side struts from behind with M3 \u00d7 6 screws and 4 mm inserts. Check LED clearance before tightening.",
+    "description": "Check the panel against the assumed 80 \u00d7 80 mm footprint and rear cable exits before printing. Feed the cables through the back and bond the panel flat with thin insulating tape. Slide the 95 \u00d7 94 \u00d7 3 mm clear sheet into the inward-facing grooves. The rear M3 \u00d7 6 screws align with M3 \u00d7 5.7 mm heat-set inserts. Modify the strut seats before installation. Check LED clearance before tightening.",
     "instances": [
       {
         "id": "carrier",
@@ -3726,7 +4635,7 @@ const modelCatalog = {
             "port": "zp-1"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-right-2",
@@ -3740,7 +4649,7 @@ const modelCatalog = {
             "port": "zp-2"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-right-3",
@@ -3754,7 +4663,7 @@ const modelCatalog = {
             "port": "zp-3"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-right-4",
@@ -3768,7 +4677,7 @@ const modelCatalog = {
             "port": "zp-4"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-left-1",
@@ -3782,7 +4691,7 @@ const modelCatalog = {
             "port": "zp-4"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-left-2",
@@ -3796,7 +4705,7 @@ const modelCatalog = {
             "port": "zp-3"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-left-3",
@@ -3810,7 +4719,7 @@ const modelCatalog = {
             "port": "zp-2"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         },
         {
           "id": "carrier-left-4",
@@ -3824,7 +4733,7 @@ const modelCatalog = {
             "port": "zp-1"
           },
           "screw": "screw_m3_06",
-          "insert": "insert_m3_04"
+          "insert": "insert_m3_5p7"
         }
       ]
     }
@@ -3873,14 +4782,14 @@ const modelCatalog = {
         "position": [
           -10,
           -71.4,
-          2
+          2.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -3903,14 +4812,14 @@ const modelCatalog = {
         "position": [
           10,
           -71.4,
-          2
+          2.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4457,14 +5366,14 @@ const modelCatalog = {
         "position": [
           -83,
           -19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4487,14 +5396,14 @@ const modelCatalog = {
         "position": [
           -83,
           19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4532,14 +5441,14 @@ const modelCatalog = {
         "position": [
           84,
           -19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4562,14 +5471,14 @@ const modelCatalog = {
         "position": [
           84,
           19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4635,7 +5544,7 @@ const modelCatalog = {
         "id": "lid-front-left-socket",
         "position": [
           -80,
-          -72.5,
+          -71.65,
           75
         ],
         "rotation": [
@@ -4643,7 +5552,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4680,7 +5589,7 @@ const modelCatalog = {
         "id": "front-left-foot-insert",
         "position": [
           -105,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -4688,7 +5597,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4710,7 +5619,7 @@ const modelCatalog = {
         "id": "front-left-base-45-insert",
         "position": [
           -45,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -4718,7 +5627,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4740,7 +5649,7 @@ const modelCatalog = {
         "id": "front-left-base-55-insert",
         "position": [
           -55,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -4748,7 +5657,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4785,7 +5694,7 @@ const modelCatalog = {
         "id": "front-left-tie-insert",
         "position": [
           -45,
-          -73,
+          -72.15,
           65
         ],
         "rotation": [
@@ -4793,7 +5702,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4844,7 +5753,7 @@ const modelCatalog = {
         "id": "lid-front-right-socket",
         "position": [
           80,
-          -72.5,
+          -71.65,
           75
         ],
         "rotation": [
@@ -4852,7 +5761,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4889,7 +5798,7 @@ const modelCatalog = {
         "id": "front-right-foot-insert",
         "position": [
           105,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -4897,7 +5806,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4919,7 +5828,7 @@ const modelCatalog = {
         "id": "front-right-base-45-insert",
         "position": [
           45,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -4927,7 +5836,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4949,7 +5858,7 @@ const modelCatalog = {
         "id": "front-right-base-55-insert",
         "position": [
           55,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -4957,7 +5866,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -4994,7 +5903,7 @@ const modelCatalog = {
         "id": "front-right-tie-insert",
         "position": [
           45,
-          -73,
+          -72.15,
           65
         ],
         "rotation": [
@@ -5002,7 +5911,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5068,7 +5977,7 @@ const modelCatalog = {
         "id": "lid-rear-left-socket",
         "position": [
           -80,
-          72.5,
+          71.65,
           75
         ],
         "rotation": [
@@ -5076,7 +5985,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5113,7 +6022,7 @@ const modelCatalog = {
         "id": "rear-left-foot-insert",
         "position": [
           -105,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -5121,7 +6030,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5143,7 +6052,7 @@ const modelCatalog = {
         "id": "rear-left-base-45-insert",
         "position": [
           -45,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -5151,7 +6060,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5173,7 +6082,7 @@ const modelCatalog = {
         "id": "rear-left-base-55-insert",
         "position": [
           -55,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -5181,7 +6090,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5247,7 +6156,7 @@ const modelCatalog = {
         "id": "lid-rear-right-socket",
         "position": [
           80,
-          72.5,
+          71.65,
           75
         ],
         "rotation": [
@@ -5255,7 +6164,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5292,7 +6201,7 @@ const modelCatalog = {
         "id": "rear-right-foot-insert",
         "position": [
           105,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -5300,7 +6209,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5322,7 +6231,7 @@ const modelCatalog = {
         "id": "rear-right-base-45-insert",
         "position": [
           45,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -5330,7 +6239,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5352,7 +6261,7 @@ const modelCatalog = {
         "id": "rear-right-base-55-insert",
         "position": [
           55,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -5360,7 +6269,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5648,7 +6557,7 @@ const modelCatalog = {
       {
         "id": "left-rail-0-seat",
         "position": [
-          -114,
+          -114.85,
           -40,
           66
         ],
@@ -5657,7 +6566,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5678,7 +6587,7 @@ const modelCatalog = {
       {
         "id": "left-rail-1-seat",
         "position": [
-          -114,
+          -114.85,
           0,
           66
         ],
@@ -5687,7 +6596,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5708,7 +6617,7 @@ const modelCatalog = {
       {
         "id": "left-rail-2-seat",
         "position": [
-          -114,
+          -114.85,
           40,
           66
         ],
@@ -5717,7 +6626,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5738,7 +6647,7 @@ const modelCatalog = {
       {
         "id": "left-wall-nose-20-seat",
         "position": [
-          -108,
+          -107.15,
           -70,
           20
         ],
@@ -5747,7 +6656,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5768,7 +6677,7 @@ const modelCatalog = {
       {
         "id": "left-wall-nose-60-seat",
         "position": [
-          -108,
+          -107.15,
           -70,
           60
         ],
@@ -5777,7 +6686,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5798,7 +6707,7 @@ const modelCatalog = {
       {
         "id": "left-wall-tail-20-seat",
         "position": [
-          -108,
+          -107.15,
           70,
           20
         ],
@@ -5807,7 +6716,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5828,7 +6737,7 @@ const modelCatalog = {
       {
         "id": "left-wall-tail-60-seat",
         "position": [
-          -108,
+          -107.15,
           70,
           60
         ],
@@ -5837,7 +6746,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5858,7 +6767,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-0-seat",
         "position": [
-          -108,
+          -107.15,
           -60,
           5
         ],
@@ -5867,7 +6776,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5888,7 +6797,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-1-seat",
         "position": [
-          -108,
+          -107.15,
           0,
           5
         ],
@@ -5897,7 +6806,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -5918,7 +6827,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-2-seat",
         "position": [
-          -108,
+          -107.15,
           60,
           5
         ],
@@ -5927,7 +6836,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6082,7 +6991,7 @@ const modelCatalog = {
       {
         "id": "right-rail-0-seat",
         "position": [
-          114,
+          114.85,
           -40,
           66
         ],
@@ -6091,7 +7000,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6112,7 +7021,7 @@ const modelCatalog = {
       {
         "id": "right-rail-1-seat",
         "position": [
-          114,
+          114.85,
           0,
           66
         ],
@@ -6121,7 +7030,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6142,7 +7051,7 @@ const modelCatalog = {
       {
         "id": "right-rail-2-seat",
         "position": [
-          114,
+          114.85,
           40,
           66
         ],
@@ -6151,7 +7060,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6172,7 +7081,7 @@ const modelCatalog = {
       {
         "id": "right-wall-nose-20-seat",
         "position": [
-          108,
+          107.15,
           -70,
           20
         ],
@@ -6181,7 +7090,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6202,7 +7111,7 @@ const modelCatalog = {
       {
         "id": "right-wall-nose-60-seat",
         "position": [
-          108,
+          107.15,
           -70,
           60
         ],
@@ -6211,7 +7120,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6232,7 +7141,7 @@ const modelCatalog = {
       {
         "id": "right-wall-tail-20-seat",
         "position": [
-          108,
+          107.15,
           70,
           20
         ],
@@ -6241,7 +7150,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6262,7 +7171,7 @@ const modelCatalog = {
       {
         "id": "right-wall-tail-60-seat",
         "position": [
-          108,
+          107.15,
           70,
           60
         ],
@@ -6271,7 +7180,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6292,7 +7201,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-0-seat",
         "position": [
-          108,
+          107.15,
           -60,
           5
         ],
@@ -6301,7 +7210,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6322,7 +7231,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-1-seat",
         "position": [
-          108,
+          107.15,
           0,
           5
         ],
@@ -6331,7 +7240,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6352,7 +7261,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-2-seat",
         "position": [
-          108,
+          107.15,
           60,
           5
         ],
@@ -6361,7 +7270,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6510,14 +7419,14 @@ const modelCatalog = {
         "position": [
           -18,
           -47,
-          75.5
+          76.35
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6540,14 +7449,14 @@ const modelCatalog = {
         "position": [
           18,
           -47,
-          75.5
+          76.35
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -6579,7 +7488,7 @@ const modelCatalog = {
             "instance": "front-left",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6593,7 +7502,7 @@ const modelCatalog = {
             "instance": "front-left",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6607,7 +7516,7 @@ const modelCatalog = {
             "instance": "front-left-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6621,7 +7530,7 @@ const modelCatalog = {
             "instance": "front-left-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6635,7 +7544,7 @@ const modelCatalog = {
             "instance": "front-left-tie",
             "port": "xp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6649,7 +7558,7 @@ const modelCatalog = {
             "instance": "front-left-tie",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6663,7 +7572,7 @@ const modelCatalog = {
             "instance": "front-right",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6677,7 +7586,7 @@ const modelCatalog = {
             "instance": "front-right",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6691,7 +7600,7 @@ const modelCatalog = {
             "instance": "front-right-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6705,7 +7614,7 @@ const modelCatalog = {
             "instance": "front-right-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6719,7 +7628,7 @@ const modelCatalog = {
             "instance": "front-right-tie",
             "port": "xp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6733,7 +7642,7 @@ const modelCatalog = {
             "instance": "front-right-tie",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6747,7 +7656,7 @@ const modelCatalog = {
             "instance": "rear-left",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6761,7 +7670,7 @@ const modelCatalog = {
             "instance": "rear-left",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6775,7 +7684,7 @@ const modelCatalog = {
             "instance": "rear-left-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6789,7 +7698,7 @@ const modelCatalog = {
             "instance": "rear-left-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6803,7 +7712,7 @@ const modelCatalog = {
             "instance": "rear-left-tie",
             "port": "xp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6817,7 +7726,7 @@ const modelCatalog = {
             "instance": "rear-left-tie",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6831,7 +7740,7 @@ const modelCatalog = {
             "instance": "rear-left-tie",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6845,7 +7754,7 @@ const modelCatalog = {
             "instance": "rear-right",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6859,7 +7768,7 @@ const modelCatalog = {
             "instance": "rear-right",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6873,7 +7782,7 @@ const modelCatalog = {
             "instance": "rear-right-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6887,7 +7796,7 @@ const modelCatalog = {
             "instance": "rear-right-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6901,7 +7810,7 @@ const modelCatalog = {
             "instance": "rear-right-tie",
             "port": "xp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6915,7 +7824,7 @@ const modelCatalog = {
             "instance": "rear-right-tie",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -6929,7 +7838,7 @@ const modelCatalog = {
             "instance": "rear-right-tie",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         }
       ]
@@ -6979,14 +7888,14 @@ const modelCatalog = {
         "position": [
           -10,
           -71.4,
-          2
+          2.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7009,14 +7918,14 @@ const modelCatalog = {
         "position": [
           10,
           -71.4,
-          2
+          2.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7563,14 +8472,14 @@ const modelCatalog = {
         "position": [
           -83,
           -19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7593,14 +8502,14 @@ const modelCatalog = {
         "position": [
           -83,
           19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7638,14 +8547,14 @@ const modelCatalog = {
         "position": [
           84,
           -19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7668,14 +8577,14 @@ const modelCatalog = {
         "position": [
           84,
           19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7741,7 +8650,7 @@ const modelCatalog = {
         "id": "lid-front-left-socket",
         "position": [
           -80,
-          -72.5,
+          -71.65,
           75
         ],
         "rotation": [
@@ -7749,7 +8658,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7786,7 +8695,7 @@ const modelCatalog = {
         "id": "front-left-foot-insert",
         "position": [
           -105,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -7794,7 +8703,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7816,7 +8725,7 @@ const modelCatalog = {
         "id": "front-left-base-45-insert",
         "position": [
           -45,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -7824,7 +8733,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7846,7 +8755,7 @@ const modelCatalog = {
         "id": "front-left-base-55-insert",
         "position": [
           -55,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -7854,7 +8763,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7891,7 +8800,7 @@ const modelCatalog = {
         "id": "front-left-tie-insert",
         "position": [
           -45,
-          -73,
+          -72.15,
           65
         ],
         "rotation": [
@@ -7899,7 +8808,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7950,7 +8859,7 @@ const modelCatalog = {
         "id": "lid-front-right-socket",
         "position": [
           80,
-          -72.5,
+          -71.65,
           75
         ],
         "rotation": [
@@ -7958,7 +8867,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -7995,7 +8904,7 @@ const modelCatalog = {
         "id": "front-right-foot-insert",
         "position": [
           105,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -8003,7 +8912,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8025,7 +8934,7 @@ const modelCatalog = {
         "id": "front-right-base-45-insert",
         "position": [
           45,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -8033,7 +8942,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8055,7 +8964,7 @@ const modelCatalog = {
         "id": "front-right-base-55-insert",
         "position": [
           55,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -8063,7 +8972,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8100,7 +9009,7 @@ const modelCatalog = {
         "id": "front-right-tie-insert",
         "position": [
           45,
-          -73,
+          -72.15,
           65
         ],
         "rotation": [
@@ -8108,7 +9017,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8174,7 +9083,7 @@ const modelCatalog = {
         "id": "lid-rear-left-socket",
         "position": [
           -80,
-          72.5,
+          71.65,
           75
         ],
         "rotation": [
@@ -8182,7 +9091,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8219,7 +9128,7 @@ const modelCatalog = {
         "id": "rear-left-foot-insert",
         "position": [
           -105,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -8227,7 +9136,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8249,7 +9158,7 @@ const modelCatalog = {
         "id": "rear-left-base-45-insert",
         "position": [
           -45,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -8257,7 +9166,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8279,7 +9188,7 @@ const modelCatalog = {
         "id": "rear-left-base-55-insert",
         "position": [
           -55,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -8287,7 +9196,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8353,7 +9262,7 @@ const modelCatalog = {
         "id": "lid-rear-right-socket",
         "position": [
           80,
-          72.5,
+          71.65,
           75
         ],
         "rotation": [
@@ -8361,7 +9270,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8398,7 +9307,7 @@ const modelCatalog = {
         "id": "rear-right-foot-insert",
         "position": [
           105,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -8406,7 +9315,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8428,7 +9337,7 @@ const modelCatalog = {
         "id": "rear-right-base-45-insert",
         "position": [
           45,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -8436,7 +9345,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8458,7 +9367,7 @@ const modelCatalog = {
         "id": "rear-right-base-55-insert",
         "position": [
           55,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -8466,7 +9375,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8754,7 +9663,7 @@ const modelCatalog = {
       {
         "id": "left-rail-0-seat",
         "position": [
-          -114,
+          -114.85,
           -40,
           66
         ],
@@ -8763,7 +9672,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8784,7 +9693,7 @@ const modelCatalog = {
       {
         "id": "left-rail-1-seat",
         "position": [
-          -114,
+          -114.85,
           0,
           66
         ],
@@ -8793,7 +9702,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8814,7 +9723,7 @@ const modelCatalog = {
       {
         "id": "left-rail-2-seat",
         "position": [
-          -114,
+          -114.85,
           40,
           66
         ],
@@ -8823,7 +9732,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8844,7 +9753,7 @@ const modelCatalog = {
       {
         "id": "left-wall-nose-20-seat",
         "position": [
-          -108,
+          -107.15,
           -70,
           20
         ],
@@ -8853,7 +9762,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8874,7 +9783,7 @@ const modelCatalog = {
       {
         "id": "left-wall-nose-60-seat",
         "position": [
-          -108,
+          -107.15,
           -70,
           60
         ],
@@ -8883,7 +9792,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8904,7 +9813,7 @@ const modelCatalog = {
       {
         "id": "left-wall-tail-20-seat",
         "position": [
-          -108,
+          -107.15,
           70,
           20
         ],
@@ -8913,7 +9822,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8934,7 +9843,7 @@ const modelCatalog = {
       {
         "id": "left-wall-tail-60-seat",
         "position": [
-          -108,
+          -107.15,
           70,
           60
         ],
@@ -8943,7 +9852,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8964,7 +9873,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-0-seat",
         "position": [
-          -108,
+          -107.15,
           -60,
           5
         ],
@@ -8973,7 +9882,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -8994,7 +9903,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-1-seat",
         "position": [
-          -108,
+          -107.15,
           0,
           5
         ],
@@ -9003,7 +9912,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9024,7 +9933,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-2-seat",
         "position": [
-          -108,
+          -107.15,
           60,
           5
         ],
@@ -9033,7 +9942,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9188,7 +10097,7 @@ const modelCatalog = {
       {
         "id": "right-rail-0-seat",
         "position": [
-          114,
+          114.85,
           -40,
           66
         ],
@@ -9197,7 +10106,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9218,7 +10127,7 @@ const modelCatalog = {
       {
         "id": "right-rail-1-seat",
         "position": [
-          114,
+          114.85,
           0,
           66
         ],
@@ -9227,7 +10136,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9248,7 +10157,7 @@ const modelCatalog = {
       {
         "id": "right-rail-2-seat",
         "position": [
-          114,
+          114.85,
           40,
           66
         ],
@@ -9257,7 +10166,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9278,7 +10187,7 @@ const modelCatalog = {
       {
         "id": "right-wall-nose-20-seat",
         "position": [
-          108,
+          107.15,
           -70,
           20
         ],
@@ -9287,7 +10196,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9308,7 +10217,7 @@ const modelCatalog = {
       {
         "id": "right-wall-nose-60-seat",
         "position": [
-          108,
+          107.15,
           -70,
           60
         ],
@@ -9317,7 +10226,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9338,7 +10247,7 @@ const modelCatalog = {
       {
         "id": "right-wall-tail-20-seat",
         "position": [
-          108,
+          107.15,
           70,
           20
         ],
@@ -9347,7 +10256,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9368,7 +10277,7 @@ const modelCatalog = {
       {
         "id": "right-wall-tail-60-seat",
         "position": [
-          108,
+          107.15,
           70,
           60
         ],
@@ -9377,7 +10286,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9398,7 +10307,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-0-seat",
         "position": [
-          108,
+          107.15,
           -60,
           5
         ],
@@ -9407,7 +10316,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9428,7 +10337,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-1-seat",
         "position": [
-          108,
+          107.15,
           0,
           5
         ],
@@ -9437,7 +10346,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9458,7 +10367,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-2-seat",
         "position": [
-          108,
+          107.15,
           60,
           5
         ],
@@ -9467,7 +10376,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9616,14 +10525,14 @@ const modelCatalog = {
         "position": [
           -56,
           48,
-          110
+          110.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9646,14 +10555,14 @@ const modelCatalog = {
         "position": [
           -20,
           48,
-          110
+          110.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -9776,11 +10685,11 @@ const modelCatalog = {
       },
       {
         "id": "deck-insert-0",
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "position": [
           -83,
           -19,
-          103
+          102.15
         ],
         "rotation": [
           180,
@@ -9821,11 +10730,11 @@ const modelCatalog = {
       },
       {
         "id": "deck-insert-1",
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "position": [
           -83,
           19,
-          103
+          102.15
         ],
         "rotation": [
           180,
@@ -9866,11 +10775,11 @@ const modelCatalog = {
       },
       {
         "id": "deck-insert-2",
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "position": [
           84,
           -19,
-          103
+          102.15
         ],
         "rotation": [
           180,
@@ -9911,11 +10820,11 @@ const modelCatalog = {
       },
       {
         "id": "deck-insert-3",
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "position": [
           84,
           19,
-          103
+          102.15
         ],
         "rotation": [
           180,
@@ -9954,7 +10863,7 @@ const modelCatalog = {
             "instance": "front-left",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -9968,7 +10877,7 @@ const modelCatalog = {
             "instance": "front-left",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -9982,7 +10891,7 @@ const modelCatalog = {
             "instance": "front-left-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -9996,7 +10905,7 @@ const modelCatalog = {
             "instance": "front-left-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10010,7 +10919,7 @@ const modelCatalog = {
             "instance": "front-left-tie",
             "port": "xp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10024,7 +10933,7 @@ const modelCatalog = {
             "instance": "front-left-tie",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10038,7 +10947,7 @@ const modelCatalog = {
             "instance": "front-right",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10052,7 +10961,7 @@ const modelCatalog = {
             "instance": "front-right",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10066,7 +10975,7 @@ const modelCatalog = {
             "instance": "front-right-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10080,7 +10989,7 @@ const modelCatalog = {
             "instance": "front-right-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10094,7 +11003,7 @@ const modelCatalog = {
             "instance": "front-right-tie",
             "port": "xp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10108,7 +11017,7 @@ const modelCatalog = {
             "instance": "front-right-tie",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10122,7 +11031,7 @@ const modelCatalog = {
             "instance": "rear-left",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10136,7 +11045,7 @@ const modelCatalog = {
             "instance": "rear-left",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10150,7 +11059,7 @@ const modelCatalog = {
             "instance": "rear-left-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10164,7 +11073,7 @@ const modelCatalog = {
             "instance": "rear-left-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10178,7 +11087,7 @@ const modelCatalog = {
             "instance": "rear-left-tie",
             "port": "xp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10192,7 +11101,7 @@ const modelCatalog = {
             "instance": "rear-left-tie",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10206,7 +11115,7 @@ const modelCatalog = {
             "instance": "rear-left-tie",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10220,7 +11129,7 @@ const modelCatalog = {
             "instance": "rear-right",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10234,7 +11143,7 @@ const modelCatalog = {
             "instance": "rear-right",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10248,7 +11157,7 @@ const modelCatalog = {
             "instance": "rear-right-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10262,7 +11171,7 @@ const modelCatalog = {
             "instance": "rear-right-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10276,7 +11185,7 @@ const modelCatalog = {
             "instance": "rear-right-tie",
             "port": "xp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10290,7 +11199,7 @@ const modelCatalog = {
             "instance": "rear-right-tie",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10304,7 +11213,7 @@ const modelCatalog = {
             "instance": "rear-right-tie",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -10318,7 +11227,7 @@ const modelCatalog = {
             "instance": "deck-lower",
             "port": "yp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -10332,7 +11241,7 @@ const modelCatalog = {
             "instance": "deck-lower",
             "port": "yp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -10346,7 +11255,7 @@ const modelCatalog = {
             "instance": "deck-upper",
             "port": "yp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -10360,7 +11269,7 @@ const modelCatalog = {
             "instance": "deck-upper",
             "port": "yp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -10374,7 +11283,7 @@ const modelCatalog = {
             "instance": "deck-lower",
             "port": "yp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -10388,7 +11297,7 @@ const modelCatalog = {
             "instance": "deck-lower",
             "port": "yp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -10402,7 +11311,7 @@ const modelCatalog = {
             "instance": "deck-upper",
             "port": "yp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         },
         {
@@ -10416,7 +11325,7 @@ const modelCatalog = {
             "instance": "deck-upper",
             "port": "yp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_12"
         }
       ]
@@ -10823,14 +11732,14 @@ const modelCatalog = {
         "position": [
           -18,
           -26,
-          42.5
+          43.35
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -10853,14 +11762,14 @@ const modelCatalog = {
         "position": [
           18,
           -26,
-          42.5
+          43.35
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -10883,14 +11792,14 @@ const modelCatalog = {
         "position": [
           -40,
           0,
-          42
+          42.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -10913,14 +11822,14 @@ const modelCatalog = {
         "position": [
           -30,
           0,
-          42
+          42.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -10943,14 +11852,14 @@ const modelCatalog = {
         "position": [
           30,
           0,
-          42
+          42.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -10973,14 +11882,14 @@ const modelCatalog = {
         "position": [
           40,
           0,
-          42
+          42.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11031,7 +11940,7 @@ const modelCatalog = {
         "id": "shell-front-left-socket",
         "position": [
           -20,
-          -72.5,
+          -71.65,
           45
         ],
         "rotation": [
@@ -11039,7 +11948,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11061,7 +11970,7 @@ const modelCatalog = {
         "id": "front-left-nut-5",
         "position": [
           -35,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -11069,7 +11978,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11091,7 +12000,7 @@ const modelCatalog = {
         "id": "front-left-nut-25",
         "position": [
           -35,
-          -73,
+          -72.15,
           25
         ],
         "rotation": [
@@ -11099,7 +12008,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11194,7 +12103,7 @@ const modelCatalog = {
       {
         "id": "front-left-foot-0",
         "position": [
-          -50,
+          -49.15,
           -60,
           5
         ],
@@ -11203,7 +12112,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11239,7 +12148,7 @@ const modelCatalog = {
       {
         "id": "front-left-foot-20",
         "position": [
-          -50,
+          -49.15,
           -40,
           5
         ],
@@ -11248,7 +12157,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11285,7 +12194,7 @@ const modelCatalog = {
         "id": "shell-front-right-socket",
         "position": [
           20,
-          -72.5,
+          -71.65,
           45
         ],
         "rotation": [
@@ -11293,7 +12202,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11315,7 +12224,7 @@ const modelCatalog = {
         "id": "front-right-nut-5",
         "position": [
           35,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -11323,7 +12232,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11345,7 +12254,7 @@ const modelCatalog = {
         "id": "front-right-nut-25",
         "position": [
           35,
-          -73,
+          -72.15,
           25
         ],
         "rotation": [
@@ -11353,7 +12262,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11448,7 +12357,7 @@ const modelCatalog = {
       {
         "id": "front-right-foot-0",
         "position": [
-          50,
+          49.15,
           -60,
           5
         ],
@@ -11457,7 +12366,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11493,7 +12402,7 @@ const modelCatalog = {
       {
         "id": "front-right-foot-20",
         "position": [
-          50,
+          49.15,
           -40,
           5
         ],
@@ -11502,7 +12411,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11567,7 +12476,7 @@ const modelCatalog = {
         "id": "shell-rear-left-socket",
         "position": [
           -20,
-          72.5,
+          71.65,
           45
         ],
         "rotation": [
@@ -11575,7 +12484,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11597,7 +12506,7 @@ const modelCatalog = {
         "id": "rear-left-nut-5",
         "position": [
           -35,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -11605,7 +12514,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11627,7 +12536,7 @@ const modelCatalog = {
         "id": "rear-left-nut-25",
         "position": [
           -35,
-          73,
+          72.15,
           25
         ],
         "rotation": [
@@ -11635,7 +12544,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11730,7 +12639,7 @@ const modelCatalog = {
       {
         "id": "rear-left-foot-0",
         "position": [
-          -50,
+          -49.15,
           40,
           5
         ],
@@ -11739,7 +12648,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11775,7 +12684,7 @@ const modelCatalog = {
       {
         "id": "rear-left-foot-20",
         "position": [
-          -50,
+          -49.15,
           60,
           5
         ],
@@ -11784,7 +12693,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11821,7 +12730,7 @@ const modelCatalog = {
         "id": "shell-rear-right-socket",
         "position": [
           20,
-          72.5,
+          71.65,
           45
         ],
         "rotation": [
@@ -11829,7 +12738,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11851,7 +12760,7 @@ const modelCatalog = {
         "id": "rear-right-nut-5",
         "position": [
           35,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -11859,7 +12768,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11881,7 +12790,7 @@ const modelCatalog = {
         "id": "rear-right-nut-25",
         "position": [
           35,
-          73,
+          72.15,
           25
         ],
         "rotation": [
@@ -11889,7 +12798,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -11984,7 +12893,7 @@ const modelCatalog = {
       {
         "id": "rear-right-foot-0",
         "position": [
-          50,
+          49.15,
           40,
           5
         ],
@@ -11993,7 +12902,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -12029,7 +12938,7 @@ const modelCatalog = {
       {
         "id": "rear-right-foot-20",
         "position": [
-          50,
+          49.15,
           60,
           5
         ],
@@ -12038,7 +12947,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -12126,7 +13035,7 @@ const modelCatalog = {
             "instance": "front",
             "port": "left-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -12140,7 +13049,7 @@ const modelCatalog = {
             "instance": "front",
             "port": "left-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -12154,7 +13063,7 @@ const modelCatalog = {
             "instance": "front",
             "port": "right-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -12168,7 +13077,7 @@ const modelCatalog = {
             "instance": "front",
             "port": "right-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -12182,7 +13091,7 @@ const modelCatalog = {
             "instance": "rear",
             "port": "right-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -12196,7 +13105,7 @@ const modelCatalog = {
             "instance": "rear",
             "port": "right-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -12210,7 +13119,7 @@ const modelCatalog = {
             "instance": "rear",
             "port": "left-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -12224,7 +13133,7 @@ const modelCatalog = {
             "instance": "rear",
             "port": "left-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         }
       ]
@@ -12274,14 +13183,14 @@ const modelCatalog = {
         "position": [
           -10,
           -71.4,
-          2
+          2.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -12304,14 +13213,14 @@ const modelCatalog = {
         "position": [
           10,
           -71.4,
-          2
+          2.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -12858,14 +13767,14 @@ const modelCatalog = {
         "position": [
           -83,
           -19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -12888,14 +13797,14 @@ const modelCatalog = {
         "position": [
           -83,
           19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -12933,14 +13842,14 @@ const modelCatalog = {
         "position": [
           84,
           -19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -12963,14 +13872,14 @@ const modelCatalog = {
         "position": [
           84,
           19,
-          75
+          75.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13036,7 +13945,7 @@ const modelCatalog = {
         "id": "lid-front-left-socket",
         "position": [
           -80,
-          -72.5,
+          -71.65,
           75
         ],
         "rotation": [
@@ -13044,7 +13953,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13081,7 +13990,7 @@ const modelCatalog = {
         "id": "front-left-foot-insert",
         "position": [
           -105,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -13089,7 +13998,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13111,7 +14020,7 @@ const modelCatalog = {
         "id": "front-left-base-45-insert",
         "position": [
           -45,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -13119,7 +14028,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13141,7 +14050,7 @@ const modelCatalog = {
         "id": "front-left-base-55-insert",
         "position": [
           -55,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -13149,7 +14058,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13186,7 +14095,7 @@ const modelCatalog = {
         "id": "front-left-tie-insert",
         "position": [
           -45,
-          -73,
+          -72.15,
           65
         ],
         "rotation": [
@@ -13194,7 +14103,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13245,7 +14154,7 @@ const modelCatalog = {
         "id": "lid-front-right-socket",
         "position": [
           80,
-          -72.5,
+          -71.65,
           75
         ],
         "rotation": [
@@ -13253,7 +14162,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13290,7 +14199,7 @@ const modelCatalog = {
         "id": "front-right-foot-insert",
         "position": [
           105,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -13298,7 +14207,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13320,7 +14229,7 @@ const modelCatalog = {
         "id": "front-right-base-45-insert",
         "position": [
           45,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -13328,7 +14237,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13350,7 +14259,7 @@ const modelCatalog = {
         "id": "front-right-base-55-insert",
         "position": [
           55,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -13358,7 +14267,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13395,7 +14304,7 @@ const modelCatalog = {
         "id": "front-right-tie-insert",
         "position": [
           45,
-          -73,
+          -72.15,
           65
         ],
         "rotation": [
@@ -13403,7 +14312,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13469,7 +14378,7 @@ const modelCatalog = {
         "id": "lid-rear-left-socket",
         "position": [
           -80,
-          72.5,
+          71.65,
           75
         ],
         "rotation": [
@@ -13477,7 +14386,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13514,7 +14423,7 @@ const modelCatalog = {
         "id": "rear-left-foot-insert",
         "position": [
           -105,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -13522,7 +14431,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13544,7 +14453,7 @@ const modelCatalog = {
         "id": "rear-left-base-45-insert",
         "position": [
           -45,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -13552,7 +14461,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13574,7 +14483,7 @@ const modelCatalog = {
         "id": "rear-left-base-55-insert",
         "position": [
           -55,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -13582,7 +14491,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13648,7 +14557,7 @@ const modelCatalog = {
         "id": "lid-rear-right-socket",
         "position": [
           80,
-          72.5,
+          71.65,
           75
         ],
         "rotation": [
@@ -13656,7 +14565,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13693,7 +14602,7 @@ const modelCatalog = {
         "id": "rear-right-foot-insert",
         "position": [
           105,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -13701,7 +14610,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13723,7 +14632,7 @@ const modelCatalog = {
         "id": "rear-right-base-45-insert",
         "position": [
           45,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -13731,7 +14640,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -13753,7 +14662,7 @@ const modelCatalog = {
         "id": "rear-right-base-55-insert",
         "position": [
           55,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -13761,7 +14670,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14049,7 +14958,7 @@ const modelCatalog = {
       {
         "id": "left-rail-0-seat",
         "position": [
-          -114,
+          -114.85,
           -40,
           66
         ],
@@ -14058,7 +14967,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14079,7 +14988,7 @@ const modelCatalog = {
       {
         "id": "left-rail-1-seat",
         "position": [
-          -114,
+          -114.85,
           0,
           66
         ],
@@ -14088,7 +14997,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14109,7 +15018,7 @@ const modelCatalog = {
       {
         "id": "left-rail-2-seat",
         "position": [
-          -114,
+          -114.85,
           40,
           66
         ],
@@ -14118,7 +15027,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14139,7 +15048,7 @@ const modelCatalog = {
       {
         "id": "left-wall-nose-20-seat",
         "position": [
-          -108,
+          -107.15,
           -70,
           20
         ],
@@ -14148,7 +15057,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14169,7 +15078,7 @@ const modelCatalog = {
       {
         "id": "left-wall-nose-60-seat",
         "position": [
-          -108,
+          -107.15,
           -70,
           60
         ],
@@ -14178,7 +15087,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14199,7 +15108,7 @@ const modelCatalog = {
       {
         "id": "left-wall-tail-20-seat",
         "position": [
-          -108,
+          -107.15,
           70,
           20
         ],
@@ -14208,7 +15117,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14229,7 +15138,7 @@ const modelCatalog = {
       {
         "id": "left-wall-tail-60-seat",
         "position": [
-          -108,
+          -107.15,
           70,
           60
         ],
@@ -14238,7 +15147,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14259,7 +15168,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-0-seat",
         "position": [
-          -108,
+          -107.15,
           -60,
           5
         ],
@@ -14268,7 +15177,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14289,7 +15198,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-1-seat",
         "position": [
-          -108,
+          -107.15,
           0,
           5
         ],
@@ -14298,7 +15207,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14319,7 +15228,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-2-seat",
         "position": [
-          -108,
+          -107.15,
           60,
           5
         ],
@@ -14328,7 +15237,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14483,7 +15392,7 @@ const modelCatalog = {
       {
         "id": "right-rail-0-seat",
         "position": [
-          114,
+          114.85,
           -40,
           66
         ],
@@ -14492,7 +15401,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14513,7 +15422,7 @@ const modelCatalog = {
       {
         "id": "right-rail-1-seat",
         "position": [
-          114,
+          114.85,
           0,
           66
         ],
@@ -14522,7 +15431,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14543,7 +15452,7 @@ const modelCatalog = {
       {
         "id": "right-rail-2-seat",
         "position": [
-          114,
+          114.85,
           40,
           66
         ],
@@ -14552,7 +15461,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14573,7 +15482,7 @@ const modelCatalog = {
       {
         "id": "right-wall-nose-20-seat",
         "position": [
-          108,
+          107.15,
           -70,
           20
         ],
@@ -14582,7 +15491,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14603,7 +15512,7 @@ const modelCatalog = {
       {
         "id": "right-wall-nose-60-seat",
         "position": [
-          108,
+          107.15,
           -70,
           60
         ],
@@ -14612,7 +15521,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14633,7 +15542,7 @@ const modelCatalog = {
       {
         "id": "right-wall-tail-20-seat",
         "position": [
-          108,
+          107.15,
           70,
           20
         ],
@@ -14642,7 +15551,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14663,7 +15572,7 @@ const modelCatalog = {
       {
         "id": "right-wall-tail-60-seat",
         "position": [
-          108,
+          107.15,
           70,
           60
         ],
@@ -14672,7 +15581,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14693,7 +15602,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-0-seat",
         "position": [
-          108,
+          107.15,
           -60,
           5
         ],
@@ -14702,7 +15611,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14723,7 +15632,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-1-seat",
         "position": [
-          108,
+          107.15,
           0,
           5
         ],
@@ -14732,7 +15641,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14753,7 +15662,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-2-seat",
         "position": [
-          108,
+          107.15,
           60,
           5
         ],
@@ -14762,7 +15671,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14911,14 +15820,14 @@ const modelCatalog = {
         "position": [
           -18,
           -47,
-          75.5
+          76.35
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14941,14 +15850,14 @@ const modelCatalog = {
         "position": [
           18,
           -47,
-          75.5
+          76.35
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -14980,7 +15889,7 @@ const modelCatalog = {
             "instance": "front-left",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -14994,7 +15903,7 @@ const modelCatalog = {
             "instance": "front-left",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15008,7 +15917,7 @@ const modelCatalog = {
             "instance": "front-left-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15022,7 +15931,7 @@ const modelCatalog = {
             "instance": "front-left-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15036,7 +15945,7 @@ const modelCatalog = {
             "instance": "front-left-tie",
             "port": "xp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15050,7 +15959,7 @@ const modelCatalog = {
             "instance": "front-left-tie",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15064,7 +15973,7 @@ const modelCatalog = {
             "instance": "front-right",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15078,7 +15987,7 @@ const modelCatalog = {
             "instance": "front-right",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15092,7 +16001,7 @@ const modelCatalog = {
             "instance": "front-right-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15106,7 +16015,7 @@ const modelCatalog = {
             "instance": "front-right-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15120,7 +16029,7 @@ const modelCatalog = {
             "instance": "front-right-tie",
             "port": "xp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15134,7 +16043,7 @@ const modelCatalog = {
             "instance": "front-right-tie",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15148,7 +16057,7 @@ const modelCatalog = {
             "instance": "rear-left",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15162,7 +16071,7 @@ const modelCatalog = {
             "instance": "rear-left",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15176,7 +16085,7 @@ const modelCatalog = {
             "instance": "rear-left-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15190,7 +16099,7 @@ const modelCatalog = {
             "instance": "rear-left-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15204,7 +16113,7 @@ const modelCatalog = {
             "instance": "rear-left-tie",
             "port": "xp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15218,7 +16127,7 @@ const modelCatalog = {
             "instance": "rear-left-tie",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15232,7 +16141,7 @@ const modelCatalog = {
             "instance": "rear-left-tie",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15246,7 +16155,7 @@ const modelCatalog = {
             "instance": "rear-right",
             "port": "cap-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15260,7 +16169,7 @@ const modelCatalog = {
             "instance": "rear-right",
             "port": "cap-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15274,7 +16183,7 @@ const modelCatalog = {
             "instance": "rear-right-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15288,7 +16197,7 @@ const modelCatalog = {
             "instance": "rear-right-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15302,7 +16211,7 @@ const modelCatalog = {
             "instance": "rear-right-tie",
             "port": "xp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15316,7 +16225,7 @@ const modelCatalog = {
             "instance": "rear-right-tie",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -15330,7 +16239,7 @@ const modelCatalog = {
             "instance": "rear-right-tie",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         }
       ]
@@ -15380,14 +16289,14 @@ const modelCatalog = {
         "position": [
           -10,
           -71.4,
-          2
+          2.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -15410,14 +16319,14 @@ const modelCatalog = {
         "position": [
           10,
           -71.4,
-          2
+          2.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -15871,14 +16780,14 @@ const modelCatalog = {
         "position": [
           -18,
           -38,
-          84
+          84.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -15901,14 +16810,14 @@ const modelCatalog = {
         "position": [
           18,
           -38,
-          84
+          84.85
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -15946,14 +16855,14 @@ const modelCatalog = {
         "position": [
           -40,
           0,
-          113
+          112.15
         ],
         "rotation": [
           180,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -15976,14 +16885,14 @@ const modelCatalog = {
         "position": [
           -30,
           0,
-          113
+          112.15
         ],
         "rotation": [
           180,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16006,14 +16915,14 @@ const modelCatalog = {
         "position": [
           30,
           0,
-          113
+          112.15
         ],
         "rotation": [
           180,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16036,14 +16945,14 @@ const modelCatalog = {
         "position": [
           40,
           0,
-          113
+          112.15
         ],
         "rotation": [
           180,
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16109,7 +17018,7 @@ const modelCatalog = {
         "id": "lid-front-left-socket",
         "position": [
           -20,
-          -72.5,
+          -71.65,
           75
         ],
         "rotation": [
@@ -16117,7 +17026,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16154,7 +17063,7 @@ const modelCatalog = {
         "id": "front-left-insert-5",
         "position": [
           -35,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -16162,7 +17071,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16184,7 +17093,7 @@ const modelCatalog = {
         "id": "front-left-insert-25",
         "position": [
           -35,
-          -73,
+          -72.15,
           25
         ],
         "rotation": [
@@ -16192,7 +17101,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16229,7 +17138,7 @@ const modelCatalog = {
         "id": "lid-front-right-socket",
         "position": [
           20,
-          -72.5,
+          -71.65,
           75
         ],
         "rotation": [
@@ -16237,7 +17146,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16274,7 +17183,7 @@ const modelCatalog = {
         "id": "front-right-insert-5",
         "position": [
           35,
-          -73,
+          -72.15,
           5
         ],
         "rotation": [
@@ -16282,7 +17191,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16304,7 +17213,7 @@ const modelCatalog = {
         "id": "front-right-insert-25",
         "position": [
           35,
-          -73,
+          -72.15,
           25
         ],
         "rotation": [
@@ -16312,7 +17221,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16378,7 +17287,7 @@ const modelCatalog = {
         "id": "lid-rear-left-socket",
         "position": [
           -20,
-          72.5,
+          71.65,
           75
         ],
         "rotation": [
@@ -16386,7 +17295,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16423,7 +17332,7 @@ const modelCatalog = {
         "id": "rear-left-insert-5",
         "position": [
           -35,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -16431,7 +17340,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16453,7 +17362,7 @@ const modelCatalog = {
         "id": "rear-left-insert-25",
         "position": [
           -35,
-          73,
+          72.15,
           25
         ],
         "rotation": [
@@ -16461,7 +17370,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16498,7 +17407,7 @@ const modelCatalog = {
         "id": "lid-rear-right-socket",
         "position": [
           20,
-          72.5,
+          71.65,
           75
         ],
         "rotation": [
@@ -16506,7 +17415,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16543,7 +17452,7 @@ const modelCatalog = {
         "id": "rear-right-insert-5",
         "position": [
           35,
-          73,
+          72.15,
           5
         ],
         "rotation": [
@@ -16551,7 +17460,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16573,7 +17482,7 @@ const modelCatalog = {
         "id": "rear-right-insert-25",
         "position": [
           35,
-          73,
+          72.15,
           25
         ],
         "rotation": [
@@ -16581,7 +17490,7 @@ const modelCatalog = {
           0,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16721,7 +17630,7 @@ const modelCatalog = {
       {
         "id": "left-rail-0-seat",
         "position": [
-          -44,
+          -44.85,
           -40,
           66
         ],
@@ -16730,7 +17639,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16751,7 +17660,7 @@ const modelCatalog = {
       {
         "id": "left-rail-1-seat",
         "position": [
-          -44,
+          -44.85,
           0,
           66
         ],
@@ -16760,7 +17669,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16781,7 +17690,7 @@ const modelCatalog = {
       {
         "id": "left-rail-2-seat",
         "position": [
-          -44,
+          -44.85,
           40,
           66
         ],
@@ -16790,7 +17699,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16811,7 +17720,7 @@ const modelCatalog = {
       {
         "id": "left-wall-nose-20-seat",
         "position": [
-          -38,
+          -37.15,
           -70,
           20
         ],
@@ -16820,7 +17729,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16841,7 +17750,7 @@ const modelCatalog = {
       {
         "id": "left-wall-nose-60-seat",
         "position": [
-          -38,
+          -37.15,
           -70,
           60
         ],
@@ -16850,7 +17759,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16871,7 +17780,7 @@ const modelCatalog = {
       {
         "id": "left-wall-tail-20-seat",
         "position": [
-          -38,
+          -37.15,
           70,
           20
         ],
@@ -16880,7 +17789,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16901,7 +17810,7 @@ const modelCatalog = {
       {
         "id": "left-wall-tail-60-seat",
         "position": [
-          -38,
+          -37.15,
           70,
           60
         ],
@@ -16910,7 +17819,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16931,7 +17840,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-0-seat",
         "position": [
-          -38,
+          -37.15,
           -60,
           5
         ],
@@ -16940,7 +17849,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16961,7 +17870,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-1-seat",
         "position": [
-          -38,
+          -37.15,
           0,
           5
         ],
@@ -16970,7 +17879,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -16991,7 +17900,7 @@ const modelCatalog = {
       {
         "id": "left-wall-rim-2-seat",
         "position": [
-          -38,
+          -37.15,
           60,
           5
         ],
@@ -17000,7 +17909,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17154,7 +18063,7 @@ const modelCatalog = {
       {
         "id": "right-rail-0-seat",
         "position": [
-          44,
+          44.85,
           -40,
           66
         ],
@@ -17163,7 +18072,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17184,7 +18093,7 @@ const modelCatalog = {
       {
         "id": "right-rail-1-seat",
         "position": [
-          44,
+          44.85,
           0,
           66
         ],
@@ -17193,7 +18102,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17214,7 +18123,7 @@ const modelCatalog = {
       {
         "id": "right-rail-2-seat",
         "position": [
-          44,
+          44.85,
           40,
           66
         ],
@@ -17223,7 +18132,7 @@ const modelCatalog = {
           90,
           0
         ],
-        "helper": "insert_m3_04",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17244,7 +18153,7 @@ const modelCatalog = {
       {
         "id": "right-wall-nose-20-seat",
         "position": [
-          38,
+          37.15,
           -70,
           20
         ],
@@ -17253,7 +18162,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17274,7 +18183,7 @@ const modelCatalog = {
       {
         "id": "right-wall-nose-60-seat",
         "position": [
-          38,
+          37.15,
           -70,
           60
         ],
@@ -17283,7 +18192,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17304,7 +18213,7 @@ const modelCatalog = {
       {
         "id": "right-wall-tail-20-seat",
         "position": [
-          38,
+          37.15,
           70,
           20
         ],
@@ -17313,7 +18222,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17334,7 +18243,7 @@ const modelCatalog = {
       {
         "id": "right-wall-tail-60-seat",
         "position": [
-          38,
+          37.15,
           70,
           60
         ],
@@ -17343,7 +18252,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17364,7 +18273,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-0-seat",
         "position": [
-          38,
+          37.15,
           -60,
           5
         ],
@@ -17373,7 +18282,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17394,7 +18303,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-1-seat",
         "position": [
-          38,
+          37.15,
           0,
           5
         ],
@@ -17403,7 +18312,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17424,7 +18333,7 @@ const modelCatalog = {
       {
         "id": "right-wall-rim-2-seat",
         "position": [
-          38,
+          37.15,
           60,
           5
         ],
@@ -17433,7 +18342,7 @@ const modelCatalog = {
           -90,
           0
         ],
-        "helper": "insert_m3_04_d4",
+        "helper": "insert_m3_5p7",
         "color": "#da9a42"
       },
       {
@@ -17551,7 +18460,7 @@ const modelCatalog = {
             "instance": "front",
             "port": "left-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17565,7 +18474,7 @@ const modelCatalog = {
             "instance": "front",
             "port": "left-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17579,7 +18488,7 @@ const modelCatalog = {
             "instance": "front-left-post",
             "port": "xp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17593,7 +18502,7 @@ const modelCatalog = {
             "instance": "front-left-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17607,7 +18516,7 @@ const modelCatalog = {
             "instance": "front",
             "port": "right-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17621,7 +18530,7 @@ const modelCatalog = {
             "instance": "front",
             "port": "right-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17635,7 +18544,7 @@ const modelCatalog = {
             "instance": "front-right-post",
             "port": "xp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17649,7 +18558,7 @@ const modelCatalog = {
             "instance": "front-right-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17663,7 +18572,7 @@ const modelCatalog = {
             "instance": "rear",
             "port": "right-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17677,7 +18586,7 @@ const modelCatalog = {
             "instance": "rear",
             "port": "right-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17691,7 +18600,7 @@ const modelCatalog = {
             "instance": "rear-left-post",
             "port": "xp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17705,7 +18614,7 @@ const modelCatalog = {
             "instance": "rear-left-post",
             "port": "xp-4"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17719,7 +18628,7 @@ const modelCatalog = {
             "instance": "rear",
             "port": "left-a"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17733,7 +18642,7 @@ const modelCatalog = {
             "instance": "rear",
             "port": "left-b"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17747,7 +18656,7 @@ const modelCatalog = {
             "instance": "rear-right-post",
             "port": "xp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17761,7 +18670,7 @@ const modelCatalog = {
             "instance": "rear-right-post",
             "port": "xp-1"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         }
       ]
@@ -17878,7 +18787,7 @@ const modelCatalog = {
             "instance": "left",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17892,7 +18801,7 @@ const modelCatalog = {
             "instance": "left",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17906,7 +18815,7 @@ const modelCatalog = {
             "instance": "right",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -17920,7 +18829,7 @@ const modelCatalog = {
             "instance": "right",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         }
       ]
@@ -18037,7 +18946,7 @@ const modelCatalog = {
             "instance": "left",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -18051,7 +18960,7 @@ const modelCatalog = {
             "instance": "left",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -18065,7 +18974,7 @@ const modelCatalog = {
             "instance": "right",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -18079,7 +18988,7 @@ const modelCatalog = {
             "instance": "right",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         }
       ]
@@ -18437,7 +19346,7 @@ const modelCatalog = {
             "instance": "left",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -18451,7 +19360,7 @@ const modelCatalog = {
             "instance": "left",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -18465,7 +19374,7 @@ const modelCatalog = {
             "instance": "right",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -18479,7 +19388,7 @@ const modelCatalog = {
             "instance": "right",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         }
       ]
@@ -18639,7 +19548,7 @@ const modelCatalog = {
             "instance": "left",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -18653,7 +19562,7 @@ const modelCatalog = {
             "instance": "left",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -18667,7 +19576,7 @@ const modelCatalog = {
             "instance": "right",
             "port": "zp-2"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         },
         {
@@ -18681,7 +19590,7 @@ const modelCatalog = {
             "instance": "right",
             "port": "zp-3"
           },
-          "insert": "insert_m3_04",
+          "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
         }
       ]

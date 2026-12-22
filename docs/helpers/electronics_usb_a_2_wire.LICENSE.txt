@@ -14,5 +14,4 @@ actual socket and print tolerances. The pictured manufacturer, current
 rating, bezel, shell and latch dimensions are unconfirmed.
 
 The port faces +Z. Leads are shortened to show the exit and bend.
-Only VBUS and GND are wired. The printed fit model omits the leads
-and contacts. It is a mechanical reference with no electrical function.
+Only VBUS and GND are wired.

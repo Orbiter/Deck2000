@@ -23,11 +23,10 @@ Modified,1,Instrument panel,plate_face-a_rim-a_080_100,instrument-panel
 Modified,2,Drive panel,plate_face-a_vent_080_150_02,drive-panel
 Catalog,4,M3 × 10 socket screw,screw_m3_10,Two per rail. Recessed ends through the panel into the posts.
 Catalog,18,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Five outside and three inside each motor wall. Two more for the glide.
-Catalog,22,M3 × 4 insert for Ø4 pilots,insert_m3_04_d4,"Eight post sides, six side rim seats and eight end seats at X ±45 and ±55."
 Catalog,4,M2.5 × 25 button head,screw_m2p5_25_button,Two per TT. Head height ≤1.5 mm.
 Catalog,4,M2.5 hex nut,nut_m2p5_02,Inboard of the gearboxes. 5 mm across flats.
 Catalog,50,M3 × 6 socket screw,screw_m3_06,"Includes twelve tie screws, twelve lower end screws and eight end-to-post screws."
-Catalog,50,M3 × 4 brass insert,insert_m3_04,"Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats."
+Catalog,72,M3 × 5.7 mm heat-set insert,insert_m3_5p7,"Layout only. Revise the seats before installation. Eight post sides, six side rim seats and eight end seats at X ±45 and ±55. Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats."
 Catalog,4,M3 hex nut,aluminium-struts_10x10_nut_hex_m3,Instrument mount bolts
 Catalog,2,Dual-shaft TT motor,motor_tt_dual_shaft,Select a 3–6 V pair compatible with driver and load
 Catalog,2,65 mm TT wheel,wheel_tt_065,Press-fit on outer flats

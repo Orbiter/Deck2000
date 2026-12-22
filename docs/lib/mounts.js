@@ -232,6 +232,17 @@ const DeckMounts = (() => {
       }
     } else if (part.startsWith('plate_face-')) {
       body.face = true;
+      // Compact walls have integrated PCB supports and inset floor screws.
+      // Use the back of each real clearance hole instead of nominal corners.
+      if (a === 40 && library?.parts[part]) {
+        for (const group of library.parts[part]) {
+          if (group.profile !== 'pass-m3-2mm') continue;
+          const inward = vector(...group.inward);
+          for (const [id,entry] of Object.entries(group.ports))
+            add('panel',id,vector(...entry).addScaledVector(inward,2),inward);
+        }
+        return body;
+      }
       const depth = c ? c/2 : a === 120 ? 1.8 : 1.3;
       for (const x of b === 10 ? [0] : signs) for (const y of signs) {
         add('panel',(x===0?'Center':x<0?'Left':'Right') + (y<0?' · bottom':' · top'),
@@ -401,7 +412,7 @@ const DeckMounts = (() => {
     return true;
   }
 
-  function analyze(items,selected,library,references) {
+  function analyze(items,selected,library,references,connections = []) {
     const mounts = new Map(), boardSeats = new Map();
     for (const [driver,{placement}] of Object.entries(references || {})) {
       const options = placement?.mounts || (placement?.mount ? [placement] : []);
@@ -452,7 +463,7 @@ const DeckMounts = (() => {
       }
     }
     matches.sort((a,b) => a.distance-b.distance);
-    return {points:current?.points || [],matches,issues:checks(bodies,occupied,conflicts,mid)};
+    return {points:current?.points || [],matches,issues:checks(bodies,occupied,conflicts,mid,connections)};
   }
 
   // Axis drags must never change either of the other coordinates.
@@ -469,9 +480,10 @@ const DeckMounts = (() => {
     return best;
   }
 
-  function checks(bodies,occupied,conflicts,mid) {
+  function checks(bodies,occupied,conflicts,mid,connections) {
     const issues = [];
     const stacks = bodies.filter(b => b.stack);
+    const bolted = new Set(connections.flatMap(c => [c.through.instance,c.seat.instance]));
     const boxes = [];
     for (const b of bodies) {
       const {item,axes,points} = b;
@@ -488,22 +500,28 @@ const DeckMounts = (() => {
         if (!vertical(axes[0])) warn('Rotate the blade so its height runs along Z.');
         else if (linked('blade').length < 4) warn('Seat all four blade corners on rail stations.');
       }
+      // A side wall or an inner row of screws can miss all four nominal
+      // front panel contacts. A resolved fastening verifies the actual seat.
       if (b.face) {
-        if (Math.abs(axes[2].y)<.999999 || !vertical(axes[1])) warn('Stand the panel upright facing the front or rear.');
-        else if (!linked('panel').length) warn('Seat the faceplate against the frame.');
+        if (!vertical(axes[1])) warn('Stand the panel upright.');
+        else if (!bolted.has(item.id) && !linked('panel').length) warn('Seat the faceplate against the frame.');
       }
       if (b.stack) {
         const top = b.stack === 'Socket';
         if (axes[2].z*(top ? 1 : -1)<.999999) warn(top ? 'Point the socket up.' : 'Point the foot down.');
         if (points.some(p => p.kind === 'corner') && !linked('corner').length) warn('Seat the corner on the rack.');
         const peers = stacks.filter(other => other.stack !== b.stack);
-        if (b.centers.some(p => !peers.some(other => other.centers.some(q =>
+        // A bolted floor can stand on its feet without a second rack.
+        const standalone = !top && !peers.length && bolted.has(item.id);
+        if (!standalone && b.centers.some(p => !peers.some(other => other.centers.some(q =>
           Math.hypot(p.x-q.x,p.y-q.y)<tolerance)))) {
           warn('Align foot and socket centers in XY. Mount feet below the rack and sockets on top.');
         }
       }
       if (b.pad) {
-        if (!linked('pad').length) warn('Center the pad across two joined rail ends.');
+        // A flat pad can also bridge two distinct bodies via its real bores.
+        const seats = new Set(connections.filter(c=>c.through.instance===item.id).map(c=>c.seat.instance));
+        if (!linked('pad').length && seats.size < 2) warn('Center the pad across two joined rail ends.');
         if (b.lip && bodies.some(other => other.rail) && b.lip.dot(mid.clone().sub(b.center)) < -tolerance)
           warn('Turn the raised lip toward the inside to keep the front clear.');
       }

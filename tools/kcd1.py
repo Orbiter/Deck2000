@@ -107,7 +107,7 @@ def generate():
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
-        name=NAME, facet='power', facetName='Power', spec='Cutout 19.2 × 13.2 mm · SPST',
+        name=NAME, facet='connector', facetName='Connector', spec='Cutout 19.2 × 13.2 mm · SPST',
         description='Snap into a 1–1.5 mm panel from the front. The 21 × 15 mm bezel covers the opening. Leave 19.4 mm behind the panel face for the switch, plus room for insulated connectors and wiring.',
         source=SOURCE, credit='Deck2000 · Original geometry based on the Daier KCD1-101 drawing',
         license='Mesh notes', previewRotation=[-18, -16, 1],

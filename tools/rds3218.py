@@ -137,7 +137,7 @@ def assembly(center):
         for label,port in [('front','zp-2'),('rear','zp-3')]:
             key = side+'-'+label
             joints.append(dict(id=key,kind='insertScrew',through=dict(instance='foot',port=key),
-                               seat=dict(instance=side,port=port),insert='insert_m3_04',screw='screw_m3_06'))
+                               seat=dict(instance=side,port=port),insert='insert_m3_5p7',screw='screw_m3_06'))
     data = {'$schema':'../../../tools/model.schema.json','version':1,'id':MODEL,'units':'mm',
             'name':'RDS3218 · Robot joint',
             'description':'Fixed short U on two 60 mm struts. Moving long U shown 30° from straight. Use the kit discs and screws. Bolt one flat adapter to each U with four M2.5 × 8 screws and nuts per face (not shown). Fit screw heads inside the channels. Check head and cable clearance before applying load. The modeled pose is not a travel limit.',

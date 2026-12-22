@@ -168,7 +168,7 @@ def generate():
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[CAMERA] = dict(
-        name=NAME, facetName='Electronics', spec='32 × 32 × 25 mm · 1.7 mm lens · CSI',
+        name=NAME, facetName='Sensors', spec='32 × 32 × 25 mm · 1.7 mm lens · CSI',
         previewRotation=[-22,15,12],
         description='5 MP wide-angle Raspberry Pi camera. Lens faces +Z. Route the CSI ribbon toward −X and leave slack for panning.',
         credit='Deck2000 · Original mesh based on the supplied Denash photo. Related 32 mm camera linked for comparison.',

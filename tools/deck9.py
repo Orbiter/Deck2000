@@ -1,4 +1,4 @@
-"""Rebuild the 9-inch HDMI kit and Deck 9 frame with manifold3d 4.0.0."""
+"""Rebuild the 9-inch HDMI kit and both Deck 9 frames with manifold3d 4.0.0."""
 from collections import defaultdict
 import json
 from math import cos, sin, pi
@@ -6,15 +6,18 @@ from math import cos, sin, pi
 from manifold3d import CrossSection as Section, Manifold as Solid
 
 import brand
-from deck9_layout import TRAY, SPACER, HEIGHT, PI, POWER, STATIONS, holes, location
+from deck9_layout import PANELS, OFFSET, MODELS, TRAY, SPACER, HEIGHT, PI, POWER, STATIONS, holes, location
 from pcb import ROOT, box, cyl, export, legend
 from variant_mesh import DOCS, blank, save_obj, save_stl
 
 ID = 'display_hdmi_9inch_pcb800168'
+COMPACT = ID + '_compact'
 NAME = '9″ HDMI touch monitor · PCB800168'
 SOURCE = 'https://de.aliexpress.com/item/1005006015186751.html'
-MODEL = 'deck9'
+MODEL, CASE = MODELS
 SIDE = 'mount_deck9_side_040_160_019'
+LINK = 'connector_pad_25_10_03'
+LINK_PITCH = 15
 FRONT_BOLT = 'screw_m2p5_06_csk'
 BOARD_BOLT = 'screw_m2p5_06_small'
 REAR = -6.5
@@ -55,14 +58,29 @@ def cheek():
         body += gusset if side == 1 else gusset.mirror((0,1,0))
         for x in (80,90):
             body -= cyl(x,side*75,-1,1.8,11)
-        # Blind insert seats for an external hinge or bracket, clear of the glass.
-        bore = cyl(0,0,0,1.9,7).rotate((0,-90,0)).translate((117,side*50,0))
-        body -= bore
-    # Long chamfer on the outside edge, with paired diagonal ventilation slots.
+        # Two ways into each socket. The stock pad fits straight through
+        # the 11.6 mm mouth. A clamp shoe can slide up the 16 mm dovetail.
+        # All flanks run parallel to the print axis, open at the bottom.
+        socket = polygon([(112,-8),(113,-8),(115.2,-5.8),(117,-5.8),
+                          (117,5.8),(115.2,5.8),(113,8),(112,8)],-11,16.4)
+        # A continuous 0.8 mm bevel outlines the flat rim and stops just
+        # below the rail chamfer. Clip both corners of the visible outline.
+        rim = Solid.hull_points([
+            (115.2+d,hand*y,z) for d in (0,1) for hand in (-1,1)
+            for y,z in [(9.6+d,-11),(9.6+d,3.2+d*.4),(7+d*.4,5.8+d)]])
+        # Transverse catch below the insert, with a printable ramp back
+        # to the bearing face when the rail is printed rim down.
+        catch = polygon([(110.4,-5.8),(112.5,-8.425),(112.5,-3.8),
+                         (110.4,-3.8)],-5,10).rotate((90,0,0))
+        body -= (socket + rim + catch).translate((0,side*50,0))
+        # Keep the 100 mm pitch. A 5 mm blind seat leaves 1.4 mm of material
+        # between the end of the pilot and the glass pocket.
+        body -= cyl(0,0,0,1.9,10).rotate((0,-90,0)).translate((117,side*50,0))
+    # Long chamfer on the outside edge, with paired banks of transverse slots.
     bevel = polygon([(114,9),(117,6),(118,11),(114,11)],-90,180).rotate((90,0,0))
     body -= bevel
     for y in (-37,-30,-23,-16,16,23,30,37):
-        body -= slot(0,0,-11,2.8,6,22).rotate((0,0,55)).translate((110,y,0))
+        body -= slot(110,y,-11,6,2.8,22)
     body -= slot(110,0,-11,3.4,17,22)
     return body
 
@@ -123,7 +141,7 @@ def hardware(entries):
                             credit='Deck2000 · Original procedural geometry',
                             license='Mesh notes', licenseId='deck9_hardware',
                             changes='Simplified threads and drive details. Verify the actual hardware.',
-                            color='#bec9d4', placement=dict(kind='manual', mountModel=MODEL))
+                            color='#bec9d4', placement=dict(kind='manual', mountModels=MODELS if key == BOARD_BOLT else [MODEL]))
 
 
 def artwork(g):
@@ -153,7 +171,7 @@ def artwork(g):
         g['light'].append(cyl(x,y,FACE-.16,r,.025))
 
 
-def flex(g, x, width, end, z):
+def flex(g, x, width, end, z, level=-12):
     # A smooth 180° return from the lower edge to the back of the tray.
     radius = 4.8
     arc = []
@@ -161,13 +179,13 @@ def flex(g, x, width, end, z):
         for i in steps:
             # Join the two quarter circles with a straight section in the slot.
             angle = pi*(i if i<17 else i-1)/32
-            center = z-radius if i<17 else -12+radius
+            center = z-radius if i<17 else level+radius
             arc.append((-63-r*sin(angle), center+r*cos(angle)))
     loop = polygon(arc,x-width/2,width).rotate((90,0,90))
-    strip = box(x,(end-63)/2,-12.1,width,end+63,.2)
+    strip = box(x,(end-63)/2,level-.1,width,end+63,.2)
     g['ribbon'].append(loop+strip)
     for offset in (-.39,-.13,.13,.39):
-        g['flex'].append(box(x+width*offset,(end-63)/2,-12.13,width*.055,end+63,.03))
+        g['flex'].append(box(x+width*offset,(end-63)/2,level-.13,width*.055,end+63,.03))
 
 
 def pcb(g,x,y,w,d,holes):
@@ -188,7 +206,16 @@ def chip(g,x,y,w,d):
             g['metal'].append(box(x+sign*(w/2+.63),y+(i-3.5)*d/8,-10.45,1.26,.42,.35))
 
 
-def electronics(g):
+def electronics(groups, compact):
+    # Reposition the three loose boards of the same kit as rigid groups.
+    g = defaultdict(list)
+    def place(x=0, y=0, angle=0):
+        for color, pieces in g.items():
+            groups[color].extend(piece.rotate((0,0,angle)).translate((x,y,0)) if compact else piece
+                                 for piece in pieces)
+        g.clear()
+
+
     # Rear-facing components. HDMI and power exit toward the upper rail.
     pcb(g,0,-2,70,50,[(x,y) for x in (-30,30) for y in (-22,22)])
     chip(g,6,-5,15,12)
@@ -201,31 +228,40 @@ def electronics(g):
         g['ivory'].append(box(x,y,-13.7,w,d,3.6))
     for i in range(5):
         g['metal'].append(box(21,-12+i*4,-11.2,4,1.7,1.1))
+    place(0,-5)
     pcb(g,68,-3,19,69,[(-6.5,31),(6.5,-31)])
     for y in (-13,4):
         chip(g,68,y,7,8)
     g['ivory'].append(box(70,27,-15.1,12,7,5))
     g['chip'].append(box(65,-30,-14.1,11,9,4))
+    place(-1,-116,90)  # Touch board centre (2, -48)
     pcb(g,-66,0,15,77,[(0,-26),(0,26)])
     for y in (-18,-6,6,18):
         g['metal'].append(box(-66,y,-12.1,6,6,2))
         g['chip'].append(cyl(-66,y,-14,1.75,1.9))
     g['ivory'].append(box(-71.5,0,-14.1,4,15,4))
-    flex(g,0,29,-26.5,-1.15)
-    flex(g,76,5,-45,FACE-1)
+    place(1,127,90)    # Keypad centre (1, 61)
+    if compact:
+        # Return below the touch PCB, then rise into the LCD socket.
+        flex(groups,0,29,-37,-1.15,-16)
+        ramp = polygon([(-37,-16.1),(-31.5,-12.1),(-31.5,-11.9),(-37,-15.9)],-14.5,29)
+        groups['ribbon'].append(ramp.rotate((90,0,90)))
+    else:
+        flex(groups,0,29,-26.5,-1.15)
+    flex(groups,76,5,-54 if compact else -45,FACE-1)
 
 
-def monitor():
+def monitor(compact=False):
     g = defaultdict(list)
     g['rim'].append(box(0,0,BACK,210,126,STACK-.7))
     g['border'].append(box(0,0,FACE-.7,209.6,125.6,.5))
     g['glass'].append(box(0,0,FACE-.2,198,110,.04))
     artwork(g)
-    electronics(g)
+    electronics(g,compact)
     return g
 
 
-def assembly(center, entries):
+def assembly(center, entries, compact_center):
     items, joints = [], []
     def add(name, part, pos, rotation, color):
         items.append(dict(id=name, part=part, position=pos, rotation=rotation, color=color))
@@ -238,7 +274,7 @@ def assembly(center, entries):
                 joints.append(dict(id=f'{name}-{row}-{port}',kind='insertScrew',
                                    through=dict(instance=name,port=through),
                                    seat=dict(instance=row,port=seat),
-                                   insert='insert_m3_04',screw='screw_m3_12'))
+                                   insert='insert_m3_5p7',screw='screw_m3_12'))
     add('lower',RAIL,[0,-75,-5],[-90,0,0],'#354450')
     add('upper',RAIL,[0,75,-5],[-90,0,180],'#354450')
     add('tray',TRAY,[0,0,-5],[0,0,0],'#24303b')
@@ -259,11 +295,165 @@ def assembly(center, entries):
                                   position=[x,y,round(z,5)], rotation=[flip,0,0], color='#bdc9d4'))
     model = {'$schema':'../../../tools/model.schema.json', 'version':1, 'id':MODEL,
              'name':'Deck 9 · HDMI touch frame', 'units':'mm',
-             'description':f'232 × 160 × 56.1 mm with a Raspberry Pi 4B and an empty dual 18650 V8 holder. Fit eight 20 mm standoffs with M2.5 × 6 countersunk screws from the screen side. Check that the heads sit flush. Slide the tray into the inward-facing grooves. Route both ribbons through the lower notches. Seat the {STACK:g} mm panel on 1 mm foam and pad its inactive edges with 0.5 mm foam. Fit both sides with eight M3 × 12 screws and 4 mm inserts. Fit the display boards on insulating pads, then the Pi and V8 with M2.5 × 6 small head screws. Check the V8 hole pitch and cable bends on your kit.',
+             'description':f'232 × 160 × 56.1 mm with a Raspberry Pi 4B and an empty dual 18650 V8 holder. Fit eight 20 mm standoffs with M2.5 × 6 countersunk screws from the screen side. Check that the heads sit flush. Slide the tray into the inward-facing grooves. Route both ribbons through the lower notches. Seat the {STACK:g} mm panel on 1 mm foam and pad its inactive edges with 0.5 mm foam. The layout shows eight M3 × 12 screws and M3 × 5.7 mm heat-set inserts. Modify the seats before installation. Fit the display boards on insulating pads, then the Pi and V8 with M2.5 × 6 small head screws. Check the V8 hole pitch and cable bends on your kit.',
              'instances':items, 'mechanics':dict(version=1,joints=joints)}
-    path = DOCS/'models'/MODEL
+    write_model(model)
+    enclosure(model, compact_center)
+
+
+def write_model(model):
+    path = DOCS/'models'/model['id']
     path.mkdir(exist_ok=True)
     (path/'model.json').write_text(json.dumps(model,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+
+
+def side_panel(left):
+    # Local X runs along the wall, Y up. Print outside face down so the
+    # two PCB supports grow vertically from the reinforcing rib.
+    depth = 74 if left else 66
+    panel = box(0,0,0,150,40,2) + box(0,15,-10,150,10,10)
+    for sign in (-1,1):
+        panel += box(70*sign,5,-10,10,30,10)
+        panel -= cyl(0,0,0,1.9,7).rotate((0,-90*sign,0)).translate((sign*76,15,-5))
+        panel -= cyl(50*sign,-15,-1,1.8,4)
+
+    station = 'pi' if left else 'battery'
+    dx,dy,dz = OFFSET[station]
+    seat = 30+REAR-HEIGHT+dz
+    supports = [(x+dx,y+dy) for x,y in holes(station)]
+    for y in sorted({y for _,y in supports}):
+        panel += box(-y if left else y,17.5,2-depth,7,5,depth-2)
+    # Drill after merging the arms where they intersect the upper rib.
+    for sign in (-1,1):
+        panel -= cyl(sign*50,30-LINK_PITCH,-4,1.9,7)
+    for x,y in supports:
+        u, v = (-y if left else y), abs(x)-110
+        panel += cyl(0,0,0,3.3,16-seat).rotate((-90,0,0)).translate((u,seat,v))
+        # Tap the pilot from the board side. Keep the flange clear of solder tails.
+        panel -= cyl(0,0,0,1.025,12).rotate((-90,0,0)).translate((u,seat-1,v))
+    if left:
+        panel -= slot(10,8,-11,46,15,14,2)
+    else:
+        panel -= slot(-38.25+dy,15,-23,16,13,26,1.4)
+    # Keep both fastener columns solid. The short central bank sits
+    # below the connector windows on both panels.
+    for sign in (-1,1):
+        for x in range(3,40,6):
+            panel -= slot(sign*x,-6,-1,3.6,11,4,1.7)
+        for x in (57,63):
+            panel -= slot(sign*x,0,-1,3.6,19,4,1.7)
+    return panel.translate((0,0,depth/2-2))
+
+
+def end_panel(key):
+    # Both faces have the same edge relief so one vent print fits either end.
+    # The 0.5 mm bevels mark the seams without leaving a gap through the wall.
+    outer = key in ('outer','usb')
+    half = 40 if outer else 30
+    edge = half-.5
+    panel = polygon([(-edge,-1),(edge,-1),(half,-.5),(half,.5),
+                     (edge,1),(-edge,1),(-half,.5),(-half,-.5)],-20,40).rotate((90,0,0))
+    pattern = {'outer': [(-35,15),(35,-15)], 'usb': [(-35,-15),(35,15)]}
+    for x,y in pattern.get(key,[(-25,-15),(25,-15)]):
+        panel -= cyl(x,y,-2,1.8,4)
+    if key == 'usb':
+        # Rear panel local X points left. Keep the complete Pi window in one print.
+        panel -= slot(-4,3,-2,64,26,4,2)
+    elif key == 'cable':
+        panel -= slot(0,6,-2,26,15,4,3)
+        for x in (-21,21):
+            panel -= slot(x,0,-2,3,17,4,1.4)
+    else:
+        slots = range(-33,34,6) if outer else (-21,-15,-9,9,15,21)
+        for x in slots:
+            angle = -20 if outer or x<0 else 20
+            panel -= slot(0,0,-2,3,17,4,1.4).rotate((0,0,angle)).translate((x,0,0))
+    return panel
+
+
+def panels():
+    for key, name in PANELS.items():
+        side = key in ('left','right')
+        part = side_panel(key=='left') if side else end_panel(key)
+        description = 'Deck 9 compact enclosure · '
+        if side:
+            description += f'{key} panel. 40 mm high. '
+            description += ('Pi 4B' if key=='left' else 'V8') + ' support. Tap the four Ø2.05 pilots M2.5. The Ø3.8 end and side seats for the 25 mm links need modification for M3 × 5.7 mm inserts.'
+        else:
+            description += {
+                'outer':'80 mm reversible vent. Print three for both front corners and the rear right. Turn the panel over to put the upper hole at the outer corner.',
+                'usb':'80 mm rear left panel for Pi USB and Ethernet. Place the upper hole at the outer corner.',
+                'center':'60 mm center vent. Interchangeable with the cable panel. Both holes face the floor.',
+                'cable':'60 mm center panel with a 26 × 15 mm cable opening. Interchangeable with the center vent. Both holes face the floor.'
+            }[key] + ' Fit two M3 × 6 screws.'
+        save_obj(DOCS/'parts'/(name+'.obj'),part,description)
+        printable = part.rotate((180,0,0))
+        save_stl(DOCS/'parts'/(name+'.stl'),printable.translate(tuple(-x for x in printable.bounding_box()[:3])),
+                 'Deck2000 '+name+' in mm')
+
+
+def enclosure(frame, center):
+    items = []
+    for item in frame['instances']:
+        key = item['id']
+        station, _, fixing = key.partition('-')
+        if station in OFFSET:
+            if fixing and not fixing.startswith('cap-'):
+                continue
+            dx,dy,dz = OFFSET[station]
+            x,y,z = item['position']
+            item = dict(item,position=[x+dx,y+dy,round(z+dz,5)])
+        elif key == 'monitor':
+            item = dict(item,helper=COMPACT,position=center)
+        items.append(item)
+    joints = list(frame['mechanics']['joints'])
+    dark, graphite = '#24303b', '#354450'
+
+    def add(name, part, pos, rotation, color=dark):
+        items.append(dict(id=name, part=part, position=pos, rotation=rotation, color=color))
+
+    def bolt(panel, hole, member, seat):
+        joints.append(dict(id=f'{panel}-{hole}', kind='insertScrew',
+                           through=dict(instance=panel, port=hole),
+                           seat=dict(instance=member, port=seat),
+                           insert='insert_m3_5p7', screw='screw_m3_06'))
+
+    add('floor', 'frame-b_holes-a_220_150_10', [0,0,-46.5], [180,0,0], graphite)
+    for side,x,angle in [('left',-75,-90),('right',79,90)]:
+        wall = side+'-wall'
+        add(wall,PANELS[side],[x,0,-30],[90,0,angle],graphite)
+        # In both local frames the bracket seats sit at ±50 mm along Y.
+        for sign,end,seat in [(-1,'bottom','a'),(1,'top','b')]:
+            link = side+'-link-'+end
+            hand = 1 if side == 'right' else -1
+            add(link,LINK,[hand*113.5,hand*sign*50,-LINK_PITCH/2],
+                [-90,90,angle],'#687987')
+            bolt(link,'zp-1',side,'bracket-'+end)
+            bolt(link,'zp-2',wall,'top-'+seat)
+        bolt(wall,'low-a','floor','xp-25' if side=='left' else 'xn-125')
+        bolt(wall,'low-b','floor','xp-125' if side=='left' else 'xn-25')
+    # Left/right refer to the screen view. Each end has two corner modules
+    # and one independently removable 60 mm insert on the same floor pitch.
+    for end,y,axis in [('front',-76,'yn'),('rear',76,'yp')]:
+        rear = end == 'rear'
+        center_id = end+'-center'
+        add(center_id,PANELS['cable' if rear else 'center'],[0,y,-30],
+            [90,0,180 if rear else 0],graphite)
+        for sign,side in [(-1,'left'),(1,'right')]:
+            # The rear modules face the opposite way, reversing their local X.
+            negative_x = sign>0 if rear else sign<0
+            bolt(center_id,'low-a' if negative_x else 'low-b','floor',f'{axis}-{110+sign*25}')
+            panel = end+'-'+side
+            usb = rear and side=='left'
+            flip = end=='front' and side=='right'
+            add(panel,PANELS['usb' if usb else 'outer'],[sign*70,y,-30],
+                [90,0,180 if rear or flip else 0])
+            bolt(panel,'high-back' if flip else 'high',side+'-wall',
+                 'end-b' if negative_x else 'end-a')
+            bolt(panel,'low-back' if flip else 'low','floor',f'{axis}-{110+sign*35}')
+    write_model(dict(frame, id=CASE, name='Deck 9 · Compact enclosure',
+                     description='236 × 160 × 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 × 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, −7), touch board at (2, −48) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor, then the 80 + 60 + 80 mm modules at each end with two M3 × 6 screws per module. Put the USB window at rear left and the cable opening at rear center. Flip the front right vent so its upper hole faces the corner.',
+                     instances=items, mechanics=dict(version=1, joints=joints)))
 
 
 def template(plate):
@@ -319,7 +509,7 @@ def generate():
             if (part ^ other).volume()>1e-5:
                 raise ValueError('Frame interference at piece '+str(i))
     for key, part, description in [
-            (SIDE,side,'Deck 9 side rail. Print two as oriented in the STL, flat rim and screw lands down, without supports. Turn the left rail 180 degrees for assembly. Use four M3 × 12 socket head screws per side. Outer insert seats are 100 mm apart.'),
+            (SIDE,side,'Deck 9 side rail. Print two with the flat rim down as in the STL. Turn the left rail 180 degrees for assembly. Use four M3 × 12 screws per side. Twin sockets on 100 mm centers. The Ø3.8 × 5 mm blind seats are too small for M3 × 5.7 mm inserts. For a sliding clamp, leave the seat empty. The dovetail opens below with a 16 mm bed, 11.6 mm mouth and 1.6 mm latch ledge.'),
             (TRAY,plate,'Deck 9 tray. Print flat with the eight head recesses up, facing the LCD. Use M2.5 × 6 countersunk screws here, 20 mm female standoffs and M2.5 × 6 small heads at the boards. Pi 2B, 3B, 4B or 5 on 58 × 49 mm centres. Dual 18650 V8 on estimated 94.5 × 33 mm centres. Check your board. Keep the narrow cable notch on the right as seen from the front.')]:
         save_obj(DOCS/'parts'/(key+'.obj'), part, description)
         # Keep the OBJ and port axes in assembly coordinates. Put the rim on
@@ -338,11 +528,20 @@ def generate():
         license='Mesh notes', previewRotation=[8,0,0],
         changes=f'Assumed {STACK:g} mm LCD and touch stack. Board positions, control strip, flex bends and screen image are illustrative. Measure the stack and verify ribbon reach before printing.',
         placement=dict(kind='monitor',seat=[-center[0],-center[1],round(-3.5-center[2],5)],
-                       mount=TRAY,mountSeat=[0,0,1.5],label='Controller tray',mountModel=MODEL,
+                       mount=TRAY,mountSeat=[0,0,1.5],label='Controller tray',mountModels=[MODEL],
                        relatedParts={SIDE:'Side rail × 2',RAIL:'200 mm strut × 2'}))
+    panels()
+    name = NAME+' · Compact layout'
+    text, pivot = export(name,monitor(True),COLORS)
+    compact_center = [round(v,5) or 0 for v in pivot]
+    (ROOT/(COMPACT+'.obj')).write_text(text,encoding='utf-8')
+    entries[COMPACT] = dict(entries[ID],name=name,licenseId=ID,
+        description='Same 9″ kit with its touch PCB and keypad mounted across the centre of the compact Deck 9 tray.',
+        placement=dict(entries[ID]['placement'],mountModels=[CASE],
+                       seat=[-compact_center[0],-compact_center[1],round(-3.5-compact_center[2],5)]))
     hardware(entries)
     path.write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    assembly(center, entries)
+    assembly(center, entries, compact_center)
     template(plate)
 
 

@@ -1,0 +1,14 @@
+Deck2000 433 MHz ASK transmitter and receiver pair
+
+Original procedural meshes by Deck2000 in tools/radio_433.py. Refer to the
+project terms for reuse. No supplier CAD files or images are embedded.
+
+SigmaNortec product reference, nominal PCB dimensions and supply voltages
+https://sigmanortec.ro/en/433mhz-transmitter-receiver-module
+
+The user-supplied photo shows an FS1000A board and a receiver consistent
+with the XY-MK-5V layout. The receiver identification is approximate.
+The copper windings, pin positions, antenna pads and component markings
+are illustrative. The fitted headers point toward -Y and extend beyond
+the stated PCB sizes. No loose antenna wires or screw mounts are modeled.
+Verify polarity and clearance against the actual modules.

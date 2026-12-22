@@ -1,7 +1,7 @@
 """Shared millimeter geometry and centered OBJ output for electronic helpers."""
 from pathlib import Path
 
-from manifold3d import Manifold as Solid, OpType
+from manifold3d import CrossSection, Manifold as Solid, OpType
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs/helpers'
 
@@ -13,6 +13,58 @@ def box(x, y, z, w, d, h):
 
 def cyl(x, y, z, r, h):
     return Solid.cylinder(h, r, quality=32).translate((x, y, z))
+
+
+def rounded(x, y, z, w, d, h, r):
+    return Solid.batch_hull([cyl(x+sx*(w/2-r), y+sy*(d/2-r), z, r, h)
+                             for sx in (-1, 1) for sy in (-1, 1)])
+
+
+def header_pin(g, x, y, top, up=False):
+    # The long ends point down for a breadboard, up for the ICSP plug.
+    body = CrossSection([(-.96,-1.27),(.96,-1.27),(1.27,-.96),(1.27,.96),
+                         (.96,1.27),(-.96,1.27),(-1.27,.96),(-1.27,-.96)])
+    parts = {
+        'header':body.extrude(2.5).translate((0,0,-2.5))-box(0,0,-3,.64,.64,4),
+        'gold':Solid.batch_hull([box(0,0,-8.15,.64,.64,top+8.9),box(0,0,-8.5,.32,.32,.05)]),
+        'metal':Solid.cylinder(.58,.86,.46,quality=16).translate((0,0,top))-box(0,0,top,.64,.64,1)
+    }
+    for color, part in parts.items():
+        if up:
+            part = part.rotate((180,0,0)).translate((0,0,top))
+        g[color].append(part.translate((x,y,0)))
+
+
+def esp12(groups, top):
+    """24 × 16 mm radio. Antenna at X=0, centerline Y=12.5. Return shield height."""
+    # ESP module with castellated contacts, a meander antenna and a shield can.
+    base = top+.15
+    board = box(12, 12.5, base, 24, 16, .85)
+    notches = []
+    for side in (-1, 1):
+        for i in range(8):
+            x, y = 8+2*i, 12.5+8*side
+            notches.append(cyl(x, y, top, .37, 1.2))
+            groups['metal'].append(box(x, y, top, 1.05, 1.15, .15))
+            groups['metal'].append(box(x, y+side*.24, base, .68, .48, .55))
+    for i in range(6):
+        y = 7.5+2*i
+        notches.append(cyl(24, y, top, .37, 1.2))
+        groups['metal'].append(box(24, y, top, 1.05, 1.05, .15))
+        groups['metal'].append(box(24.23, y, base, .46, .68, .55))
+    groups['module'].append(Solid.batch_boolean([board, *notches], OpType.Subtract))
+    z = base+.85
+    copper = []
+    path = [(5.9, 5.2), (.7, 5.2), (.7, 7.4), (3.3, 7.4), (3.3, 9.5),
+            (.7, 9.5), (.7, 11.6), (3.3, 11.6), (3.3, 13.7), (.7, 13.7),
+            (.7, 15.8), (3.3, 15.8), (3.3, 17.9), (.7, 17.9), (.7, 19.8), (5.9, 19.8)]
+    for (a, b), (x, y) in zip(path, path[1:]):
+        copper.append(box((a+x)/2, (b+y)/2, z, abs(x-a)+.46, abs(y-b)+.46, .045))
+    copper.append(box(3.35, 7.4, z, 5.76, .46, .045))
+    groups['gold'].append(Solid.batch_boolean(copper, OpType.Add))
+    groups['metal'].append(rounded(14.55, 12.5, z, 16.4, 14.4, .24, .45))
+    groups['shield'].append(rounded(14.55, 12.5, z+.24, 16, 14, 1.86, .4))
+    return z+2.1
 
 
 def export(name, groups, colors):
@@ -42,9 +94,9 @@ GLYPHS = {
     'A': 'C315E 68', 'C': '20CE', 'D': 'C015BDC', 'E': '20CE 68',
     'G': '20CE87', 'I': '02 1D CE', 'M': 'C042E', 'N': 'C0E2', 'P': 'C0286',
     'O': '02EC0', 'H': '0C 2E 68', 'J': '02EC9', 'K': '0C 26E', 'L': '0CE', 'U': '0CE2',
-    'R': 'C0286 7E', 'S': '2068EC', 'T': '02 1D', 'V': '09DB2', 'X': '0E 2C',
+    'Q': '02EC0 AE', 'R': 'C0286 7E', 'S': '2068EC', 'T': '02 1D', 'V': '09DB2', 'X': '0E 2C',
     'B': 'C0156 67BDC', 'F': 'C02 68', 'W': '0C7E2', 'Y': '04D 24',
-    '+': '68 1D', '-': '68', ' ': '',
+    'Z': '02CE', '+': '68 1D', '-': '68', ' ': '',
 }
 
 

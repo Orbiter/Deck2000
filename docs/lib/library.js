@@ -4,6 +4,9 @@ function mountLibrary(catalogs) {
   const $ = selector => document.querySelector(selector);
   const list = $('#list'), query = $('#query'), types = $('#types');
   const detail = $('#detail');
+  const references = new Map([...catalogs.construction.entries, ...catalogs.electronics.entries]
+    .map(item => [item.id,item]));
+  const electronicGroups = new Set(catalogs.electronics.entries.map(item => item.group));
   const picker = createPicker();
   const facets = new Map();
   const defaultSection = $('.sections [aria-current="page"]').dataset.view;
@@ -60,14 +63,17 @@ function mountLibrary(catalogs) {
       name.textContent = caption;
       const count = document.createElement('small');
       label.append(input, name, count);
-      types.append(label);
+      if (group === 'controllers') types.prepend(label);
+      else types.append(label);
       facets.set(group, {input, name, count});
     }
   }
 
   function buildFormats() {
-    const box = $('#format');
+    const box = $('#format'), controls = $('.format');
     box.replaceChildren();
+    controls.hidden = library.param === 'helper' || !library.formats.length;
+    if (controls.hidden) return;
     for (const key of library.formats) {
       const option = $('#format-option').content.firstElementChild.cloneNode(true);
       const input = option.querySelector('input');
@@ -76,7 +82,6 @@ function mountLibrary(catalogs) {
       option.append(key.toUpperCase());
       box.append(option);
     }
-    $('.format').hidden = !library.formats.length;
   }
 
   function filterRows(rows,format,query,facets,all) {
@@ -88,9 +93,9 @@ function mountLibrary(catalogs) {
       const match = item.files[format] && item.search.includes(term);
       if (match) {
         total++;
-        counts.set(item.group, (counts.get(item.group) || 0) + 1);
+        for (const group of item.groups) counts.set(group, (counts.get(group) || 0) + 1);
       }
-      el.hidden = !match || (selected.length > 0 && !facets.get(item.group).input.checked);
+      el.hidden = !match || (selected.length > 0 && !item.groups.some(group => facets.get(group)?.input.checked));
       if (!el.hidden) visible++;
     }
     for (const [group, facet] of facets) {
@@ -106,10 +111,12 @@ function mountLibrary(catalogs) {
     const {selected,visible} = filterRows(rows,format,query,facets,$('#all'));
     $('#selection').textContent = !selected.length ? 'All' :
       selected.length === 1 ? selected[0].name.textContent : selected.length + ' selected';
-    $('#count').textContent = visible + ' ' + (visible === 1 ? library.param : library.key);
+    const singular = library.param === 'helper' ? 'component' : library.param;
+    const plural = library.param === 'helper' ? 'components' : library.key;
+    $('#count').textContent = visible + ' ' + (visible === 1 ? singular : plural);
     $('#empty').hidden = visible > 0;
     $('#empty p').textContent = library.entries.length ?
-      'No matching ' + library.key + ' found.' : 'No ' + library.key + ' available.';
+      'No matching ' + plural + ' found.' : 'No ' + plural + ' available.';
     $('#clear').hidden = !library.entries.length;
   }
 
@@ -130,7 +137,7 @@ function mountLibrary(catalogs) {
   }
 
   // The editor occupies the Models grid, so its picker can borrow the
-  // inactive Parts and Helpers cards without creating a second set of views.
+  // inactive catalog cards without creating a second set of views.
   function createPicker() {
     const dialog = $('#picker'), list = $('#picker-list');
     const query = dialog.querySelector('input[type=search]');
@@ -234,7 +241,6 @@ function mountLibrary(catalogs) {
     const info = el.querySelector('.info');
     const section = $('#parts-list').content.firstElementChild.cloneNode(true);
     const parts = section.querySelector('.print-parts');
-    const helpers = section.querySelector('.helper-parts');
     const decor = section.querySelector('.decor-parts');
     const count = bill.parts.reduce((n,row)=>n+(row.decor ? row.quantity : 0),0);
     if (count) {
@@ -279,19 +285,26 @@ function mountLibrary(catalogs) {
       }
       (trim ? decor : parts).append(row);
     }
-    const heading = helpers.previousElementSibling;
-    heading.hidden = helpers.hidden = !bill.helperCount;
-    heading.querySelector('span').textContent = bill.helperCount;
-    for (const {id, name, quantity} of bill.helpers) {
-      const row = document.createElement('li');
-      const amount = document.createElement('span');
-      amount.className = 'quantity';
-      amount.textContent = quantity + '×';
-      const link = document.createElement('a');
-      link.href = '#view=helpers&helper=' + id;
-      link.textContent = name;
-      row.append(amount, link);
-      helpers.append(row);
+    for (const [key,selector] of [['construction','.helper-parts'],['electronics','.electronic-parts']]) {
+      const list = section.querySelector(selector);
+      let count = 0;
+      for (const {id, name, quantity} of bill.helpers) {
+        const item = references.get(id);
+        if (item.section !== key) continue;
+        count += quantity;
+        const row = document.createElement('li');
+        const amount = document.createElement('span');
+        amount.className = 'quantity';
+        amount.textContent = quantity + '×';
+        const link = document.createElement('a');
+        link.href = item.href;
+        link.textContent = name;
+        row.append(amount, link);
+        list.append(row);
+      }
+      const heading = list.previousElementSibling;
+      heading.hidden = list.hidden = !count;
+      heading.querySelector('span').textContent = count;
     }
     const open = document.createElement('button');
     open.className = 'btn show-parts';
@@ -393,7 +406,7 @@ function mountLibrary(catalogs) {
     const {el,item} = row;
     const hostView = item.wiring.host;
     let active=!!selected;
-    const choices = catalogs.helpers.entries.filter(entry =>
+    const choices = catalogs.electronics.entries.filter(entry =>
       entry.wiring && !!entry.wiring.host !== !!hostView);
     const section = document.createElement('section');
     section.className = 'wiring';
@@ -476,7 +489,7 @@ function mountLibrary(catalogs) {
         }
       }
       const links = add(plan,'div',null,'references');
-      add(links,'a','View '+other.name).href = '#view=helpers&helper='+other.id+'&connect='+item.id;
+      add(links,'a','View '+other.name).href = other.href+'&connect='+item.id;
       for (const [text,url] of [...host.docs,...docs]) {
         const link = add(links,'a',text);
         link.href = url;
@@ -528,7 +541,7 @@ function mountLibrary(catalogs) {
         json.href = blankURL;
       } else json.href = originalURL;
       el.querySelector('.size').textContent = row.item.spec;
-      el.querySelector('.comment').textContent = file.json.description;
+      el.querySelector('.comment').textContent = blank ? file.json.description : item.description;
       el.querySelector('.show-parts').remove();
       el.querySelector('.parts-list').remove();
       addPartsList(el,row.item.bill);
@@ -537,7 +550,7 @@ function mountLibrary(catalogs) {
     el.querySelector('.model-actions').before(container);
   }
 
-  function createCard(item, index, entries) {
+  function createCard(item, index) {
     const el = $('#row').content.firstElementChild.cloneNode(true);
     el.querySelector('h2 button').textContent = item.name;
     el.querySelector('.size').textContent = item.spec;
@@ -569,7 +582,7 @@ function mountLibrary(catalogs) {
     const links = el.querySelector('.references');
     const related = document.createElement('nav');
     related.className = 'references related';
-    related.setAttribute('aria-label','Related parts and helpers');
+    related.setAttribute('aria-label','Related components');
     for (const [title, href] of item.links || []) {
       const link = document.createElement('a');
       link.textContent = title;
@@ -628,18 +641,19 @@ function mountLibrary(catalogs) {
     expand.onclick = () => {
       if (picker.active()) return picker.preview(row);
       if (expanded) return closeDetail();
-      if (section === 'helpers') helperOrigin = {hash:location.hash, scroll:window.scrollY};
+      if (item.section) helperOrigin = {hash:location.hash, scroll:window.scrollY};
       displayDetail(row);
       updateURL();
     };
     el.querySelector('h2 button').onclick = () => expand.click();
-    if (entries === catalogs.helpers.entries) {
+    if (item.section) {
       el.classList.add('helper-card');
+      el.dataset.catalog = item.section;
       const label = document.createElement('span');
       label.textContent = 'Close';
       expand.append(label);
     }
-    if (item.assembly || entries === catalogs.helpers.entries) {
+    if (item.assembly || item.section) {
       el.classList.add('click-to-expand');
       setExpandButton(el,false);
       // Wait for a deliberate drag before passing movement to the canvas.
@@ -721,7 +735,7 @@ function mountLibrary(catalogs) {
     }
     const button = el.querySelector('.expand');
     const helper = open && el.classList.contains('helper-card');
-    button.title = helper ? 'Close and return to Helpers' : open ? 'Exit expanded view' : 'Expand view';
+    button.title = helper ? 'Close and return to ' + catalogs[el.dataset.catalog].label : open ? 'Exit expanded view' : 'Expand view';
     el.querySelector('h2 button').title = button.title;
     button.setAttribute('aria-label',button.title);
     button.querySelector('path').setAttribute('d',helper ? 'M6 6 18 18M6 18 18 6' : open ?
@@ -786,12 +800,14 @@ function mountLibrary(catalogs) {
     $('#page-title').textContent = title;
     document.title = 'Deck2000 · ' + title;
     $('#count').hidden = false;
-    $('#models-intro').hidden = key !== 'models';
+    for (const intro of document.querySelectorAll('.library-intro [data-intro]')) {
+      intro.hidden = intro.dataset.intro !== key;
+    }
     query.placeholder = 'Search ' + library.key + '…';
     query.setAttribute('aria-label','Search ' + library.key);
     $('.facets').setAttribute('aria-label',library.noun + ' filters');
     for (const label of document.querySelectorAll('.type-label')) label.textContent = library.noun + ' types';
-    list.setAttribute('aria-label',library.noun + 's');
+    list.setAttribute('aria-label',library.label);
     library.rows ??= library.entries.map(createCard);
     rows = library.rows;
     list.replaceChildren(...rows.map(row => row.el));
@@ -810,14 +826,16 @@ function mountLibrary(catalogs) {
       history.replaceState(history.state,'','#' + params);
     }
     let key = params.get('view');
+    if (key === 'helpers') key = 'construction';
     const target = params.has('part') ? 'part' : 'model';
     const oldPart = params.get(target);
-    // Printable fit models moved from Parts to Helpers with the same IDs.
-    if ((!key || key === 'parts') && oldPart && catalogs.helpers.entries.some(item => item.id === oldPart && item.fitFor)) {
-      key = 'helpers';
+    // Older USB socket bookmarks used a part ID, before the move to Electronics.
+    const socket = catalogs.electronics.helperAliases.get(oldPart);
+    if ((!key || key === 'parts') && socket === 'electronics_usb_a_2_wire') {
+      key = 'electronics';
       params.delete(target);
       params.set('view',key);
-      params.set('helper',oldPart);
+      params.set('helper',socket);
       history.replaceState(history.state,'','#' + params);
     }
     const replacement = (!key || key === 'parts') && catalogs.parts.trimReplacements.get(oldPart);
@@ -833,25 +851,43 @@ function mountLibrary(catalogs) {
       const legacyFilter = !model && ['format','type','q'].some(name => params.has(name));
       if (params.has('part') || legacyPart || legacyFilter) key = 'parts';
     }
-    showSection(Object.hasOwn(catalogs,key) ? key : defaultSection);
-    if (library.helperAliases) {
+    const aliases = catalogs[key]?.helperAliases;
+    if (aliases) {
       const canonical = new URLSearchParams();
       const helper = params.get('helper');
-      const id = library.helperAliases.get(helper) || helper;
-      const entry = id && library.entries.find(item => item.id === id);
-      // Older detail links can still filter by the helper's original prefix.
-      const oldGroup = entry && !params.getAll('type').includes(entry.group) && id.split('_')[0];
-      const oldTypes = new Map([['insert','screw'],['wheel','moving-parts']]);
+      const id = aliases.get(helper) || helper;
+      const entry = references.get(id);
+      const filters = params.getAll('type');
+      // Bookmarked helper cards and filtered grids predate the split.
+      if (entry) key = entry.section;
+      else if (key === 'construction' && filters.length && filters.every(type => electronicGroups.has(type))) {
+        key = 'electronics';
+      }
+      // Old detail links may filter by the ID prefix or the previous Power category.
+      const prefix = id?.split('_')[0];
+      const oldGroup = entry && !filters.includes(entry.group) &&
+        (entry.group === 'connector' && !filters.includes(prefix) ? 'power' : prefix);
+      const oldTypes = new Map([['insert','screw'],['wheel','moving-parts'],['audio','emitter']]);
       for (const [name,value] of params) {
-        const alias = ['type','helper','q'].includes(name) && library.helperAliases.get(value);
-        const key = (name === 'type' && oldTypes.get(value)) || alias || value;
-        canonical.append(name,name === 'type' && key === oldGroup ? entry.group : key);
+        if (name === 'format') continue;
+        if (name === 'view') {
+          canonical.set('view',key);
+          continue;
+        }
+        const alias = ['type','helper','q'].includes(name) && aliases.get(value);
+        let next = (name === 'type' && oldTypes.get(value)) || alias || value;
+        if (name === 'type') {
+          if (next === oldGroup) next = entry.group;
+          if (electronicGroups.has(next) !== (key === 'electronics')) continue;
+        }
+        canonical.append(name,next);
       }
       if (canonical.toString() !== params.toString()) {
         history.replaceState(history.state,'','#' + canonical);
         params = canonical;
       }
     }
+    showSection(Object.hasOwn(catalogs,key) ? key : defaultSection);
     const groups = new Set(params.getAll('type'));
     for (const [group, facet] of facets) facet.input.checked = groups.has(group);
     query.value = params.get('q') || '';
@@ -861,7 +897,7 @@ function mountLibrary(catalogs) {
     gridParams();
     const id = [library.param,...library.aliases].map(key => params.get(key)).find(Boolean);
     const row = rows.find(row => row.item.id === id && !row.el.hidden) || null;
-    if (section==='helpers' && row && !expanded) row.el.scrollIntoView({block:'nearest'});
+    if (row?.item.section && !expanded) row.el.scrollIntoView({block:'nearest'});
     if (row?.selectPlate) {
       const blank = params.get('panel') === 'blank';
       if (stopEditing && expanded === row && !!row.blank !== blank) displayDetail(null);

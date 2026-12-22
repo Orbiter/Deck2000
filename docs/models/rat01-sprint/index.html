@@ -2,6 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png" sizes="180x180">
 <title>RAT-01 Sprint · Deck2000</title>
 <link rel="stylesheet" href="../rat01/guide.css">
 <style>
@@ -19,6 +22,7 @@ a:hover{color:#d2ff17}
 </style>
 <main>
 <header><strong>Deck<em>2000</em></strong><nav><a href="../../index.html#view=models&amp;model=rat01-sprint">Sprint in 3D</a><a href="#build">Assembly</a><a href="#list">Parts list</a><a href="../rat01/index.html">Full-size RAT-01</a><a href="../rat01-mini/index.html">Mini</a></nav></header>
+<p><strong>Insert fit before printing</strong> The model and parts list use M3 × 5.7 mm heat-set inserts for layout. The current seats and test pieces are too shallow. Revise them before following the assembly steps. Allow a Ø4 mm bore at least 6.7 mm deep with at least 1.6 mm of surrounding wall. Thin parts need more material.</p>
 <div class="hero">
 <div><div class="k">Half-width scout &nbsp; / &nbsp; 01–S</div>
 <h1>RAT–01 <em>SPRINT</em></h1>
@@ -36,7 +40,7 @@ a:hover{color:#d2ff17}
 <a href="../rat01/options.png"><img loading="lazy" src="../rat01/options.png" alt="30 degree OLED pod with raised side guards and a striped bezel beside the flat blanking plate"></a>
 <div><div class="k">Instrument panel &nbsp; / &nbsp; 36 mm centers</div>
 <h2>OLED or blank plate</h2>
-<p>Mount the instrument at X 0, Y −38 ahead of the grip. Take the cable through the rear slot. Fit two M3 × 4 inserts under the selected part. Use two M3 × 6 screws from below.</p>
+<p>Mount the instrument at X 0, Y −38 ahead of the grip. Take the cable through the rear slot. The selected part needs two revised seats on the underside. Use two M3 × 6 screws from below.</p>
 <p><a href="../../index.html#view=models&amp;model=rat01-sprint">OLED display</a> · Seat the board with its header uphill. Place the striped edge of the bezel toward the sonar. Fit four M1.6 × 6 screws with heads up to Ø3 × 1 mm. Check that the bezel clears the glass and ribbon.</p>
 <p><a href="../../index.html#view=models&amp;model=rat01-sprint&amp;panel=blank">Blank plate</a> · The 44 × 34 × 6 mm plate replaces the entire pod. Skip the OLED, bezel, four small screws and cable. Use the recess for an asset label.</p>
 <p><a href="../../parts/plate_blank_044_034_006.stl" download>Plate STL ↓</a> &nbsp; <a href="../rat01/blank-template.svg">1:1 template</a> &nbsp; <a href="bom-blank.csv" download>Parts without OLED ↓</a> &nbsp; <a href="../../index.html#view=helpers&amp;helper=display_ssd1306_096&amp;connect=electronics_esp32_s3_devkitc_1">Wiring ↗</a></p>
@@ -48,13 +52,13 @@ a:hover{color:#d2ff17}
 <p>Switch off the drive. Use a straight 2.5 mm hex key in each yellow opening, two at each end. Back out the center screws until they spring clear. Leave the side screws in place. Lift by the crossbar just far enough to unplug the OLED cable, then lift clear. In the 3D preview, select <strong>Open lid</strong> to see the sequence.</p>
 <p>Reconnect the optional cable with power off. Lower the canopy level. Press in each center screw with the key. Start all four before tightening diagonally. Check each corner. Carry the assembled rover from underneath.</p>
 <p><a href="../rat01/lock.svg">Lock cross-section</a> · <a href="../rat01/index.html#locks">Retainer assembly</a> · <a href="../rat01/lock-fit.stl" download>Test print ↓</a></p>
-<p class="foot">The Sprint receivers are at X ±20 and Z 75 mm on both ends. Install one M3 × 4 insert per receiver. The full-size drilling patterns have different hole centers.</p></div>
+<p class="foot">The Sprint receivers are at X ±20 and Z 75 mm on both ends. Allow one heat-set insert per revised receiver. The full-size drilling patterns have different hole centers.</p></div>
 </section>
 <section id="build">
 <div class="line"><h2>Build the Sprint</h2><a href="bom.csv" download>Download the complete parts list ↓</a></div>
 <p>The OLED build uses 20 stock pieces, five modified pieces and <a href="#decor">24 glue-on pieces</a>. Face the sensors forward. Measure X to the right, Y toward the rocker and Z up from the lower rim. All dimensions below are in millimeters.</p>
 <div class="grid">
-<div><h3>01 &nbsp; Lock the corners</h3><p>Fit two screw covers to each 80 × 50 plate. These plates and the crossbar also fit the <a href="../rat01/index.html#modules">Mini</a>. Set the floor feet down, glide seats forward. Fit two 4 mm M3 inserts flush in the underside pilots. Point the 3.8 mm post seats toward the ends. At X ±35 fit stock 80 × 30 plates at Z 5 and 25. Stack the mask and switch plate above them at Z 55 and 65. Leave the holes at Z 35 open. The posts have no insert seats there.</p></div>
+<div><h3>01 &nbsp; Lock the corners</h3><p>Fit two screw covers to each 80 × 50 plate. These plates and the crossbar also fit the <a href="../rat01/index.html#modules">Mini</a>. Set the floor feet down, glide seats forward. The underside pilots need two deeper seats. Point the 3.8 mm post seats toward the ends. At X ±35 fit stock 80 × 30 plates at Z 5 and 25. Stack the mask and switch plate above them at Z 55 and 65. Leave the holes at Z 35 open. The posts have no insert seats there.</p></div>
 <div><h3>02 &nbsp; Set up the drive</h3><p>Select <strong>Wall screws</strong> in the <a href="../../index.html#view=models&amp;model=rat01-sprint">3D view</a>. Try the <a href="../rat01/wall-fit.stl" download>test corner</a> first. Fit the <a href="../rat01/index.html#walls">150 mm rails</a> to the loose motor walls before fitting the motors. Flip the left gearbox so both outer shafts project equally. Keep the wide ducts forward and the shelf ledges inside.</p></div>
 <div><h3>03 &nbsp; Fit the controls</h3><p>Mount the sonar behind the front panel on two diagonal spacers. Snap the rocker directly into the rear plate. Fix the AA holder to the floor at Y −42.5. Insulate the driver and fasten it between the motor cans at Y +3.</p></div>
 <div><h3>04 &nbsp; Load the shelf</h3><p>Center the tray at Y +4, cable slots on the right. Align the three edge notches on each side with the low rail screw heads. Strap the V8 along the left edge. Support the ESP32 on insulated sockets on the right with USB facing back. Use removable tabs to retain the shelf on all four ledges. Allow service slack below it.</p></div>
@@ -121,11 +125,10 @@ a:hover{color:#d2ff17}
 <tr><th>Qty</th><th colspan="2">Catalog</th></tr>
 <tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_10">M3 × 10 socket screw</a></td><td>Two per rail. Recessed ends through the panel into the posts.</td></tr>
 <tr><td>18</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06_slim">M3 × 6 ultra-low head screw</a></td><td>Ø6 × 0.8 mm heads. Five outside and three inside each motor wall. Two more for the glide.</td></tr>
-<tr><td>14</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04_d4">M3 × 4 insert for Ø4 pilots</a></td><td>Eight post sides and six lower side seats. Check actual fit.</td></tr>
 <tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m2p5_25_button">M2.5 × 25 button head</a></td><td>Two per TT. Head height ≤1.5 mm.</td></tr>
 <tr><td>4</td><td><a href="../../index.html#view=helpers&amp;helper=nut_m2p5_02">M2.5 hex nut</a></td><td>Inboard of the gearboxes. 5 mm across flats.</td></tr>
 <tr><td>34</td><td><a href="../../index.html#view=helpers&amp;helper=screw_m3_06">M3 × 6 socket screw</a></td><td>Includes four lid screws and eight cover screws</td></tr>
-<tr><td>42</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_04">M3 × 4 brass insert</a></td><td>Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats.</td></tr>
+<tr><td>56</td><td><a href="../../index.html#view=helpers&amp;helper=insert_m3_5p7">M3 × 5.7 mm heat-set insert</a></td><td>Layout only. Revise the seats before installation. Eight post sides and six lower side seats. Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats.</td></tr>
 <tr><td>2</td><td><a href="../../index.html#view=helpers&amp;helper=motor_tt_dual_shaft">Dual-shaft TT motor</a></td><td>Left gearbox inverted</td></tr>
 <tr><td>2</td><td><a href="../../index.html#view=helpers&amp;helper=wheel_tt_065">65 mm wheel</a></td><td>Press onto the outer shafts</td></tr>
 <tr><td>1</td><td><a href="../../index.html#view=helpers&amp;helper=electronics_hc_sr04">HC-SR04</a></td><td>Front rangefinder</td></tr>

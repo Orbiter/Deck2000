@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <title>Deck2000 · Model Library</title>
 <link rel="license" href="https://github.com/Orbiter/Deck2000/blob/main/LICENSE" title="MITNC-1.0 · Copyright © 2026 Michael Christen">
 <script>
@@ -24,19 +27,28 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
       </svg>Deck<span>2000</span>
       <div class="brand-info">
         <small>Cyberdecks &amp; Robotics</small>
-        <a href="https://orbiter.github.io/Deck2000/" target="_blank" rel="noopener">https://orbiter.github.io/Deck2000/</a>
+        <a href="https://deck2000.org" target="_blank" rel="noopener">https://deck2000.org</a>
       </div>
     </div>
     <nav class="sections" aria-label="Main navigation">
-      <a href="#view=models" data-view="models" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Models
-      </a>
-      <a href="#view=parts" data-view="parts">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>Parts
-      </a>
-      <a href="#view=helpers" data-view="helpers">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 10C4 2 15 0 17 4l-3 6m0 1c10-2 8 9 3 9l-5-5m-2-2c-4 9-12 1-9-3l8 1"/></svg>Helpers
-      </a>
+      <div class="section-group" role="group" aria-labelledby="designs-label">
+        <span id="designs-label">Deck2000 designs</span>
+        <a href="#view=models" data-view="models" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Models
+        </a>
+        <a href="#view=parts" data-view="parts">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>Parts
+        </a>
+      </div>
+      <div class="section-group" role="group" aria-labelledby="components-label">
+        <span id="components-label">Third-party components</span>
+        <a href="#view=construction" data-view="construction">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 6.3a6 6 0 0 1-7.5 7.5l-7.4 7.4a2.83 2.83 0 0 1-4-4l7.4-7.4a6 6 0 0 1 7.5-7.5L14 6v2l2 2h2Z"/></svg>Construction
+        </a>
+        <a href="#view=electronics" data-view="electronics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>Electronics
+        </a>
+      </div>
     </nav>
     <div class="head-actions">
       <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false">
@@ -50,6 +62,12 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 <main class="wrap">
   <div class="tools">
     <div class="heading"><h1 id="page-title">Model Library</h1><span id="count" aria-live="polite" hidden></span></div>
+    <div class="library-intro">
+      <p data-intro="models">Explore assemblies designed by Deck2000. Choose <strong>Edit model</strong> to customize a local copy without changing the original.</p>
+      <p data-intro="parts" hidden>Download individual parts designed by Deck2000. Use STL files for 3D printing and OBJ files for modeling.</p>
+      <p data-intro="construction" hidden>These 3D models represent hardware sold by third-party suppliers. Deck2000 does not sell the physical components.</p>
+      <p data-intro="electronics" hidden>These 3D models represent electronics sold by third-party suppliers. Deck2000 does not sell the physical components.</p>
+    </div>
     <div class="filters">
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search models…" aria-label="Search models"><kbd>/</kbd></label>
       <button class="btn copy-link" aria-label="Copy link" title="Copy link to this view">
@@ -58,7 +76,6 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
       </button>
     </div>
   </div>
-  <p id="models-intro">Choose <strong>Edit model</strong> to customize a local copy. The original stays in the library.</p>
   <div class="library" id="library">
     <nav class="facets" aria-label="Model filters">
       <div class="format">
@@ -97,10 +114,11 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 <dialog id="detail"></dialog>
 <dialog id="picker" aria-labelledby="picker-title">
   <div class="picker-bar">
-    <h2 id="picker-title">Add a part or helper</h2>
+    <h2 id="picker-title">Add a component</h2>
     <div class="picker-tabs" role="group" aria-label="Library">
       <button data-library="parts">Parts</button>
-      <button data-library="helpers">Helpers</button>
+      <button data-library="construction">Construction</button>
+      <button data-library="electronics">Electronics</button>
     </div>
     <div class="filters">
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input type="search" autocomplete="off" autofocus></label>
@@ -220,6 +238,7 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
     <details>
       <summary>Mouse &amp; keyboard</summary>
       <p>Shift-click to add or remove a part. Drag a box from empty space to select enclosed parts. Click empty space to clear the selection.</p>
+      <p>Transparency applies to all parts or the current selection. Click through transparent covers to select parts behind them. Use the instance list to select the cover itself. These settings last until you leave the editor.</p>
       <p>Ctrl + A selects all. C extends the selection along installed fasteners. Esc cancels the active tool or clears the selection.</p>
       <p>Drag or nudge a selection together. The last selected part anchors rotation, alignment and placement. Multi-part rotation inputs apply a relative turn and reset to zero.</p>
       <p>L aligns selected groups. D places the lowest point on Z = 0. R measures between surface points. Click a third point to start again.</p>
@@ -238,6 +257,14 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
       <div class="source"></div>
       <div class="selection-size" title="Mesh bounds in world X, Y and Z, including internal hardware" hidden></div>
       <div class="selection-members" hidden></div>
+      <div class="transparency" role="group" aria-label="Transparency">
+        <span class="edit-label">Transparency</span>
+        <button class="btn" data-action="transparent-all" aria-pressed="false" aria-label="Toggle transparency for all parts" title="Toggle transparency for the entire model">All</button>
+        <button class="btn" data-action="transparent-selection" aria-pressed="false" aria-label="Toggle transparency for selection" title="Toggle transparency for the selected parts">Selection</button>
+        <button class="btn" data-action="transparent-reset" title="Restore original opacity" aria-label="Restore original opacity">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 2 8"/></svg>
+        </button>
+      </div>
       <div class="mount-controls">
         <label title="Snap within 2 mm while dragging. Hold Shift to bypass.">
           <input class="magnet" type="checkbox" checked> Snap
@@ -298,7 +325,7 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
     <div class="edit-block">
       <button class="btn browse-objects" data-action="browse" aria-haspopup="dialog" aria-controls="picker">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M17.5 14v7M14 17.5h7"/></svg>
-        Add a part or helper
+        Add a component
         <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </div>
@@ -319,8 +346,10 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
     <ul class="print-parts"></ul>
     <h3 hidden>Decor <span></span></h3>
     <ul class="decor-parts" hidden></ul>
-    <h3>Helpers <span></span></h3>
+    <h3>Construction <span></span></h3>
     <ul class="helper-parts"></ul>
+    <h3>Electronics <span></span></h3>
+    <ul class="electronic-parts"></ul>
   </section>
 </template>
 <template id="print-part">

@@ -1,0 +1,16 @@
+Deck2000 GY-271 / HW-246 digital compass, QMC5883L
+
+Original procedural mesh by Deck2000 generated with tools/gy271.py.
+See the project terms for reuse. No supplier photos or CAD are embedded.
+
+vipitec product 06-0002-00004A, 15 × 14 × 3.3 mm module
+https://www.vipitec.de/produkt/gy-271-digitaler-3-achsen-kompass-3-3-5-v-i2c-qmc5883l_06-0002-00004A
+
+QST QMC5883L register and package reference
+https://www.qstcorp.com/upload/pdf/202512/13-52-04%20QMC5883L%20Datasheet%20Rev.%20B.pdf
+
+The supplied front and back photographs inform the component layout, pad
+order and axis legend. The face with the sensor points toward +Z and the
+pad row is at -X. The model omits loose headers. Bore diameters, positions,
+traces, lettering and component heights are estimated. The pad references
+are for alignment only. There are no separate screw holes.

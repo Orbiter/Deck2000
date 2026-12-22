@@ -7,17 +7,22 @@ const mechanicsCatalog = {
       "kind": "insertSeat",
       "diameter": 3.8,
       "depth": 6,
-      "accepts": [
-        "insert_m3_04"
-      ]
+      "accepts": [],
+      "layoutInsert": "insert_m3_5p7"
+    },
+    "seat-m3-d4": {
+      "kind": "insertSeat",
+      "diameter": 4,
+      "depth": 6,
+      "accepts": [],
+      "layoutInsert": "insert_m3_5p7"
     },
     "seat-m3-5mm": {
       "kind": "insertSeat",
       "diameter": 3.8,
       "depth": 5,
-      "accepts": [
-        "insert_m3_04"
-      ]
+      "accepts": [],
+      "layoutInsert": "insert_m3_5p7"
     },
     "pass-m3-9mm": {
       "kind": "clearance",
@@ -74,20 +79,6 @@ const mechanicsCatalog = {
       "headDiameter": 5.5,
       "hexSize": 2.5,
       "recess": 1.3
-    },
-    "insert_m3_04": {
-      "kind": "insert",
-      "thread": "m3",
-      "length": 4,
-      "seatDiameter": 3.8,
-      "qualification": "concept"
-    },
-    "insert_m3_04_d4": {
-      "kind": "insert",
-      "thread": "m3",
-      "length": 4,
-      "seatDiameter": 4,
-      "qualification": "concept"
     },
     "insert_m3_5p7": {
       "kind": "insert",
@@ -400,15 +391,698 @@ const mechanicsCatalog = {
           -1
         ],
         "ports": {
+          "left-low": [
+            -45,
+            -35,
+            0.7
+          ],
           "left-tie": [
             -45,
             25,
+            0.7
+          ],
+          "right-low": [
+            45,
+            -35,
             0.7
           ],
           "right-tie": [
             45,
             25,
             0.7
+          ]
+        }
+      }
+    ],
+    "plate_face-a_pi_040_150_074": [
+      {
+        "profile": "seat-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "top-a": [
+            -50,
+            15,
+            37
+          ],
+          "top-b": [
+            50,
+            15,
+            37
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "end-a": [
+            -75,
+            15,
+            30
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [
+          -1,
+          0,
+          0
+        ],
+        "ports": {
+          "end-b": [
+            75,
+            15,
+            30
+          ]
+        }
+      },
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "low-a": [
+            -50,
+            -15,
+            37
+          ],
+          "low-b": [
+            50,
+            -15,
+            37
+          ]
+        }
+      }
+    ],
+    "plate_face-a_v8_040_150_066": [
+      {
+        "profile": "seat-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "top-a": [
+            -50,
+            15,
+            33
+          ],
+          "top-b": [
+            50,
+            15,
+            33
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "end-a": [
+            -75,
+            15,
+            26
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3",
+        "inward": [
+          -1,
+          0,
+          0
+        ],
+        "ports": {
+          "end-b": [
+            75,
+            15,
+            26
+          ]
+        }
+      },
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "low-a": [
+            -50,
+            -15,
+            33
+          ],
+          "low-b": [
+            50,
+            -15,
+            33
+          ]
+        }
+      }
+    ],
+    "plate_face-a_vent_040_080_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "high": [
+            -35,
+            15,
+            1
+          ],
+          "low": [
+            35,
+            -15,
+            1
+          ]
+        }
+      },
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          1
+        ],
+        "ports": {
+          "high-back": [
+            -35,
+            15,
+            -1
+          ],
+          "low-back": [
+            35,
+            -15,
+            -1
+          ]
+        }
+      }
+    ],
+    "plate_face-a_usb_040_080_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "high": [
+            35,
+            15,
+            1
+          ],
+          "low": [
+            -35,
+            -15,
+            1
+          ]
+        }
+      }
+    ],
+    "plate_face-a_vent_040_060_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "low-a": [
+            -25,
+            -15,
+            1
+          ],
+          "low-b": [
+            25,
+            -15,
+            1
+          ]
+        }
+      }
+    ],
+    "plate_face-a_cable_040_060_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "low-a": [
+            -25,
+            -15,
+            1
+          ],
+          "low-b": [
+            25,
+            -15,
+            1
+          ]
+        }
+      }
+    ],
+    "plate_face-a_vent_040_220_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "high-a": [
+            -105,
+            15,
+            1
+          ],
+          "high-b": [
+            105,
+            15,
+            1
+          ],
+          "low-a": [
+            -55,
+            -15,
+            1
+          ],
+          "low-b": [
+            55,
+            -15,
+            1
+          ]
+        }
+      }
+    ],
+    "plate_face-a_usb_040_220_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "high-a": [
+            -105,
+            15,
+            1
+          ],
+          "high-b": [
+            105,
+            15,
+            1
+          ],
+          "low-a": [
+            -35,
+            -15,
+            1
+          ],
+          "low-b": [
+            45,
+            -15,
+            1
+          ]
+        }
+      }
+    ],
+    "frame-b_holes-a_220_150_10": [
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          0,
+          -1,
+          0
+        ],
+        "ports": {
+          "yn-55": [
+            -55,
+            75,
+            -1.5
+          ],
+          "yn-65": [
+            -45,
+            75,
+            -1.5
+          ],
+          "yn-75": [
+            -35,
+            75,
+            -1.5
+          ],
+          "yn-85": [
+            -25,
+            75,
+            -1.5
+          ],
+          "yn-135": [
+            25,
+            75,
+            -1.5
+          ],
+          "yn-145": [
+            35,
+            75,
+            -1.5
+          ],
+          "yn-155": [
+            45,
+            75,
+            -1.5
+          ],
+          "yn-165": [
+            55,
+            75,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          0,
+          1,
+          0
+        ],
+        "ports": {
+          "yp-65": [
+            -45,
+            -75,
+            -1.5
+          ],
+          "yp-75": [
+            -35,
+            -75,
+            -1.5
+          ],
+          "yp-85": [
+            -25,
+            -75,
+            -1.5
+          ],
+          "yp-135": [
+            25,
+            -75,
+            -1.5
+          ],
+          "yp-145": [
+            35,
+            -75,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "xp-25": [
+            -110,
+            -50,
+            -1.5
+          ],
+          "xp-75": [
+            -110,
+            0,
+            -1.5
+          ],
+          "xp-125": [
+            -110,
+            50,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          -1,
+          0,
+          0
+        ],
+        "ports": {
+          "xn-25": [
+            110,
+            -50,
+            -1.5
+          ],
+          "xn-35": [
+            110,
+            -40,
+            -1.5
+          ],
+          "xn-65": [
+            110,
+            -10,
+            -1.5
+          ],
+          "xn-85": [
+            110,
+            10,
+            -1.5
+          ],
+          "xn-125": [
+            110,
+            50,
+            -1.5
+          ]
+        }
+      }
+    ],
+    "plate_face-a_rim-a_080_070": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-low": [
+            -30,
+            -35,
+            0.7
+          ],
+          "left-high": [
+            -30,
+            35,
+            0.7
+          ],
+          "right-low": [
+            30,
+            -35,
+            0.7
+          ],
+          "right-high": [
+            30,
+            35,
+            0.7
+          ]
+        }
+      }
+    ],
+    "plate_face-a_rim-a_080_080": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-low": [
+            -35,
+            -35,
+            0.7
+          ],
+          "left-high": [
+            -35,
+            35,
+            0.7
+          ],
+          "right-low": [
+            35,
+            -35,
+            0.7
+          ],
+          "right-high": [
+            35,
+            35,
+            0.7
+          ]
+        }
+      }
+    ],
+    "plate_face-a_rim-a_080_030": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-bottom": [
+            -10,
+            -25,
+            0.7
+          ],
+          "left-top": [
+            -10,
+            25,
+            0.7
+          ],
+          "right-low": [
+            10,
+            -35,
+            0.7
+          ],
+          "right-high": [
+            10,
+            35,
+            0.7
+          ]
+        }
+      }
+    ],
+    "plate_face-a_vent_080_150_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-low": [
+            -60,
+            -35,
+            1
+          ],
+          "left-bottom": [
+            -70,
+            -25,
+            1
+          ],
+          "left-top": [
+            -70,
+            25,
+            1
+          ],
+          "left-high": [
+            -60,
+            35,
+            1
+          ],
+          "right-low": [
+            60,
+            -35,
+            1
+          ],
+          "right-bottom": [
+            70,
+            -25,
+            1
+          ],
+          "right-top": [
+            70,
+            25,
+            1
+          ],
+          "right-high": [
+            60,
+            35,
+            1
+          ],
+          "center-low": [
+            0,
+            -35,
+            1
+          ],
+          "center-high": [
+            0,
+            35,
+            1
+          ]
+        }
+      }
+    ],
+    "plate_face-a_vent_080_050_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-low": [
+            -10,
+            -35,
+            1
+          ],
+          "left-bottom": [
+            -20,
+            -25,
+            1
+          ],
+          "left-top": [
+            -20,
+            25,
+            1
+          ],
+          "left-high": [
+            -10,
+            35,
+            1
+          ],
+          "right-low": [
+            10,
+            -35,
+            1
+          ],
+          "right-bottom": [
+            20,
+            -25,
+            1
+          ],
+          "right-top": [
+            20,
+            25,
+            1
+          ],
+          "right-high": [
+            10,
+            35,
+            1
           ]
         }
       }
@@ -1010,6 +1684,41 @@ const mechanicsCatalog = {
             0
           ]
         }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          0,
+          0,
+          1
+        ],
+        "ports": {
+          "zp-45": [
+            -55,
+            0,
+            -5
+          ],
+          "zp-55": [
+            -45,
+            0,
+            -5
+          ],
+          "zp-135": [
+            35,
+            0,
+            -5
+          ],
+          "zp-145": [
+            45,
+            0,
+            -5
+          ],
+          "zp-155": [
+            55,
+            0,
+            -5
+          ]
+        }
       }
     ],
     "strut_holes-a_nut-s_120_10_10": [
@@ -1171,6 +1880,51 @@ const mechanicsCatalog = {
           "yn-1": [
             0,
             75,
+            0
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "xp-15": [
+            -5,
+            -60,
+            0
+          ],
+          "xp-25": [
+            -5,
+            -50,
+            0
+          ],
+          "xp-65": [
+            -5,
+            -10,
+            0
+          ],
+          "xp-75": [
+            -5,
+            0,
+            0
+          ],
+          "xp-85": [
+            -5,
+            10,
+            0
+          ],
+          "xp-115": [
+            -5,
+            40,
+            0
+          ],
+          "xp-135": [
+            -5,
+            60,
             0
           ]
         }
@@ -1474,7 +2228,7 @@ const mechanicsCatalog = {
         }
       },
       {
-        "profile": "seat-m3",
+        "profile": "seat-m3-5mm",
         "inward": [
           -1,
           0,
@@ -1482,12 +2236,12 @@ const mechanicsCatalog = {
         ],
         "ports": {
           "bracket-top": [
-            20,
+            16,
             50,
             0.5
           ],
           "bracket-bottom": [
-            20,
+            16,
             -50,
             0.5
           ]
@@ -2280,7 +3034,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-hinge-bearings-for-makerbeam-5p.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 6.35 \u00d7 5.5 \u00d7 32 mm",
     "color": "#8898ab",
     "articles": {
@@ -2296,6 +3050,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "0fe5ac7cea637a6589cc1a8d"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "12c8c03528036a7a0e9bbeb9"
     }
   },
   "aluminium-struts_10x10_axle_50": {
@@ -2304,7 +3062,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-hinge-bearings-for-makerbeam-5p.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 6.35 \u00d7 5.5 \u00d7 52 mm",
     "color": "#8898ab",
     "articles": {
@@ -2320,6 +3078,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "e68adf38ec958907d79363a8"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "18d464caef4108af3f9d7a47"
     }
   },
   "aluminium-struts_10x10_axle_60": {
@@ -2328,7 +3090,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-hinge-bearings-for-makerbeam-5p.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 6.35 \u00d7 5.5 \u00d7 62 mm",
     "color": "#8898ab",
     "articles": {
@@ -2344,6 +3106,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "efa341da4fafbde58fa3a254"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "4c4860daff128a29467ab8ed"
     }
   },
   "aluminium-struts_10x10_bearing": {
@@ -2443,7 +3209,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-t-slot-nuts-for-makerbeam-25p.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 5.6 \u00d7 5.6 \u00d7 5.6 mm",
     "color": "#8898ab",
     "articles": {
@@ -2459,6 +3225,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "eb44071fbef1bf76678af613"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "f7e10d1050941b4ea39f0e02"
     }
   },
   "aluminium-struts_10x10_bolt_button_m3_05": {
@@ -2467,7 +3237,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/linear-slide-kit-t-slot-nuts-5p-and-5mm-bolts-m3-1.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 5.6 \u00d7 5.6 \u00d7 6.6 mm",
     "color": "#8898ab",
     "articles": {
@@ -2483,6 +3253,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "31204198bbfb14fd126f3d4a"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "9170d9998627d6ee6cceb4ab"
     }
   },
   "aluminium-struts_10x10_bolt_button_m3_14": {
@@ -2491,7 +3265,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-hinges-for-makerbeam-8p-4p.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 5.6 \u00d7 5.6 \u00d7 15.6 mm",
     "color": "#8898ab",
     "articles": {
@@ -2507,6 +3281,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "7b851da0fd408ec70634f037"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "ce8a01a4f2db81889a4232bf"
     }
   },
   "aluminium-struts_10x10_bolt_countersunk_m3_04": {
@@ -2515,7 +3293,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-t-slot-nuts-for-makerbeam-25p.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 6 \u00d7 6 \u00d7 4 mm",
     "color": "#8898ab",
     "articles": {
@@ -2531,6 +3309,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "0c4695721303e5809c6b15b6"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "5abb642fae9b3ebfe72e551f"
     }
   },
   "aluminium-struts_10x10_bolt_countersunk_m3_06": {
@@ -2539,7 +3321,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-corner-cubes-12p-black-for-makerbeam.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 6 \u00d7 6 \u00d7 6 mm",
     "color": "#8898ab",
     "articles": {
@@ -2556,6 +3338,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "f47aae0d582315320a3f4cb5"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "f1bdf2652ce9e9619c136bde"
     }
   },
   "aluminium-struts_10x10_bolt_set_m3_03": {
@@ -2564,7 +3350,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/beam-lengthening-set-12p-for-makerbeam.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 3 \u00d7 3 \u00d7 3 mm",
     "color": "#8898ab",
     "articles": {
@@ -2580,6 +3366,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "33d5e68942bbb6a945a23408"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "d24cb847e3d09ad61846aacb"
     }
   },
   "aluminium-struts_10x10_bolt_set_m3_16": {
@@ -2588,7 +3378,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/beam-lengthening-set-12p-for-makerbeam.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 3 \u00d7 3 \u00d7 16 mm",
     "color": "#8898ab",
     "articles": {
@@ -2604,6 +3394,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "6d6c689da972255f22d8613a"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "7d7bc8ca2607b5d5d9416a38"
     }
   },
   "aluminium-struts_10x10_bolt_square_m3_06": {
@@ -2612,7 +3406,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-square-headed-bolts-6mm-250p-for-makerbe.html",
     "license": "Mesh notes",
-    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified.",
+    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Drawing \u00b7 5.4 \u00d7 5.4 \u00d7 7.5 mm",
     "color": "#8898ab",
     "articles": {
@@ -2637,6 +3431,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "1a8781c6e322ea2dcc6153ff"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "c6a3e66f0a2792db02654d3b"
     }
   },
   "aluminium-struts_10x10_bolt_square_m3_10": {
@@ -2645,7 +3443,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/square-headed-bolts-10mm-100p-for-makerbeam.html",
     "license": "Mesh notes",
-    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified.",
+    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Drawing \u00b7 5.4 \u00d7 5.4 \u00d7 11.5 mm",
     "color": "#8898ab",
     "articles": {
@@ -2661,6 +3459,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "c2a18879810872a10b5d20b7"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "edfff424480b551740c3a295"
     }
   },
   "aluminium-struts_10x10_bolt_square_m3_12": {
@@ -2669,7 +3471,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-square-headed-bolts-12mm-100p-for-makerb.html",
     "license": "Mesh notes",
-    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified.",
+    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Drawing \u00b7 5.4 \u00d7 5.4 \u00d7 13.5 mm",
     "color": "#8898ab",
     "articles": {
@@ -2685,6 +3487,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "b11d7881fe91698c079b8a95"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "3bb89a1e0a73f611c03a9c7d"
     }
   },
   "aluminium-struts_10x10_bolt_square_m3_20": {
@@ -2693,7 +3499,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/square-headed-bolts-20mm-50p-for-makerbeam.html",
     "license": "Mesh notes",
-    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified.",
+    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Drawing \u00b7 5.4 \u00d7 5.4 \u00d7 21.5 mm",
     "color": "#8898ab",
     "articles": {
@@ -2708,6 +3514,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "d03129afaad0c6a3fba36d74"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "664f221be88cd4d9268d23f1"
     }
   },
   "aluminium-struts_10x10_bolt_square_m3_25": {
@@ -2716,7 +3526,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-square-headed-bolts-25mm-25p-for-makerbe.html",
     "license": "Mesh notes",
-    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified.",
+    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Drawing \u00b7 5.4 \u00d7 5.4 \u00d7 26.5 mm",
     "color": "#8898ab",
     "articles": {
@@ -2731,6 +3541,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "8512dd56fb66d1dfd1bf6cc3"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "3deb91175e5b63d45c9ce3e1"
     }
   },
   "aluminium-struts_10x10_bolt_wing_m3_06": {
@@ -2739,7 +3553,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-wing-type-bolts-6mm-100p-for-makerbeam.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 5.4 \u00d7 3 \u00d7 7.5 mm",
     "color": "#8898ab",
     "articles": {
@@ -2754,6 +3568,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "19b84e674ad0557913a80473"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "84b6a7bf73a3508ec9585794"
     }
   },
   "aluminium-struts_10x10_bracket_45": {
@@ -3249,12 +4067,12 @@ const helperCatalog = {
   },
   "aluminium-struts_10x10_cube_clear": {
     "name": "aluminium-struts \u00b7 Clear corner cube",
-    "description": "10 mm aluminium junction with three perpendicular countersunk holes.",
+    "description": "10 mm aluminium junction with three unthreaded \u00d83 mm holes for M3 screws. Each opposite face has a straight \u00d86 mm opening for the screw head. The flat seats are an estimated 1.5 mm thick.",
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-corner-cubes-12p-clear-for-makerbeam.html",
     "license": "Mesh notes",
-    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified.",
-    "spec": "Drawing \u00b7 10 \u00d7 10 \u00d7 10 mm",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "spec": "Nominal \u00b7 10 \u00d7 10 \u00d7 10 mm",
     "color": "#b0bcca",
     "articles": {
       "100270": "https://www.makerbeam.com/makerbeam-corner-cubes-12p-clear-for-makerbeam.html",
@@ -3271,7 +4089,7 @@ const helperCatalog = {
     "primary": "100270",
     "obj": {
       "src": "helpers/mesh-hardware.js",
-      "key": "9657c6aff7acda77d3ff6f4d"
+      "key": "dc306e6ac0c78e4f5a189b59"
     }
   },
   "aluminium-struts_10x10_gooseneck": {
@@ -3305,7 +4123,7 @@ const helperCatalog = {
     "license": "Mesh notes",
     "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified.",
     "spec": "Drawing \u00b7 18.5 \u00d7 10 \u00d7 8.5 mm",
-    "color": "#343e4a",
+    "color": "#b0bcca",
     "articles": {
       "101147": "https://www.makerbeam.com/makerbeam-hinges-for-makerbeam-8p-4p.html"
     },
@@ -3326,7 +4144,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-cap-nuts-50p.html",
     "license": "Mesh notes",
-    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication.",
+    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Approximate \u00b7 6.35 \u00d7 5.5 \u00d7 5.15 mm",
     "color": "#8898ab",
     "articles": {
@@ -3342,6 +4160,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "35946ebf58f78ec272978b13"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "119e202ce344a9c3447f19b3"
     }
   },
   "aluminium-struts_10x10_nut_eye_m3": {
@@ -3350,7 +4172,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/eye-nut-m3-12p-for-makerbeam-and-makerbeamxl.html",
     "license": "Mesh notes",
-    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication.",
+    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Approximate \u00b7 12 \u00d7 6 \u00d7 15 mm",
     "color": "#8898ab",
     "articles": {
@@ -3366,6 +4188,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "89700cb8d41c448fe45b0fd2"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "4729e2b266bd0207ba360ae6"
     }
   },
   "aluminium-struts_10x10_nut_hex_m3": {
@@ -3374,7 +4200,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-nuts-regular-250p.html",
     "license": "Mesh notes",
-    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication.",
+    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Approximate \u00b7 6.35 \u00d7 5.5 \u00d7 2.4 mm",
     "color": "#8898ab",
     "articles": {
@@ -3401,6 +4227,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "b5dae192316f67e10c45f35c"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "234da7390b5c49eb93dc629b"
     }
   },
   "aluminium-struts_10x10_nut_knurled_m3": {
@@ -3409,7 +4239,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-knurled-nuts-4p.html",
     "license": "Mesh notes",
-    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication.",
+    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Approximate \u00b7 11.94 \u00d7 12 \u00d7 6 mm",
     "color": "#8898ab",
     "articles": {
@@ -3425,6 +4255,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "9bb856b617156dffd06943c0"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "ea5e998ad547f893fce9ff6c"
     }
   },
   "aluminium-struts_10x10_nut_lock_m3": {
@@ -3433,7 +4267,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-self-locking-nuts-100p.html",
     "license": "Mesh notes",
-    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication.",
+    "changes": "Estimated envelope for layout only. Do not rely on its dimensions for fit or fabrication. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Approximate \u00b7 6.35 \u00d7 5.5 \u00d7 4 mm",
     "color": "#8898ab",
     "articles": {
@@ -3451,6 +4285,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "c8f2be563f06e800406f83f3"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "ae296b202a833ae6c7015b4d"
     }
   },
   "aluminium-struts_10x10_nut_slot_m3": {
@@ -3459,7 +4297,7 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/t-slot-nuts-for-makerbeam-25p-copy.html",
     "license": "Mesh notes",
-    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified.",
+    "changes": "Reconstructed from supplier drawings. Small radii, chamfers, markings and thread helices are simplified. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Drawing \u00b7 9.5 \u00d7 5.5 \u00d7 2.8 mm",
     "color": "#8898ab",
     "articles": {
@@ -3478,6 +4316,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "607d96f19db116b47e5b1799"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "9db10058537f886dd07010d8"
     }
   },
   "aluminium-struts_10x10_plate_eye": {
@@ -3902,26 +4744,31 @@ const helperCatalog = {
     }
   },
   "aluminium-struts_10x10_spacer_m3": {
-    "name": "aluminium-struts \u00b7 M3 standoff \u00b7 8 mm",
-    "description": "8 mm spacer body. External stud length is illustrative.",
+    "name": "M3 standoff \u00b7 8 mm",
+    "description": "8 mm hex body with an M3 \u00d7 0.5 external stud and an M3 \u00d7 0.5 internal thread at the opposite end. The 5 mm stud length and 5 mm blind hole depth are illustrative.",
     "credit": "Deck2000 \u00b7 Original geometry based on supplier product data",
     "source": "https://www.makerbeam.com/makerbeam-standoffs-or-spacers-4p.html",
     "license": "Mesh notes",
-    "changes": "Published dimensions with illustrative details. Verify all attachment geometry.",
+    "changes": "Published dimensions with illustrative details. Verify all attachment geometry. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "spec": "Nominal \u00b7 6.35 \u00d7 5.5 \u00d7 13 mm",
     "color": "#b78c50",
     "articles": {
       "100539": "https://www.makerbeam.com/makerbeam-standoffs-or-spacers-4p.html"
     },
-    "facetName": "Aluminium Struts",
+    "facetName": "Screws & Nuts",
     "licenseId": "aluminium-struts_10x10",
     "placement": {
       "kind": "manual"
     },
+    "facet": "screw",
     "primary": "100539",
     "obj": {
       "src": "helpers/mesh-hardware.js",
-      "key": "0b7dc25483a5d6881029333a"
+      "key": "db40563c50486a134f55a8ee"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "8e6f2db5a60b6e8eaac0200e"
     }
   },
   "aluminium-struts_10x10_washer_m3": {
@@ -3952,45 +4799,48 @@ const helperCatalog = {
       "key": "61ed5b61075f2286422cfb24"
     }
   },
-  "connector_usb-a_024_015_018": {
-    "name": "USB 2.0 Type-A \u00b7 Snap-in socket fit model",
-    "facet": "power",
-    "facetName": "Power",
-    "spec": "24 \u00d7 15 \u00d7 18 mm \u00b7 USB-A \u00b7 Unpowered",
-    "description": "Print this replica to test the panel opening and side clips. Use the wired socket helper for cable clearance and wiring.",
-    "source": "https://www.adafruit.com/product/6072",
-    "credit": "Deck2000 \u00b7 Original geometry based on the supplied photo and Adafruit #6072",
-    "license": "Mesh notes",
-    "licenseId": "electronics_usb_a_2_wire",
+  "display_grove_lcd_16x2_white_blue": {
+    "name": "Grove - 16x2 LCD (White on Blue)",
+    "facet": "displays",
+    "facetName": "Displays",
     "previewRotation": [
-      62,
-      -10,
-      -5
+      17,
+      5,
+      16
     ],
-    "changes": "Mechanical fit only. The replica omits the leads and contacts.",
+    "spec": "80 \u00d7 40 mm PCB \u00b7 16 \u00d7 2 characters \u00b7 I\u00b2C 0x3E \u00b7 104020111",
+    "description": "Seeed Studio character LCD with white dots on a blue backlight. Allow room at the lower edge for a keyed Grove cable. The visible window is 64.5 \u00d7 14.5 mm.",
+    "source": "https://www.seeedstudio.com/Grove-16x2-LCD-White-on-Blue.html",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the Seeed Studio Grove 16\u00d72 LCD series",
+    "license": "Mesh notes",
+    "changes": "Illustrative text, socket, rear components and bezel. Check the estimated hole centers on your revision. Allow up to 13.5 mm module depth plus cable clearance.",
     "placement": {
-      "kind": "panelSocket",
-      "fitFor": "electronics_usb_a_2_wire",
-      "seat": [
-        0,
-        0,
-        6.8
+      "kind": "pcb",
+      "bottom": -3.68,
+      "holes": [
+        [
+          -38,
+          -18
+        ],
+        [
+          38,
+          -18
+        ],
+        [
+          -38,
+          18
+        ],
+        [
+          38,
+          18
+        ]
       ],
-      "mount": "mount_usb-a_030_040_03",
-      "mountSeat": [
-        0,
-        0,
-        1.5
-      ],
-      "label": "Mounting plate"
+      "diameter": 2.5,
+      "fastener": "unthreaded"
     },
     "obj": {
-      "src": "helpers/mesh-power.js",
-      "key": "d9f455fad33218d4e1aae074"
-    },
-    "stl": {
-      "src": "helpers/mesh-stl.js",
-      "key": "94dab44858d24fcfa15849c2"
+      "src": "helpers/mesh-displays.js",
+      "key": "5438b25f326f93483fdc2d75"
     }
   },
   "display_hdmi_9inch_pcb800168": {
@@ -4022,7 +4872,9 @@ const helperCatalog = {
         1.5
       ],
       "label": "Controller tray",
-      "mountModel": "deck9",
+      "mountModels": [
+        "deck9"
+      ],
       "relatedParts": {
         "mount_deck9_side_040_160_019": "Side rail \u00d7 2",
         "strut_holes-a_nut-f_200_10_10": "200 mm strut \u00d7 2"
@@ -4588,7 +5440,8 @@ const helperCatalog = {
         "rat01",
         "rat01-pack",
         "rat01-sprint",
-        "deck9"
+        "deck9",
+        "deck9-case"
       ],
       "mount": "mount_deck9_tray_192_145_03",
       "mountSeat": [
@@ -4608,7 +5461,39 @@ const helperCatalog = {
       ],
       "mountSite": "battery",
       "mountLabel": "V8 \u00b7 94.5 \u00d7 33 mm",
-      "label": "Deck 9 tray"
+      "label": "Deck 9 tray",
+      "mounts": [
+        {
+          "mount": "mount_deck9_tray_192_145_03",
+          "mountSite": "battery",
+          "mountRotation": [
+            180,
+            0,
+            -90
+          ],
+          "mountSeat": [
+            66,
+            0,
+            -21.5
+          ],
+          "label": "Deck 9 tray"
+        },
+        {
+          "mount": "plate_face-a_v8_040_150_066",
+          "mountSite": "battery",
+          "mountSeat": [
+            4,
+            12.5,
+            -13
+          ],
+          "mountRotation": [
+            -90,
+            0,
+            180
+          ],
+          "label": "Deck 9 compact side panel"
+        }
+      ]
     },
     "obj": {
       "src": "helpers/mesh-power.js",
@@ -4740,6 +5625,338 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-power.js",
       "key": "34d4d5465f0341c83093f3a7"
+    }
+  },
+  "electronics_arduino_nano_v3": {
+    "name": "Arduino Nano V3.0",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "45 \u00d7 18 mm \u00b7 ATmega328P \u00b7 16 MHz \u00b7 5 V",
+    "description": "Classic Nano with Mini-B USB, two 15-pin breadboard headers and a six-pin ICSP header. Allow space below the board for the fitted pins and above for the reset button.",
+    "source": "https://docs.arduino.cc/hardware/nano/",
+    "credit": "Deck2000 \u00b7 Original procedural model based on Arduino Nano A000005 documentation",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -10,
+      0,
+      0
+    ],
+    "changes": "43.2 mm PCB with 1.8 mm USB overhang. Header lengths, socket details, markings and component placement are approximate. Check clearance on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -0.8,
+      "diameter": 1.8,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -7.62,
+          -21.22
+        ],
+        [
+          -7.62,
+          19.42
+        ],
+        [
+          7.62,
+          -21.22
+        ],
+        [
+          7.62,
+          19.42
+        ]
+      ],
+      "pins": [
+        {
+          "name": "D13",
+          "x": -7.62,
+          "y": 16.88
+        },
+        {
+          "name": "3V3",
+          "x": -7.62,
+          "y": 14.34
+        },
+        {
+          "name": "REF",
+          "x": -7.62,
+          "y": 11.8
+        },
+        {
+          "name": "A0",
+          "x": -7.62,
+          "y": 9.26
+        },
+        {
+          "name": "A1",
+          "x": -7.62,
+          "y": 6.72
+        },
+        {
+          "name": "A2",
+          "x": -7.62,
+          "y": 4.18
+        },
+        {
+          "name": "A3",
+          "x": -7.62,
+          "y": 1.64
+        },
+        {
+          "name": "A4",
+          "x": -7.62,
+          "y": -0.9
+        },
+        {
+          "name": "A5",
+          "x": -7.62,
+          "y": -3.44
+        },
+        {
+          "name": "A6",
+          "x": -7.62,
+          "y": -5.98
+        },
+        {
+          "name": "A7",
+          "x": -7.62,
+          "y": -8.52
+        },
+        {
+          "name": "5V",
+          "x": -7.62,
+          "y": -11.06
+        },
+        {
+          "name": "RST",
+          "x": -7.62,
+          "y": -13.6
+        },
+        {
+          "name": "GND",
+          "x": -7.62,
+          "y": -16.14
+        },
+        {
+          "name": "VIN",
+          "x": -7.62,
+          "y": -18.68
+        },
+        {
+          "name": "D12",
+          "x": 7.62,
+          "y": 16.88
+        },
+        {
+          "name": "D11",
+          "x": 7.62,
+          "y": 14.34
+        },
+        {
+          "name": "D10",
+          "x": 7.62,
+          "y": 11.8
+        },
+        {
+          "name": "D9",
+          "x": 7.62,
+          "y": 9.26
+        },
+        {
+          "name": "D8",
+          "x": 7.62,
+          "y": 6.72
+        },
+        {
+          "name": "D7",
+          "x": 7.62,
+          "y": 4.18
+        },
+        {
+          "name": "D6",
+          "x": 7.62,
+          "y": 1.64
+        },
+        {
+          "name": "D5",
+          "x": 7.62,
+          "y": -0.9
+        },
+        {
+          "name": "D4",
+          "x": 7.62,
+          "y": -3.44
+        },
+        {
+          "name": "D3",
+          "x": 7.62,
+          "y": -5.98
+        },
+        {
+          "name": "D2",
+          "x": 7.62,
+          "y": -8.52
+        },
+        {
+          "name": "GND",
+          "x": 7.62,
+          "y": -11.06
+        },
+        {
+          "name": "RST",
+          "x": 7.62,
+          "y": -13.6
+        },
+        {
+          "name": "RX0",
+          "x": 7.62,
+          "y": -16.14
+        },
+        {
+          "name": "TX1",
+          "x": 7.62,
+          "y": -18.68
+        }
+      ],
+      "pitch": 2.54,
+      "rowSpacing": 15.24,
+      "pinHoleDiameter": 1
+    },
+    "obj": {
+      "src": "helpers/mesh-controllers.js",
+      "key": "dea977bdb09d6ade536b688a"
+    }
+  },
+  "electronics_bh1750_gy302": {
+    "name": "BH1750 \u00b7 GY-302 ambient light sensor",
+    "facetName": "Sensors",
+    "spec": "18.5 \u00d7 13.5 \u00d7 2.3 mm \u00b7 I\u00b2C \u00b7 lux",
+    "description": "Measures ambient light in lux. Face the optical window toward the light and keep it clear of shadows from the enclosure. Allow space for a five-pin header.",
+    "previewRotation": [
+      -10,
+      0,
+      0
+    ],
+    "source": "https://www.berrybase.de/en/bh1750-digitaler-lichtsensor?c=88",
+    "credit": "Deck2000 \u00b7 Original geometry based on the BerryBase GY-302 with ROHM BH1750FVI",
+    "license": "Mesh notes",
+    "changes": "Header omitted. Hole centers, pin bores, PCB thickness and component positions are estimates. Check fit on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.12,
+      "diameter": 2.8,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          7,
+          4.5
+        ],
+        [
+          7,
+          -4.5
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -7.8,
+          "y": 5.08
+        },
+        {
+          "name": "GND",
+          "x": -7.8,
+          "y": 2.54
+        },
+        {
+          "name": "SCL",
+          "x": -7.8,
+          "y": 0.0
+        },
+        {
+          "name": "SDA",
+          "x": -7.8,
+          "y": -2.54
+        },
+        {
+          "name": "ADDR",
+          "x": -7.8,
+          "y": -5.08
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1,
+      "opticalCenter": [
+        1.5,
+        0,
+        0.78
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "84171cd300bda708ac49d348"
+    }
+  },
+  "electronics_bmp180_gy68": {
+    "name": "BMP180 \u00b7 GY-68 barometric pressure sensor",
+    "facetName": "Sensors",
+    "spec": "13.5 \u00d7 15 \u00d7 2.6 mm \u00b7 I\u00b2C \u00b7 300\u20131100 hPa",
+    "description": "Measures atmospheric pressure and temperature. Leave the small vent in the metal cap open to the surrounding air. Keep it away from heat and direct airflow.",
+    "previewRotation": [
+      -10,
+      0,
+      0
+    ],
+    "source": "https://www.addicore.com/products/bmp180-digital-barometric-pressure-temperature-altitude-sensor",
+    "credit": "Deck2000 \u00b7 Original geometry based on a GY-68 reference photo and Addicore BMP180 dimensions",
+    "license": "Mesh notes",
+    "changes": "Loose header omitted. Mounting hole size and spacing, pin bores, board thickness and component locations are estimates. Check fit on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.279,
+      "diameter": 3.4,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -4.5,
+          -5
+        ],
+        [
+          4.5,
+          -5
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -5.08,
+          "y": 5.86
+        },
+        {
+          "name": "GND",
+          "x": -2.54,
+          "y": 5.86
+        },
+        {
+          "name": "SCL",
+          "x": 0.0,
+          "y": 5.86
+        },
+        {
+          "name": "SDA",
+          "x": 2.54,
+          "y": 5.86
+        },
+        {
+          "name": "3.3",
+          "x": 5.08,
+          "y": 5.86
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.1
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "9d70c0b713fc9d7c16ad7933"
     }
   },
   "electronics_d1_mini_esp8266_usb_c": {
@@ -5326,7 +6543,7 @@ const helperCatalog = {
   },
   "electronics_hc_sr04": {
     "name": "HC-SR04 \u00b7 Ultrasonic distance sensor",
-    "facetName": "Electronics",
+    "facetName": "Sensors",
     "spec": "PCB 45.5 \u00d7 20.3 mm \u00b7 40 kHz",
     "previewRotation": [
       8,
@@ -5490,8 +6707,8 @@ const helperCatalog = {
   },
   "electronics_kcd1": {
     "name": "KCD1-101 \u00b7 Rocker switch",
-    "facet": "power",
-    "facetName": "Power",
+    "facet": "connector",
+    "facetName": "Connector",
     "spec": "Cutout 19.2 \u00d7 13.2 mm \u00b7 SPST",
     "description": "Snap into a 1\u20131.5 mm panel from the front. The 21 \u00d7 15 mm bezel covers the opening. Leave 19.4 mm behind the panel face for the switch, plus room for insulated connectors and wiring.",
     "source": "https://www.ecbazis.hu/pdf/switchkcd1-101.pdf",
@@ -5521,7 +6738,7 @@ const helperCatalog = {
       }
     },
     "obj": {
-      "src": "helpers/mesh-power.js",
+      "src": "helpers/mesh-connector.js",
       "key": "2acf93954a529fa6735fd38f"
     }
   },
@@ -5664,7 +6881,8 @@ const helperCatalog = {
   },
   "electronics_mb102_breadboard": {
     "name": "MB-102 mini breadboard \u00b7 30 rows",
-    "facetName": "Electronics",
+    "facet": "connector",
+    "facetName": "Connector",
     "spec": "54 \u00d7 82 \u00d7 9 mm \u00b7 400 points",
     "description": "Half-size solderless breadboard with 30 numbered rows, 300 terminal holes and 100 power rail holes. The center channel separates the two banks for DIP chips.",
     "previewRotation": [
@@ -5677,13 +6895,36 @@ const helperCatalog = {
     "license": "Mesh notes",
     "changes": "Nominal 54 \u00d7 82 \u00d7 9 mm body. Check the actual board and any edge tabs before sizing a mount. Internal spring clips and interlocking tabs are omitted.",
     "obj": {
-      "src": "helpers/mesh-boards.js",
+      "src": "helpers/mesh-connector.js",
       "key": "0b6d51757066da8989601b9b"
+    }
+  },
+  "electronics_mp3_tf_16p": {
+    "name": "MP3-TF-16P \u00b7 MP3 player",
+    "facet": "emitter",
+    "facetName": "Emitter",
+    "spec": "20.5 \u00d7 20.5 mm PCB \u00b7 16 pins \u00b7 2.54 mm pitch",
+    "description": "MicroSD audio player with UART control, stereo DAC outputs and a mono speaker amplifier. Leave clearance at the front for card insertion and underneath for the two header rows.",
+    "source": "https://make.net.za/wp-content/datasheets/MP3-TF-16P.pdf",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the MP3-TF-16P datasheet, pages 3 and 13",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -11,
+      0,
+      0
+    ],
+    "changes": "Nominal 18 mm between rows. PCB thickness, component details and fitted header height are estimates. Check dimensions on your board. Card and speaker are separate.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "caa9a2e8be9c7048f9728d14"
     }
   },
   "electronics_mpu6050_gy521": {
     "name": "MPU6050 \u00b7 GY-521 motion sensor",
-    "facetName": "Electronics",
+    "facetName": "Sensors",
     "spec": "21.2 \u00d7 16.4 \u00d7 3.3 mm \u00b7 I\u00b2C",
     "description": "Measures acceleration and rotation on three axes each. Fix the board rigidly to the chassis to track tilt and turns. Leave space for an eight-pin header.",
     "previewRotation": [
@@ -5834,9 +7075,208 @@ const helperCatalog = {
       "key": "1a6405c1b2bb7214638fdd3e"
     }
   },
+  "electronics_nodemcu_lolin_v3": {
+    "name": "NodeMCU Lolin V3 Module ESP8266 ESP-12F WiFi",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "58 \u00d7 31 mm PCB \u00b7 2 \u00d7 15 pins \u00b7 Micro-USB \u00b7 CH340G",
+    "description": "Wide NodeMCU V3 with ESP-12F Wi-Fi module and two fitted headers on 27.94 mm centers. Keep metal clear of the antenna at the opposite end from the Micro-B connector.",
+    "source": "https://www.az-delivery.de/products/nodemcu-lolin-v3-modul-mit-esp8266",
+    "credit": "Deck2000 \u00b7 Original geometry based on the AZ-Delivery LoLin V3 and the ESP-12F layout",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -10,
+      0,
+      0
+    ],
+    "changes": "Estimated mounting hole positions and diameters, component placement, connector overhang and header length. Check fit and pin labels on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": 1.8875,
+      "diameter": 3,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -12.7,
+          -25.0
+        ],
+        [
+          -12.7,
+          25.8
+        ],
+        [
+          12.7,
+          -25.0
+        ],
+        [
+          12.7,
+          25.8
+        ]
+      ],
+      "pins": [
+        {
+          "name": "A0",
+          "x": -13.97,
+          "y": 18.18
+        },
+        {
+          "name": "G",
+          "x": -13.97,
+          "y": 15.64
+        },
+        {
+          "name": "VU",
+          "x": -13.97,
+          "y": 13.1
+        },
+        {
+          "name": "S3",
+          "x": -13.97,
+          "y": 10.56
+        },
+        {
+          "name": "S2",
+          "x": -13.97,
+          "y": 8.02
+        },
+        {
+          "name": "S1",
+          "x": -13.97,
+          "y": 5.48
+        },
+        {
+          "name": "SC",
+          "x": -13.97,
+          "y": 2.94
+        },
+        {
+          "name": "S0",
+          "x": -13.97,
+          "y": 0.4
+        },
+        {
+          "name": "SK",
+          "x": -13.97,
+          "y": -2.14
+        },
+        {
+          "name": "G",
+          "x": -13.97,
+          "y": -4.68
+        },
+        {
+          "name": "3V",
+          "x": -13.97,
+          "y": -7.22
+        },
+        {
+          "name": "EN",
+          "x": -13.97,
+          "y": -9.76
+        },
+        {
+          "name": "RST",
+          "x": -13.97,
+          "y": -12.3
+        },
+        {
+          "name": "G",
+          "x": -13.97,
+          "y": -14.84
+        },
+        {
+          "name": "VIN",
+          "x": -13.97,
+          "y": -17.38
+        },
+        {
+          "name": "D0",
+          "x": 13.97,
+          "y": 18.18
+        },
+        {
+          "name": "D1",
+          "x": 13.97,
+          "y": 15.64
+        },
+        {
+          "name": "D2",
+          "x": 13.97,
+          "y": 13.1
+        },
+        {
+          "name": "D3",
+          "x": 13.97,
+          "y": 10.56
+        },
+        {
+          "name": "D4",
+          "x": 13.97,
+          "y": 8.02
+        },
+        {
+          "name": "3V",
+          "x": 13.97,
+          "y": 5.48
+        },
+        {
+          "name": "G",
+          "x": 13.97,
+          "y": 2.94
+        },
+        {
+          "name": "D5",
+          "x": 13.97,
+          "y": 0.4
+        },
+        {
+          "name": "D6",
+          "x": 13.97,
+          "y": -2.14
+        },
+        {
+          "name": "D7",
+          "x": 13.97,
+          "y": -4.68
+        },
+        {
+          "name": "D8",
+          "x": 13.97,
+          "y": -7.22
+        },
+        {
+          "name": "RX",
+          "x": 13.97,
+          "y": -9.76
+        },
+        {
+          "name": "TX",
+          "x": 13.97,
+          "y": -12.3
+        },
+        {
+          "name": "G",
+          "x": 13.97,
+          "y": -14.84
+        },
+        {
+          "name": "3V",
+          "x": 13.97,
+          "y": -17.38
+        }
+      ],
+      "pitch": 2.54,
+      "rowSpacing": 27.94,
+      "pinHoleDiameter": 1
+    },
+    "obj": {
+      "src": "helpers/mesh-controllers.js",
+      "key": "401026ffd407fc4eca2f082a"
+    }
+  },
   "electronics_ov5647_wide": {
     "name": "Denash OV5647 \u00b7 5 MP wide-angle camera",
-    "facetName": "Electronics",
+    "facetName": "Sensors",
     "spec": "32 \u00d7 32 \u00d7 25 mm \u00b7 1.7 mm lens \u00b7 CSI",
     "previewRotation": [
       -22,
@@ -6454,7 +7894,40 @@ const helperCatalog = {
       "mountLabel": "Pi \u00b7 58 \u00d7 49 mm",
       "label": "Deck 9 tray",
       "mountModels": [
-        "deck9"
+        "deck9",
+        "deck9-case"
+      ],
+      "mounts": [
+        {
+          "mount": "mount_deck9_tray_192_145_03",
+          "mountSite": "pi",
+          "mountRotation": [
+            180,
+            0,
+            90
+          ],
+          "mountSeat": [
+            -6,
+            -2,
+            -21.5
+          ],
+          "label": "Deck 9 tray"
+        },
+        {
+          "mount": "plate_face-a_pi_040_150_074",
+          "mountSite": "pi",
+          "mountSeat": [
+            2,
+            10.5,
+            -9
+          ],
+          "mountRotation": [
+            -90,
+            0,
+            180
+          ],
+          "label": "Deck 9 compact side panel"
+        }
       ]
     },
     "obj": {
@@ -6687,8 +8160,8 @@ const helperCatalog = {
   },
   "electronics_usb_a_2_wire": {
     "name": "USB 2.0 Type-A \u00b7 Snap-in power socket",
-    "facet": "power",
-    "facetName": "Power",
+    "facet": "connector",
+    "facetName": "Connector",
     "spec": "USB-A female \u00b7 5 V \u00b7 2 wires",
     "description": "Snap the socket into the plate from the front. Check both side clips and leave room for the leads behind the panel.",
     "source": "https://www.adafruit.com/product/6072",
@@ -6716,7 +8189,7 @@ const helperCatalog = {
       "label": "Mounting plate"
     },
     "obj": {
-      "src": "helpers/mesh-power.js",
+      "src": "helpers/mesh-connector.js",
       "key": "ebd26d3f9731cc8fa0a8a11b"
     }
   },
@@ -6799,7 +8272,7 @@ const helperCatalog = {
   },
   "electronics_vl53l0x": {
     "name": "VL53L0X \u00b7 Time-of-Flight distance sensor",
-    "facetName": "Electronics",
+    "facetName": "Sensors",
     "spec": "25 \u00d7 10.6 mm PCB \u00b7 6 pins \u00b7 2.54 mm pitch",
     "previewRotation": [
       0,
@@ -7342,7 +8815,7 @@ const helperCatalog = {
   "guard_clear_095_094_03": {
     "name": "Clear guard \u00b7 8\u00d78 matrix",
     "facet": "guards",
-    "facetName": "Clear guards",
+    "facetName": "Panels",
     "spec": "95 \u00d7 94 \u00d7 3 mm",
     "description": "Cut clear polycarbonate to size and deburr all edges. The 3 mm sheet slides into the 3.2 mm strut grooves without drilling. Fit it before closing the frame.",
     "source": "https://www.varicoltd.com/3mm-clear-polycarbonate-sheet-cut-to-size.html",
@@ -7366,7 +8839,7 @@ const helperCatalog = {
   "guard_clear_175_174_03": {
     "name": "Clear guard \u00b7 16\u00d716 matrix",
     "facet": "guards",
-    "facetName": "Clear guards",
+    "facetName": "Panels",
     "spec": "175 \u00d7 174 \u00d7 3 mm",
     "description": "Cut clear polycarbonate to size and deburr all edges. The 3 mm sheet slides into the 3.2 mm strut grooves without drilling. Fit it before closing the frame.",
     "source": "https://www.varicoltd.com/3mm-clear-polycarbonate-sheet-cut-to-size.html",
@@ -7390,7 +8863,7 @@ const helperCatalog = {
   "guard_clear_335_094_03": {
     "name": "Clear guard \u00b7 8\u00d732 matrix",
     "facet": "guards",
-    "facetName": "Clear guards",
+    "facetName": "Panels",
     "spec": "335 \u00d7 94 \u00d7 3 mm",
     "description": "Cut clear polycarbonate to size and deburr all edges. The 3 mm sheet slides into the 3.2 mm strut grooves without drilling. Fit it before closing the frame.",
     "source": "https://www.varicoltd.com/3mm-clear-polycarbonate-sheet-cut-to-size.html",
@@ -7409,49 +8882,6 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "906c0260f622b71dc019dbeb"
-    }
-  },
-  "insert_m3_04": {
-    "name": "M3 \u00d7 4 mm \u00b7 Seat concept",
-    "facet": "screw",
-    "facetName": "Screws & Nuts",
-    "color": "#e4b458",
-    "previewRotation": [
-      148,
-      0,
-      0
-    ],
-    "credit": "Deck2000 \u00b7 Original procedural geometry",
-    "license": "Mesh notes",
-    "spec": "\u00d83.8 \u00d7 4 mm \u00b7 Installed envelope",
-    "description": "Concept for existing \u00d83.8 \u00d7 6 mm strut pockets. M3 \u00d7 0.5 thread represented by a smooth bore for the screw envelope.",
-    "source": "parts/mechanics.json",
-    "changes": "Illustrative knurl and pilot. No commercial fit or load rating. The 5.7 mm insert requires a different pocket.",
-    "obj": {
-      "src": "helpers/mesh-hardware.js",
-      "key": "27e072e679b2d1bd1c7d1a49"
-    }
-  },
-  "insert_m3_04_d4": {
-    "name": "M3 \u00d7 4 insert \u00b7 \u00d84 pilot concept",
-    "facet": "screw",
-    "facetName": "Screws & Nuts",
-    "spec": "\u00d84 \u00d7 4 mm \u00b7 Installed envelope",
-    "description": "Installed envelope for the 4 mm side bores on the RAT rack. Select an insert for the actual pilot and test retention on a sample.",
-    "previewRotation": [
-      148,
-      0,
-      0
-    ],
-    "color": "#da9a42",
-    "source": "parts/mechanics.json",
-    "credit": "Deck2000 \u00b7 Original procedural geometry",
-    "license": "Mesh notes",
-    "licenseId": "rat_drive",
-    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware.",
-    "obj": {
-      "src": "helpers/mesh-hardware.js",
-      "key": "18d31b4a523174ccc5a24692"
     }
   },
   "insert_m3_5p7": {
@@ -8088,10 +9518,14 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "licenseId": "rat_drive",
-    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware.",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "06ac250ef1f24169422aaa4c"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "74fc47dd26a4b0dd6dc75474"
     }
   },
   "screw_m1p6_04_pan": {
@@ -8110,10 +9544,14 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "licenseId": "rat_drive",
-    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware.",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "5ee7c1cc5cca9c5939a6b01a"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "3f6aef9366317a58a4426761"
     }
   },
   "screw_m2p5_25_button": {
@@ -8132,10 +9570,14 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "licenseId": "rat_drive",
-    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware.",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "468047abfb79704730b6b8a3"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "d00b2c0606c13c2b5ba0b763"
     }
   },
   "screw_m3_06": {
@@ -8145,10 +9587,14 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "source": "https://www.westfieldfasteners.co.uk/Bolts-Screws-Metric/Socket-Head-Cap-Screw-M3x6-Bright-Zinc-Plate-12.9.html",
-    "changes": "Simplified thread and head. No material or strength class assigned.",
+    "changes": "Simplified thread and head. No material or strength class assigned. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "ab80af3417a456a5e6b3f886"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "92660a6aea771e80fdcf154d"
     }
   },
   "screw_m3_10": {
@@ -8159,10 +9605,14 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "source": "parts/mechanics.json",
-    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket.",
+    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "c22dc3d5dc9d3795d06a6644"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "caa4937748905994b9ee3e3e"
     }
   },
   "screw_m3_12": {
@@ -8173,10 +9623,14 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "source": "parts/mechanics.json",
-    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket.",
+    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "2e6b65f42665e9ccd4e25f9d"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "9fff823c0609f30332c71642"
     }
   },
   "screw_m3_06_slim": {
@@ -8195,10 +9649,14 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "licenseId": "rat_drive",
-    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware.",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "950c118ac39c0a3200b69290"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "cef7fd1eed3b06a984190047"
     }
   },
   "wheel_tt_065": {
@@ -8245,15 +9703,21 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "licenseId": "deck9_hardware",
-    "changes": "Simplified threads and drive details. Verify the actual hardware.",
+    "changes": "Simplified threads and drive details. Verify the actual hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "color": "#bec9d4",
     "placement": {
       "kind": "manual",
-      "mountModel": "deck9"
+      "mountModels": [
+        "deck9"
+      ]
     },
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "e2560c7c814a48c76d266cbe"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "9515def6bb6b615634d59174"
     }
   },
   "screw_m2p5_06_csk": {
@@ -8266,15 +9730,21 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "licenseId": "deck9_hardware",
-    "changes": "Simplified threads and drive details. Verify the actual hardware.",
+    "changes": "Simplified threads and drive details. Verify the actual hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "color": "#bec9d4",
     "placement": {
       "kind": "manual",
-      "mountModel": "deck9"
+      "mountModels": [
+        "deck9"
+      ]
     },
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "7eb58d473d9ed1426d719e1b"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "058b3ae92807ce71821cb65d"
     }
   },
   "screw_m2p5_06_small": {
@@ -8287,15 +9757,22 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original procedural geometry",
     "license": "Mesh notes",
     "licenseId": "deck9_hardware",
-    "changes": "Simplified threads and drive details. Verify the actual hardware.",
+    "changes": "Simplified threads and drive details. Verify the actual hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "color": "#bec9d4",
     "placement": {
       "kind": "manual",
-      "mountModel": "deck9"
+      "mountModels": [
+        "deck9",
+        "deck9-case"
+      ]
     },
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "93a8b751d1043ee4f433f01d"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "b504119625f4b1372f94da6d"
     }
   },
   "electronics_d24v50f5": {
@@ -8303,12 +9780,12 @@ const helperCatalog = {
     "facet": "power",
     "facetName": "Power",
     "spec": "17.8 \u00d7 20.3 \u00d7 8.8 mm \u00b7 5 V fixed",
-    "description": "Synchronous step-down regulator. Input 6\u201338 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.",
-    "credit": "Deck2000 \u00b7 Original geometry from the Pololu dimensional drawing",
+    "description": "Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5. Input 6\u201338 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.",
+    "credit": "Deck2000 \u00b7 Original geometry based on Pololu\u2019s dimensions and board photos",
     "source": "https://www.pololu.com/product/2851",
     "license": "Mesh notes",
     "licenseId": "pip_power",
-    "changes": "Capacitors and chip packages are envelopes. Check the header, solder and thermal clearance.",
+    "changes": "Component positions, markings and traces are illustrative. Check solder and thermal clearance on the actual board.",
     "placement": {
       "kind": "pcb",
       "bottom": -3.285,
@@ -8382,7 +9859,7 @@ const helperCatalog = {
     },
     "obj": {
       "src": "helpers/mesh-power.js",
-      "key": "b7edcdb9a385dfe1b362fb16"
+      "key": "774925b958ce25f3313caa79"
     }
   },
   "electronics_tattu_450_2s": {
@@ -8456,7 +9933,7 @@ const helperCatalog = {
     "source": "https://github.com/orbiter/Deck2000/blob/main/tools/chick.py",
     "license": "Mesh notes",
     "licenseId": "chick_hardware",
-    "changes": "Simplified drive and smooth shank. Check head clearance on your display.",
+    "changes": "Simplified drive. Check head clearance on your display. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "placement": {
       "kind": "manual",
       "mountModel": "chick"
@@ -8464,6 +9941,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "acb9c6e4e48f813793267b62"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "5c827aab8acae46a056e86da"
     }
   },
   "screw_shoulder_04_030": {
@@ -8476,7 +9957,7 @@ const helperCatalog = {
     "source": "https://github.com/orbiter/Deck2000/blob/main/tools/chick.py",
     "license": "Mesh notes",
     "licenseId": "chick_hardware",
-    "changes": "Nominal envelope only. No thread helix or spring end grinding.",
+    "changes": "Smooth guide shoulder with a threaded M3 tip. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
     "placement": {
       "kind": "manual",
       "mountModel": "chick",
@@ -8488,6 +9969,10 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "20ec1f93646a2baa773c3ac6"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "b2dc075b3609ad2e43cab58b"
     }
   },
   "spring_od9_025": {
@@ -8512,6 +9997,663 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-hardware.js",
       "key": "a4b82dcf3c329f65c0be4c91"
+    }
+  },
+  "display_hdmi_9inch_pcb800168_compact": {
+    "name": "9\u2033 HDMI touch monitor \u00b7 PCB800168 \u00b7 Compact layout",
+    "facet": "displays",
+    "facetName": "Displays",
+    "spec": "210 \u00d7 126 mm \u00b7 HDMI + USB",
+    "description": "Same 9\u2033 kit with its touch PCB and keypad mounted across the centre of the compact Deck 9 tray.",
+    "source": "https://de.aliexpress.com/item/1005006015186751.html",
+    "credit": "Deck2000 \u00b7 Original geometry and screen artwork based on the listing dimensions",
+    "license": "Mesh notes",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "changes": "Assumed 8 mm LCD and touch stack. Board positions, control strip, flex bends and screen image are illustrative. Measure the stack and verify ribbon reach before printing.",
+    "placement": {
+      "kind": "monitor",
+      "seat": [
+        0,
+        -0.3,
+        2.1055
+      ],
+      "mount": "mount_deck9_tray_192_145_03",
+      "mountSeat": [
+        0,
+        0,
+        1.5
+      ],
+      "label": "Controller tray",
+      "mountModels": [
+        "deck9-case"
+      ],
+      "relatedParts": {
+        "mount_deck9_side_040_160_019": "Side rail \u00d7 2",
+        "strut_holes-a_nut-f_200_10_10": "200 mm strut \u00d7 2"
+      }
+    },
+    "licenseId": "display_hdmi_9inch_pcb800168",
+    "obj": {
+      "src": "helpers/mesh-displays.js",
+      "key": "11ac0ccc8c7d502932cd5a3d"
+    }
+  },
+  "electronics_relay_5v_1ch": {
+    "name": "1-channel 5 V relay module \u00b7 Status LEDs for Arduino",
+    "facet": "power",
+    "facetName": "Power",
+    "previewRotation": [
+      -1,
+      -10,
+      74
+    ],
+    "spec": "43 \u00d7 18 \u00d7 20 mm \u00b7 5 V DC \u00b7 JQC3F-05VDC-C \u00b7 SPDT",
+    "description": "Single-channel relay with green and red indicators, a VCC / GND / IN header and three screw terminals. Leave space for wires and screwdriver access. No mounting holes.",
+    "source": "https://paradisetronic.com/products/1-kanal-relais-modul-2-leds-5v",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and Paradisetronic dimensions",
+    "license": "Mesh notes",
+    "changes": "Estimated component locations and solder clearance. Verify trigger polarity and terminal order on your board. The wiring guide covers an unloaded test only.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-power.js",
+      "key": "1a67a14aa1254872d9955664"
+    }
+  },
+  "display_max7219_8x8": {
+    "name": "MAX7219 \u00b7 8\u00d78 LED matrix module \u00b7 5 V",
+    "facet": "displays",
+    "facetName": "Displays",
+    "previewRotation": [
+      -6,
+      -6,
+      72
+    ],
+    "spec": "8x8 \u00b7 64 LEDs \u00b7 5 V DC \u00b7 DIN / CS / CLK \u00b7 PCB \u2248 50 \u00d7 32 mm",
+    "description": "Monochrome dot matrix with a socketed MAX7219 driver. The five input pins project past the PCB. The output pads under the opposite edge allow another display to be chained.",
+    "source": "https://sigmanortec.ro/de/8x8-led-matrixmodul-max7219-5v",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and SigmaNortec module description",
+    "license": "Mesh notes",
+    "changes": "Estimated PCB, four hole centers, socket heights and connector clearances. Verify your revision before designing a mount. Loose jumper leads omitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -7.045,
+      "diameter": 3,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -13.0,
+          -18.62
+        ],
+        [
+          13.0,
+          -18.62
+        ],
+        [
+          -13.0,
+          25.38
+        ],
+        [
+          13.0,
+          25.38
+        ]
+      ],
+      "pins": [
+        {
+          "name": "IN \u00b7 VCC",
+          "x": -5.08,
+          "y": -20.08
+        },
+        {
+          "name": "IN \u00b7 GND",
+          "x": -2.54,
+          "y": -20.08
+        },
+        {
+          "name": "IN \u00b7 DIN",
+          "x": 0.0,
+          "y": -20.08
+        },
+        {
+          "name": "IN \u00b7 CS",
+          "x": 2.54,
+          "y": -20.08
+        },
+        {
+          "name": "IN \u00b7 CLK",
+          "x": 5.08,
+          "y": -20.08
+        },
+        {
+          "name": "OUT \u00b7 VCC",
+          "x": -5.08,
+          "y": 26.84
+        },
+        {
+          "name": "OUT \u00b7 GND",
+          "x": -2.54,
+          "y": 26.84
+        },
+        {
+          "name": "OUT \u00b7 DOUT",
+          "x": 0.0,
+          "y": 26.84
+        },
+        {
+          "name": "OUT \u00b7 CS",
+          "x": 2.54,
+          "y": 26.84
+        },
+        {
+          "name": "OUT \u00b7 CLK",
+          "x": 5.08,
+          "y": 26.84
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
+    },
+    "obj": {
+      "src": "helpers/mesh-displays.js",
+      "key": "2cf088056745a5e0f3648e60"
+    }
+  },
+  "electronics_grove_piezo_vibration": {
+    "name": "Grove - Piezo Vibration Sensor",
+    "facetName": "Sensors",
+    "spec": "101020031 \u00b7 3.3 / 5 V \u00b7 digital OUT \u00b7 Grove 40 \u00d7 20 mm",
+    "description": "Adjustable vibration threshold for an LDT0-028 piezo film. Connect the film at J1 and the controller at J2. Leave the film free to move and the R6 adjustment screw accessible.",
+    "previewRotation": [
+      -4,
+      0,
+      66
+    ],
+    "source": "https://wiki.seeedstudio.com/Grove-Piezo_Vibration_Sensor/",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and Seeed Studio Grove v1.1 documentation",
+    "license": "Mesh notes",
+    "changes": "Interface board only. The detachable piezo film and cables are omitted. Mounting tabs extend beyond the nominal PCB. Check estimated holes, socket heights and component positions on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.6,
+      "diameter": 2.2,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -19.0,
+          0.0
+        ],
+        [
+          11.0,
+          10.0
+        ],
+        [
+          11.0,
+          -10.0
+        ]
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "a115b056d532d62c3c6bab62"
+    }
+  },
+  "electronics_d1_mini_lite_esp8285": {
+    "name": "D1 Mini Lite - ESP8285",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "34.2 \u00d7 25.6 mm \u00b7 Micro-USB \u00b7 1 MB flash \u00b7 D1MINI-LITE",
+    "description": "ESP8285 Wi-Fi controller with an onboard PCB antenna, CH340 USB bridge and Micro-B socket. Two bare rows of eight pads on 2.54 mm pitch, 22.86 mm apart. Leave the antenna and side reset button clear.",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the BerryBase listing and WEMOS D1 mini Lite v1.0.0 reference",
+    "source": "https://www.berrybase.de/d1-mini-lite-esp8285-entwicklungsboard",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -5,
+      -14,
+      -44
+    ],
+    "changes": "Loose headers omitted. Estimated port position, package heights, pad offsets and board cutouts. Verify fit on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.735,
+      "holes": [],
+      "pins": [
+        {
+          "name": "RST",
+          "x": -9.35,
+          "y": -11.43
+        },
+        {
+          "name": "A0",
+          "x": -6.81,
+          "y": -11.43
+        },
+        {
+          "name": "D0",
+          "x": -4.27,
+          "y": -11.43
+        },
+        {
+          "name": "D5",
+          "x": -1.73,
+          "y": -11.43
+        },
+        {
+          "name": "D6",
+          "x": 0.81,
+          "y": -11.43
+        },
+        {
+          "name": "D7",
+          "x": 3.35,
+          "y": -11.43
+        },
+        {
+          "name": "D8",
+          "x": 5.89,
+          "y": -11.43
+        },
+        {
+          "name": "3V3",
+          "x": 8.43,
+          "y": -11.43
+        },
+        {
+          "name": "TX",
+          "x": -9.35,
+          "y": 11.43
+        },
+        {
+          "name": "RX",
+          "x": -6.81,
+          "y": 11.43
+        },
+        {
+          "name": "D1",
+          "x": -4.27,
+          "y": 11.43
+        },
+        {
+          "name": "D2",
+          "x": -1.73,
+          "y": 11.43
+        },
+        {
+          "name": "D3",
+          "x": 0.81,
+          "y": 11.43
+        },
+        {
+          "name": "D4",
+          "x": 3.35,
+          "y": 11.43
+        },
+        {
+          "name": "GND",
+          "x": 5.89,
+          "y": 11.43
+        },
+        {
+          "name": "5V",
+          "x": 8.43,
+          "y": 11.43
+        }
+      ],
+      "pitch": 2.54,
+      "rowSpacing": 22.86,
+      "pinHoleDiameter": 1.0
+    },
+    "obj": {
+      "src": "helpers/mesh-controllers.js",
+      "key": "605601e8c7f820c50b50072f"
+    }
+  },
+  "electronics_gy271_qmc5883l": {
+    "name": "GY-271 \u00b7 QMC5883L digital 3-axis compass",
+    "facetName": "Sensors",
+    "spec": "15 \u00d7 14 \u00d7 3.3 mm \u00b7 3.3\u20135 V \u00b7 I\u00b2C 0x0D \u00b7 HW-246",
+    "description": "Three-axis magnetic field sensor with five solder pads and printed axis markers. Keep the compass away from steel fasteners, magnets, motors and high-current wiring.",
+    "previewRotation": [
+      8,
+      0,
+      20
+    ],
+    "source": "https://www.vipitec.de/produkt/gy-271-digitaler-3-achsen-kompass-3-3-5-v-i2c-qmc5883l_06-0002-00004A",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and vipitec product dimensions",
+    "license": "Mesh notes",
+    "changes": "Loose headers omitted. Pad centers, hole diameters, package heights, markings and traces are illustrative. Verify fit on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.62,
+      "holes": [],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -5.88,
+          "y": 5.08
+        },
+        {
+          "name": "GND",
+          "x": -5.88,
+          "y": 2.54
+        },
+        {
+          "name": "SCL",
+          "x": -5.88,
+          "y": 0.0
+        },
+        {
+          "name": "SDA",
+          "x": -5.88,
+          "y": -2.54
+        },
+        {
+          "name": "DRDY",
+          "x": -5.88,
+          "y": -5.08
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "834d5b46afbb9224d5e8fe24"
+    }
+  },
+  "electronics_433mhz_transmitter": {
+    "name": "433 MHz transmitter \u00b7 FS1000A",
+    "pairedWith": "electronics_433mhz_receiver",
+    "facet": "emitter",
+    "facetName": "Emitter",
+    "previewRotation": [
+      9,
+      0,
+      35
+    ],
+    "spec": "19 \u00d7 19 mm PCB \u00b7 TX \u00b7 433.92 MHz ASK pair",
+    "description": "Transmitter in the SigmaNortec 433MHz set. Sends on-off keyed data to the matching receiver. Three pins and an ANT pad.",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and SigmaNortec dimensions",
+    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
+    "license": "Mesh notes",
+    "licenseId": "radio_433",
+    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "ecc67d6580255a3d847a7046"
+    }
+  },
+  "electronics_433mhz_receiver": {
+    "name": "433 MHz receiver \u00b7 XY-MK-5V type",
+    "pairedWith": "electronics_433mhz_transmitter",
+    "facet": "electronics",
+    "facetName": "Sensors",
+    "previewRotation": [
+      -2,
+      1,
+      7
+    ],
+    "spec": "30 \u00d7 14 mm PCB \u00b7 RX \u00b7 433.92 MHz ASK pair",
+    "description": "Receiver in the SigmaNortec 433MHz set. Listens for the matching FS1000A transmitter. Four pins with two copies of DATA and an ANT pad.",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and SigmaNortec dimensions",
+    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
+    "license": "Mesh notes",
+    "licenseId": "radio_433",
+    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "594623f579f6a0c0a7afa4ff"
+    }
+  },
+  "electronics_sound_lm393": {
+    "name": "Sound Detection Sensor Module LM393",
+    "facet": "electronics",
+    "facetName": "Sensors",
+    "previewRotation": [
+      14,
+      0,
+      0
+    ],
+    "spec": "45 \u00d7 17 \u00d7 10 mm \u00b7 3.3\u20135 V \u00b7 digital OUT",
+    "description": "Three-pin electret microphone module with an adjustable sound threshold, LM393 comparator and power and trigger LEDs. OUT goes low on detection. Keep the microphone opening and adjustment screw accessible.",
+    "source": "https://www.dhm-online.com/en/arduino-modules/2060-sound-detection-sensor-module-arduino-pic-pi-lm393.html",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and DHM 08020248",
+    "license": "Mesh notes",
+    "changes": "Estimated PCB, \u00d83.26 mm clearance hole, markings and component layout. Verify the mounting position and header labels on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.45,
+      "diameter": 3.26,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          0.0,
+          -8.82
+        ]
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "aae97e97e50c460794ab4497"
+    }
+  },
+  "electronics_hw069_tm1637": {
+    "name": "HW-069 4-digit 7-segment display",
+    "facet": "emitter",
+    "facetName": "Emitter",
+    "spec": "TM1637 \u00b7 0.36 in \u00b7 red \u00b7 3.3\u20135 V \u00b7 42 \u00d7 24 mm PCB",
+    "description": "Four red seven-segment digits with a center colon and eight brightness levels. The right-angle header carries CLK, DIO, VCC and GND. The preview shows the 01:20 test pattern.",
+    "previewRotation": [
+      22,
+      3,
+      14
+    ],
+    "source": "https://electronicspanga.com/shop/hw-069-4-digit-digital-display-module-with-four-serial-driver-board-pack-and-7-segment-4-bits-0-36-inch-clock-red-anode-digital-tube/",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and HW-069 specifications",
+    "license": "Mesh notes",
+    "changes": "The header extends beyond the PCB. Hole centers, pin projection and component heights are estimated. Check your board before making a mount.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -3.6875,
+      "diameter": 2.6,
+      "fastener": "M2",
+      "holes": [
+        [
+          -21.65,
+          -10.0
+        ],
+        [
+          -21.65,
+          10.0
+        ],
+        [
+          16.35,
+          -10.0
+        ],
+        [
+          16.35,
+          10.0
+        ]
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "eb3054f7b7f75b1832670728"
+    }
+  },
+  "electronics_esp12e_esp8266": {
+    "name": "ESP-12E - ESP8266 WiFi Serial Module",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "ESP8266EX \u00b7 3.3 V \u00b7 22 pads \u00b7 2 mm pitch \u00b7 16 \u00d7 24 \u00d7 3 mm",
+    "description": "Bare Ai-Thinker ESP-12E Wi-Fi module with a PCB antenna and castellated contacts. Solder it onto a suitable carrier. Keep copper and metal away from the antenna.",
+    "previewRotation": [
+      15,
+      0,
+      36
+    ],
+    "source": "https://www.berrybase.de/en/detail/019234a3c10d704bbe636b8f7ac099e8",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and Ai-Thinker ESP-12E datasheet",
+    "license": "Mesh notes",
+    "changes": "Uses the Ai-Thinker 16 \u00d7 24 mm footprint. BerryBase lists 17 \u00d7 12 mm. Shield, pad and antenna details are approximate. Verify the footprint on your revision.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-controllers.js",
+      "key": "b9bb8bdfc17587f084f6038d"
+    }
+  },
+  "electronics_ads1115": {
+    "name": "ADS1115 ADC ultra-compact 16-precision ADC module",
+    "facetName": "Sensors",
+    "spec": "16-bit \u00b7 4 channels \u00b7 I\u00b2C \u00b7 8\u2013860 SPS \u00b7 27.5 \u00d7 17 \u00d7 2.5 mm",
+    "description": "ADS1115 analog-to-digital converter with programmable gain. Read four single-ended inputs or two differential pairs over I\u00b2C.",
+    "previewRotation": [
+      -10,
+      0,
+      34
+    ],
+    "source": "https://www.hestore.eu/en/prod_getfile.php?id=16090#page=2",
+    "credit": "Deck2000 \u00b7 Original geometry based on the supplied photo and HESTORE ADS1115-M drawing",
+    "license": "Mesh notes",
+    "changes": "Bare pads as pictured. Pad bores, traces, component details and silkscreen are approximate. Check spacing on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.22,
+      "diameter": 3,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -11.43,
+          6
+        ],
+        [
+          11.43,
+          6
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VDD",
+          "x": -11.43,
+          "y": -6.7
+        },
+        {
+          "name": "GND",
+          "x": -8.89,
+          "y": -6.7
+        },
+        {
+          "name": "SCL",
+          "x": -6.35,
+          "y": -6.7
+        },
+        {
+          "name": "SDA",
+          "x": -3.81,
+          "y": -6.7
+        },
+        {
+          "name": "ADDR",
+          "x": -1.27,
+          "y": -6.7
+        },
+        {
+          "name": "ALRT",
+          "x": 1.27,
+          "y": -6.7
+        },
+        {
+          "name": "A0",
+          "x": 3.81,
+          "y": -6.7
+        },
+        {
+          "name": "A1",
+          "x": 6.35,
+          "y": -6.7
+        },
+        {
+          "name": "A2",
+          "x": 8.89,
+          "y": -6.7
+        },
+        {
+          "name": "A3",
+          "x": 11.43,
+          "y": -6.7
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.1
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "1cf380dfad8b5e4f1a305879"
+    }
+  },
+  "electronics_hc_sr501": {
+    "name": "HC-SR501 PIR Sensor Motion Detection",
+    "facetName": "Sensors",
+    "spec": "PIR \u00b7 3.3 V OUT \u00b7 \u00d823 mm lens \u00b7 32.34 \u00d7 24.03 \u00d7 24.66 mm",
+    "description": "Passive infrared motion sensor. Keep the faceted lens exposed and leave clearance behind the PCB for the header, delay and sensitivity controls.",
+    "previewRotation": [
+      -21,
+      0,
+      -12
+    ],
+    "source": "https://www.rasppishop.de/PIR-Infrarot-Bewegungssensor-PIR-Sensor-HC-SR501",
+    "credit": "Deck2000 \u00b7 Original procedural geometry based on the supplied photo and RasppiShop dimensions",
+    "license": "Mesh notes",
+    "changes": "Lens facets, underside layout, PCB thickness and header position are illustrative. Verify fit and polarity on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -3.33,
+      "diameter": 2,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -14,
+          0
+        ],
+        [
+          14,
+          0
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": 2.54,
+          "y": -9.98
+        },
+        {
+          "name": "OUT",
+          "x": 0.0,
+          "y": -9.98
+        },
+        {
+          "name": "GND",
+          "x": -2.54,
+          "y": -9.98
+        }
+      ],
+      "pitch": 2.54
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "27b02c391c09245df0121ac7"
     }
   }
 };

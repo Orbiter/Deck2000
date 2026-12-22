@@ -96,7 +96,7 @@ def generate():
     path = ROOT / 'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
-        name=NAME, facetName='Electronics', spec='PCB 45.5 × 20.3 mm · 40 kHz',
+        name=NAME, facetName='Sensors', spec='PCB 45.5 × 20.3 mm · 40 kHz',
         previewRotation=[8, 0, 10],
         description='Joy-IT SEN-US01 with two ultrasonic transducers and a four-pin right-angle header. '
                     'Pin order is VCC, TRIG, ECHO, GND.',

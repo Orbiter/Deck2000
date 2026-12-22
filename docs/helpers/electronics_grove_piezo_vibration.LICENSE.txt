@@ -1,0 +1,15 @@
+Grove - Piezo Vibration Sensor (Seeed Studio 101020031)
+
+Original procedural geometry by Deck2000 in tools/grove_piezo.py.
+See the project terms for reuse. No supplier CAD or artwork is embedded.
+
+The supplied photo and Seeed Studio documentation inform the layout.
+https://wiki.seeedstudio.com/Grove-Piezo_Vibration_Sensor/
+https://wiki.seeedstudio.com/Grove_System/
+https://www.robotshop.com/products/seeedstudio-grove-piezo-vibration-sensor
+
+The 40 × 20 mm nominal board has three projecting mounting tabs. The
+model estimates the holes at Ø2.2 mm and the assembled height at 11.5 mm.
+Connectors, solder joints, markings and component placement are approximate.
+J1 faces up at the -X end. J2 is at +X. The removable LDT0-028 element and
+leads are omitted as in the reference photo. Allow for them in a housing.

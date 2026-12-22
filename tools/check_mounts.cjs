@@ -12,14 +12,49 @@ const {catalog, references, mounts, mechanics, models, DeckMechanics} = vm.runIn
     'mounts:DeckMounts, mechanics:mechanicsCatalog, models:modelCatalog, DeckMechanics})'
 ].join('\n'));
 const parts = new Map(catalog.parts.entries.map(item=>[item.id,item]));
-const helpers = new Map(catalog.helpers.entries.map(item=>[item.id,item]));
+const helpers = new Map([...catalog.construction.entries,...catalog.electronics.entries].map(item=>[item.id,item]));
+assert.equal(helpers.size,Object.keys(references).length);
+assert.equal(helpers.size,catalog.construction.entries.length+catalog.electronics.entries.length);
+// The standalone view and its download share the detailed thread geometry.
+// Assembly joints keep their lightweight, nominal fit envelopes.
+for (const item of catalog.construction.entries.filter(entry=>entry.groups.includes('screw'))) {
+  const {obj,detailObj} = references[item.id];
+  const file = item.files.obj;
+  const original = ['insert_m3_5p7','aluminium-struts_10x10_washer_m3'].includes(item.id);
+  assert.equal(!!detailObj,!original,item.id+' thread mesh');
+  assert.equal(file.encoded,detailObj || obj,item.id+' download');
+  assert.equal(file.layers[0].encoded,file.encoded,item.id+' preview');
+  assert.ok(file.layers[0].instance.fastener,item.id+' metal finish');
+}
+const strutFasteners = ['bolt_square_m3_06','bolt_square_m3_10','bolt_square_m3_12',
+  'bolt_square_m3_20','bolt_square_m3_25','bolt_wing_m3_06','nut_slot_m3'];
+for (const id of strutFasteners) {
+  const item = helpers.get('aluminium-struts_10x10_'+id);
+  assert.deepEqual([...item.groups],['aluminium-struts','screw'],id+' facets');
+}
+const standoff = helpers.get('aluminium-struts_10x10_spacer_m3');
+assert.deepEqual([...standoff.groups],['screw']);
+assert.equal(standoff.facetName,'Screws & Nuts');
+for (const model of catalog.models.entries) {
+  for (const {instance,encoded} of model.files.json.layers) {
+    const ref = references[instance.helper];
+    if (ref?.detailObj) assert.equal(encoded,ref.obj,model.id+' assembly '+instance.helper);
+  }
+}
+for (const library of [catalog.construction,catalog.electronics]) {
+  assert.deepEqual([...library.formats],['obj']);
+  for (const item of library.entries) assert.equal(item.href,'#view='+library.key+'&helper='+item.id);
+}
 const connected = new Set();
+const usbSockets = catalog.electronics.entries.filter(item =>
+  references[item.id].placement?.mount === 'mount_usb-a_030_040_03');
+assert.deepEqual(Array.from(usbSockets,item=>item.id),['electronics_usb_a_2_wire']);
 
 function checkPair(from, to) {
   for (const [source, target] of [[from,to],[to,from]]) {
     const item = helpers.get(source) || parts.get(source);
     assert.ok(item, 'Unknown entry '+source);
-    const href = (helpers.has(target) ? '#view=helpers&helper=' : '#view=parts&part=')+target;
+    const href = helpers.get(target)?.href || '#view=parts&part='+target;
     const matches = item.links?.filter(([label,url])=>label && url===href);
     assert.equal(matches?.length,1,source+' should link once to '+target);
   }
@@ -27,6 +62,7 @@ function checkPair(from, to) {
 }
 
 for (const [id,{placement:p}] of Object.entries(references)) {
+  assert.deepEqual(Object.keys(helpers.get(id).files), ['obj'], id+' should be OBJ only');
   if (!p) continue;
   if (p.guard) {
     assert.equal(references[p.guard].placement.matrix,id);
@@ -37,11 +73,6 @@ for (const [id,{placement:p}] of Object.entries(references)) {
     assert.ok(model?.bill.helpers.some(item => item.id === id),id+' missing from '+modelId);
     assert.ok(helpers.get(id).links.some(([,url]) => url === '#view=models&model='+modelId),
               id+' missing frame link');
-  }
-  if (p.fitFor) {
-    assert.ok(!parts.has(id) && helpers.get(id).files.stl, id+' should be a printable helper only');
-    assert.equal(p.mount,references[p.fitFor].placement.mount);
-    checkPair(id,p.fitFor);
   }
   for (const part of Object.keys(p.relatedParts || {})) checkPair(id,part);
   for (const option of p.mounts || (p.mount ? [p] : [])) {
@@ -136,13 +167,15 @@ for (const size of [40,60]) {
   assert.deepEqual(seats(0),[5,15,size-15,size-5]);
   assert.deepEqual(seats(size),[15,size-15]);
 }
-// Both frames use the same full-height tabs. Check the installed hardware
+// All Deck 9 frames use the same full-height tabs. Check the installed hardware
 // and the screw choice the editor offers when refitting one rail.
-for (const id of ['deck9','rat01-deck']) {
+for (const id of ['deck9','deck9-case','rat01-deck']) {
   const model = models[id];
   const rails = model.instances.filter(item=>item.part==='mount_deck9_side_040_160_019');
   assert.equal(rails.length,2,id);
   const installed = DeckMechanics.resolve(model,mechanics);
+  assert.equal(installed.issues.length,0,id);
+  const enclosed = id === 'deck9-case';
   for (const rail of rails) {
     const onRail = joint=>joint.through.instance===rail.id;
     const joints = installed.connections.filter(onRail);
@@ -154,7 +187,48 @@ for (const id of ['deck9','rat01-deck']) {
     }
     const loose = {...model,mechanics:{version:1,joints:model.mechanics.joints.filter(j=>!onRail(j))}};
     const choices = DeckMechanics.candidates(DeckMechanics.resolve(loose,mechanics),rail.id,mechanics);
-    assert.equal(DeckMechanics.aligned(choices).filter(onRail).length,4,id);
+    assert.equal(DeckMechanics.aligned(choices).filter(onRail).length,joints.length,id);
+  }
+  if (enclosed) {
+    const original = models.deck9.instances;
+    for (const item of original.filter(i=>i.part))
+      assert.deepEqual(model.instances.find(i=>i.id===item.id),item);
+    for (const [id,support] of [['pi','left-wall'],['battery','right-wall'],['monitor','tray']]) {
+      const board = mounts.analyze(model.instances,id,mechanics,references);
+      assert.ok(board.matches.some(m=>m.distance<1e-5 && m.target.body.item.id===support),id);
+    }
+    const lifted = DeckMechanics.connected('floor',installed.connections);
+    // Both ends accept the same center modules. Each print can be removed
+    // independently without unfastening either neighbour.
+    const swapped = structuredClone(model);
+    const centers = swapped.instances.filter(i=>i.id==='front-center' || i.id==='rear-center');
+    assert.equal(centers.length,2);
+    [centers[0].part,centers[1].part] = [centers[1].part,centers[0].part];
+    assert.equal(DeckMechanics.resolve(swapped,mechanics).issues.length,0);
+    for (const end of ['front','rear']) for (const side of ['left','center','right']) {
+      const panel = end+'-'+side;
+      const bolts = installed.connections.filter(c=>c.through.instance===panel);
+      assert.equal(bolts.length,2,panel);
+      assert.ok(bolts.every(c=>c.screw==='screw_m3_06' && c.grip===2));
+      const targets = bolts.map(c=>c.seat.instance);
+      assert.deepEqual(Array.from(targets).sort(),side==='center' ? ['floor','floor'] : ['floor',side+'-wall']);
+    }
+    const links = model.instances.filter(i=>i.part==='connector_pad_25_10_03');
+    assert.equal(links.length,4);
+    for (const link of links) {
+      const joints = installed.connections.filter(c=>c.through.instance===link.id);
+      assert.equal(joints.length,2);
+      assert.ok(joints.every(c=>c.screw==='screw_m3_06' && Math.abs(c.axis[0])===1 && c.engagement===3));
+      assert.ok(joints.some(c=>c.seat.port.startsWith('bracket-')));
+      assert.ok(joints.some(c=>c.seat.instance.endsWith('-wall')));
+    }
+    for (const item of model.instances.filter(i=>i.part && !original.some(o=>o.id===i.id))) {
+      if (item.id !== 'floor' && !links.includes(item)) assert.match(item.part,/^plate_face-a_.*_040_/);
+      assert.ok(item.part && !item.variant && lifted.has(item.id),item.id);
+    }
+    for (const key of ['left','right','upper','lower']) assert.ok(lifted.has(key),key);
+    const {issues} = mounts.analyze(model.instances,'floor',mechanics,references,installed.connections);
+    assert.equal(issues.length,0,JSON.stringify(issues));
   }
 }
 // All three Deck 9 seats must coexist. Reversing the tray in space must

@@ -61,7 +61,7 @@ def bores(name, profile, holes):
 def join(i, through, target, seat):
     joints.append(dict(id=f'corner-{i}-{through}',kind='insertScrew',
                        through=dict(instance=f'corner-{i}',port=through),
-                       seat=dict(instance=target,port=seat),insert='insert_m3_04',screw='screw_m3_06'))
+                       seat=dict(instance=target,port=seat),insert='insert_m3_5p7',screw='screw_m3_06'))
 
 
 def corner(angle, gap):
@@ -136,7 +136,7 @@ def carrier():
             key = f'vest-{sign+1}-{37+y}'
             belly[key] = (sign*20,y,78)
             joints.append(dict(id=key,kind='insertScrew',through=dict(instance='carrier',port=key),
-                               seat=dict(instance='breast',port=key),insert='insert_m3_04',screw='screw_m3_06'))
+                               seat=dict(instance='breast',port=key),insert='insert_m3_5p7',screw='screw_m3_06'))
     # Short standoffs bridge the cable openings. The long IMU edge is
     # transverse and its data pads are accessible from the front.
     deck += box(0,-21.9,75,22,6,3)
@@ -430,7 +430,7 @@ def backplate(hood):
             key = side+'-'+end
             joints.append(dict(id='head-cover-'+key,kind='insertScrew',
                                through=dict(instance='head-cover',port=key),
-                               seat=dict(instance='head-shell',port=key),insert='insert_m3_04',screw='screw_m3_06'))
+                               seat=dict(instance='head-shell',port=key),insert='insert_m3_5p7',screw='screw_m3_06'))
     for stem,solid,profile,y in [('chick_helmet_114_086_88',hood,'seat-m3',40),(name,plate,'pass-m3',43)]:
         center,_ = dimensions(solid)
         ports[stem] = [dict(profile=profile,inward=[0,-1,0],

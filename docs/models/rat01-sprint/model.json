@@ -42,14 +42,14 @@
       "position": [
         -10,
         -71.4,
-        2
+        2.85
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -72,14 +72,14 @@
       "position": [
         10,
         -71.4,
-        2
+        2.85
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -533,14 +533,14 @@
       "position": [
         -18,
         -38,
-        84
+        84.85
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -563,14 +563,14 @@
       "position": [
         18,
         -38,
-        84
+        84.85
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -608,14 +608,14 @@
       "position": [
         -40,
         0,
-        113
+        112.15
       ],
       "rotation": [
         180,
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -638,14 +638,14 @@
       "position": [
         -30,
         0,
-        113
+        112.15
       ],
       "rotation": [
         180,
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -668,14 +668,14 @@
       "position": [
         30,
         0,
-        113
+        112.15
       ],
       "rotation": [
         180,
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -698,14 +698,14 @@
       "position": [
         40,
         0,
-        113
+        112.15
       ],
       "rotation": [
         180,
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -771,7 +771,7 @@
       "id": "lid-front-left-socket",
       "position": [
         -20,
-        -72.5,
+        -71.65,
         75
       ],
       "rotation": [
@@ -779,7 +779,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -816,7 +816,7 @@
       "id": "front-left-insert-5",
       "position": [
         -35,
-        -73,
+        -72.15,
         5
       ],
       "rotation": [
@@ -824,7 +824,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -846,7 +846,7 @@
       "id": "front-left-insert-25",
       "position": [
         -35,
-        -73,
+        -72.15,
         25
       ],
       "rotation": [
@@ -854,7 +854,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -891,7 +891,7 @@
       "id": "lid-front-right-socket",
       "position": [
         20,
-        -72.5,
+        -71.65,
         75
       ],
       "rotation": [
@@ -899,7 +899,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -936,7 +936,7 @@
       "id": "front-right-insert-5",
       "position": [
         35,
-        -73,
+        -72.15,
         5
       ],
       "rotation": [
@@ -944,7 +944,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -966,7 +966,7 @@
       "id": "front-right-insert-25",
       "position": [
         35,
-        -73,
+        -72.15,
         25
       ],
       "rotation": [
@@ -974,7 +974,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1040,7 +1040,7 @@
       "id": "lid-rear-left-socket",
       "position": [
         -20,
-        72.5,
+        71.65,
         75
       ],
       "rotation": [
@@ -1048,7 +1048,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1085,7 +1085,7 @@
       "id": "rear-left-insert-5",
       "position": [
         -35,
-        73,
+        72.15,
         5
       ],
       "rotation": [
@@ -1093,7 +1093,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1115,7 +1115,7 @@
       "id": "rear-left-insert-25",
       "position": [
         -35,
-        73,
+        72.15,
         25
       ],
       "rotation": [
@@ -1123,7 +1123,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1160,7 +1160,7 @@
       "id": "lid-rear-right-socket",
       "position": [
         20,
-        72.5,
+        71.65,
         75
       ],
       "rotation": [
@@ -1168,7 +1168,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1205,7 +1205,7 @@
       "id": "rear-right-insert-5",
       "position": [
         35,
-        73,
+        72.15,
         5
       ],
       "rotation": [
@@ -1213,7 +1213,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1235,7 +1235,7 @@
       "id": "rear-right-insert-25",
       "position": [
         35,
-        73,
+        72.15,
         25
       ],
       "rotation": [
@@ -1243,7 +1243,7 @@
         0,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1383,7 +1383,7 @@
     {
       "id": "left-rail-0-seat",
       "position": [
-        -44,
+        -44.85,
         -40,
         66
       ],
@@ -1392,7 +1392,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1413,7 +1413,7 @@
     {
       "id": "left-rail-1-seat",
       "position": [
-        -44,
+        -44.85,
         0,
         66
       ],
@@ -1422,7 +1422,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1443,7 +1443,7 @@
     {
       "id": "left-rail-2-seat",
       "position": [
-        -44,
+        -44.85,
         40,
         66
       ],
@@ -1452,7 +1452,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1473,7 +1473,7 @@
     {
       "id": "left-wall-nose-20-seat",
       "position": [
-        -38,
+        -37.15,
         -70,
         20
       ],
@@ -1482,7 +1482,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1503,7 +1503,7 @@
     {
       "id": "left-wall-nose-60-seat",
       "position": [
-        -38,
+        -37.15,
         -70,
         60
       ],
@@ -1512,7 +1512,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1533,7 +1533,7 @@
     {
       "id": "left-wall-tail-20-seat",
       "position": [
-        -38,
+        -37.15,
         70,
         20
       ],
@@ -1542,7 +1542,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1563,7 +1563,7 @@
     {
       "id": "left-wall-tail-60-seat",
       "position": [
-        -38,
+        -37.15,
         70,
         60
       ],
@@ -1572,7 +1572,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1593,7 +1593,7 @@
     {
       "id": "left-wall-rim-0-seat",
       "position": [
-        -38,
+        -37.15,
         -60,
         5
       ],
@@ -1602,7 +1602,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1623,7 +1623,7 @@
     {
       "id": "left-wall-rim-1-seat",
       "position": [
-        -38,
+        -37.15,
         0,
         5
       ],
@@ -1632,7 +1632,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1653,7 +1653,7 @@
     {
       "id": "left-wall-rim-2-seat",
       "position": [
-        -38,
+        -37.15,
         60,
         5
       ],
@@ -1662,7 +1662,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1816,7 +1816,7 @@
     {
       "id": "right-rail-0-seat",
       "position": [
-        44,
+        44.85,
         -40,
         66
       ],
@@ -1825,7 +1825,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1846,7 +1846,7 @@
     {
       "id": "right-rail-1-seat",
       "position": [
-        44,
+        44.85,
         0,
         66
       ],
@@ -1855,7 +1855,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1876,7 +1876,7 @@
     {
       "id": "right-rail-2-seat",
       "position": [
-        44,
+        44.85,
         40,
         66
       ],
@@ -1885,7 +1885,7 @@
         90,
         0
       ],
-      "helper": "insert_m3_04",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1906,7 +1906,7 @@
     {
       "id": "right-wall-nose-20-seat",
       "position": [
-        38,
+        37.15,
         -70,
         20
       ],
@@ -1915,7 +1915,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1936,7 +1936,7 @@
     {
       "id": "right-wall-nose-60-seat",
       "position": [
-        38,
+        37.15,
         -70,
         60
       ],
@@ -1945,7 +1945,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1966,7 +1966,7 @@
     {
       "id": "right-wall-tail-20-seat",
       "position": [
-        38,
+        37.15,
         70,
         20
       ],
@@ -1975,7 +1975,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -1996,7 +1996,7 @@
     {
       "id": "right-wall-tail-60-seat",
       "position": [
-        38,
+        37.15,
         70,
         60
       ],
@@ -2005,7 +2005,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -2026,7 +2026,7 @@
     {
       "id": "right-wall-rim-0-seat",
       "position": [
-        38,
+        37.15,
         -60,
         5
       ],
@@ -2035,7 +2035,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -2056,7 +2056,7 @@
     {
       "id": "right-wall-rim-1-seat",
       "position": [
-        38,
+        37.15,
         0,
         5
       ],
@@ -2065,7 +2065,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -2086,7 +2086,7 @@
     {
       "id": "right-wall-rim-2-seat",
       "position": [
-        38,
+        37.15,
         60,
         5
       ],
@@ -2095,7 +2095,7 @@
         -90,
         0
       ],
-      "helper": "insert_m3_04_d4",
+      "helper": "insert_m3_5p7",
       "color": "#da9a42"
     },
     {
@@ -2213,7 +2213,7 @@
           "instance": "front",
           "port": "left-a"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2227,7 +2227,7 @@
           "instance": "front",
           "port": "left-b"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2241,7 +2241,7 @@
           "instance": "front-left-post",
           "port": "xp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2255,7 +2255,7 @@
           "instance": "front-left-post",
           "port": "xp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2269,7 +2269,7 @@
           "instance": "front",
           "port": "right-a"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2283,7 +2283,7 @@
           "instance": "front",
           "port": "right-b"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2297,7 +2297,7 @@
           "instance": "front-right-post",
           "port": "xp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2311,7 +2311,7 @@
           "instance": "front-right-post",
           "port": "xp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2325,7 +2325,7 @@
           "instance": "rear",
           "port": "right-a"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2339,7 +2339,7 @@
           "instance": "rear",
           "port": "right-b"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2353,7 +2353,7 @@
           "instance": "rear-left-post",
           "port": "xp-3"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2367,7 +2367,7 @@
           "instance": "rear-left-post",
           "port": "xp-4"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2381,7 +2381,7 @@
           "instance": "rear",
           "port": "left-a"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2395,7 +2395,7 @@
           "instance": "rear",
           "port": "left-b"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2409,7 +2409,7 @@
           "instance": "rear-right-post",
           "port": "xp-2"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       },
       {
@@ -2423,7 +2423,7 @@
           "instance": "rear-right-post",
           "port": "xp-1"
         },
-        "insert": "insert_m3_04",
+        "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
       }
     ]

@@ -1,0 +1,18 @@
+HC-SR501 PIR Sensor Motion Detection
+
+Original procedural mesh by Deck2000 in tools/hc_sr501.py. See project
+terms for reuse. No third-party CAD files or images are included.
+
+The supplied photo and RasppiShop listing identify the sensor and give
+the 32.34 × 24.03 × 24.66 mm envelope, 23 mm lens and 2 mm mounting holes
+on 28 mm centers. The OBJ is centered on the complete module.
+https://www.rasppishop.de/PIR-Infrarot-Bewegungssensor-PIR-Sensor-HC-SR501
+
+Component layout and pin order reference
+https://smartxpwiki.ewi.utwente.nl/lib/exe/fetch.php?media=hc-sr501_passive_infrared_pir_motion_sensor.pdf
+
+The dome faces +Z. Looking at the rear with the trimmers at the top,
+the bottom row reads VCC, OUT, GND from left to right. Pin coordinates
+are in the lens-side frame. The faceted lens is a visual approximation.
+PCB thickness, contact positions, component sizes and silkscreen are
+estimates. Verify clearance, pin order and settings on your own board.

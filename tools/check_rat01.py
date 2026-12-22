@@ -70,11 +70,11 @@ def check_bolt(parts,key,s,seat,y,z,length,head,bearing,target):
 
 
 def check_anchor(parts,key,body,s,diameter):
-    """The full insert length must be surrounded by the intended rack or pan."""
+    """Check for supporting material around the screw engagement zone."""
     lo,hi = np.reshape(parts[key].bounding_box(),(2,3))
     x,y,z = (lo+hi)/2
-    assert np.isclose(hi[0]-lo[0],4),key
-    ring = cyl(0,0,-2,diameter/2+.2,4).rotate((0,90*s,0)).translate((x,y,z))
+    assert np.isclose(hi[0]-lo[0],5.7),key
+    ring = cyl(0,0,-2.85,diameter/2+.2,4).rotate((0,90*s,0)).translate((x,y,z))
     assert (parts[body] ^ ring).volume() > 9.5,(key,body)
 
 
@@ -123,7 +123,7 @@ def check_glide(parts,packed):
         screw = parts['glide-'+side+'-screw']
         insert = parts['glide-'+side+'-insert']
         assert np.allclose(screw.bounding_box(),[x-3,-74.4,-2.8,x+3,-68.4,4])
-        assert np.allclose(insert.bounding_box(),[x-1.9,-73.3,0,x+1.9,-69.5,4])
+        assert np.allclose(insert.bounding_box(),[x-2.3,-73.7,0,x+2.3,-69.1,5.7],atol=1e-5)
         assert (screw.translate((0,0,.05)) ^ glide).volume() > .5
         assert (cyl(x,-71.4,0,2.1,4) ^ floor).volume() > 9.5
         assert (cyl(x,-71.4,0,1.85,4.8) ^ floor).volume() < .001
@@ -147,12 +147,12 @@ def check_walls(name, bodies, chassis):
         depth = sum(thickness for _,thickness in stack)
         assert insert not in used and screw not in used, screw
         used.update((insert,screw))
-        assert assets[insert]==('insert_m3_04' if pilot==3.8 else 'insert_m3_04_d4'),insert
+        assert assets[insert]=='insert_m3_5p7',insert
         head = {'screw_m3_06':3, 'screw_m3_06_slim':.8, 'screw_m3_10':3}[assets[screw]]
-        for key,lo,hi in [(screw,-depth-head,4),(insert,0,4)]:
+        for key,lo,hi in [(screw,-depth-head,4),(insert,0,5.7)]:
             bounds = np.reshape(chassis[key].bounding_box(),(2,3))
             assert np.allclose(bounds.mean(axis=0),start+direction*(lo+hi)/2),key
-            assert np.allclose(np.sort((bounds-start)@direction),[lo,hi]),key
+            assert np.allclose(np.sort((bounds-start)@direction),[lo,hi],atol=1e-5),key
         offset = -depth
         for layer,thickness in stack:
             # 3.3 mm clear all the way through, surrounded by continuous material.
@@ -356,7 +356,7 @@ def check_wall_sample(parts):
         assert (piece-parts[key]).volume()<.001,(key,'test print mismatch')
     for key in ('right-rail-2-bolt','right-rail-2-seat','right-wall-tail-60-bolt','right-wall-tail-60-seat'):
         for part in samples.values():
-            assert (part ^ parts[key]).volume() < .1,key
+            assert (part ^ parts[key]).volume() < .001 or (key.endswith('-seat') and insert_contact(parts[key],part)),key
 
 
 def check_locks(name,lid,chassis):
@@ -392,6 +392,7 @@ def check_locks(name,lid,chassis):
         assert (cap-clamp).volume() < .001
         assert np.isclose(abs(y),76.5)
         assert (part ^ roof.translate((0,0,2))).volume() > 1, (name,key,'no engagement')
+        socket -= radial(68,1.52,7)  # Thread engagement with the smooth screw envelope.
         assert (part ^ socket).volume() < .001
         assert (spring ^ (wall+part)).volume() < .001
         assert (cap ^ part.translate((0,sign*4,0))).volume() > 2
@@ -405,8 +406,28 @@ def check_locks(name,lid,chassis):
         assert np.isclose(abs(screw.bounding_box()[1 if sign>0 else 4]),75.65)
 
 
+def insert_contact(insert, other):
+    """Only allow the coaxial screw or the surrounding host in a layout preview."""
+    lo, hi = np.reshape(insert.bounding_box(), (2,3))
+    axis = int(np.argmax(hi-lo))
+    assert np.isclose(hi[axis]-lo[axis], 5.7)
+    rotation = [(0,90,0),(90,0,0),(0,0,0)][axis]
+    def gauge(r, z=-2.85, length=5.7):
+        return cyl(0,0,z,r,length).rotate(rotation).translate((lo+hi)/2)
+    # A smooth M3 shank can intersect the internal thread crests only.
+    if ((insert ^ other) - gauge(1.52)).volume() < .001:
+        return True
+    # The uninstalled knurl interferes with its host. Check that the host
+    # surrounds the bore and that the screw's path remains clear.
+    # Probe 4 mm from the wide end, the longest screw reach in these layouts.
+    entry = -2.85 if (insert ^ (gauge(2.3,-2.85,1)-gauge(2.1,-2.85,1))).volume() > .1 else -1.15
+    ring = gauge(2.3,entry,4) - gauge(2.08,entry,4)
+    return (ring ^ other).volume() > .95*ring.volume() and (gauge(1.5,entry,4) ^ other).volume() < .001
+
+
 def check_pairs(assembly, inserts):
-    # Check every pair, allowing the small polygonal press fit of the inserts.
+    if inserts:
+        print(f'Layout only: {len(inserts)} insert locations. Seat modifications required before installation.')
     for key,part in assembly.items():
         lo,hi = np.reshape(part.bounding_box(), (2,3))
         for other,fixed in assembly.items():
@@ -415,8 +436,14 @@ def check_pairs(assembly, inserts):
             a,b = np.reshape(fixed.bounding_box(), (2,3))
             if (lo >= b-.0001).any() or (a >= hi-.0001).any():
                 continue
-            tolerance = .1 if key in inserts or other in inserts else .001
-            assert (part ^ fixed).volume() <= tolerance, (key,other)
+            if (part ^ fixed).volume() <= .001:
+                continue
+            if key in inserts and other not in inserts:
+                assert insert_contact(part,fixed), (key,other)
+            elif other in inserts and key not in inserts:
+                assert insert_contact(fixed,part), (key,other)
+            else:
+                raise AssertionError((key,other))
 
 
 def check_decor(folder, root, pieces):
@@ -496,18 +523,18 @@ def check_instrument(name, bodies, pieces, folder, extra):
         insert = pieces[key+'-insert']
         screw = pieces[key+'-screw']
         low, high = np.reshape(insert.bounding_box(),(2,3))
-        assert np.allclose((low+high)/2, [x+18*sign,y,z-8])
+        assert np.allclose((low+high)/2, [x+18*sign,y,z-7.15])
         assert (panel ^ screw).volume() < .001
-        assert (insert ^ blank).volume() < .1
+        assert insert_contact(insert,blank)
     module = {prefix+suffix for suffix in ('-pod','-display','-bezel')}
     for key in module:
         part = pieces[key]
         for other,m in pieces.items():
             if key != other:
-                assert (part ^ m).volume() < (.1 if other.endswith('-insert') else .001), (name,key,other)
+                assert (part ^ m).volume() < .001 or (other.endswith('-insert') and insert_contact(m,part)), (name,key,other)
     for key,m in pieces.items():
         if key not in module:
-            assert (blank ^ m).volume() < (.1 if key.endswith('-insert') else .001), (name,key)
+            assert (blank ^ m).volume() < .001 or (key.endswith('-insert') and insert_contact(m,blank)), (name,key)
     count = Counter(item['asset'] for item in bodies if item['asset'] not in (POD,BEZEL,OLED))
     count[BLANK] += 1
     for path in [folder/'bom-blank.csv', *extra]:

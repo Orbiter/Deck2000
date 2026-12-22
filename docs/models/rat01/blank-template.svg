@@ -42,9 +42,9 @@ text{font:3.5px system-ui,sans-serif;fill:#16202e}
 </g>
 <text x="20" y="146" class="mono">UNDERSIDE   /   6 mm STOCK</text>
 <text x="116" y="146" class="mono">TOP VIEW   /   CHASSIS</text>
-<text x="20" y="155">Cut 3 × 3 mm corners. Mark two Ø3.8 mm</text>
-<text x="20" y="161">blind pilots 36 mm apart. Stop at 4.6 mm.</text>
-<text x="20" y="167">Check the pilot size for your M3 × 4 inserts.</text>
+<text x="20" y="155">Cut 3 × 3 mm corners. Mark the two</text>
+<text x="20" y="161">centers 36 mm apart. Revise the stock.</text>
+<text x="20" y="167">M3 × 5.7 mm needs Ø4 × 6.7 mm seats.</text>
 <text x="116" y="155">Drill two Ø3.6 mm through holes.</text>
 <text x="116" y="161">For the OLED only, cut a 16 × 8 mm slot</text>
 <text x="116" y="167">12 mm behind center. Clip corners by 2 mm.</text>

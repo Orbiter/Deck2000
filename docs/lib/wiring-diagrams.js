@@ -17,6 +17,21 @@ const WiringDiagrams = (() => {
     const board=(k=key,n=device.name)=>part(k,n);
     const usb=(name='5 V USB')=>aux('usb',name);
     function sheet(label,left,right,wires,note) {
+      if (left===host && plan.channels && wires.some(w=>w.a===plan.channels[0])) {
+        const converter=aux('level','BSS138 converter');
+        const signals=plan.channels.map(pin=>wires.find(w=>w.a===pin));
+        directSheet('Power / ground',host,right,wires.filter(w=>!signals.includes(w)),note);
+        directSheet('Converter power',host,converter,[v(h.five,'HV'),v(h.v,'LV'),g(h.g,'GND')],
+          'Use USB power. Limit the total 3V3 load to 50 mA. Join all grounds.');
+        directSheet('5 V signals',host,converter,signals.map((w,i)=>link(w.a,'HV'+(i+1),w.color)),
+          'Connect the Nano signals to the HV side only. Leave channels 3 and 4 open.');
+        directSheet(label+' · 3.3 V',converter,right,signals.map((w,i)=>link('LV'+(i+1),w.b,w.color)),
+          'Connect the device signals to the LV side. Keep the power and ground wires in place.');
+        return;
+      }
+      directSheet(label,left,right,wires,note);
+    }
+    function directSheet(label,left,right,wires,note) {
       const paths=wires.map(({a,b,color,component})=>{
         if(!left.pins[a] || !right.pins[b] || !colors[color])
           throw Error(`${id} / ${h.name} / ${label}: ${left.name} ${a} → ${right.name} ${b}`);
@@ -56,8 +71,27 @@ const WiringDiagrams = (() => {
       sheet('Display',host,board('touch'),[v(h.five,'5V'),g(h.g,'GND'),cable('display','DSI')],
         'Fit the J1 plug across pins 2, 4 and 6. Pin 4 stays empty. '+(h.display==='DSI'?'15-to-15':'22-to-15')+' pin ribbon.');
     } else switch(key) {
+    case 'hw069_tm1637':
+      sheet('TM1637',host,board(),[link(h.a,'CLK','c'),link(h.b,'DIO'),v(h.nano?h.five:h.v,'VCC'),g(h.g,'GND')],
+        'Back view. Power VCC at '+(h.nano?'5':'3.3')+' V. CLK is the clock and DIO carries data in both directions.');
+      break;
+    case 'mp3_tf_16p':{
+      const player=board();
+      sheet('Player power',supply('4.2 V DC'),player,pair(1,7),
+        'Use a separate regulated supply. Allow for playback peaks above the 20 mA standby draw.');
+      sheet('UART',host,player,[link(h.tx,2),link(h.rx,3,'c'),g(h.g,7)],
+        'Cross TX and RX at 3.3 V. Join the controller ground to the player supply negative.');
+      sheet('Speaker',aux('speaker','Mono · 4 Ω · 3 W'),player,[link('A',6,'a'),link('B',8,'b')],
+        'Use the two speaker pads flanking GND. Keep both speaker wires off ground.');
+      break;
+    }
     case 'mpu6050_gy521':case 'hc_sr04':{
       const imu=key==='mpu6050_gy521', sensor=board(), divider=aux('divider','ECHO divider');
+      if (h.nano && !imu) {
+        sheet('Pulse · 5 V',host,sensor,[v(h.five,'VCC'),g(h.g,'GND'),link(h.a,'TRIG'),link(h.b,'ECHO','c')],
+          'Classic 5 V Nano only. Configure D9 as the trigger output and D10 as the echo input.');
+        break;
+      }
       sheet(imu?'I²C':'Trigger',host,sensor,[
         ...(h.five?[v(h.five,'VCC')]:[]),g(h.g,'GND'),
         ...(imu?[link(h.scl,'SCL','c'),link(h.sda,'SDA')]:[link(h.a,'TRIG')])],
@@ -70,6 +104,65 @@ const WiringDiagrams = (() => {
       }
       break;
     }
+    case 'hc_sr501':{
+      const pir=board();
+      sheet('Motion input',host,pir,[...(h.five?[v(h.five,'VCC')]:[]),link(h.a,'OUT'),g(h.g,'GND')],
+        h.five?'Supply VCC with 5 V. OUT rises to 3.3 V on motion. Allow 60 seconds to stabilize.':
+          'OUT rises to 3.3 V on motion. Use the external 5 V supply shown next for VCC.');
+      if(!h.five) sheet('Sensor power',supply('5 V DC'),pir,pair('VCC','GND'),
+        'Share ground with the controller. Connect +5 V only to PIR VCC. Allow 60 seconds to stabilize.');
+      break;
+    }
+    case 'sound_lm393':
+      sheet('Sound threshold',host,board(),[link(h.a,'OUT'),g(h.g,'GND'),v(h.nano?h.five:h.v,'VCC')],
+        'Use '+(h.nano?'5':'3.3')+' V on VCC. OUT falls LOW when the trigger LED lights. Adjust the blue trimmer.');
+      break;
+    case 'grove_piezo_vibration':
+      sheet('Digital input',host,board(),[link(h.a,'OUT','yellow'),v(h.nano?h.five:h.v,'VCC'),g(h.g,'GND')],
+        'Use '+(h.nano?'5':'3.3')+' V at J2. Leave white NC open. Plug the film into J1 and keep the tip free.');
+      break;
+    case 'ads1115':{
+      const adc=board();
+      sheet('I²C · 0x48',host,adc,i2c('VDD'),
+        'Use 3.3 V. Connect ADDR to GND before power-up. Leave ALRT and A1–A3 open.');
+      sheet('Test A0',aux('adc-divider','Test divider'),adc,
+        [v('high','VDD'),g('low','GND'),g('addr','ADDR'),link('mid','A0')],
+        'Keep the I²C wiring in place. Two equal resistors give about 1.65 V on A0.');
+      break;
+    }
+    case 'gy271_qmc5883l':
+      sheet('I²C · 0x0D',host,board(),i2c(),'Use 3.3 V. Leave DRDY open. Keep the module away from magnets and steel.');
+      break;
+    case 'bmp180_gy68':
+      sheet('I²C · 0x77',host,board(),i2c('3.3'),'Regulated 3.3 V to the 3.3 pad only. Leave VCC open on this GY-68 revision.');
+      break;
+    case 'bh1750_gy302':
+      sheet('I²C · 0x23',host,board(),i2c(),'Use 3.3 V. Leave ADDR open for 0x23. Keep the light sensor facing outward.');
+      break;
+    case 'max7219_8x8':{
+      const matrix=board(), dc=supply('External 5 V');
+      sheet('Matrix power',dc,matrix,pair('VCC','GND'),
+        'Use the DIN end. Allow 500 mA for one module. Leave the output row open.');
+      if (h.nano) {
+        sheet('5 V signals',host,matrix,[link(h.a,'DIN'),link(h.b,'CS','a'),link(h.c,'CLK','c'),g(h.g,'GND')],
+          'Classic Nano only. Add a 10 kΩ pull-down on each signal. Share ground with the supply.');
+      } else {
+        const level=buffer();
+        sheet('Buffer power',dc,level,[v('+',14),g('−',7),g('−',1),g('−',4),g('−',10)],
+          'Fit 100 nF across 14 and 7. Ground pins 1, 4 and 10 to enable three channels.');
+        sheet('Unused gate',dc,level,[v('+',13),g('−',12)],
+          'Disable the fourth gate. Leave output 11 disconnected.');
+        sheet('3.3 V signals',host,level,[link(h.a,2),link(h.b,5,'a'),link(h.c,9,'c'),g(h.g,7)],
+          'Fit a separate 10 kΩ pull-down from each input (2, 5, 9) to ground.');
+        sheet('5 V signals',level,matrix,[link(3,'DIN'),link(6,'CS','a'),link(8,'CLK','c')],
+          'Keep the power and ground wires connected. CS is the MAX7219 LOAD input.');
+      }
+      break;
+    }
+    case 'grove_lcd_16x2_white_blue':
+      sheet('I²C · 0x3E',host,board(),[g(h.g,'GND'),v(plan.vcc,'VCC'),link(h.sda,'SDA','white'),link(h.scl,'SCL','yellow')],
+        'Use '+plan.i2cVoltage+' V for the display and pull-ups. Match the four Grove leads by color and label.');
+      break;
     case 'vl53l0x':case 'ssd1306_096':case 'ina219':case 'pca9685':
       sheet('I²C',host,board(),i2c(key==='vl53l0x'?'VIN':'VCC'),'Use 3.3 V logic. Match the printed pin labels on your revision before applying power.');
       if(key==='ina219'){
@@ -94,6 +187,7 @@ const WiringDiagrams = (() => {
       sheet('CN1',host,board(),[g(h.g,'GND'),link(h.scl,'GPIO22','c'),link(h.sda,'GPIO27')],
         'Verify the CN1 labels. Leave 3V3 open. This requires the revision with GPIO22 on CN1.');
       sheet('TFT power',usb(),board(),[cable('usb','usb')],'Power the display separately over USB. Use I²C target firmware on the display.');break;
+    case 'hdmi_9inch_pcb800168_compact':
     case 'hdmi_9inch_pcb800168':{
       const driver=aux('driver','PCB800168'),lcd=board('lcd'),touch=aux('touchboard','Touch controller');
       sheet('HDMI',host,driver,[cable('hdmi','HDMI')],'Use HDMI input 2. A 9″ digitizer alone does not include this driver or an LCD.');
@@ -106,7 +200,7 @@ const WiringDiagrams = (() => {
     case 'motor_rds3218':{
       const joint=aux('jointServo',device.name);
       sheet('Servo signal',host,joint,[link(h.a,'PWM','a'),link(h.g,'GND','brown')],
-        'Check 3.3 V signal compatibility. Start unloaded at 50 Hz and 1500 µs.');
+        'Check '+(h.nano?'5':'3.3')+' V signal compatibility. Start unloaded at 50 Hz and 1500 µs.');
       sheet('Servo power',supply('5 V · 3 A'),joint,[v('+','+'),link('−','GND','brown')],
         'Use a separate supply. Connect its negative to controller ground.');
       break;
@@ -142,6 +236,39 @@ const WiringDiagrams = (() => {
       sheet('Check output',aux('meter','V DC'),board(),pair('+','−'),'Red probe in V, black in COM. Keep the output off the controller.');
       sheet('Optional I²C',host,board(),[v(h.v,'VIN'),g(h.g,'GND'),link(h.sda,'SDA','c'),link(h.scl,'SCL','yellow')],
         'Use the labeled STEMMA QT leads. Black GND, red VIN, blue SDA and yellow SCL.');break;
+    case '433mhz_transmitter':case '433mhz_receiver':{
+      const tx=key==='433mhz_transmitter', radio=board();
+      sheet('Radio power',supply('5 V DC'),radio,pair('VCC','GND'),
+        'Use regulated 5 V and a local 100 nF capacitor. Verify the header labels before powering up.');
+      if (h.nano) {
+        sheet(tx?'TX data':'RX data',host,radio,[link(h.a,'DATA'),g(h.g,'GND')],
+          tx?'Add 10 kΩ from DATA to GND. Keep the output LOW between bursts.':
+            'Classic 5 V Nano only. Configure the pin as an input. Leave the second DATA pin open.');
+      } else if (tx) {
+        sheet('TX control',host,buffer(),[link(h.a,2),g(h.g,7)],'Place 10 kΩ from pin 2 to ground. Use the same 5 V supply as the transmitter.');
+        bufferPower();
+        sheet('TX data',buffer(),radio,[link(3,'DATA')],'Use output 3 only. Keep the transmitter and buffer grounds connected.');
+      } else {
+        const level=aux('lvc1g17','SN74LVC1G17');
+        sheet('3.3 V input',host,level,[v(h.v,5),g(h.g,3),link(h.a,4)],
+          'Use a DBV adapter with 3.3 V supply. Output 4 drives the controller input. Leave pin 1 open.');
+        sheet('RX data',level,radio,[link(2,'DATA'),g(3,'GND')],
+          'Wire one DATA output to the 5 V tolerant input at pin 2. Leave the other DATA pin open.');
+      }
+      break;
+    }
+    case 'relay_5v_1ch':{
+      const driver=aux('tc4420','TC4420 · DIP-8'), dc=supply('External 5 V'), relay=board();
+      sheet('Control',host,driver,[link(h.a,2),g(h.g,4)],
+        'Use the non-inverting driver. Add 10 kΩ from pin 2 to ground. Leave pin 3 open.');
+      sheet('Driver power',dc,driver,[v('+',1),g('−',4)],
+        'Bridge 1–8, 4–5 and 6–7 as shown. Fit 1 µF between pins 1 and 4 at the chip.');
+      sheet('Relay power',dc,relay,pair('VCC','GND'),
+        'Use the same external 5 V as the driver. Keep the controller supply positive separate.');
+      sheet('Relay input',driver,relay,[link(7,'IN')],
+        'Join outputs 6 and 7 to IN. Test without a load. LOW may energize the relay.');
+      break;
+    }
     case 'tattu_450_2s':case 'd24v50f5':{
       const pack=key==='tattu_450_2s', buck=board('d24v50f5','D24V50F5');
       const cutoff=board('cutoff_2s','2S protection');
@@ -158,8 +285,9 @@ const WiringDiagrams = (() => {
     }
     case 'mt3608':case 'lm2596':
       sheet('DC input',supply(key==='mt3608'?'3.7 V DC':'12 V DC'),board(),pair('IN+','IN−'),'Leave the controller disconnected while adjusting the output.');
-      sheet('Measure',aux('meter','5.00 V DC'),board(),pair('OUT+','OUT−'),'Check the output with a meter and a dummy load. Turn off and discharge before wiring.');
-      sheet('5 V output',host,board(),[v(h.dcInput,'OUT+'),g(h.g,'OUT−')],'Unplug USB. Feed only the verified 5 V output to the labeled power input.');break;
+      sheet('Measure',aux('meter',h.bare?'3.30 V DC':'5.00 V DC'),board(),pair('OUT+','OUT−'),'Check the output with a meter and a dummy load. Turn off and discharge before wiring.');
+      sheet(h.bare?'3.3 V output':'5 V output',host,board(),[v(h.dcInput,'OUT+'),g(h.g,'OUT−')],
+        h.bare?'Use this verified 3.3 V output as the only supply rail in the following steps.':'Unplug USB. Feed only the verified 5 V output to the labeled power input.');break;
     case 'tp4056_usb_c':{
       const boost=aux('boost','5 V USB boost');
       sheet('Battery',aux('pack','Protected 1S'),board(),pair('B+','B−'),'Verify pack protection, polarity and charge current. Keep the load disconnected.');
@@ -168,6 +296,18 @@ const WiringDiagrams = (() => {
       powerUSB(boost);break;
     }
     default:throw Error('No circuit for '+id);
+    }
+    if(h.bare) {
+      const pull=(pin,color='v')=>link(pin,pin,color,'10 kΩ');
+      sheet('ESP power',host,aux('esp-power','3.3 V rail'),
+        [pull('RST'),pull('EN'),v(h.v,'VCC'),g(h.g,'GND')],
+        'Allow ≥500 mA plus peripherals. Fit 10 µF and 100 nF across VCC and GND at the module.');
+      sheet('Boot resistors',host,aux('esp-straps','Same 3.3 V rail'),
+        [pull('GPIO0'),pull('GPIO2'),pull('GPIO15','g')],
+        'For upload, ground GPIO0 while pulsing RST low. Release GPIO0 and reset after upload.');
+      sheet('3.3 V UART',host,aux('esp-uart','Serial adapter'),
+        [link('TXD','RX'),link('RXD','TX','c'),g(h.g,'GND')],
+        'Cross TX and RX. Share ground. Leave adapter power disconnected. Never use 5 V logic.');
     }
     return pages;
   }

@@ -70,7 +70,7 @@ def generate():
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
-        name=NAME, facetName='Electronics', spec='54 × 82 × 9 mm · 400 points',
+        name=NAME, facet='connector', facetName='Connector', spec='54 × 82 × 9 mm · 400 points',
         description='Half-size solderless breadboard with 30 numbered rows, 300 terminal holes and 100 power rail holes. The center channel separates the two banks for DIP chips.',
         previewRotation=[8, 0, 0], source=SOURCE,
         credit='Deck2000 · Original model of the 400-point MB-102 layout',

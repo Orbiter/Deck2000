@@ -46,6 +46,11 @@ const DeckMechanics = (() => {
     });
   }
 
+  // Layout references keep existing alignments visible without approving a physical fit.
+  function layoutOnly(pocket,insertId) {
+    return pocket.layoutInsert === insertId && pocket.accepts.length === 0;
+  }
+
   function fit(through,seat,screwId,insertId,library) {
     if (!through || !seat) return 'Missing part or port. Check variant and instance references.';
     if (through.ref.instance === seat.ref.instance) return 'A joint needs two separate components.';
@@ -53,9 +58,9 @@ const DeckMechanics = (() => {
     if (hole.kind !== 'clearance' || pocket.kind !== 'insertSeat') return 'Expected a clearance hole and an insert seat.';
     const screw = library.hardware[screwId], insert = library.hardware[insertId];
     if (screw?.kind !== 'screw' || insert?.kind !== 'insert') return 'Unknown or incompatible hardware.';
-    if (!pocket.accepts.includes(insertId) || insert.seatDiameter !== pocket.diameter ||
+    if (!layoutOnly(pocket,insertId) && (!pocket.accepts.includes(insertId) || insert.seatDiameter !== pocket.diameter ||
         insert.length > pocket.depth || (insert.minDepth ?? 0) > pocket.depth ||
-        (insert.minWall ?? 0) > (pocket.wallThickness ?? 0))
+        (insert.minWall ?? 0) > (pocket.wallThickness ?? 0)))
       return 'Insert does not fit the declared seat.';
     if (screw.thread !== insert.thread) return 'Screw and insert threads differ.';
     const thread = library.threads[screw.thread];
@@ -86,7 +91,7 @@ const DeckMechanics = (() => {
     if (!validFormat(model.mechanics)) throw Error('Invalid mechanics v1 joint data.');
     const ports = model.instances.flatMap(item => portsFor(item,library));
     const index = new Map(ports.map(p => [p.label,p]));
-    const used = new Set(), pieces = [], issues = [], connections = [];
+    const used = new Set(), pieces = [], issues = [], warnings = [], connections = [];
     for (const j of model.mechanics?.joints || []) {
       const through = index.get(portKey(j.through)), seat = index.get(portKey(j.seat));
       let error = fit(through,seat,j.screw,j.insert,library);
@@ -100,12 +105,18 @@ const DeckMechanics = (() => {
         continue;
       }
       const insert = library.hardware[j.insert], screw = library.hardware[j.screw];
+      const layout = layoutOnly(seat.profile,j.insert);
+      if (layout) {
+        const p = seat.profile;
+        warnings.push({id:j.seat.instance,message:seat.label+' · Layout only. Ø'+p.diameter+' × '+p.depth+
+          ' mm seat needs Ø'+insert.seatDiameter+' mm, depth ≥'+insert.minDepth+' mm and wall ≥'+insert.minWall+' mm.'});
+      }
       pieces.push(...hardware(j,through,seat,library));
-      connections.push({...j,origin:rounded(seat.position),axis:rounded(seat.axis),
+      connections.push({...j,layoutOnly:layout,origin:rounded(seat.position),axis:rounded(seat.axis),
         grip:through.profile.depth,engagement:Math.min(insert.length,screw.length-through.profile.depth),
         bottomClearance:seat.profile.depth-(screw.length-through.profile.depth)});
     }
-    return {ports,used,pieces,connections,issues};
+    return {ports,used,pieces,connections,issues,warnings};
   }
 
   function candidates(analysis,active,library) {
@@ -114,12 +125,13 @@ const DeckMechanics = (() => {
     for (const through of available.filter(p => p.profile.kind === 'clearance')) {
       for (const seat of available.filter(p => p.profile.kind === 'insertSeat')) {
         if (through.ref.instance !== active && seat.ref.instance !== active) continue;
-        for (const insert of seat.profile.accepts) for (const screw of Object.keys(library.hardware)) {
+        const inserts = seat.profile.layoutInsert ? [seat.profile.layoutInsert] : seat.profile.accepts;
+        for (const insert of inserts) for (const screw of Object.keys(library.hardware)) {
           if (fit(through,seat,screw,insert,library)) continue;
           const delta = seat.position.clone().sub(through.exit);
           if (seat.ref.instance === active) delta.negate();
           const joint = {kind:'insertScrew',through:through.ref,seat:seat.ref,insert,screw};
-          results.push({joint,through,seat,delta,distance:delta.length()});
+          results.push({joint,through,seat,delta,distance:delta.length(),layoutOnly:layoutOnly(seat.profile,insert)});
         }
       }
     }
