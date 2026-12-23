@@ -8,11 +8,8 @@ from variant_mesh import save_stl
 
 POD = 'mount_ssd1306_044_034_020'
 BEZEL = 'bezel_ssd1306_030_029_004'
-BLANK = 'plate_blank_044_034_006'
+BLANK = 'plate_blank_044_034_008'
 OLED = 'display_ssd1306_096'
-FRONT = -47
-SPRINT = -38
-MINI = -26
 SEAT = 9.35  # height of the inclined mounting plane at its center
 COS = sqrt(3)/2
 
@@ -61,14 +58,15 @@ def bezel():
 
 
 def blank_plate():
-    # A continuous face, with the same blind insert pockets as the cradle.
+    # Keep the 36 mm interface and the label field clear of both raised pads.
     plate = chamfer(0,0,0,44,34,6,3)
     for s in (-1,1):
-        plate -= cyl(s*18,0,-1,1.9,5.6)
+        plate += chamfer(s*18,0,5.8,8,12,2.2,2)
+        plate -= cyl(s*18,0,-1,2,7.8)
         for y in (-10,10):
             plate -= prism([(16*s,y-1),(20*s,y-2),(20*s,y),(16*s,y+1)],5.4,1)
     plate -= chamfer(0,0,5.55,28,21,1,2)
-    return plate,{6:ARMOR,5.55:GUN,5.4:GOLD}
+    return plate,{6:ARMOR,8:ARMOR,5.55:GUN,5.4:GOLD}
 
 
 def pad(lid,y,z):
@@ -96,19 +94,18 @@ def blank_list(folder):
     """Write the full shopping list for the no-display build."""
     with (folder/'bom.csv').open() as source, (folder/'bom-blank.csv').open('w') as dest:
         writer = csv.writer(dest,lineterminator='\n')
-        for row in csv.reader(source):
-            if row[3] == POD:
-                row[2:] = ['Blanking plate',BLANK,'Use the two instrument inserts and screws']
-            elif row[3] in (BEZEL,OLED) or row[2] in ('M1.6 × 6 low head screw','Four-pin cable with disconnect'):
-                continue
-            writer.writerow(row)
+        rows = [row for row in csv.reader(source) if row[3] not in (POD,BEZEL,OLED)
+                and row[2] not in ('M1.6 × 6 low head screw','Four-pin cable with disconnect')]
+        start = next(i for i,row in enumerate(rows) if row[0]=='Stock')
+        rows.insert(start,['Stock',1,'Blanking plate',BLANK,'Use the two instrument inserts and screws'])
+        writer.writerows(rows)
 
 
 def generate():
     for key, make, note in [
             (POD,cradle,'30° SSD1306 instrument cradle. Fit the bezel over the PCB. Two underside M3 insert seats on 36 mm centers.'),
             (BEZEL,bezel,'Protective SSD1306 bezel with a stepped viewing window. Four M1.6 × 6 screws secure it and the PCB to the 30° cradle.'),
-            (BLANK,blank_plate,'RAT-01 blanking plate. Replaces the complete display assembly on the same two M3 screws. Flat 28 × 21 mm label field.')]:
+            (BLANK,blank_plate,'Display blanking plate with reinforced Ø4 × 6.8 mm seats on 36 mm centers. Flat 28 × 21 mm label field.')]:
         part,planes = make()
         path = DOCS/'parts'/(key+'.obj')
         finish(path,part,note,planes)

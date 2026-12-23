@@ -75,18 +75,31 @@ const WiringDiagrams = (() => {
       sheet('TM1637',host,board(),[link(h.a,'CLK','c'),link(h.b,'DIO'),v(h.nano?h.five:h.v,'VCC'),g(h.g,'GND')],
         'Back view. Power VCC at '+(h.nano?'5':'3.3')+' V. CLK is the clock and DIO carries data in both directions.');
       break;
-    case 'mp3_tf_16p':{
-      const player=board();
+    case 'mp3_tf_16p':case 'hw104_pam8403':{
+      const player=board('mp3_tf_16p','MP3-TF-16P');
       sheet('Player power',supply('4.2 V DC'),player,pair(1,7),
         'Use a separate regulated supply. Allow for playback peaks above the 20 mA standby draw.');
       sheet('UART',host,player,[link(h.tx,2),link(h.rx,3,'c'),g(h.g,7)],
         'Cross TX and RX at 3.3 V. Join the controller ground to the player supply negative.');
-      sheet('Speaker',aux('speaker','Mono · 4 Ω · 3 W'),player,[link('A',6,'a'),link('B',8,'b')],
-        'Use the two speaker pads flanking GND. Keep both speaker wires off ground.');
+      if (key==='mp3_tf_16p') {
+        sheet('Speaker',aux('speaker','Mono · 4 Ω · 3 W'),player,[link('A',6,'a'),link('B',8,'b')],
+          'Use the two speaker pads flanking GND. Keep both speaker wires off ground.');
+        break;
+      }
+      const amp=board();
+      sheet('Amplifier power',amp,supply('5 V · 2 A'),[v('5V+','+'),g('5V−','−')],
+        'Use a separate regulated 5 V supply. Check polarity before connecting power.');
+      sheet('Stereo input',amp,player,[link('R',4,'a'),g('G',7),link('L',5,'c')],
+        'Use the stereo DAC outputs and common ground. Leave SPK1 and SPK2 open.');
+      for (const side of ['Left','Right']) {
+        sheet(side+' speaker',aux('stereo-speaker',side+' · 4 Ω · 3 W'),amp,
+          [link('+',side[0]+'+','a'),link('−',side[0]+'−','b')],
+          'Each speaker needs its own pair. Never join the negatives or ground a speaker wire.');
+      }
       break;
     }
-    case 'mpu6050_gy521':case 'hc_sr04':{
-      const imu=key==='mpu6050_gy521', sensor=board(), divider=aux('divider','ECHO divider');
+    case 'mpu6050_gy521':case 'mpu6050_gy521_compact':case 'hc_sr04':{
+      const imu=key!=='hc_sr04', sensor=board(), divider=aux('divider','ECHO divider');
       if (h.nano && !imu) {
         sheet('Pulse · 5 V',host,sensor,[v(h.five,'VCC'),g(h.g,'GND'),link(h.a,'TRIG'),link(h.b,'ECHO','c')],
           'Classic 5 V Nano only. Configure D9 as the trigger output and D10 as the echo input.');
@@ -156,6 +169,25 @@ const WiringDiagrams = (() => {
           'Fit a separate 10 kΩ pull-down from each input (2, 5, 9) to ground.');
         sheet('5 V signals',level,matrix,[link(3,'DIN'),link(6,'CS','a'),link(8,'CLK','c')],
           'Keep the power and ground wires connected. CS is the MAX7219 LOAD input.');
+      }
+      break;
+    }
+    case 'st7789_130':{
+      const lcd=board(), rail=supply('3.3 V DC');
+      const signals=([clk,data,res,dc])=>[link(clk,'SCL','c'),link(data,'SDA'),link(res,'RES','a'),link(dc,'DC','b')];
+      sheet('Display power',rail,lcd,pair('VCC','GND'),
+        'Use regulated 3.3 V. Leave BLK open for the default backlight.');
+      if (h.nano) {
+        const level=aux('lvc125','SN74LVC125A');
+        sheet('Buffer power',rail,level,[v('+',14),...[7,1,4,10,13].map(pin=>g('−',pin))],
+          'Use the display supply. Fit 100 nF across 14 and 7. Ground all four OE pins.');
+        sheet('Nano outputs',host,level,[link(h.a,2,'c'),link(h.b,5),link(h.c,9,'a'),link(h.d,12,'b'),g(h.g,7)],
+          'Add a 10 kΩ pull-down at each A input. Keep 5 V away from the screen.');
+        sheet('SPI · 3.3 V',level,lcd,signals([3,6,8,11]),
+          'Wire the four Y outputs to the display. Keep the 3.3 V supply connected.');
+      } else {
+        sheet('SPI · 3.3 V',host,lcd,[...signals(plan.pins),g(h.g,'GND')],
+          'SCL is clock and SDA is MOSI. Join grounds. This display needs dedicated SPI lines.');
       }
       break;
     }
@@ -269,11 +301,18 @@ const WiringDiagrams = (() => {
         'Join outputs 6 and 7 to IN. Test without a load. LOW may energize the relay.');
       break;
     }
-    case 'tattu_450_2s':case 'd24v50f5':{
+    case 'usb_c_pd_trigger_dip':case 'tattu_450_2s':case 'd24v50f5':{
       const pack=key==='tattu_450_2s', buck=board('d24v50f5','D24V50F5');
       const cutoff=board('cutoff_2s','2S protection');
+      const dip=key==='usb_c_pd_trigger_dip', trigger=dip && board();
+      if(dip){
+        sheet('PD input',usb('PD charger'),trigger,[cable('usb','usb')],
+          'Unplug before setting 9 V. Follow your board’s DIP chart. The sliders here are illustrative.');
+        sheet('Check 9 V',aux('meter','V DC'),trigger,pair('+','−'),
+          'Verify the marked terminals and measure +9 V with no load. Unplug before connecting the regulator.');
+      }
       if(pack)sheet('Discharge',board(),cutoff,pair('BAT+','BAT−'),'Use the protected discharge path. The balance lead is for the external charger.');
-      sheet('DC input',pack?cutoff:supply('12 V DC'),buck,pack?[v('OUT+','VIN'),g('OUT−','GND in')]:pair('VIN','GND in'),
+      sheet('DC input',dip?trigger:pack?cutoff:supply('12 V DC'),buck,pack?[v('OUT+','VIN'),g('OUT−','GND in')]:pair('VIN','GND in'),
         'Leave EN open. Check polarity before connecting. Keep the controller unplugged.');
       sheet('Check 5 V',aux('meter','V DC'),buck,pair('VOUT','GND out'),'Verify 5 V at the expected load, then switch off.');
       if(h.pi){

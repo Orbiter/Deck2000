@@ -22,7 +22,7 @@ text{font:3.5px system-ui,sans-serif;fill:#16202e}
 <g transform="translate(57 105)">
 <use href="#outline" class="line"/>
 <g class="guide">
-<circle cx="-18" r="1.9"/><circle cx="18" r="1.9"/>
+<circle cx="-18" r="2"/><circle cx="18" r="2"/>
 <use href="#centers"/>
 <path d="M-22 -18v-6m44 6v-6m-44 2h44m-45 5h-6m6 34h-6m2 -34v34"/>
 <path d="M-18 4v22M18 4v22m-36 -2h36"/>
@@ -34,25 +34,24 @@ text{font:3.5px system-ui,sans-serif;fill:#16202e}
 <g class="guide">
 <circle cx="-18" r="1.8"/><circle cx="18" r="1.8"/>
 <use href="#centers"/>
-<path d="M-6 -16H6L8 -14V-10L6 -8H-6L-8 -10V-14Z"/>
 <path d="M-1 0h2M0 -1v2"/>
 </g>
 <text y="-21" text-anchor="middle" class="mono">REAR</text>
 <text y="24" text-anchor="middle" class="mono">FRONT / SONAR</text>
 </g>
-<text x="20" y="146" class="mono">UNDERSIDE   /   6 mm STOCK</text>
+<text x="20" y="146" class="mono">UNDERSIDE   /   8 mm STOCK</text>
 <text x="116" y="146" class="mono">TOP VIEW   /   CHASSIS</text>
 <text x="20" y="155">Cut 3 × 3 mm corners. Mark the two</text>
-<text x="20" y="161">centers 36 mm apart. Revise the stock.</text>
-<text x="20" y="167">M3 × 5.7 mm needs Ø4 × 6.7 mm seats.</text>
-<text x="116" y="155">Drill two Ø3.6 mm through holes.</text>
-<text x="116" y="161">For the OLED only, cut a 16 × 8 mm slot</text>
-<text x="116" y="167">12 mm behind center. Clip corners by 2 mm.</text>
+<text x="20" y="161">centers 36 mm apart.</text>
+<text x="20" y="167">Drill Ø4 × 6.8 mm for M3 × 5.7 mm.</text>
+<text x="116" y="155">Check the 36 mm mounting pitch.</text>
+<text x="116" y="161">Route leads through the vent or</text>
+<text x="116" y="167">between the two edge connectors.</text>
 <path d="M20 183H190" class="line"/>
 <text x="20" y="196" class="heading">ALIGNMENT</text>
 <text x="20" y="206">Measure from the center of the lid. Set X to zero, with the sonar facing you.</text>
-<text x="20" y="213">Move toward the front by 47 mm on the Rover, 38 mm on the Sprint or 26 mm on the Mini.</text>
-<text x="20" y="220">The printed lids already include the holes. The test deck uses the existing rear vent slots.</text>
+<text x="20" y="213">Move toward the front by 46 mm on the Rover or 30 mm on Sprint. Center on Mini V2.</text>
+<text x="20" y="220">Use existing holes and slots.</text>
 <text x="20" y="234">Attach either part from below with two M3 × 6 screws. Check engagement before tightening.</text>
-<text x="20" y="274" class="mono">DECK2000    /    https://orbiter.github.io/Deck2000/</text>
+<text x="20" y="274" class="mono">DECK2000    /    https://deck2000.org</text>
 </svg>

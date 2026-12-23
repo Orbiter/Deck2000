@@ -98,11 +98,11 @@ const partCatalog = {
   },
   "chick_cover_113_003_87.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "02dad995e04d6f4d88ca9552"
+    "key": "5a5bcdd0895c3cf3e38a216a"
   },
   "chick_cover_113_003_87.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "8ebd1f13fc7dc17a98866167"
+    "key": "4b1e8afe1afd155d562f6c20"
   },
   "chick_cradle_069_032_29.obj": {
     "src": "parts/mesh-obj.js",
@@ -208,6 +208,14 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "c3d980bd63d189bbc9513b63"
   },
+  "connector_edge_050_030_013.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "fe6fd7180191fb1676d8e888"
+  },
+  "connector_edge_050_030_013.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "d0ca11309705902ca0142088"
+  },
   "connector_hex-120_025_052_03.obj": {
     "src": "parts/mesh-obj.js",
     "key": "f570c193f619b627b3cbb777"
@@ -258,7 +266,7 @@ const partCatalog = {
   },
   "decor_digits_027_016_002.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "51df76b6a14c4caa3a00a1d6"
+    "key": "95de1e55a4e6eaf059969f62"
   },
   "decor_digits_027_016_002.stl": {
     "src": "parts/mesh-stl.js",
@@ -304,6 +312,30 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "d7f5079a366ad94b1b75da4c"
   },
+  "frame-b_holes-a_080_120_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "b4f2053c48189ceeff7a3f67"
+  },
+  "frame-b_holes-a_080_120_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "1b7971dd52b7bed4154eecfc"
+  },
+  "frame-b_holes-a_080_150_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "959d24ccaed8dd76e8358de7"
+  },
+  "frame-b_holes-a_080_150_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "affc8370cad55e9898eea628"
+  },
+  "frame-b_holes-a_120_150_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "de0028b860dc3eb4645f5ebd"
+  },
+  "frame-b_holes-a_120_150_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "58aeb00cd32e3f7578d025fb"
+  },
   "frame-b_holes-a_220_150_10.obj": {
     "src": "parts/mesh-obj.js",
     "key": "454c64c1c69be5e6fbab796c"
@@ -319,6 +351,38 @@ const partCatalog = {
   "frame-b_holes-b_220_150_10.stl": {
     "src": "parts/mesh-stl.js",
     "key": "7ff89635c924806139808c84"
+  },
+  "frame-c_holes-a_080_120_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "7c2fbe9810cfba119ebe0919"
+  },
+  "frame-c_holes-a_080_120_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "a90c43ff5d8d1f730131a7da"
+  },
+  "frame-c_holes-a_080_150_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "febf80c23b836ef759eb0f32"
+  },
+  "frame-c_holes-a_080_150_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "e46445d259603bfb60add830"
+  },
+  "frame-c_holes-a_120_150_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "0f76c4854a81a95430ef957f"
+  },
+  "frame-c_holes-a_120_150_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "e3d8ad5cf974dacb68c2d31c"
+  },
+  "frame-r_inlay_080_120_05.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "876d86b818ea3962a5ac5a83"
+  },
+  "frame-r_inlay_080_120_05.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "da5695c724dbb1360fc9ba59"
   },
   "frame-s_fan_040_040_10.obj": {
     "src": "parts/mesh-obj.js",
@@ -360,6 +424,30 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "63b7b48d04cef7bb93a2eca3"
   },
+  "frame-t_holes-a_080_120_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "ad19b9f9496d3b795744a958"
+  },
+  "frame-t_holes-a_080_120_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "79df0ae00c36a5b29187aeb2"
+  },
+  "frame-t_holes-a_080_150_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "dfc40d040f52a2fc1dc3e767"
+  },
+  "frame-t_holes-a_080_150_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "706fe92655a753f113fd8cb8"
+  },
+  "frame-t_holes-a_120_150_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "2289ee5945fd07c826686aa2"
+  },
+  "frame-t_holes-a_120_150_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "0069b7a433edb2b19799c659"
+  },
   "frame-t_holes-a_220_150_10.obj": {
     "src": "parts/mesh-obj.js",
     "key": "90965e579fd2179f9140c525"
@@ -375,6 +463,14 @@ const partCatalog = {
   "frame-t_holes-b_220_150_10.stl": {
     "src": "parts/mesh-stl.js",
     "key": "b56426b1aaa457cc2244529d"
+  },
+  "glide_front_080_013_018.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "573581f75cedc7c60e0ff24c"
+  },
+  "glide_front_080_013_018.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "4baf8f0fdfac09c407ccced8"
   },
   "glide_round_030_022_008.obj": {
     "src": "parts/mesh-obj.js",
@@ -410,11 +506,11 @@ const partCatalog = {
   },
   "handle_bridge_020_084_032.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "90b14ce9f4b090fda706e600"
+    "key": "49dbbcc8ae0236a0b01f5385"
   },
   "handle_bridge_020_084_032.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "daae1c546f0b1fe239439204"
+    "key": "32c3a6a53d56b55dfb9642ab"
   },
   "mount_bearing_opposed_046_040_020.obj": {
     "src": "parts/mesh-obj.js",
@@ -434,11 +530,11 @@ const partCatalog = {
   },
   "mount_deck9_tray_192_145_03.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "437f12d322dc05e6f13bf06a"
+    "key": "dd58f4abff1f5a1e07edb111"
   },
   "mount_deck9_tray_192_145_03.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "a75dfb2f2e27c99369c57a0c"
+    "key": "5b834698cc5ecae58e57859a"
   },
   "mount_drv8833_030_040_05.obj": {
     "src": "parts/mesh-obj.js",
@@ -479,6 +575,14 @@ const partCatalog = {
   "mount_n20_angle_030_025_030.stl": {
     "src": "parts/mesh-stl.js",
     "key": "c6792827dbae722f145858e6"
+  },
+  "mount_n20_corner_043_040_023.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "14fb93482e3f1bec85b8392b"
+  },
+  "mount_n20_corner_043_040_023.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "93815bc2cb2e0bedd9362032"
   },
   "mount_ov5647_sg90_040_040_22.obj": {
     "src": "parts/mesh-obj.js",
@@ -624,6 +728,14 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "8ba29217c39329663313ae22"
   },
+  "mount_vl53l0x_040_020_03.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "1f2af99d599c78f6c97e511a"
+  },
+  "mount_vl53l0x_040_020_03.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "89c55a8f3817132b5c86f0fe"
+  },
   "mount_ws2812b_16x16_190_200_13.obj": {
     "src": "parts/mesh-obj.js",
     "key": "71f986db2409e9d0b37a857d"
@@ -656,21 +768,29 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "da3bcab4896be5673bad5ff3"
   },
-  "plate_blank_044_034_006.obj": {
+  "plate_blank_044_034_008.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "60d83f6ddb06f7b77e84f0cf"
+    "key": "9b50ce89487931978a818a06"
   },
-  "plate_blank_044_034_006.stl": {
+  "plate_blank_044_034_008.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "613b0073b2627c14509b8cbe"
+    "key": "ac3cd5eaf22aea7bdac208a9"
+  },
+  "plate_end_050_080_008.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "1160a5e68b7a395e59255c32"
+  },
+  "plate_end_050_080_008.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "c3aca4a068f5abcb75e71ec6"
   },
   "plate_end_060_080_008.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "a6d129888820bb6bff79a84c"
+    "key": "49226e2be8092fee8e84a002"
   },
   "plate_end_060_080_008.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "f8bbfa78d330017e34c74bf7"
+    "key": "3d3c5e90ccb6944cbf77476e"
   },
   "plate_face-a_080_010_02.obj": {
     "src": "parts/mesh-obj.js",
@@ -690,11 +810,11 @@ const partCatalog = {
   },
   "plate_face-a_cable_040_060_02.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "db352ba3f30d831a561472b1"
+    "key": "76dc3157da85aecf34fa79d3"
   },
   "plate_face-a_cable_040_060_02.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "cf94cdb6600f613204c85ad0"
+    "key": "0c55d468dbfbdfeaba73056e"
   },
   "plate_face-a_pi_040_150_074.obj": {
     "src": "parts/mesh-obj.js",
@@ -842,19 +962,11 @@ const partCatalog = {
   },
   "plate_face-a_usb_040_080_02.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "4be72814bede79f7660e5015"
+    "key": "178d9927525c1133668a13b3"
   },
   "plate_face-a_usb_040_080_02.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "46cafa424b22abe16152b53e"
-  },
-  "plate_face-a_usb_040_220_02.obj": {
-    "src": "parts/mesh-obj.js",
-    "key": "ab6054e79b854b192f5b36d7"
-  },
-  "plate_face-a_usb_040_220_02.stl": {
-    "src": "parts/mesh-stl.js",
-    "key": "4bb38b31b13aa1dd105f89eb"
+    "key": "47a76a727ddba8c458c9e02f"
   },
   "plate_face-a_v8_040_150_066.obj": {
     "src": "parts/mesh-obj.js",
@@ -863,30 +975,6 @@ const partCatalog = {
   "plate_face-a_v8_040_150_066.stl": {
     "src": "parts/mesh-stl.js",
     "key": "bf7908a9a97f077590241b97"
-  },
-  "plate_face-a_vent_040_060_02.obj": {
-    "src": "parts/mesh-obj.js",
-    "key": "6918a061211c7e0129b2c596"
-  },
-  "plate_face-a_vent_040_060_02.stl": {
-    "src": "parts/mesh-stl.js",
-    "key": "6e07636b1700aebbf2746184"
-  },
-  "plate_face-a_vent_040_080_02.obj": {
-    "src": "parts/mesh-obj.js",
-    "key": "bb1c2ae90e7f7a454be72b74"
-  },
-  "plate_face-a_vent_040_080_02.stl": {
-    "src": "parts/mesh-stl.js",
-    "key": "6624fb5605e3ae84c472f508"
-  },
-  "plate_face-a_vent_040_220_02.obj": {
-    "src": "parts/mesh-obj.js",
-    "key": "ee170fa7e41763ba06b76cc9"
-  },
-  "plate_face-a_vent_040_220_02.stl": {
-    "src": "parts/mesh-stl.js",
-    "key": "147d16ba5cb8e8ce70033d3f"
   },
   "plate_face-a_vent_080_010_02.obj": {
     "src": "parts/mesh-obj.js",
@@ -944,29 +1032,149 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "4b6e6d168372bd2b654c22de"
   },
+  "plate_face-c_vent_030_040_03.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "79bc656ff56c80b419dea7b2"
+  },
+  "plate_face-c_vent_030_040_03.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "8d2ea32c509093f85da40646"
+  },
+  "plate_face-c_vent_040_060_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "11d4b422588e32c8e002a6c1"
+  },
+  "plate_face-c_vent_040_060_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "b364c11ae3664ed0936942f4"
+  },
+  "plate_face-c_vent_040_070_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "1df1d3987e62af615536d44c"
+  },
+  "plate_face-c_vent_040_070_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "d8c677340ee0ed2207cfbc80"
+  },
+  "plate_face-c_vent_040_080_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "370dc89d3934bd35bddfd150"
+  },
+  "plate_face-c_vent_040_080_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "be3faf93ca160817505dcd0c"
+  },
+  "plate_face-c_vent_040_110_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "3b4a26a8277bb4eda4ed995a"
+  },
+  "plate_face-c_vent_040_110_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "4e7d3a515d1199964805c5d8"
+  },
   "plate_face_vent_060_150_10.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "1d401b7a5d3c8d7e5b2ab30c"
+    "key": "78e84078d75b248f6d9b6127"
   },
   "plate_face_vent_060_150_10.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "d948b23d1e15b83637263e38"
+    "key": "d70d6c83f25084c036ec2845"
   },
-  "plate_sonar_080_050_007.obj": {
+  "plate_inlay_065_129_03.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "302a1af4d1e4f40b3646365b"
+    "key": "d16db00bba6754eac0510a1a"
   },
-  "plate_sonar_080_050_007.stl": {
+  "plate_inlay_065_129_03.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "d844dfca62a70c75d08d9005"
+    "key": "b1562eed173689d2fca59b94"
   },
-  "plate_switch_080_050_006.obj": {
+  "plate_inlay_065_99_03.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "d732838dbfdb7632b59fd505"
+    "key": "35b51ce1307007fabeabd766"
   },
-  "plate_switch_080_050_006.stl": {
+  "plate_inlay_065_99_03.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "0c4ab945a99e01e130ae6803"
+    "key": "c368b72dbde2e9d1cda23062"
+  },
+  "plate_inlay_105_135_03.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "7d41b62477f83a8a0a56a9c2"
+  },
+  "plate_inlay_105_135_03.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "81182f41ee4c793e349c3fe4"
+  },
+  "plate_inlay_dual_065_099_08.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "b171db004af93a4eada4583f"
+  },
+  "plate_inlay_dual_065_099_08.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "2a799b4593d4d549226b2db6"
+  },
+  "plate_inlay_grid_065_099_03.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "ce65affbab828d07e5cd21a6"
+  },
+  "plate_inlay_grid_065_099_03.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "c3079a9ecc25f78f8b9720f1"
+  },
+  "plate_inlay_six_105_135_08.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "a3c41d6f5fc584441e2e8b45"
+  },
+  "plate_inlay_six_105_135_08.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "9c87dc64a301c2f583f55f8f"
+  },
+  "plate_inlay_slots_065_129_03.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "2cfa689d4b3e2bad9a659886"
+  },
+  "plate_inlay_slots_065_129_03.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "426470540b43a087d97aab84"
+  },
+  "plate_inlay_sonar_065_099_08.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "19cf91b456f7fc4aa9db954e"
+  },
+  "plate_inlay_sonar_065_099_08.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "04144e7b137344e34ebbcee7"
+  },
+  "plate_inlay_triple_065_129_08.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "9b69fe5a18580fae30e08841"
+  },
+  "plate_inlay_triple_065_129_08.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "722abe448bcb12ae042f24ec"
+  },
+  "plate_sonar_080_050_008.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "d8004ea53d0da24e487923cf"
+  },
+  "plate_sonar_080_050_008.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "d57a0ffbc0fc127bc808dcf4"
+  },
+  "plate_switch_080_050_008.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "7616b7eeed8a4dbbbd978c1c"
+  },
+  "plate_switch_080_050_008.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "d36f92b3d7e46843905173f4"
+  },
+  "plate_tt_070_150_02.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "606ebfb8cae447d67612d0a8"
+  },
+  "plate_tt_070_150_02.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "56663a13e106958bed2da0e5"
   },
   "plate_vent_120_120_10.obj": {
     "src": "parts/mesh-obj.js",
@@ -976,21 +1184,21 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "7f0cff63f649e73f9c5628ff"
   },
-  "rail_side_150_015_006.obj": {
+  "rail_side_150_015_008.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "bde28281e93d2149d44b5084"
+    "key": "89fe576074556ed8f7724102"
   },
-  "rail_side_150_015_006.stl": {
+  "rail_side_150_015_008.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "f70ac195e99b25872d4c5566"
+    "key": "79f5bbe4233ff528e486535b"
   },
   "retainer_m3_030_010_005.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "2ba2b43674eeb68a94a984d6"
+    "key": "e4d25a4a93bac1e647538286"
   },
   "retainer_m3_030_010_005.stl": {
     "src": "parts/mesh-stl.js",
-    "key": "20d45d756dfa10a46b1f6ce1"
+    "key": "f7fed5ab0e8c5869c4c21aef"
   },
   "strut_holes-a_nut-d_200_10_10.obj": {
     "src": "parts/mesh-obj.js",
@@ -1064,6 +1272,14 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "e8686a6a8159120b958be940"
   },
+  "strut_holes-b_nut-f_030_10_10.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "8e3efe0b25ae975bcf514f40"
+  },
+  "strut_holes-b_nut-f_030_10_10.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "58be6acc108475e4325ae284"
+  },
   "strut_holes-b_nut-f_060_10_10.obj": {
     "src": "parts/mesh-obj.js",
     "key": "082da49679d3ac1ec56eadfe"
@@ -1110,7 +1326,7 @@ const partDescriptions = {
   "chick_cam_023_004_28": "Original linear 11 mm rise on a 3 \u00d7 2.5 mm N20 D-shaft. Turn clockwise from the beak side.",
   "chick_cam_025_004_30": "PIP variable-pitch cam for a 3 \u00d7 2.5 mm N20 D-shaft. Fast initial rise and a shallower ramp at high spring load. 11 mm stroke. Turn clockwise from the beak side. Polish the contact surfaces.",
   "chick_carrier_116_102_73": "Hexagonal motor deck. Six M3 insert seats attach to the 120\u00b0 plates. Tap the two central guide pilots M3. Fit the SG90 from above, N20 from behind and route leads through the windows.",
-  "chick_cover_113_003_87": "Vented PIP rear cover. Print flat. Fit four M3 \u00d7 6 socket screws into the helmet inserts. Release the cover from the rear for battery access. Keep the lower cable slot clear.",
+  "chick_cover_113_003_87": "Vented rear cover with two mirrored 20 \u00d7 20 mm mounting patterns on a 10 mm grid. Print flat. Use the four outer holes on 94 \u00d7 44 mm centers for PIP. Release the cover from the rear for battery access. Keep the lower cable slot clear.",
   "chick_cradle_069_032_29": "Removable 2S cradle. Sleeve the short pack, secure with two soft straps and route the leads out the back. Tap both ears M3. Attach through the crown before fitting the crest.",
   "chick_cradle_069_032_43": "Lower battery bed for a steadier stance. Mount the strapped pack 14 mm lower. Tap both ears M3.",
   "chick_crest_030_043_24": "Three swept feathers on one flat pad. Glue to the crown with the longest feather pointing back.",
@@ -1124,40 +1340,53 @@ const partDescriptions = {
   "connector_corner-t_36_36_06": "36 x 36 x 6 mm top stacking socket. Mount on top of the lower rack corner, opening up. Align its footprint exactly in XY with connector_corner-b under the upper rack to prevent wobble.",
   "connector_corner_29_29_03": "29 x 29 x 3 mm corner connector for joining strut and frame elements.",
   "connector_corner_30_30_03": "30 x 30 x 3 mm corner connector for joining strut and frame elements.",
+  "connector_edge_050_030_013": "Reversible edge connector. Bolt the short flange to a 10 mm rim. Use opposing slots at 36 or 40 mm centers. Stagger the tongues on an 80 mm frame.",
   "connector_hex-120_025_052_03": "120\u00b0 joining plate for 10 \u00d7 10 mm struts. Leave 4 mm from each end to the virtual corner. Use the 10 and 20 mm stations on both rails with four M3 \u00d7 6 screws and inserts. The fifth hole on the bisector takes a panel. Print flat.",
   "connector_hex-60_036_040_03": "60\u00b0 joining plate for 10 \u00d7 10 mm struts. Leave 10 mm from each end to the virtual corner. Use the 10 and 20 mm stations on both rails with four M3 \u00d7 6 screws and inserts. The fifth hole on the bisector takes a panel. Print flat.",
   "connector_pad_25_10_03": "25 x 10 x 3 mm connector pad for joining and extending struts.",
   "connector_pad_50_10_13": "50 x 10 x 13 mm connector pad for joining and extending struts.",
   "decor_deck2000_060_008_002": "DECK2000.org \u00b7 60 \u00d7 8 \u00d7 2 mm. Raised lettering on a chamfered nameplate. Print flat, letters up. Change from graphite to ivory at Z 1.2 mm. Glue the flat back to the panel.",
   "decor_deck2000_080_010_002": "DECK2000.org \u00b7 80 \u00d7 10 \u00d7 2 mm. Raised lettering on a chamfered nameplate. Print flat, letters up. Change from graphite to ivory at Z 1.2 mm. Glue the flat back to the panel.",
-  "decor_digits_027_016_002": "01 numerals. Flat glue-on trim, 2 mm thick. Optional badge. Leave a 3 mm gap after the lettering.",
+  "decor_digits_027_016_002": "01 numerals. Flat glue-on trim, 2 mm thick. Optional badge. Center on the right inlay or use the placement sheet for your model.",
   "decor_grille_040_020_002": "Grille \u00b7 40 \u00d7 20. Flat glue-on trim, 2 mm thick. Three open slots. Stack in rows or flip one grille to form a chevron pair.",
   "decor_mark_010_010_002": "Marker \u00b7 10 \u00d7 10. Flat glue-on trim, 2 mm thick. One diagonal slash. Flip for the opposite angle or repeat in a row.",
   "decor_pip_026_009_02": "PIP nameplate. Print flat with the shared underline at the bottom. Glue one to the face and one to the removable rear panel.",
   "decor_rat_046_016_002": "RAT lettering. Flat glue-on trim, 2 mm thick. Optional badge. A shared baseline holds the three letters together.",
   "decor_strip_030_010_002": "Strip \u00b7 30 \u00d7 10. Flat glue-on trim, 2 mm thick. Use as a vent, edge trim or warning stripe. Turn upright for narrow rails.",
+  "frame-b_holes-a_080_120_10": "80 x 120 x 10 mm rack bottom frame, hole pattern A. Four feet face down. The model below must have upward-facing sockets at the exact same XY positions.",
+  "frame-b_holes-a_080_150_10": "80 x 150 x 10 mm rack bottom frame, hole pattern A. Four feet face down. The model below must have upward-facing sockets at the exact same XY positions.",
+  "frame-b_holes-a_120_150_10": "120 x 150 x 10 mm rack bottom frame, hole pattern A. Four feet face down. The model below must have upward-facing sockets at the exact same XY positions.",
   "frame-b_holes-a_220_150_10": "220 x 150 x 10 mm rack bottom frame, hole pattern A. Four feet face down. The model below must have upward-facing sockets at the exact same XY positions.",
   "frame-b_holes-b_220_150_10": "220 x 150 x 10 mm rack bottom frame, hole pattern B. Four feet face down. The model below must have upward-facing sockets at the exact same XY positions.",
+  "frame-c_holes-a_080_120_10": "Generic 80 x 120 x 10 mm frame, hole pattern A. Use open or glue the matching 3 mm cover plate onto the recessed ledges. No stacking feet or sockets.",
+  "frame-c_holes-a_080_150_10": "Generic 80 x 150 x 10 mm frame, hole pattern A. Use open or glue the matching 3 mm cover plate onto the recessed ledges. No stacking feet or sockets.",
+  "frame-c_holes-a_120_150_10": "Generic 120 x 150 x 10 mm frame, hole pattern A. Use open or glue the matching 3 mm cover plate onto the recessed ledges. No stacking feet or sockets.",
+  "frame-r_inlay_080_120_05": "Reversible 120 \u00d7 80 mm face frame. Bond a 65 \u00d7 99 inlay to the ledge. Four recessed screw lands per side and two 70 mm bolt patterns.",
   "frame-s_fan_040_040_10": "40 x 40 x 10 mm side fan frame. Square mounting pitch 32 mm. Fan holes \u00d84 mm, 6 mm deep. Two rear grooves accept 3 mm panels. Top and bottom holes sit 1 mm toward the fan face. Four holes on the smooth front at 10 mm intervals, 5 to 35 mm from the bottom. With a fan fitted, use the two inner holes. The outer pair crosses the fan bores.",
   "frame-s_fan_060_060_10": "60 x 60 x 10 mm side fan frame. Square mounting pitch 50 mm. Fan holes \u00d84 mm, 6 mm deep. Two rear grooves accept 3 mm panels. Top and bottom holes sit 1 mm toward the fan face. Six holes on the smooth front at 10 mm intervals, 5 to 55 mm from the bottom. With a fan fitted, use the four inner holes. The outer pair crosses the fan bores.",
   "frame-s_fan_080_080_10": "80 x 80 x 10 mm side fan frame. Square mounting pitch 71.5 mm. Fan holes \u00d84 mm, 6 mm deep. Two rear grooves accept 3 mm panels. Top and bottom holes sit 1 mm toward the fan face. The smooth front fits handle_080_25_10 at 5, 20, 60 and 75 mm from the bottom. With a fan fitted, use the inner pair for the handle. The outer holes cross the fan bores.",
   "frame-s_fan_100_100_10": "100 x 100 x 10 mm side fan frame. Square mounting pitch 90 or 82.5 mm. Fan holes \u00d84 mm, 6 mm deep. Two rear grooves accept 3 mm panels. Top and bottom holes sit 1 mm toward the fan face. The smooth front fits handle_100_25_10 at 5, 20, 80 and 95 mm from the bottom. The outer handle holes cross the 90 mm fan pattern. Use the inner pair with that pattern. The 82.5 mm pattern for 92 mm fans clears all four handle holes.",
   "frame-s_fan_120_120_10": "120 x 120 x 10 mm fan mounting frame. Install on the side of the rack and attach the fan to the frame.",
+  "frame-t_holes-a_080_120_10": "80 x 120 x 10 mm rack top frame, hole pattern A. Four sockets face up. The model above must have downward-facing feet at the exact same XY positions.",
+  "frame-t_holes-a_080_150_10": "80 x 150 x 10 mm rack top frame, hole pattern A. Four sockets face up. The model above must have downward-facing feet at the exact same XY positions.",
+  "frame-t_holes-a_120_150_10": "120 x 150 x 10 mm rack top frame, hole pattern A. Four sockets face up. The model above must have downward-facing feet at the exact same XY positions.",
   "frame-t_holes-a_220_150_10": "220 x 150 x 10 mm rack top frame, hole pattern A. Four sockets face up. The model above must have downward-facing feet at the exact same XY positions.",
   "frame-t_holes-b_220_150_10": "220 x 150 x 10 mm rack top frame, hole pattern B. Four sockets face up. The model above must have downward-facing feet at the exact same XY positions.",
+  "glide_front_080_013_018": "80 mm front glide. Two M3 clearance holes on 70 mm centers. Use M3 \u00d7 10 screws through the 4 mm pads and a 2 mm panel. Print flat top down, dome up. No underside inserts.",
   "glide_round_030_022_008": "Reversible front glide for two-wheel robots. Fixed R7 spherical skid, 8 mm drop. Two M3 clearance holes on 20 mm centers. Print flat side down and smooth the dome.",
   "handle_080_25_10": "80 x 25 x 10 mm front or rear rack handle. Connects blades to frames and protects switches and plugs from impact.",
   "handle_100_25_10": "100 x 25 x 10 mm rack handle for the smooth front of frame-s_fan_100_100_10. Mount at 5, 20, 80 and 95 mm from the bottom. With a 90 mm fan pitch, use only the 20 and 80 mm holes.",
   "handle_120_25_10": "120 x 25 x 10 mm front or rear rack handle. Connects blades to frames and protects switches and plugs from impact.",
-  "handle_bridge_020_084_032": "Lift bridge with paired M3 insert seats on 38 mm centers. The top pair accepts a slotted Deck 9 tray.",
+  "handle_bridge_020_084_032": "Lift bridge with \u00d84 \u00d7 6.8 mm insert seats on 40 mm centers at both faces. The top pair accepts a slotted tray.",
   "mount_bearing_opposed_046_040_020": "Opposing bearing support for the tilt joint. Seat a 3 x 13 x 5 mm bearing against the shoulder and retain the outer race. Check the 13.2 mm pocket on a test print.",
   "mount_deck9_side_040_160_019": "Deck 9 side rail. Print two with the flat rim down as in the STL. Turn the left rail 180 degrees for assembly. Use four M3 \u00d7 12 screws per side. Twin sockets on 100 mm centers. The \u00d83.8 \u00d7 5 mm blind seats are too small for M3 \u00d7 5.7 mm inserts. For a sliding clamp, leave the seat empty. The dovetail opens below with a 16 mm bed, 11.6 mm mouth and 1.6 mm latch ledge.",
-  "mount_deck9_tray_192_145_03": "Deck 9 tray. Print flat with the eight head recesses up, facing the LCD. Use M2.5 \u00d7 6 countersunk screws here, 20 mm female standoffs and M2.5 \u00d7 6 small heads at the boards. Pi 2B, 3B, 4B or 5 on 58 \u00d7 49 mm centres. Dual 18650 V8 on estimated 94.5 \u00d7 33 mm centres. Check your board. Keep the narrow cable notch on the right as seen from the front.",
+  "mount_deck9_tray_192_145_03": "Electronics tray with mirrored 3.6 \u00d7 11 mm mounting slots on a 10 mm grid and 40 mm bridge pitch. Print flat with the eight head recesses up, facing the LCD. Use M2.5 \u00d7 6 countersunk screws here, 20 mm female standoffs and M2.5 \u00d7 6 small heads at the boards. Pi 2B, 3B, 4B or 5 on 58 \u00d7 49 mm centres. Dual 18650 V8 on estimated 94.5 \u00d7 33 mm centres. Check your board. Keep the narrow cable notch on the right as seen from the front.",
   "mount_drv8833_030_040_05": "30 x 40 x 5 mm DRV8833 holder. Clamp the bare PCB edges with two M3 bolts and 7 mm OD washers. Use two M3 screws on the strut grid.",
   "mount_esp32_2432s028r_090_070_10": "90 x 70 x 10 mm ESP32-2432S028R mount. Bolt the display to the four posts with M2.5 screws and nuts. Use M3 screws on the two rail rows, 60 mm apart.",
   "mount_kcd1_030_040_03": "KCD1-101 rocker switch frame. Print with the flat face down. Snap the switch into the 19.2 x 13.2 mm opening from the flat side. The rear recesses leave 1.4 mm lips for the clips. Use M3 screws on the 10 mm grid.",
   "mount_n20_030_030_03": "30 x 30 x 3 mm N20 face mount for both motor versions. Use two M1.6 screws on 9 mm centers and two M3 screws on the 10 mm strut grid. Check screw depth.",
   "mount_n20_angle_030_025_030": "N20 right-angle mount, with or without encoder. Axle 15 mm above base. Print on the shaft face. Fit M3 rail screws on the 10 mm grid first, then two M1.6 face screws at 9 mm pitch. Check screw depth.",
+  "mount_n20_corner_043_040_023": "Reversible N20 corner mount with a 20 mm return. Print shaft face down. Two M1.6 screws on 9 mm centers. Use either pair of M3 holes on 10 mm centers. Axle 20 mm above the base and 25 mm from the inside of the return.",
   "mount_ov5647_sg90_040_040_22": "40 x 40 x 22 mm OV5647 pan bracket. Fit four M2 bolts on 28 mm centers. Fasten the slotted foot to an SG90 double horn. Print with the foot down.",
   "mount_ov5647_strut_040_050_06": "40 x 50 x 6 mm OV5647 strut mount. Fit four M2 bolts on 28 mm centers. Use two M3 screws in the 10 mm rail row.",
   "mount_ov5647_yoke_040_053_018": "U-shaped tilt bracket. Use four M2 camera bolts on 28 mm centers or the 30 x 10 mm M3 payload pattern. Fit the double horn at the slotted end and the M3 pivot at the opposite boss.",
@@ -1176,15 +1405,17 @@ const partDescriptions = {
   "mount_tt_saddle_036_027_007": "TT gearbox saddle for a 2 mm panel. Print with lips up. Fit the flat web against the panel, large hole around the axle. Use two M2.5 \u00d7 25 screws on 17.5 mm centers and two nuts.",
   "mount_usb-a_030_040_03": "USB 2.0 Type-A mounting plate. Feed the wires through the 20.2 x 10.2 mm opening and press the bezel flat until both clips catch. Use M3 screws on the 10 mm grid.",
   "mount_vl53l0x_030_030_05": "30 x 30 x 5 mm VL53L0X mount. Seat the PCB on both bosses with two M2.5 bolts at 20 mm pitch. Use two M3 screws on the strut grid.",
+  "mount_vl53l0x_040_020_03": "40 \u00d7 20 mm VL53L0X V2 tile. Print bosses up. Replace a grille on a drilled end plate with two M2.5 \u00d7 12 bolts and nuts. Route wires through the lower slot.",
   "mount_ws2812b_16x16_190_200_13": "WS2812B 16\u00d716 carrier. Print flat back down. Feed the leads through the three slots at either end. Slide the clear guard into both side struts before bolting them to the carrier.",
   "mount_ws2812b_8x32_175_120_13": "WS2812B 8\u00d732 carrier. Print two identical halves. Turn one 180\u00b0 and bolt two 60 mm struts across the back seam from the front. Print flat back down. Feed the leads through the slots. Slide the clear guard into both side struts before bolting them to the carrier.",
   "mount_ws2812b_8x8_110_120_13": "WS2812B 8\u00d78 carrier. Print flat back down. Feed the leads through the three slots at either end. Slide the clear guard into both side struts before bolting them to the carrier.",
   "plate_105_085_03": "105 x 85 x 3 mm enclosure panel. All four edges press-fit into the grooves of the surrounding struts in the assembled frame.",
-  "plate_blank_044_034_006": "RAT-01 blanking plate. Replaces the complete display assembly on the same two M3 screws. Flat 28 \u00d7 21 mm label field.",
-  "plate_end_060_080_008": "60 mm end tile. Fit one M3 retainer to the upper row. The pad takes two 40 \u00d7 20 grilles and a 30 \u00d7 10 strip.",
+  "plate_blank_044_034_008": "Display blanking plate with reinforced \u00d84 \u00d7 6.8 mm seats on 36 mm centers. Flat 28 \u00d7 21 mm label field.",
+  "plate_end_050_080_008": "50 mm reversible latch plate. Two 40 \u00d7 20 trim lands and one 30 \u00d7 10 strip. The upper grille swaps for a sensor tile on 20 mm centers. Each 8 mm retainer pad has two \u00d84 \u00d7 6.8 mm seats on 20 mm centers.",
+  "plate_end_060_080_008": "60 mm end tile. Fit one M3 retainer to the upper row. The pad takes two 40 \u00d7 20 grilles and a 30 \u00d7 10 strip. Each 8 mm retainer pad has two \u00d84 \u00d7 6.8 mm seats on 20 mm centers.",
   "plate_face-a_080_010_02": "80 x 10 x 2 mm plain type A faceplate. Close an unused rack opening or cut to fit a switch or socket.",
   "plate_face-a_080_010_03": "80 x 10 x 3 mm plain type A faceplate. Close an unused rack opening or cut to fit a switch or socket.",
-  "plate_face-a_cable_040_060_02": "Deck 9 compact enclosure \u00b7 60 mm center panel with a 26 \u00d7 15 mm cable opening. Interchangeable with the center vent. Both holes face the floor. Fit two M3 \u00d7 6 screws.",
+  "plate_face-a_cable_040_060_02": "Cable panel with a 26 \u00d7 15 mm opening. Four \u00d83.6 mm through holes on a 50 \u00d7 30 mm pattern. In the Deck 9 enclosure, use the lower pair with two M3 \u00d7 6 screws.",
   "plate_face-a_pi_040_150_074": "Deck 9 compact enclosure \u00b7 left panel. 40 mm high. Pi 4B support. Tap the four \u00d82.05 pilots M2.5. The \u00d83.8 end and side seats for the 25 mm links need modification for M3 \u00d7 5.7 mm inserts.",
   "plate_face-a_rim-a_080_020": "80 x 20 mm type A faceplate with a 2 mm base. A decorative rim frames the entire face. Add labels and cutouts for connectors or switches as needed.",
   "plate_face-a_rim-a_080_030": "80 x 30 mm type A faceplate with a 2 mm base. A decorative rim frames the entire face. Add labels and cutouts for connectors or switches as needed.",
@@ -1203,12 +1434,8 @@ const partDescriptions = {
   "plate_face-a_rim-b_080_080": "80 x 80 mm type A faceplate with a 2 mm base. An inset decorative rim leaves a margin for handles or other structural parts. Add labels and cutouts for connectors or switches as needed.",
   "plate_face-a_rim-b_080_100": "80 x 100 mm type A faceplate with a 2 mm base. An inset decorative rim leaves a margin for handles or other structural parts. Add labels and cutouts for connectors or switches as needed.",
   "plate_face-a_rim-b_120_100": "120 x 100 mm type A faceplate with a 2 mm base. An inset decorative rim leaves a margin for handles or other structural parts. Add labels and cutouts for connectors or switches as needed.",
-  "plate_face-a_usb_040_080_02": "Deck 9 compact enclosure \u00b7 80 mm rear left panel for Pi USB and Ethernet. Place the upper hole at the outer corner. Fit two M3 \u00d7 6 screws.",
-  "plate_face-a_usb_040_220_02": "Deck 9 compact enclosure \u00b7 rear panel. 40 mm high. Attach to both side ribs and the floor with four M3 \u00d7 6 screws.",
+  "plate_face-a_usb_040_080_02": "USB and Ethernet access plate with a 64 \u00d7 26 mm opening. Three \u00d83.6 mm through holes, 5 mm from each edge. For Deck 9, fit at the rear left using the upper outer and lower inner holes.",
   "plate_face-a_v8_040_150_066": "Deck 9 compact enclosure \u00b7 right panel. 40 mm high. V8 support. Tap the four \u00d82.05 pilots M2.5. The \u00d83.8 end and side seats for the 25 mm links need modification for M3 \u00d7 5.7 mm inserts.",
-  "plate_face-a_vent_040_060_02": "Deck 9 compact enclosure \u00b7 60 mm center vent. Interchangeable with the cable panel. Both holes face the floor. Fit two M3 \u00d7 6 screws.",
-  "plate_face-a_vent_040_080_02": "Deck 9 compact enclosure \u00b7 80 mm reversible vent. Print three for both front corners and the rear right. Turn the panel over to put the upper hole at the outer corner. Fit two M3 \u00d7 6 screws.",
-  "plate_face-a_vent_040_220_02": "Deck 9 compact enclosure \u00b7 front panel. 40 mm high. Attach to both side ribs and the floor with four M3 \u00d7 6 screws.",
   "plate_face-a_vent_080_010_02": "80 x 10 x 2 mm type A faceplate with ventilation holes. Leave the slots clear for air to pass through the rack.",
   "plate_face-a_vent_080_010_03": "80 x 10 x 3 mm type A faceplate with ventilation holes. Leave the slots clear for air to pass through the rack.",
   "plate_face-a_vent_080_050_02": "80 x 50 x 2 mm type A faceplate with ventilation holes. Leave the slots clear for air to pass through the rack.",
@@ -1216,12 +1443,27 @@ const partDescriptions = {
   "plate_face-a_vent_080_150_02": "80 x 150 x 2 mm type A faceplate with ventilation holes. Leave the slots clear for air to pass through the rack.",
   "plate_face-b_080_010_02": "80 x 10 x 2 mm plain type B faceplate. Close an unused rack opening or cut to fit a switch or socket.",
   "plate_face-b_080_020_02": "80 x 20 x 2 mm plain type B faceplate. Close an unused rack opening or cut to fit a switch or socket.",
-  "plate_face_vent_060_150_10": "60 x 150 x 10 mm faceplate combining a structural strut and a ventilation grille. Wall thickness is 3 mm.",
-  "plate_sonar_080_050_007": "HC-SR04 end plate. Fit two M3 retainers, two diagonal 4 mm sensor spacers and a 30 \u00d7 10 strip under the sonar.",
-  "plate_switch_080_050_006": "KCD1 end plate. Snap the switch into the relieved opening. Fit two M3 retainers and two vertical 30 \u00d7 10 strips.",
+  "plate_face-c_vent_030_040_03": "Reversible vent for a 20 \u00d7 30 mm socket. Four M3 clearance holes. Print flat.",
+  "plate_face-c_vent_040_060_02": "Vent panel with six angled slots. Four \u00d83.6 mm through holes on a 50 \u00d7 30 mm pattern. In the Deck 9 enclosure, use the lower pair with two M3 \u00d7 6 screws.",
+  "plate_face-c_vent_040_070_02": "Reversible vent plate. Eight mirrored slots and four \u00d83.6 mm through holes on a 60 \u00d7 30 mm pattern. Center on a 10 mm grid. Print flat.",
+  "plate_face-c_vent_040_080_02": "Reversible vent plate with twelve angled slots. Four \u00d83.6 mm through holes on a 70 \u00d7 30 mm pattern. For Deck 9, fit at the rear right using the upper outer and lower inner holes.",
+  "plate_face-c_vent_040_110_02": "Reversible vent plate with fifteen angled slots. Six \u00d83.6 mm through holes on a 50 \u00d7 30 mm grid. For Deck 9, print two and turn the right plate over to mirror the slots. Use the upper outer and lower center holes on each plate.",
+  "plate_face_vent_060_150_10": "60 \u00d7 150 mm vent with 10 mm end rails. Two symmetric 36 mm M3 mounting pairs on the 3 mm skin. Thread cables through the center slots.",
+  "plate_inlay_065_129_03": "Object Export From Tinkercad Server 2015",
+  "plate_inlay_065_99_03": "Object Export From Tinkercad Server 2015",
+  "plate_inlay_105_135_03": "Object Export From Tinkercad Server 2015",
+  "plate_inlay_dual_065_099_08": "Two interchangeable 20 \u00d7 30 mm mounting patterns on 50 mm centers. Fit M3 \u00d7 5.7 inserts in the \u00d84 \u00d7 6.8 bosses before bonding.",
+  "plate_inlay_grid_065_099_03": "Flat electronics carrier. \u00d83.6 clearances on a 10 mm grid and four \u00d83.2 holes on a 45 mm square. Four 10 mm strap slots. Print with nut recesses up.",
+  "plate_inlay_six_105_135_08": "Six 20 \u00d7 30 mm mounting patterns on 50 \u00d7 42 mm centers. Fit M3 \u00d7 5.7 inserts in the \u00d84 \u00d7 6.8 bosses before bonding.",
+  "plate_inlay_slots_065_129_03": "Reversible slotted carrier. Five pairs of M3 slots on 20 mm centers. Use 20 to 36 mm transverse spacing.",
+  "plate_inlay_sonar_065_099_08": "HC-SR04 with two interchangeable 20 \u00d7 30 mm mounting patterns. Fit two diagonal spacers and M3 \u00d7 5.7 inserts in the \u00d84 \u00d7 6.8 bosses.",
+  "plate_inlay_triple_065_129_08": "Three 20 \u00d7 30 mm mounting patterns on 42 mm centers. Fit M3 \u00d7 5.7 inserts in the \u00d84 \u00d7 6.8 bosses before bonding.",
+  "plate_sonar_080_050_008": "HC-SR04 end plate. Fit two M3 retainers, two diagonal 4 mm sensor spacers and a 30 \u00d7 10 strip under the sonar. Each 8 mm retainer pad has two \u00d84 \u00d7 6.8 mm seats on 20 mm centers.",
+  "plate_switch_080_050_008": "KCD1 end plate. Snap the switch into the relieved opening. Fit two M3 retainers and two vertical 30 \u00d7 10 strips. Each 8 mm retainer pad has two \u00d84 \u00d7 6.8 mm seats on 20 mm centers.",
+  "plate_tt_070_150_02": "Reversible TT motor plate for 150 mm frames. Print twice, flat. Vents forward, shaft at Y +38.6 and Z 24.5 above the bottom edge. Use the TT saddle and 150 mm rail.",
   "plate_vent_120_120_10": "120 x 120 x 10 mm ventilation grille. Mount on the outward-facing side of the fan.",
-  "rail_side_150_015_006": "Side rail for a 2 mm wall. Two recessed M3 \u00d7 10 screws span posts 140 mm apart. Fit three flush inserts from the flat back on 40 mm centers. Use M3 \u00d7 6 screws from inside the panel.",
-  "retainer_m3_030_010_005": "Captive M3 screw cover. Two recessed M3 screws on 20 mm centers. Load the center screw and return spring before fitting the cover.",
+  "rail_side_150_015_008": "Side rail for a 2 mm wall. Recessed M3 \u00d7 10 screws span posts 140 mm apart. Three reinforced \u00d84 \u00d7 6.8 mm seats on 40 mm centers open on the flat back.",
+  "retainer_m3_030_010_005": "Captive M3 screw cover for the 8 mm pad with two screws on 20 mm centers. Load the center screw and spring before fitting the cover.",
   "strut_holes-a_nut-d_200_10_10": "200 x 10 x 10 mm double-groove strut. Press-fit two 3 mm outer enclosure panels, one in each opposing groove. 3.8 mm holes for M3 heat-set inserts at every position along the strut. For enclosure frames and mechanical supports. Compatible with 10 x 10 mm aluminium-struts.",
   "strut_holes-a_nut-f_060_10_10": "60 x 10 x 10 mm front or rear strut, 90 degrees to nut-s side struts. Press-fit a 3 mm panel into the full-length groove opposite the holes. 3.8 mm holes for M3 heat-set inserts at every position along the strut. For enclosure frames and mechanical supports. Compatible with 10 x 10 mm aluminium-struts.",
   "strut_holes-a_nut-f_080_10_08": "80 x 10 x 8 mm front or rear strut, 90 degrees to nut-s side struts. Press-fit a 3 mm panel into the full-length groove opposite the holes. 3.8 mm holes for M3 heat-set inserts at every position along the strut. For enclosure frames and mechanical supports. Compatible with 10 x 10 mm aluminium-struts.",
@@ -1231,6 +1473,7 @@ const partDescriptions = {
   "strut_holes-a_nut-f_200_10_10": "200 x 10 x 10 mm front or rear strut, 90 degrees to nut-s side struts. Press-fit a 3 mm panel into the full-length groove opposite the holes. 3.8 mm holes for M3 heat-set inserts at every position along the strut. For enclosure frames and mechanical supports. Compatible with 10 x 10 mm aluminium-struts.",
   "strut_holes-a_nut-s_120_10_10": "120 x 10 x 10 mm side strut, 90 degrees to front and rear nut-f struts. Press-fit a 3 mm panel into the groove opposite the holes. The groove stops short of both ends. 3.8 mm holes for M3 heat-set inserts at every position along the strut. For enclosure frames and mechanical supports. Compatible with 10 x 10 mm aluminium-struts.",
   "strut_holes-a_nut-s_150_10_10": "150 x 10 x 10 mm side strut, 90 degrees to front and rear nut-f struts. Press-fit a 3 mm panel into the groove opposite the holes. The groove stops short of both ends. 3.8 mm holes for M3 heat-set inserts at every position along the strut. For enclosure frames and mechanical supports. Compatible with 10 x 10 mm aluminium-struts.",
+  "strut_holes-b_nut-f_030_10_10": "30 mm grooved upright. Three 10 mm stations. As on the 60 mm post, check insert length before fitting.",
   "strut_holes-b_nut-f_060_10_10": "60 x 10 x 10 mm front or rear strut, 90 degrees to nut-s side struts. Press-fit a 3 mm panel into the full-length groove opposite the holes. 3.8 mm holes for M3 heat-set inserts at selected positions for greater rigidity than holes-a. For enclosure frames and mechanical supports. Compatible with 10 x 10 mm aluminium-struts.",
   "strut_holes-b_nut-f_100_10_10": "100 x 10 x 10 mm front or rear strut, 90 degrees to nut-s side struts. Press-fit a 3 mm panel into the full-length groove opposite the holes. 3.8 mm holes for M3 heat-set inserts at selected positions for greater rigidity than holes-a. For enclosure frames and mechanical supports. Compatible with 10 x 10 mm aluminium-struts.",
   "tire_sport_048_048_014": "Flexible 48 mm chevron tire for the 38 mm N20 wheel. Seat the locating rib in the rim groove.",

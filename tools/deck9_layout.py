@@ -8,7 +8,8 @@ POWER = 'electronics_18650_battery_shield_v8'
 PIS = {f'electronics_raspberry_pi_{name}' for name in ('2b', '3b', '4b', '5')}
 HEIGHT = 20
 PANELS = dict(left='plate_face-a_pi_040_150_074', right='plate_face-a_v8_040_150_066',
-              outer='plate_face-a_vent_040_080_02', center='plate_face-a_vent_040_060_02',
+              front='plate_face-c_vent_040_110_02',
+              outer='plate_face-c_vent_040_080_02', center='plate_face-c_vent_040_060_02',
               usb='plate_face-a_usb_040_080_02', cable='plate_face-a_cable_040_060_02')
 # Shift from each open-frame mounting pattern. All PCB components face the floor.
 OFFSET = {'pi': (-60, 0, 7), 'battery': (0, 4, 9)}

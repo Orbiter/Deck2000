@@ -3,6 +3,15 @@ const mechanicsCatalog = {
   "version": 1,
   "units": "mm",
   "profiles": {
+    "seat-m3-6p8": {
+      "kind": "insertSeat",
+      "diameter": 4,
+      "depth": 6.8,
+      "wallThickness": 1.6,
+      "accepts": [
+        "insert_m3_5p7"
+      ]
+    },
     "seat-m3": {
       "kind": "insertSeat",
       "diameter": 3.8,
@@ -93,6 +102,1216 @@ const mechanicsCatalog = {
     }
   },
   "parts": {
+    "handle_bridge_020_084_032": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          1
+        ],
+        "ports": {
+          "bottom-0-0": [
+            0,
+            -20,
+            -16
+          ],
+          "bottom-0-1": [
+            0,
+            20,
+            -16
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "top-0-0": [
+            0,
+            -20,
+            16
+          ],
+          "top-0-1": [
+            0,
+            20,
+            16
+          ]
+        }
+      }
+    ],
+    "plate_blank_044_034_008": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          1
+        ],
+        "ports": {
+          "display-0-0": [
+            -18,
+            0,
+            -4
+          ],
+          "display-1-0": [
+            18,
+            0,
+            -4
+          ]
+        }
+      }
+    ],
+    "plate_inlay_dual_065_099_08": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-west-low": [
+            -40,
+            -10,
+            4
+          ],
+          "left-west-high": [
+            -40,
+            10,
+            4
+          ],
+          "left-east-low": [
+            -10,
+            -10,
+            4
+          ],
+          "left-east-high": [
+            -10,
+            10,
+            4
+          ],
+          "right-west-low": [
+            10,
+            -10,
+            4
+          ],
+          "right-west-high": [
+            10,
+            10,
+            4
+          ],
+          "right-east-low": [
+            40,
+            -10,
+            4
+          ],
+          "right-east-high": [
+            40,
+            10,
+            4
+          ]
+        }
+      }
+    ],
+    "plate_inlay_triple_065_129_08": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "center-lower-west-low": [
+            -15,
+            -52,
+            4
+          ],
+          "center-lower-west-high": [
+            -15,
+            -32,
+            4
+          ],
+          "center-lower-east-low": [
+            15,
+            -52,
+            4
+          ],
+          "center-lower-east-high": [
+            15,
+            -32,
+            4
+          ],
+          "center-middle-west-low": [
+            -15,
+            -10,
+            4
+          ],
+          "center-middle-west-high": [
+            -15,
+            10,
+            4
+          ],
+          "center-middle-east-low": [
+            15,
+            -10,
+            4
+          ],
+          "center-middle-east-high": [
+            15,
+            10,
+            4
+          ],
+          "center-upper-west-low": [
+            -15,
+            32,
+            4
+          ],
+          "center-upper-west-high": [
+            -15,
+            52,
+            4
+          ],
+          "center-upper-east-low": [
+            15,
+            32,
+            4
+          ],
+          "center-upper-east-high": [
+            15,
+            52,
+            4
+          ]
+        }
+      }
+    ],
+    "plate_inlay_six_105_135_08": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-lower-west-low": [
+            -40,
+            -52,
+            4
+          ],
+          "left-lower-west-high": [
+            -40,
+            -32,
+            4
+          ],
+          "left-lower-east-low": [
+            -10,
+            -52,
+            4
+          ],
+          "left-lower-east-high": [
+            -10,
+            -32,
+            4
+          ],
+          "left-middle-west-low": [
+            -40,
+            -10,
+            4
+          ],
+          "left-middle-west-high": [
+            -40,
+            10,
+            4
+          ],
+          "left-middle-east-low": [
+            -10,
+            -10,
+            4
+          ],
+          "left-middle-east-high": [
+            -10,
+            10,
+            4
+          ],
+          "left-upper-west-low": [
+            -40,
+            32,
+            4
+          ],
+          "left-upper-west-high": [
+            -40,
+            52,
+            4
+          ],
+          "left-upper-east-low": [
+            -10,
+            32,
+            4
+          ],
+          "left-upper-east-high": [
+            -10,
+            52,
+            4
+          ],
+          "right-lower-west-low": [
+            10,
+            -52,
+            4
+          ],
+          "right-lower-west-high": [
+            10,
+            -32,
+            4
+          ],
+          "right-lower-east-low": [
+            40,
+            -52,
+            4
+          ],
+          "right-lower-east-high": [
+            40,
+            -32,
+            4
+          ],
+          "right-middle-west-low": [
+            10,
+            -10,
+            4
+          ],
+          "right-middle-west-high": [
+            10,
+            10,
+            4
+          ],
+          "right-middle-east-low": [
+            40,
+            -10,
+            4
+          ],
+          "right-middle-east-high": [
+            40,
+            10,
+            4
+          ],
+          "right-upper-west-low": [
+            10,
+            32,
+            4
+          ],
+          "right-upper-west-high": [
+            10,
+            52,
+            4
+          ],
+          "right-upper-east-low": [
+            40,
+            32,
+            4
+          ],
+          "right-upper-east-high": [
+            40,
+            52,
+            4
+          ]
+        }
+      }
+    ],
+    "plate_inlay_sonar_065_099_08": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-west-low": [
+            -43,
+            -24,
+            4
+          ],
+          "left-west-high": [
+            -43,
+            -4,
+            4
+          ],
+          "left-east-low": [
+            -13,
+            -24,
+            4
+          ],
+          "left-east-high": [
+            -13,
+            -4,
+            4
+          ],
+          "right-west-low": [
+            13,
+            -24,
+            4
+          ],
+          "right-west-high": [
+            13,
+            -4,
+            4
+          ],
+          "right-east-low": [
+            43,
+            -24,
+            4
+          ],
+          "right-east-high": [
+            43,
+            -4,
+            4
+          ]
+        }
+      }
+    ],
+    "plate_inlay_grid_065_099_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "grid-0-0": [
+            -40,
+            -20,
+            1.5
+          ],
+          "grid-0-1": [
+            -40,
+            -10,
+            1.5
+          ],
+          "grid-0-2": [
+            -40,
+            0,
+            1.5
+          ],
+          "grid-0-3": [
+            -40,
+            10,
+            1.5
+          ],
+          "grid-0-4": [
+            -40,
+            20,
+            1.5
+          ],
+          "grid-1-0": [
+            -30,
+            -20,
+            1.5
+          ],
+          "grid-1-4": [
+            -30,
+            20,
+            1.5
+          ],
+          "grid-2-1": [
+            -20,
+            -10,
+            1.5
+          ],
+          "grid-2-2": [
+            -20,
+            0,
+            1.5
+          ],
+          "grid-2-3": [
+            -20,
+            10,
+            1.5
+          ],
+          "grid-3-0": [
+            -10,
+            -20,
+            1.5
+          ],
+          "grid-3-4": [
+            -10,
+            20,
+            1.5
+          ],
+          "grid-4-0": [
+            0,
+            -20,
+            1.5
+          ],
+          "grid-4-1": [
+            0,
+            -10,
+            1.5
+          ],
+          "grid-4-2": [
+            0,
+            0,
+            1.5
+          ],
+          "grid-4-3": [
+            0,
+            10,
+            1.5
+          ],
+          "grid-4-4": [
+            0,
+            20,
+            1.5
+          ],
+          "grid-5-0": [
+            10,
+            -20,
+            1.5
+          ],
+          "grid-5-4": [
+            10,
+            20,
+            1.5
+          ],
+          "grid-6-1": [
+            20,
+            -10,
+            1.5
+          ],
+          "grid-6-2": [
+            20,
+            0,
+            1.5
+          ],
+          "grid-6-3": [
+            20,
+            10,
+            1.5
+          ],
+          "grid-7-0": [
+            30,
+            -20,
+            1.5
+          ],
+          "grid-7-4": [
+            30,
+            20,
+            1.5
+          ],
+          "grid-8-0": [
+            40,
+            -20,
+            1.5
+          ],
+          "grid-8-1": [
+            40,
+            -10,
+            1.5
+          ],
+          "grid-8-2": [
+            40,
+            0,
+            1.5
+          ],
+          "grid-8-3": [
+            40,
+            10,
+            1.5
+          ],
+          "grid-8-4": [
+            40,
+            20,
+            1.5
+          ]
+        }
+      }
+    ],
+    "frame-r_inlay_080_120_05": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-low": [
+            -55,
+            -35,
+            -0.5
+          ],
+          "left-bottom": [
+            -55,
+            -25,
+            -0.5
+          ],
+          "left-tie": [
+            -55,
+            25,
+            -0.5
+          ],
+          "left-top": [
+            -55,
+            35,
+            -0.5
+          ],
+          "right-low": [
+            55,
+            -35,
+            -0.5
+          ],
+          "right-bottom": [
+            55,
+            -25,
+            -0.5
+          ],
+          "right-tie": [
+            55,
+            25,
+            -0.5
+          ],
+          "right-top": [
+            55,
+            35,
+            -0.5
+          ]
+        }
+      }
+    ],
+    "plate_end_050_080_008": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "cap-a": [
+            -10,
+            35,
+            4
+          ],
+          "cap-b": [
+            10,
+            35,
+            4
+          ]
+        }
+      },
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "center-tie": [
+            0,
+            25,
+            -2
+          ],
+          "left-low": [
+            -20,
+            -35,
+            -2
+          ],
+          "left-bottom": [
+            -20,
+            -25,
+            -2
+          ],
+          "left-top": [
+            -20,
+            25,
+            -2
+          ],
+          "left-tie": [
+            -10,
+            25,
+            -2
+          ],
+          "right-low": [
+            20,
+            -35,
+            -2
+          ],
+          "right-bottom": [
+            20,
+            -25,
+            -2
+          ],
+          "right-top": [
+            20,
+            25,
+            -2
+          ],
+          "right-tie": [
+            10,
+            25,
+            -2
+          ]
+        }
+      }
+    ],
+    "glide_front_080_013_018": [
+      {
+        "profile": "pass-m3-4mm",
+        "inward": [
+          0,
+          -1,
+          0
+        ],
+        "ports": {
+          "left": [
+            -35,
+            -2.5,
+            -4
+          ],
+          "right": [
+            35,
+            -2.5,
+            -4
+          ]
+        }
+      }
+    ],
+    "connector_edge_050_030_013": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "side-0": [
+            -25,
+            -10,
+            1.5
+          ],
+          "side-1": [
+            -25,
+            0,
+            1.5
+          ],
+          "side-2": [
+            -25,
+            10,
+            1.5
+          ]
+        }
+      }
+    ],
+    "strut_holes-b_nut-f_030_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "xp-1": [
+            -5,
+            0,
+            -10
+          ],
+          "xp-2": [
+            -5,
+            0,
+            0
+          ],
+          "xp-3": [
+            -5,
+            0,
+            10
+          ]
+        }
+      }
+    ],
+    "frame-t_holes-a_080_150_10": [
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "left-25": [
+            -40,
+            -50,
+            -1.5
+          ],
+          "left-35": [
+            -40,
+            -40,
+            -1.5
+          ],
+          "left-45": [
+            -40,
+            -30,
+            -1.5
+          ],
+          "left-55": [
+            -40,
+            -20,
+            -1.5
+          ],
+          "left-65": [
+            -40,
+            -10,
+            -1.5
+          ],
+          "left-75": [
+            -40,
+            0,
+            -1.5
+          ],
+          "left-85": [
+            -40,
+            10,
+            -1.5
+          ],
+          "left-95": [
+            -40,
+            20,
+            -1.5
+          ],
+          "left-105": [
+            -40,
+            30,
+            -1.5
+          ],
+          "left-115": [
+            -40,
+            40,
+            -1.5
+          ],
+          "left-125": [
+            -40,
+            50,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          -1,
+          0,
+          0
+        ],
+        "ports": {
+          "right-25": [
+            40,
+            -50,
+            -1.5
+          ],
+          "right-35": [
+            40,
+            -40,
+            -1.5
+          ],
+          "right-45": [
+            40,
+            -30,
+            -1.5
+          ],
+          "right-55": [
+            40,
+            -20,
+            -1.5
+          ],
+          "right-65": [
+            40,
+            -10,
+            -1.5
+          ],
+          "right-75": [
+            40,
+            0,
+            -1.5
+          ],
+          "right-85": [
+            40,
+            10,
+            -1.5
+          ],
+          "right-95": [
+            40,
+            20,
+            -1.5
+          ],
+          "right-105": [
+            40,
+            30,
+            -1.5
+          ],
+          "right-115": [
+            40,
+            40,
+            -1.5
+          ],
+          "right-125": [
+            40,
+            50,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          0,
+          1,
+          0
+        ],
+        "ports": {
+          "front-25": [
+            -15,
+            -75,
+            -1.5
+          ],
+          "front-55": [
+            15,
+            -75,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          0,
+          -1,
+          0
+        ],
+        "ports": {
+          "rear-25": [
+            -15,
+            75,
+            -1.5
+          ],
+          "rear-55": [
+            15,
+            75,
+            -1.5
+          ]
+        }
+      }
+    ],
+    "frame-t_holes-a_120_150_10": [
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "left-25": [
+            -60,
+            -50,
+            -1.5
+          ],
+          "left-35": [
+            -60,
+            -40,
+            -1.5
+          ],
+          "left-45": [
+            -60,
+            -30,
+            -1.5
+          ],
+          "left-55": [
+            -60,
+            -20,
+            -1.5
+          ],
+          "left-65": [
+            -60,
+            -10,
+            -1.5
+          ],
+          "left-75": [
+            -60,
+            0,
+            -1.5
+          ],
+          "left-85": [
+            -60,
+            10,
+            -1.5
+          ],
+          "left-95": [
+            -60,
+            20,
+            -1.5
+          ],
+          "left-105": [
+            -60,
+            30,
+            -1.5
+          ],
+          "left-115": [
+            -60,
+            40,
+            -1.5
+          ],
+          "left-125": [
+            -60,
+            50,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          -1,
+          0,
+          0
+        ],
+        "ports": {
+          "right-25": [
+            60,
+            -50,
+            -1.5
+          ],
+          "right-35": [
+            60,
+            -40,
+            -1.5
+          ],
+          "right-45": [
+            60,
+            -30,
+            -1.5
+          ],
+          "right-55": [
+            60,
+            -20,
+            -1.5
+          ],
+          "right-65": [
+            60,
+            -10,
+            -1.5
+          ],
+          "right-75": [
+            60,
+            0,
+            -1.5
+          ],
+          "right-85": [
+            60,
+            10,
+            -1.5
+          ],
+          "right-95": [
+            60,
+            20,
+            -1.5
+          ],
+          "right-105": [
+            60,
+            30,
+            -1.5
+          ],
+          "right-115": [
+            60,
+            40,
+            -1.5
+          ],
+          "right-125": [
+            60,
+            50,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          0,
+          1,
+          0
+        ],
+        "ports": {
+          "front-45": [
+            -15,
+            -75,
+            -1.5
+          ],
+          "front-75": [
+            15,
+            -75,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          0,
+          -1,
+          0
+        ],
+        "ports": {
+          "rear-45": [
+            -15,
+            75,
+            -1.5
+          ],
+          "rear-75": [
+            15,
+            75,
+            -1.5
+          ]
+        }
+      }
+    ],
+    "frame-b_holes-a_120_150_10": [
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "left-25": [
+            -60,
+            -50,
+            -1.5
+          ],
+          "left-35": [
+            -60,
+            -40,
+            -1.5
+          ],
+          "left-45": [
+            -60,
+            -30,
+            -1.5
+          ],
+          "left-55": [
+            -60,
+            -20,
+            -1.5
+          ],
+          "left-65": [
+            -60,
+            -10,
+            -1.5
+          ],
+          "left-75": [
+            -60,
+            0,
+            -1.5
+          ],
+          "left-85": [
+            -60,
+            10,
+            -1.5
+          ],
+          "left-95": [
+            -60,
+            20,
+            -1.5
+          ],
+          "left-105": [
+            -60,
+            30,
+            -1.5
+          ],
+          "left-115": [
+            -60,
+            40,
+            -1.5
+          ],
+          "left-125": [
+            -60,
+            50,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [
+          -1,
+          0,
+          0
+        ],
+        "ports": {
+          "right-25": [
+            60,
+            -50,
+            -1.5
+          ],
+          "right-35": [
+            60,
+            -40,
+            -1.5
+          ],
+          "right-45": [
+            60,
+            -30,
+            -1.5
+          ],
+          "right-55": [
+            60,
+            -20,
+            -1.5
+          ],
+          "right-65": [
+            60,
+            -10,
+            -1.5
+          ],
+          "right-75": [
+            60,
+            0,
+            -1.5
+          ],
+          "right-85": [
+            60,
+            10,
+            -1.5
+          ],
+          "right-95": [
+            60,
+            20,
+            -1.5
+          ],
+          "right-105": [
+            60,
+            30,
+            -1.5
+          ],
+          "right-115": [
+            60,
+            40,
+            -1.5
+          ],
+          "right-125": [
+            60,
+            50,
+            -1.5
+          ]
+        }
+      }
+    ],
     "connector_hex-60_036_040_03": [
       {
         "profile": "pass-m3",
@@ -299,6 +1518,66 @@ const mechanicsCatalog = {
             47.0,
             1.5,
             22.0
+          ],
+          "grid-0-0": [
+            -40,
+            1.5,
+            -10
+          ],
+          "grid-0-1": [
+            -40,
+            1.5,
+            0
+          ],
+          "grid-0-2": [
+            -40,
+            1.5,
+            10
+          ],
+          "grid-1-0": [
+            -20,
+            1.5,
+            -10
+          ],
+          "grid-1-1": [
+            -20,
+            1.5,
+            0
+          ],
+          "grid-1-2": [
+            -20,
+            1.5,
+            10
+          ],
+          "grid-2-0": [
+            20,
+            1.5,
+            -10
+          ],
+          "grid-2-1": [
+            20,
+            1.5,
+            0
+          ],
+          "grid-2-2": [
+            20,
+            1.5,
+            10
+          ],
+          "grid-3-0": [
+            40,
+            1.5,
+            -10
+          ],
+          "grid-3-1": [
+            40,
+            1.5,
+            0
+          ],
+          "grid-3-2": [
+            40,
+            1.5,
+            10
           ]
         }
       }
@@ -335,7 +1614,7 @@ const mechanicsCatalog = {
         }
       }
     ],
-    "rail_side_150_015_006": [
+    "rail_side_150_015_008": [
       {
         "profile": "pass-m3-4mm",
         "inward": [
@@ -347,17 +1626,17 @@ const mechanicsCatalog = {
           "left": [
             -70,
             -2.5,
-            1
+            0
           ],
           "right": [
             70,
             -2.5,
-            1
+            0
           ]
         }
       },
       {
-        "profile": "seat-m3-5mm",
+        "profile": "seat-m3-6p8",
         "inward": [
           0,
           0,
@@ -367,17 +1646,17 @@ const mechanicsCatalog = {
           "a": [
             -40,
             3.5,
-            -3
+            -4
           ],
           "b": [
             0,
             3.5,
-            -3
+            -4
           ],
           "c": [
             40,
             3.5,
-            -3
+            -4
           ]
         }
       }
@@ -558,7 +1837,7 @@ const mechanicsCatalog = {
         }
       }
     ],
-    "plate_face-a_vent_040_080_02": [
+    "plate_face-c_vent_040_080_02": [
       {
         "profile": "pass-m3-2mm",
         "inward": [
@@ -574,6 +1853,16 @@ const mechanicsCatalog = {
           ],
           "low": [
             35,
+            -15,
+            1
+          ],
+          "high-right": [
+            35,
+            15,
+            1
+          ],
+          "low-left": [
+            -35,
             -15,
             1
           ]
@@ -594,6 +1883,16 @@ const mechanicsCatalog = {
           ],
           "low-back": [
             35,
+            -15,
+            -1
+          ],
+          "high-right-back": [
+            35,
+            15,
+            -1
+          ],
+          "low-left-back": [
+            -35,
             -15,
             -1
           ]
@@ -618,11 +1917,48 @@ const mechanicsCatalog = {
             -35,
             -15,
             1
+          ],
+          "low-right": [
+            35,
+            -15,
+            1
           ]
         }
       }
     ],
-    "plate_face-a_vent_040_060_02": [
+    "plate_face-c_vent_040_070_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "low-a": [
+            -30,
+            -15,
+            1
+          ],
+          "low-b": [
+            30,
+            -15,
+            1
+          ],
+          "high-a": [
+            -30,
+            15,
+            1
+          ],
+          "high-b": [
+            30,
+            15,
+            1
+          ]
+        }
+      }
+    ],
+    "plate_face-c_vent_040_060_02": [
       {
         "profile": "pass-m3-2mm",
         "inward": [
@@ -639,6 +1975,16 @@ const mechanicsCatalog = {
           "low-b": [
             25,
             -15,
+            1
+          ],
+          "high-a": [
+            -25,
+            15,
+            1
+          ],
+          "high-b": [
+            25,
+            15,
             1
           ]
         }
@@ -662,11 +2008,21 @@ const mechanicsCatalog = {
             25,
             -15,
             1
+          ],
+          "high-a": [
+            -25,
+            15,
+            1
+          ],
+          "high-b": [
+            25,
+            15,
+            1
           ]
         }
       }
     ],
-    "plate_face-a_vent_040_220_02": [
+    "plate_face-c_vent_040_110_02": [
       {
         "profile": "pass-m3-2mm",
         "inward": [
@@ -675,57 +2031,75 @@ const mechanicsCatalog = {
           -1
         ],
         "ports": {
-          "high-a": [
-            -105,
+          "high": [
+            -50,
             15,
             1
           ],
-          "high-b": [
-            105,
-            15,
-            1
-          ],
-          "low-a": [
-            -55,
+          "low": [
+            0,
             -15,
             1
           ],
-          "low-b": [
-            55,
+          "high-center": [
+            0,
+            15,
+            1
+          ],
+          "high-right": [
+            50,
+            15,
+            1
+          ],
+          "low-left": [
+            -50,
+            -15,
+            1
+          ],
+          "low-right": [
+            50,
             -15,
             1
           ]
         }
-      }
-    ],
-    "plate_face-a_usb_040_220_02": [
+      },
       {
         "profile": "pass-m3-2mm",
         "inward": [
           0,
           0,
-          -1
+          1
         ],
         "ports": {
-          "high-a": [
-            -105,
+          "high-back": [
+            -50,
             15,
-            1
+            -1
           ],
-          "high-b": [
-            105,
+          "low-back": [
+            0,
+            -15,
+            -1
+          ],
+          "high-center-back": [
+            0,
             15,
-            1
+            -1
           ],
-          "low-a": [
-            -35,
-            -15,
-            1
+          "high-right-back": [
+            50,
+            15,
+            -1
           ],
-          "low-b": [
-            45,
+          "low-left-back": [
+            -50,
             -15,
-            1
+            -1
+          ],
+          "low-right-back": [
+            50,
+            -15,
+            -1
           ]
         }
       }
@@ -1109,9 +2483,9 @@ const mechanicsCatalog = {
         }
       }
     ],
-    "plate_sonar_080_050_007": [
+    "plate_sonar_080_050_008": [
       {
-        "profile": "seat-m3-5mm",
+        "profile": "seat-m3-6p8",
         "inward": [
           0,
           0,
@@ -1119,24 +2493,24 @@ const mechanicsCatalog = {
         ],
         "ports": {
           "left-a": [
-            -30,
+            -25,
             20,
-            2.5
+            4
           ],
           "left-b": [
-            -10,
+            -5,
             20,
-            2.5
+            4
           ],
           "right-a": [
-            10,
+            5,
             20,
-            2.5
+            4
           ],
           "right-b": [
-            30,
+            25,
             20,
-            2.5
+            4
           ]
         }
       },
@@ -1151,39 +2525,39 @@ const mechanicsCatalog = {
           "left-5": [
             -35,
             -20,
-            -1.5
+            -2
           ],
           "left-25": [
             -35,
             0,
-            -1.5
+            -2
           ],
           "left-35": [
             -35,
             10,
-            -1.5
+            -2
           ],
           "right-5": [
             35,
             -20,
-            -1.5
+            -2
           ],
           "right-25": [
             35,
             0,
-            -1.5
+            -2
           ],
           "right-35": [
             35,
             10,
-            -1.5
+            -2
           ]
         }
       }
     ],
-    "plate_switch_080_050_006": [
+    "plate_switch_080_050_008": [
       {
-        "profile": "seat-m3-5mm",
+        "profile": "seat-m3-6p8",
         "inward": [
           0,
           0,
@@ -1191,24 +2565,24 @@ const mechanicsCatalog = {
         ],
         "ports": {
           "left-a": [
-            -30,
+            -25,
             20,
-            3
+            4
           ],
           "left-b": [
-            -10,
+            -5,
             20,
-            3
+            4
           ],
           "right-a": [
-            10,
+            5,
             20,
-            3
+            4
           ],
           "right-b": [
-            30,
+            25,
             20,
-            3
+            4
           ]
         }
       },
@@ -1223,39 +2597,39 @@ const mechanicsCatalog = {
           "left-5": [
             -35,
             -20,
-            -1
+            -2
           ],
           "left-25": [
             -35,
             0,
-            -1
+            -2
           ],
           "left-35": [
             -35,
             10,
-            -1
+            -2
           ],
           "right-5": [
             35,
             -20,
-            -1
+            -2
           ],
           "right-25": [
             35,
             0,
-            -1
+            -2
           ],
           "right-35": [
             35,
             10,
-            -1
+            -2
           ]
         }
       }
     ],
     "plate_end_060_080_008": [
       {
-        "profile": "seat-m3-5mm",
+        "profile": "seat-m3-6p8",
         "inward": [
           0,
           0,
@@ -1265,12 +2639,12 @@ const mechanicsCatalog = {
           "cap-a": [
             -10,
             35,
-            2
+            4
           ],
           "cap-b": [
             10,
             35,
-            2
+            4
           ]
         }
       },
@@ -2347,6 +3721,38 @@ const mechanicsCatalog = {
         }
       }
     ],
+    "plate_face-c_vent_030_040_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "front-left": [
+            -10,
+            -15,
+            1.5
+          ],
+          "front-right": [
+            10,
+            -15,
+            1.5
+          ],
+          "rear-left": [
+            -10,
+            15,
+            1.5
+          ],
+          "rear-right": [
+            10,
+            15,
+            1.5
+          ]
+        }
+      }
+    ],
     "mount_kcd1_030_040_03": [
       {
         "profile": "pass-m3",
@@ -2385,6 +3791,38 @@ const mechanicsCatalog = {
             10,
             15,
             1.5
+          ]
+        }
+      }
+    ],
+    "mount_n20_corner_043_040_023": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          1
+        ],
+        "ports": {
+          "low-a": [
+            -16.5,
+            -15,
+            -11.5
+          ],
+          "low-b": [
+            -6.5,
+            -15,
+            -11.5
+          ],
+          "high-a": [
+            -16.5,
+            15,
+            -11.5
+          ],
+          "high-b": [
+            -6.5,
+            15,
+            -11.5
           ]
         }
       }
@@ -4885,6 +6323,147 @@ const helperCatalog = {
       "key": "3a82a5dbaa9ae4d3495b33d9"
     }
   },
+  "display_hdmi_9inch_pcb800168_compact": {
+    "name": "9\u2033 HDMI touch monitor \u00b7 PCB800168 \u00b7 Compact layout",
+    "facet": "displays",
+    "facetName": "Displays",
+    "spec": "210 \u00d7 126 mm \u00b7 HDMI + USB",
+    "description": "Same 9\u2033 kit with its touch PCB and keypad mounted across the centre of the compact Deck 9 tray.",
+    "source": "https://de.aliexpress.com/item/1005006015186751.html",
+    "credit": "Deck2000 \u00b7 Original geometry and screen artwork based on the listing dimensions",
+    "license": "Mesh notes",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "changes": "Assumed 8 mm LCD and touch stack. Board positions, control strip, flex bends and screen image are illustrative. Measure the stack and verify ribbon reach before printing.",
+    "placement": {
+      "kind": "monitor",
+      "seat": [
+        0,
+        -0.3,
+        2.1055
+      ],
+      "mount": "mount_deck9_tray_192_145_03",
+      "mountSeat": [
+        0,
+        0,
+        1.5
+      ],
+      "label": "Controller tray",
+      "mountModels": [
+        "deck9-case"
+      ],
+      "relatedParts": {
+        "mount_deck9_side_040_160_019": "Side rail \u00d7 2",
+        "strut_holes-a_nut-f_200_10_10": "200 mm strut \u00d7 2"
+      }
+    },
+    "licenseId": "display_hdmi_9inch_pcb800168",
+    "obj": {
+      "src": "helpers/mesh-displays.js",
+      "key": "11ac0ccc8c7d502932cd5a3d"
+    }
+  },
+  "display_max7219_8x8": {
+    "name": "MAX7219 \u00b7 8\u00d78 LED matrix module \u00b7 5 V",
+    "facet": "displays",
+    "facetName": "Displays",
+    "previewRotation": [
+      -6,
+      -6,
+      72
+    ],
+    "spec": "8x8 \u00b7 64 LEDs \u00b7 5 V DC \u00b7 DIN / CS / CLK \u00b7 PCB \u2248 50 \u00d7 32 mm",
+    "description": "Monochrome dot matrix with a socketed MAX7219 driver. The five input pins project past the PCB. The output pads under the opposite edge allow another display to be chained.",
+    "source": "https://sigmanortec.ro/de/8x8-led-matrixmodul-max7219-5v",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and SigmaNortec module description",
+    "license": "Mesh notes",
+    "changes": "Estimated PCB, four hole centers, socket heights and connector clearances. Verify your revision before designing a mount. Loose jumper leads omitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -7.045,
+      "diameter": 3,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -13.0,
+          -18.62
+        ],
+        [
+          13.0,
+          -18.62
+        ],
+        [
+          -13.0,
+          25.38
+        ],
+        [
+          13.0,
+          25.38
+        ]
+      ],
+      "pins": [
+        {
+          "name": "IN \u00b7 VCC",
+          "x": -5.08,
+          "y": -20.08
+        },
+        {
+          "name": "IN \u00b7 GND",
+          "x": -2.54,
+          "y": -20.08
+        },
+        {
+          "name": "IN \u00b7 DIN",
+          "x": 0.0,
+          "y": -20.08
+        },
+        {
+          "name": "IN \u00b7 CS",
+          "x": 2.54,
+          "y": -20.08
+        },
+        {
+          "name": "IN \u00b7 CLK",
+          "x": 5.08,
+          "y": -20.08
+        },
+        {
+          "name": "OUT \u00b7 VCC",
+          "x": -5.08,
+          "y": 26.84
+        },
+        {
+          "name": "OUT \u00b7 GND",
+          "x": -2.54,
+          "y": 26.84
+        },
+        {
+          "name": "OUT \u00b7 DOUT",
+          "x": 0.0,
+          "y": 26.84
+        },
+        {
+          "name": "OUT \u00b7 CS",
+          "x": 2.54,
+          "y": 26.84
+        },
+        {
+          "name": "OUT \u00b7 CLK",
+          "x": 5.08,
+          "y": 26.84
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
+    },
+    "obj": {
+      "src": "helpers/mesh-displays.js",
+      "key": "2cf088056745a5e0f3648e60"
+    }
+  },
   "display_raspberry_pi_touch_2_5inch": {
     "name": "Raspberry Pi Touch Display 2 \u00b7 5\u2033",
     "facet": "displays",
@@ -5050,13 +6629,12 @@ const helperCatalog = {
       ],
       "relatedParts": {
         "bezel_ssd1306_030_029_004": "Protective bezel",
-        "plate_blank_044_034_006": "Blank plate"
+        "plate_blank_044_034_008": "Blank plate"
       },
       "mountTilt": 30,
       "mountModels": [
         "rat01",
         "rat01-pack",
-        "rat01-deck",
         "rat01-sprint",
         "rat01-mini"
       ]
@@ -5064,6 +6642,89 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-displays.js",
       "key": "2de0e573fa7a28bd724e1c8e"
+    }
+  },
+  "display_st7789_130": {
+    "name": "1.3 inch IPS HD TFT ST7789 Drive IC 240 * 240 Full Color LCD Display",
+    "facet": "displays",
+    "facetName": "Displays",
+    "spec": "1.3\u2033 IPS \u00b7 240 \u00d7 240 px \u00b7 SPI \u00b7 3.3 V \u00b7 27.78 \u00d7 39.22 mm PCB",
+    "description": "ZJY-IPS130-V2.0 color LCD with an ST7789 controller, a seven-pin header and four corner holes. The display has no exposed chip-select pin. Allow 8.5 mm behind the board for the pins.",
+    "previewRotation": [
+      28,
+      -3,
+      20
+    ],
+    "source": "https://www.amazon.de/dp/B07QGPKWJ2",
+    "credit": "Deck2000 \u00b7 Original geometry based on the supplied photos and the seven-pin IPS module drawing",
+    "license": "Mesh notes",
+    "changes": "Illustrative screen graphic. Hole diameter and spacing, header length, panel depth, flex and component positions are estimates. Check fit on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": 2.61,
+      "diameter": 2.1,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -11.43,
+          -17.145
+        ],
+        [
+          11.43,
+          -17.145
+        ],
+        [
+          -11.43,
+          17.145
+        ],
+        [
+          11.43,
+          17.145
+        ]
+      ],
+      "pins": [
+        {
+          "name": "GND",
+          "x": -7.62,
+          "y": 18.06
+        },
+        {
+          "name": "VCC",
+          "x": -5.08,
+          "y": 18.06
+        },
+        {
+          "name": "SCL",
+          "x": -2.54,
+          "y": 18.06
+        },
+        {
+          "name": "SDA",
+          "x": 0.0,
+          "y": 18.06
+        },
+        {
+          "name": "RES",
+          "x": 2.54,
+          "y": 18.06
+        },
+        {
+          "name": "DC",
+          "x": 5.08,
+          "y": 18.06
+        },
+        {
+          "name": "BLK",
+          "x": 7.62,
+          "y": 18.06
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
+    },
+    "obj": {
+      "src": "helpers/mesh-displays.js",
+      "key": "1cd9cca5af3d8670372f7c4f"
     }
   },
   "display_ws2812b_16x16": {
@@ -5627,6 +7288,145 @@ const helperCatalog = {
       "key": "34d4d5465f0341c83093f3a7"
     }
   },
+  "electronics_433mhz_receiver": {
+    "name": "433 MHz receiver \u00b7 XY-MK-5V type",
+    "pairedWith": "electronics_433mhz_transmitter",
+    "facet": "electronics",
+    "facetName": "Sensors",
+    "previewRotation": [
+      -2,
+      1,
+      7
+    ],
+    "spec": "30 \u00d7 14 mm PCB \u00b7 RX \u00b7 433.92 MHz ASK pair",
+    "description": "Receiver in the SigmaNortec 433MHz set. Listens for the matching FS1000A transmitter. Four pins with two copies of DATA and an ANT pad.",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and SigmaNortec dimensions",
+    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
+    "license": "Mesh notes",
+    "licenseId": "radio_433",
+    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "594623f579f6a0c0a7afa4ff"
+    }
+  },
+  "electronics_433mhz_transmitter": {
+    "name": "433 MHz transmitter \u00b7 FS1000A",
+    "pairedWith": "electronics_433mhz_receiver",
+    "facet": "emitter",
+    "facetName": "Emitter",
+    "previewRotation": [
+      9,
+      0,
+      35
+    ],
+    "spec": "19 \u00d7 19 mm PCB \u00b7 TX \u00b7 433.92 MHz ASK pair",
+    "description": "Transmitter in the SigmaNortec 433MHz set. Sends on-off keyed data to the matching receiver. Three pins and an ANT pad.",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and SigmaNortec dimensions",
+    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
+    "license": "Mesh notes",
+    "licenseId": "radio_433",
+    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "ecc67d6580255a3d847a7046"
+    }
+  },
+  "electronics_ads1115": {
+    "name": "ADS1115 ADC ultra-compact 16-precision ADC module",
+    "facetName": "Sensors",
+    "spec": "16-bit \u00b7 4 channels \u00b7 I\u00b2C \u00b7 8\u2013860 SPS \u00b7 27.5 \u00d7 17 \u00d7 2.5 mm",
+    "description": "ADS1115 analog-to-digital converter with programmable gain. Read four single-ended inputs or two differential pairs over I\u00b2C.",
+    "previewRotation": [
+      -10,
+      0,
+      34
+    ],
+    "source": "https://www.hestore.eu/en/prod_getfile.php?id=16090#page=2",
+    "credit": "Deck2000 \u00b7 Original geometry based on the supplied photo and HESTORE ADS1115-M drawing",
+    "license": "Mesh notes",
+    "changes": "Bare pads as pictured. Pad bores, traces, component details and silkscreen are approximate. Check spacing on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.22,
+      "diameter": 3,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -11.43,
+          6
+        ],
+        [
+          11.43,
+          6
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VDD",
+          "x": -11.43,
+          "y": -6.7
+        },
+        {
+          "name": "GND",
+          "x": -8.89,
+          "y": -6.7
+        },
+        {
+          "name": "SCL",
+          "x": -6.35,
+          "y": -6.7
+        },
+        {
+          "name": "SDA",
+          "x": -3.81,
+          "y": -6.7
+        },
+        {
+          "name": "ADDR",
+          "x": -1.27,
+          "y": -6.7
+        },
+        {
+          "name": "ALRT",
+          "x": 1.27,
+          "y": -6.7
+        },
+        {
+          "name": "A0",
+          "x": 3.81,
+          "y": -6.7
+        },
+        {
+          "name": "A1",
+          "x": 6.35,
+          "y": -6.7
+        },
+        {
+          "name": "A2",
+          "x": 8.89,
+          "y": -6.7
+        },
+        {
+          "name": "A3",
+          "x": 11.43,
+          "y": -6.7
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.1
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "1cf380dfad8b5e4f1a305879"
+    }
+  },
   "electronics_arduino_nano_v3": {
     "name": "Arduino Nano V3.0",
     "facet": "controllers",
@@ -6064,6 +7864,203 @@ const helperCatalog = {
       "key": "67d44fd428b64ded6401d90d"
     }
   },
+  "electronics_d1_mini_lite_esp8285": {
+    "name": "D1 Mini Lite - ESP8285",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "34.2 \u00d7 25.6 mm \u00b7 Micro-USB \u00b7 1 MB flash \u00b7 D1MINI-LITE",
+    "description": "ESP8285 Wi-Fi controller with an onboard PCB antenna, CH340 USB bridge and Micro-B socket. Two bare rows of eight pads on 2.54 mm pitch, 22.86 mm apart. Leave the antenna and side reset button clear.",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the BerryBase listing and WEMOS D1 mini Lite v1.0.0 reference",
+    "source": "https://www.berrybase.de/d1-mini-lite-esp8285-entwicklungsboard",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -5,
+      -14,
+      -44
+    ],
+    "changes": "Loose headers omitted. Estimated port position, package heights, pad offsets and board cutouts. Verify fit on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.735,
+      "holes": [],
+      "pins": [
+        {
+          "name": "RST",
+          "x": -9.35,
+          "y": -11.43
+        },
+        {
+          "name": "A0",
+          "x": -6.81,
+          "y": -11.43
+        },
+        {
+          "name": "D0",
+          "x": -4.27,
+          "y": -11.43
+        },
+        {
+          "name": "D5",
+          "x": -1.73,
+          "y": -11.43
+        },
+        {
+          "name": "D6",
+          "x": 0.81,
+          "y": -11.43
+        },
+        {
+          "name": "D7",
+          "x": 3.35,
+          "y": -11.43
+        },
+        {
+          "name": "D8",
+          "x": 5.89,
+          "y": -11.43
+        },
+        {
+          "name": "3V3",
+          "x": 8.43,
+          "y": -11.43
+        },
+        {
+          "name": "TX",
+          "x": -9.35,
+          "y": 11.43
+        },
+        {
+          "name": "RX",
+          "x": -6.81,
+          "y": 11.43
+        },
+        {
+          "name": "D1",
+          "x": -4.27,
+          "y": 11.43
+        },
+        {
+          "name": "D2",
+          "x": -1.73,
+          "y": 11.43
+        },
+        {
+          "name": "D3",
+          "x": 0.81,
+          "y": 11.43
+        },
+        {
+          "name": "D4",
+          "x": 3.35,
+          "y": 11.43
+        },
+        {
+          "name": "GND",
+          "x": 5.89,
+          "y": 11.43
+        },
+        {
+          "name": "5V",
+          "x": 8.43,
+          "y": 11.43
+        }
+      ],
+      "pitch": 2.54,
+      "rowSpacing": 22.86,
+      "pinHoleDiameter": 1.0
+    },
+    "obj": {
+      "src": "helpers/mesh-controllers.js",
+      "key": "605601e8c7f820c50b50072f"
+    }
+  },
+  "electronics_d24v50f5": {
+    "name": "Pololu D24V50F5 \u00b7 5 V buck",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "17.8 \u00d7 20.3 \u00d7 8.8 mm \u00b7 5 V fixed",
+    "description": "Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5. Input 6\u201338 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.",
+    "credit": "Deck2000 \u00b7 Original geometry based on Pololu\u2019s dimensions and board photos",
+    "source": "https://www.pololu.com/product/2851",
+    "license": "Mesh notes",
+    "licenseId": "pip_power",
+    "changes": "Component positions, markings and traces are illustrative. Check solder and thermal clearance on the actual board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -3.285,
+      "seat": [
+        0,
+        0,
+        -3.285
+      ],
+      "holes": [
+        [
+          -6.75,
+          -8
+        ],
+        [
+          6.75,
+          8
+        ]
+      ],
+      "fastener": "M2",
+      "diameter": 2.18,
+      "pins": [
+        {
+          "name": "EN",
+          "x": -3.17,
+          "y": -8.88
+        },
+        {
+          "name": "VIN",
+          "x": -0.63,
+          "y": -8.88
+        },
+        {
+          "name": "GND",
+          "x": 1.91,
+          "y": -8.88
+        },
+        {
+          "name": "GND",
+          "x": 4.45,
+          "y": -8.88
+        },
+        {
+          "name": "VOUT",
+          "x": 6.99,
+          "y": -8.88
+        }
+      ],
+      "pinHoleDiameter": 1.02,
+      "pitch": 2.54,
+      "mounts": [
+        {
+          "mount": "chick_breast_100_098_48",
+          "label": "PIP \u00b7 5 V buck",
+          "mountSeat": [
+            17,
+            21.5,
+            -9
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_d24v50f5",
+          "mountLabel": "PIP \u00b7 5 V buck"
+        }
+      ],
+      "mountModels": [
+        "chick"
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-power.js",
+      "key": "774925b958ce25f3313caa79"
+    }
+  },
   "electronics_drv8833": {
     "name": "DRV8833 \u00b7 Dual H-bridge motor driver",
     "facet": "motor",
@@ -6210,6 +8207,29 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-boards.js",
       "key": "9adf7e6165b0d835645e578b"
+    }
+  },
+  "electronics_esp12e_esp8266": {
+    "name": "ESP-12E - ESP8266 WiFi Serial Module",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "ESP8266EX \u00b7 3.3 V \u00b7 22 pads \u00b7 2 mm pitch \u00b7 16 \u00d7 24 \u00d7 3 mm",
+    "description": "Bare Ai-Thinker ESP-12E Wi-Fi module with a PCB antenna and castellated contacts. Solder it onto a suitable carrier. Keep copper and metal away from the antenna.",
+    "previewRotation": [
+      15,
+      0,
+      36
+    ],
+    "source": "https://www.berrybase.de/en/detail/019234a3c10d704bbe636b8f7ac099e8",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and Ai-Thinker ESP-12E datasheet",
+    "license": "Mesh notes",
+    "changes": "Uses the Ai-Thinker 16 \u00d7 24 mm footprint. BerryBase lists 17 \u00d7 12 mm. Shield, pad and antenna details are approximate. Verify the footprint on your revision.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-controllers.js",
+      "key": "b9bb8bdfc17587f084f6038d"
     }
   },
   "electronics_esp32_2432s028r": {
@@ -6541,6 +8561,98 @@ const helperCatalog = {
       "key": "504c7d3c445dde684e83d23b"
     }
   },
+  "electronics_grove_piezo_vibration": {
+    "name": "Grove - Piezo Vibration Sensor",
+    "facetName": "Sensors",
+    "spec": "101020031 \u00b7 3.3 / 5 V \u00b7 digital OUT \u00b7 Grove 40 \u00d7 20 mm",
+    "description": "Adjustable vibration threshold for an LDT0-028 piezo film. Connect the film at J1 and the controller at J2. Leave the film free to move and the R6 adjustment screw accessible.",
+    "previewRotation": [
+      -4,
+      0,
+      66
+    ],
+    "source": "https://wiki.seeedstudio.com/Grove-Piezo_Vibration_Sensor/",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and Seeed Studio Grove v1.1 documentation",
+    "license": "Mesh notes",
+    "changes": "Interface board only. The detachable piezo film and cables are omitted. Mounting tabs extend beyond the nominal PCB. Check estimated holes, socket heights and component positions on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.6,
+      "diameter": 2.2,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -19.0,
+          0.0
+        ],
+        [
+          11.0,
+          10.0
+        ],
+        [
+          11.0,
+          -10.0
+        ]
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "a115b056d532d62c3c6bab62"
+    }
+  },
+  "electronics_gy271_qmc5883l": {
+    "name": "GY-271 \u00b7 QMC5883L digital 3-axis compass",
+    "facetName": "Sensors",
+    "spec": "15 \u00d7 14 \u00d7 3.3 mm \u00b7 3.3\u20135 V \u00b7 I\u00b2C 0x0D \u00b7 HW-246",
+    "description": "Three-axis magnetic field sensor with five solder pads and printed axis markers. Keep the compass away from steel fasteners, magnets, motors and high-current wiring.",
+    "previewRotation": [
+      8,
+      0,
+      20
+    ],
+    "source": "https://www.vipitec.de/produkt/gy-271-digitaler-3-achsen-kompass-3-3-5-v-i2c-qmc5883l_06-0002-00004A",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and vipitec product dimensions",
+    "license": "Mesh notes",
+    "changes": "Loose headers omitted. Pad centers, hole diameters, package heights, markings and traces are illustrative. Verify fit on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.62,
+      "holes": [],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -5.88,
+          "y": 5.08
+        },
+        {
+          "name": "GND",
+          "x": -5.88,
+          "y": 2.54
+        },
+        {
+          "name": "SCL",
+          "x": -5.88,
+          "y": 0.0
+        },
+        {
+          "name": "SDA",
+          "x": -5.88,
+          "y": -2.54
+        },
+        {
+          "name": "DRDY",
+          "x": -5.88,
+          "y": -5.08
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "834d5b46afbb9224d5e8fe24"
+    }
+  },
   "electronics_hc_sr04": {
     "name": "HC-SR04 \u00b7 Ultrasonic distance sensor",
     "facetName": "Sensors",
@@ -6609,12 +8721,363 @@ const helperCatalog = {
         "rat01-mini"
       ],
       "relatedParts": {
-        "plate_sonar_080_050_007": "80 mm sonar mask"
+        "plate_sonar_080_050_008": "80 mm sonar mask",
+        "plate_inlay_sonar_065_099_08": "Sonar and two accessory bays"
       }
     },
     "obj": {
       "src": "helpers/mesh-boards.js",
       "key": "32465fc84ebb516a2c535c27"
+    }
+  },
+  "electronics_hc_sr501": {
+    "name": "HC-SR501 PIR Sensor Motion Detection",
+    "facetName": "Sensors",
+    "spec": "PIR \u00b7 3.3 V OUT \u00b7 \u00d823 mm lens \u00b7 32.34 \u00d7 24.03 \u00d7 24.66 mm",
+    "description": "Passive infrared motion sensor. Keep the faceted lens exposed and leave clearance behind the PCB for the header, delay and sensitivity controls.",
+    "previewRotation": [
+      -21,
+      0,
+      -12
+    ],
+    "source": "https://www.rasppishop.de/PIR-Infrarot-Bewegungssensor-PIR-Sensor-HC-SR501",
+    "credit": "Deck2000 \u00b7 Original procedural geometry based on the supplied photo and RasppiShop dimensions",
+    "license": "Mesh notes",
+    "changes": "Lens facets, underside layout, PCB thickness and header position are illustrative. Verify fit and polarity on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -3.33,
+      "diameter": 2,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -14,
+          0
+        ],
+        [
+          14,
+          0
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": 2.54,
+          "y": -9.98
+        },
+        {
+          "name": "OUT",
+          "x": 0.0,
+          "y": -9.98
+        },
+        {
+          "name": "GND",
+          "x": -2.54,
+          "y": -9.98
+        }
+      ],
+      "pitch": 2.54
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "27b02c391c09245df0121ac7"
+    }
+  },
+  "electronics_heltec_wifi_lora_32_v4": {
+    "name": "Heltec WiFi LoRa 32 V4",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "ESP32-S3R2 \u00b7 SX1262 \u00b7 0.96\u2033 OLED \u00b7 51.7 \u00d7 25.4 mm PCB",
+    "description": "Programmable Wi-Fi and Bluetooth LE controller with a LoRa transmitter and receiver. V4.2 with 16 MB flash, 2 MB PSRAM, USB-C and rear battery, solar and GNSS sockets. Two 18-pin headers on 2.54 mm pitch.",
+    "source": "https://hackaday.io/project/206424-getting-started-with-the-heltec-wifi-lora-32-v4",
+    "credit": "Deck2000 \u00b7 Original geometry based on Heltec V4.2 documentation and supplied photographs",
+    "previewRotation": [
+      -4,
+      1,
+      62
+    ],
+    "license": "Mesh notes",
+    "changes": "Fitted headers and OLED cover. Connector positions, height, screw details and screen graphic are illustrative. Reserve space for the external LoRa antenna cable.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": 0.78,
+      "holes": [],
+      "pitch": 2.54,
+      "rowSpacing": 22.86,
+      "pinHoleDiameter": 1,
+      "pins": [
+        {
+          "name": "GND",
+          "x": -21.94,
+          "y": 11.43
+        },
+        {
+          "name": "3V3",
+          "x": -19.4,
+          "y": 11.43
+        },
+        {
+          "name": "3V3",
+          "x": -16.86,
+          "y": 11.43
+        },
+        {
+          "name": "37",
+          "x": -14.32,
+          "y": 11.43
+        },
+        {
+          "name": "46",
+          "x": -11.78,
+          "y": 11.43
+        },
+        {
+          "name": "45",
+          "x": -9.24,
+          "y": 11.43
+        },
+        {
+          "name": "42",
+          "x": -6.7,
+          "y": 11.43
+        },
+        {
+          "name": "41",
+          "x": -4.16,
+          "y": 11.43
+        },
+        {
+          "name": "40",
+          "x": -1.62,
+          "y": 11.43
+        },
+        {
+          "name": "39",
+          "x": 0.92,
+          "y": 11.43
+        },
+        {
+          "name": "38",
+          "x": 3.46,
+          "y": 11.43
+        },
+        {
+          "name": "1",
+          "x": 6.0,
+          "y": 11.43
+        },
+        {
+          "name": "2",
+          "x": 8.54,
+          "y": 11.43
+        },
+        {
+          "name": "3",
+          "x": 11.08,
+          "y": 11.43
+        },
+        {
+          "name": "4",
+          "x": 13.62,
+          "y": 11.43
+        },
+        {
+          "name": "5",
+          "x": 16.16,
+          "y": 11.43
+        },
+        {
+          "name": "6",
+          "x": 18.7,
+          "y": 11.43
+        },
+        {
+          "name": "7",
+          "x": 21.24,
+          "y": 11.43
+        },
+        {
+          "name": "GND",
+          "x": -21.94,
+          "y": -11.43
+        },
+        {
+          "name": "5V",
+          "x": -19.4,
+          "y": -11.43
+        },
+        {
+          "name": "VE",
+          "x": -16.86,
+          "y": -11.43
+        },
+        {
+          "name": "VE",
+          "x": -14.32,
+          "y": -11.43
+        },
+        {
+          "name": "44",
+          "x": -11.78,
+          "y": -11.43
+        },
+        {
+          "name": "43",
+          "x": -9.24,
+          "y": -11.43
+        },
+        {
+          "name": "RST",
+          "x": -6.7,
+          "y": -11.43
+        },
+        {
+          "name": "0",
+          "x": -4.16,
+          "y": -11.43
+        },
+        {
+          "name": "36",
+          "x": -1.62,
+          "y": -11.43
+        },
+        {
+          "name": "35",
+          "x": 0.92,
+          "y": -11.43
+        },
+        {
+          "name": "34",
+          "x": 3.46,
+          "y": -11.43
+        },
+        {
+          "name": "33",
+          "x": 6.0,
+          "y": -11.43
+        },
+        {
+          "name": "47",
+          "x": 8.54,
+          "y": -11.43
+        },
+        {
+          "name": "48",
+          "x": 11.08,
+          "y": -11.43
+        },
+        {
+          "name": "26",
+          "x": 13.62,
+          "y": -11.43
+        },
+        {
+          "name": "21",
+          "x": 16.16,
+          "y": -11.43
+        },
+        {
+          "name": "20",
+          "x": 18.7,
+          "y": -11.43
+        },
+        {
+          "name": "19",
+          "x": 21.24,
+          "y": -11.43
+        },
+        {
+          "name": "15",
+          "x": 23.96,
+          "y": 5.72
+        },
+        {
+          "name": "16",
+          "x": 23.96,
+          "y": 3.18
+        },
+        {
+          "name": "17",
+          "x": 23.96,
+          "y": -3.18
+        },
+        {
+          "name": "18",
+          "x": 23.96,
+          "y": -5.72
+        }
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-controllers.js",
+      "key": "484cc6385faf1b8073130862"
+    }
+  },
+  "electronics_hw069_tm1637": {
+    "name": "HW-069 4-digit 7-segment display",
+    "facet": "emitter",
+    "facetName": "Emitter",
+    "spec": "TM1637 \u00b7 0.36 in \u00b7 red \u00b7 3.3\u20135 V \u00b7 42 \u00d7 24 mm PCB",
+    "description": "Four red seven-segment digits with a center colon and eight brightness levels. The right-angle header carries CLK, DIO, VCC and GND. The preview shows the 01:20 test pattern.",
+    "previewRotation": [
+      22,
+      3,
+      14
+    ],
+    "source": "https://electronicspanga.com/shop/hw-069-4-digit-digital-display-module-with-four-serial-driver-board-pack-and-7-segment-4-bits-0-36-inch-clock-red-anode-digital-tube/",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and HW-069 specifications",
+    "license": "Mesh notes",
+    "changes": "The header extends beyond the PCB. Hole centers, pin projection and component heights are estimated. Check your board before making a mount.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -3.6875,
+      "diameter": 2.6,
+      "fastener": "M2",
+      "holes": [
+        [
+          -21.65,
+          -10.0
+        ],
+        [
+          -21.65,
+          10.0
+        ],
+        [
+          16.35,
+          -10.0
+        ],
+        [
+          16.35,
+          10.0
+        ]
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "eb3054f7b7f75b1832670728"
+    }
+  },
+  "electronics_hw104_pam8403": {
+    "name": "HW-104 2x3W mini audio amplifier PAM8403",
+    "facet": "emitter",
+    "facetName": "Emitter",
+    "spec": "5 V \u00b7 2 \u00d7 3 W \u00b7 Class D \u00b7 approx. 21 \u00d7 18 \u00d7 3.4 mm",
+    "description": "Stereo amplifier with analog L/G/R inputs and two independent speaker outputs. Rated at 3 W per channel into 4 \u03a9 at 5 V and 10% THD.",
+    "previewRotation": [
+      -18,
+      3,
+      28
+    ],
+    "source": "https://electronicsforyou.com/product/hw-104-2x3w-mini-audio-amplifier-pam8403/",
+    "credit": "Deck2000 \u00b7 Original geometry based on the supplied HW-104 photo",
+    "license": "Mesh notes",
+    "changes": "Estimated outline, pad positions and height. Check fit and polarity on your board. Nine solder pads, no mounting holes.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "94b4f70fccf3545a854819b4"
     }
   },
   "electronics_ina219": {
@@ -6734,7 +9197,7 @@ const helperCatalog = {
         1.5
       ],
       "relatedParts": {
-        "plate_switch_080_050_006": "80 mm switch panel"
+        "plate_switch_080_050_008": "80 mm switch panel"
       }
     },
     "obj": {
@@ -7025,6 +9488,85 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-boards.js",
       "key": "9174a1e094f84fecf3807136"
+    }
+  },
+  "electronics_mpu6050_gy521_compact": {
+    "name": "GY-521 MPU-6050 Gyroscope",
+    "facetName": "Sensors",
+    "spec": "20.2 \u00d7 15.4 mm PCB \u00b7 I\u00b2C \u00b7 0x68 / 0x69",
+    "description": "Compact GY-521 with an MPU6050 three-axis gyroscope and three-axis accelerometer. Eight bare solder pads on 2.54 mm pitch. Check hole spacing before substituting for the larger Addicore board.",
+    "previewRotation": [
+      8,
+      0,
+      20
+    ],
+    "source": "https://www.amazon.de/dp/B0CLS2JY43",
+    "credit": "Deck2000 \u00b7 Original geometry based on the supplied B0CLS2JY43 photographs",
+    "license": "Mesh notes",
+    "changes": "Board outline from the dimensioned photo. Hole centers, bores, stack height and component positions are estimates. No header fitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.541,
+      "diameter": 3.2,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -7.62,
+          -5.15
+        ],
+        [
+          7.62,
+          -5.15
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": 8.89,
+          "y": 6.72
+        },
+        {
+          "name": "GND",
+          "x": 6.35,
+          "y": 6.72
+        },
+        {
+          "name": "SCL",
+          "x": 3.81,
+          "y": 6.72
+        },
+        {
+          "name": "SDA",
+          "x": 1.27,
+          "y": 6.72
+        },
+        {
+          "name": "XDA",
+          "x": -1.27,
+          "y": 6.72
+        },
+        {
+          "name": "XCL",
+          "x": -3.81,
+          "y": 6.72
+        },
+        {
+          "name": "AD0",
+          "x": -6.35,
+          "y": 6.72
+        },
+        {
+          "name": "INT",
+          "x": -8.89,
+          "y": 6.72
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.06
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "016e30333c1c5f203605ac16"
     }
   },
   "electronics_mt3608": {
@@ -8100,6 +10642,122 @@ const helperCatalog = {
       "key": "822504505351d180a8265a27"
     }
   },
+  "electronics_relay_5v_1ch": {
+    "name": "1-channel 5 V relay module \u00b7 Status LEDs for Arduino",
+    "facet": "power",
+    "facetName": "Power",
+    "previewRotation": [
+      -1,
+      -10,
+      74
+    ],
+    "spec": "43 \u00d7 18 \u00d7 20 mm \u00b7 5 V DC \u00b7 JQC3F-05VDC-C \u00b7 SPDT",
+    "description": "Single-channel relay with green and red indicators, a VCC / GND / IN header and three screw terminals. Leave space for wires and screwdriver access. No mounting holes.",
+    "source": "https://paradisetronic.com/products/1-kanal-relais-modul-2-leds-5v",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and Paradisetronic dimensions",
+    "license": "Mesh notes",
+    "changes": "Estimated component locations and solder clearance. Verify trigger polarity and terminal order on your board. The wiring guide covers an unloaded test only.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-power.js",
+      "key": "1a67a14aa1254872d9955664"
+    }
+  },
+  "electronics_sound_lm393": {
+    "name": "Sound Detection Sensor Module LM393",
+    "facet": "electronics",
+    "facetName": "Sensors",
+    "previewRotation": [
+      14,
+      0,
+      0
+    ],
+    "spec": "45 \u00d7 17 \u00d7 10 mm \u00b7 3.3\u20135 V \u00b7 digital OUT",
+    "description": "Three-pin electret microphone module with an adjustable sound threshold, LM393 comparator and power and trigger LEDs. OUT goes low on detection. Keep the microphone opening and adjustment screw accessible.",
+    "source": "https://www.dhm-online.com/en/arduino-modules/2060-sound-detection-sensor-module-arduino-pic-pi-lm393.html",
+    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and DHM 08020248",
+    "license": "Mesh notes",
+    "changes": "Estimated PCB, \u00d83.26 mm clearance hole, markings and component layout. Verify the mounting position and header labels on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.45,
+      "diameter": 3.26,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          0.0,
+          -8.82
+        ]
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "aae97e97e50c460794ab4497"
+    }
+  },
+  "electronics_tattu_450_2s": {
+    "name": "Tattu 450 mAh \u00b7 2S LiPo",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "7.4 V nominal \u00b7 8.4 V full \u00b7 JST-SYP \u00b7 45 \u00d7 24 \u00d7 13 mm nominal",
+    "description": "Two-cell pack with a separate balance lead. Use a protected, fused power path and a regulator. Remove for balance charging. Never power logic directly.",
+    "credit": "Deck2000 \u00b7 Original envelope based on the Tattu 75C short JST-SYP version",
+    "source": "https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-jst-syp-plug.html",
+    "license": "Mesh notes",
+    "licenseId": "pip_power",
+    "changes": "No leads, plug or protection circuitry drawn. Dimensions vary. Measure the actual pack and leave clearance for its leads.",
+    "placement": {
+      "kind": "pack",
+      "seat": [
+        0,
+        0,
+        -6.5
+      ],
+      "mounts": [
+        {
+          "mount": "chick_cradle_069_032_29",
+          "label": "PIP \u00b7 High battery bed",
+          "mountSeat": [
+            0,
+            0,
+            -11.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_tattu_450_2s",
+          "mountLabel": "PIP \u00b7 High battery bed"
+        },
+        {
+          "mount": "chick_cradle_069_032_43",
+          "label": "PIP \u00b7 Low battery bed",
+          "mountSeat": [
+            0,
+            0,
+            -18.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_tattu_450_2s",
+          "mountLabel": "PIP \u00b7 Low battery bed"
+        }
+      ],
+      "mountModels": [
+        "chick"
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-power.js",
+      "key": "8a8b5d98f60a9f9be2a230e0"
+    }
+  },
   "electronics_tp4056_usb_c": {
     "name": "TP4056 USB-C \u00b7 Li-ion charger with protection",
     "facet": "power",
@@ -8270,6 +10928,29 @@ const helperCatalog = {
       "key": "dff33a6faf059f68563215ef"
     }
   },
+  "electronics_usb_c_pd_trigger_dip": {
+    "name": "USB-C PD Trigger \u00b7 100 W \u00b7 3-switch DIP",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "27 \u00d7 10 \u00d7 13 mm \u00b7 5 / 9 / 12 / 15 / 20 V",
+    "description": "Adjustable USB-C Power Delivery trigger with three DIP switches and a two-pole screw terminal. Up to 100 W at 20 V / 5 A with a suitable source, cable and output path. Allow another 2.2 mm below the PCB for solder tails.",
+    "previewRotation": [
+      -22,
+      28,
+      58
+    ],
+    "source": "https://www.amazon.de/dp/B0GZ2WSLRZ",
+    "credit": "Deck2000 \u00b7 Original geometry based on the supplied product image, ASIN B0GZ2WSLRZ",
+    "license": "Mesh notes",
+    "changes": "Photo-based layout. Component sizes, underside details and pin lengths are estimates. Check polarity and the DIP chart on your board. The slider positions are illustrative.",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "helpers/mesh-power.js",
+      "key": "fd55662a342fff8fd9ba4e46"
+    }
+  },
   "electronics_vl53l0x": {
     "name": "VL53L0X \u00b7 Time-of-Flight distance sensor",
     "facetName": "Sensors",
@@ -8279,7 +10960,7 @@ const helperCatalog = {
       0,
       15
     ],
-    "description": "Six-pin VL53L0X V2 breakout. Aim the optical windows along +Z and route the header through the mount slot.",
+    "description": "Six-pin VL53L0X V2 LiDAR breakout. Aim the optical windows along +Z. Use the rail mount or the 40 \u00d7 20 mm grille tile and route leads through the slot.",
     "credit": "Deck2000 \u00b7 Original mesh based on the V2 module drawing, ST package data and reference photo",
     "source": "https://manuals.plus/asin/B0B9GP4BZM",
     "license": "Mesh notes",
@@ -8359,6 +11040,15 @@ const helperCatalog = {
           ]
         },
         {
+          "mount": "mount_vl53l0x_040_020_03",
+          "mountSeat": [
+            0,
+            0,
+            1.5
+          ],
+          "label": "40 \u00d7 20 grille position"
+        },
+        {
           "mount": "chick_breast_100_098_48",
           "label": "PIP \u00b7 Distance sensor",
           "mountSeat": [
@@ -8376,6 +11066,8 @@ const helperCatalog = {
         }
       ],
       "mountModels": [
+        "rat01",
+        "rat01-pack",
         "chick"
       ]
     },
@@ -8914,7 +11606,7 @@ const helperCatalog = {
       -29,
       -8
     ],
-    "description": "Micro metal gearmotor with a 9 mm gearbox. Fits both N20 mounts using two M1.6 face screws on 9 mm centers.",
+    "description": "Micro metal gearmotor with a 9 mm gearbox. Fits all three N20 mounts using two M1.6 face screws on 9 mm centers.",
     "credit": "Deck2000 \u00b7 Original mesh based on the Pololu micro metal gearmotor drawing, page 8, and reference photo",
     "source": "https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors-rev-6-1.pdf#page=8",
     "license": "Mesh notes",
@@ -8951,6 +11643,15 @@ const helperCatalog = {
             0,
             5,
             1.5
+          ]
+        },
+        {
+          "mount": "mount_n20_corner_043_040_023",
+          "label": "Reversible corner mount",
+          "mountSeat": [
+            -6.5,
+            0,
+            -8.5
           ]
         },
         {
@@ -8998,7 +11699,7 @@ const helperCatalog = {
       -29,
       -8
     ],
-    "description": "Pololu #5133, 30:1 MP 6 V gearmotor. 12 CPR quadrature encoder with a six-pin side socket. Fits both N20 mounts.",
+    "description": "Pololu #5133, 30:1 MP 6 V gearmotor. 12 CPR quadrature encoder with a six-pin side socket. Fits all three N20 mounts.",
     "credit": "Deck2000 \u00b7 Original geometry based on Pololu motor dimensions",
     "source": "https://www.pololu.com/file/0J949/micro-metal-gearmotors-dimensions.pdf#page=2",
     "license": "Mesh notes",
@@ -9033,6 +11734,15 @@ const helperCatalog = {
             0,
             5,
             1.5
+          ]
+        },
+        {
+          "mount": "mount_n20_corner_043_040_023",
+          "label": "Reversible corner mount",
+          "mountSeat": [
+            -6.5,
+            0,
+            -8.5
           ]
         },
         {
@@ -9155,6 +11865,9 @@ const helperCatalog = {
         "robot-twin-gripper",
         "chick"
       ],
+      "relatedParts": {
+        "mount_sg90_pan_090_040_03": "Pan-tilt platform mount via double horn"
+      },
       "mounts": [
         {
           "mount": "mount_sg90_030_040_03",
@@ -9181,7 +11894,7 @@ const helperCatalog = {
             4.3,
             -4.5
           ],
-          "label": "Tilt bracket"
+          "label": "Pan-tilt servo mount"
         },
         {
           "mount": "mount_sg90_twin_090_040_03",
@@ -9315,10 +12028,12 @@ const helperCatalog = {
           ]
         }
       ],
+      "relatedParts": {
+        "plate_tt_070_150_02": "Reversible TT motor plate"
+      },
       "mountModels": [
         "rat01",
         "rat01-pack",
-        "rat01-deck",
         "rat01-sprint"
       ]
     },
@@ -9427,7 +12142,7 @@ const helperCatalog = {
       "mounts": [
         {
           "mount": "mount_sg90_pan_090_040_03",
-          "label": "Pan deck",
+          "label": "Pan-tilt platform mount",
           "mountSeat": [
             0,
             0,
@@ -9554,172 +12269,6 @@ const helperCatalog = {
       "key": "3f6aef9366317a58a4426761"
     }
   },
-  "screw_m2p5_25_button": {
-    "name": "M2.5 \u00d7 25 button head screw",
-    "facet": "screw",
-    "facetName": "Screws & Nuts",
-    "spec": "Head \u00d84.7 \u00d7 1.5 mm",
-    "description": "Pass through the side panel, TT saddle and gearbox. Check the head against the inside of the tire.",
-    "previewRotation": [
-      148,
-      0,
-      0
-    ],
-    "color": "#bec9d4",
-    "source": "https://www.aspenfasteners.com/m2-5-0-45-x-25mm-iso-7380-1-metric-button-head-hex-socket-cap-screws-class-10-9-steel-plain/",
-    "credit": "Deck2000 \u00b7 Original procedural geometry",
-    "license": "Mesh notes",
-    "licenseId": "rat_drive",
-    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
-    "obj": {
-      "src": "helpers/mesh-hardware.js",
-      "key": "468047abfb79704730b6b8a3"
-    },
-    "detailObj": {
-      "src": "helpers/mesh-threads.js",
-      "key": "d00b2c0606c13c2b5ba0b763"
-    }
-  },
-  "screw_m3_06": {
-    "name": "M3 \u00d7 6 socket head screw",
-    "facetName": "Screws & Nuts",
-    "description": "M3 \u00d7 0.5 screw, 6 mm under the head. Local +Z runs from the bearing face toward the tip. Nominal envelope with a hex socket.",
-    "credit": "Deck2000 \u00b7 Original procedural geometry",
-    "license": "Mesh notes",
-    "source": "https://www.westfieldfasteners.co.uk/Bolts-Screws-Metric/Socket-Head-Cap-Screw-M3x6-Bright-Zinc-Plate-12.9.html",
-    "changes": "Simplified thread and head. No material or strength class assigned. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
-    "obj": {
-      "src": "helpers/mesh-hardware.js",
-      "key": "ab80af3417a456a5e6b3f886"
-    },
-    "detailObj": {
-      "src": "helpers/mesh-threads.js",
-      "key": "92660a6aea771e80fdcf154d"
-    }
-  },
-  "screw_m3_10": {
-    "name": "M3 \u00d7 10 socket head screw",
-    "facetName": "Screws & Nuts",
-    "licenseId": "rat_drive",
-    "description": "10 mm under the head. Fits the two end counterbores of the 150 mm side rail. The 4 mm rail web and 2 mm panel leave 4 mm for the post insert.",
-    "credit": "Deck2000 \u00b7 Original procedural geometry",
-    "license": "Mesh notes",
-    "source": "parts/mechanics.json",
-    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
-    "obj": {
-      "src": "helpers/mesh-hardware.js",
-      "key": "c22dc3d5dc9d3795d06a6644"
-    },
-    "detailObj": {
-      "src": "helpers/mesh-threads.js",
-      "key": "caa4937748905994b9ee3e3e"
-    }
-  },
-  "screw_m3_12": {
-    "name": "M3 \u00d7 12 socket head screw",
-    "facetName": "Screws & Nuts",
-    "licenseId": "rat_drive",
-    "description": "12 mm under the head. Use four per Deck 9 side rail. The 9 mm screw lands leave 3 mm of thread engagement in the strut inserts.",
-    "credit": "Deck2000 \u00b7 Original procedural geometry",
-    "license": "Mesh notes",
-    "source": "parts/mechanics.json",
-    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
-    "obj": {
-      "src": "helpers/mesh-hardware.js",
-      "key": "2e6b65f42665e9ccd4e25f9d"
-    },
-    "detailObj": {
-      "src": "helpers/mesh-threads.js",
-      "key": "9fff823c0609f30332c71642"
-    }
-  },
-  "screw_m3_06_slim": {
-    "name": "M3 \u00d7 6 ultra-low head screw",
-    "facet": "screw",
-    "facetName": "Screws & Nuts",
-    "spec": "Head \u00d86 \u00d7 0.8 mm",
-    "description": "Use at wheel stations for the N20 feet or TT side walls. A standard socket cap head would foul the tire.",
-    "previewRotation": [
-      148,
-      0,
-      0
-    ],
-    "color": "#bec9d4",
-    "source": "https://www.nbk1560.com/en/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M3/SECS-M3-6/",
-    "credit": "Deck2000 \u00b7 Original procedural geometry",
-    "license": "Mesh notes",
-    "licenseId": "rat_drive",
-    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
-    "obj": {
-      "src": "helpers/mesh-hardware.js",
-      "key": "950c118ac39c0a3200b69290"
-    },
-    "detailObj": {
-      "src": "helpers/mesh-threads.js",
-      "key": "cef7fd1eed3b06a984190047"
-    }
-  },
-  "wheel_tt_065": {
-    "name": "TT wheel \u00b7 65 mm",
-    "facet": "moving-parts",
-    "facetName": "Moving Parts",
-    "spec": "\u00d865 \u00d7 26.6 mm tire \u00b7 31 mm with hub",
-    "previewRotation": [
-      50,
-      0,
-      77
-    ],
-    "description": "Five-spoke wheel with a treaded rubber tire. Slide the double-flat hub onto either TT motor output shaft.",
-    "credit": "Deck2000 \u00b7 Original layout mesh based on the ASS1101 wheel guide and reference photo",
-    "source": "https://handsontec.com/dataspecs/robotics/Yellow%2065mm-wheel.pdf",
-    "license": "Mesh notes",
-    "changes": "Nominal diameter. Tread, spokes, hub projection and seating depth are estimates. Check clearance on your wheel.",
-    "placement": {
-      "kind": "wheel",
-      "drive": "tt-double-flat-5.4x3.6",
-      "socket": [
-        0,
-        0,
-        -8.0
-      ],
-      "mountModels": [
-        "rat01",
-        "rat01-pack",
-        "rat01-sprint"
-      ]
-    },
-    "obj": {
-      "src": "helpers/mesh-hardware.js",
-      "key": "98b2016486200d25438cee21"
-    }
-  },
-  "screw_standoff_m2p5_20": {
-    "name": "M2.5 \u00d7 20 female standoff",
-    "facet": "screw",
-    "facetName": "Screws & Nuts",
-    "spec": "5 mm AF \u00b7 M2.5 both ends",
-    "description": "Raise each PCB on four posts. Fit the screws from the display side first, then attach the board from the rear.",
-    "source": "https://www.harwin.com/products/R25-1002002",
-    "credit": "Deck2000 \u00b7 Original procedural geometry",
-    "license": "Mesh notes",
-    "licenseId": "deck9_hardware",
-    "changes": "Simplified threads and drive details. Verify the actual hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
-    "color": "#bec9d4",
-    "placement": {
-      "kind": "manual",
-      "mountModels": [
-        "deck9"
-      ]
-    },
-    "obj": {
-      "src": "helpers/mesh-hardware.js",
-      "key": "e2560c7c814a48c76d266cbe"
-    },
-    "detailObj": {
-      "src": "helpers/mesh-threads.js",
-      "key": "9515def6bb6b615634d59174"
-    }
-  },
   "screw_m2p5_06_csk": {
     "name": "M2.5 \u00d7 6 countersunk screw",
     "facet": "screw",
@@ -9775,154 +12324,6 @@ const helperCatalog = {
       "key": "b504119625f4b1372f94da6d"
     }
   },
-  "electronics_d24v50f5": {
-    "name": "Pololu D24V50F5 \u00b7 5 V buck",
-    "facet": "power",
-    "facetName": "Power",
-    "spec": "17.8 \u00d7 20.3 \u00d7 8.8 mm \u00b7 5 V fixed",
-    "description": "Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5. Input 6\u201338 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.",
-    "credit": "Deck2000 \u00b7 Original geometry based on Pololu\u2019s dimensions and board photos",
-    "source": "https://www.pololu.com/product/2851",
-    "license": "Mesh notes",
-    "licenseId": "pip_power",
-    "changes": "Component positions, markings and traces are illustrative. Check solder and thermal clearance on the actual board.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -3.285,
-      "seat": [
-        0,
-        0,
-        -3.285
-      ],
-      "holes": [
-        [
-          -6.75,
-          -8
-        ],
-        [
-          6.75,
-          8
-        ]
-      ],
-      "fastener": "M2",
-      "diameter": 2.18,
-      "pins": [
-        {
-          "name": "EN",
-          "x": -3.17,
-          "y": -8.88
-        },
-        {
-          "name": "VIN",
-          "x": -0.63,
-          "y": -8.88
-        },
-        {
-          "name": "GND",
-          "x": 1.91,
-          "y": -8.88
-        },
-        {
-          "name": "GND",
-          "x": 4.45,
-          "y": -8.88
-        },
-        {
-          "name": "VOUT",
-          "x": 6.99,
-          "y": -8.88
-        }
-      ],
-      "pinHoleDiameter": 1.02,
-      "pitch": 2.54,
-      "mounts": [
-        {
-          "mount": "chick_breast_100_098_48",
-          "label": "PIP \u00b7 5 V buck",
-          "mountSeat": [
-            17,
-            21.5,
-            -9
-          ],
-          "mountRotation": [
-            0,
-            0,
-            0
-          ],
-          "mountSite": "electronics_d24v50f5",
-          "mountLabel": "PIP \u00b7 5 V buck"
-        }
-      ],
-      "mountModels": [
-        "chick"
-      ]
-    },
-    "obj": {
-      "src": "helpers/mesh-power.js",
-      "key": "774925b958ce25f3313caa79"
-    }
-  },
-  "electronics_tattu_450_2s": {
-    "name": "Tattu 450 mAh \u00b7 2S LiPo",
-    "facet": "power",
-    "facetName": "Power",
-    "spec": "7.4 V nominal \u00b7 8.4 V full \u00b7 JST-SYP \u00b7 45 \u00d7 24 \u00d7 13 mm nominal",
-    "description": "Two-cell pack with a separate balance lead. Use a protected, fused power path and a regulator. Remove for balance charging. Never power logic directly.",
-    "credit": "Deck2000 \u00b7 Original envelope based on the Tattu 75C short JST-SYP version",
-    "source": "https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-jst-syp-plug.html",
-    "license": "Mesh notes",
-    "licenseId": "pip_power",
-    "changes": "No leads, plug or protection circuitry drawn. Dimensions vary. Measure the actual pack and leave clearance for its leads.",
-    "placement": {
-      "kind": "pack",
-      "seat": [
-        0,
-        0,
-        -6.5
-      ],
-      "mounts": [
-        {
-          "mount": "chick_cradle_069_032_29",
-          "label": "PIP \u00b7 High battery bed",
-          "mountSeat": [
-            0,
-            0,
-            -11.5
-          ],
-          "mountRotation": [
-            0,
-            0,
-            0
-          ],
-          "mountSite": "electronics_tattu_450_2s",
-          "mountLabel": "PIP \u00b7 High battery bed"
-        },
-        {
-          "mount": "chick_cradle_069_032_43",
-          "label": "PIP \u00b7 Low battery bed",
-          "mountSeat": [
-            0,
-            0,
-            -18.5
-          ],
-          "mountRotation": [
-            0,
-            0,
-            0
-          ],
-          "mountSite": "electronics_tattu_450_2s",
-          "mountLabel": "PIP \u00b7 Low battery bed"
-        }
-      ],
-      "mountModels": [
-        "chick"
-      ]
-    },
-    "obj": {
-      "src": "helpers/mesh-power.js",
-      "key": "8a8b5d98f60a9f9be2a230e0"
-    }
-  },
   "screw_m2p5_12_button": {
     "name": "M2.5 \u00d7 12 button screw",
     "description": "Four screws secure the display to the visor through its front bosses. Use M2.5 nuts behind the board.",
@@ -9945,6 +12346,111 @@ const helperCatalog = {
     "detailObj": {
       "src": "helpers/mesh-threads.js",
       "key": "5c827aab8acae46a056e86da"
+    }
+  },
+  "screw_m2p5_25_button": {
+    "name": "M2.5 \u00d7 25 button head screw",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "Head \u00d84.7 \u00d7 1.5 mm",
+    "description": "Pass through the side panel, TT saddle and gearbox. Check the head against the inside of the tire.",
+    "previewRotation": [
+      148,
+      0,
+      0
+    ],
+    "color": "#bec9d4",
+    "source": "https://www.aspenfasteners.com/m2-5-0-45-x-25mm-iso-7380-1-metric-button-head-hex-socket-cap-screws-class-10-9-steel-plain/",
+    "credit": "Deck2000 \u00b7 Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "rat_drive",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "468047abfb79704730b6b8a3"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "d00b2c0606c13c2b5ba0b763"
+    }
+  },
+  "screw_m3_06": {
+    "name": "M3 \u00d7 6 socket head screw",
+    "facetName": "Screws & Nuts",
+    "description": "M3 \u00d7 0.5 screw, 6 mm under the head. Local +Z runs from the bearing face toward the tip. Nominal envelope with a hex socket.",
+    "credit": "Deck2000 \u00b7 Original procedural geometry",
+    "license": "Mesh notes",
+    "source": "https://www.westfieldfasteners.co.uk/Bolts-Screws-Metric/Socket-Head-Cap-Screw-M3x6-Bright-Zinc-Plate-12.9.html",
+    "changes": "Simplified thread and head. No material or strength class assigned. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "ab80af3417a456a5e6b3f886"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "92660a6aea771e80fdcf154d"
+    }
+  },
+  "screw_m3_06_slim": {
+    "name": "M3 \u00d7 6 ultra-low head screw",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "Head \u00d86 \u00d7 0.8 mm",
+    "description": "Use at wheel stations for the N20 feet or TT side walls. A standard socket cap head would foul the tire.",
+    "previewRotation": [
+      148,
+      0,
+      0
+    ],
+    "color": "#bec9d4",
+    "source": "https://www.nbk1560.com/en/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M3/SECS-M3-6/",
+    "credit": "Deck2000 \u00b7 Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "rat_drive",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "950c118ac39c0a3200b69290"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "cef7fd1eed3b06a984190047"
+    }
+  },
+  "screw_m3_10": {
+    "name": "M3 \u00d7 10 socket head screw",
+    "facetName": "Screws & Nuts",
+    "licenseId": "rat_drive",
+    "description": "10 mm under the head. Fits the two end counterbores of the 150 mm side rail. The 4 mm rail web and 2 mm panel leave 4 mm for the post insert.",
+    "credit": "Deck2000 \u00b7 Original procedural geometry",
+    "license": "Mesh notes",
+    "source": "parts/mechanics.json",
+    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "c22dc3d5dc9d3795d06a6644"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "caa4937748905994b9ee3e3e"
+    }
+  },
+  "screw_m3_12": {
+    "name": "M3 \u00d7 12 socket head screw",
+    "facetName": "Screws & Nuts",
+    "licenseId": "rat_drive",
+    "description": "12 mm under the head. Use four per Deck 9 side rail. The 9 mm screw lands leave 3 mm of thread engagement in the strut inserts.",
+    "credit": "Deck2000 \u00b7 Original procedural geometry",
+    "license": "Mesh notes",
+    "source": "parts/mechanics.json",
+    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "2e6b65f42665e9ccd4e25f9d"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "9fff823c0609f30332c71642"
     }
   },
   "screw_shoulder_04_030": {
@@ -9975,6 +12481,33 @@ const helperCatalog = {
       "key": "b2dc075b3609ad2e43cab58b"
     }
   },
+  "screw_standoff_m2p5_20": {
+    "name": "M2.5 \u00d7 20 female standoff",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "5 mm AF \u00b7 M2.5 both ends",
+    "description": "Raise each PCB on four posts. Fit the screws from the display side first, then attach the board from the rear.",
+    "source": "https://www.harwin.com/products/R25-1002002",
+    "credit": "Deck2000 \u00b7 Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "deck9_hardware",
+    "changes": "Simplified threads and drive details. Verify the actual hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
+    "color": "#bec9d4",
+    "placement": {
+      "kind": "manual",
+      "mountModels": [
+        "deck9"
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "e2560c7c814a48c76d266cbe"
+    },
+    "detailObj": {
+      "src": "helpers/mesh-threads.js",
+      "key": "9515def6bb6b615634d59174"
+    }
+  },
   "spring_od9_025": {
     "name": "Compression spring \u00b7 \u00d89 \u00d7 25 mm",
     "description": "PIP crosshead return. Target 2 N at 25 mm and 17.4 N at 14 mm per spring. Verify the loads, fatigue life and solid height before installation.",
@@ -9999,661 +12532,38 @@ const helperCatalog = {
       "key": "a4b82dcf3c329f65c0be4c91"
     }
   },
-  "display_hdmi_9inch_pcb800168_compact": {
-    "name": "9\u2033 HDMI touch monitor \u00b7 PCB800168 \u00b7 Compact layout",
-    "facet": "displays",
-    "facetName": "Displays",
-    "spec": "210 \u00d7 126 mm \u00b7 HDMI + USB",
-    "description": "Same 9\u2033 kit with its touch PCB and keypad mounted across the centre of the compact Deck 9 tray.",
-    "source": "https://de.aliexpress.com/item/1005006015186751.html",
-    "credit": "Deck2000 \u00b7 Original geometry and screen artwork based on the listing dimensions",
-    "license": "Mesh notes",
+  "wheel_tt_065": {
+    "name": "TT wheel \u00b7 65 mm",
+    "facet": "moving-parts",
+    "facetName": "Moving Parts",
+    "spec": "\u00d865 \u00d7 26.6 mm tire \u00b7 31 mm with hub",
     "previewRotation": [
-      8,
+      50,
       0,
-      0
+      77
     ],
-    "changes": "Assumed 8 mm LCD and touch stack. Board positions, control strip, flex bends and screen image are illustrative. Measure the stack and verify ribbon reach before printing.",
+    "description": "Five-spoke wheel with a treaded rubber tire. Slide the double-flat hub onto either TT motor output shaft.",
+    "credit": "Deck2000 \u00b7 Original layout mesh based on the ASS1101 wheel guide and reference photo",
+    "source": "https://handsontec.com/dataspecs/robotics/Yellow%2065mm-wheel.pdf",
+    "license": "Mesh notes",
+    "changes": "Nominal diameter. Tread, spokes, hub projection and seating depth are estimates. Check clearance on your wheel.",
     "placement": {
-      "kind": "monitor",
-      "seat": [
+      "kind": "wheel",
+      "drive": "tt-double-flat-5.4x3.6",
+      "socket": [
         0,
-        -0.3,
-        2.1055
+        0,
+        -8.0
       ],
-      "mount": "mount_deck9_tray_192_145_03",
-      "mountSeat": [
-        0,
-        0,
-        1.5
-      ],
-      "label": "Controller tray",
       "mountModels": [
-        "deck9-case"
-      ],
-      "relatedParts": {
-        "mount_deck9_side_040_160_019": "Side rail \u00d7 2",
-        "strut_holes-a_nut-f_200_10_10": "200 mm strut \u00d7 2"
-      }
-    },
-    "licenseId": "display_hdmi_9inch_pcb800168",
-    "obj": {
-      "src": "helpers/mesh-displays.js",
-      "key": "11ac0ccc8c7d502932cd5a3d"
-    }
-  },
-  "electronics_relay_5v_1ch": {
-    "name": "1-channel 5 V relay module \u00b7 Status LEDs for Arduino",
-    "facet": "power",
-    "facetName": "Power",
-    "previewRotation": [
-      -1,
-      -10,
-      74
-    ],
-    "spec": "43 \u00d7 18 \u00d7 20 mm \u00b7 5 V DC \u00b7 JQC3F-05VDC-C \u00b7 SPDT",
-    "description": "Single-channel relay with green and red indicators, a VCC / GND / IN header and three screw terminals. Leave space for wires and screwdriver access. No mounting holes.",
-    "source": "https://paradisetronic.com/products/1-kanal-relais-modul-2-leds-5v",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and Paradisetronic dimensions",
-    "license": "Mesh notes",
-    "changes": "Estimated component locations and solder clearance. Verify trigger polarity and terminal order on your board. The wiring guide covers an unloaded test only.",
-    "placement": {
-      "kind": "manual"
-    },
-    "obj": {
-      "src": "helpers/mesh-power.js",
-      "key": "1a67a14aa1254872d9955664"
-    }
-  },
-  "display_max7219_8x8": {
-    "name": "MAX7219 \u00b7 8\u00d78 LED matrix module \u00b7 5 V",
-    "facet": "displays",
-    "facetName": "Displays",
-    "previewRotation": [
-      -6,
-      -6,
-      72
-    ],
-    "spec": "8x8 \u00b7 64 LEDs \u00b7 5 V DC \u00b7 DIN / CS / CLK \u00b7 PCB \u2248 50 \u00d7 32 mm",
-    "description": "Monochrome dot matrix with a socketed MAX7219 driver. The five input pins project past the PCB. The output pads under the opposite edge allow another display to be chained.",
-    "source": "https://sigmanortec.ro/de/8x8-led-matrixmodul-max7219-5v",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and SigmaNortec module description",
-    "license": "Mesh notes",
-    "changes": "Estimated PCB, four hole centers, socket heights and connector clearances. Verify your revision before designing a mount. Loose jumper leads omitted.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -7.045,
-      "diameter": 3,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          -13.0,
-          -18.62
-        ],
-        [
-          13.0,
-          -18.62
-        ],
-        [
-          -13.0,
-          25.38
-        ],
-        [
-          13.0,
-          25.38
-        ]
-      ],
-      "pins": [
-        {
-          "name": "IN \u00b7 VCC",
-          "x": -5.08,
-          "y": -20.08
-        },
-        {
-          "name": "IN \u00b7 GND",
-          "x": -2.54,
-          "y": -20.08
-        },
-        {
-          "name": "IN \u00b7 DIN",
-          "x": 0.0,
-          "y": -20.08
-        },
-        {
-          "name": "IN \u00b7 CS",
-          "x": 2.54,
-          "y": -20.08
-        },
-        {
-          "name": "IN \u00b7 CLK",
-          "x": 5.08,
-          "y": -20.08
-        },
-        {
-          "name": "OUT \u00b7 VCC",
-          "x": -5.08,
-          "y": 26.84
-        },
-        {
-          "name": "OUT \u00b7 GND",
-          "x": -2.54,
-          "y": 26.84
-        },
-        {
-          "name": "OUT \u00b7 DOUT",
-          "x": 0.0,
-          "y": 26.84
-        },
-        {
-          "name": "OUT \u00b7 CS",
-          "x": 2.54,
-          "y": 26.84
-        },
-        {
-          "name": "OUT \u00b7 CLK",
-          "x": 5.08,
-          "y": 26.84
-        }
-      ],
-      "pitch": 2.54,
-      "pinHoleDiameter": 1
-    },
-    "obj": {
-      "src": "helpers/mesh-displays.js",
-      "key": "2cf088056745a5e0f3648e60"
-    }
-  },
-  "electronics_grove_piezo_vibration": {
-    "name": "Grove - Piezo Vibration Sensor",
-    "facetName": "Sensors",
-    "spec": "101020031 \u00b7 3.3 / 5 V \u00b7 digital OUT \u00b7 Grove 40 \u00d7 20 mm",
-    "description": "Adjustable vibration threshold for an LDT0-028 piezo film. Connect the film at J1 and the controller at J2. Leave the film free to move and the R6 adjustment screw accessible.",
-    "previewRotation": [
-      -4,
-      0,
-      66
-    ],
-    "source": "https://wiki.seeedstudio.com/Grove-Piezo_Vibration_Sensor/",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and Seeed Studio Grove v1.1 documentation",
-    "license": "Mesh notes",
-    "changes": "Interface board only. The detachable piezo film and cables are omitted. Mounting tabs extend beyond the nominal PCB. Check estimated holes, socket heights and component positions on your board.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -4.6,
-      "diameter": 2.2,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          -19.0,
-          0.0
-        ],
-        [
-          11.0,
-          10.0
-        ],
-        [
-          11.0,
-          -10.0
-        ]
+        "rat01",
+        "rat01-pack",
+        "rat01-sprint"
       ]
     },
     "obj": {
-      "src": "helpers/mesh-boards.js",
-      "key": "a115b056d532d62c3c6bab62"
-    }
-  },
-  "electronics_d1_mini_lite_esp8285": {
-    "name": "D1 Mini Lite - ESP8285",
-    "facet": "controllers",
-    "facetName": "Controllers & Computers",
-    "spec": "34.2 \u00d7 25.6 mm \u00b7 Micro-USB \u00b7 1 MB flash \u00b7 D1MINI-LITE",
-    "description": "ESP8285 Wi-Fi controller with an onboard PCB antenna, CH340 USB bridge and Micro-B socket. Two bare rows of eight pads on 2.54 mm pitch, 22.86 mm apart. Leave the antenna and side reset button clear.",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the BerryBase listing and WEMOS D1 mini Lite v1.0.0 reference",
-    "source": "https://www.berrybase.de/d1-mini-lite-esp8285-entwicklungsboard",
-    "license": "Mesh notes",
-    "previewRotation": [
-      -5,
-      -14,
-      -44
-    ],
-    "changes": "Loose headers omitted. Estimated port position, package heights, pad offsets and board cutouts. Verify fit on your revision.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -1.735,
-      "holes": [],
-      "pins": [
-        {
-          "name": "RST",
-          "x": -9.35,
-          "y": -11.43
-        },
-        {
-          "name": "A0",
-          "x": -6.81,
-          "y": -11.43
-        },
-        {
-          "name": "D0",
-          "x": -4.27,
-          "y": -11.43
-        },
-        {
-          "name": "D5",
-          "x": -1.73,
-          "y": -11.43
-        },
-        {
-          "name": "D6",
-          "x": 0.81,
-          "y": -11.43
-        },
-        {
-          "name": "D7",
-          "x": 3.35,
-          "y": -11.43
-        },
-        {
-          "name": "D8",
-          "x": 5.89,
-          "y": -11.43
-        },
-        {
-          "name": "3V3",
-          "x": 8.43,
-          "y": -11.43
-        },
-        {
-          "name": "TX",
-          "x": -9.35,
-          "y": 11.43
-        },
-        {
-          "name": "RX",
-          "x": -6.81,
-          "y": 11.43
-        },
-        {
-          "name": "D1",
-          "x": -4.27,
-          "y": 11.43
-        },
-        {
-          "name": "D2",
-          "x": -1.73,
-          "y": 11.43
-        },
-        {
-          "name": "D3",
-          "x": 0.81,
-          "y": 11.43
-        },
-        {
-          "name": "D4",
-          "x": 3.35,
-          "y": 11.43
-        },
-        {
-          "name": "GND",
-          "x": 5.89,
-          "y": 11.43
-        },
-        {
-          "name": "5V",
-          "x": 8.43,
-          "y": 11.43
-        }
-      ],
-      "pitch": 2.54,
-      "rowSpacing": 22.86,
-      "pinHoleDiameter": 1.0
-    },
-    "obj": {
-      "src": "helpers/mesh-controllers.js",
-      "key": "605601e8c7f820c50b50072f"
-    }
-  },
-  "electronics_gy271_qmc5883l": {
-    "name": "GY-271 \u00b7 QMC5883L digital 3-axis compass",
-    "facetName": "Sensors",
-    "spec": "15 \u00d7 14 \u00d7 3.3 mm \u00b7 3.3\u20135 V \u00b7 I\u00b2C 0x0D \u00b7 HW-246",
-    "description": "Three-axis magnetic field sensor with five solder pads and printed axis markers. Keep the compass away from steel fasteners, magnets, motors and high-current wiring.",
-    "previewRotation": [
-      8,
-      0,
-      20
-    ],
-    "source": "https://www.vipitec.de/produkt/gy-271-digitaler-3-achsen-kompass-3-3-5-v-i2c-qmc5883l_06-0002-00004A",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and vipitec product dimensions",
-    "license": "Mesh notes",
-    "changes": "Loose headers omitted. Pad centers, hole diameters, package heights, markings and traces are illustrative. Verify fit on your revision.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -1.62,
-      "holes": [],
-      "pins": [
-        {
-          "name": "VCC",
-          "x": -5.88,
-          "y": 5.08
-        },
-        {
-          "name": "GND",
-          "x": -5.88,
-          "y": 2.54
-        },
-        {
-          "name": "SCL",
-          "x": -5.88,
-          "y": 0.0
-        },
-        {
-          "name": "SDA",
-          "x": -5.88,
-          "y": -2.54
-        },
-        {
-          "name": "DRDY",
-          "x": -5.88,
-          "y": -5.08
-        }
-      ],
-      "pitch": 2.54,
-      "pinHoleDiameter": 1
-    },
-    "obj": {
-      "src": "helpers/mesh-boards.js",
-      "key": "834d5b46afbb9224d5e8fe24"
-    }
-  },
-  "electronics_433mhz_transmitter": {
-    "name": "433 MHz transmitter \u00b7 FS1000A",
-    "pairedWith": "electronics_433mhz_receiver",
-    "facet": "emitter",
-    "facetName": "Emitter",
-    "previewRotation": [
-      9,
-      0,
-      35
-    ],
-    "spec": "19 \u00d7 19 mm PCB \u00b7 TX \u00b7 433.92 MHz ASK pair",
-    "description": "Transmitter in the SigmaNortec 433MHz set. Sends on-off keyed data to the matching receiver. Three pins and an ANT pad.",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and SigmaNortec dimensions",
-    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
-    "license": "Mesh notes",
-    "licenseId": "radio_433",
-    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
-    "placement": {
-      "kind": "manual"
-    },
-    "obj": {
-      "src": "helpers/mesh-boards.js",
-      "key": "ecc67d6580255a3d847a7046"
-    }
-  },
-  "electronics_433mhz_receiver": {
-    "name": "433 MHz receiver \u00b7 XY-MK-5V type",
-    "pairedWith": "electronics_433mhz_transmitter",
-    "facet": "electronics",
-    "facetName": "Sensors",
-    "previewRotation": [
-      -2,
-      1,
-      7
-    ],
-    "spec": "30 \u00d7 14 mm PCB \u00b7 RX \u00b7 433.92 MHz ASK pair",
-    "description": "Receiver in the SigmaNortec 433MHz set. Listens for the matching FS1000A transmitter. Four pins with two copies of DATA and an ANT pad.",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and SigmaNortec dimensions",
-    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
-    "license": "Mesh notes",
-    "licenseId": "radio_433",
-    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
-    "placement": {
-      "kind": "manual"
-    },
-    "obj": {
-      "src": "helpers/mesh-boards.js",
-      "key": "594623f579f6a0c0a7afa4ff"
-    }
-  },
-  "electronics_sound_lm393": {
-    "name": "Sound Detection Sensor Module LM393",
-    "facet": "electronics",
-    "facetName": "Sensors",
-    "previewRotation": [
-      14,
-      0,
-      0
-    ],
-    "spec": "45 \u00d7 17 \u00d7 10 mm \u00b7 3.3\u20135 V \u00b7 digital OUT",
-    "description": "Three-pin electret microphone module with an adjustable sound threshold, LM393 comparator and power and trigger LEDs. OUT goes low on detection. Keep the microphone opening and adjustment screw accessible.",
-    "source": "https://www.dhm-online.com/en/arduino-modules/2060-sound-detection-sensor-module-arduino-pic-pi-lm393.html",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and DHM 08020248",
-    "license": "Mesh notes",
-    "changes": "Estimated PCB, \u00d83.26 mm clearance hole, markings and component layout. Verify the mounting position and header labels on your board.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -4.45,
-      "diameter": 3.26,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          0.0,
-          -8.82
-        ]
-      ]
-    },
-    "obj": {
-      "src": "helpers/mesh-boards.js",
-      "key": "aae97e97e50c460794ab4497"
-    }
-  },
-  "electronics_hw069_tm1637": {
-    "name": "HW-069 4-digit 7-segment display",
-    "facet": "emitter",
-    "facetName": "Emitter",
-    "spec": "TM1637 \u00b7 0.36 in \u00b7 red \u00b7 3.3\u20135 V \u00b7 42 \u00d7 24 mm PCB",
-    "description": "Four red seven-segment digits with a center colon and eight brightness levels. The right-angle header carries CLK, DIO, VCC and GND. The preview shows the 01:20 test pattern.",
-    "previewRotation": [
-      22,
-      3,
-      14
-    ],
-    "source": "https://electronicspanga.com/shop/hw-069-4-digit-digital-display-module-with-four-serial-driver-board-pack-and-7-segment-4-bits-0-36-inch-clock-red-anode-digital-tube/",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and HW-069 specifications",
-    "license": "Mesh notes",
-    "changes": "The header extends beyond the PCB. Hole centers, pin projection and component heights are estimated. Check your board before making a mount.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -3.6875,
-      "diameter": 2.6,
-      "fastener": "M2",
-      "holes": [
-        [
-          -21.65,
-          -10.0
-        ],
-        [
-          -21.65,
-          10.0
-        ],
-        [
-          16.35,
-          -10.0
-        ],
-        [
-          16.35,
-          10.0
-        ]
-      ]
-    },
-    "obj": {
-      "src": "helpers/mesh-boards.js",
-      "key": "eb3054f7b7f75b1832670728"
-    }
-  },
-  "electronics_esp12e_esp8266": {
-    "name": "ESP-12E - ESP8266 WiFi Serial Module",
-    "facet": "controllers",
-    "facetName": "Controllers & Computers",
-    "spec": "ESP8266EX \u00b7 3.3 V \u00b7 22 pads \u00b7 2 mm pitch \u00b7 16 \u00d7 24 \u00d7 3 mm",
-    "description": "Bare Ai-Thinker ESP-12E Wi-Fi module with a PCB antenna and castellated contacts. Solder it onto a suitable carrier. Keep copper and metal away from the antenna.",
-    "previewRotation": [
-      15,
-      0,
-      36
-    ],
-    "source": "https://www.berrybase.de/en/detail/019234a3c10d704bbe636b8f7ac099e8",
-    "credit": "Deck2000 \u00b7 Original procedural model based on the supplied photo and Ai-Thinker ESP-12E datasheet",
-    "license": "Mesh notes",
-    "changes": "Uses the Ai-Thinker 16 \u00d7 24 mm footprint. BerryBase lists 17 \u00d7 12 mm. Shield, pad and antenna details are approximate. Verify the footprint on your revision.",
-    "placement": {
-      "kind": "manual"
-    },
-    "obj": {
-      "src": "helpers/mesh-controllers.js",
-      "key": "b9bb8bdfc17587f084f6038d"
-    }
-  },
-  "electronics_ads1115": {
-    "name": "ADS1115 ADC ultra-compact 16-precision ADC module",
-    "facetName": "Sensors",
-    "spec": "16-bit \u00b7 4 channels \u00b7 I\u00b2C \u00b7 8\u2013860 SPS \u00b7 27.5 \u00d7 17 \u00d7 2.5 mm",
-    "description": "ADS1115 analog-to-digital converter with programmable gain. Read four single-ended inputs or two differential pairs over I\u00b2C.",
-    "previewRotation": [
-      -10,
-      0,
-      34
-    ],
-    "source": "https://www.hestore.eu/en/prod_getfile.php?id=16090#page=2",
-    "credit": "Deck2000 \u00b7 Original geometry based on the supplied photo and HESTORE ADS1115-M drawing",
-    "license": "Mesh notes",
-    "changes": "Bare pads as pictured. Pad bores, traces, component details and silkscreen are approximate. Check spacing on your revision.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -1.22,
-      "diameter": 3,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          -11.43,
-          6
-        ],
-        [
-          11.43,
-          6
-        ]
-      ],
-      "pins": [
-        {
-          "name": "VDD",
-          "x": -11.43,
-          "y": -6.7
-        },
-        {
-          "name": "GND",
-          "x": -8.89,
-          "y": -6.7
-        },
-        {
-          "name": "SCL",
-          "x": -6.35,
-          "y": -6.7
-        },
-        {
-          "name": "SDA",
-          "x": -3.81,
-          "y": -6.7
-        },
-        {
-          "name": "ADDR",
-          "x": -1.27,
-          "y": -6.7
-        },
-        {
-          "name": "ALRT",
-          "x": 1.27,
-          "y": -6.7
-        },
-        {
-          "name": "A0",
-          "x": 3.81,
-          "y": -6.7
-        },
-        {
-          "name": "A1",
-          "x": 6.35,
-          "y": -6.7
-        },
-        {
-          "name": "A2",
-          "x": 8.89,
-          "y": -6.7
-        },
-        {
-          "name": "A3",
-          "x": 11.43,
-          "y": -6.7
-        }
-      ],
-      "pitch": 2.54,
-      "pinHoleDiameter": 1.1
-    },
-    "obj": {
-      "src": "helpers/mesh-boards.js",
-      "key": "1cf380dfad8b5e4f1a305879"
-    }
-  },
-  "electronics_hc_sr501": {
-    "name": "HC-SR501 PIR Sensor Motion Detection",
-    "facetName": "Sensors",
-    "spec": "PIR \u00b7 3.3 V OUT \u00b7 \u00d823 mm lens \u00b7 32.34 \u00d7 24.03 \u00d7 24.66 mm",
-    "description": "Passive infrared motion sensor. Keep the faceted lens exposed and leave clearance behind the PCB for the header, delay and sensitivity controls.",
-    "previewRotation": [
-      -21,
-      0,
-      -12
-    ],
-    "source": "https://www.rasppishop.de/PIR-Infrarot-Bewegungssensor-PIR-Sensor-HC-SR501",
-    "credit": "Deck2000 \u00b7 Original procedural geometry based on the supplied photo and RasppiShop dimensions",
-    "license": "Mesh notes",
-    "changes": "Lens facets, underside layout, PCB thickness and header position are illustrative. Verify fit and polarity on your revision.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -3.33,
-      "diameter": 2,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          -14,
-          0
-        ],
-        [
-          14,
-          0
-        ]
-      ],
-      "pins": [
-        {
-          "name": "VCC",
-          "x": 2.54,
-          "y": -9.98
-        },
-        {
-          "name": "OUT",
-          "x": 0.0,
-          "y": -9.98
-        },
-        {
-          "name": "GND",
-          "x": -2.54,
-          "y": -9.98
-        }
-      ],
-      "pitch": 2.54
-    },
-    "obj": {
-      "src": "helpers/mesh-boards.js",
-      "key": "27b02c391c09245df0121ac7"
+      "src": "helpers/mesh-hardware.js",
+      "key": "98b2016486200d25438cee21"
     }
   }
 };

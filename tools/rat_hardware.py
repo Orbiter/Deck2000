@@ -7,14 +7,17 @@ from pcb import box, cyl
 from variant_mesh import DOCS, blank, save_stl
 
 CAP = 'retainer_m3_030_010_005'
-GUARD = 'plate_end_060_080_008'
+GUARD = 'plate_end_050_080_008'
+WIDE_GUARD = 'plate_end_060_080_008'
 HANDLE = 'handle_bridge_020_084_032'
-MASK = 'plate_sonar_080_050_007'
-TAIL = 'plate_switch_080_050_006'
+MASK = 'plate_sonar_080_050_008'
+TAIL = 'plate_switch_080_050_008'
 STROKE = 3.65
 DARK, GUN, ARMOR = '151c29', '303c50', '4c5c71'
 RED, ICE, BONE, GOLD = 'ff4819', '3ef4e4', 'edf1e8', 'ffbd20'
-FEET = [(-83, -19), (-83, 19), (84, -19), (84, 19)]
+FEET = [(x,y) for x in (-83,84) for y in (-20,20)]
+PAD_HEIGHT = 8
+INSERT_DEPTH = 6.8
 
 
 def prism(points, z, h):
@@ -64,8 +67,11 @@ def cap():
         part -= cyl(x,0,-1,1.8,7)
         part -= cyl(x,0,2,3.3,4)
         part -= chamfer(x,0,4.7,9,9,1,1.8)
-    part -= cyl(0,0,-1,3.3,4.65)
-    part -= cyl(0,0,3,1.95,3)     # key passes, head cannot
+    # The thicker wall pads move the cover out. Keep the captive screw's
+    # stop at its original depth so the spring and release stroke still fit.
+    stop = 6 + STROKE - PAD_HEIGHT
+    part -= cyl(0,0,-1,3.3,stop+1)
+    part -= cyl(0,0,stop-.1,1.95,6)     # key passes, head cannot
     for s in (-1,1):
         part -= box(4.05*s,0,4.4,1.2,5,1)
     return part, {4.7:ARMOR,4.4:ICE,5:GOLD}
@@ -74,34 +80,44 @@ def cap():
 def station(wall,x,y):
     # Local +Z points outwards. A small compression spring lives entirely
     # inside the central counterbore when tight. 1.55 mm of web remains.
-    wall += chamfer(x,y,0,30,10,6,2)
-    wall -= cyl(x,y,3,3.3,4)
+    wall += chamfer(x,y,0,30,10,PAD_HEIGHT,2)
+    wall -= cyl(x,y,3,3.3,PAD_HEIGHT)
     wall -= cyl(x,y,1.55,2.25,3)
     wall -= cyl(x,y,-1,1.8,4)
     for dx in (-10,10):
-        wall -= cyl(x+dx,y,1,1.9,6)
+        wall -= cyl(x+dx,y,PAD_HEIGHT-INSERT_DEPTH,2,INSERT_DEPTH+1)
     return wall
 
 
-def receiver(lid,x,z):
-    # Give the heat-set insert solid backing even on perforated rack rims.
-    for sign in (-1,1):
-        lid += chamfer(x,70*sign,z-5,14,9,10,1.5)
-        lid -= cyl(0,0,-1,1.9,6).rotate((90*sign,0,0)).translate((x,74.5*sign,z))
-    return lid
-
-
-def latch(add,joints,key,cover,x,sign,z,plate,row):
+def latch(add,joints,key,cover,x,sign,z,plate,row,rim=75):
     """Sign is the outward Y direction. All six fasteners use the same pair of SKUs."""
     rot = (90*sign,0,0)
-    add(key+'-cap',CAP,(x,83.5*sign,z),(90,0,180 if sign>0 else 0),'#'+GOLD)
+    add(key+'-cap',CAP,(x,(75+PAD_HEIGHT+2.5)*sign,z),(90,0,180 if sign>0 else 0),'#'+GOLD)
     add(key+'-lock','screw_m3_06',(x,76.5*sign,z),rot,'#a6b1bc')
-    add(cover+'-'+key+'-socket','insert_m3_5p7',(x,71.65*sign,z),rot,'#da9a42')
+    add(cover+'-'+key+'-socket','insert_m3_5p7',(x,(rim-2.85)*sign,z),rot,'#da9a42')
     for side in ('a','b'):
         joints.append(dict(id=key+'-cap-'+side,kind='insertScrew',
                            through=dict(instance=key+'-cap',port=side),
                            seat=dict(instance=plate,port=row+side),
                            insert='insert_m3_5p7',screw='screw_m3_06'))
+
+
+def end_tile():
+    """50 mm reversible end with a central keeper and two trim lands."""
+    wall = chamfer(0,40,0,50,80,2,2)
+    wall += chamfer(0,39.5,1.8,43,43,3.2,1.5)
+    wall += chamfer(0,11,1.8,32,12,3.2,1)
+    for x in (-20,20):
+        for y in (5,15,65):
+            wall -= cyl(x,y,-1,1.8,7)
+    for x in (-10,0,10):
+        wall -= cyl(x,65,-1,1.8,5)
+    # The upper trim land also takes a through-bolted 20 mm sensor carrier.
+    # Keep the entire outer rim for the adhesive on the standard grille.
+    for x in (-10,10):
+        wall -= cyl(x,50,-1,1.5,7)
+    wall -= chamfer(0,46,-1,15,4,7,.6)
+    return station(wall,0,75), {}
 
 
 def guard():
@@ -122,10 +138,10 @@ def guard():
 
 
 def bulkhead(front):
-    """One pair of 80 × 50 plates for both 100 mm rail chassis."""
+    """One pair of 80 × 50 plates for the 80 and 120 mm frames."""
     wall = chamfer(0,25,0,80,50,2,2)
     for s in (-1,1):
-        wall = station(wall,20*s,45)
+        wall = station(wall,15*s,45)
         for y in (5,25,35):
             wall -= cyl(35*s,y,-1,1.8,4)
         wall += chamfer(33*s,15,1.8,11,11,5.2 if front else 4.2,2)
@@ -149,8 +165,8 @@ def grip():
             (42,0),(42,8),(29,32),(-29,32),(-42,8)]
     part = prism(side,-10,20).rotate((90,0,90))
     for sign in (-1,1):
-        for z in (-1,26):
-            part -= cyl(0,sign*19,z,1.9,7)
+        for z in (-1,32-INSERT_DEPTH):
+            part -= cyl(0,sign*20,z,2,INSERT_DEPTH+1)
         part -= chamfer(0,sign*31,-1,12,11,11,2)
         for y in (-7,-2,3):
             part -= box(10*sign,y,23,3,2,6)
@@ -161,7 +177,8 @@ def grip():
 def fit_sample():
     """Lay out one retainer, a wall section and the actual rim seat for a trial print."""
     wall = station(box(0,0,0,30,10,2),0,0)
-    seat = receiver(Solid(),0,5) ^ box(0,70,-1,16,10,12)
+    frame = blank('frame-c_holes-a_080_150_10').translate((-55,-75,0))
+    seat = frame ^ box(0,70,-1,10,10,12)
     sample = wall + cap()[0].translate((0,14,0)) + seat.translate((0,-84,0))
     assert len(sample.decompose()) == 3
     save_stl(DOCS/'models/rat01/lock-fit.stl',sample,'RAT-01 / lid, panel and screw keeper / fit sample / mm')
@@ -170,87 +187,14 @@ def fit_sample():
 def publish():
     fit_sample()
     for key, make, note in [
-        (CAP,cap,'Captive M3 screw cover. Two recessed M3 screws on 20 mm centers. Load the center screw and return spring before fitting the cover.'),
-        (GUARD,guard,'60 mm end tile. Fit one M3 retainer to the upper row. The pad takes two 40 × 20 grilles and a 30 × 10 strip.'),
+        (CAP,cap,'Captive M3 screw cover for the 8 mm pad with two screws on 20 mm centers. Load the center screw and spring before fitting the cover.'),
+        (GUARD,end_tile,'50 mm reversible latch plate. Two 40 × 20 trim lands and one 30 × 10 strip. The upper grille swaps for a sensor tile on 20 mm centers.'),
+        (WIDE_GUARD,guard,'60 mm end tile. Fit one M3 retainer to the upper row. The pad takes two 40 × 20 grilles and a 30 × 10 strip.'),
         (MASK,lambda: bulkhead(True),'HC-SR04 end plate. Fit two M3 retainers, two diagonal 4 mm sensor spacers and a 30 × 10 strip under the sonar.'),
         (TAIL,lambda: bulkhead(False),'KCD1 end plate. Snap the switch into the relieved opening. Fit two M3 retainers and two vertical 30 × 10 strips.'),
-        (HANDLE,grip,'Lift bridge with paired M3 insert seats on 38 mm centers. The top pair accepts a slotted Deck 9 tray.')]:
+        (HANDLE,grip,'Lift bridge with Ø4 × 6.8 mm insert seats on 40 mm centers at both faces. The top pair accepts a slotted tray.')]:
+        if key in (GUARD,WIDE_GUARD,MASK,TAIL):
+            note += ' Each 8 mm retainer pad has two Ø4 × 6.8 mm seats on 20 mm centers.'
         part, planes = make()
         finish(DOCS/'parts'/(key+'.obj'),part,note,planes)
         save_stl(DOCS/'parts'/(key+'.stl'),part,key)
-
-
-def roof(stock):
-    # Half a millimeter running clearance on all four vertical faces.
-    lid = blank(stock).translate((-110,-75,0)) ^ box(0,0,-1,219,149,16)
-    for s in (-1,1):
-        lid = receiver(lid,80*s,5)
-    for x,y in FEET:
-        lid -= cyl(x,y,-1,1.8,5)
-    lid += chamfer(0,0,2.9,138,59,1.6,10)
-    lid += chamfer(0,0,4.4,134,55,1.6,9)
-    # Flat glue lands. Leave the pod, lift bridges and latch seats mechanical.
-    for s in (-1,1):
-        lid += chamfer(0,47*s,2.8,140,31,2.2,7)
-        for x in (-81,81):
-            lid += chamfer(x,52*s,2.8,16,16,2.2,3)
-    return lid, {}
-
-
-def nose_markings(wall):
-    # The angular grille is blind. Keep the 2 mm face intact around all seats.
-    for s in (-1,1):
-        for i in range(3):
-            x = 7+4*i
-            wall -= prism([(s*x,28),(s*(x+2.5),28),(s*(x+5),32),(s*(x+2.5),32)],1.6,1)
-        for i in range(4):
-            x = 1.5+3.6*i
-            wall -= prism([(s*x,-10),(s*(x+2),-9),(s*(x+2),-21+i*1.6),
-                           (s*x,-23+i*1.6)],1.45,1)
-    wall -= box(0,-29,1.6,22,2,1)
-    return wall, {2:GUN,2.6:ARMOR,1.45:DARK,1.6:RED}
-
-
-
-def drill_template():
-    """Top view with edge-drilling stations indicated separately."""
-    drawing = ['''<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
-<title>RAT-01 lift-off lid · A4 landscape · top view</title>
-<style>text{font:3.5px sans-serif;fill:#16202e}.title{font:bold 4.5px sans-serif}</style>
-<text x="39" y="12" class="title">RAT-01   /   LIFT-OFF LID    ·    1:1    ·    mm</text>
-<text x="39" y="19">A4 landscape at 100%   /   Check the 50 mm line before marking</text>
-<path d="M208 11h50 M208 9v4 M258 9v4" stroke="black" stroke-width=".25"/>
-<text x="226" y="18">50 mm</text>
-<text x="148.5" y="27" text-anchor="middle" class="title">REAR</text>
-<g transform="translate(148.5 105) scale(1 -1)" fill="none" stroke="#1b2b36" stroke-width=".2">
-<rect x="-110" y="-75" width="220" height="150" stroke-dasharray="1 1"/>
-<rect x="-109.5" y="-74.5" width="219" height="149"/>
-<path d="M0 -70V70 M-102 0H102" stroke="#7793a3" stroke-dasharray="2 2"/>''']
-    # Keep the instrument footprint and cable exit aligned with the printed lid.
-    from rat_display import FRONT
-    drawing.append(f'<g transform="translate(0 {FRONT})" stroke="#14628a">'
-                   '<rect x="-22" y="-17" width="44" height="34" stroke-dasharray="2 1"/>'
-                   '<path d="M-6 8H6L8 10V14L6 16H-6L-8 14V10Z"/>'
-                   '<circle cx="-18" r="1.8"/><circle cx="18" r="1.8"/>'
-                   '<path d="M-21 0h6M-18 -3v6M15 0h6M18 -3v6"/></g>')
-    for x,y in FEET:
-        drawing.append(f'<g transform="translate({x} {y})" stroke="#c73b00">'
-                       '<circle r="1.8"/><path d="M-3 0H3 M0 -3V3"/></g>')
-    for f in (-1,1):
-        for s in (-1,1):
-            x = 80*s
-            drawing.append(f'<g transform="translate({x} {-74.5*f}) scale(1 {f})">'
-                           '<path d="M0 -6V5 M-1.4 -3L0 0L1.4 -3" stroke="#007676" stroke-width=".45"/></g>')
-            drawing.append(f'<text transform="translate({x} {-65*f}) scale(1 -1)" text-anchor="middle">X {x:+}</text>')
-    drawing += ['''</g>
-<g text-anchor="middle">
-<text x="148.5" y="79" class="title">4 × Ø3.6   /   DRILL THROUGH THE TOP</text>
-<text x="148.5" y="86">Orange crosshairs   ·   X −83 and +84    /    Y ±19</text>
-<text x="148.5" y="122" class="title">4 × Ø3.8   /   DRILL INTO THE EDGES ONLY</text>
-<text x="148.5" y="129">Teal arrows   ·   5 mm above underside   ·   5 mm deep from finished edge</text>
-<text x="148.5" y="51">Blue · 2 × Ø3.6 at X ±18, Y −47 · cable slot 16 × 8 at Y −35</text>
-<text x="148.5" y="188" class="title">FRONT    /    SENSORS</text>
-<text x="148.5" y="198">Trim 0.5 mm off each edge. Finished outline 219 × 149. All openings are included in the model.</text>
-</g></svg>''']
-    (DOCS/'models/rat01/lid-drilling.svg').write_text('\n'.join(drawing)+'\n')
-

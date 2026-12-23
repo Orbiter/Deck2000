@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="398" viewBox="0 0 960 398" role="img" aria-labelledby="title description">
+  <title id="title">RAT-01 · Dual VL53L0X wiring</title>
+  <desc id="description">Both modules share 3V3, ground, GPIO9 for SCL and GPIO8 for SDA. GPIO10 controls front XSHUT and GPIO11 controls rear XSHUT. Both GPIO1 pins are unused.</desc>
+  <style>
+    text {font:600 16px system-ui,sans-serif;fill:#edf3f9}
+    .tag {font:700 14px monospace;letter-spacing:1px;fill:#afc4db}
+    .pad {fill:#172334;stroke:#eec577;stroke-width:4}
+    .bus {fill:none;stroke-width:4;stroke-linejoin:round}
+  </style>
+  <defs>
+    <g id="module">
+      <rect width="280" height="248" rx="14" fill="#573578" stroke="#996cbf" stroke-width="2"/>
+      <g transform="translate(0 28)">
+        <g class="pad">
+          <circle r="7"/><circle cy="38" r="7"/><circle cy="76" r="7"/>
+          <circle cy="114" r="7"/><circle cy="152" r="7"/><circle cy="190" r="7"/>
+        </g>
+        <text x="20" y="6">VIN</text><text x="20" y="44">GND</text>
+        <text x="20" y="82">SCL</text><text x="20" y="120">SDA</text>
+        <text x="20" y="158">GPIO1</text><text x="20" y="196">XSHUT</text>
+        <text x="86" y="158" style="fill:#dac6ef;font-size:13px">unused</text>
+      </g>
+      <rect x="139" y="50" width="110" height="58" rx="5" fill="#20192c" stroke="#9679a7"/>
+      <circle cx="163" cy="79" r="14" fill="#080a17" stroke="#685982" stroke-width="4"/>
+      <circle cx="225" cy="79" r="9" fill="#090a17" stroke="#a76392" stroke-width="4"/>
+      <text x="194" y="136" text-anchor="middle">VL53L0X V2</text>
+    </g>
+  </defs>
+  <rect width="960" height="398" rx="16" fill="#18202c"/>
+  <text class="tag" x="30" y="38">SHARED I²C BUS</text>
+  <text class="tag" x="375" y="357">FRONT · 0x30</text>
+  <text class="tag" x="706" y="357">REAR · 0x31</text>
+  <rect x="30" y="62" width="195" height="248" rx="12" fill="#303d50" stroke="#51627a" stroke-width="2"/>
+  <text transform="translate(66 186) rotate(-90)" text-anchor="middle">ESP32-S3</text>
+  <g text-anchor="end">
+    <text x="204" y="96">3V3</text><text x="204" y="134">GND</text>
+    <text x="204" y="172">GPIO9</text><text x="204" y="210">GPIO8</text>
+    <text x="204" y="248">GPIO10</text><text x="204" y="286">GPIO11</text>
+  </g>
+  <use href="#module" x="350" y="62"/><use href="#module" x="670" y="62"/>
+  <g class="bus">
+    <path d="M225 90H343" stroke="#ff686c"/><path d="M225 128H343" stroke="#b3bfce"/>
+    <path d="M225 166H343" stroke="#ffce55"/><path d="M225 204H343" stroke="#55ddd2"/>
+    <path d="M246 90V22H660V90H663" stroke="#ff686c"/>
+    <path d="M267 128V32H652V128H663" stroke="#b3bfce"/>
+    <path d="M288 166V42H644V166H663" stroke="#ffce55"/>
+    <path d="M309 204V52H636V204H663" stroke="#55ddd2"/>
+    <path d="M225 242H316V280H343" stroke="#ce92ff"/>
+    <path d="M225 280H278V333H649V280H663" stroke="#ff8b43"/>
+  </g>
+  <circle cx="246" cy="90" r="6" fill="#ff686c"/><circle cx="267" cy="128" r="6" fill="#b3bfce"/>
+  <circle cx="288" cy="166" r="6" fill="#ffce55"/><circle cx="309" cy="204" r="6" fill="#55ddd2"/>
+  <g class="pad">
+    <circle cx="225" cy="90" r="6"/><circle cx="225" cy="128" r="6"/><circle cx="225" cy="166" r="6"/>
+    <circle cx="225" cy="204" r="6"/><circle cx="225" cy="242" r="6"/><circle cx="225" cy="280" r="6"/>
+  </g>
+  <text x="30" y="385" class="tag">MATCH PIN LABELS · BOTH BOARDS START AT 0x29 · ASSIGN ADDRESSES AFTER EACH RESET</text>
+</svg>

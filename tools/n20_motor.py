@@ -12,6 +12,7 @@ from variant_mesh import DOCS, save_obj, save_stl
 MOTOR = 'motor_n20'
 ENCODER = 'motor_n20_encoder'
 MOUNT = 'mount_n20_030_030_03'
+CORNER = 'mount_n20_corner_043_040_023'
 ANGLE = 'mount_n20_angle_030_025_030'
 ENCODER_SOURCE = 'https://www.pololu.com/file/0J949/micro-metal-gearmotors-dimensions.pdf#page=2'
 SOURCE = 'https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors-rev-6-1.pdf#page=8'
@@ -144,6 +145,18 @@ def mount():
     return face_bores(plate, SEAT_Y)
 
 
+def corner_mount():
+    """Reversible 3 mm shell. Print shaft face down with the return upright."""
+    # The origin is the axle. The 20 mm return starts 25 mm from it.
+    outline = [(-15,.5),(-14.5,0),(26,0),(28,2),(28,22.5),
+               (27.5,23),(25,23),(25,3),(-15,3)]
+    shell = CrossSection([outline]).extrude(40).translate((0,0,-20)).rotate((90,0,0))
+    for y in (-15,15):
+        for x in (-10,0):
+            shell -= cyl(x,y,-1,1.8,5)
+    return face_bores(shell,0)
+
+
 def angle_mount():
     # Print on the outer face (Z=0). In use, -Y is the underside of the foot.
     # Shaft center 15 mm above the rail. Keep the rear and plug side open.
@@ -169,15 +182,16 @@ def placement(center):
                 relatedParts={'wheel_n20_038_038_014':'38 mm D-shaft wheel',
                               'tire_sport_048_048_014':'48 mm tire'},
                 mounts=[dict(mount=MOUNT, label='Flat face mount', mountSeat=[0, SEAT_Y, PLATE/2]),
+                        dict(mount=CORNER, label='Reversible corner mount', mountSeat=[-6.5,0,-8.5]),
                         dict(mount=ANGLE, label='Right-angle mount', mountSeat=[0, 2.5, -12])])
 
 
 def generate():
     helpers = DOCS/'helpers'
-    plate, bracket = mount(), angle_mount()
+    plate, bracket, corner = mount(), angle_mount(), corner_mount()
     plain, encoded = motor(), motor(encoder=True)
     for groups in (plain, encoded):
-        for part, y in ((plate, SEAT_Y), (bracket, 0)):
+        for part, y in ((plate, SEAT_Y), (bracket, 0), (corner, 0)):
             for solids in groups.values():
                 for solid in solids:
                     if (part ^ solid.translate((0, y, PLATE))).volume() > 1e-6:
@@ -189,7 +203,7 @@ def generate():
     entries[MOTOR] = dict(
         name='N20 gearmotor · Without encoder', facetName='Servos, Motors & Drivers',
         spec='10 × 12 × 35.6 mm · Ø3 mm D-shaft', previewRotation=[-115, -29, -8],
-        description='Micro metal gearmotor with a 9 mm gearbox. Fits both N20 mounts using two M1.6 face screws on 9 mm centers.',
+        description='Micro metal gearmotor with a 9 mm gearbox. Fits all three N20 mounts using two M1.6 face screws on 9 mm centers.',
         credit='Deck2000 · Original mesh based on the Pololu micro metal gearmotor drawing, page 8, and reference photo',
         source=SOURCE, license='Mesh notes',
         changes='Illustrative gears, posts, can and terminals. Check the gearbox length and screw depth on your motor.',
@@ -200,16 +214,20 @@ def generate():
     entries[ENCODER] = dict(
         name='N20 gearmotor · With encoder', facetName='Servos, Motors & Drivers',
         spec='14 × 13.6 × 42 mm · Ø3 mm D-shaft', previewRotation=[-115, -29, -8],
-        description='Pololu #5133, 30:1 MP 6 V gearmotor. 12 CPR quadrature encoder with a six-pin side socket. Fits both N20 mounts.',
+        description='Pololu #5133, 30:1 MP 6 V gearmotor. 12 CPR quadrature encoder with a six-pin side socket. Fits all three N20 mounts.',
         credit='Deck2000 · Original geometry based on Pololu motor dimensions',
         source=ENCODER_SOURCE, license='Mesh notes',
         changes='Allow 32.5 mm behind the face and extra space for the side plug. Encoder internals and socket details are approximate.',
         placement=placement(center))
     register_chick(MOTOR, entries[MOTOR]['placement'])
-    path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    path.write_text(json.dumps(entries, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     save_obj(DOCS/'parts'/(MOUNT+'.obj'), plate,
              '30 x 30 x 3 mm N20 face mount for both motor versions. Use two M1.6 screws on 9 mm centers and two M3 screws on the 10 mm strut grid. Check screw depth.')
     save_stl(DOCS/'parts'/(MOUNT+'.stl'), plate, 'Deck2000 N20 face mount in mm')
+
+    save_obj(DOCS/'parts'/(CORNER+'.obj'),corner,
+             'Reversible N20 corner mount with a 20 mm return. Print shaft face down. Two M1.6 screws on 9 mm centers. Use either pair of M3 holes on 10 mm centers. Axle 20 mm above the base and 25 mm from the inside of the return.')
+    save_stl(DOCS/'parts'/(CORNER+'.stl'),corner.translate((15,20,0)),CORNER)
 
     save_obj(DOCS/'parts'/(ANGLE+'.obj'), bracket,
              'N20 right-angle mount, with or without encoder. Axle 15 mm above base. Print on the shaft face. Fit M3 rail screws on the 10 mm grid first, then two M1.6 face screws at 9 mm pitch. Check screw depth.')

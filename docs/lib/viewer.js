@@ -131,7 +131,10 @@ const DeckViewer = (() => {
       group.userData.screen = pipScreen(group,meshes);
       group.userData.screen('sweet');
     }
-    if (instance) return {group, edges, meshes};
+    if (instance) {
+      for (const mesh of meshes) mesh.userData.instanceId = instance.id;
+      return {group, edges, meshes};
+    }
     // Thumbnail orientation only. Assembly instances keep the source axes.
     const tolerance = .005;
     if (preview.previewRotation) {
@@ -187,7 +190,9 @@ const DeckViewer = (() => {
       view.projection = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse);
       view.renderZoom = zoom;
       view.session.navigation.render(camera.matrixWorldInverse.elements);
-      view.session.handles.render(view.session.probe ? null : view.session.selected?.position, group.position, view.projection);
+      view.session.handles?.render(view.session.probe ? null : view.session.selected?.position, group.position, view.projection);
+      // The detail view can show a saved preview while its meshes load.
+      view.session.pendingPick?.();
     }
     axes(view);
     if (canvas.width !== w || canvas.height !== h) {
@@ -220,7 +225,7 @@ const DeckViewer = (() => {
     const darkEditor = view.session && isDark();
     for (const edge of edges) {
       edge.visible = !view.wire;
-      if (view.session) {
+      if (view.session?.transparent) {
         const faded = view.session.transparent.has(edge.parent.userData.instanceId);
         edge.material.color.setHex(faded && darkEditor ? 0xb9cddd : 0x21364a);
       }
@@ -344,6 +349,19 @@ const DeckViewer = (() => {
   }
   function controls(view) {
     const {panel,canvas} = view;
+    function showNavigationHelp() {
+      // Cards move between the grid, detail dialog and editor. Check the
+      // active controls each time, even when the canvas is reused.
+      const mode = view.session ? (view.session.inspect ? 'model' : 'editor') :
+        panel.closest('.expanded') ? 'object' : 'grid';
+      const help = document.getElementById('navigation-help');
+      for (const entry of help.querySelectorAll('[data-views]')) {
+        entry.hidden = !entry.dataset.views.split(' ').includes(mode);
+      }
+      help.showModal();
+      help.scrollTop = 0;
+    }
+    panel.querySelector('.navigation-info').onclick = showNavigationHelp;
     const pointers = new Map();
     const distance = () => {
       const [a,b] = pointers.values();
@@ -371,6 +389,10 @@ const DeckViewer = (() => {
       change(view,0,0,Math.exp(-Math.sign(e.deltaY)*Math.min(.2,Math.abs(e.deltaY)*.002)));
     }, {passive:false});
     canvas.onkeydown = e => {
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        return showNavigationHelp();
+      }
       if (view.session) return;
       const keys = {ArrowUp:[0,-.12],ArrowDown:[0,.12],ArrowLeft:[-.12],ArrowRight:[.12],'+':[0,0,1.15],'-':[0,0,1/1.15]};
       if (!Object.hasOwn(keys,e.key)) return;
@@ -384,11 +406,11 @@ const DeckViewer = (() => {
       wire.setAttribute('aria-pressed',view.wire);
       redraw(view);
     };
-    canvas.ondblclick = () => { if (!view.session) reset(); };
+    canvas.ondblclick = () => { if (!view.session || view.session.inspect) reset(); };
     panel.querySelector('.reset').onclick = reset;
     function reset() {
       if (!view.model) return;
-      if (view.session) fit(view.model);
+      if (view.model.layered && view.file.layers) fit(view.model);
       view.state = {...view.model.initial};
       change(view);
     }
@@ -412,10 +434,7 @@ const DeckViewer = (() => {
     if (file.json?.id === 'chick') {
       model.initial = {angle:-1.30,elevation:.12,zoom:1.16};
     }
-    if (file.motion) {
-      model.initial = {angle:-1.19, elevation:.59, zoom:1.13};
-      model.motion = ratPreviewMotion(model, file);
-    }
+    if (file.cover?.rat) model.initial = {angle:-1.19, elevation:.59, zoom:1.13};
     return model;
   }
 
@@ -452,15 +471,21 @@ const DeckViewer = (() => {
   // and lets the user reach parts through holes in the front mesh.
   function pick(view,x,y) {
     let hit, depth = Infinity, through = false;
+    const bounds = new T.Box3();
     const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
     view.model.group.updateMatrixWorld();
     for (const mesh of view.model.meshes) {
-      if (!mesh.visible) continue;
+      if (!mesh.visible || !mesh.parent.visible || mesh.parent.parent?.visible === false) continue;
       // Prefer a solid part behind a faded cover. If every hit is faded,
       // keep the nearest one selectable, including in the all-parts view.
-      const faded = view.session.transparent.has(mesh.userData.instanceId);
+      const faded = view.session.transparent?.has(mesh.userData.instanceId);
       if (hit && !through && faded) continue;
       const matrix = view.projection.clone().multiply(mesh.matrixWorld);
+      // Zoom at the pointer also picks on every wheel event. Skip whole
+      // components outside the pointer before testing individual triangles.
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      bounds.copy(mesh.geometry.boundingBox).applyMatrix4(matrix);
+      if (x < bounds.min.x || x > bounds.max.x || y < bounds.min.y || y > bounds.max.y) continue;
       const points = mesh.geometry.attributes.position;
       for (let i=0; i<points.count; i+=3) {
         a.fromBufferAttribute(points,i).applyMatrix4(matrix);
@@ -480,6 +505,24 @@ const DeckViewer = (() => {
       }
     }
     return hit && {id:hit,depth};
+  }
+
+  // Use the live assembly and the editor's camera without opening a draft.
+  function inspect(view,highlight) {
+    const session = view.session = {
+      get ready() { return !!view.model?.meshes; },
+      inspect(id) {
+        session.pendingPick = null;
+        session.selected = id && view.model.group.children.find(group => group.name === id);
+        highlight(id);
+      }
+    };
+    const detach = DeckControls.attach(view,null,{pick,change,redraw});
+    return () => {
+      detach();
+      highlight();
+      view.session = view.projection = null;
+    };
   }
 
   // The draft owns its meshes. Reuse them across selections and transforms,
@@ -626,7 +669,107 @@ const DeckViewer = (() => {
     }
   },{rootMargin:'450px 0px'});
 
+  // Only preview nodes move. The draft, model JSON and cached source meshes
+  // always use assembled placements. Take a fresh baseline on each mode change.
+  function assemblyControls(view,tools) {
+    const lid = tools.querySelector('.lid-toggle');
+    const explode = tools.querySelector('.explode-toggle');
+    const spacing = tools.querySelector('label');
+    const slider = spacing.querySelector('input');
+    const openLabel = lid?.textContent;
+    let active, pose, frame, phase = 0, request = 0;
+    function pressed(button) {
+      active = button;
+      if (lid) {
+        lid.setAttribute('aria-pressed',active === lid);
+        lid.textContent = active === lid ? 'Close ' + view.file.cover.label : openLabel;
+      }
+      explode.setAttribute('aria-pressed',active === explode);
+      explode.textContent = active === explode ? 'Assemble' : 'Explode';
+      spacing.hidden = active !== explode;
+    }
+    function apply(amount) {
+      phase = amount;
+      pose(amount);
+      fit(view.model);
+      if (active === explode) slider.value = Math.round(100*amount);
+      redraw(view);
+    }
+    function reset() {
+      request++;
+      cancelAnimationFrame(frame);
+      if (pose) apply(0);
+      pose = null;
+      pressed(null);
+    }
+    function movement(button) {
+      const {model,file} = view;
+      if (button === lid && file.cover.rat) return ratPreviewMotion(model,file);
+      const offsets = button === explode ? explodedOffsets(model,file) : coverOffsets(file);
+      const nodes = model.group.children;
+      const home = nodes.map(node=>node.position.clone());
+      // Reveal rear covers and shallow stacks from the default camera.
+      // As soon as the user orbits, leave their direction alone.
+      const {angle,elevation} = model.initial;
+      const yaw = button === lid ? (file.cover.angle ?? angle)-angle : 0;
+      const tilt = button === explode ? Math.min(.61,Math.max(.4,elevation))-elevation : 0;
+      let lastAngle = angle, lastElevation = elevation;
+      let follow = true;
+      return amount => {
+        nodes.forEach((node,i) => node.position.copy(home[i]).addScaledVector(offsets[i],amount));
+        if (view.state.angle !== lastAngle || view.state.elevation !== lastElevation) follow = false;
+        if (follow) {
+          view.state.angle = lastAngle = angle+yaw*amount;
+          view.state.elevation = lastElevation = elevation+tilt*amount;
+        }
+      };
+    }
+    function coverOffsets(file) {
+      const {parts,travel} = file.cover;
+      const moving = new Set(parts);
+      // A joint's insert stays in its seat even when the screw moves away.
+      const seats = new Map((file.json.mechanics?.joints || []).map(j=>[j.id+'/insert',j.seat.instance]));
+      return file.layers.map(({instance}) => {
+        const owner = seats.get(instance.id) || instance.owner || instance.id;
+        return moving.has(owner) ? new T.Vector3(...travel) : new T.Vector3();
+      });
+    }
+    async function toggle(button) {
+      const ticket = ++request;
+      if (!view.model?.meshes) await load(view,true);
+      if (ticket !== request || !view.model?.meshes || view.assembly || view.session?.handles) return;
+      const closing = active === button;
+      cancelAnimationFrame(frame);
+      if (!closing) {
+        reset();
+        view.resetPip?.();
+        pose = movement(button);
+        view.state.zoom = view.model.initial.zoom;
+        pressed(button);
+      } else pressed(null);
+      const from = phase, target = closing ? 0 : 1;
+      const start = performance.now();
+      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 :
+        (button === lid && view.file.cover.rat ? 1550 : 720)*Math.abs(target-from);
+      function animate(now) {
+        const t = duration ? Math.min(1,Math.max(0,now-start)/duration) : 1;
+        apply(from+(target-from)*t*t*(3-2*t));
+        if (t < 1) frame = requestAnimationFrame(animate);
+        else if (closing) pose = null;
+      }
+      animate(start);
+    }
+    slider.oninput = () => {
+      cancelAnimationFrame(frame);
+      apply(slider.valueAsNumber/100);
+    };
+    for (const button of [explode,lid]) if (button) button.onclick = () => toggle(button);
+    return reset;
+  }
+
   function showMount(view, mode) {
+    view.resetAssembly?.();
+    view.session?.inspect?.();
     const {panel,drive,walls} = view;
     const active = !!mode;
     const slider = panel.querySelector('.drive-spacing');
@@ -651,7 +794,7 @@ const DeckViewer = (() => {
       button.textContent = button === mode ? 'Full model' : label;
       button.setAttribute('aria-pressed',button === mode);
     }
-    panel.querySelector('.lid-toggle').hidden = active;
+    panel.querySelector('.assembly-views').hidden = active;
     slider.hidden = !active;
     redraw(view);
   }
@@ -668,19 +811,10 @@ const DeckViewer = (() => {
     image.onload = () => { if (view.model === model) redraw(view); };
     image.onerror = () => { if (view.model === model) activate(view); };
     image.src = src;
-    if (file.motion) {
-      const toggle = view.panel.querySelector('.lid-toggle');
-      toggle.disabled = false;
-      toggle.onclick = async () => {
-        toggle.disabled = true;
-        await load(view,true);
-        if (view.file === file && view.model?.motion) toggle.click();
-      };
-    }
   }
 
   function activate(view) {
-    if (view.model?.image && !view.file.loading && !view.session) load(view,true);
+    if (view.model?.image && !view.file.loading && (!view.session || view.session.inspect)) load(view,true);
   }
 
   async function load(view,live=false) {
@@ -703,17 +837,11 @@ const DeckViewer = (() => {
       panel.querySelector('.warning').textContent = '';
       panel.querySelector('.actions').hidden = false;
       if (view.assembly) return redraw(view);
-      if (model.motion) {
-        view.walls.disabled = view.drive.disabled = false;
-        const toggle = panel.querySelector('.lid-toggle');
-        toggle.disabled = false;
-        model.motion(toggle, () => {}, true);
-        toggle.onclick = () => model.motion(toggle, () => redraw(view));
-      }
+      if (view.drive) view.walls.disabled = view.drive.disabled = false;
       if (file.json?.id === 'chick') {
         view.resetPip ??= pipControls(panel.closest('article'),model,() => redraw(view),() => view.state);
       }
-      if (!view.session?.ready) view.model = model;
+      if (!view.session?.ready || view.session.inspect) view.model = model;
       view.state ??= {...model.initial};
       view.download.disabled = false;
       redraw(view);
@@ -730,6 +858,8 @@ const DeckViewer = (() => {
     const canvas = panel.querySelector('canvas'), download = panel.querySelector('.download');
     const view = {panel, canvas, download, axes:panel.querySelector('.axes'), onComment};
     controls(view);
+    const tools = panel.querySelector('.assembly-views');
+    if (tools) view.resetAssembly = assemblyControls(view,tools);
     view.drive = panel.closest('article')?.querySelector('.drive-toggle');
     view.walls = panel.closest('article')?.querySelector('.wall-toggle');
     for (const button of [view.drive,view.walls]) {
@@ -741,17 +871,18 @@ const DeckViewer = (() => {
     observer.observe(panel);
     return {
       restoreAssembly() {
+        view.resetAssembly?.();
         view.resetPip?.();
         if (view.assembly) showMount(view,null);
       },
       select(file, format) {
         if (view.file === file) return;
         this.restoreAssembly();
+        view.session?.inspect?.();
+        view.projection = null;
         if (view.drive) view.walls.disabled = view.drive.disabled = true;
         view.format = format;
         view.file = file;
-        const toggle = panel.querySelector('.lid-toggle');
-        if (toggle) toggle.disabled = true;
         view.model = null;
         canvas.width = canvas.height = 1;
         canvas.setAttribute('aria-label',file?.name || 'Unavailable');
@@ -762,7 +893,11 @@ const DeckViewer = (() => {
         panel.querySelector('.actions').hidden = false;
         if (view.visible) load(view);
       },
-      edit(editor) { return startSession(view,editor); },
+      inspect(highlight) { return inspect(view,highlight); },
+      edit(editor) {
+        this.restoreAssembly();
+        return startSession(view,editor);
+      },
       redraw() { if (view.visible) redraw(view); },
       focus() {
         if (panel.closest('.expanded')) activate(view);

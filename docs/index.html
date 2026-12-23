@@ -112,6 +112,68 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 <div id="toast" role="status" hidden></div>
 
 <dialog id="detail"></dialog>
+<dialog id="navigation-help" aria-labelledby="navigation-title" closedby="any">
+  <div class="navigation-heading">
+    <h2 id="navigation-title">3D navigation</h2>
+    <form method="dialog">
+      <button class="btn" autofocus aria-label="Close navigation help" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </form>
+  </div>
+  <dl>
+    <div data-views="model">
+      <dt>Find a part</dt>
+      <dd>Click or tap a part to highlight its row in the parts list. Click empty space to clear it.</dd>
+    </div>
+    <div data-views="model">
+      <dt>Explode</dt>
+      <dd>Separate the components and adjust the spacing with the slider. Choose Assemble to put them back.</dd>
+    </div>
+    <div data-views="editor">
+      <dt>Select</dt>
+      <dd>Click a part. Hold <kbd>Shift</kbd> to add or remove parts. Dragging a part or pressing an arrow key moves the selection.</dd>
+    </div>
+    <div data-views="grid object">
+      <dt>Rotate</dt>
+      <dd>Drag the object or use the arrow keys <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>.</dd>
+    </div>
+    <div data-views="model editor">
+      <dt>Orbit</dt>
+      <dd>Drag with the right mouse button, or hold <kbd>Ctrl</kbd> and drag with the left. <span data-views="model">You can also drag without a modifier.</span></dd>
+    </div>
+    <div data-views="model editor">
+      <dt>Pan</dt>
+      <dd>Drag with the middle button, hold <kbd>Shift</kbd> and right-drag, or hold <kbd>Ctrl</kbd> + <kbd>Shift</kbd> and left-drag.</dd>
+    </div>
+    <div>
+      <dt>Zoom</dt>
+      <dd><span data-views="grid">Hold <kbd>Ctrl</kbd> and scroll over the preview.</span>
+        <span data-views="object">Scroll over the object.</span>
+        <span data-views="model editor">Scroll to zoom at the pointer.</span>
+        Press <kbd>+</kbd> or <kbd>−</kbd> to zoom at the center.</dd>
+    </div>
+    <div data-views="model editor">
+      <dt>Frame</dt>
+      <dd>Press <kbd>F</kbd> to fit the selection in the view. With nothing selected, it fits the entire model.</dd>
+    </div>
+    <div data-views="model editor">
+      <dt>View cube</dt>
+      <dd>Click a face, edge or corner for a fixed angle. Drag the cube to orbit.</dd>
+    </div>
+    <div>
+      <dt>Touch</dt>
+      <dd><span data-views="grid object model">Drag to rotate.</span>
+        <span data-views="editor">Drag from empty space to orbit.</span>
+        Pinch to zoom. <span data-views="model editor">Slide two fingers together to pan.</span></dd>
+    </div>
+    <div>
+      <dt>Reset</dt>
+      <dd data-views="grid object">Double-click the view or use the Reset view button.</dd>
+      <dd data-views="model editor">Use the Home button beside the view cube.<span data-views="model"> You can also double-click the view.</span></dd>
+    </div>
+  </dl>
+  <p data-views="grid object">Use <kbd>Tab</kbd> to focus the 3D view before using shortcuts.</p>
+  <p data-views="model editor">On Mac, you can use <kbd>⌘</kbd> in place of <kbd>Ctrl</kbd>.</p>
+</dialog>
 <dialog id="picker" aria-labelledby="picker-title">
   <div class="picker-bar">
     <h2 id="picker-title">Add a component</h2>
@@ -342,7 +404,8 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
 </template>
 <template id="parts-list">
   <section class="parts-list" aria-label="Parts list">
-    <h3 tabindex="-1">Parts list <span></span></h3>
+    <h3 tabindex="-1">Parts list <span class="parts-total"></span></h3>
+    <p class="pick-hint">Click a part in the model to find it here. Press F to frame it.</p>
     <ul class="print-parts"></ul>
     <h3 hidden>Decor <span></span></h3>
     <ul class="decor-parts" hidden></ul>
@@ -359,6 +422,13 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
     <button class="btn get-stl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>STL</button>
   </li>
 </template>
+<template id="assembly-views">
+  <div class="assembly-views" role="group" aria-label="Assembly views">
+    <button class="btn lid-toggle" aria-pressed="false"></button>
+    <button class="btn explode-toggle" aria-pressed="false">Explode</button>
+    <label hidden>Spacing <input type="range" min="0" max="100" value="100" aria-label="Exploded view spacing"></label>
+  </div>
+</template>
 <template id="row">
   <article>
     <div class="preview">
@@ -369,6 +439,7 @@ document.documentElement.dataset.theme = theme || (systemTheme.matches ? 'dark' 
           <button class="icon download" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
           <svg class="axes" viewBox="-34 -34 68 68" aria-hidden="true"></svg>
           <div class="actions">
+            <button type="button" class="navigation-info" title="3D navigation help (?)" aria-label="3D navigation help" aria-haspopup="dialog" aria-controls="navigation-help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7.5v.2" stroke-width="2.2"/></svg></button>
             <button class="wire" title="Wireframe" aria-label="Wireframe" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/><path d="M12 2v10L3 17m9-5 9 5" stroke-dasharray="2 3" stroke-width="1.2"/></svg></button>
             <button class="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 .8 7"/></svg></button>
             <button class="expand" title="Expand view" aria-label="Expand view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>

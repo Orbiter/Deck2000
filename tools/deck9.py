@@ -93,16 +93,18 @@ def tray():
         plate -= slot(x,-69,-7,w,24,5,3)
     # Vent banks and paired tie slots beside the insulated controller pads.
     for sign in (-1,1):
-        # Leave solid lands beside the battery posts. The negative-X bank
-        # keeps the original RAT test deck OLED slot centres.
+        # Leave solid lands beside the battery posts.
         top = (8,20,32,44,56,68) if sign < 0 else (8,20,32,42,57,68)
         for x in top:
             plate -= slot(sign*x,49,-7,4.2,23,5,1.9)
         for x in (29,42,55 if sign < 0 else 57):
             plate -= slot(sign*x,-46,-7,4.2,16,5,1.9)
-    for x in (-83,-50,-40,40,52,84):
-        for y in (-19,19):
-            plate -= slot(x,y,-7,3.4,11,5)
+    # 40 mm bridge pitch. Preserve the mounting lands for the Pi and V8.
+    for sign in (-1,1):
+        for x in (-83,-50,-40,40,50,84):
+            plate -= slot(x,sign*20,-7,3.4,11,5)
+        for x in (-30,-20,-10,10,20,30):
+            plate -= slot(x,sign*10,-7,3.6,11,5)
     # The 90° head sits 0.15 mm below the LCD face. Print with the countersinks up.
     for station in STATIONS:
         for x,y in holes(station):
@@ -348,15 +350,24 @@ def side_panel(left):
 def end_panel(key):
     # Both faces have the same edge relief so one vent print fits either end.
     # The 0.5 mm bevels mark the seams without leaving a gap through the wall.
-    outer = key in ('outer','usb')
-    half = 40 if outer else 30
+    half = {'front':55, 'outer':40, 'usb':40, 'vent70':35, 'center':30, 'cable':30}[key]
     edge = half-.5
     panel = polygon([(-edge,-1),(edge,-1),(half,-.5),(half,.5),
                      (edge,1),(-edge,1),(-half,.5),(-half,-.5)],-20,40).rotate((90,0,0))
-    pattern = {'outer': [(-35,15),(35,-15)], 'usb': [(-35,-15),(35,15)]}
-    for x,y in pattern.get(key,[(-25,-15),(25,-15)]):
-        panel -= cyl(x,y,-2,1.8,4)
-    if key == 'usb':
+    # M3 clearances sit 5 mm from each edge. The offset USB window
+    # occupies the upper left corner in the plate's local coordinates.
+    # The 110 mm plate also uses the central column for the floor screw.
+    columns = (-50,0,50) if key == 'front' else (5-half,half-5)
+    for x in columns:
+        for y in (-15,15):
+            if key == 'usb' and x < 0 and y > 0:
+                continue
+            panel -= cyl(x,y,-2,1.8,4)
+    if key == 'vent70':
+        for s in (-1,1):
+            for x in (6,12,18,24):
+                panel -= slot(0,0,-2,3.6,17,4,1.7).rotate((0,0,20*s)).translate((s*x,0,0))
+    elif key == 'usb':
         # Rear panel local X points left. Keep the complete Pi window in one print.
         panel -= slot(-4,3,-2,64,26,4,2)
     elif key == 'cable':
@@ -364,28 +375,46 @@ def end_panel(key):
         for x in (-21,21):
             panel -= slot(x,0,-2,3,17,4,1.4)
     else:
-        slots = range(-33,34,6) if outer else (-21,-15,-9,9,15,21)
+        slots = {'front': range(-42,43,6), 'outer': range(-33,34,6),
+                 'center': (-21,-15,-9,9,15,21)}[key]
         for x in slots:
-            angle = -20 if outer or x<0 else 20
+            angle = 20 if key == 'center' and x>0 else -20
             panel -= slot(0,0,-2,3,17,4,1.4).rotate((0,0,angle)).translate((x,0,0))
     return panel
 
 
+VENT70 = 'plate_face-c_vent_040_070_02'
+
+
+def publish_vent70():
+    panel = end_panel('vent70')
+    save_obj(DOCS/'parts'/(VENT70+'.obj'),panel,
+             'Reversible vent plate. Eight mirrored slots and four Ø3.6 mm through holes on a 60 × 30 mm pattern. Center on a 10 mm grid. Print flat.')
+    save_stl(DOCS/'parts'/(VENT70+'.stl'),panel.translate((35,20,1)),VENT70)
+
+
 def panels():
+    publish_vent70()
     for key, name in PANELS.items():
         side = key in ('left','right')
         part = side_panel(key=='left') if side else end_panel(key)
-        description = 'Deck 9 compact enclosure · '
         if side:
-            description += f'{key} panel. 40 mm high. '
+            description = f'Deck 9 compact enclosure · {key} panel. 40 mm high. '
             description += ('Pi 4B' if key=='left' else 'V8') + ' support. Tap the four Ø2.05 pilots M2.5. The Ø3.8 end and side seats for the 25 mm links need modification for M3 × 5.7 mm inserts.'
+        elif key in ('center','cable'):
+            feature = 'Vent panel with six angled slots' if key == 'center' else 'Cable panel with a 26 × 15 mm opening'
+            description = (f'{feature}. Four Ø3.6 mm through holes on a 50 × 30 mm pattern. '
+                           'In the Deck 9 enclosure, use the lower pair with two M3 × 6 screws.')
+        elif key == 'outer':
+            description = ('Reversible vent plate with twelve angled slots. Four Ø3.6 mm through holes on a 70 × 30 mm pattern. '
+                           'For Deck 9, fit at the rear right using the upper outer and lower inner holes.')
+        elif key == 'front':
+            description = ('Reversible vent plate with fifteen angled slots. Six Ø3.6 mm through holes on a 50 × 30 mm grid. '
+                           'For Deck 9, print two and turn the right plate over to mirror the slots. '
+                           'Use the upper outer and lower center holes on each plate.')
         else:
-            description += {
-                'outer':'80 mm reversible vent. Print three for both front corners and the rear right. Turn the panel over to put the upper hole at the outer corner.',
-                'usb':'80 mm rear left panel for Pi USB and Ethernet. Place the upper hole at the outer corner.',
-                'center':'60 mm center vent. Interchangeable with the cable panel. Both holes face the floor.',
-                'cable':'60 mm center panel with a 26 × 15 mm cable opening. Interchangeable with the center vent. Both holes face the floor.'
-            }[key] + ' Fit two M3 × 6 screws.'
+            description = ('USB and Ethernet access plate with a 64 × 26 mm opening. Three Ø3.6 mm through holes, 5 mm from each edge. '
+                           'For Deck 9, fit at the rear left using the upper outer and lower inner holes.')
         save_obj(DOCS/'parts'/(name+'.obj'),part,description)
         printable = part.rotate((180,0,0))
         save_stl(DOCS/'parts'/(name+'.stl'),printable.translate(tuple(-x for x in printable.bounding_box()[:3])),
@@ -432,27 +461,23 @@ def enclosure(frame, center):
             bolt(link,'zp-2',wall,'top-'+seat)
         bolt(wall,'low-a','floor','xp-25' if side=='left' else 'xn-125')
         bolt(wall,'low-b','floor','xp-125' if side=='left' else 'xn-25')
-    # Left/right refer to the screen view. Each end has two corner modules
-    # and one independently removable 60 mm insert on the same floor pitch.
-    for end,y,axis in [('front',-76,'yn'),('rear',76,'yp')]:
-        rear = end == 'rear'
-        center_id = end+'-center'
-        add(center_id,PANELS['cable' if rear else 'center'],[0,y,-30],
-            [90,0,180 if rear else 0],graphite)
-        for sign,side in [(-1,'left'),(1,'right')]:
-            # The rear modules face the opposite way, reversing their local X.
-            negative_x = sign>0 if rear else sign<0
-            bolt(center_id,'low-a' if negative_x else 'low-b','floor',f'{axis}-{110+sign*25}')
-            panel = end+'-'+side
-            usb = rear and side=='left'
-            flip = end=='front' and side=='right'
-            add(panel,PANELS['usb' if usb else 'outer'],[sign*70,y,-30],
-                [90,0,180 if rear or flip else 0])
-            bolt(panel,'high-back' if flip else 'high',side+'-wall',
-                 'end-b' if negative_x else 'end-a')
-            bolt(panel,'low-back' if flip else 'low','floor',f'{axis}-{110+sign*35}')
+    # Flip the right copy about the vertical axis to mirror the vents.
+    for sign,side in [(-1,'left'),(1,'right')]:
+        panel = 'front-'+side
+        face = '-back' if sign > 0 else ''
+        add(panel,PANELS['front'],[sign*55,-76,-30],[90,0,180 if sign > 0 else 0])
+        bolt(panel,'high'+face,side+'-wall','end-b' if sign < 0 else 'end-a')
+        bolt(panel,'low'+face,'floor',f'yn-{110+sign*55}')
+    # The rear modules face the opposite way, reversing their local X.
+    add('rear-center',PANELS['cable'],[0,76,-30],[90,0,180],graphite)
+    for sign,side in [(-1,'left'),(1,'right')]:
+        bolt('rear-center','low-a' if sign>0 else 'low-b','floor',f'yp-{110+sign*25}')
+        panel = 'rear-'+side
+        add(panel,PANELS['usb' if sign < 0 else 'outer'],[sign*70,76,-30],[90,0,180])
+        bolt(panel,'high',side+'-wall','end-b' if sign>0 else 'end-a')
+        bolt(panel,'low','floor',f'yp-{110+sign*35}')
     write_model(dict(frame, id=CASE, name='Deck 9 · Compact enclosure',
-                     description='236 × 160 × 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 × 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, −7), touch board at (2, −48) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor, then the 80 + 60 + 80 mm modules at each end with two M3 × 6 screws per module. Put the USB window at rear left and the cable opening at rear center. Flip the front right vent so its upper hole faces the corner.',
+                     description='236 × 160 × 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 × 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, −7), touch board at (2, −48) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor and use two M3 × 6 screws per panel. Fit two 110 mm front vents with the upper outer and lower center holes. Flip the right vent to mirror the slots. At the rear, fit the 80 mm USB plate on the left, the 60 mm cable plate in the center and the 80 mm vent on the right. Use both lower holes on the cable plate and the upper outer and lower inner holes on the 80 mm plates.',
                      instances=items, mechanics=dict(version=1, joints=joints)))
 
 
@@ -510,7 +535,7 @@ def generate():
                 raise ValueError('Frame interference at piece '+str(i))
     for key, part, description in [
             (SIDE,side,'Deck 9 side rail. Print two with the flat rim down as in the STL. Turn the left rail 180 degrees for assembly. Use four M3 × 12 screws per side. Twin sockets on 100 mm centers. The Ø3.8 × 5 mm blind seats are too small for M3 × 5.7 mm inserts. For a sliding clamp, leave the seat empty. The dovetail opens below with a 16 mm bed, 11.6 mm mouth and 1.6 mm latch ledge.'),
-            (TRAY,plate,'Deck 9 tray. Print flat with the eight head recesses up, facing the LCD. Use M2.5 × 6 countersunk screws here, 20 mm female standoffs and M2.5 × 6 small heads at the boards. Pi 2B, 3B, 4B or 5 on 58 × 49 mm centres. Dual 18650 V8 on estimated 94.5 × 33 mm centres. Check your board. Keep the narrow cable notch on the right as seen from the front.')]:
+            (TRAY,plate,'Electronics tray with mirrored 3.6 × 11 mm mounting slots on a 10 mm grid and 40 mm bridge pitch. Print flat with the eight head recesses up, facing the LCD. Use M2.5 × 6 countersunk screws here, 20 mm female standoffs and M2.5 × 6 small heads at the boards. Pi 2B, 3B, 4B or 5 on 58 × 49 mm centres. Dual 18650 V8 on estimated 94.5 × 33 mm centres. Check your board. Keep the narrow cable notch on the right as seen from the front.')]:
         save_obj(DOCS/'parts'/(key+'.obj'), part, description)
         # Keep the OBJ and port axes in assembly coordinates. Put the rim on
         # the bed for printing, so the lip and both screw tabs start on layer 1.

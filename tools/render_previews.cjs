@@ -22,13 +22,6 @@ async function generate() {
       for (const {id,files:{json:file}} of library.models.entries) {
         const card = document.querySelector('#row').content.firstElementChild.cloneNode(true);
         const panel = card.querySelector('.panel');
-        if (file.motion) {
-          for (const name of ['drive-toggle','wall-toggle','lid-toggle']) {
-            const button = document.createElement('button');
-            button.className = name;
-            panel.append(button);
-          }
-        }
         panel.style.cssText = 'position:fixed;top:0;left:0;width:360px;height:360px';
         document.body.append(card);
         const view = DeckViewer.create(panel);

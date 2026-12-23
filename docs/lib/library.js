@@ -4,6 +4,7 @@ function mountLibrary(catalogs) {
   const $ = selector => document.querySelector(selector);
   const list = $('#list'), query = $('#query'), types = $('#types');
   const detail = $('#detail');
+  const partsById = new Map(catalogs.parts.entries.map(item => [item.id,item]));
   const references = new Map([...catalogs.construction.entries, ...catalogs.electronics.entries]
     .map(item => [item.id,item]));
   const electronicGroups = new Set(catalogs.electronics.entries.map(item => item.group));
@@ -52,7 +53,8 @@ function mountLibrary(catalogs) {
       const label = item.name.toLowerCase() === group ? item.name : group[0].toUpperCase()+group.slice(1);
       labels.set(group,item.facetName || label);
     }
-    for (const [group, caption] of labels) {
+    const priority = group => group === 'controllers' ? -1 : group === 'custom' ? 1 : 0;
+    for (const [group, caption] of [...labels].sort(([a],[b]) => priority(a) - priority(b))) {
       const label = document.createElement('label');
       label.className = 'facet';
       const input = document.createElement('input');
@@ -63,8 +65,7 @@ function mountLibrary(catalogs) {
       name.textContent = caption;
       const count = document.createElement('small');
       label.append(input, name, count);
-      if (group === 'controllers') types.prepend(label);
-      else types.append(label);
+      types.append(label);
       facets.set(group, {input, name, count});
     }
   }
@@ -238,6 +239,7 @@ function mountLibrary(catalogs) {
   };
 
   function addPartsList(el, bill) {
+    const rows = new Map();
     const info = el.querySelector('.info');
     const section = $('#parts-list').content.firstElementChild.cloneNode(true);
     const parts = section.querySelector('.print-parts');
@@ -248,14 +250,17 @@ function mountLibrary(catalogs) {
       decor.previousElementSibling.querySelector('span').textContent = count + (count === 1 ? ' glue-on piece' : ' glue-on pieces');
     }
     const total = count ? bill.count + ' total' : bill.count + (bill.count === 1 ? ' part' : ' parts');
-    parts.previousElementSibling.querySelector('span').textContent =
+    section.querySelector('.parts-total').textContent =
       total + (bill.modified ? ' · ' + bill.modified + ' modified' : '');
-    for (const {part, variant, quantity, file, decor:trim, colors} of bill.parts) {
+    for (const {part, variant, quantity, file, decor:trim, colors, instanceIds} of bill.parts) {
       const row = $('#print-part').content.firstElementChild.cloneNode(true);
+      for (const id of instanceIds) rows.set(id,row);
       row.querySelector('.quantity').textContent = quantity + '×';
       const link = row.querySelector('a');
-      link.href = '#view=parts&format=stl&part=' + part;
-      link.textContent = variant ? 'Base · ' + part : part;
+      const entry = partsById.get(part);
+      const named = entry?.group === 'custom' || (['plate','mount','handle','strut'].includes(entry?.group) && entry.name !== part);
+      link.href = '#view=parts&format=stl' + (named ? '&type=' + entry.group : '') + '&part=' + part;
+      link.textContent = variant ? 'Base · ' + part : named ? entry.name : part;
       if (variant) {
         const label = row.querySelector('strong');
         label.hidden = false;
@@ -288,11 +293,12 @@ function mountLibrary(catalogs) {
     for (const [key,selector] of [['construction','.helper-parts'],['electronics','.electronic-parts']]) {
       const list = section.querySelector(selector);
       let count = 0;
-      for (const {id, name, quantity} of bill.helpers) {
+      for (const {id, name, quantity, instanceIds} of bill.helpers) {
         const item = references.get(id);
         if (item.section !== key) continue;
         count += quantity;
         const row = document.createElement('li');
+        for (const instance of instanceIds) rows.set(instance,row);
         const amount = document.createElement('span');
         amount.className = 'quantity';
         amount.textContent = quantity + '×';
@@ -317,6 +323,14 @@ function mountLibrary(catalogs) {
     };
     info.querySelector('.model-actions').append(open);
     info.append(section);
+    let current;
+    return id => {
+      current?.removeAttribute('aria-current');
+      current = rows.get(id);
+      if (!current) return;
+      current.setAttribute('aria-current','true');
+      current.scrollIntoView({block:'nearest',inline:'nearest'});
+    };
   }
 
   // Keep the 3D canvas mounted so switching views preserves the camera.
@@ -401,6 +415,14 @@ function mountLibrary(catalogs) {
     selectStep(0);
   }
 
+  function add(parent,tag,text,style) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (style) node.className = style;
+    parent.append(node);
+    return node;
+  }
+
   // Build just the active diagram. Both ends of a connection use the same plan.
   function showWiring(row, selected) {
     const {el,item} = row;
@@ -410,13 +432,6 @@ function mountLibrary(catalogs) {
       entry.wiring && !!entry.wiring.host !== !!hostView);
     const section = document.createElement('section');
     section.className = 'wiring';
-    const add = (parent,tag,text,style) => {
-      const node = document.createElement(tag);
-      if (text) node.textContent = text;
-      if (style) node.className = style;
-      parent.append(node);
-      return node;
-    };
     const title = add(section,'h3','Wiring');
     add(title,'span',item.wiring.type);
     const label = add(section,'label',hostView ? 'Device' : 'Controller');
@@ -511,43 +526,58 @@ function mountLibrary(catalogs) {
 
   function instrumentSelector(row) {
     const {item,el,view} = row;
-    const container = document.createElement('div');
-    container.className = 'instrument';
-    container.setAttribute('role','group');
-    container.setAttribute('aria-label','Instrument panel');
     const json = el.querySelector('.references a[href$="/model.json"]');
     const originalURL = json.href;
-    const controls = ['OLED display','Blank plate'].map((title,i) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = title;
-      button.setAttribute('aria-pressed',!i);
-      button.onclick = () => {
-        row.selectPlate(!!i);
-        updateURL(true);
-      };
-      container.append(button);
-      return button;
-    });
-    let blankURL;
-    row.selectPlate = blank => {
-      if (!!row.blank === blank) return;
+    let alternateURL;
+    function group(label, choices, select) {
+      const container = document.createElement('div');
+      container.className = 'instrument';
+      container.setAttribute('role','group');
+      container.setAttribute('aria-label',label);
+      if (label === 'LiDAR') add(container,'strong',label);
+      const buttons = choices.map(([value,title]) => {
+        const button = add(container,'button',title);
+        button.type = 'button';
+        button.onclick = () => {
+          select(value);
+          updateURL(true);
+        };
+        return [button,value];
+      });
+      el.querySelector('.model-actions').before(container);
+      return value => buttons.forEach(([button,v]) => button.setAttribute('aria-pressed',v === value));
+    }
+    const panelButtons = group('Instrument panel',[[false,'OLED display'],[true,'Blank plate']],
+      blank => row.selectPlate(blank,row.lidar));
+    const lidarButtons = item.lidar && group('LiDAR',
+      [['both','Both'],['front','Front'],['rear','Rear'],['none','None']],
+      mode => row.selectPlate(row.blank,mode));
+    row.selectPlate = (blank,mode) => {
+      if (!Object.hasOwn(item.lidar || {},mode)) mode = 'both';
+      if (row.blank === blank && row.lidar === mode) return;
       row.blank = blank;
-      row.item = blank ? {...item,...item.blank} : item;
-      controls.forEach((button,i) => button.setAttribute('aria-pressed',i === Number(blank)));
+      row.lidar = mode;
+      panelButtons(blank);
+      lidarButtons?.(mode);
+      const build = item.lidar?.[mode] || item;
+      const selected = blank ? build.blank : build;
+      row.item = selected === item ? item : {...item,...selected};
       const file = row.item.files.json;
-      if (blank) {
-        blankURL ??= URL.createObjectURL(new Blob([JSON.stringify(file.json,null,2)],{type:'application/json'}));
-        json.href = blankURL;
-      } else json.href = originalURL;
+      if (alternateURL) URL.revokeObjectURL(alternateURL);
+      alternateURL = selected === item ? null :
+        URL.createObjectURL(new Blob([JSON.stringify(file.json,null,2)],{type:'application/json'}));
+      json.href = alternateURL || originalURL;
       el.querySelector('.size').textContent = row.item.spec;
-      el.querySelector('.comment').textContent = blank ? file.json.description : item.description;
+      el.querySelector('.comment').textContent = row.item.description;
       el.querySelector('.show-parts').remove();
       el.querySelector('.parts-list').remove();
-      addPartsList(el,row.item.bill);
+      row.highlight = addPartsList(el,row.item.bill);
       view.select(file,'json');
     };
-    el.querySelector('.model-actions').before(container);
+    row.blank = false;
+    row.lidar = 'both';
+    panelButtons(false);
+    lidarButtons?.('both');
   }
 
   function createCard(item, index) {
@@ -597,12 +627,15 @@ function mountLibrary(catalogs) {
     }
     if (related.childElementCount) el.querySelector('.note').after(related);
     const panel = el.querySelector('.panel');
-    if (item.files.json?.motion) {
-      const lid = document.createElement('button');
-      lid.className = 'btn lid-toggle';
-      lid.disabled = true;
-      lid.textContent = item.files.json.motion === 'explode' ? 'Explode' : 'Open lid';
-      panel.append(lid);
+    if (item.assembly) {
+      const tools = $('#assembly-views').content.firstElementChild.cloneNode(true);
+      const lid = tools.querySelector('.lid-toggle');
+      const {cover} = item.files.json;
+      if (cover) lid.textContent = 'Open ' + cover.label;
+      else lid.remove();
+      panel.append(tools);
+    }
+    if (item.files.json?.cover?.rat) {
       const drive = document.createElement('button');
       drive.className = 'btn drive-toggle';
       drive.textContent = 'Motor mount';
@@ -627,7 +660,7 @@ function mountLibrary(catalogs) {
     const add = el.querySelector('.insert-item');
     add.setAttribute('aria-label','Add ' + item.name);
     add.onclick = () => picker.add(item);
-    if (item.bill) addPartsList(el, item.bill);
+    if (item.bill) row.highlight = addPartsList(el, item.bill);
     if (item.blank) instrumentSelector(row);
     if (item.assembly) {
       const edit = el.querySelector('.edit-model');
@@ -694,6 +727,8 @@ function mountLibrary(catalogs) {
       const wasEditing = !!stopEditing;
       stopEditing?.();
       stopEditing = null;
+      expanded.stopInspecting?.();
+      expanded.stopInspecting = null;
       const {el} = expanded;
       expanded.view.restoreAssembly();
       detail.close();
@@ -723,6 +758,8 @@ function mountLibrary(catalogs) {
     el.querySelector('.info').scrollTop = 0;
     if (editing) {
       stopEditing = DeckEditor.open(row,picker.open,download,closeDetail);
+    } else if (item.bill) {
+      row.stopInspecting = view.inspect(id => row.highlight(id));
     }
     view.focus();
     view.redraw();
@@ -778,6 +815,7 @@ function mountLibrary(catalogs) {
     const params = gridParams();
     if (expanded) params.set(library.param,expanded.item.id);
     if (expanded?.blank) params.set('panel','blank');
+    if (expanded?.lidar && expanded.lidar !== 'both') params.set('lidar',expanded.lidar);
     if (stopEditing) params.set('edit','1');
     const url = new URL(location.href);
     url.hash = params.toString();
@@ -838,18 +876,32 @@ function mountLibrary(catalogs) {
       params.set('helper',socket);
       history.replaceState(history.state,'','#' + params);
     }
-    const replacement = (!key || key === 'parts') && catalogs.parts.trimReplacements.get(oldPart);
+    const replacement = (!key || key === 'parts') && catalogs.parts.partReplacements.get(oldPart);
     if (replacement) {
-      params.set(target,replacement);
-      if (params.get('q') === oldPart) params.set('q',replacement);
+      params.set(target,replacement.id);
+      if (params.get('q') === oldPart) params.set('q',replacement.id);
       history.replaceState(history.state,'','#' + params);
     }
     // Older Parts links omitted the view and used "model" for a part ID.
     if (!key) {
       const model = params.get('model');
-      const legacyPart = model && catalogs.parts.entries.some(item => item.id === model);
+      const legacyPart = partsById.has(model);
       const legacyFilter = !model && ['format','type','q'].some(name => params.has(name));
       if (params.has('part') || legacyPart || legacyFilter) key = 'parts';
+    }
+    // A saved part URL can still carry the facet that used to contain it.
+    if (key === 'parts' && params.has('type')) {
+      const filters = new Set(params.getAll('type'));
+      const chick = filters.delete('chick');
+      const part = partsById.get(params.get(target));
+      if (chick || (part && !part.groups.some(group => filters.has(group)))) {
+        if (chick && !filters.size && !params.has('q') && !oldPart) params.set('q','PIP · Chick');
+        if (!chick) filters.clear();
+        filters.add(part?.group || 'custom');
+        params.delete('type');
+        for (const group of filters) params.append('type',group);
+        history.replaceState(history.state,'','#' + params);
+      }
     }
     const aliases = catalogs[key]?.helperAliases;
     if (aliases) {
@@ -900,11 +952,12 @@ function mountLibrary(catalogs) {
     if (row?.item.section && !expanded) row.el.scrollIntoView({block:'nearest'});
     if (row?.selectPlate) {
       const blank = params.get('panel') === 'blank';
-      if (stopEditing && expanded === row && !!row.blank !== blank) displayDetail(null);
-      row.selectPlate(blank);
+      const mode = params.get('lidar') || 'both';
+      if (stopEditing && expanded === row && (row.blank !== blank || row.lidar !== mode)) displayDetail(null);
+      row.selectPlate(blank,mode);
     }
     displayDetail(row,!!row?.item.assembly && params.get('edit') === '1',params.get('connect'));
-    if (replacement) notify('This trim has changed size. Check the current placement sheet before printing.');
+    if (replacement) notify(replacement.message);
   }
 
   async function copyLink() {

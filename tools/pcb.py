@@ -116,6 +116,31 @@ def legend(groups, text, x, y, z, height, color):
             groups[color].append(Solid.batch_boolean(strokes, OpType.Add))
 
 
+def usb_c(g, x, top):
+    """USB-C opening at (x, 0), facing −X. Board surface at top."""
+    # Extrude along +X. The inner profile leaves a metal lip around the tongue.
+    outline = CrossSection.square((.32,5.55),center=True).offset(1.55,quality=40)
+    shell = (outline-outline.offset(-.22)).extrude(7.25)
+    shell = shell.rotate((0,90,0)).translate((x,0,top+1.71))
+    for sign in (-1,1):
+        shell -= rounded(x+4.05,sign*1.45,top+3,1.08,1.52,1,.16)
+        for tab in (x+1.95,x+5.25):
+            shell -= box(tab,sign*4.25,top-.1,1.32,1,1.25)
+            g['metal'].append(box(tab,sign*4.26,top,1.45,1.03,.15))
+            g['steel'].append(box(tab,sign*4.09,top+.15,.88,.25,.96))
+    g['metal'].append(shell)
+    liner = outline.offset(-.225)
+    g['black'].append((liner-liner.offset(-.06)).extrude(6.08)
+                      .rotate((0,90,0)).translate((x+0.05,0,top+1.71)))
+    g['black'].extend([rounded(x+3.46,0,top+1.4,6.12,6.65,.62,.38),
+                       box(x+6.62,0,top+.23,1.23,6,2.96)])
+    for i in range(12):
+        y = (i-5.5)*.5
+        for z in (top+1.36,top+2.02):
+            g['gold'].append(rounded(round(x+3.12, 5),y,z,3.8,.22,.04,.08))
+        g['metal'].append(box(x+7.42,y,top,.7,.23,.26))
+
+
 def stemma_qt(g, x, y, top, direction=-1):
     """Side-entry JST SH socket facing -X or +X, centered on its housing."""
     housing = box(x, y, top, 4.4, 6.6, 2.9)

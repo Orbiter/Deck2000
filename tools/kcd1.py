@@ -114,7 +114,7 @@ def generate():
         changes='Shown in the OFF position. Clip shape, actuator profile and terminal holes are approximate. Verify the panel fit on your switch.',
         placement=dict(kind='switch', seat=[0, 0, round(-cz, 5)],
                        mount=MOUNT, mountSeat=[0, 0, PLATE/2],
-                       relatedParts={'plate_switch_080_050_006':'80 mm switch panel'}))
+                       relatedParts={'plate_switch_080_050_008':'80 mm switch panel'}))
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

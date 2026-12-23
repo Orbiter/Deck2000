@@ -1,9 +1,0 @@
-Group,Qty,Item,Catalog ID,Use
-Existing print,2,Deck 9 side rail,mount_deck9_side_040_160_019,Rotate the left rail by 180 degrees
-Existing print,1,Deck 9 tray,mount_deck9_tray_192_145_03,Work surface with large notch forward
-Existing print,2,200 mm strut,strut_holes-a_nut-f_200_10_10,Grooves face inward
-Decor,1,DECK2000.org · 80 × 10,decor_deck2000_080_010_002,Center a second nameplate on the front strut of the removable deck
-Catalog,12,M3 × 5.7 mm heat-set insert,insert_m3_5p7,Layout only. Revise the seats before installation. Eight rail joints and the four upper bridge seats
-Catalog,8,M3 × 12 socket screw,screw_m3_12,Four per side through the 9 mm screw lands
-Catalog,4,M3 × 6 socket screw,screw_m3_06,Four tray slots
-Catalog,4,M3 washer,aluminium-struts_10x10_washer_m3,7 mm OD × 0.5 mm. Under the four screw heads on the tray

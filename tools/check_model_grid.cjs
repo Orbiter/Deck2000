@@ -23,13 +23,28 @@ async function check() {
     });
     const url = pathToFileURL(path.resolve(__dirname,'../docs/index.html')).href;
     await page.goto(url+'#view=models');
+    assert.deepEqual(errors,[],'The model grid must initialize without script errors');
     const card = id=>page.locator('article').filter({has:page.locator('canvas[aria-label="'+id+'.json"]')});
+    async function checkNavigationHelp(root,firstAction) {
+      const help = page.locator('#navigation-help');
+      const before = page.url();
+      await root.locator('.navigation-info').click();
+      await help.waitFor();
+      assert.equal(await help.locator('dt:visible').first().textContent(),firstAction);
+      await page.keyboard.press('Escape');
+      await help.waitFor({state:'hidden'});
+      assert.equal(page.url(),before);
+      await root.locator('canvas').press('?');
+      await help.locator('button').click();
+      await help.waitFor({state:'hidden'});
+    }
     await page.waitForFunction(()=> {
       const shown = [...document.querySelectorAll('#list article canvas')].filter(c=>c.getBoundingClientRect().top<innerHeight);
       return shown.length && shown.every(c=>c.dataset.frame==='still');
     });
     const ids = await page.evaluate(()=>Object.keys(modelCatalog));
     for (const id of ids) {
+      assert.equal(await card(id).locator('.explode-toggle').count(),1,id);
       await card(id).scrollIntoViewIfNeeded();
       await card(id).locator('canvas[data-frame="still"]').waitFor();
     }
@@ -40,22 +55,40 @@ async function check() {
     const lid = card('rat01').locator('.lid-toggle');
     await lid.click();
     await card('rat01').locator('.lid-toggle[aria-pressed=true]').waitFor();
-    await lid.click();
+    await card('rat01').locator('.explode-toggle').click();
+    assert.equal(await lid.getAttribute('aria-pressed'),'false');
     await card('rat01').locator('canvas').click();
+    const spacing = page.locator('.expanded .assembly-views input');
+    await spacing.waitFor();
+    await spacing.press('Home');
+    assert.equal(await spacing.inputValue(),'0');
+    await spacing.press('End');
+    assert.equal(await spacing.inputValue(),'100');
     await page.locator('.expanded .drive-toggle').click();
+    assert.equal(await spacing.isVisible(),false);
     await page.locator('.expanded .drive-spacing').waitFor();
     await page.locator('.expanded .wall-toggle').click();
     await page.locator('.expanded .wall-toggle[aria-pressed=true]').waitFor();
     await page.locator('.expanded .wall-toggle').click();
-    await page.locator('.expanded .instrument button').last().click();
+    const instrument = page.getByRole('group',{name:'Instrument panel',exact:true});
+    const lidar = page.getByRole('group',{name:'LiDAR',exact:true});
+    await instrument.getByRole('button',{name:'Blank plate'}).click();
     await page.locator('.expanded canvas[aria-label="rat01-blank.json"][data-frame="live"]').waitFor();
-    await page.locator('.expanded .instrument button').first().click();
+    await lidar.getByRole('button',{name:'None'}).click();
+    await page.locator('.expanded canvas[aria-label="rat01-blank-lidar-none.json"][data-frame="live"]').waitFor();
+    const tile = page.locator('.expanded .print-parts a[href*="mount_vl53l0x_040_020_03"]');
+    assert.equal(await tile.count(),0);
+    assert(page.url().includes('panel=blank') && page.url().includes('lidar=none'));
+    await lidar.getByRole('button',{name:'Both'}).click();
+    assert.equal(await tile.count(),1);
+    await instrument.getByRole('button',{name:'OLED display'}).click();
     await page.locator('.expanded .download:enabled').waitFor();
     await page.keyboard.press('Escape');
     await page.locator('.expanded').waitFor({state:'detached'});
 
     const cube = card('cube');
     await cube.scrollIntoViewIfNeeded();
+    await checkNavigationHelp(cube,'Rotate');
     const canvas = cube.locator('canvas'), box = await canvas.boundingBox();
     const x = box.x+box.width/2, y = box.y+box.height/2;
     const axes = ()=>cube.locator('.axes').innerHTML();
@@ -69,6 +102,40 @@ async function check() {
     assert.equal(await page.locator('.expanded').count(),0);
     await cube.locator('.reset').click();
     await page.waitForFunction(html=>document.querySelector('canvas[aria-label="cube.json"]').parentNode.querySelector('.axes').innerHTML===html,home);
+    await canvas.click();
+    await cube.locator('.camera-tools').waitFor();
+    await checkNavigationHelp(cube,'Find a part');
+    assert.equal(await cube.locator('.parts-total').textContent(),'12 parts');
+    assert.equal(await cube.locator('.lid-toggle').count(),0);
+    await cube.locator('.explode-toggle').click();
+    assert.equal(await cube.locator('.explode-toggle').textContent(),'Assemble');
+    await cube.locator('.explode-toggle').click();
+    const selected = cube.locator('.parts-list li[aria-current="true"]');
+    // At the home pose in this viewport, hit the left post, then two
+    // different instances of the same horizontal strut.
+    for (const [x,y,part] of [[193,528,'strut_holes-b_nut-f_100_10_10'],
+                              [391,719,'strut_holes-a_nut-s_120_10_10'],
+                              [373,435,'strut_holes-a_nut-s_120_10_10']]) {
+      await canvas.click({position:{x,y}});
+      assert.equal(await selected.count(),1);
+      assert.equal(await selected.locator('.quantity').textContent(),'4×');
+      assert.equal(await selected.locator('.get-stl').getAttribute('title'),'Download '+part+'.stl');
+    }
+    await canvas.press('f');
+    await cube.locator('.reset').click();
+    await canvas.click({position:{x:820,y:730}});
+    assert.equal(await selected.count(),0);
+    const detail = await canvas.boundingBox();
+    await page.mouse.move(detail.x+193,detail.y+528);
+    await page.keyboard.down('Control');
+    await page.mouse.down();
+    await page.mouse.move(detail.x+250,detail.y+530,{steps:4});
+    await page.mouse.up();
+    await page.keyboard.up('Control');
+    await page.waitForFunction(html=>document.querySelector('.expanded .axes').innerHTML!==html,home);
+    assert.equal(await selected.count(),0);
+    await page.keyboard.press('Escape');
+    await page.locator('.expanded').waitFor({state:'detached'});
     await card('cyberrack').locator('.wire').click();
     await card('cyberrack').locator('canvas[data-frame="live"]').waitFor();
     await card('deck9').locator('canvas').press('ArrowUp');
@@ -77,6 +144,7 @@ async function check() {
     await page.locator('.expanded [data-hop]').waitFor();
     await page.locator('.expanded .edit-model').click();
     await page.locator('.editing [data-action=download]:enabled').waitFor();
+    await checkNavigationHelp(page.locator('.editing'),'Select');
     await page.waitForFunction(()=>document.querySelector('.editing .selection-size')?.textContent.includes('XYZ'));
     await page.evaluate(checkTransparency);
     await page.evaluate(checkCatalogSections);
@@ -125,6 +193,10 @@ async function checkCatalogSections() {
     struts.click();
   }
   find('.editing [data-action=browse]').click();
+  find('#picker [data-library=parts]').click();
+  check(find('.picker-types .facet:last-child input[value=custom]'),'Custom last in the Parts picker');
+  find('.picker-types input[value=custom]').click();
+  check(find('#picker-list article:not([hidden]) canvas[aria-label="chick_carrier_116_102_73.obj"]'),'Chick carrier in Custom');
   find('#picker [data-library=construction]').click();
   check(find('.picker-types input[value=screw]'),'Editor construction filters');
   checkStrutFasteners('.picker-types','#picker-list');
@@ -186,6 +258,7 @@ async function checkCatalogSections() {
   location.hash = 'view=parts';
   await until('.sections [data-view=parts][aria-current]');
   checkOrigin('parts',false);
+  check(find('#types .facet:last-child input[value=custom]'),'Custom last in Parts');
   find('#format input[value=stl]').click();
   await until('#list article:not([hidden]) canvas[aria-label$=".stl"]');
   find('#format input[value=obj]').click();
@@ -195,6 +268,24 @@ async function checkCatalogSections() {
   form.querySelector('input').value = 'Test copy';
   form.querySelector('.cancel').click();
   check(form.hidden,'Close OBJ comment editor');
+  location.hash = 'view=parts&type=frame&part=frame-t_service_110_149_13';
+  await until('.expanded canvas[aria-label="frame-t_holes-a_120_150_10.obj"]');
+  check(find('#types input[value=frame]:checked'),'Mini V2 frame replacement');
+  check(!find('#types input[value=chick]'),'PIP parts moved to Custom');
+  location.hash = 'view=parts&type=custom&part=custom_rat01-sprint_intake-left_150_070_17';
+  await until('.expanded canvas[aria-label="plate_tt_070_150_02.obj"]');
+  check(find('#types input[value=plate]:checked'),'Old Sprint intake opens the shared TT plate');
+  check(find('#toast').textContent.includes('four 30 mm posts'),'Sprint replacement includes tray support instructions');
+  location.hash = 'view=parts&type=custom&part=plate_face-a_cable_040_060_02';
+  await until('.expanded canvas[aria-label="plate_face-a_cable_040_060_02.obj"]');
+  check(find('#types input[value=plate]:checked'),'Old cable panel bookmark selects Plate');
+  location.hash = 'model=plate_face-a_vent_040_220_02&type=custom';
+  await until('.expanded canvas[aria-label="plate_face-c_vent_040_110_02.obj"]');
+  check(find('#types input[value=plate]:checked'),'Old full-width vent bookmark selects Plate');
+  check(find('#toast').textContent.includes('Print two copies'),'Full-width vent replacement quantity');
+  location.hash = 'view=parts&type=custom&part=mount_sg90_pan_090_040_03';
+  await until('.expanded canvas[aria-label="mount_sg90_pan_090_040_03.obj"]');
+  check(find('#types input[value=mount]:checked'),'Old SG90 pan deck bookmark selects Mounts');
   find('.sections [data-view=models]').click();
   await until('.sections [data-view=models][aria-current]');
   checkOrigin('models',false);

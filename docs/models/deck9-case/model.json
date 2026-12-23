@@ -4,7 +4,7 @@
   "id": "deck9-case",
   "name": "Deck 9 · Compact enclosure",
   "units": "mm",
-  "description": "236 × 160 × 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 × 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, −7), touch board at (2, −48) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor, then the 80 + 60 + 80 mm modules at each end with two M3 × 6 screws per module. Put the USB window at rear left and the cable opening at rear center. Flip the front right vent so its upper hole faces the corner.",
+  "description": "236 × 160 × 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 × 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, −7), touch board at (2, −48) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor and use two M3 × 6 screws per panel. Fit two 110 mm front vents with the upper outer and lower center holes. Flip the right vent to mirror the slots. At the rear, fit the 80 mm USB plate on the left, the 60 mm cable plate in the center and the 80 mm vent on the right. Use both lower holes on the cable plate and the upper outer and lower inner holes on the 80 mm plates.",
   "instances": [
     {
       "id": "right",
@@ -363,25 +363,10 @@
       "color": "#687987"
     },
     {
-      "id": "front-center",
-      "part": "plate_face-a_vent_040_060_02",
-      "position": [
-        0,
-        -76,
-        -30
-      ],
-      "rotation": [
-        90,
-        0,
-        0
-      ],
-      "color": "#354450"
-    },
-    {
       "id": "front-left",
-      "part": "plate_face-a_vent_040_080_02",
+      "part": "plate_face-c_vent_040_110_02",
       "position": [
-        -70,
+        -55,
         -76,
         -30
       ],
@@ -394,9 +379,9 @@
     },
     {
       "id": "front-right",
-      "part": "plate_face-a_vent_040_080_02",
+      "part": "plate_face-c_vent_040_110_02",
       "position": [
-        70,
+        55,
         -76,
         -30
       ],
@@ -439,7 +424,7 @@
     },
     {
       "id": "rear-right",
-      "part": "plate_face-a_vent_040_080_02",
+      "part": "plate_face-c_vent_040_080_02",
       "position": [
         70,
         76,
@@ -737,20 +722,6 @@
         "screw": "screw_m3_06"
       },
       {
-        "id": "front-center-low-a",
-        "kind": "insertScrew",
-        "through": {
-          "instance": "front-center",
-          "port": "low-a"
-        },
-        "seat": {
-          "instance": "floor",
-          "port": "yn-85"
-        },
-        "insert": "insert_m3_5p7",
-        "screw": "screw_m3_06"
-      },
-      {
         "id": "front-left-high",
         "kind": "insertScrew",
         "through": {
@@ -773,21 +744,7 @@
         },
         "seat": {
           "instance": "floor",
-          "port": "yn-75"
-        },
-        "insert": "insert_m3_5p7",
-        "screw": "screw_m3_06"
-      },
-      {
-        "id": "front-center-low-b",
-        "kind": "insertScrew",
-        "through": {
-          "instance": "front-center",
-          "port": "low-b"
-        },
-        "seat": {
-          "instance": "floor",
-          "port": "yn-135"
+          "port": "yn-55"
         },
         "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
@@ -815,7 +772,7 @@
         },
         "seat": {
           "instance": "floor",
-          "port": "yn-145"
+          "port": "yn-165"
         },
         "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"

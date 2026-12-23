@@ -3,26 +3,511 @@
   "version": 1,
   "id": "cyberpi4",
   "name": "CyberPi4",
-  "description": "Open-top 100 × 120 × 120 mm chassis with opposing 120 mm fans, external grilles and two front handles. The front openings, rear holes and mounting posts are estimates from the reference image. Verify them before fabrication.",
+  "description": "Twin 120 mm fans and two interchangeable 80 × 120 mm C frames. The lower grid takes removable standoffs. The front carries a USB-A power socket and a KCD1 switch on matching 20 × 30 mm centers.",
   "units": "mm",
   "instances": [
-    {"id":"nameplate", "part":"decor_deck2000_060_008_002", "position":[50,-4,6.5], "rotation":[90,0,0]},
-    {"id":"left-frame",  "part":"frame-s_fan_120_120_10", "position":[5,60,60],  "rotation":[0,180,0]},
-    {"id":"right-frame", "part":"frame-s_fan_120_120_10", "position":[95,60,60], "rotation":[0,0,0]},
-
-    {"id":"front-upper", "part":"strut_holes-a_nut-f_080_10_10", "position":[50,5,115], "rotation":[0,0,0]},
-    {"id":"front-lower", "part":"strut_holes-a_nut-f_080_10_10", "position":[50,5,5],   "rotation":[0,180,0]},
-    {"id":"rear-lower",  "part":"strut_holes-a_nut-f_080_10_10", "position":[50,115,5], "rotation":[180,0,0]},
-
-    {"id":"base", "part":"plate_105_085_03", "variant":"mounting-tray", "position":[50,60,10], "rotation":[0,0,0], "color":"#ffcf14"},
-    {"id":"front", "part":"plate_face-a_rim-b_120_100", "variant":"front-panel", "position":[50,-1.8,60], "rotation":[90,0,0], "color":"#ffcf14"},
-    {"id":"rear", "part":"plate_face-a_rim-b_120_100", "variant":"rear-panel", "position":[50,121.8,60], "rotation":[90,0,180]},
-    {"id":"left-handle",  "part":"handle_120_25_10", "position":[5,-15.5,60],  "rotation":[0,0,0]},
-    {"id":"right-handle", "part":"handle_120_25_10", "position":[95,-15.5,60], "rotation":[0,0,0]},
-
-    {"id":"intake",  "helper":"fan_120_120_25", "position":[-12.5,60,60], "rotation":[0,-90,0], "color":"#bf783c"},
-    {"id":"exhaust", "helper":"fan_120_120_25", "position":[112.5,60,60], "rotation":[0,-90,0], "color":"#bf783c"},
-    {"id":"left-grille",  "part":"plate_vent_120_120_10", "position":[-30,60,60], "rotation":[0,180,0]},
-    {"id":"right-grille", "part":"plate_vent_120_120_10", "position":[130,60,60], "rotation":[0,0,0]}
-  ]
+    {
+      "id": "nameplate",
+      "part": "decor_deck2000_060_008_002",
+      "position": [
+        50,
+        -11,
+        5
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "left-frame",
+      "part": "frame-s_fan_120_120_10",
+      "position": [
+        5,
+        60,
+        60
+      ],
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    },
+    {
+      "id": "right-frame",
+      "part": "frame-s_fan_120_120_10",
+      "position": [
+        95,
+        60,
+        60
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "front-upper",
+      "part": "strut_holes-a_nut-f_080_10_10",
+      "position": [
+        50,
+        5,
+        115
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rear",
+      "part": "plate_face-a_rim-b_120_100",
+      "position": [
+        50,
+        121.8,
+        60
+      ],
+      "rotation": [
+        90,
+        0,
+        180
+      ]
+    },
+    {
+      "id": "left-handle",
+      "part": "handle_120_25_10",
+      "position": [
+        5,
+        -12.5,
+        60
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "right-handle",
+      "part": "handle_120_25_10",
+      "position": [
+        95,
+        -12.5,
+        60
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "intake",
+      "helper": "fan_120_120_25",
+      "position": [
+        -12.5,
+        60,
+        60
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "color": "#bf783c"
+    },
+    {
+      "id": "exhaust",
+      "helper": "fan_120_120_25",
+      "position": [
+        112.5,
+        60,
+        60
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "color": "#bf783c"
+    },
+    {
+      "id": "left-grille",
+      "part": "plate_vent_120_120_10",
+      "position": [
+        -30,
+        60,
+        60
+      ],
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    },
+    {
+      "id": "right-grille",
+      "part": "plate_vent_120_120_10",
+      "position": [
+        130,
+        60,
+        60
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "base",
+      "position": [
+        50,
+        60,
+        5
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "part": "frame-c_holes-a_080_120_10",
+      "color": "#ffcf14"
+    },
+    {
+      "id": "carrier",
+      "position": [
+        50,
+        60,
+        4.498
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "part": "plate_inlay_grid_065_099_03",
+      "color": "#425468"
+    },
+    {
+      "id": "front",
+      "position": [
+        50,
+        -5,
+        60
+      ],
+      "rotation": [
+        90,
+        90,
+        0
+      ],
+      "part": "frame-c_holes-a_080_120_10",
+      "color": "#ffcf14"
+    },
+    {
+      "id": "sockets",
+      "position": [
+        50,
+        -6.998,
+        60
+      ],
+      "rotation": [
+        90,
+        90,
+        0
+      ],
+      "part": "plate_inlay_dual_065_099_08",
+      "color": "#314054"
+    },
+    {
+      "id": "usb-plate",
+      "position": [
+        50,
+        -12.498,
+        85
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "part": "mount_usb-a_030_040_03",
+      "color": "#56677e"
+    },
+    {
+      "id": "usb",
+      "position": [
+        51.5,
+        -1.338,
+        85
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "electronics_usb_a_2_wire"
+    },
+    {
+      "id": "switch-plate",
+      "position": [
+        50,
+        -12.498,
+        35
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "part": "mount_kcd1_030_040_03",
+      "color": "#ff681e"
+    },
+    {
+      "id": "switch",
+      "position": [
+        50,
+        -6.98115,
+        35
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "electronics_kcd1"
+    },
+    {
+      "id": "post-front-left",
+      "helper": "aluminium-struts_10x10_spacer_m3",
+      "position": [
+        27.5,
+        37.5,
+        7.498
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "nut-front-left",
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "position": [
+        27.5,
+        37.5,
+        2.398
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "post-rear-left",
+      "helper": "aluminium-struts_10x10_spacer_m3",
+      "position": [
+        27.5,
+        82.5,
+        7.498
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "nut-rear-left",
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "position": [
+        27.5,
+        82.5,
+        2.398
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "post-front-right",
+      "helper": "aluminium-struts_10x10_spacer_m3",
+      "position": [
+        72.5,
+        37.5,
+        7.498
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "nut-front-right",
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "position": [
+        72.5,
+        37.5,
+        2.398
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "post-rear-right",
+      "helper": "aluminium-struts_10x10_spacer_m3",
+      "position": [
+        72.5,
+        82.5,
+        7.498
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "nut-rear-right",
+      "helper": "aluminium-struts_10x10_nut_hex_m3",
+      "position": [
+        72.5,
+        82.5,
+        2.398
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "usb-fix-front-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "usb-plate",
+          "port": "front-left"
+        },
+        "seat": {
+          "instance": "sockets",
+          "port": "left-east-low"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "usb-fix-rear-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "usb-plate",
+          "port": "rear-left"
+        },
+        "seat": {
+          "instance": "sockets",
+          "port": "left-west-low"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "usb-fix-front-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "usb-plate",
+          "port": "front-right"
+        },
+        "seat": {
+          "instance": "sockets",
+          "port": "left-east-high"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "usb-fix-rear-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "usb-plate",
+          "port": "rear-right"
+        },
+        "seat": {
+          "instance": "sockets",
+          "port": "left-west-high"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "switch-fix-front-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "switch-plate",
+          "port": "front-left"
+        },
+        "seat": {
+          "instance": "sockets",
+          "port": "right-east-low"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "switch-fix-rear-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "switch-plate",
+          "port": "rear-left"
+        },
+        "seat": {
+          "instance": "sockets",
+          "port": "right-west-low"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "switch-fix-front-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "switch-plate",
+          "port": "front-right"
+        },
+        "seat": {
+          "instance": "sockets",
+          "port": "right-east-high"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "switch-fix-rear-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "switch-plate",
+          "port": "rear-right"
+        },
+        "seat": {
+          "instance": "sockets",
+          "port": "right-west-high"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
 }

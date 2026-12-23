@@ -1,32 +1,38 @@
 Group,Qty,Item,Catalog ID,Use
-Stock,1,Blanking plate,plate_blank_044_034_006,Use the two instrument inserts and screws
-Stock,2,150 mm side rail,rail_side_150_015_006,One per drive panel. Fit three inserts on the flat face before bolting to the loose panel.
-Stock,4,M3 retainer,retainer_m3_030_010_005,One per corner. Load the spring and center screw first.
+Stock,1,Blanking plate,plate_blank_044_034_008,Use the two instrument inserts and screws
+Stock,1,220 × 150 mm bottom frame,frame-b_holes-a_220_150_10,Pattern A with side holes for the motor walls. Feet down.
 Stock,2,TT gearbox saddle,mount_tt_saddle_036_027_007,Flat side against the motor wall. Use one per gearbox.
 Stock,8,60 mm strut,strut_holes-b_nut-f_060_10_10,Four uprights and four horizontal end ties. Point the Ø3.8 sockets toward the end panels.
-Stock,4,End plate,plate_end_060_080_008,Two per end. Fit the retainer above the grille.
-Stock,2,Lift bridge,handle_bridge_020_084_032,Both support the optional test deck.
 Stock,1,Switch plate,mount_kcd1_030_040_03,Front right
-Stock,1,Sensor plate,mount_vl53l0x_030_030_05,Front left
-Stock,1,Rear panel,plate_face-a_rim-a_080_100,Unmodified 100 mm plate
-Stock,1,Reversible front glide,glide_round_030_022_008,"Round skid, dome down and forward for driving."
-Decor,10,Grille · 40 × 20,decor_grille_040_020_002,"8× Orange, 2× Slate · Three open slots. Stack in rows or flip one grille to form a chevron pair."
-Decor,9,Strip · 30 × 10,decor_strip_030_010_002,"7× Yellow, 2× Cyan · Use as a vent, edge trim or warning stripe. Turn upright for narrow rails."
-Decor,10,Marker · 10 × 10,decor_mark_010_010_002,"2× Cyan, 8× Orange · One diagonal slash. Flip for the opposite angle or repeat in a row."
+Stock,1,Vent plate,plate_face-c_vent_030_040_03,Front left opposite the rocker
+Stock,2,LiDAR tile,mount_vl53l0x_040_020_03,Optional. Replace each omitted tile with one orange 40 × 20 grille.
+Stock,1,80 mm front glide,glide_front_080_013_018,Use the 5 mm rim and two M3 × 12 screws.
+Stock,2,TT motor plate,plate_tt_070_150_02,Print two identical plates. Vents forward on both sides.
+Stock,2,150 mm side rail,rail_side_150_015_008,One per drive panel. Fit three inserts on the flat face before bolting to the loose panel.
+Stock,4,M3 retainer,retainer_m3_030_010_005,One per corner. Load the spring and center screw first.
+Stock,2,Lift bridge,handle_bridge_020_084_032,Fit one bridge to each slotted lid inlay.
+Stock,1,60 × 150 mm vent,plate_face_vent_060_150_10,"Fit between the two frames, recessed face up. Use the front Ø3.6 pair for the OLED."
+Stock,2,80 × 150 mm open frame,frame-c_holes-a_080_150_10,Turn the ledges upward and install the plates from below.
+Stock,2,65 × 129 mm slotted inlay,plate_inlay_slots_065_129_03,Fit one per frame. Use the slots at Y ±20 for the bridges.
+Stock,4,25 mm connector pad,connector_pad_25_10_03,Bond across the four end seams.
+Stock,2,120 × 80 mm inlay rim,frame-r_inlay_080_120_05,Recesses face out. Use the same part at both ends.
+Stock,1,Sonar inlay,plate_inlay_sonar_065_099_08,"Mount the rocker on the right, the vent on the left."
+Stock,4,50 mm latch tile,plate_end_050_080_008,Four identical ends. Fit the keeper at the top.
+Stock,1,Plain 65 × 99 mm inlay,plate_inlay_065_99_03,Rear cover
+Decor,8,Grille · 40 × 20,decor_grille_040_020_002,"6× Orange, 2× Slate · Three open slots. Stack in rows or flip one grille to form a chevron pair."
+Decor,8,Strip · 30 × 10,decor_strip_030_010_002,"6× Yellow, 2× Cyan · Use as a vent, edge trim or warning stripe. Turn upright for narrow rails."
+Decor,4,Marker · 10 × 10,decor_mark_010_010_002,4× Orange · One diagonal slash. Flip for the opposite angle or repeat in a row.
 Decor,1,RAT lettering,decor_rat_046_016_002,1× Ivory · Optional badge. A shared baseline holds the three letters together.
-Decor,1,01 numerals,decor_digits_027_016_002,1× Orange · Optional badge. Leave a 3 mm gap after the lettering.
+Decor,1,01 numerals,decor_digits_027_016_002,1× Orange · Optional badge. Center on the right inlay or use the placement sheet for your model.
 Decor,1,DECK2000.org · 80 × 10,decor_deck2000_080_010_002,"1× Nameplate · Print flat, letters up. Change from graphite to ivory at Z 1.2 mm. Glue the flat back to the panel."
-Modified,1,Floor with glide seats,frame-b_holes-a_220_150_10,glide-base
-Modified,1,Lift-off lid,frame-t_holes-a_220_150_10,lift-off
-Modified,1,Instrument panel,plate_face-a_rim-a_080_100,instrument-panel
-Modified,2,Drive panel,plate_face-a_vent_080_150_02,drive-panel
-Catalog,4,M3 × 10 socket screw,screw_m3_10,Two per rail. Recessed ends through the panel into the posts.
-Catalog,18,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Five outside and three inside each motor wall. Two more for the glide.
+Catalog,2,M3 × 12 socket screw,screw_m3_12,Glide through the 5 mm rim into the short inserts.
+Catalog,4,M3 × 10 socket screw,screw_m3_10,Two per side rail
+Catalog,16,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Five outside and three inside each motor wall.
 Catalog,4,M2.5 × 25 button head,screw_m2p5_25_button,Two per TT. Head height ≤1.5 mm.
-Catalog,4,M2.5 hex nut,nut_m2p5_02,Inboard of the gearboxes. 5 mm across flats.
-Catalog,50,M3 × 6 socket screw,screw_m3_06,"Includes twelve tie screws, twelve lower end screws and eight end-to-post screws."
-Catalog,72,M3 × 5.7 mm heat-set insert,insert_m3_5p7,"Layout only. Revise the seats before installation. Eight post sides, six side rim seats and eight end seats at X ±45 and ±55. Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats."
-Catalog,4,M3 hex nut,aluminium-struts_10x10_nut_hex_m3,Instrument mount bolts
+Catalog,4,M2.5 × 12 button head,screw_m2p5_12_button,Two per optional LiDAR tile
+Catalog,8,M2.5 hex nut,nut_m2p5_02,Four at gearboxes and two per optional LiDAR tile. 5 mm across flats.
+Catalog,58,M3 × 6 socket screw,screw_m3_06,Includes the eight screws for the front accessory bays.
+Catalog,78,M3 insert locations · layout only,insert_m3_5p7,26 reinforced seats for 5.7 mm inserts. Use short inserts at the 50 frame and strut locations. Use two short inserts for the OLED cradle or two standard ones for the blank.
 Catalog,2,Dual-shaft TT motor,motor_tt_dual_shaft,Select a 3–6 V pair compatible with driver and load
 Catalog,2,65 mm TT wheel,wheel_tt_065,Press-fit on outer flats
 Catalog,1,DRV8833 breakout,electronics_drv8833,Two drive channels
@@ -35,14 +41,12 @@ Catalog,1,30-row MB-102 mini breadboard,electronics_mb102_breadboard,Prototype d
 Catalog,1,V8 dual 18650 shield,electronics_18650_battery_shield_v8,Logic power only
 Catalog,1,KCD1-101 rocker,electronics_kcd1,Motor disconnect with verified DC rating
 Catalog,1,HC-SR04,electronics_hc_sr04,Central ultrasonic pair
-Catalog,1,VL53L0X V2,electronics_vl53l0x,Front optical ranging
+Catalog,2,VL53L0X V2,electronics_vl53l0x,Optional front and rear LiDAR. Six-pin boards with 20 mm mounting pitch.
 Catalog,1,SG90 with lead and horn,motor_sg90,Right foam pocket
 Catalog,1,MPU6050 GY-521,electronics_mpu6050_gy521,Left foam pocket
+Extra,2,M3 × 3 mm short heat-set insert,,"Front glide only. Ø4 mm finished bore, Ø4.5 mm knurl. Install flush. Not shown in 3D."
 Extra,4,M3 return spring,,"Target ID 3.7 mm, OD 4.2 mm, free length 6 mm, solid height ≤1.2 mm. Check return on the test print."
-Extra,4,M3 × 10 low-head screw,,Three for the rocker frame and one for the optical frame
-Extra,2,M2.5 × 12 screw,,VL53L0X board and mount
-Extra,2,M2.5 hex nut,,Optical board
-Extra,2,M1.4 × 12 screw with nut,,Diagonal HC-SR04 supports
+Extra,2,M1.4 × 12 screw with nut,,Use diagonally opposite sonar seats.
 Extra,2,4 mm insulating spacer for M1.4,,"Behind the front panel, outside diameter ≤4 mm"
 Extra,2,12 × 250 mm hook-and-loop strap,,Bond the center of each strap inside the lid for the wheels
 Extra,2,12 × 200 mm hook-and-loop strap,,Retain the AA holder inside the lid
@@ -59,7 +63,7 @@ Extra,1,330 Ω 1% resistor,,ECHO series
 Extra,1,470 Ω 1% resistor,,ECHO divider to ground
 Extra,1,100 µF capacitor rated ≥10 V,,Local motor supply reservoir
 Extra,2,100 nF ceramic capacitor,,One across each motor
-Extra,1,Set of 20 low-profile jumper leads,,Signal wiring including sonar and range leads
+Extra,1,Set of 20 low-profile jumper leads,,Signal wiring including sonar. Allow five leads per LiDAR board.
 Extra,1,2 m red and black stranded wire pair,,Motor and supply wiring sized to measured current
 Extra,1,Small heat-shrink and cable tie kit,,Insulation and strain relief
 Tool,1,2.5 mm hex key,,Assembly and lid release

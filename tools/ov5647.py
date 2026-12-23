@@ -191,7 +191,7 @@ def generate():
         license='Mesh notes',changes='Illustrative socket, thickness and Ø1.3 mm linkage holes. Verify screw fit and clearance on your horn.',
         placement=dict(kind='horn',drive='sg90-spline',socket=[0,0,.1],face=[0,0,2.1],radii=ARM_RADII,
                        mountModels=['robot-pan-tilt','robot-twin-gripper'],
-                       mounts=[dict(mount='mount_sg90_pan_090_040_03',label='Pan deck',mountSeat=[0,0,-1.5]),
+                       mounts=[dict(mount='mount_sg90_pan_090_040_03',label='Pan-tilt platform mount',mountSeat=[0,0,-1.5]),
                                dict(mount='mount_sg90_claw_030_084_05',label='Gripper finger',
                                     mountSeat=[-10,-22,-2.5],reversible=True,slotAxis=1)]))
     register_chick(HORN, entries[HORN]['placement'])

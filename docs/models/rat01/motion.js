@@ -3,63 +3,38 @@
 // Animate the preview's local transforms only. Editor and downloads use the
 // fully seated assembly. The four screw covers stay attached to the walls.
 function ratPreviewMotion(model, file) {
-  const mini = file.motion === 'explode';
+  const mini = file.json.id === 'rat01-mini';
   const packed = file.json.id === 'rat01-pack';
-  const lab = file.json.id === 'rat01-deck';
-  const boards = ['controller','breadboard','imu'];
-  const roof = [], screws = [], wheels = [];
+  const roof = [], screws = [];
   file.layers.forEach(({instance},i) => {
     const id = instance.owner || instance.id;
     const node = model.group.children[i];
     const part = {node, home:node.position.clone()};
     if (id.endsWith('-lock')) {
       screws.push({...part, orientation:node.quaternion.clone()});
-    } else if (mini && (id.endsWith('-rim') || id.endsWith('-tire'))) {
-      wheels.push(part);
     } else if (id.startsWith('shell') || id === 'lid' || id.startsWith('lid-') ||
-        id.startsWith('deck-') || (packed && id.endsWith('-wheel')) ||
-        (lab && boards.includes(id))) {
+        (packed && id.endsWith('-wheel'))) {
       roof.push(part);
     }
   });
-  const center = model.group.position.clone(), size = model.extent.clone();
-  let open = false, phase = 0, frame;
+  let phase;
   function ramp(start, end) {
     const t = Math.min(1,Math.max(0,(phase-start)/(end-start)));
     return t*t*(3-2*t);
   }
-  function pose() {
-    // M3 × 0.5. Five turns clear the insert, then the return spring
+  return amount => {
+    phase = amount;
+    // M3 × 0.5. All rims now take six turns. The spring
     // parks the screw under its cover. Reverse the sequence to close.
-    const turns = 5*ramp(0,.27);
-    const travel = .5*turns + 1.15*ramp(.27,.34);
+    const turns = 6*ramp(0,.27);
+    const travel = .5*turns + .65*ramp(.27,.34);
     for (const {node,home,orientation} of screws) {
       node.position.y = home.y + Math.sign(home.y)*travel;
       node.quaternion.copy(orientation);
       node.rotateZ(-2*Math.PI*turns);
     }
     const lift = (mini ? 86 : 124)*ramp(.34,.81), back = (mini ? 60 : 104)*ramp(.77,1);
-    const spread = mini ? 26*ramp(.08,.58) : 0;
-    for (const {node,home} of wheels) node.position.x = home.x + Math.sign(home.x)*spread;
     for (const {node,home} of roof) node.position.set(home.x,home.y+back,home.z+lift);
-    model.group.position.set(center.x,center.y-back/2,center.z-(lift)/2);
-    model.extent.set(size.x+2*spread,size.y+back,size.z+lift);
-  }
-  return (button, redraw, restore = false) => {
-    cancelAnimationFrame(frame);
-    open = restore ? button.getAttribute('aria-pressed') === 'true' : !open;
-    button.setAttribute('aria-pressed',open);
-    button.textContent = mini ? (open ? 'Assemble' : 'Explode') : (open ? 'Close lid' : 'Open lid');
-    const target = Number(open), from = phase, start = performance.now();
-    const duration = restore || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1550;
-    function animate(now) {
-      const dt = duration ? Math.max(0,now-start)/duration : 1;
-      phase = open ? Math.min(1,from+dt) : Math.max(0,from-dt);
-      pose();
-      redraw();
-      if (phase !== target) frame = requestAnimationFrame(animate);
-    }
-    animate(start);
   };
 }
 
@@ -73,7 +48,7 @@ function ratWallTravel({id,part,helper,position:[x,y]}) {
   if (/^(left|right)-rail-/.test(id)) return [side*(id.endsWith('-bolt') ? 12 : 43),0];
   if (/^(left|right)-wall-(rim|nose|tail)-/.test(id))
     return [id.endsWith('-bolt') ? side*(id.endsWith('-60-bolt') ? 62 : 43) : 0,0];
-  if (/^(front|rear)(-extension|-(left|right))?$/.test(id)) return [0,end*24];
+  if (/^(front|rear)(-extension|-inlay|-(left|right))?$/.test(id)) return [0,end*24];
   if (!/^(front|rear)-(left|right)-/.test(id)) return;
   if (id.endsWith('-mount')) return [side*20,0];
   if (id.includes('-foot-') && /-foot-(0|20)(-bolt)?$/.test(id))
@@ -86,7 +61,7 @@ function ratWallTravel({id,part,helper,position:[x,y]}) {
 
 // Both inspection modes use the original installed transforms at zero travel.
 function ratDrivePreview(file, model, assemble, fit, walls=false) {
-  const mini = file.motion === 'explode';
+  const mini = file.json.id === 'rat01-mini';
   const offsets = mini ? {
     'front-right-motor':0, 'front-right-mount':15,
     'front-right-foot-0':3, 'front-right-foot-20':3,

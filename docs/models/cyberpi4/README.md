@@ -1,36 +1,35 @@
 # CyberPi4
 
-Open `docs/index.html#view=models&model=cyberpi4` to inspect the assembly.
-This is a reconstruction from two images. The original manufacturing drawings
-and the electronics were unavailable.
+Open [CyberPi4 in 3D](../../index.html#view=models&model=cyberpi4) for the assembly and downloads.
+This layout adapts a two-photo reconstruction to interchangeable Deck2000 panels.
+The body measures 100 × 120 × 120 mm. The grilles, handles and rear extend the
+assembly to 170 × 148.6 × 120 mm. The top stays open.
 
-## Reference dimensions
+## Floor and front
 
-- The body is 100 mm wide, 120 mm deep and 120 mm tall. Two 10 mm side
-  frames flank 80 mm crossbars. The top is open.
-- The two 120 × 120 × 25 mm fan helpers share a 105 mm mounting pitch with
-  the side frames and outer grilles. Both fans are oriented for left-to-right
-  airflow. This direction is an assumption.
-- The 85 × 105 × 3 mm floor extends 2.5 mm into each surrounding groove.
-  The panel midplane is at Z = 5 mm. The posts shift its bounding box center
-  to Z = 10 mm.
-- Including the handles, rear rim and grilles, the assembly spans X = −35 to
-  135, Y = −28 to 123.6 and Z = 0 to 120 mm.
+1. Use two identical [80 × 120 mm C frames](../../index.html#view=parts&part=frame-c_holes-a_080_120_10).
+   Dry-fit each inlay on its ledge before bonding. Keep glue clear of the holes.
+2. Lay the floor frame between the fan frames with the ledge below the
+   [grid inlay](../../index.html#view=parts&part=plate_inlay_grid_065_099_03).
+   Turn the four shallow nut recesses down. Fit four 8 mm M3 standoffs from
+   above and four M3 nuts from below. Check the stud reach before bonding.
+   The 45 × 45 mm square is a reference footprint. Verify your actual board
+   pattern or use the grid and strap slots. The Sprint uses the same inlay.
+3. Stand the second frame upright between the handles. Fit the
+   [two-bay inlay](../../index.html#view=parts&part=plate_inlay_dual_065_099_08)
+   with its bosses facing out. Each bay has four Ø4 × 6.8 mm seats on a
+   20 × 30 mm rectangle. Test an M3 × 5.7 mm insert on scrap first.
+   Use four M3 × 6 screws per carrier. The USB-A socket is above the
+   KCD1 switch. Their carriers can trade places.
+4. Square the frames against the side panels and upper crossbar. Plan a
+   bonded joint along the contact edges. The assembly models eight screw
+   joints on the removable carriers. The frame bonds and fan attachments
+   still need a physical fit and load test. Use the standard
+   [Rim B rear](../../index.html#view=parts&part=plate_face-a_rim-b_120_100).
 
-## Estimated features
-
-The front uses four horizontal openings on the left, three vertical openings
-on the right and a lower slot. The top and bottom right openings have recessed
-seats. The rear panel has three additional holes. The floor has four 10 mm
-posts with 3.2 mm bores on an assumed 45 × 45 mm pattern. These are visual
-estimates. Check panel thickness, opening sizes, hole positions, fastener
-clearances and the actual board footprint before making parts. The post
-pattern is not a verified Raspberry Pi mounting pattern.
-
-The panel generator uses the original faceplate and floor meshes. To adjust
-the dimensions, edit `tools/cyberpi4_panels.py`, run it with NumPy and
-manifold3d 4 installed, then run `python3 tools/update_models.py`. These
-packages are only used to regenerate the optional panel geometry.
+The 120 × 120 × 25 mm fans have a 105 mm mounting pitch. Left-to-right
+airflow is assumed. The controls show mechanical placement only. Check
+cable clearance, electrical ratings and wiring for your own installation.
 
 ## Fan credit
 

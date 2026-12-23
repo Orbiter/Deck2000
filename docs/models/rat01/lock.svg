@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="492" viewBox="0 0 1120 492" role="img" aria-labelledby="title detail">
 <title id="title">RAT-01 · Captive lid screw</title>
-<desc id="detail">Section through the yellow center opening. At left the screw enters the lid insert by 2.5 mm. At right the head rests against the cover and the tip clears the rim by 1.15 mm.</desc>
+<desc id="detail">Section through the yellow center opening. At left the screw enters the lid insert by 3 mm. At right the head rests against the cover and the tip clears the rim by 0.65 mm.</desc>
 <defs>
   <style>text{font:17px system-ui,sans-serif;fill:#d7e3ed}.title{font:800 22px system-ui;fill:white}.note{font:bold 15px monospace;fill:#8fa4b8;letter-spacing:1px}.measure{font:bold 18px monospace;fill:#53f4db}.spring{fill:none;stroke:#51ead6;stroke-width:4;stroke-linejoin:round}</style>
   <pattern id="section" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#33475c"/><path d="M1 0V9" stroke="#516c84" stroke-width="2"/></pattern>
   <!-- Section scale 24 px/mm. Origin lies on the inside face of the wall. -->
   <g id="half">
-    <path d="M-180 0H-132V-45.6H-12V-120H-180Z" fill="url(#section)"/>
-    <path d="M-120 -36H-12V-46H-120Z" fill="#f3a448"/>
-    <path d="M0 -43.2H37.2V-54H72V-79.2H144V-120H0Z" fill="#647b91"/>
-    <path d="M144 -79.2H231.6V-46.8H264V-120H144Z" fill="#ffbe30"/>
-    <path d="M144 -79.2V-120" stroke="#142331" stroke-width="3"/>
+    <path d="M-180 0H-144V-48H0V-120H-180Z" fill="url(#section)"/>
+    <path d="M-72 -36H0V-48H-72Z" fill="#f3a448"/>
+    <path d="M0 -43.2H37.2V-54H72V-79.2H192V-120H0Z" fill="#647b91"/>
+    <path d="M192 -79.2H231.6V-46.8H312V-120H192Z" fill="#ffbe30"/>
+    <path d="M192 -79.2V-120" stroke="#142331" stroke-width="3"/>
   </g>
   <g id="fixed"><use href="#half"/><use href="#half" transform="scale(1 -1)"/></g>
   <g id="screw">
@@ -18,8 +18,8 @@
     <path d="M-65 -35l12 70m0 -70l12 70m0 -70l12 70m0 -70l12 70m0 -70l12 70m0 -70l12 70m0 -70l12 70m0 -70l12 70m0 -70l12 70m0 -70l12 70m0 -70l12 70" fill="none" stroke="#6b8498" stroke-width="3"/>
   </g>
   <g id="labels">
-    <text class="note" x="-180" y="-141">LID</text><text class="note" x="72" text-anchor="middle" y="-141">WALL</text><text class="note" x="264" text-anchor="end" y="-141">COVER</text>
-    <path d="M-180 0H289" stroke="#657384" stroke-dasharray="14 5 2 5"/>
+    <text class="note" x="-180" y="-141">LID</text><text class="note" x="72" text-anchor="middle" y="-141">WALL</text><text class="note" x="312" text-anchor="end" y="-141">COVER</text>
+    <path d="M-180 0H323" stroke="#657384" stroke-dasharray="14 5 2 5"/>
   </g>
 </defs>
 <rect width="1120" height="492" rx="8" fill="#19222e"/>
@@ -29,19 +29,19 @@
 <g transform="translate(236 242)">
   <use href="#fixed"/><use href="#screw"/>
   <path class="spring" d="M38 -43l4 -6 4 9 4 -9 4 9 4 -9 4 9 4 -9 5 6M38 43l4 6 4 -9 4 9 4 -9 4 9 4 -9 4 9 5 -6"/>
-  <path d="M122 -22H290V22H122Z" fill="#8597ad"/>
+  <path d="M122 -22H318V22H122Z" fill="#8597ad"/>
   <text x="209" y="6" text-anchor="middle" style="fill:#101419;font-weight:700">2.5 mm key</text>
   <use href="#labels"/>
-  <path d="M-72 37V151M-12 37V151M-72 144H-12" stroke="#51ead6" stroke-width="2" fill="none"/>
-  <text x="5" y="150" class="measure">2.50 mm in brass</text>
+  <path d="M-72 37V151M0 37V151M-72 144H0" stroke="#51ead6" stroke-width="2" fill="none"/>
+  <text x="5" y="150" class="measure">3.00 mm in brass</text>
 </g>
 <g transform="translate(796 242)">
   <use href="#fixed"/><use href="#screw" x="87.6"/>
   <path class="spring" d="M38 -43l10 -6 14 9 14 -9 14 9 14 -9 14 9 14 -9 14 9 13 -4M38 43l10 6 14 -9 14 9 14 -9 14 9 14 -9 14 9 14 -9 13 4"/>
   <path d="M-136 35V-27H-158L-120 -74L-82 -27H-104V35Z" fill="#53f4db"/>
   <use href="#labels"/>
-  <path d="M-12 37V151M15.6 37V151M-12 144H15.6" stroke="#51ead6" stroke-width="2" fill="none"/>
-  <text x="32" y="150" class="measure">1.15 mm clear</text>
+  <path d="M0 37V151M15.6 37V151M0 144H15.6" stroke="#51ead6" stroke-width="2" fill="none"/>
+  <text x="32" y="150" class="measure">0.65 mm clear</text>
 </g>
 <text x="44" y="449">Start all four screws before tightening diagonally.</text>
 <text x="604" y="449">3.65 mm total travel. The spring holds the tip clear.</text>

@@ -404,6 +404,10 @@ def backplate(hood):
     # Work in helmet coordinates. From the rear, left on the page is +X.
     plate = rounded(113,87,20.5).extrude(3).rotate((90,0,0)).translate((0,43,137))
     for sign in SIGNS:
+        # Clear the center badge, side markings and the two louver banks.
+        for x in (20,40):
+            for z in (127,137,147):
+                plate -= cyl(0,0,0,1.8,5).rotate((90,0,0)).translate((sign*x,44,z))
         for i in range(5):
             # Two mirrored banks of cooling slits echo the cheek louvers.
             for height,tilt in [(115,1),(159,-1)]:
@@ -418,7 +422,7 @@ def backplate(hood):
             hood -= cyl(0,0,0,1.9,7).rotate((90,0,0)).translate((x,41,z))
             plate -= cyl(0,0,0,1.8,5).rotate((90,0,0)).translate((x,44,z))
     name = part('chick_cover',plate,
-                'Vented PIP rear cover. Print flat. Fit four M3 × 6 socket screws into the helmet inserts. '
+                'Vented rear cover with two mirrored 20 × 20 mm mounting patterns on a 10 mm grid. Print flat. Use the four outer holes on 94 × 44 mm centers for PIP. '
                 'Release the cover from the rear for battery access. Keep the lower cable slot clear.')
     add('head-cover',name,INK)
     mark = badge()
@@ -437,6 +441,8 @@ def backplate(hood):
                             ports={side+'-'+end:clean((s*47,y,z)-center)
                                    for s,side in zip(SIGNS,('left','right'))
                                    for z,end in [(115,'low'),(159,'high')]})]
+    ports[name][0]['ports'].update({f'grid-{i}-{j}':[x,1.5,z]
+        for i,x in enumerate((-40,-20,20,40)) for j,z in enumerate((-10,0,10))})
     return hood
 
 

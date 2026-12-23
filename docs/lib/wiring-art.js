@@ -57,6 +57,52 @@ const WiringArt = (() => {
   function controller(h) {
     const d=drawing(h.name);
     const {board,box,chip,cap,holeAt,socket,pin,pad,text,dot,line,add}=d;
+    if(h.heltec) {
+      // OLED side, USB at the bottom. J3 and J2 are numbered bottom to top.
+      add('<path d="M37 39H66L98 8H182L214 39H243V416L228 431H52L37 416Z" fill="#22232a" stroke="#11141a" stroke-width="2"/>');
+      box(125,10,30,26,'#eee8d7');
+      dot(140,23,9,'#e7b246','#ad8035',2);dot(140,23,4,'#fffada');
+      [15,16,17,18].forEach((n,i)=>{
+        const x=[92,111,169,188][i];
+        pad('GPIO'+n,x,29,String(n),5);text(x,45,n,10);
+      });
+      box(82,53,116,272,'#36373e',12,'#666977');
+      for (const x of [95,185]) for(const y of [66,312]) {
+        dot(x,y,9,black,'#878794');line(x-4,y,x+4,y,'#777');line(x,y-4,x,y+4,'#777');
+      }
+      box(93,92,92,190,'#08101c',2);
+      add('<g transform="translate(139 187) rotate(-90)">');
+      text(0,-12,'HELTEC',30,'#47efff');text(0,15,'WiFi LoRa 32 V4',16,'#47efff');
+      add('</g>');
+      chip(92,337,21,32,3);chip(166,335,20,19,3);
+      cap(175,365,'#ffb432');cap(175,375,white);
+      box(125,343,29,21,white);text(140,353,'V4',13,black);
+      socket(111,383,58,53);pin('usb',140,423,'USB-C');
+      for(const x of [93,187]) {
+        box(x-12,392,24,27,'#f3edc6',4);
+        dot(x,405,9,'#ffdf95','#a79c6f');
+        text(x,384,x===93?'PRG':'RST',10);
+      }
+      const rows=['GND 3V3 3V3 37 46 45 42 41 40 39 38 1 2 3 4 5 6 7',
+        'GND 5V Ve Ve 44 43 RST 0 36 35 34 33 47 48 26 21 20 19'];
+      rows.forEach((row,side)=>{
+        const x=side?232:48;
+        text(x,28,side?'J2':'J3',12,pcb);
+        row.split(' ').forEach((label,i)=>{
+          const y=402-i*20.6, key=/^\d+$/.test(label)?'GPIO'+label:label;
+          if(!i) box(x-7,y-7,14,14,gold,1);
+          pad('',x,y);
+          text(x+(side?-10:10),y,label,10,white,side?'end':'start');
+          const ref=(side?'J2':'J3')+'.'+(i+1);
+          pin(ref,x,y,key);
+          if (!d.pins[key]) d.pins[key]=d.pins[ref];
+          if (!side) d.pins[ref].across=10.3;
+        });
+      });
+      // Use J2 ground for the shorter path to an external module.
+      d.pins.GND=d.pins['J2.1'];
+      return d;
+    }
     if(h.bare) {
       board(16,18,248,386,black);
       add(`<path d="M56 123 V40 H76 V93 H96 V40 H116 V93 H136 V40 H156 V93 H176 V40 H235 M56 108 H180" fill="none" stroke="${gold}" stroke-width="9"/>`);
@@ -125,7 +171,7 @@ const WiringArt = (() => {
       const usbY=zero?350:60, hdmiY=zero?90:old?168:121;
       socket(x-4,usbY-17,30,34);pin('usb',x+5,usbY,zero?'PWR IN':h.usb);
       socket(x-4,hdmiY-17,old?50:30,old?59:34);pin('hdmi',x+6,hdmiY,h.hdmi.split(' ·')[0]);
-      for(const key of [h.g,h.v,h.five,h.a,h.b,h.c,h.d,h.sda,h.scl,h.tx,h.rx,'GPIO10 · pin 19']){
+      for(const key of [h.g,h.v,h.five,h.a,h.b,h.c,h.d,h.sda,h.scl,h.tx,h.rx,'GPIO10 · pin 19','GPIO11 · pin 23']){
         const n=key.split('pin ')[1];
         d.pins[key]={...d.pins[n],label:key.replace(' · pin ',' · #'),inner:n%2===1};
       }
@@ -285,6 +331,35 @@ const WiringArt = (() => {
         segments.forEach(([a,b,c,d],bit)=>line(x+a,308+b,x+c,308+d,mask&(1<<bit)?'#ff2834':'#54545a',5));
       });
       for (const y of [322,348]) dot(133,y,3.8,'#ff2834');
+      break;
+    }
+    case 'hw104_pam8403':{
+      board(8,107,264,226,green);
+      for (const [x,pads] of [[24,['R−','R+',null,null,null,'L+','L−']],
+          [256,['5V−','5V+',null,null,'R','G','L']]]) {
+        pads.forEach((key,i)=>{
+          if (!key) return;
+          const y=124+i*32;
+          box(x-10,y-10,20,20,silver,1);
+          dot(x,y,6,hole); pin(key,x,y);
+          text(x===24?40:240,y,key,14,white,x===24?'start':'end');
+        });
+      }
+      text(34,220,'OUT',13);
+      for (const sign of [-1,1]) {
+        for (const x of [84,140]) {
+          cap(x,220+sign*94);
+          cap(x,220+sign*65,x===140?black:undefined);
+        }
+        cap(195,220+sign*76);
+      }
+      for (let i=0;i<8;i++) box(74+i*16,182,6,76,silver,1);
+      box(68,195,130,50,black,4);
+      dot(78,236,3,'#59616a');
+      text(133,220,'PAM8403',16,silver);
+      add('<g transform="translate(212 220) rotate(-90)">');
+      text(0,0,'HW-104',13); add('</g>');
+      dot(242,220,6,silver);
       break;
     }
     case 'mp3_tf_16p':{
@@ -506,6 +581,27 @@ const WiringArt = (() => {
       dot(144,214,1.8,gold);
       text(140,342,'Component side · ADDR open',14,pcb);
       break;
+    case 'mpu6050_gy521_compact':{
+      // Rotate the component face a quarter turn so the header faces the host.
+      board(26,70,228,300,'#103c74');
+      header(['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT'],41,87,38);
+      for (const y of [107,333]) holeAt(216,y);
+      for (let i=0;i<6;i++) box(119+i*10,184,5,72,silver,1);
+      chip(114,190,60,60,6,'MPU');
+      text(144,234,'6050',11,silver);
+      for (const y of [144,165,277,298]) {
+        cap(112,y,y===277?'#b8a376':black);
+        cap(172,y,y===298?black:undefined);
+      }
+      cap(112,322,'#cdff93');
+      chip(111,78,26,38,3);cap(166,99);
+      box(203,187,23,66,silver);box(202,194,25,52,black);
+      add('<g transform="translate(239 220) rotate(-90)">');
+      text(0,0,'GY-521',16);add('</g>');
+      add('<path d="M118 343h36m-7 -7l7 7 -7 7 M175 348v-32m-7 7l7 -7 7 7" fill="none" stroke="white" stroke-width="3"/>');
+      text(162,354,'X',12);text(188,312,'Y',12);
+      break;
+    }
     case 'mpu6050_gy521':
       board(24,88,232,264);header(['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT'],40,115,30);
       for(const y of [114,326]) holeAt(230,y);
@@ -563,6 +659,17 @@ const WiringArt = (() => {
         dot(131+18*x,155+18*y,6.6,x===y || x+y===7 ? red : '#eee9d9');
       text(140,327,'Input side · DIN',15,pcb);
       text(140,351,'Test pattern · X',13,pcb);
+      break;
+    case 'st7789_130':
+      board(6,42,268,376,'#086089');
+      fourHoles(29,66);
+      box(48,50,16,16,gold,1);
+      horizontal(['GND','VCC','SCL','SDA','RES','DC','BLK'],58,56,28,21);
+      box(11,89,258,269,silver,4);
+      box(14,92,252,263,black,3);
+      ['#f32f4a','#19cc7a','#1973ef'].forEach((c,i)=>box(26+i*76,102,76,228,c,0));
+      text(140,342,'ST7789',15);
+      text(140,394,'IPS 240 × 240',16);
       break;
     case 'ssd1306_096':
       board(9,73,262,294,'#17386a');fourHoles(25,91);
@@ -763,6 +870,29 @@ const WiringArt = (() => {
       board(38,62,204,316);powerSocket(49);chip(105,146,70,61,4,'4056');
       cap(81,112,'#fe5359');cap(203,112,'#74df99');chip(117,244,46,41,4);
       horizontal(['OUT−','B−','B+','OUT+'],356,65,50,-23);break;
+    case 'usb_c_pd_trigger_dip':
+      board(72,34,136,365,'#228265');
+      socket(82,39,116,88);
+      box(86,37,108,11,black,5);box(96,41,88,3,silver);
+      text(140,106,'USB-C',14,black);pin('usb',140,44,'USB-C');
+      box(78,141,124,128,'#ac1836',5);
+      box(81,144,118,121,'#e9405b',5);
+      text(98,204,'DIP',11);
+      for (let i=0;i<3;i++) {
+        const y=166+38*i;
+        box(116,y-12,44,24,'#982039',4);
+        box(135,y-10,20,20,'#fff6eb',5);
+        text(179,y,i+1,15);
+      }
+      box(77,279,126,113,'#43bc8e',6,'#125840');
+      for (const x of [109,171]) {
+        box(x-5,287,10,19,'#155441',3);
+        box(x-23,316,46,46,'#10664c',7);
+        terminal(x,339,x===109?'+':'−',x===109?'OUT+':'OUT−');
+        text(x,378,x===109?'OUT+':'OUT−',13,black);
+      }
+      text(140,420,'Example only · check polarity',13,black);
+      break;
     case 'usb_c_pd_trigger':
       board(31,60,218,320,'#202a3a');powerSocket(48);
       chip(128,144,63,59,5,'238');terminal(122,352,'+');terminal(158,352,'−');
@@ -890,7 +1020,7 @@ const WiringArt = (() => {
       text(140,228,'5 V ↔ 3.3 V',13);
       text(140,388,'Match the HV and LV labels',14,pcb);
       break;
-    case 'speaker':
+    case 'speaker':case 'stereo-speaker':{
       box(39,112,202,202,pcb,25);
       for(const x of [54,226]) for(const y of [127,299]) dot(x,y,6,hole,silver,3);
       dot(140,213,94,black,silver,4);
@@ -899,9 +1029,13 @@ const WiringArt = (() => {
       dot(140,213,35,black,'#53677e',3);
       text(140,213,'4 Ω',18);
       box(207,187,49,89,pcb,7);
-      contact('A',242,205,'A',gold);contact('B',242,260,'B',gold);
-      text(221,205,'A');text(221,260,'B');
+      const terminals=type==='speaker'?['A','B']:['+','−'];
+      terminals.forEach((label,i)=>{
+        contact(label,242,205+i*55);
+        text(221,205+i*55,label);
+      });
       break;
+    }
     case 'power':case 'meter':case 'pack':case 'load':case 'usb':
       box(36,101,208,238,type==='meter'?'#ffbf2f':pcb,16);
       box(51,119,178,73,'#c4d7cb',7,black);text(140,155,name,Math.min(21,258/name.length),black);
@@ -963,7 +1097,7 @@ const WiringArt = (() => {
       text(140,31,'1 µF across 1 and 4',14,pcb);
       text(140,406,'10 kΩ across 2 and 4',14,pcb);
       break;
-    case 'buffer':
+    case 'buffer':case 'lvc125':
       box(76,74,128,292,black,10);dot(140,75,13,'#f8fafc');
       dot(98,93,4,silver);
       ['1OE','1A','1Y','2OE','2A','2Y','GND','3Y','3A','3OE','4Y','4A','4OE','VCC'].forEach((label,i)=>{
@@ -972,7 +1106,7 @@ const WiringArt = (() => {
         d.pins[i+1].bank=19;
         text(right?176:104,y,label,13);
       });
-      text(140,399,'DIP-14 · top',16,pcb);break;
+      text(140,399,type==='lvc125'?'SOIC-14 · top':'DIP-14 · top',16,pcb);break;
     case 'divider':
       // Resistors share a node. Their free ends go to ECHO and ground.
       line(140,73,140,365,pcb,4);

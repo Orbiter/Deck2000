@@ -43,8 +43,23 @@ const DeckEditor = (() => {
         !Array.isArray(saved.instances) || !saved.instances.length) return false;
     if (saved.mechanics && (!assembly.mechanics || !DeckMechanics.validFormat(saved.mechanics))) return false;
     migrateHelpers(saved,assembly);
+    // Match old drafts (including moved and duplicated parts) against the
+    // Custom designs used by this model. Prefer local meshes if still present.
+    const custom = new Map();
+    for (const {part} of assembly.model.instances) {
+      if (!part?.startsWith('custom_')) continue;
+      const design = part.split('_')[2];
+      const former = {'lift-off-lid':'lift-off'}[design] || design;
+      custom.set(former,part);
+    }
+    for (const item of saved.instances) {
+      if (item?.part && custom.has(item.variant) && !assembly.layer(item).encoded) {
+        item.part = custom.get(item.variant);
+        delete item.variant;
+      }
+    }
     // The Deck 9 screw lands grew from 3 to 9 mm. Preserve the original
-    // engagement in saved frames, including the RAT test deck.
+    // engagement in saved frames.
     const rails = new Set(saved.instances.filter(item =>
       item?.part === 'mount_deck9_side_040_160_019' && !item.variant).map(item => item.id));
     for (const joint of saved.mechanics?.joints || []) {
@@ -67,7 +82,11 @@ const DeckEditor = (() => {
     const source = assembly.model;
     const draftId = assembly.draftId || source.id;
     if (sessions.has(draftId)) return sessions.get(draftId);
-    const key = 'deck2000.draft.v1.' + draftId;
+    // Keep earlier drafts intact when a new frame changes mounting positions.
+    const revision = ['rat01','rat01-pack'].includes(source.id) ? '.lidar'
+      : ['cyberpi4','rat01-sprint'].includes(source.id)
+      ? '.inlays' : source.id==='rat01-mini' ? '.frame2' : '';
+    const key = 'deck2000.draft.v1.' + draftId + revision;
     let data = structuredClone(source);
     let status = 'Original · edits stay in this browser';
     try {

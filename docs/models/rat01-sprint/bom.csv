@@ -1,32 +1,34 @@
 Group,Qty,Item,Catalog ID,Use
-Stock,1,100 mm center grip,strut_holes-a_nut-f_100_10_10,Groove forward and four insert seats up
+Stock,1,80 × 150 mm top frame,frame-t_holes-a_080_150_10,Sockets up. Keep the 3 mm deck intact.
+Stock,4,Reversible edge connector,connector_edge_050_030_013,Print flat side down. Use two per accessory.
+Stock,1,80 × 150 mm bottom frame,frame-b_holes-a_080_150_10,Feet down. Leave the underside holes clear.
 Stock,1,30° display cradle,mount_ssd1306_044_034_020,36 mm mounting centers
-Stock,2,150 mm side rail,rail_side_150_015_006,One per drive panel. Fit three inserts on the flat face before bolting to the loose panel.
-Stock,4,M3 retainer,retainer_m3_030_010_005,One per corner. Load the spring and center screw first.
-Stock,1,Sonar mask,plate_sonar_080_050_007,Front
-Stock,1,Switch panel,plate_switch_080_050_006,Rear. Snap the switch directly into the lip.
 Stock,2,30 mm extension,plate_face-a_rim-a_080_030,Below the mask and switch panel
 Stock,1,OLED protective bezel,bezel_ssd1306_030_029_004,Fit over the glass with the striped edge forward
 Stock,2,TT gearbox saddle,mount_tt_saddle_036_027_007,Flat side against the motor wall. Use one per gearbox.
 Stock,4,60 mm upright,strut_holes-b_nut-f_060_10_10,End faces take the 3.8 mm inserts
-Stock,1,Reversible front glide,glide_round_030_022_008,"Round skid, dome down and forward for driving."
+Stock,1,80 mm front glide,glide_front_080_013_018,Shares the lower front screws with the 80 × 30 mm panel. Print dome up.
+Stock,1,84 mm lift bridge,handle_bridge_020_084_032,Fit across the second pair of edge connectors on 40 mm centers.
+Stock,2,TT motor plate,plate_tt_070_150_02,Print two identical plates. Vents forward on both sides.
+Stock,2,150 mm side rail,rail_side_150_015_008,One per drive panel. Fit three inserts on the flat face before bolting to the loose panel.
+Stock,4,M3 retainer,retainer_m3_030_010_005,One per corner. Load the spring and center screw first.
+Stock,1,Sonar mask,plate_sonar_080_050_008,Front
+Stock,1,Switch panel,plate_switch_080_050_008,Rear. Snap the switch directly into the lip.
+Stock,4,30 mm tray post,strut_holes-b_nut-f_030_10_10,Stand upright under the removable electronics tray.
+Stock,1,65 × 99 mm grid carrier,plate_inlay_grid_065_099_03,Nut recesses up. Fit the straps before bonding the pads.
+Stock,6,25 mm connector pad,connector_pad_25_10_03,Bond three per row above the carrier.
 Decor,4,Grille · 40 × 20,decor_grille_040_020_002,4× Lime · Three open slots. Stack in rows or flip one grille to form a chevron pair.
-Decor,11,Strip · 30 × 10,decor_strip_030_010_002,"1× Slate, 10× Violet · Use as a vent, edge trim or warning stripe. Turn upright for narrow rails."
+Decor,5,Strip · 30 × 10,decor_strip_030_010_002,"1× Slate, 4× Violet · Use as a vent, edge trim or warning stripe. Turn upright for narrow rails."
 Decor,6,Marker · 10 × 10,decor_mark_010_010_002,"4× Cyan, 2× Lime · One diagonal slash. Flip for the opposite angle or repeat in a row."
 Decor,1,RAT lettering,decor_rat_046_016_002,1× Ivory · Optional badge. A shared baseline holds the three letters together.
-Decor,1,01 numerals,decor_digits_027_016_002,1× Lime · Optional badge. Leave a 3 mm gap after the lettering.
+Decor,1,01 numerals,decor_digits_027_016_002,1× Lime · Optional badge. Center on the right inlay or use the placement sheet for your model.
 Decor,1,DECK2000.org · 60 × 8,decor_deck2000_060_008_002,"1× Nameplate · Print flat, letters up. Change from graphite to ivory at Z 1.2 mm. Glue the flat back to the panel."
-Modified,1,80 mm floor,frame-b_holes-a_220_150_10,short-base
-Modified,1,110 mm canopy,frame-t_holes-a_220_150_10,sprint-lid
-Modified,1,Left motor wall,plate_face-a_vent_080_150_02,intake-left
-Modified,1,Right motor wall,plate_face-a_vent_080_150_02,intake-right
-Modified,1,79 × 105 mm electronics tray,plate_105_085_03,service-tray
-Catalog,4,M3 × 10 socket screw,screw_m3_10,Two per rail. Recessed ends through the panel into the posts.
-Catalog,18,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Five outside and three inside each motor wall. Two more for the glide.
+Catalog,6,M3 × 10 socket screw,screw_m3_10,Two per rail and two through the glide and lower front panel.
+Catalog,16,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Five outside and three inside each motor wall.
 Catalog,4,M2.5 × 25 button head,screw_m2p5_25_button,Two per TT. Head height ≤1.5 mm.
 Catalog,4,M2.5 hex nut,nut_m2p5_02,Inboard of the gearboxes. 5 mm across flats.
-Catalog,34,M3 × 6 socket screw,screw_m3_06,Includes four lid screws and eight cover screws
-Catalog,56,M3 × 5.7 mm heat-set insert,insert_m3_5p7,"Layout only. Revise the seats before installation. Eight post sides and six lower side seats. Includes three inner seats per rail, two glide seats, four lid sockets and eight cover seats."
+Catalog,38,M3 × 6 socket screw,screw_m3_06,"Includes four captive locks, eight retainer screws and two screws per edge connector."
+Catalog,60,M3 insert locations · layout only,insert_m3_5p7,"Short inserts for 22 frame and 20 post seats. 16 reinforced cover, rail and bridge seats. Add 2 short inserts for the OLED cradle or 2 standard inserts for the blank. Use 5.7 mm only in reinforced seats. See guide."
 Catalog,2,Dual-shaft TT motor,motor_tt_dual_shaft,Left gearbox inverted
 Catalog,2,65 mm wheel,wheel_tt_065,Press onto the outer shafts
 Catalog,1,HC-SR04,electronics_hc_sr04,Front rangefinder
@@ -39,8 +41,8 @@ Hardware,4,M3 return spring,,"Target ID 3.7 mm, OD 4.2 mm, free length 6 mm, sol
 Hardware,4,M1.6 × 6 low head screw,,OLED and bezel. Head ≤1 mm high and Ø3 mm max
 Hardware,2,M1.4 × 14 screw with nut,,Diagonal sonar seats
 Hardware,2,Insulating spacer for M1.4,,4 mm long and at most 4 mm outside diameter
-Hardware,2,10 mm insulating straps,,Trim to fit the V8 pack and tray slots
-Hardware,1,Insulating pads and removable adhesive strips,,Secure tray on ledges and insulate the boards
+Hardware,2,10 mm insulating straps,,Wrap around the outer edge of the V8 pack and through the inner slots.
+Hardware,1,Insulating pads and removable adhesive strips,,Bond the four tray posts to the floor. Use removable tabs on top and insulate the boards.
 Hardware,1,Pair of low-profile insulated header sockets,,Support the ESP32 clear of the tray
 Power,1,Four-pin cable with disconnect,,OLED service loop
 Power,1,Flat 3 × AA holder with leads,,57 × 48 × 17 mm on floor

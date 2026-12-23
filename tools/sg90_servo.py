@@ -120,9 +120,10 @@ def generate():
         placement=dict(kind='motor', drive='sg90-spline', shaftEnds=[[0,AXIS_Y,TIP-cz]],
                        diameter=2,pitch=PITCH,seat=[0,0,FLANGE-cz],
                        mountModels=['robot-pan-tilt','robot-twin-gripper'],
+                       relatedParts={'mount_sg90_pan_090_040_03':'Pan-tilt platform mount via double horn'},
                        mounts=[dict(mount=MOUNT,mountSeat=[SEAT_X,0,PLATE/2],label='Single rail plate'),
                                dict(mount='mount_sg90_double_040_040_03',mountSeat=[0,0,1.5],label='Double-sided plate'),
-                               dict(mount='mount_sg90_tilt_040_049_015',mountSeat=[0,4.3,-4.5],label='Tilt bracket'),
+                               dict(mount='mount_sg90_tilt_040_049_015',mountSeat=[0,4.3,-4.5],label='Pan-tilt servo mount'),
                                dict(mount='mount_sg90_twin_090_040_03',mountSeats=[[-25,0,1.5],[25,0,1.5]],label='Twin bracket')]))
     register_chick(SERVO, entries[SERVO]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

@@ -17,6 +17,10 @@
   and [the v1 schema](tools/model.schema.json). After changing models or
   renaming or removing parts, run `python3 tools/update_models.py` and include
   the validated `docs/models/catalog.js` with the changes.
+- Every model view, including alternate builds, must offer a reversible
+  exploded view. Provide Open lid for models with a removable lid and keep
+  other inspection modes alongside Explode. Preview movements must leave
+  the assembled geometry, editor, downloads and parts list unchanged.
 - Keep model-specific changes under `docs/models/<id>/variants/`. Store
   third-party reference objects separately in `docs/helpers/`, with source,
   attribution, license and modification notes. Run `python3 tools/update_models.py`

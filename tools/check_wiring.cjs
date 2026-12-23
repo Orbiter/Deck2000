@@ -7,7 +7,7 @@ const docs = path.join(__dirname, '../docs');
 const read = name => fs.readFileSync(path.join(docs,name),'utf8');
 const diagrams = vm.runInNewContext([read('lib/wiring-art.js'),read('lib/wiring-diagrams.js'),'WiringDiagrams'].join('\n'));
 const catalog = vm.runInNewContext([
-  read('parts/catalog.js'), read('lib/wiring.js'), read('lib/catalog.js'),
+  read('lib/assembly.js'), read('parts/catalog.js'), read('lib/wiring.js'), read('lib/catalog.js'),
   'DeckCatalog.create({files:partCatalog, descriptions:partDescriptions, references, wiring:DeckWiring})'
 ].join('\n'), {references:JSON.parse(read('helpers/library.json'))});
 
@@ -28,6 +28,12 @@ for (const item of equipment) {
 }
 assert.ok(hosts.length && devices.length);
 assert.equal(devices.find(d=>d.id==='electronics_hw069_tm1637').facetName,'Emitter');
+const ampId='electronics_hw104_pam8403';
+const gy521Ids=['electronics_mpu6050_gy521','electronics_mpu6050_gy521_compact'];
+for (const id of gy521Ids) assert.equal(devices.find(d=>d.id===id).facetName,'Sensors');
+const lcdId='display_st7789_130';
+assert.equal(devices.find(d=>d.id===lcdId).facetName,'Displays');
+assert.equal(devices.find(d=>d.id===ampId).facetName,'Emitter');
 const transmitter=devices.find(d=>d.id==='electronics_433mhz_transmitter');
 const receiver=devices.find(d=>d.id==='electronics_433mhz_receiver');
 assert.equal(transmitter.facetName,'Emitter');
@@ -37,6 +43,9 @@ for (const [radio,mate] of [[transmitter,receiver],[receiver,transmitter]]) {
   for (const term of ['433mhz','433 mhz','fs1000a','xy-mk-5v']) assert.ok(radio.search.includes(term),radio.id+' '+term);
 }
 const nano = hosts.find(host=>host.id==='electronics_arduino_nano_v3');
+const heltec = hosts.find(host=>host.id==='electronics_heltec_wifi_lora_32_v4');
+assert.equal(heltec.facetName,'Controllers & Computers');
+assert.equal(heltec.wiring.usb,'USB-C');
 assert.equal(nano.wiring.type,'5 V GPIO');
 assert.equal(nano.facetName,'Controllers & Computers');
 const lolin = hosts.find(host=>host.id==='electronics_nodemcu_lolin_v3');
@@ -56,6 +65,7 @@ assert.equal(lolin.wiring.sda,'D2 · GPIO4');
 assert.equal(lolin.wiring.scl,'D1 · GPIO5');
 let supported = 0, sheets = 0;
 for (const {id,wiring} of devices) {
+  const usesPlayer=id==='electronics_mp3_tf_16p' || id===ampId;
   let plans = 0;
   for (const host of hosts) {
     const key = id+' and '+host.id;
@@ -83,8 +93,19 @@ for (const {id,wiring} of devices) {
       sheets++;
     });
     assert.doesNotMatch(JSON.stringify(plan),/undefined|\[object Object\]/,key);
+    if (host===heltec && !plan.reason) {
+      const board=pages.find(page=>page.left.name===host.wiring.name).left;
+      for (const [key,ref] of [['GND','J2.1'],['5V','J2.2'],['3V3','J3.2'],['GPIO45','J3.6'],
+          ['GPIO4','J3.15'],['GPIO5','J3.16'],['GPIO6','J3.17'],['GPIO33','J2.12'],
+          ['GPIO47','J2.13'],['GPIO48','J2.14']]) assert.equal(board.pins[key],board.pins[ref],key);
+      assert.equal(board.pins.usb.label,'USB-C');
+      assert.doesNotMatch(table,/\bGPIO(?:7|8|9|1\d|20|21)\b/,key);
+      const code=plan.example?.code || '';
+      if (code.includes('Wire.begin(')) assert.ok(code.includes('Wire.begin(47, 48)'),key);
+      if (usesPlayer) assert.ok(code.includes('Serial1.begin(9600, SERIAL_8N1, 4, 5)'),key);
+    }
     if (host===bare) {
-      if (/^electronics_(18650_|usb_a_|tp4056|mt3608|d24v50f5|tattu_)/.test(id)) assert.ok(plan.reason,key);
+      if (/^electronics_(18650_|usb_a_|usb_c_pd_trigger_dip|tp4056|mt3608|d24v50f5|tattu_)/.test(id)) assert.ok(plan.reason,key);
       if (!plan.reason) {
         assert.match(plan.supply,/3\.3 V.*500 mA/,key);
         assert.doesNotMatch(JSON.stringify(plan),/\bD[0-8]\b/,key);
@@ -96,7 +117,7 @@ for (const {id,wiring} of devices) {
             (page===uart || w.component==='10 kΩ')),key+' '+pin);
         }
         if (id==='electronics_lm2596') assert.equal(pages[1].left.name,'3.30 V DC');
-        if (id==='electronics_mp3_tf_16p') assert.ok(plan.example.code.includes('player(12, 14)'),key);
+        if (usesPlayer) assert.ok(plan.example.code.includes('player(12, 14)'),key);
         if (id==='electronics_bh1750_gy302') assert.ok(plan.example.code.includes('Wire.begin(4, 5)'),key);
       }
     }
@@ -105,22 +126,40 @@ for (const {id,wiring} of devices) {
       assert.equal(board.pins.usb.label,'Micro-USB',key);
       assert.ok(board.svg.includes('8285') && board.svg.includes('Micro-B'),key);
       if (id==='electronics_usb_a_2_wire') assert.ok(plan.steps.some(s=>s.includes('USB-A to Micro-B')),key);
-      if (id==='electronics_mp3_tf_16p') assert.ok(plan.example.code.includes('player(D6, D5)'),key);
+      if (usesPlayer) assert.ok(plan.example.code.includes('player(D6, D5)'),key);
       if (id==='electronics_bmp180_gy68') {
         assert.ok(plan.example.code.includes('Wire.begin(D2, D1)'),key);
         assert.ok(table.includes('D2 · GPIO4') && table.includes('D1 · GPIO5'),key);
       }
     }
     if (host===lolin && !plan.reason) {
-      if (['electronics_hc_sr04','electronics_mpu6050_gy521'].includes(id)) {
+      if (id==='electronics_hc_sr04' || gy521Ids.includes(id)) {
         assert.ok(table.includes('VU · USB 5 V') && plan.steps.some(s=>s.includes('verify about 5 V')),key);
       }
-      if (['electronics_mt3608','electronics_lm2596','electronics_d24v50f5','electronics_tattu_450_2s'].includes(id)) {
+      if (['electronics_mt3608','electronics_lm2596','electronics_d24v50f5','electronics_tattu_450_2s','electronics_usb_c_pd_trigger_dip'].includes(id)) {
         assert.ok(table.includes('VIN · 5 V in') && !table.includes('VU · USB 5 V'),key);
       }
-      if (id==='electronics_mp3_tf_16p') assert.ok(plan.example.code.includes('player(D6, D5)'),key);
+      if (usesPlayer) assert.ok(plan.example.code.includes('player(D6, D5)'),key);
       if (id==='electronics_bh1750_gy302' || id==='electronics_bmp180_gy68') {
         assert.ok(plan.example.code.includes('Wire.begin(D2, D1)'),key);
+      }
+    }
+    if (id==='electronics_usb_c_pd_trigger_dip') {
+      const h=host.wiring;
+      assert.equal(!!plan.reason,!!(h.bare || (h.pi && h.amps===5)),key);
+      if (!plan.reason) {
+        const [input,measure,regulator,output,load] = pages;
+        assert.equal(pages.length,h.pi?6:5,key);
+        assert.equal(input.right,measure.right,key);
+        assert.equal(input.right,regulator.left,key);
+        assert.equal(regulator.right,output.right,key);
+        assert.equal(output.right,load.right,key);
+        assert.equal(regulator.right.name,'D24V50F5',key);
+        for (const [page,a,b] of [[input,'usb','usb'],[measure,'+','+'],[measure,'−','−'],
+          [regulator,'+','VIN'],[regulator,'−','GND in'],[output,'+','VOUT'],[output,'−','GND out'],
+          [load,h.pi?'IN+':h.dcInput,'VOUT'],[load,h.pi?'IN−':h.g,'GND out']])
+          assert.ok(page.paths.some(p=>p.from===page.left.pins[a] && p.to===page.right.pins[b]),key);
+        assert.ok(plan.steps.some(s=>s.includes('+9 V')),key);
       }
     }
     if (id===transmitter.id || id===receiver.id) {
@@ -217,6 +256,36 @@ for (const {id,wiring} of devices) {
       }
       assert.ok(plan.example.code.includes('0x0B, 7') && plan.steps.some(s=>s.includes('dim X')),key);
     }
+    if (id===lcdId) {
+      const h=host.wiring, screen=pages.at(-1), panel=screen.right;
+      assert.equal(pages.length,h.nano?4:2,key);
+      assert.equal(Object.keys(panel.pins).join(' '),'GND VCC SCL SDA RES DC BLK',key);
+      assert.equal(pages[0].paths.length,2,key);
+      assert.equal(screen.paths.length,h.nano?4:5,key);
+      const check=(page,a,b,color)=>assert.ok(page.paths.some(w=>
+        w.from===page.left.pins[a] && w.to===page.right.pins[b] && w.color===color),key+' '+a+' → '+b);
+      check(pages[0],'+','VCC','v');
+      check(pages[0],'−','GND','g');
+      if (h.nano) {
+        assert.equal(screen.left.name,'SN74LVC125A',key);
+        check(pages[1],'+',14,'v');
+        for (const n of [1,4,7,10,13]) check(pages[1],'−',n,'g');
+        check(pages[2],h.g,7,'g');
+      } else check(screen,h.g,'GND','g');
+      const pins=h.pi?['GPIO11 · pin 23','GPIO10 · pin 19',h.c,h.d]:[h.a,h.b,h.c,h.d];
+      for (const [i,pad] of ['SCL','SDA','RES','DC'].entries()) {
+        const color=['c','s','a','b'][i];
+        if (h.nano) check(pages[2],pins[i],[2,5,9,12][i],color);
+        const src=h.nano?[3,6,8,11][i]:pins[i];
+        check(screen,src,pad,color);
+        const label=h.nano?screen.left.pins[src].label:src;
+        assert.ok(plan.blocks[pages.length-1].rows.some(([a,b])=>a===label && b===pad),key+' table '+pad);
+      }
+      const code=plan.example.code;
+      assert.ok(code.includes(h.pi?'spi.mode = 3':h.name==='Pico 2'?'sck=Pin(6), mosi=Pin(7)':
+        h.nano?'lcd(-1, 5, 10, 9, 3)':h.esp8266?'lcd(-1, 4, 12, 14, 13)':
+          h.heltec?'lcd(-1, 33, 5, 4, 6)':'lcd(-1, 7, 5, 4, 6)'),key);
+    }
     if (id==='display_grove_lcd_16x2_white_blue') {
       assert.equal(pages.length,1,key);
       assert.equal(plan.i2cVoltage,host===nano?5:3.3,key);
@@ -231,7 +300,7 @@ for (const {id,wiring} of devices) {
       for (const value of ['0x3E','DECK2000','GROVE LCD 16x2']) assert.ok(plan.example.code.includes(value),key+' '+value);
     }
     if (host===nano && !plan.reason) {
-      const uart=id==='electronics_mp3_tf_16p';
+      const uart=usesPlayer;
       const i2c=table.includes('"A4"') && plan.i2cVoltage!==5;
       if (uart || i2c) {
         const [rails,high,low]=pages.filter(p=>[p.left,p.right].some(d=>d.name==='BSS138 converter'));
@@ -249,6 +318,18 @@ for (const {id,wiring} of devices) {
         assert.ok(paths.some(w=>w.from===left.pins.D10 && w.to===right.pins.ECHO),key);
       }
       if (id==='electronics_usb_a_2_wire') assert.ok(plan.steps.join(' ').includes('Mini-B'),key);
+    }
+    if (gy521Ids.includes(id)) {
+      const h=host.wiring, first=pages[0], signals=h.nano?pages.at(-1):first;
+      const supply=h.five?first:pages.at(-1);
+      assert.equal(Object.keys(signals.right.pins).join(' '),'VCC GND SCL SDA XDA XCL AD0 INT',key);
+      for (const [page,src,pad] of [[supply,h.five||'+','VCC'],[first,h.g,'GND'],
+          [signals,h.nano?'LV1':h.sda,'SDA'],[signals,h.nano?'LV2':h.scl,'SCL']]) {
+        assert.ok(page.paths.some(w=>w.from===page.left.pins[src] && w.to===page.right.pins[pad]),key+' '+pad);
+      }
+      assert.ok(diagrams.render(first,0,pages.length).includes('GND → AD0'),key);
+      assert.ok(plan.blocks[0].rows.some(([a,b])=>a==='AD0' && b==='GND'),key);
+      for (const token of ['0x68','0x6B','0x1B','0x43','131']) assert.ok(plan.example.code.includes(token),key);
     }
     if (id==='electronics_ads1115') {
       assert.equal(pages.length,host===nano?5:2,key);
@@ -310,13 +391,42 @@ for (const {id,wiring} of devices) {
       const pattern=pins.length===2?'0x3F, 0x86, 0x5B, 0x3F':'showNumberDecEx(120, 0x40, true)';
       assert.ok(pins.every(p=>code.includes(p)) && code.includes(pattern),key+' 01:20');
     }
-    if (id==='electronics_mp3_tf_16p') {
-      assert.equal(pages.length,host===nano?6:3,key);
-      const [power,common]=pages, uart=pages.at(-2), speaker=pages.at(-1);
+    if (usesPlayer) {
+      const stereo=id===ampId;
+      assert.equal(pages.length,(host===nano?6:3)+(stereo?3:0),key);
+      const [power,common]=pages, uart=pages.at(stereo?-5:-2);
       assert.equal(Object.keys(uart.right.pins).length,16,key);
-      for (const [page,from,to] of [[power,'+',1],[power,'−',7],[uart,host===nano?'LV1':host.wiring.tx,2],
-          [uart,host===nano?'LV2':host.wiring.rx,3],[common,host.wiring.g,7],[speaker,'A',6],[speaker,'B',8]]) {
-        assert.ok(page.paths.some(w=>w.from===page.left.pins[from] && w.to===page.right.pins[to]),key);
+      const check=(page,from,to,color)=>assert.ok(page.paths.some(w=>
+        w.from===page.left.pins[from] && w.to===page.right.pins[to] && (!color || w.color===color)),key+' '+from+' → '+to);
+      check(power,'+',1,'v');
+      check(power,'−',7,'g');
+      check(common,host.wiring.g,7,'g');
+      check(uart,host===nano?'LV1':host.wiring.tx,2);
+      check(uart,host===nano?'LV2':host.wiring.rx,3);
+      if (stereo) {
+        const [supply,input,left,right]=pages.slice(-4);
+        assert.equal(Object.keys(input.left.pins).length,9,key);
+        assert.equal(input.paths.length,3,key);
+        check(supply,'5V+','+','v');
+        check(supply,'5V−','−','g');
+        check(input,'R',4,'a');
+        check(input,'G',7,'g');
+        check(input,'L',5,'c');
+        for (const [page,channel] of [[left,'L'],[right,'R']]) {
+          assert.equal(page.paths.length,2,key);
+          check(page,'+',channel+'+','a');
+          check(page,'−',channel+'−','b');
+        }
+        assert.doesNotMatch(table,/SPK[12]/,key);
+        for (const page of [supply,input,left,right]) {
+          const block=plan.blocks[pages.indexOf(page)];
+          for (const {from,to} of page.paths) {
+            assert.ok(block.rows.some(([a,b])=>a===from.label && b.endsWith(to.label)),key+' '+from.label);
+          }
+        }
+      } else {
+        check(pages.at(-1),'A',6);
+        check(pages.at(-1),'B',8);
       }
       assert.ok(plan.example.code.includes('9600') && plan.steps.some(s=>s.includes('01/001.mp3')),key);
       assert.ok(plan.example.code.includes('126, 255, 6, 6, 0, 0, 5, 254, 240, 239'),key+' volume 5');

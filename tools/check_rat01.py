@@ -32,23 +32,68 @@ def solid(path):
     return body
 
 
+def check_frame_equipment(lid, chassis, mini):
+    """Check all edge fasteners, the underside screw lands and the two frame downloads."""
+    prefix, floor, width, top = ('shell','floor',120,50) if mini else ('lid','base',80,80)
+    for face,installed in [('t',lid[prefix]),('b',chassis[floor])]:
+        path = DOCS/'parts'/f'frame-{face}_holes-a_{width:03}_150_10.stl'
+        # Stock files carry the rim and center skin as two shells.
+        download = read_stl(path)
+        assert len(download.decompose()) == len(installed.decompose()) == 2, path
+        assert np.allclose(np.ptp(np.reshape(download.bounding_box(),(2,3)),axis=0),[width,150,13])
+        assert np.allclose(sorted(m.volume() for m in installed.decompose()),
+                           sorted(m.volume() for m in download.decompose())), path
+    for side,s in [('left',-1),('right',1)]:
+        for label,y,x,device in [('instrument',0 if mini else -30,18,'pod'),('grip',10,20,'handle')]:
+            if mini and label=='grip':
+                continue
+            connector = f'{prefix}-{label}-{side}'
+            center = y + (0 if mini else s*10)
+            tab = lid[connector]
+            assert (tab.translate((-s*.05,0,0)) ^ lid[prefix]).volume()>5
+            assert (tab.translate((0,0,-.05)) ^ lid[prefix]).volume()>5
+            for tag,offset in [('a',-10),('b',10)]:
+                joint = connector+'-'+tag
+                check_bolt(lid,joint+'/screw',s,width/2+2,center+offset,top-5,6,3,
+                           connector,joint+'/insert')
+            # Assemble the accessory before lowering both flanges onto the rim.
+            name = prefix+'-'+device
+            screw = lid[name+'-'+side+'-screw']
+            assert np.allclose(np.reshape(screw.bounding_box(),(2,3)).mean(axis=0),
+                               [x*s,y,top+1.5])
+            assert (screw.translate((0,0,.05)) ^ tab).volume() > .4
+            assert (lid[name].translate((0,0,-.05)) ^ tab).volume() > 2
+            assert (cyl(x*s,y,top-4,1.65,7) ^ tab).volume() < .001
+
+
 def check_sprint(lid, chassis, bodies):
     """Test the narrow layout with the full motor pack and both tires."""
     chassis['AA envelope'] = box(0,-42.5,11,57,48,17)
-    assert sum(b['asset'] == 'strut_holes-a_nut-f_100_10_10' for b in bodies) == 1
+    assert sum(b['asset'] == 'handle_bridge_020_084_032' for b in bodies) == 1
     assembly = {**lid, **chassis}
-    for include_wheels,width in [(False,110),(True,141)]:
+    for include_wheels,width in [(False,100),(True,141)]:
         boxes = np.array([m.bounding_box() for k,m in assembly.items()
                           if include_wheels or not k.endswith('-wheel')])
         assert np.allclose([boxes[:,0].min(),boxes[:,3].max()], [-width/2,width/2])
     check_pairs(assembly, {b['id'] for b in bodies if b['asset'].startswith('insert_m3_')})
-    # Sweep the inside screw heads downward relative to the loaded service tray.
-    for side in ('left','right'):
-        for i in range(3):
-            bolt = chassis[f'{side}-rail-{i}-bolt']
-            path = Manifold.batch_hull([bolt,bolt.translate((0,0,-38))])
-            for item in ('service-tray','logic-supply','controller'):
-                assert (path ^ chassis[item]).volume() < .001,(side,i,item,'tray removal')
+    for end in ('front','rear'):
+        for side in ('left','right'):
+            post = chassis[f'tray-{end}-{side}']
+            # The 65 mm tray overlaps each front post by 3.5 mm and each
+            # rear post by 8.5 mm. Measure actual contact excluding bores.
+            for face,dz,area in [('base',-.01,60),('service-tray',.01,30 if end=='front' else 50)]:
+                contact = (post.translate((0,0,dz)) ^ chassis[face]).volume()/abs(dz)
+                assert contact > area, (end,side,face,contact)
+    # Include the switch tabs and the complete 55 mm service path.
+    moving = {k:o for k,o in chassis.items() if k.startswith('service-') or k in ('logic-supply','controller')}
+    assert len(moving)==9
+    for key,m in moving.items():
+        if key.startswith('service-') and key!='service-tray':
+            assert (m.translate((0,0,-.01)) ^ moving['service-tray']).volume() > 1
+        sweep = Manifold.batch_hull([m,m.translate((0,0,55))])
+        for fixed,o in chassis.items():
+            if fixed not in moving:
+                assert (sweep ^ o).volume()<.001,(key,fixed,'tray removal')
 
 
 def check_bolt(parts,key,s,seat,y,z,length,head,bearing,target):
@@ -78,11 +123,13 @@ def check_anchor(parts,key,body,s,diameter):
     assert (parts[body] ^ ring).volume() > 9.5,(key,body)
 
 
-def check_removal(parts,key,s,mini=False,sprint=False):
+def check_removal(parts,key,s,mini=False):
     """Check a straight withdrawal with the wheel and chassis screws removed."""
     moving = {k for k in parts if k.startswith((key+'-face-',key+'-gear-'))}
     moving.update([key+'-motor',key+'-mount' if mini else key+'-saddle'])
-    if not mini:
+    if mini:
+        moving.add(key+'-stripe')
+    else:
         moving.add(key+'-wall')
         travelling = ('wall-vent-', 'wall-stripe', 'wall-warning', 'rail-')
         moving.update(k for k in parts if k.startswith(tuple(key+'-'+item for item in travelling)))
@@ -90,47 +137,63 @@ def check_removal(parts,key,s,mini=False,sprint=False):
     removed = {key+'-rim',key+'-tire',key+'-wheel'}
     removed.update(k for k in parts if k.startswith((key+'-foot-',key+'-wall-')) and k.endswith('-bolt'))
     for name in moving:
-        # Keep the two inward shelf ledges separate from the outside wall.
-        # A single hull would fill in their entire gap above the floor.
         part = parts[name]
-        sections = part.split_by_plane((s,0,0),40) if sprint and name==key+'-wall' else [part]
-        for piece in sections:
-            sweep = Manifold.batch_hull([piece,piece.translate((50*s,0,0))])
+        # A hull around both legs of a corner would fill the frame interior.
+        legs = part.split_by_plane((s,0,0),60) if mini and name==key+'-mount' else [part]
+        for leg in legs:
+            sweep = Manifold.batch_hull([leg,leg.translate((50*s,0,0))])
             for other,obj in parts.items():
                 if other not in moving and other not in removed:
                     assert (sweep ^ obj).volume() < .001,(name,other,'removal')
 
 
-def check_glide(parts,packed):
-    """Test the support plane and the two real underside mountings in both poses."""
-    floor = parts['base']
+def check_glide(parts,packed,sprint=False):
+    """Check the shared front pads, the driving contact and the travel position."""
     glide = parts['front-glide']
     bounds = {k:m.bounding_box() for k,m in parts.items()}
     ground = min(b[2] for b in bounds.values())
+    offset = 0 if sprint else 3
     contacts = {k for k,b in bounds.items() if np.isclose(b[2],ground)}
     if packed:
         assert np.isclose(ground,-3) and contacts == {'base'}
-        assert np.allclose(glide.bounding_box(),[-15,-75,-2,15,-53,6])
+        assert np.allclose(glide.bounding_box(),[-40,-90-offset,0,40,-77-offset,18])
     else:
         assert np.isclose(ground,-8) and contacts == {'left-wheel','right-wheel','front-glide'}
-        assert np.allclose(glide.bounding_box(),[-15,-89.8,-8,15,-67.8,0])
-        # Only the spherical tip touches, well forward of the powered axle.
+        assert np.allclose(glide.bounding_box(),[-40,-90-offset,-8,40,-77-offset,10])
         tip = glide.slice(ground+.1)
         assert 4 < tip.area() < 4.5
-        assert np.allclose(np.mean(tip.to_polygons()[0],axis=0),[0,-82.8],atol=.01)
-    assert (glide.translate((0,0,.05)) ^ floor).volume() > 8
-    for side,x in [('left',-10),('right',10)]:
-        screw = parts['glide-'+side+'-screw']
-        insert = parts['glide-'+side+'-insert']
-        assert np.allclose(screw.bounding_box(),[x-3,-74.4,-2.8,x+3,-68.4,4])
-        assert np.allclose(insert.bounding_box(),[x-2.3,-73.7,0,x+2.3,-69.1,5.7],atol=1e-5)
-        assert (screw.translate((0,0,.05)) ^ glide).volume() > .5
-        assert (cyl(x,-71.4,0,2.1,4) ^ floor).volume() > 9.5
-        assert (cyl(x,-71.4,0,1.85,4.8) ^ floor).volume() < .001
-        driver = cyl(x,-71.4,-40,1.5,37.2)
-        for key,body in parts.items():
-            assert (driver ^ body).volume() < .001,(side,key,'glide access')
+        assert np.allclose(np.mean(tip.to_polygons()[0],axis=0),[0,-83-offset],atol=.01)
+    # Both pads bear on the end face. The installed glide can slide straight
+    # off the front after removing its two screws, even in the packed pose.
+    panel = parts['front-extension' if sprint else 'front']
+    # Require at least 90% of each Ø5.7 / Ø3.6 annulus on the assembled face,
+    # including the flush outer edge of the inlay.
+    if not sprint:
+        panel += parts['front-inlay']
+    for x in (-35,35):
+        pad = box(x,-77-offset,0,6,6,10)
+        area = (glide.translate((0,.02,0)) ^ panel ^ pad).volume()/.02
+        assert area > .9*np.pi*(2.85**2-1.8**2)
+    screws = {'front-'+side+'-screw-5' if sprint else 'glide-'+side+'-screw'
+              for side in ('left','right')}
+    for key in screws:
+        assert (parts[key].translate((0,.02,0)) ^ glide).volume() > .25
+    # Sweep the beam and dome separately. A single convex hull would fill
+    # the open space above the wings occupied by the two sensor mounts.
+    halves = glide.split_by_plane((0,0,1),10 if packed else 0)
+    sweeps = [Manifold.batch_hull([piece,piece.translate((0,-20,0))]) for piece in halves]
+    for key,body in parts.items():
+        if key not in screws and key not in ('front-glide','front','front-extension'):
+            assert all((sweep ^ body).volume() < .001 for sweep in sweeps),(key,'glide removal')
     print(f'Glide: {", ".join(sorted(contacts))} at Z {ground:g} mm')
+
+
+def check_glide_pocket(body,tube):
+    """Check the Ø4 × 6 stock bore for a flush 3 mm insert and 3 mm screw reach."""
+    # Allow for polygonal approximation at the Ø4 bore and the depth transition.
+    assert (body ^ tube(0,5.98,1.96)).volume() < .001
+    assert (tube(6.01,1,1.96) - body).volume() < .001
+    assert (tube(0,6,3.6) - tube(0,6,2.04) - body).volume() < .001
 
 
 def check_walls(name, bodies, chassis):
@@ -145,11 +208,20 @@ def check_walls(name, bodies, chassis):
         def tube(z,h,r):
             return cyl(0,0,z,r,h).rotate(rotation).translate(point)
         depth = sum(thickness for _,thickness in stack)
-        assert insert not in used and screw not in used, screw
-        used.update((insert,screw))
-        assert assets[insert]=='insert_m3_5p7',insert
-        head = {'screw_m3_06':3, 'screw_m3_06_slim':.8, 'screw_m3_10':3}[assets[screw]]
-        for key,lo,hi in [(screw,-depth-head,4),(insert,0,5.7)]:
+        assert screw not in used, screw
+        used.add(screw)
+        head = {'screw_m3_06':3, 'screw_m3_06_slim':.8, 'screw_m3_10':3, 'screw_m3_12':3}[assets[screw]]
+        fitted = [(screw,-depth-head,3 if insert is None else 4)]
+        if insert is None:
+            # The full-size glide uses separately listed M3 short inserts.
+            assert screw in ('glide-left-screw','glide-right-screw')
+            assert assets[screw]=='screw_m3_12' and depth==9 and pilot==4
+            check_glide_pocket(chassis[target],tube)
+        else:
+            assert insert not in used and assets[insert]=='insert_m3_5p7',insert
+            used.add(insert)
+            fitted.append((insert,0,5.7))
+        for key,lo,hi in fitted:
             bounds = np.reshape(chassis[key].bounding_box(),(2,3))
             assert np.allclose(bounds.mean(axis=0),start+direction*(lo+hi)/2),key
             assert np.allclose(np.sort((bounds-start)@direction),[lo,hi],atol=1e-5),key
@@ -159,7 +231,12 @@ def check_walls(name, bodies, chassis):
             plate = chassis[layer]
             assert (tube(offset,thickness,1.65) ^ plate).volume()<.001,(screw,layer,'blocked')
             land = tube(offset,thickness,2.7) - tube(offset,thickness,2)
-            assert (land ^ plate).volume() > .99*land.volume(),(screw,layer,'bearing')
+            # The outer edge of the pad also bears on the flush inlay.
+            if layer=='front' and thickness==5:
+                plate += chassis['front-inlay']
+                assert (land ^ plate).volume() > .93*land.volume(), (screw,layer,'bearing')
+            else:
+                assert (land ^ plate).volume() > .99*land.volume(),(screw,layer,'bearing')
             offset += thickness
         sleeve = tube(0,4,2.35)-tube(0,4,pilot/2+.03)
         assert (sleeve ^ chassis[target]).volume()>.95*sleeve.volume(),(screw,target,'unsupported')
@@ -180,39 +257,48 @@ def check_walls(name, bodies, chassis):
             def fix(x,z,plate,target,bolt,seat,d=3.8):
                 clamp((x*s,75*f,z),(0,-f,0),[(plate,2)],target,bolt,seat,d)
             if mini:
-                for z in (5,25):
-                    fix(35,z,end,'floor',f'{key}-fix-{z}',f'{key}-nut-{z}')
+                fix(35,5,end,'floor',key+'-fix-5',key+'-nut-5',4)
+                for z in (25,35):
+                    joint = f'{key}-post-{z}'
+                    fix(35,z,end,key+'-post',joint+'/screw',joint+'/insert')
                 continue
             post = key+'-post'
             if sprint:
-                for z in (5,25):
-                    fix(35,z,end+'-extension','base' if z==5 else post,
-                        f'{key}-screw-{z}',f'{key}-insert-{z}')
+                stack = [('front-glide',4)] if end=='front' else []
+                clamp((35*s,75*f,5),(0,-f,0),stack+[(end+'-extension',2)],
+                      'base',key+'-screw-5',key+'-insert-5')
+                fix(35,25,end+'-extension',post,key+'-screw-25',key+'-insert-25')
                 for z in (55,65):
                     j = post+'-'+str(z)
                     fix(35,z,end,post,j+'/screw',j+'/insert')
             else:
+                if end=='front':
+                    clamp((35*s,-75,5),(0,1,0),[('front-glide',4),(end,5)],'base',
+                          'glide-'+side+'-screw',None,4)
                 fix(105,5,key,'base',key+'-foot',key+'-foot-insert')
                 for z,label in [(15,'bottom'),(65,'top')]:
                     j = key+'-'+label
                     fix(105,z,key,post,j+'/screw',j+'/insert')
-                for x in (45,55):
+                for x in (55,65):
                     j = key+'-base-'+str(x)
-                    fix(x,5,end if x==45 else key,'base',j+'-bolt',j+'-insert',4)
+                    fix(x,5,end if x==55 else key,'base',j+'-bolt',j+'-insert',4)
                 tie = key+'-tie'
-                for x,label in [(45,'center'),(55,'outer'),(95,'corner')]:
-                    if x==45 and f<0:
-                        fix(x,65,end,tie,tie+'-bolt',tie+'-insert')
-                    else:
-                        j = tie+'-'+label
-                        fix(x,65,end if x==45 else key,tie,j+'/screw',j+'/insert')
-        if mini: continue
+                for x,label in [(55,'center'),(85,'outer'),(95,'corner')]:
+                    j = tie+'-'+label
+                    fix(x,65,end if x==55 else key,tie,j+'/screw',j+'/insert')
+        if mini:
+            wall = side+'-wall'
+            assert assets[wall] == 'plate_face-c_vent_040_070_02'
+            for i,y in enumerate((-30,30)):
+                k = f'{wall}-rim-{i}'
+                clamp((60*s,y,5),(-s,0,0),[(wall,2)],'floor',k+'-bolt',k+'-seat',4)
+            continue
         x = s*(40 if sprint else 110)
         wall = side+'-wall'
         rail = wall+'-rail'
         for i,y in enumerate((-40,0,40)):
             k = f'{side}-rail-{i}'
-            clamp((x+2*s,y,66),(s,0,0),[(wall,2)],rail,k+'-bolt',k+'-seat',bench=True)
+            clamp((x+2*s,y,66),(s,0,0),[(wall,2)],rail,k+'-bolt',k+'-seat',pilot=4,bench=True)
         for i,y in enumerate((-60,0,60)):
             k = f'{wall}-rim-{i}'
             clamp((x,y,5),(-s,0,0),[(wall,2)],'base',k+'-bolt',k+'-seat',4)
@@ -221,14 +307,15 @@ def check_walls(name, bodies, chassis):
                 k = f'{wall}-{label}-{z}'
                 stack = [(rail,4),(wall,2)] if z==60 else [(wall,2)]
                 clamp((x,y,z),(-s,0,0),stack,end+'-'+side+'-post',k+'-bolt',k+'-seat',4)
-    assert len(used)//2 == (8 if mini else 36 if sprint else 52)
-    print(f'{name}: {len(used)//2} wall screws, head seats, 4 mm engagement and driver access clear')
+    count = sum(assets[k].startswith('screw_') for k in used)
+    assert count == (16 if mini else 36 if sprint else 54)
+    print(f'{name}: {count} wall screws, head seats, screw reach and driver access clear')
 
 
 def check_tt(parts,sprint,packed):
     """Check the actual 25 mm through bolts, both wall anchors and rotating wheel."""
     face = 42 if sprint else 112
-    station = 18 if sprint else 15
+    station = 18
     for side,s in [('left',-1),('right',1)]:
         wall,motor,saddle = (side+'-'+p for p in ('wall','motor','saddle'))
         assert (parts[saddle].translate((s*.05,0,0)) ^ parts[wall]).volume() > 10
@@ -257,7 +344,7 @@ def check_tt(parts,sprint,packed):
             k = side+'-wall-rim-'+str(i)
             check_bolt(parts,k+'-bolt',s,face,y,5,6,.8,wall,k+'-seat')
             check_anchor(parts,k+'-seat','base',s,4)
-        check_removal(parts,side,s,sprint=sprint)
+        check_removal(parts,side,s)
         if packed:
             continue
         wheel = parts[side+'-wheel']
@@ -280,22 +367,45 @@ def check_mini(parts, bodies):
         return limits[:,:3].min(axis=0), limits[:,3:].max(axis=0)
 
     low, high = bounds(parts.values())
-    assert np.allclose(high-low,(141,172,64.5))
+    assert np.allclose(high-low,(157,176,77))
     assert np.isclose(low[2],-4)
+    for k,obj in parts.items():
+        assert obj.bounding_box()[2] >= (-4.0001 if k.endswith('-tire') else -.0001), k
     a,b = bounds([parts[k] for k in ('floor','front','rear')])
-    assert np.allclose([a[0],b[0],a[2],b[2]],[-55,55,0,50])
+    assert np.allclose([a[0],b[0],a[2],b[2]],[-60,60,0,50])
+    # Check the wall skins at mid-height above the motor cases. Both seams
+    # must close all the way to the end plates without relying on trim.
+    for side,s in [('left',-1),('right',1)]:
+        vent = parts[side+'-wall']
+        assert np.allclose(vent.bounding_box(), (61*s-1,-35,0,61*s+1,35,40))
+        # A 2.6 mm gauge crosses the second slot from the rear on either side.
+        lead = cyl(0,0,-8,1.3,18).rotate((0,90*s,0)).translate((61*s,18,20))
+        assert all((lead ^ item).volume() < .001 for item in parts.values()),side
+        for end,f in [('front',-1),('rear',1)]:
+            corner = parts[f'{end}-{side}-mount']
+            side_strip = box(61*s,55*f,30,1,40,2)
+            end_strip = box(50*s,76.5*f,30,20,1,2)
+            assert ((side_strip+end_strip)-corner).volume() < .001,(end,side,'open corner')
     for body in bodies:
-        if body['variant'] or body['asset'].startswith(('wheel_', 'tire_', 'mount_ssd1306_')):
+        if body['asset'].startswith(('wheel_', 'tire_', 'mount_ssd1306_', 'connector_edge_', 'strut_holes-b_',
+                                     'mount_n20_corner_', 'plate_face-c_vent_')):
+            assert not body['variant'], body['id']
             mesh = parts[body['id']]
             assert len(mesh.decompose()) == 1, body['id']
-            if not body['variant']:
-                local = solid(DOCS/'parts'/(body['asset']+'.obj'))
-                lo,hi = bounds([local])
-                nominal = list(map(int, body['asset'].split('_')[-3:]))
-                assert np.allclose(hi-lo, nominal), body['asset']
+            path = DOCS/'parts'/(body['asset']+'.obj')
+            local = solid(path)
+            lo,hi = bounds([local])
+            nominal = list(map(int, body['asset'].split('_')[-3:]))
+            if body['asset'].startswith('strut_holes-b_'):
+                nominal = nominal[1:]+nominal[:1]  # The upright length runs along Z.
+            if body['asset'].startswith('plate_face-c_vent_'):
+                nominal = [nominal[1],nominal[0],nominal[2]]
+            assert np.allclose(hi-lo, nominal), body['asset']
+            download = read_stl(path.with_suffix('.stl'))
+            assert len(download.decompose()) == 1 and np.isclose(download.volume(),local.volume()), path
 
-    parts['AAA holder'] = box(28.75,0,11,37,52,13)
-    parts['cell'] = Manifold.cylinder(65,9,quality=96,center=True).rotate((90,0,0)).translate((-5.5,8,26.7))
+    parts['AAA holder'] = box(28.75,0,4,37,52,13)
+    parts['cell'] = Manifold.cylinder(65,9,quality=96,center=True).rotate((90,0,0)).translate((-5.5,8,19.7))
     check_pairs(parts, {b['id'] for b in bodies if b['asset'].startswith('insert_m3_')})
 
     for end,y in [('front',-50),('rear',50)]:
@@ -303,27 +413,61 @@ def check_mini(parts, bodies):
             k = f'{end}-{side}'
             def radial(x,r,h,z=20,offset=0):
                 return cyl(0,0,0,r/np.cos(np.pi/32),h).rotate((0,90*s,0)).translate((s*x,y+offset,z))
-            sweep = radial(55.5,2.85,1) + radial(56.5,24,14)
+            sweep = radial(63.5,2.85,1) + radial(64.5,24,14)
             for name,part in parts.items():
                 if name in (k+'-rim',k+'-tire'):
                     assert (part-sweep).volume() < .001, name
                 elif name != k+'-motor':  # the shaft turns with the hub
                     assert (sweep ^ part).volume() < .001, (k,name)
-            for i,offset in enumerate((-1,1)):
+            for i,station in enumerate(sorted((y,y*.8))):
+                offset = 2*i-1
                 seat = k+'-foot-'+str(i*20)
-                check_anchor(parts,seat,'floor',s,3.8)
-                check_bolt(parts,seat+'-bolt',s,55,y+10*offset,5,6,.8,k+'-mount',seat)
-                check_bolt(parts,k+'-face-'+str(i*2),s,55,y,20+4.5*offset,4,.85,k+'-mount',k+'-motor')
+                check_anchor(parts,seat,'floor',s,4)
+                check_bolt(parts,seat+'-bolt',s,63,station,5,6,.8,k+'-mount',seat)
+                check_bolt(parts,k+'-face-'+str(i*2),s,63,y,20+4.5*offset,4,.85,k+'-mount',k+'-motor')
             check_removal(parts,k,s,mini=True)
             for key,contact in [(k+'-mount','floor'),(k+'-motor',k+'-mount')]:
                 # Translate toward the mounting face to test for a real bearing land.
                 direction = -s if contact=='floor' else s
                 assert (parts[key].translate((.05*direction,0,0)) ^ parts[contact]).volume() > 2, key
 
-    print('rat01-mini: 64.5 mm high, 4 N20 mounts, wheel sweeps, motor removal and both packs clear')
+    print('rat01-mini: 77 mm high, 4 N20 mounts, wheel sweeps, motor removal and both packs clear')
 
 
 @lru_cache(None)
+def check_insert_seats():
+    """Measure the pockets, surrounding wall and backing in the printed parts."""
+    from rat_hardware import HANDLE
+    from rat_drive import RAIL
+
+    def verify(asset, xs, ys, face, direction):
+        body = read_stl(DOCS/'parts'/(asset+'.stl'))
+        low = min(face, face + direction*6.8)
+        floor = low + 6.8 if direction > 0 else low - 1
+        for x in xs:
+            for y in ys:
+                seat = cyl(x,y,low,2,6.8)
+                wall = cyl(x,y,low,3.6,6.8) - seat
+                assert (body ^ seat).volume() < .001, (asset,x,y,face,'Ø4 seat')
+                assert (wall - body).volume() < .001, (asset,x,y,face,'1.6 mm wall')
+                assert (cyl(x,y,floor,2,1) - body).volume() < .001, (asset,x,y,face,'backing')
+
+    verify(HANDLE, [0], [-20,20], 0, 1)
+    verify(HANDLE, [0], [-20,20], 32, -1)
+    verify(RAIL, [-40,0,40], [66], 0, 1)
+    verify(BLANK, [-18,18], [0], 0, 1)
+    verify(GUARD, [-10,10], [75], 8, -1)
+    for asset in (MASK,TAIL):
+        verify(asset, [-25,-5,5,25], [45], 8, -1)
+    stock = read_stl(DOCS/'parts/frame-b_holes-a_220_150_10.stl')
+    center = np.reshape(stock.bounding_box(),(2,3)).mean(axis=0)
+    stock = stock.translate(-center).rotate((180,0,0)).translate((0,0,3.5))
+    for x in (-35,35):
+        def tube(z,h,r):
+            return cyl(0,0,z,r,h).rotate((-90,0,0)).translate((x,-75,5))
+        check_glide_pocket(stock,tube)
+
+
 def read_stl(path):
     """Read the actual binary print download and weld the triangles."""
     raw = np.frombuffer(path.read_bytes(),dtype=[('normal','<3f'),('xyz','<9f'),('flags','<u2')],offset=84)
@@ -344,6 +488,13 @@ def fit_sample():
 
 def check_wall_sample(parts):
     """Put the three downloaded test pieces back on the actual Rover corner."""
+    plate = read_stl(DOCS/'parts/plate_tt_070_150_02.stl')
+    assert len(plate.decompose()) == 1
+    assert np.allclose(plate.bounding_box(),(-75,-35,0,75,35,2))
+    for side,x in [('left',-112),('right',110)]:
+        installed = parts[side+'-wall']
+        printed = plate.rotate((90,0,90)).translate((x,0,35))
+        assert (installed-printed).volume() + (printed-installed).volume() < .001,side
     solids = read_stl(DOCS/'models/rat01/wall-fit.stl').decompose()
     assert len(solids)==3 and all(m.bounding_box()[2]==0 for m in solids)
     wall,rail,post = sorted(solids,key=lambda m:m.bounding_box()[5])
@@ -376,18 +527,30 @@ def check_locks(name,lid,chassis):
         def radial(start,r,h):
             return cyl(0,0,start,r,h).rotate((-90*sign,0,0)).translate((x,0,z))
         spring = radial(76.55,2.1,1.45) - radial(76,1.85,3)
-        # A straight key must reach every head, including under the test deck.
+        # A straight key must reach every head.
         for dx in (-10,0,10):
-            driver = radial(81 if not dx else 86,1.5,50).translate((dx,0,0))
+            driver = radial(81 if not dx else 88,1.5,50).translate((dx,0,0))
             for other,obj in {**chassis,**lid}.items():
                 assert (driver ^ obj).volume() < .001, (name,key,other,'key access')
         # Compare actual sample volumes with every assembly, in both orientations.
         face = (90,0,180 if sign>0 else 0)
         origin = (x,75*sign,z)
         pocket = wall_sample.rotate(face).translate(origin)
-        clamp = cap_sample.rotate(face).translate((x,81*sign,z))
+        clamp = cap_sample.rotate(face).translate((x,83*sign,z))
+        if name.endswith(('mini','sprint')):
+            assert abs(x)==15
+        else:
+            assert abs(x)==85
+            roof = lid['lid-left' if x<0 else 'lid-right']
+        assert np.isclose(abs(np.reshape(socket.bounding_box(),(2,3)).mean(axis=0)[1]),72.15)
         seat = seat_sample.rotate((0,0,180 if sign<0 else 0)).translate((x,0,z-5))
-        for test,installed in [(pocket,wall),(clamp,cap),(seat,roof)]:
+        # The latch interfaces match even where the perpendicular holes
+        # and the inlay ledge differ beyond the insert.
+        for receiver in [seat,roof]:
+            assert (radial(69.02,1.96,5.98) ^ receiver).volume() < .001
+            assert (radial(68.05,1.96,.94) - receiver).volume() < .001
+            assert (radial(71.8,3.6,3.2)-radial(71.8,2.04,3.2)-receiver).volume() < .001
+        for test,installed in [(pocket,wall),(clamp,cap)]:
             assert (test-installed).volume() < .001, (name,key,'fit sample')
         assert (cap-clamp).volume() < .001
         assert np.isclose(abs(y),76.5)
@@ -425,8 +588,8 @@ def insert_contact(insert, other):
     return (ring ^ other).volume() > .95*ring.volume() and (gauge(1.5,entry,4) ^ other).volume() < .001
 
 
-def check_pairs(assembly, inserts):
-    if inserts:
+def check_pairs(assembly, inserts, layout_only=True):
+    if inserts and layout_only:
         print(f'Layout only: {len(inserts)} insert locations. Seat modifications required before installation.')
     for key,part in assembly.items():
         lo,hi = np.reshape(part.bounding_box(), (2,3))
@@ -467,16 +630,20 @@ def check_decor(folder, root, pieces):
             # Three diagonal stripes, eight capitals/digits and the four URL suffix marks.
             assert len(plate.slice(brand.SWAP+.01).decompose())==15,asset
             assert 'color' not in item, 'A solid override hides the raised lettering'
-        # The second plate belongs to the removable deck, listed separately.
-        if key != 'deck-nameplate':
-            by_color.setdefault(COLORS[item.get('color')].lower(),[]).append(plate.volume())
+        by_color.setdefault(COLORS[item.get('color')].lower(),[]).append(plate.volume())
         # Measure a 25 micron slice of the printed plate against its neighbor.
         # The whole back should land on one part, including under raised lettering.
-        axis = 0 if '-wall-' in key else 2 if key.startswith(('lid-','shell-','deck-')) else 1
+        axis = 0 if '-wall-' in key else 2 if key.startswith(('lid-','shell-')) else 1
         shift = np.zeros(3)
         shift[axis] = -.025*np.sign(item['position'][axis])
         probe = part.translate(shift)
         expected = .025*plate.slice(.01).area()
+        # The upper trim bridges only the two bolt holes and cable opening.
+        if key in ('front-right-upper','rear-right-upper'):
+            land = pieces[key.removesuffix('-upper')]
+            assert (probe ^ land).volume() > .94*expected
+            checked += 1
+            continue
         low,high = np.reshape(probe.bounding_box(),(2,3))
         for other,body in pieces.items():
             if other==key:
@@ -490,9 +657,9 @@ def check_decor(folder, root, pieces):
         else:
             raise AssertionError((folder.name,key,'unsupported glue face'))
         # A flat back alone does not ensure the cutouts go all the way through.
-        # Probe each slot in the working vents, including the Sprint shelf ledge.
-        if '-wall-vent-' in key or key.startswith(('shell-fin-','shell-vent-')):
-            slots = apertures(asset,.32).translate((0,0,-7)).scale((1,1,2.4))
+        # Probe each slot in the working vents, including the panel behind each grille.
+        if '-wall-vent-' in key:
+            slots = apertures(asset,.32).translate((0,0,-2.1))
             slots = slots.rotate(item['rotation']).translate(item['position'])
             for body in [part,pieces[other]] + ([pieces['service-tray']] if axis==0 else []):
                 assert (slots ^ body).volume() < .001,(key,'blocked vent')
@@ -508,16 +675,26 @@ def check_decor(folder, root, pieces):
     print(f'{folder.name}: {checked} glue faces, {len(by_color)} print sets')
 
 
-def check_instrument(name, bodies, pieces, folder, extra):
+def check_instrument(name, bodies, pieces, folder):
     """Check the same two insert seats with the complete pod and flat plate."""
     pod = next(item for item in bodies if item['asset'] == POD)
     prefix = pod['id'].removesuffix('-pod')
     x,y,z = pod['position']
-    blank = solid(DOCS/'parts'/(BLANK+'.obj')).translate((x,y,z-7))
-    assert np.allclose(blank.bounding_box(), (x-22,y-17,z-10,x+22,y+17,z-4))
-    panel = pieces['deck-tray' if prefix == 'deck' else prefix]
+    blank = solid(DOCS/'parts'/(BLANK+'.obj')).translate((x,y,z-6))
+    assert np.allclose(blank.bounding_box(), (x-22,y-17,z-10,x+22,y+17,z-2))
+    panel = pieces[prefix]
     # The land must support the module and both screws must actually pass.
-    assert (panel ^ blank.translate((0,0,-.1))).volume() > 50
+    if name.endswith(('mini','sprint')):
+        # Each independent tongue carries one screw, with room for its head
+        # below the shelf. Check both the cradle and the optional blank.
+        panel = pieces[prefix+'-instrument-left'] + pieces[prefix+'-instrument-right']
+        for sign in (-1,1):
+            area = cyl(x+18*sign,y,z-13,4,3)
+            assert (area ^ panel).volume() > 80
+            for face in (blank,pieces[pod['id']]):
+                assert (area ^ panel ^ face.translate((0,0,-.1))).volume() > 2
+    else:
+        assert (panel ^ blank.translate((0,0,-.1))).volume() > 50
     for side,sign in [('left',-1),('right',1)]:
         key = pod['id']+'-'+side
         insert = pieces[key+'-insert']
@@ -537,15 +714,44 @@ def check_instrument(name, bodies, pieces, folder, extra):
             assert (blank ^ m).volume() < .001 or (key.endswith('-insert') and insert_contact(m,blank)), (name,key)
     count = Counter(item['asset'] for item in bodies if item['asset'] not in (POD,BEZEL,OLED))
     count[BLANK] += 1
-    for path in [folder/'bom-blank.csv', *extra]:
-        with path.open() as stream:
-            for row in csv.DictReader(stream):
-                if row['Catalog ID']:
-                    count[row['Catalog ID']] -= int(row['Qty'])
+    with (folder/'bom-blank.csv').open() as stream:
+        for row in csv.DictReader(stream):
+            if row['Catalog ID']:
+                count[row['Catalog ID']] -= int(row['Qty'])
     assert not any(count.values()), (name,count)
     if name == 'rat01-mini':
         height = max(m.bounding_box()[5] for key,m in pieces.items() if key not in module)
-        assert np.isclose(height+4,54)
+        assert np.isclose(max(height,blank.bounding_box()[5])+4,65)
+
+
+def check_lidar(pieces):
+    """Check the board stack and the interchangeable grille at both ends."""
+    grille = solid(DOCS/'parts/decor_grille_040_020_002.obj')
+    for end,sign in [('front',-1),('rear',1)]:
+        key = end+'-lidar'
+        wall = pieces[end+'-left']
+        tile,board = pieces[key+'-tile'],pieces[key]
+        def outward(distance):
+            return (0,sign*distance,0)
+        assert (tile.translate(outward(-.01)) ^ wall).volume()>5
+        assert (board.translate(outward(-.01)) ^ tile).volume()>.1
+        for side in ('left','right'):
+            bolt,nut = (pieces[key+'-'+side+'-'+part] for part in ('bolt','nut'))
+            assert (bolt.translate(outward(-.01)) ^ board).volume()>.05
+            assert (nut.translate(outward(.01)) ^ wall).volume()>.1
+            assert np.isclose(max(abs(v) for v in bolt.bounding_box()[1::3]),86.16)
+        # Clear the pin row through both skins. Check the optical axis and a
+        # 26 degree full cone from the actual window out past the chassis.
+        cable = box(-85,78*sign,44.5,14,9,3)
+        beam = Manifold.cylinder(100,2,25,quality=32).rotate((-90*sign,0,0)).translate((-85,sign*85.63,51.85))
+        cover = grille.rotate((90,0,180 if sign>0 else 0)).translate((-85,81*sign,50))
+        assert (cover.translate(outward(-.025)) ^ wall).volume()>.94*cover.volume()*.025/2
+        for other,part in pieces.items():
+            assert (beam ^ part).volume()<.001,(key,other,'optics')
+            assert (cable ^ part).volume()<.001,(key,other,'header')
+            if not other.startswith(key):
+                assert (cover ^ part).volume()<.001,(key,other,'grille')
+    print('LiDAR pair, through bolts, cable slots, sight lines and grille alternatives clear')
 
 
 def check(name):
@@ -554,20 +760,21 @@ def check(name):
     mini = name == 'rat01-mini'
     cmd = ['node',Path(__file__).with_name('check_mechanics.cjs'),folder/'model.json']
     bodies = json.loads(subprocess.check_output(cmd))['bodies']
-    lists = ['bom.csv']
-    if name == 'rat01-deck':
-        lists.append('test-deck.csv')
+    root = folder if sprint or mini else DOCS/'models/rat01'
     expected = Counter()
-    for filename in lists:
-        with ((folder if sprint or mini else DOCS/'models/rat01')/filename).open() as stream:
-            for row in csv.DictReader(stream):
-                if row['Catalog ID']:
-                    expected[row['Catalog ID']] += int(row['Qty'])
+    with (root/'bom.csv').open() as stream:
+        for row in csv.DictReader(stream):
+            if row['Catalog ID']:
+                expected[row['Catalog ID']] += int(row['Qty'])
     actual = Counter(item['asset'] for item in bodies)
     assert actual == expected, (actual-expected, expected-actual)
     assert actual[CAP] == 4
     if sprint or mini:
-        assert actual[MASK] == actual[TAIL] == actual['strut_holes-a_nut-f_100_10_10'] == 1
+        assert actual[MASK] == actual[TAIL] == 1
+        assert actual['connector_edge_050_030_013'] == (2 if mini else 4)
+        width = '120' if mini else '080'
+        for face in 'bt':
+            assert actual[f'frame-{face}_holes-a_{width}_150_10']==1
     else:
         assert actual[GUARD] == 4
     lid, chassis = {}, {}
@@ -579,23 +786,24 @@ def check(name):
         elif not path.exists():
             path = DOCS/'helpers'/(asset+'.obj')
         part = solid(path).rotate(item['rotation']).translate(item['position'])
-        if (key == 'lid' or key.startswith(('lid-','deck-','shell')) or
-                (name == 'rat01-pack' and key.endswith('-wheel')) or
-                (name == 'rat01-deck' and key in ('controller','breadboard','imu'))):
+        if (key == 'lid' or key.startswith(('lid-','shell')) or
+                (name == 'rat01-pack' and key.endswith('-wheel'))):
             lid[key] = part
         else:
             chassis[key] = part
-    root = folder if sprint or mini else DOCS/'models/rat01'
     if name=='rat01':
         check_wall_sample(chassis)
     check_walls(name,bodies,chassis)
     check_decor(folder,root,{**chassis,**lid})
-    check_instrument(name,bodies,{**chassis,**lid},root,[root/f for f in lists[1:]])
+    check_instrument(name,bodies,{**chassis,**lid},root)
+    if mini or sprint:
+        check_frame_equipment(lid,chassis,mini)
     if mini:
         check_mini({**lid,**chassis},bodies)
     elif sprint:
         check_sprint(lid,chassis,bodies)
     else:
+        check_lidar(chassis)
         lid['AA envelope'] = box(0,42,51,57,48,17)
         # The breadboard seats intentionally overlap the header pin envelope.
         assembly = {**lid,**chassis}
@@ -603,17 +811,15 @@ def check(name):
             check_pairs({k:m for k,m in assembly.items() if k != omit},
                         {b['id'] for b in bodies if b['asset'].startswith('insert_m3_')})
     if not mini:
-        check_glide({**lid,**chassis},name=='rat01-pack')
+        check_glide({**lid,**chassis},name=='rat01-pack',sprint)
         check_tt({**lid,**chassis},sprint,name=='rat01-pack')
         print(f'{name}: 2 TT saddles, 4 through bolts, 14 wall anchors and motor removal clear')
     check_locks(name,lid,chassis)
     for i,(x,y) in enumerate([] if sprint or mini else FEET):
-        assert (lid['lid'] ^ lid[f'lid-screw-{i}']).volume() < .001
-        if name == 'rat01-deck':
-            tray = lid['deck-tray']
-            assert (tray ^ lid[f'deck-screw-{i}']).volume() < .001
-            # The washer needs solid tray under its outer edge.
-            assert (tray ^ cyl(x,y,107,3.5,1)).volume() > 5
+        insert = lid['lid-'+('left' if x<0 else 'right')+'-inlay']
+        assert (insert ^ lid[f'lid-screw-{i}']).volume() < .001
+        assert (insert ^ cyl(x,y,74.002,3.5,1)).volume()>5
+        assert (insert.translate((0,0,.01)) ^ lid['lid-left' if x<0 else 'lid-right']).volume()>6
     # Sweep a conservative box around each moving object all the way up.
     # After the first 100 mm even the tire bottoms are above the fixed parts.
     top = max(obj.bounding_box()[5] for obj in chassis.values())
@@ -630,5 +836,6 @@ def check(name):
 
 
 if __name__ == '__main__':
-    for model in ('rat01','rat01-pack','rat01-deck','rat01-sprint','rat01-mini'):
+    check_insert_seats()
+    for model in ('rat01','rat01-pack','rat01-sprint','rat01-mini'):
         check(model)

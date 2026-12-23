@@ -59,7 +59,10 @@ const DeckControls = (() => {
     marquee.hidden = true;
     panel.append(marquee);
     let drag;
-    session.setProbe(null);
+    if (session.inspect) {
+      canvas.title = 'Click to find a part · Right or Ctrl-drag to orbit · Middle or Shift + right drag to pan';
+      canvas.setAttribute('aria-description',canvas.title + ' · Scroll or use + / − to zoom · F frames the part or model');
+    } else session.setProbe(null);
     const axes = point => DeckNavigation.basis(view.projection,canvas.clientWidth,canvas.clientHeight,point);
     session.navigation = DeckNavigation.attach(view,change,focusSelection);
 
@@ -101,7 +104,9 @@ const DeckControls = (() => {
 
     function focusSelection() {
       const box = new THREE.Box3();
-      if (session.moving.length && !session.probe) {
+      if (session.inspect && session.selected) {
+        box.setFromObject(session.selected);
+      } else if (session.moving?.length && !session.probe) {
         for (const {group} of session.moving) box.expandByObject(group);
       } else box.setFromObject(view.model.group);
       const center = box.getCenter(new THREE.Vector3());
@@ -141,10 +146,12 @@ const DeckControls = (() => {
     function start(e) {
       const handle = e.target.closest('[data-axis],[data-turn]');
       if (session.probe && handle) return;
-      if (!session.ready || !view.projection || (!handle && e.target !== canvas && !e.target.closest('.station'))) return;
+      if (!handle && e.target !== canvas && !e.target.closest('.station')) return;
       const orbit = e.button === 2 || (e.button === 0 && (e.ctrlKey || e.metaKey));
       const mode = e.button === 1 || (orbit && e.shiftKey) ? 'pan' : orbit ? 'orbit' :
         handle?.hasAttribute('data-turn') ? 'rotation' : 'position';
+      const inspecting = session.inspect && mode === 'position' && e.target === canvas;
+      if (!inspecting && (!session.ready || !view.projection)) return;
       if (handle && !editor.current()) return;
       if (mode === 'position' && (e.button !== 0 || e.target.closest('.station'))) return;
       e.preventDefault();
@@ -152,6 +159,11 @@ const DeckControls = (() => {
       canvas.setPointerCapture(e.pointerId);
       contacts.set(e.pointerId,e);
       if (contacts.size > 1) return cancel();
+      // Only a release without a drag or second contact identifies a part.
+      if (inspecting) {
+        drag = {mode:'inspect',x:e.clientX,y:e.clientY};
+        return;
+      }
       const rect = canvas.getBoundingClientRect();
       let click, hit, priorSelection;
       if (mode === 'position' && !handle) {
@@ -208,6 +220,10 @@ const DeckControls = (() => {
       const prev = contacts.get(e.pointerId);
       if (!prev) return;
       contacts.set(e.pointerId,e);
+      if (!session.ready || !view.projection) {
+        if (drag && Math.hypot(e.clientX-drag.x,e.clientY-drag.y) >= 3) cancel();
+        return;
+      }
       if (contacts.size === 2) {
         const other = [...contacts.values()].find(p => p.pointerId !== e.pointerId);
         const dist = p => Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY);
@@ -216,6 +232,10 @@ const DeckControls = (() => {
         return;
       }
       if (!drag) return;
+      if (drag.mode === 'inspect') {
+        if (Math.hypot(e.clientX-drag.x,e.clientY-drag.y) < 3) return;
+        drag.mode = 'orbit';
+      }
       const {mode,axis,start,axes} = drag;
       const mx = e.clientX-prev.clientX, my = e.clientY-prev.clientY;
       if (mode === 'orbit') return change(view,mx*.012,my*.012);
@@ -287,6 +307,12 @@ const DeckControls = (() => {
     function finish(e) {
       if (!contacts.delete(e.pointerId)) return;
       if (e.type !== 'pointerup') return cancel();
+      if (drag?.mode === 'inspect' && Math.hypot(e.clientX-drag.x,e.clientY-drag.y) < 3) {
+        const {clientX,clientY} = e;
+        const select = () => session.inspect(hitAt(clientX,clientY)?.id);
+        if (session.ready && view.projection) select();
+        else session.pendingPick = select;
+      }
       if (drag?.mode === 'rotation') session.handles.turn();
       if (drag?.mode === 'box') {
         editor.select(marquee.hidden ? [] : enclosed(marquee.getBoundingClientRect()),drag.toggle);
@@ -314,6 +340,7 @@ const DeckControls = (() => {
       const arrow = ['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].indexOf(e.key);
       const zoom = !ctrl && ['+','=','-'].includes(key);
       const focus = !ctrl && key === 'f';
+      if (session.inspect && !zoom && !focus) return;
       if (!command && !zoom && !focus && (arrow < 0 || (ctrl && arrow < 2))) return;
       e.preventDefault();
       if (contacts.size) return;

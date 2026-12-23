@@ -108,7 +108,8 @@ def generate():
                        pins=[dict(name=name, x=round(x-cx, 5), y=round(PIN_Y-cy, 5)) for name, x in PINS],
                        pitch=PITCH, pinHoleDiameter=1,
                        mountModels=['rat01','rat01-pack','rat01-sprint','rat01-mini'],
-                       relatedParts={'plate_sonar_080_050_007':'80 mm sonar mask'}))
+                       relatedParts={'plate_sonar_080_050_008':'80 mm sonar mask',
+                                     'plate_inlay_sonar_065_099_08':'Sonar and two accessory bays'}))
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

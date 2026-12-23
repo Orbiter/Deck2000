@@ -42,7 +42,8 @@ const DeckWiring = (() => {
   pi('3b','Pi 3 B',2.5,'Micro-USB','CAMERA','DISPLAY');
   pi('2b','Pi 2 B',2.5,'Micro-USB','CAMERA','DISPLAY');
   pi('zero2w','Pi Zero 2 W',2.5,'PWR IN · Micro-USB','CSI');
-  hosts.electronics_raspberry_pi_pico2 = {
+  const pico = 'electronics_raspberry_pi_pico2';
+  hosts[pico] = {
     name:'Pico 2', usb:'Micro-USB', supply:'5 V USB',
     dcInput:'VSYS · pin 39',
     summary:'RP2350 microcontroller with 3.3 V logic. Solder two 20-pin headers or wire to the pads. Use 3V3 OUT for small sensors. Leave 3V3_EN alone.',
@@ -60,6 +61,16 @@ const DeckWiring = (() => {
     v:'3V3', g:'G · GND', sda:'GPIO8', scl:'GPIO9', a:'GPIO4', b:'GPIO5', c:'GPIO6', d:'GPIO7', pixelPin:4,
     bus:'In Arduino include Wire.h and start Wire.begin(8, 9, 100000). Run an I²C scanner with the same pins.',
     docs:[['Espressif pinout','https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html']]
+  };
+  hosts.electronics_heltec_wifi_lora_32_v4 = {
+    name:'Heltec LoRa 32 V4', heltec:true, usb:'USB-C', supply:'5 V · ≥500 mA plus peripherals',
+    summary:'Heltec V4.2 with ESP32-S3R2 and SX1262 LoRa transceiver. Connect a matching band antenna to the LoRa socket before transmitting. Use 3.3 V logic. With USB at the bottom, J3 is on the left and J2 on the right. Both start at GND. Test the white LED on GPIO35 before connecting a device.',
+    v:'3V3', g:'GND', dcInput:'5V', five:'5V',
+    sda:'GPIO47', scl:'GPIO48', tx:'GPIO5', rx:'GPIO4',
+    a:'GPIO4', b:'GPIO5', c:'GPIO6', d:'GPIO33', pixelPin:4,
+    bus:'In Arduino use Wire.begin(47, 48, 100000) on J2. Run an I²C scanner with the same pins. Leave GPIO17 and GPIO18 for the onboard OLED.',
+    docs:[['Heltec V4.2 pinout and ratings','https://s.heltec.cn/download/WiFi_LoRa_32_V4/datasheet/WiFi_LoRa_32_V4.2.0.pdf'],
+      ['Getting started','https://hackaday.io/project/206424-getting-started-with-the-heltec-wifi-lora-32-v4']]
   };
   const esp8266 = {
     esp8266:true, sda:'D2 · GPIO4', scl:'D1 · GPIO5',
@@ -119,7 +130,9 @@ const DeckWiring = (() => {
         ...(regulator ? [] : plan.steps)]
     };
   }
-  const wirePins=h=>h.nano ? '' : h.bare ? '4, 5' : h.esp8266 ? 'D2, D1' : '8, 9';
+  // Both ESP32-S3 boards use Arduino GPIO numbers, with different onboard peripherals.
+  const gpioNumbers=(...pins)=>pins.map(pin=>pin.replace(/^GPIO/,'')).join(', ');
+  const wirePins=h=>h.nano ? '' : h.esp8266 && !h.bare ? 'D2, D1' : gpioNumbers(h.sda,h.scl);
   const powerController=h=>h.bare ? 'Power the ESP-12E from regulated 3.3 V' : 'Power the controller over USB';
   const needsRegulator=()=>unsupported('The ESP-12E has no USB port or onboard regulator. Do not connect 5 V to VCC. Add a regulated 3.3 V supply rated for at least 500 mA plus peripherals.');
 
@@ -616,18 +629,92 @@ while True:
         ['INA219 specifications','https://www.ti.com/product/INA219']]
     })
   };
-  devices.electronics_mpu6050_gy521 = {
-    name:'GY-521', type:'I²C · 0x68',
-    summary:'MPU-6050 six-axis IMU with a three-axis accelerometer (±2 to ±16 g) and gyroscope (±250 to ±2000 °/s). This Addicore breakout regulates a 5 V input on board.',
-    connect:h=>({
-      caution:'Use 5 V only on the regulated module’s VCC. Connect power and ground first. With SDA and SCL disconnected from the host, verify both idle at 3.3 V. Switch off again before wiring data. A 5 V bus needs a bidirectional I²C level shifter.',
-      blocks:[block('GY-521',h.name,...sensorPower(h),
-        wire('SDA',h.sda),clock('SCL',h.scl),ground('AD0','GND'))],
-      steps:['Leave XDA, XCL and INT open for polling. The board has pull-ups. AD0 low selects 0x68. A logic high selects 0x69.',
-        h.bus,'Look for 0x68, then initialize the MPU6050 driver to wake the chip. Hold it still on a level surface. Acceleration should total about 1 g and rotation should settle near zero.'],
-      docs:[['Address selection','https://learn.adafruit.com/mpu6050-6-dof-accelerometer-and-gyro/pinouts']]
-    })
-  };
+  function gyroTest(h) {
+    if (h.pi || h.name==='Pico 2') {
+      const setup=h.pi?`from smbus2 import SMBus
+bus = SMBus(1)
+def write(reg, value):
+    bus.write_byte_data(0x68, reg, value)
+def sample():
+    return bytes(bus.read_i2c_block_data(0x68, 0x43, 6))`:
+`from machine import I2C, Pin
+bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)
+def write(reg, value):
+    bus.writeto_mem(0x68, reg, bytes([value]))
+def sample():
+    return bus.readfrom_mem(0x68, 0x43, 6)`;
+      return {title:h.pi?'Python 3 · smbus2':'MicroPython · I²C0',code:`from struct import unpack
+from time import sleep
+${setup}
+
+write(0x6B, 1)  # wake, X gyro clock
+sleep(0.1)
+write(0x1B, 0)  # ±250 degrees per second
+while True:
+    x, y, z = unpack(">hhh", sample())
+    print("X Y Z (deg/s)", x/131, y/131, z/131)
+    sleep(0.1)`};
+    }
+    return {title:'Arduino · Serial Monitor at 115200 baud',code:`#include <Wire.h>
+const uint8_t addr = 0x68;
+
+void setReg(uint8_t reg, uint8_t value) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  Wire.write(value);
+  if (Wire.endTransmission()) {
+    Serial.println("Check GY-521 at 0x68");
+    while (true) delay(1000);
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(${wirePins(h)});
+  Wire.setClock(100000);
+  setReg(0x6B, 1);  // wake, X gyro clock
+  delay(100);
+  setReg(0x1B, 0);  // ±250 degrees per second
+  Serial.println("X Y Z (deg/s)");
+}
+
+void loop() {
+  delay(100);
+  Wire.beginTransmission(addr);
+  Wire.write(0x43);
+  if (Wire.endTransmission(false)) return;
+  if (Wire.requestFrom(addr, uint8_t(6)) != 6) return;
+  for (int i = 0; i < 3; ++i) {
+    uint16_t hi = uint16_t(Wire.read()) << 8;
+    int16_t rate = int16_t(hi | Wire.read());
+    Serial.print(rate / 131.0);
+    Serial.print(' ');
+  }
+  Serial.println();
+}`};
+  }
+
+  function gy521(name) {
+    return {
+      name, type:'I²C · 0x68',
+      summary:'MPU-6050 six-axis IMU with a three-axis accelerometer (±2 to ±16 g) and gyroscope (±250 to ±2000 °/s). This hookup assumes a GY-521 with an onboard 3.3 V regulator.',
+      connect:h=>({
+        caution:'Confirm that your module accepts 5 V at VCC. Never apply 5 V to the chip or data pins. With only power and ground connected, verify that SDA and SCL idle at 3.3 V. Switch off before wiring data. The chip typically draws 3.8 mA with both sensors on and the DMP off. Allow extra current for the regulator and LED.',
+        blocks:[block(name,h.name,...sensorPower(h),
+          wire('SDA',h.sda),clock('SCL',h.scl),ground('AD0','GND'))],
+        steps:['Face the components toward you with VCC at the top left. Tie AD0 to ground for 0x68. A 3.3 V logic high selects 0x69. Leave XDA, XCL and INT open for polling.',
+          h.bus+' Look for 0x68.'+(h.pi?' Install python3-smbus2.':''),
+          'Run the example to wake the chip and select ±250 °/s. Hold the board still. All three angular rates should settle near zero, with some offset.',
+          'Rotate around each marked axis, then spin the board flat to test Z. Reverse the motion and check that the sign changes. Readings are rates in degrees per second.'],
+        example:gyroTest(h),
+        docs:[['GY-521 module','https://smartxpwiki.ewi.utwente.nl/lib/exe/fetch.php?media=arduino_playground_-_mpu-6050.pdf'],
+          ['MPU-6050 specifications','https://cdn.sparkfun.com/assets/a/4/6/8/e/MPU_6050.pdf'],
+          ['Address selection','https://learn.adafruit.com/mpu6050-6-dof-accelerometer-and-gyro/pinouts']]
+      })
+    };
+  }
+  devices.electronics_mpu6050_gy521 = gy521('GY-521');
+  devices.electronics_mpu6050_gy521_compact = gy521('GY-521 · 20.2 mm');
   devices.electronics_vl53l0x = {
     name:'VL53L0X', type:'I²C · 0x29',
     summary:'Measures distance by timing reflected infrared light. The six-pin V2 carrier includes a regulator and I²C level shifting. Use 3.3 V at VIN.',
@@ -807,6 +894,105 @@ void loop() {}`};
         ...(!h.nano ? [['74AHCT125 pinout','https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf']] : [])]
     })
   };
+  function st7789Test(h) {
+    if (!h.pi && h.name!=='Pico 2') {
+      const pins=h.nano?'5, 10, 9, 3':h.esp8266?'4, 12, 14, 13':gpioNumbers(h.d,h.b,h.a,h.c);
+      return {title:'Arduino · Adafruit ST7789',code:`#include <Adafruit_GFX.h>
+#include <Adafruit_ST7789.h>
+
+// Software SPI: CS unused, DC, data, clock, reset
+Adafruit_ST7789 lcd(-1, ${pins});
+
+void setup() {
+  lcd.init(240, 240, SPI_MODE3);
+  lcd.fillRect(0, 0, 80, 240, ST77XX_RED);
+  lcd.fillRect(80, 0, 80, 240, ST77XX_GREEN);
+  lcd.fillRect(160, 0, 80, 240, ST77XX_BLUE);
+}
+
+void loop() {}`};
+    }
+    const setup=h.pi?`import spidev
+from gpiozero import DigitalOutputDevice
+spi = spidev.SpiDev()
+spi.open(0, 0)
+spi.max_speed_hz = 4000000
+spi.mode = 3
+write = spi.writebytes2
+reset, dc = [DigitalOutputDevice(n) for n in (24, 25)]`:
+`from machine import Pin, SPI
+spi = SPI(0, baudrate=4000000, polarity=1, phase=1,
+          sck=Pin(6), mosi=Pin(7), miso=Pin(4))
+write = spi.write
+reset, dc = [Pin(n, Pin.OUT) for n in (8, 9)]`;
+    return {title:h.pi?'Python 3 · spidev + gpiozero':'MicroPython · SPI0',code:`from time import sleep
+${setup}
+
+def command(op, *data):
+    dc.off()
+    write(bytes([op]))
+    dc.on()
+    if data:
+        write(bytes(data))
+
+reset.off()
+sleep(0.02)
+reset.on()
+sleep(0.15)
+command(0x11)  # sleep out
+sleep(0.15)
+command(0x3A, 0x55)  # RGB565
+command(0x36, 0)
+command(0x21)  # IPS inversion
+command(0x13)
+command(0x2A, 0, 0, 0, 239)
+command(0x2B, 0, 0, 1, 63)  # fill all 320 RAM rows
+command(0x2C)
+row = bytes([248, 0])*80 + bytes([7, 224])*80 + bytes([0, 31])*80
+for _ in range(320):
+    write(row)
+command(0x29)  # display on${h.pi?'\ninput("Press Enter to release GPIO")':''}`};
+  }
+
+  devices.display_st7789_130 = {
+    name:'ST7789 · 1.3″ IPS', type:'SPI · 3.3 V', preferred:pico,
+    summary:'240 × 240 color LCD. The seven-pin board keeps chip select active. Reserve the SPI lines for this display. SCL is clock and SDA is MOSI.',
+    connect(h) {
+      const pins=h.pi?['GPIO11 · pin 23','GPIO10 · pin 19',h.c,h.d]:[h.a,h.b,h.c,h.d];
+      const signals=([clk,data,res,dc])=>[clock(clk,'SCL'),wire(data,'SDA'),wire(res,'RES'),wire(dc,'DC')];
+      const blocks=[block('Regulated 3.3 V','ST7789',power('+','VCC'),ground('−','GND'))];
+      if (h.nano) {
+        blocks.push(
+          block('Same 3.3 V supply','74LVC125A',power('+','14 · VCC'),ground('−','7 · GND'),
+            ground('−','1, 4, 10, 13 · OE')),
+          block(h.name,'74LVC125A',clock(h.a,'2 · 1A'),wire(h.b,'5 · 2A'),wire(h.c,'9 · 3A'),
+            wire(h.d,'12 · 4A'),ground(h.g,'7 · GND')),
+          block('74LVC125A','ST7789',...signals(['3 · 1Y','6 · 2Y','8 · 3Y','11 · 4Y'])));
+      } else {
+        blocks.push(block(h.name,'ST7789',...signals(pins),ground(h.g,'GND')));
+      }
+      return {
+        pins,blocks,
+        caution:'Use 3.3 V for power and signals. Never feed 5 V to the panel. Allow at least 100 mA of supply capacity for this test and check actual current with the backlight on. The exact module maximum is unspecified.'+
+          (h.nano?' The Nano’s 3V3 output is limited to 50 mA. Use the external supply and shift all four outputs.':''),
+        steps:[
+          'Face the screen toward you with the header at the top. GND is on the left. Leave BLK open for the default backlight. Pull it low to turn the light off.',
+          (h.bare?'Use the ESP-12E regulated rail with additional capacity for the panel.':'Power the controller over USB and the panel from a separate regulated 3.3 V supply.')+' Join the grounds before applying power.',
+          ...(h.nano?['Fit a 5 V tolerant SN74LVC125A on a 14-pin adapter. Power pin 14 at 3.3 V. Ground pins 7, 1, 4, 10 and 13. Fit 100 nF between 14 and 7 and a 10 kΩ pull-down on each A input.']:[]),
+          h.pi?'Enable SPI in raspi-config and install python3-spidev and python3-gpiozero. Use SPI0 on /dev/spidev0.0. Leave CE0 and MISO disconnected.':
+            h.name==='Pico 2'?'Use MicroPython with SPI0 on GP6 and GP7. Leave GP4 (MISO) disconnected.':
+            'Install Adafruit ST7735 and ST7789 Library, Adafruit GFX and Adafruit BusIO in Arduino Library Manager. The example uses software SPI with CS set to −1.',
+          'Run the test. Expect three vertical red, green and blue bars. If only the backlight comes on, check the RES and DC leads, then check SCL and SDA. Reset the screen after changing the wiring.'
+        ],
+        example:st7789Test(h),
+        docs:[['Seven-pin module','https://geeksvalley.com/wp-content/uploads/2021/07/1.3inch-IPS-Module.pdf'],
+          ['Board schematic','https://www.icbanq.com/icdownload/data/ICBShop/Board/ZJY111_1.3_7P%20IPS%20TFT%20LCD%20Module.pdf'],
+          ['ST7789 driver','https://github.com/adafruit/Adafruit-ST7735-Library/blob/master/Adafruit_ST7789.cpp'],
+          ...(h.nano?[['SN74LVC125A','https://www.ti.com/lit/ds/symlink/sn74lvc125a.pdf']]:[])]
+      };
+    }
+  };
+
   devices.display_ssd1306_096 = {
     name:'SSD1306', type:'I²C · 3.3 V',
     summary:'Monochrome 128 × 64 OLED for status text and graphics. The SBC-OLED01 accepts 3.3–5 V power and uses 3.3 V logic.',
@@ -1074,7 +1260,6 @@ void loop() {}`
   };
   const batteryDocs = ['Cell safety','https://www.cpsc.gov/Newsroom/News-Releases/2021/CPSC-Issues-Consumer-Safety-Warning-Serious-Injury-or-Death-Can-Occur-if-Lithium-Ion-Battery-Cells-Are-Separated-from-Battery-Packs-and-Used-to-Power-Devices'];
   const batterySafety = 'Use a properly protected, assembled battery system approved for this board. Avoid loose or salvaged cells. Verify polarity, charge current and protection with the manufacturer. Never charge unattended.';
-  const pico = 'electronics_raspberry_pi_pico2';
   devices.electronics_kcd1 = {
     name:'KCD1-101', type:'SPST · ON/OFF',
     summary:'Two-terminal, non-illuminated rocker that stays in position. Press I to close the contact or O to open it. Your controller can read the switch to enable a feature or request shutdown.',
@@ -1109,7 +1294,7 @@ void loop() {}`
     return {title:soft ? 'Arduino · SoftwareSerial' : 'Arduino · UART1',
       code:[...(soft ? ['#include <SoftwareSerial.h>', 'SoftwareSerial player('+(h.nano?'8, 7':h.bare?'12, 14':'D6, D5')+');  // RX, TX'] : []),
         'const uint8_t quiet[] = {'+quiet+'};','const uint8_t play[] = {'+play+'};',
-        'void setup() {',soft ? '  player.begin(9600);' : '  Serial1.begin(9600, SERIAL_8N1, 18, 17);',
+        'void setup() {',soft ? '  player.begin(9600);' : '  Serial1.begin(9600, SERIAL_8N1, '+gpioNumbers(h.rx,h.tx)+');',
         '  delay(3000);','  '+uart+'.write(quiet, sizeof quiet);','  delay(300);',
         '  '+uart+'.write(play, sizeof play);','}', 'void loop() {}'].join('\n')};
   }
@@ -1207,37 +1392,58 @@ send(0x88)  # display on, minimum brightness`};
   devices.electronics_mp3_tf_16p = {
     name:'MP3-TF-16P', type:'Audio · UART 9600', preferred:pico,
     summary:'MP3 player with a microSD slot, a mono speaker amplifier and stereo DAC outputs. Two rows of eight pins on a 20.5 mm square board.',
-    connect:h=>{
-      const setup = h.pi ? (h.name==='Pi 5' ?
-        'Enable the header UART with dtoverlay=uart0-pi5 in /boot/firmware/config.txt and reboot. Check that /dev/ttyAMA0 serves pins 8 and 10. The Pi 5 debug port is separate.' :
-        'In raspi-config enable serial port hardware and disable the serial login console. Reboot and check /dev/serial0.')+
-        ' Install python3-serial and keep the UART free of console traffic.' :
-        h.nano ? 'Use SoftwareSerial on D8 (RX) and D7 (TX) through the level converter. Keep D0 and D1 free for uploading.' :
-        h.bare ? 'Use SoftwareSerial on GPIO12 (RX) and GPIO14 (TX). Keep TXD and RXD for programming.' :
-        h.esp8266 ? 'Use the ESP8266 Arduino core’s SoftwareSerial on D6 and D5. Leave the USB serial port free for uploading.' :
-        h.name==='Pico 2' ? 'Use UART0 on GP0 and GP1 in MicroPython. Keep the USB console available for testing.' :
-        'Use UART1 with RX on GPIO18 and TX on GPIO17. Keep the USB programming port free.';
-      return {
-        caution:'Use a separate regulated supply within 3.2–5.0 V. The specified 20 mA is standby current only. Playback peaks are unspecified. Check supply capacity under load. Use 3.3 V logic and keep both speaker terminals isolated from ground.',
-        blocks:[
-          block('Player supply','MP3-TF-16P',power('Regulated 4.2 V +','VCC · 1'),ground('Supply −','GND · 7')),
-          block(h.name,'MP3-TF-16P',wire(h.tx,'RX · 2'),wire(h.rx,'TX · 3'),ground(h.g,'GND · 7')),
-          block('4 Ω speaker · 3 W','MP3-TF-16P',wire('Terminal A','SPK1'),wire('Terminal B','SPK2'))
-        ],
-        steps:[
-          'Copy a quiet MP3 to /01/001.mp3 on a FAT32 microSD card up to 32 GB. Insert it with power off.',
-          'Face the metal socket up with the card opening towards you. VCC is at the top left. Use the two speaker pads on either side of GND on the left. Pages 3 and 4 reverse their names. Leave DAC_L and DAC_R open.',
-          setup,
-          'Join the grounds and cross TX to RX. Power both boards. The module may start at full volume. Wait for card detection, then run the example once at 9600 baud, 8N1. It sets volume to 5 of 30 and plays the file once.',
-          'If silent, check the card path, supply voltage during playback and TX/RX direction. Retry after startup. For an external stereo amplifier use the DAC outputs and GND instead of the speaker pair.'
-        ],
-        example:playerTest(h),
-        docs:[['MP3-TF-16P datasheet','https://make.net.za/wp-content/datasheets/MP3-TF-16P.pdf'],
-          ['Speaker load','https://make.net.za/product/mp3-player-module-mp3-tf-16p/'],
-          ...(h.pi ? [['UART setup',piDocs+'computers/configuration.html#configure-uarts']] : [])]
-      };
-    }
+    connect:h=>playerPlan(h,false)
   };
+  devices.electronics_hw104_pam8403 = {
+    name:'HW-104 · PAM8403', type:'Stereo · Analog', preferred:pico,
+    summary:'5 V Class D stereo amplifier. Use a line-level audio source. Here the controller selects tracks on an MP3-TF-16P and the player supplies both analog channels.',
+    connect:h=>playerPlan(h,true)
+  };
+
+  function playerPlan(h,stereo) {
+    const setup = h.pi ? (h.name==='Pi 5' ?
+      'Enable the header UART with dtoverlay=uart0-pi5 in /boot/firmware/config.txt and reboot. Check that /dev/ttyAMA0 serves pins 8 and 10. The Pi 5 debug port is separate.' :
+      'In raspi-config enable serial port hardware and disable the serial login console. Reboot and check /dev/serial0.')+
+      ' Install python3-serial and keep the UART free of console traffic.' :
+      h.nano ? 'Use SoftwareSerial on D8 (RX) and D7 (TX) through the level converter. Keep D0 and D1 free for uploading.' :
+      h.bare ? 'Use SoftwareSerial on GPIO12 (RX) and GPIO14 (TX). Keep TXD and RXD for programming.' :
+      h.esp8266 ? 'Use the ESP8266 Arduino core’s SoftwareSerial on D6 and D5. Leave the USB serial port free for uploading.' :
+      h.name==='Pico 2' ? 'Use UART0 on GP0 and GP1 in MicroPython. Keep the USB console available for testing.' :
+      'Use UART1 with RX on '+h.rx+' and TX on '+h.tx+'. Keep the USB programming port free.';
+    const caution='Give the player its own regulated 3.2–5.0 V supply. Its 20 mA standby rating excludes playback peaks. Use 3.3 V UART logic. ';
+    const blocks=[
+      block('Player supply','MP3-TF-16P',power('Regulated 4.2 V +','VCC · 1'),ground('Supply −','GND · 7')),
+      block(h.name,'MP3-TF-16P',wire(h.tx,'RX · 2'),wire(h.rx,'TX · 3'),ground(h.g,'GND · 7'))
+    ];
+    const steps=['Copy a quiet '+(stereo?'left/right stereo test track':'MP3')+' to /01/001.mp3 on a FAT32 microSD card up to 32 GB. Insert it with power off.',
+      'Face the metal socket up with the card opening towards you. VCC is at the top left. Join the grounds and cross TX to RX.',setup];
+    const docs=[['MP3-TF-16P datasheet','https://make.net.za/wp-content/datasheets/MP3-TF-16P.pdf'],
+      ...(h.pi ? [['UART setup',piDocs+'computers/configuration.html#configure-uarts']] : [])];
+    if (stereo) {
+      blocks.push(
+        block('HW-104','Amplifier supply',power('5V+','Regulated 5 V +'),ground('5V−','Supply −')),
+        block('HW-104','MP3-TF-16P',wire('R','DAC_R · 4'),ground('G','GND · 7'),wire('L','DAC_L · 5')),
+        block('Left speaker · 4 Ω · 3 W','HW-104',wire('+','L+'),wire('−','L−')),
+        block('Right speaker · 4 Ω · 3 W','HW-104',wire('+','R+'),wire('−','R−')));
+      steps.push(
+        'With the HW-104 chip facing up and OUT on the left, check the top right pads. The upper pad is supply − and the next is +5 V. Use a dedicated regulated 5 V supply rated for 2 A. Keep the positive rails separate.',
+        'Run short leads from DAC_R, GND and DAC_L to R, G and L. Leave SPK1 and SPK2 open. Connect each 4 Ω or 8 Ω speaker (at least 3 W) to its own + and − pair.',
+        'Power the controller and player first, then the amplifier. Run the 9600 baud example once. It sets volume to 5/30 before playback. Check each channel separately. If reversed, switch off and swap the two DAC leads.');
+      docs.push(['HW-104','https://electronicsforyou.com/product/hw-104-2x3w-mini-audio-amplifier-pam8403/'],
+        ['PAM8403 ratings','https://www.diodes.com/part/view/PAM8403'],
+        ['Speaker wiring','https://www.ktechnics.com/products/pam8403-power-audio-amplifier-board']);
+    } else {
+      blocks.push(block('4 Ω speaker · 3 W','MP3-TF-16P',wire('Terminal A','SPK1'),wire('Terminal B','SPK2')));
+      steps.push(
+        'Use the two speaker pads on either side of GND on the left. Pages 3 and 4 reverse their names. Leave DAC_L and DAC_R open.',
+        'Power both boards. The module may start at full volume. Wait for card detection, then run the example once at 9600 baud, 8N1. It sets volume to 5 of 30 and plays the file once.',
+        'If silent, check the card path, supply voltage during playback and TX/RX direction. Retry after startup. For an external stereo amplifier use the DAC outputs and GND instead of the speaker pair.');
+      docs.push(['Speaker load','https://make.net.za/product/mp3-player-module-mp3-tf-16p/']);
+    }
+    return {blocks,steps,docs,example:playerTest(h),caution:caution+(stereo ?
+      'Never join the speaker negatives or ground any speaker terminal. Both outputs are bridged. Keep GPIO and speaker-level signals off the analog inputs. The 3 W rating assumes 5 V, 4 Ω and 10% THD.' :
+      'Keep both speaker terminals isolated from ground.')};
+  }
 
   devices.electronics_usb_a_2_wire = {
     name:'USB-A power socket', type:'5 V · Power only', preferred:pico,
@@ -1286,16 +1492,25 @@ send(0x88)  # display on, minimum brightness`};
   };
   const buckDocs = ['Pololu #2851','https://www.pololu.com/product/2851'];
   const packDocs = ['LiPo safety','https://genstattu.com/blog/lipo-lithium-battery-safety-guide'];
-  function fiveVoltPath(pack) {
+  devices.electronics_usb_c_pd_trigger_dip = {
+    name:'USB-C PD Trigger · DIP', type:'USB PD · DC output', preferred:pico,
+    summary:'Three DIP switches request 5, 9, 12, 15 or 20 V from a compatible USB-C PD source. The terminal carries the negotiated voltage. No data or GPIO connection. The advertised 100 W requires a 20 V / 5 A source, a 5 A e-marked cable and a fully rated output path.',
+    connect:fiveVoltPath('dip')
+  };
+  function fiveVoltPath(input) {
+    const pack = input==='pack', dip = input==='dip';
     return h => {
       if (h.bare) return needsRegulator();
-      if (h.pi && h.amps === 5) return unsupported('This 5 V path has no USB-PD negotiation or guaranteed 5 A margin. Use the recommended Pi 5 supply.');
+      if (h.pi && h.amps === 5) return unsupported('The 5 V regulator output cannot negotiate USB PD with the Pi or guarantee a 5 A margin. Use the recommended Pi 5 supply.');
       const buck = 'D24V50F5';
-      const source = pack ? 'Fused 2S cutoff' : '12 V bench supply';
+      const source = dip ? 'PD terminal · 9 V' : pack ? 'Fused 2S cutoff' : '12 V bench supply';
       const blocks = [
         block(source,buck,power('OUT+','VIN'),ground('OUT−','GND · input')),
         block(buck,'DC meter',power('VOUT','V · red'),ground('GND · output','COM'))
       ];
+      if (dip) blocks.unshift(
+        block('PD charger','Trigger',power('USB-C cable','USB-C input')),
+        block('Trigger terminal','DC meter',power('OUT+','V · red'),ground('OUT−','COM')));
       if (pack) blocks.unshift(block('2S discharge plug','Protected harness',power('Pack +','BAT+'),ground('Pack −','BAT−')));
       if (h.pi) {
         blocks.push(block(buck,'Rated 5 V USB source adapter',power('VOUT','IN+'),ground('GND · output','IN−')),
@@ -1305,26 +1520,33 @@ send(0x88)  # display on, minimum brightness`};
       }
       return {
         supply:'Regulated 5 V via '+(h.pi?h.usb:h.dcInput),
-        caution:(pack?'Use a compatible assembled harness with a fuse close to the pack, a disconnect and a two-cell low-voltage cutoff. Never connect the pack directly to a controller. ':'')+
+        caution:(dip?'Never feed the raw PD output to the controller. Switch codes and terminal positions vary. Follow the markings on your board. Unplug USB-C before changing settings or wiring. ':pack?'Use a compatible assembled harness with a fuse close to the pack, a disconnect and a two-cell low-voltage cutoff. Never connect the pack directly to a controller. ':'')+
           'Leave EN disconnected. It is pulled toward VIN. Keep raw voltage off the GPIO and disconnect other power sources.',
         blocks,
         steps:[
+          ...(dip?[
+            'Start with the charger unplugged and the terminal unloaded. Select 9 V using the chart for your exact board. Check that the charger offers 9 V at enough current for the load and conversion losses.',
+            'Set a meter to DC volts. Connect red to the marked positive terminal and black to negative. Plug in the charger. Expect about +9 V. Stop if the sign or voltage differs. Repeat after any setting, charger or cable change.',
+            'Unplug the charger. Connect OUT+ to VIN and OUT− to input GND on the D24V50F5. Keep the controller disconnected and reapply power. Check the lowest current rating among the charger profile, cable, trigger, terminals, wiring and converter.'
+          ]:[]),
           ...(pack?['Check the label, connector polarity and current rating. The balance plug stays off the load. Remove the pack for supervised charging with a suitable 2S balance charger. Never use a 1S charger or a damaged pack.']:[]),
-          'Test the regulator first on a current-limited bench supply. Facing the components, the bottom pads read EN, VIN, GND, GND, VOUT from left to right. Both grounds are common.',
+          ...(dip?[]:['Test the regulator first on a current-limited bench supply. Facing the components, the bottom pads read EN, VIN, GND, GND, VOUT from left to right. Both grounds are common.']),
           'Measure VOUT against GND before attaching anything. Expect +5 V. Test with a dummy load matching the peak demand. Check temperature and the voltage at the far end of the cable.',
-          (pack?'Allow for input sag and converter losses. Confirm the full current path, including the cutoff, connector and cable. ':'')+
-            'At high load allow up to 1.5 V above the output. The regulator lockout cannot protect individual cells.',
+          ...(dip?[]:[(pack?'Allow for input sag and converter losses. Confirm the full current path, including the cutoff, connector and cable. ':'')+
+            'At high load allow up to 1.5 V above the output. The regulator lockout cannot protect individual cells.']),
           h.pi?'Use a compliant 5 V USB source adapter and cable rated for at least '+h.amps+' A. If voltage drops or you see a power warning, stop and use the recommended Pi supply.':
             'Power off. Unplug USB before wiring '+h.dcInput+' and '+h.g+'. Power up and check that the board boots reliably. Disconnect the regulator before attaching USB.'
         ],
-        docs:[buckDocs,...(pack?[packDocs,['JST RCY limits','https://www.jst-mfg.com/product/index.php?lang=2&series=521']]:[]),...(h.pi?[piPower]:[])]
+        docs:[...(dip?[['Module listing','https://www.amazon.de/dp/B0GZ2WSLRZ'],
+          ['Similar PD trigger · output wiring','https://shillehtek.com/blogs/shillehtek-product-manuals/pdsink-pd-decoy-pd-fast-charging-test-board-5-20v-manual']]:[]),
+          buckDocs,...(pack?[packDocs,['JST RCY limits','https://www.jst-mfg.com/product/index.php?lang=2&series=521']]:[]),...(h.pi?[piPower]:[])]
       };
     };
   }
   devices.electronics_tattu_450_2s = {
     name:'Tattu 2S', type:'LiPo · 450 mAh', preferred:pico,
     summary:'7.4 V nominal and 8.4 V fully charged. This example uses a protected discharge harness and a fixed 5 V buck. The JST RCY reference lists 3 A with 22 AWG. Verify the actual mating pair. The cell C rating is not a connector rating.',
-    connect:fiveVoltPath(true)
+    connect:fiveVoltPath('pack')
   };
   // Both ends of the bench test use the same short pulse-width pattern.
   function radioTest(h,tx) {
@@ -1526,7 +1748,7 @@ void loop() {}`};
   devices.electronics_d24v50f5 = {
     name:'D24V50F5', type:'Buck · 5 V fixed', preferred:pico,
     summary:'Step-Down Voltage Regulator D24V50F5. Fixed 5 V output from a 6–38 V input, subject to dropout. Up to 5 A typical continuous output depending on input and cooling. Two common ground pads.',
-    connect:fiveVoltPath(false)
+    connect:fiveVoltPath('bench')
   };
   function converter(name, input, source, adjustment) {
     return h=>{
@@ -1647,7 +1869,7 @@ void loop() {}`};
         plan.steps.unshift('Check the third pad down on the left with the antenna at the top. With USB power and no sensor attached, verify about 5 V between VU and G. Unplug USB before wiring. If the pad is reserved or unpowered, use a separate regulated 5 V supply for the sensor with a common ground. Never feed power into VU.');
       }
       if (!h.nano || plan.reason || plan.i2cVoltage===5) return plan;
-      if (id==='electronics_mp3_tf_16p') return nanoBus(h,plan,true);
+      if (id==='electronics_mp3_tf_16p' || id==='electronics_hw104_pam8403') return nanoBus(h,plan,true);
       if (plan.blocks.some(b=>b.rows.some(([a,b])=>a===h.sda || b===h.sda))) return nanoBus(h,plan,false);
       return plan;
     }};

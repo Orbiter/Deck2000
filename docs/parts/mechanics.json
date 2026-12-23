@@ -2,6 +2,13 @@
   "version": 1,
   "units": "mm",
   "profiles": {
+    "seat-m3-6p8": {
+      "kind": "insertSeat",
+      "diameter": 4,
+      "depth": 6.8,
+      "wallThickness": 1.6,
+      "accepts": ["insert_m3_5p7"]
+    },
     "seat-m3": {
       "kind": "insertSeat",
       "diameter": 3.8,
@@ -92,6 +99,368 @@
     }
   },
   "parts": {
+    "handle_bridge_020_084_032": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, 1],
+        "ports": {
+          "bottom-0-0": [0, -20, -16],
+          "bottom-0-1": [0, 20, -16]
+        }
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, -1],
+        "ports": {
+          "top-0-0": [0, -20, 16],
+          "top-0-1": [0, 20, 16]
+        }
+      }
+    ],
+    "plate_blank_044_034_008": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, 1],
+        "ports": {
+          "display-0-0": [-18, 0, -4],
+          "display-1-0": [18, 0, -4]
+        }
+      }
+    ],
+    "plate_inlay_dual_065_099_08": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-west-low": [-40, -10, 4],
+          "left-west-high": [-40, 10, 4],
+          "left-east-low": [-10, -10, 4],
+          "left-east-high": [-10, 10, 4],
+          "right-west-low": [10, -10, 4],
+          "right-west-high": [10, 10, 4],
+          "right-east-low": [40, -10, 4],
+          "right-east-high": [40, 10, 4]
+        }
+      }
+    ],
+    "plate_inlay_triple_065_129_08": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, -1],
+        "ports": {
+          "center-lower-west-low": [-15, -52, 4],
+          "center-lower-west-high": [-15, -32, 4],
+          "center-lower-east-low": [15, -52, 4],
+          "center-lower-east-high": [15, -32, 4],
+          "center-middle-west-low": [-15, -10, 4],
+          "center-middle-west-high": [-15, 10, 4],
+          "center-middle-east-low": [15, -10, 4],
+          "center-middle-east-high": [15, 10, 4],
+          "center-upper-west-low": [-15, 32, 4],
+          "center-upper-west-high": [-15, 52, 4],
+          "center-upper-east-low": [15, 32, 4],
+          "center-upper-east-high": [15, 52, 4]
+        }
+      }
+    ],
+    "plate_inlay_six_105_135_08": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-lower-west-low": [-40, -52, 4],
+          "left-lower-west-high": [-40, -32, 4],
+          "left-lower-east-low": [-10, -52, 4],
+          "left-lower-east-high": [-10, -32, 4],
+          "left-middle-west-low": [-40, -10, 4],
+          "left-middle-west-high": [-40, 10, 4],
+          "left-middle-east-low": [-10, -10, 4],
+          "left-middle-east-high": [-10, 10, 4],
+          "left-upper-west-low": [-40, 32, 4],
+          "left-upper-west-high": [-40, 52, 4],
+          "left-upper-east-low": [-10, 32, 4],
+          "left-upper-east-high": [-10, 52, 4],
+          "right-lower-west-low": [10, -52, 4],
+          "right-lower-west-high": [10, -32, 4],
+          "right-lower-east-low": [40, -52, 4],
+          "right-lower-east-high": [40, -32, 4],
+          "right-middle-west-low": [10, -10, 4],
+          "right-middle-west-high": [10, 10, 4],
+          "right-middle-east-low": [40, -10, 4],
+          "right-middle-east-high": [40, 10, 4],
+          "right-upper-west-low": [10, 32, 4],
+          "right-upper-west-high": [10, 52, 4],
+          "right-upper-east-low": [40, 32, 4],
+          "right-upper-east-high": [40, 52, 4]
+        }
+      }
+    ],
+    "plate_inlay_sonar_065_099_08": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-west-low": [-43, -24, 4],
+          "left-west-high": [-43, -4, 4],
+          "left-east-low": [-13, -24, 4],
+          "left-east-high": [-13, -4, 4],
+          "right-west-low": [13, -24, 4],
+          "right-west-high": [13, -4, 4],
+          "right-east-low": [43, -24, 4],
+          "right-east-high": [43, -4, 4]
+        }
+      }
+    ],
+    "plate_inlay_grid_065_099_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "grid-0-0": [-40, -20, 1.5],
+          "grid-0-1": [-40, -10, 1.5],
+          "grid-0-2": [-40, 0, 1.5],
+          "grid-0-3": [-40, 10, 1.5],
+          "grid-0-4": [-40, 20, 1.5],
+          "grid-1-0": [-30, -20, 1.5],
+          "grid-1-4": [-30, 20, 1.5],
+          "grid-2-1": [-20, -10, 1.5],
+          "grid-2-2": [-20, 0, 1.5],
+          "grid-2-3": [-20, 10, 1.5],
+          "grid-3-0": [-10, -20, 1.5],
+          "grid-3-4": [-10, 20, 1.5],
+          "grid-4-0": [0, -20, 1.5],
+          "grid-4-1": [0, -10, 1.5],
+          "grid-4-2": [0, 0, 1.5],
+          "grid-4-3": [0, 10, 1.5],
+          "grid-4-4": [0, 20, 1.5],
+          "grid-5-0": [10, -20, 1.5],
+          "grid-5-4": [10, 20, 1.5],
+          "grid-6-1": [20, -10, 1.5],
+          "grid-6-2": [20, 0, 1.5],
+          "grid-6-3": [20, 10, 1.5],
+          "grid-7-0": [30, -20, 1.5],
+          "grid-7-4": [30, 20, 1.5],
+          "grid-8-0": [40, -20, 1.5],
+          "grid-8-1": [40, -10, 1.5],
+          "grid-8-2": [40, 0, 1.5],
+          "grid-8-3": [40, 10, 1.5],
+          "grid-8-4": [40, 20, 1.5]
+        }
+      }
+    ],
+    "frame-r_inlay_080_120_05": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-low": [-55, -35, -0.5],
+          "left-bottom": [-55, -25, -0.5],
+          "left-tie": [-55, 25, -0.5],
+          "left-top": [-55, 35, -0.5],
+          "right-low": [55, -35, -0.5],
+          "right-bottom": [55, -25, -0.5],
+          "right-tie": [55, 25, -0.5],
+          "right-top": [55, 35, -0.5]
+        }
+      }
+    ],
+    "plate_end_050_080_008": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, -1],
+        "ports": {
+          "cap-a": [-10, 35, 4],
+          "cap-b": [10, 35, 4]
+        }
+      },
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [0, 0, -1],
+        "ports": {
+          "center-tie": [0, 25, -2],
+          "left-low": [-20, -35, -2],
+          "left-bottom": [-20, -25, -2],
+          "left-top": [-20, 25, -2],
+          "left-tie": [-10, 25, -2],
+          "right-low": [20, -35, -2],
+          "right-bottom": [20, -25, -2],
+          "right-top": [20, 25, -2],
+          "right-tie": [10, 25, -2]
+        }
+      }
+    ],
+    "glide_front_080_013_018": [
+      {
+        "profile": "pass-m3-4mm",
+        "inward": [0, -1, 0],
+        "ports": {
+          "left": [-35, -2.5, -4],
+          "right": [35, -2.5, -4]
+        }
+      }
+    ],
+    "connector_edge_050_030_013": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [1, 0, 0],
+        "ports": {
+          "side-0": [-25, -10, 1.5],
+          "side-1": [-25, 0, 1.5],
+          "side-2": [-25, 10, 1.5]
+        }
+      }
+    ],
+    "strut_holes-b_nut-f_030_10_10": [
+      {
+        "profile": "seat-m3",
+        "inward": [1, 0, 0],
+        "ports": {
+          "xp-1": [-5, 0, -10],
+          "xp-2": [-5, 0, 0],
+          "xp-3": [-5, 0, 10]
+        }
+      }
+    ],
+    "frame-t_holes-a_080_150_10": [
+      {
+        "profile": "seat-m3-d4",
+        "inward": [1, 0, 0],
+        "ports": {
+          "left-25": [-40, -50, -1.5],
+          "left-35": [-40, -40, -1.5],
+          "left-45": [-40, -30, -1.5],
+          "left-55": [-40, -20, -1.5],
+          "left-65": [-40, -10, -1.5],
+          "left-75": [-40, 0, -1.5],
+          "left-85": [-40, 10, -1.5],
+          "left-95": [-40, 20, -1.5],
+          "left-105": [-40, 30, -1.5],
+          "left-115": [-40, 40, -1.5],
+          "left-125": [-40, 50, -1.5]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [-1, 0, 0],
+        "ports": {
+          "right-25": [40, -50, -1.5],
+          "right-35": [40, -40, -1.5],
+          "right-45": [40, -30, -1.5],
+          "right-55": [40, -20, -1.5],
+          "right-65": [40, -10, -1.5],
+          "right-75": [40, 0, -1.5],
+          "right-85": [40, 10, -1.5],
+          "right-95": [40, 20, -1.5],
+          "right-105": [40, 30, -1.5],
+          "right-115": [40, 40, -1.5],
+          "right-125": [40, 50, -1.5]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [0, 1, 0],
+        "ports": {
+          "front-25": [-15, -75, -1.5],
+          "front-55": [15, -75, -1.5]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [0, -1, 0],
+        "ports": {
+          "rear-25": [-15, 75, -1.5],
+          "rear-55": [15, 75, -1.5]
+        }
+      }
+    ],
+    "frame-t_holes-a_120_150_10": [
+      {
+        "profile": "seat-m3-d4",
+        "inward": [1, 0, 0],
+        "ports": {
+          "left-25": [-60, -50, -1.5],
+          "left-35": [-60, -40, -1.5],
+          "left-45": [-60, -30, -1.5],
+          "left-55": [-60, -20, -1.5],
+          "left-65": [-60, -10, -1.5],
+          "left-75": [-60, 0, -1.5],
+          "left-85": [-60, 10, -1.5],
+          "left-95": [-60, 20, -1.5],
+          "left-105": [-60, 30, -1.5],
+          "left-115": [-60, 40, -1.5],
+          "left-125": [-60, 50, -1.5]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [-1, 0, 0],
+        "ports": {
+          "right-25": [60, -50, -1.5],
+          "right-35": [60, -40, -1.5],
+          "right-45": [60, -30, -1.5],
+          "right-55": [60, -20, -1.5],
+          "right-65": [60, -10, -1.5],
+          "right-75": [60, 0, -1.5],
+          "right-85": [60, 10, -1.5],
+          "right-95": [60, 20, -1.5],
+          "right-105": [60, 30, -1.5],
+          "right-115": [60, 40, -1.5],
+          "right-125": [60, 50, -1.5]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [0, 1, 0],
+        "ports": {
+          "front-45": [-15, -75, -1.5],
+          "front-75": [15, -75, -1.5]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [0, -1, 0],
+        "ports": {
+          "rear-45": [-15, 75, -1.5],
+          "rear-75": [15, 75, -1.5]
+        }
+      }
+    ],
+    "frame-b_holes-a_120_150_10": [
+      {
+        "profile": "seat-m3-d4",
+        "inward": [1, 0, 0],
+        "ports": {
+          "left-25": [-60, -50, -1.5],
+          "left-35": [-60, -40, -1.5],
+          "left-45": [-60, -30, -1.5],
+          "left-55": [-60, -20, -1.5],
+          "left-65": [-60, -10, -1.5],
+          "left-75": [-60, 0, -1.5],
+          "left-85": [-60, 10, -1.5],
+          "left-95": [-60, 20, -1.5],
+          "left-105": [-60, 30, -1.5],
+          "left-115": [-60, 40, -1.5],
+          "left-125": [-60, 50, -1.5]
+        }
+      },
+      {
+        "profile": "seat-m3-d4",
+        "inward": [-1, 0, 0],
+        "ports": {
+          "right-25": [60, -50, -1.5],
+          "right-35": [60, -40, -1.5],
+          "right-45": [60, -30, -1.5],
+          "right-55": [60, -20, -1.5],
+          "right-65": [60, -10, -1.5],
+          "right-75": [60, 0, -1.5],
+          "right-85": [60, 10, -1.5],
+          "right-95": [60, 20, -1.5],
+          "right-105": [60, 30, -1.5],
+          "right-115": [60, 40, -1.5],
+          "right-125": [60, 50, -1.5]
+        }
+      }
+    ],
     "connector_hex-60_036_040_03": [
       {
         "profile": "pass-m3",
@@ -159,7 +528,19 @@
         "left-low": [-47.0, 1.5, -22.0],
         "left-high": [-47.0, 1.5, 22.0],
         "right-low": [47.0, 1.5, -22.0],
-        "right-high": [47.0, 1.5, 22.0]
+        "right-high": [47.0, 1.5, 22.0],
+        "grid-0-0": [-40, 1.5, -10],
+        "grid-0-1": [-40, 1.5, 0],
+        "grid-0-2": [-40, 1.5, 10],
+        "grid-1-0": [-20, 1.5, -10],
+        "grid-1-1": [-20, 1.5, 0],
+        "grid-1-2": [-20, 1.5, 10],
+        "grid-2-0": [20, 1.5, -10],
+        "grid-2-1": [20, 1.5, 0],
+        "grid-2-2": [20, 1.5, 10],
+        "grid-3-0": [40, 1.5, -10],
+        "grid-3-1": [40, 1.5, 0],
+        "grid-3-2": [40, 1.5, 10]
       }
     }],
     "chick_breast_100_098_48": [
@@ -174,16 +555,16 @@
         }
       }
     ],
-    "rail_side_150_015_006": [
+    "rail_side_150_015_008": [
       {
         "profile": "pass-m3-4mm",
         "inward": [0, 0, -1],
-        "ports": {"left": [-70, -2.5, 1], "right": [70, -2.5, 1]}
+        "ports": {"left": [-70, -2.5, 0], "right": [70, -2.5, 0]}
       },
       {
-        "profile": "seat-m3-5mm",
+        "profile": "seat-m3-6p8",
         "inward": [0, 0, 1],
-        "ports": {"a": [-40, 3.5, -3], "b": [0, 3.5, -3], "c": [40, 3.5, -3]}
+        "ports": {"a": [-40, 3.5, -4], "b": [0, 3.5, -4], "c": [40, 3.5, -4]}
       }
     ],
     "plate_face-a_rim-a_080_100": [
@@ -262,60 +643,98 @@
         }
       }
     ],
-    "plate_face-a_vent_040_080_02": [
+    "plate_face-c_vent_040_080_02": [
       {
         "profile": "pass-m3-2mm",
         "inward": [0, 0, -1],
-        "ports": {"high": [-35, 15, 1], "low": [35, -15, 1]}
+        "ports": {
+          "high": [-35, 15, 1],
+          "low": [35, -15, 1],
+          "high-right": [35, 15, 1],
+          "low-left": [-35, -15, 1]
+        }
       },
       {
         "profile": "pass-m3-2mm",
         "inward": [0, 0, 1],
-        "ports": {"high-back": [-35, 15, -1], "low-back": [35, -15, -1]}
+        "ports": {
+          "high-back": [-35, 15, -1],
+          "low-back": [35, -15, -1],
+          "high-right-back": [35, 15, -1],
+          "low-left-back": [-35, -15, -1]
+        }
       }
     ],
     "plate_face-a_usb_040_080_02": [
       {
         "profile": "pass-m3-2mm",
         "inward": [0, 0, -1],
-        "ports": {"high": [35, 15, 1], "low": [-35, -15, 1]}
+        "ports": {
+          "high": [35, 15, 1],
+          "low": [-35, -15, 1],
+          "low-right": [35, -15, 1]
+        }
       }
     ],
-    "plate_face-a_vent_040_060_02": [
+    "plate_face-c_vent_040_070_02": [
       {
         "profile": "pass-m3-2mm",
         "inward": [0, 0, -1],
-        "ports": {"low-a": [-25, -15, 1], "low-b": [25, -15, 1]}
+        "ports": {
+          "low-a": [-30, -15, 1],
+          "low-b": [30, -15, 1],
+          "high-a": [-30, 15, 1],
+          "high-b": [30, 15, 1]
+        }
+      }
+    ],
+    "plate_face-c_vent_040_060_02": [
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [0, 0, -1],
+        "ports": {
+          "low-a": [-25, -15, 1],
+          "low-b": [25, -15, 1],
+          "high-a": [-25, 15, 1],
+          "high-b": [25, 15, 1]
+        }
       }
     ],
     "plate_face-a_cable_040_060_02": [
       {
         "profile": "pass-m3-2mm",
         "inward": [0, 0, -1],
-        "ports": {"low-a": [-25, -15, 1], "low-b": [25, -15, 1]}
-      }
-    ],
-    "plate_face-a_vent_040_220_02": [
-      {
-        "profile": "pass-m3-2mm",
-        "inward": [0, 0, -1],
         "ports": {
-          "high-a": [-105, 15, 1],
-          "high-b": [105, 15, 1],
-          "low-a": [-55, -15, 1],
-          "low-b": [55, -15, 1]
+          "low-a": [-25, -15, 1],
+          "low-b": [25, -15, 1],
+          "high-a": [-25, 15, 1],
+          "high-b": [25, 15, 1]
         }
       }
     ],
-    "plate_face-a_usb_040_220_02": [
+    "plate_face-c_vent_040_110_02": [
       {
         "profile": "pass-m3-2mm",
         "inward": [0, 0, -1],
         "ports": {
-          "high-a": [-105, 15, 1],
-          "high-b": [105, 15, 1],
-          "low-a": [-35, -15, 1],
-          "low-b": [45, -15, 1]
+          "high": [-50, 15, 1],
+          "low": [0, -15, 1],
+          "high-center": [0, 15, 1],
+          "high-right": [50, 15, 1],
+          "low-left": [-50, -15, 1],
+          "low-right": [50, -15, 1]
+        }
+      },
+      {
+        "profile": "pass-m3-2mm",
+        "inward": [0, 0, 1],
+        "ports": {
+          "high-back": [-50, 15, -1],
+          "low-back": [0, -15, -1],
+          "high-center-back": [0, 15, -1],
+          "high-right-back": [50, 15, -1],
+          "low-left-back": [-50, -15, -1],
+          "low-right-back": [50, -15, -1]
         }
       }
     ],
@@ -443,59 +862,59 @@
         "ports": {"a": [-10, 0, -0.5], "b": [10, 0, -0.5]}
       }
     ],
-    "plate_sonar_080_050_007": [
+    "plate_sonar_080_050_008": [
       {
-        "profile": "seat-m3-5mm",
+        "profile": "seat-m3-6p8",
         "inward": [0, 0, -1],
         "ports": {
-          "left-a": [-30, 20, 2.5],
-          "left-b": [-10, 20, 2.5],
-          "right-a": [10, 20, 2.5],
-          "right-b": [30, 20, 2.5]
+          "left-a": [-25, 20, 4],
+          "left-b": [-5, 20, 4],
+          "right-a": [5, 20, 4],
+          "right-b": [25, 20, 4]
         }
       },
       {
         "profile": "pass-m3-2mm",
         "inward": [0, 0, -1],
         "ports": {
-          "left-5": [-35, -20, -1.5],
-          "left-25": [-35, 0, -1.5],
-          "left-35": [-35, 10, -1.5],
-          "right-5": [35, -20, -1.5],
-          "right-25": [35, 0, -1.5],
-          "right-35": [35, 10, -1.5]
+          "left-5": [-35, -20, -2],
+          "left-25": [-35, 0, -2],
+          "left-35": [-35, 10, -2],
+          "right-5": [35, -20, -2],
+          "right-25": [35, 0, -2],
+          "right-35": [35, 10, -2]
         }
       }
     ],
-    "plate_switch_080_050_006": [
+    "plate_switch_080_050_008": [
       {
-        "profile": "seat-m3-5mm",
+        "profile": "seat-m3-6p8",
         "inward": [0, 0, -1],
         "ports": {
-          "left-a": [-30, 20, 3],
-          "left-b": [-10, 20, 3],
-          "right-a": [10, 20, 3],
-          "right-b": [30, 20, 3]
+          "left-a": [-25, 20, 4],
+          "left-b": [-5, 20, 4],
+          "right-a": [5, 20, 4],
+          "right-b": [25, 20, 4]
         }
       },
       {
         "profile": "pass-m3-2mm",
         "inward": [0, 0, -1],
         "ports": {
-          "left-5": [-35, -20, -1],
-          "left-25": [-35, 0, -1],
-          "left-35": [-35, 10, -1],
-          "right-5": [35, -20, -1],
-          "right-25": [35, 0, -1],
-          "right-35": [35, 10, -1]
+          "left-5": [-35, -20, -2],
+          "left-25": [-35, 0, -2],
+          "left-35": [-35, 10, -2],
+          "right-5": [35, -20, -2],
+          "right-25": [35, 0, -2],
+          "right-35": [35, 10, -2]
         }
       }
     ],
     "plate_end_060_080_008": [
       {
-        "profile": "seat-m3-5mm",
+        "profile": "seat-m3-6p8",
         "inward": [0, 0, -1],
-        "ports": {"cap-a": [-10, 35, 2], "cap-b": [10, 35, 2]}
+        "ports": {"cap-a": [-10, 35, 4], "cap-b": [10, 35, 4]}
       },
       {
         "profile": "pass-m3-2mm",
@@ -866,6 +1285,18 @@
         }
       }
     ],
+    "plate_face-c_vent_030_040_03": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "front-left": [-10, -15, 1.5],
+          "front-right": [10, -15, 1.5],
+          "rear-left": [-10, 15, 1.5],
+          "rear-right": [10, 15, 1.5]
+        }
+      }
+    ],
     "mount_kcd1_030_040_03": [
       {
         "profile": "pass-m3",
@@ -877,6 +1308,18 @@
           "rear-left": [-10, 15, 1.5],
           "rear-center": [0, 15, 1.5],
           "rear-right": [10, 15, 1.5]
+        }
+      }
+    ],
+    "mount_n20_corner_043_040_023": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, 1],
+        "ports": {
+          "low-a": [-16.5, -15, -11.5],
+          "low-b": [-6.5, -15, -11.5],
+          "high-a": [-16.5, 15, -11.5],
+          "high-b": [-6.5, 15, -11.5]
         }
       }
     ],

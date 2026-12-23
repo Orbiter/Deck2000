@@ -89,14 +89,31 @@ const DeckMounts = (() => {
       seats.forEach((seat,i) => add(onMount ? 'mountSeat' : 'deviceSeat',
         seats.length > 1 ? label+' · '+(i+1) : label,vector(...seat),seatNormal));
     }
-    if (onMount || part.startsWith('connector_hex-')) {
+    const edgeConnector = part === 'connector_edge_050_030_013';
+    if (onMount || part.startsWith('connector_hex-') || edgeConnector) {
       for (const group of library?.parts[part] || []) {
-        if (group.profile !== 'pass-m3') continue;
+        if (group.profile !== (edgeConnector ? 'pass-m3-2mm' : 'pass-m3')) continue;
         const direction = vector(...group.inward);
         for (const [id,entry] of Object.entries(group.ports)) {
           const exit = vector(...entry).addScaledVector(direction,library.profiles[group.profile].depth);
           add('adapterHole',id,exit,direction);
         }
+      }
+    }
+    // The slot endpoints locate accessories, without declaring threads in a slot.
+    if (edgeConnector) {
+      for (const [x,y] of [[20,-10],[20,0],[20,10],[40,0]]) {
+        for (const span of [36,40]) {
+          const position = vector(x-23+(40-span)/2,y,-6.5);
+          add('shelf'+span,span+' mm · '+y,position,unit(2,-1));
+        }
+      }
+    }
+    const bridge = part === 'handle_bridge_020_084_032';
+    if (bridge || part === 'mount_ssd1306_044_034_020' || part === 'plate_blank_044_034_008') {
+      for (const sign of signs) {
+        const pos = bridge ? vector(0,20*sign,-16) : vector(18*sign,0,-c/2);
+        add(bridge ? 'base40' : 'base36',sign<0?'Base A':'Base B',pos,unit(2,-1));
       }
     }
     if (placement?.kind === 'guard') {
@@ -201,6 +218,22 @@ const DeckMounts = (() => {
         edge.direction = body.axes[0];
         edge.span = 192;
       }
+    } else if (Object.hasOwn(frameInlays,part)) {
+      add('glueSeat','Cover plate ledge',vector(0,0,frameInlays[part].ledge-c/2),unit(2));
+    } else if (part.startsWith('plate_inlay_')) {
+      // A raised inlay bears on its flat back. Thin carriers can be flipped.
+      for (const sign of c===3 ? signs : [-1]) {
+        add('glueFace',sign < 0 ? 'Glue face A' : 'Glue face B',unit(2,sign*c/2),unit(2,sign));
+      }
+      for (const group of library?.parts[part] || []) {
+        if (group.profile !== 'seat-m3-6p8') continue;
+        for (const [id,entry] of Object.entries(group.ports))
+          add('insertSeat',id,vector(...entry),vector(...group.inward).negate());
+      }
+      if (part==='plate_inlay_slots_065_129_03') {
+        for (const x of [-14,-13,13,14]) for (const y of [-20,20])
+          add('shelf40','Bridge · '+x+' mm',vector(x,y,c/2),unit(2));
+      }
     } else if (part === 'plate_105_085_03') {
       for (const axis of [0,1]) for (const s of signs) {
         const normal = unit(axis,s);
@@ -219,13 +252,15 @@ const DeckMounts = (() => {
       for (const x of signs) for (const y of signs) {
         add('blade',(y<0?'Front':'Rear') + (x<0?' · A':' · B'),vector(x*a/2,y*(b/2-5),0),unit(0,x));
       }
-    } else if (part.startsWith('handle_')) {
+    } else if (part.startsWith('handle_') && !bridge) {
       const axis = a === 80 ? 0 : 2;
       const side = a === 80 ? -1 : 1;
       for (const s of signs) {
         add('grip',s<0?'Base A':'Base B',unit(axis,s*(a/2-5)).setY(side*b/2),unit(1,side));
       }
     } else if (part === 'plate_face_vent_060_150_10') {
+      for (const x of signs) for (const y of signs)
+        add('shelf36','36 mm instrument',vector(18*x,46*y,-2),unit(2));
       for (const x of signs) for (const y of signs) {
         add('end','Strut ' + (y<0?'A':'B') + (x<0?' · left':' · right'),
           vector(x*a/2,y*(b/2-5),0),unit(0,x));
@@ -239,7 +274,7 @@ const DeckMounts = (() => {
           if (group.profile !== 'pass-m3-2mm') continue;
           const inward = vector(...group.inward);
           for (const [id,entry] of Object.entries(group.ports))
-            add('panel',id,vector(...entry).addScaledVector(inward,2),inward);
+            add('panel',id,vector(...entry).addScaledVector(inward,2),inward).clearance = true;
         }
         return body;
       }
@@ -261,11 +296,18 @@ const DeckMounts = (() => {
       body.centers = [world(vector(-6,sign*6,0))];
       // The locating feature is 12 mm from each edge. The rail is 5 mm in.
       add('corner','Corner seat',vector(-13,sign*13,-c/2),unit(2,-1));
-    } else if (/^frame-[bt]_/.test(part)) {
+    } else if (/^frame-[bt]_holes-[ab]_/.test(part)) {
       body.stack = part.startsWith('frame-t') ? 'Socket' : 'Foot';
       body.centers = [];
       for (const x of signs) for (const y of signs) {
         body.centers.push(world(vector(x*(a/2-12),y*(b/2-12),0)));
+      }
+      if (showInsertSeats) {
+        for (const group of library?.parts[part] || []) {
+          if (group.profile !== 'seat-m3-d4') continue;
+          for (const [id,entry] of Object.entries(group.ports))
+            add('insertSeat',id,vector(...entry),vector(...group.inward).negate());
+        }
       }
       // Modeled feet and sockets shift the centered mesh pivot.
       for (const y of signs) for (let d=5;d<a;d+=10) {
@@ -363,10 +405,20 @@ const DeckMounts = (() => {
     end:['end','rail'], blade:['rail'], grip:['end','rail','handleSeat','panelSeat'], corner:['rail'],
     pad:['joint'], bay:['baySeat'], fan:['frame','grille'], panel:['end','rail','panelSeat'],
     bracket:['rail'], edge:['groove'], deviceSeat:['mountSeat'], socket:['shaft'], guard:['guardSeat'],
-    adapterHole:['insertSeat']
+    adapterHole:['insertSeat'], base36:['shelf36'], base40:['shelf40']
   };
   function compatible(a,b) {
     if (a.body === b.body || !opposite(a.normal,b.normal)) return false;
+    if (a.kind === 'glueSeat' || b.kind === 'glueSeat') {
+      const [seat,face] = a.kind === 'glueSeat' ? [a,b] : [b,a];
+      return face.kind === 'glueFace' && frameInlays[seat.body.item.part].plates.includes(face.body.item.part) &&
+        parallel(seat.body.axes[0],face.body.axes[0]);
+    }
+    // Only measured panel bores can seat on the side of a frame.
+    if ((a.clearance && b.kind==='insertSeat') || (b.clearance && a.kind==='insertSeat')) {
+      const seat = a.clearance ? b : a;
+      return !!seat.body.stack && Math.abs(seat.normal.x)>.999999;
+    }
     if (!mates[a.kind]?.includes(b.kind) && !mates[b.kind]?.includes(a.kind)) return false;
     if (a.kind === 'grip' || b.kind === 'grip') {
       const [grip,seat] = a.kind === 'grip' ? [a,b] : [b,a];
@@ -424,10 +476,28 @@ const DeckMounts = (() => {
         } else if (!mounts.has(option.mount)) mounts.set(option.mount,{...placement,...option,driver});
       }
     }
-    const showInsertSeats = items.some(item => !item.variant && (mounts.has(item.part) || item.part?.startsWith('connector_hex-')) &&
-      library?.parts[item.part]?.some(group => group.profile === 'pass-m3'));
+    const showInsertSeats = items.some(item => !item.variant && (item.part === 'connector_edge_050_030_013' ||
+      (item.part?.startsWith('plate_face-') && library?.parts[item.part]?.some(group => group.profile==='pass-m3-2mm')) ||
+      ((mounts.has(item.part) || item.part?.startsWith('connector_hex-')) &&
+        library?.parts[item.part]?.some(group => group.profile === 'pass-m3'))));
     const bodies = items.map(item => describe(item,library,item.helper ?
       references?.[item.helper]?.placement : !item.variant && mounts.get(item.part),showInsertSeats,boardSeats.get(item.part)?.values()));
+    // A mobile base can use the recessed face up to keep the feet clear
+    // of the ground. Require matching motor plates on opposite side rails.
+    const drives = bodies.filter(b=>
+      (b.item.part==='mount_n20_030_030_03' && b.axes[1].z>.999999) ||
+      (b.item.part==='mount_n20_corner_043_040_023' && Math.abs(b.axes[1].z)>.999999));
+    for (const base of bodies.filter(b=>b.stack==='Foot' && b.axes[2].z>.999999)) {
+      const seats = base.points.filter(p=>p.kind==='insertSeat');
+      const mounted = drives.filter(d=>d.points.filter(p=>p.kind==='adapterHole' &&
+        seats.some(q=>same(q.position,p.position) && compatible(p,q))).length>=2);
+      if (!mounted.some(d=>mounted.some(e=>opposite(d.axes[2],e.axes[2])))) continue;
+      base.invertedDriveFloor = true;
+      for (const point of base.points.filter(p=>p.kind==='rail')) {
+        point.position.addScaledVector(base.axes[2],10);
+        point.normal.negate();
+      }
+    }
     sideBays(bodies);
     const current = bodies.find(b => b.item.id === selected);
     const points = bodies.flatMap(b => b.points).concat(joints(bodies));
@@ -485,6 +555,33 @@ const DeckMounts = (() => {
     const stacks = bodies.filter(b => b.stack);
     const bolted = new Set(connections.flatMap(c => [c.through.instance,c.seat.instance]));
     const boxes = [];
+    // Bonded faces are supported without a screw or a rail station.
+    // Test the footprint and plane in local coordinates, even on a rotated tray.
+    function onFace(point,host,x,y,z) {
+      const delta = point.clone().sub(host.center);
+      return Math.abs(delta.dot(host.axes[0]))<=x+tolerance &&
+        Math.abs(delta.dot(host.axes[1]))<=y+tolerance &&
+        Math.abs(Math.abs(delta.dot(host.axes[2]))-z)<tolerance;
+    }
+    const gridSupports = new Set();
+    const trays = new Set();
+    for (const grid of bodies.filter(b=>b.item.part==='plate_inlay_grid_065_099_03')) {
+      for (const rail of bodies.filter(b=>b.rail && parallel(b.rail,grid.axes[2]))) {
+        // A 10 mm post can straddle the edge. Require at least 3 mm overlap.
+        if (rail.points.some(p=>p.kind==='end' && onFace(p.position,grid,51.5,34.5,1.5) &&
+            p.normal.dot(grid.center.clone().sub(p.position))>0)) {
+          gridSupports.add(rail);
+          trays.add(grid);
+        }
+      }
+    }
+    function bondedPad(pad) {
+      if (pad.item.part!=='connector_pad_25_10_03') return false;
+      const touches = (id,x,y,z) => bodies.some(host => host.item.part===id &&
+        parallel(pad.axes[2],host.axes[2]) && onFace(pad.center,host,x,y,z));
+      return touches('plate_inlay_grid_065_099_03',44.5,27.5,3) ||
+        (touches('frame-c_holes-a_080_150_10',40,70,6.5) && touches('plate_face_vent_060_150_10',30,70,6.5));
+    }
     for (const b of bodies) {
       const {item,axes,points} = b;
       const warn = message => issues.push({id:item.id,message});
@@ -492,6 +589,9 @@ const DeckMounts = (() => {
       if (points.some(p => p.kind === 'hardware'))
         warn('Loose hardware. Use Fasteners on a connector or strut to create a joint.');
       if (conflicts.has(b)) warn('Another component already uses this mounting point.');
+      if (points.some(p => p.kind === 'glueFace') && !linked('glueFace').length &&
+          !trays.has(b))
+        warn('Center the plate on the ledge of its matching generic frame.');
       if (points.some(p => p.kind === 'edge' && !occupied.has(p)))
         warn('Align the panel edges with the matching grooves.');
       if (points.some(p => p.kind === 'bracket') && new Set(linked('bracket').map(p => occupied.get(p).body)).size < 2)
@@ -503,16 +603,17 @@ const DeckMounts = (() => {
       // A side wall or an inner row of screws can miss all four nominal
       // front panel contacts. A resolved fastening verifies the actual seat.
       if (b.face) {
-        if (!vertical(axes[1])) warn('Stand the panel upright.');
+        if (Math.abs(axes[2].z)>tolerance) warn('Stand the panel upright.');
         else if (!bolted.has(item.id) && !linked('panel').length) warn('Seat the faceplate against the frame.');
       }
       if (b.stack) {
         const top = b.stack === 'Socket';
-        if (axes[2].z*(top ? 1 : -1)<.999999) warn(top ? 'Point the socket up.' : 'Point the foot down.');
+        if (!b.invertedDriveFloor && axes[2].z*(top ? 1 : -1)<.999999) warn(top ? 'Point the socket up.' : 'Point the foot down.');
         if (points.some(p => p.kind === 'corner') && !linked('corner').length) warn('Seat the corner on the rack.');
         const peers = stacks.filter(other => other.stack !== b.stack);
-        // A bolted floor can stand on its feet without a second rack.
-        const standalone = !top && !peers.length && bolted.has(item.id);
+        // A floor with a freestanding cover has no matching stack sockets.
+        const posts = new Set(linked('rail').map(p=>occupied.get(p).body).filter(r=>r.rail && vertical(r.rail)));
+        const standalone = !top && !peers.length && (bolted.has(item.id) || posts.size>=4);
         if (!standalone && b.centers.some(p => !peers.some(other => other.centers.some(q =>
           Math.hypot(p.x-q.x,p.y-q.y)<tolerance)))) {
           warn('Align foot and socket centers in XY. Mount feet below the rack and sockets on top.');
@@ -521,7 +622,7 @@ const DeckMounts = (() => {
       if (b.pad) {
         // A flat pad can also bridge two distinct bodies via its real bores.
         const seats = new Set(connections.filter(c=>c.through.instance===item.id).map(c=>c.seat.instance));
-        if (!linked('pad').length && seats.size < 2) warn('Center the pad across two joined rail ends.');
+        if (!linked('pad').length && seats.size < 2 && !bondedPad(b)) warn('Center the pad across two joined rail ends.');
         if (b.lip && bodies.some(other => other.rail) && b.lip.dot(mid.clone().sub(b.center)) < -tolerance)
           warn('Turn the raised lip toward the inside to keep the front clear.');
       }
@@ -537,7 +638,7 @@ const DeckMounts = (() => {
         warn('Seat the grille on an exposed fan face.');
       if (bayFan && !framed && (!parallel(axes[2],unit(0)) || linked('bay').length < 2))
         warn('Fit the 60 mm fan in a side bay or on its side frame.');
-      if (b.rail && !points.some(p => occupied.has(p)))
+      if (b.rail && !gridSupports.has(b) && !points.some(p => occupied.has(p)))
         warn('This strut has no matching contact. Check the rail ends and stations.');
       if (b.rail && axes.every(v => axisName(v))) {
         const half = vector();

@@ -4,9 +4,66 @@
 // metadata, available downloads and an optional set of placed mesh layers.
 const DeckCatalog = (() => {
   function dimensions(id) {
-    const suffix = id.match(/(?:_\d+)+$/)?.[0];
-    return suffix ? suffix.slice(1).split('_').map(Number).join(' × ') + ' mm' : '';
+    const suffix = id.match(/(?:_\d+(?:p\d+)?)+$/)?.[0];
+    return suffix ? suffix.slice(1).split('_').map(n => Number(n.replace('p','.'))).join(' × ') + ' mm' : '';
   }
+
+  // The facet is independent of the file ID. Older designs keep the IDs
+  // used by downloads, joint definitions, helper mounts and saved assemblies.
+  const customPrints = {
+    decor_rat_046_016_002:'RAT-01 · RAT lettering',
+    decor_digits_027_016_002:'RAT-01 · 01 numerals',
+
+    mount_deck9_side_040_160_019:'Deck 9 · Side rail',
+    mount_deck9_tray_192_145_03:'Deck 9 · Electronics tray',
+    'plate_face-a_pi_040_150_074':'Deck 9 · Raspberry Pi side panel',
+    'plate_face-a_v8_040_150_066':'Deck 9 · V8 battery side panel',
+
+    chick_bill_031_020_11:'PIP · Upper bill',
+    chick_breast_100_098_48:'PIP · Sensor and electronics housing',
+    chick_cam_023_004_28:'PIP · Linear cam',
+    chick_cam_025_004_30:'PIP · Variable-pitch cam',
+    chick_carrier_116_102_73:'PIP · Motor deck',
+    chick_cover_113_003_87:'PIP · Rear cover',
+    chick_cradle_069_032_29:'PIP · Battery cradle',
+    chick_cradle_069_032_43:'PIP · Lowered battery cradle',
+    chick_crest_030_043_24:'PIP · Crest',
+    chick_foot_042_076_50:'PIP · Rocker foot',
+    chick_helmet_114_086_88:'PIP · Head shell',
+    chick_jaw_027_057_07:'PIP · Lower bill and linkage',
+    chick_slider_082_012_17:'PIP · Foot crosshead',
+    chick_wing_027_043_44:'PIP · Reversible wing',
+    chick_yoke_052_048_31:'PIP · Head yoke',
+    decor_pip_026_009_02:'PIP · Nameplate',
+
+    mount_rds3218_grip_fixed_060_030_112:'RDS3218 gripper · Fixed jaw',
+    mount_rds3218_grip_moving_042_030_045:'RDS3218 gripper · Moving jaw'
+  };
+
+  // Standard display name followed by former labels for search and saved filters.
+  const sharedParts = {
+    mount_vl53l0x_040_020_03:['VL53L0X · LiDAR grille tile'],
+    'plate_face-c_vent_030_040_03':['Vent plate · 20 × 30 mm centers'],
+    plate_end_050_080_008:['50 mm end plate · Captive M3 latch'],
+    plate_end_060_080_008:['End plate · Captive M3 latch','RAT-01 · End tile'],
+    plate_sonar_080_050_008:['HC-SR04 · Sonar end plate','RAT-01 · Sonar mask'],
+    plate_switch_080_050_008:['KCD1 · Switch end plate','RAT-01 · Switch panel'],
+    plate_blank_044_034_008:['Display blanking plate · 36 mm centers','RAT-01 · Display blanking plate'],
+    handle_bridge_020_084_032:['Lift bridge · 40 mm centers','RAT-01 · Lift bridge'],
+    rail_side_150_015_008:['150 mm side rail · 140 mm post spacing','RAT-01 · Motor wall rail'],
+    retainer_m3_030_010_005:['Captive M3 screw cover · 20 mm centers','RAT-01 · Captive M3 screw cover'],
+    mount_bearing_opposed_046_040_020:['Tilt bearing mount · 3 × 13 × 5 mm','Pan and tilt · Bearing support'],
+    mount_ov5647_yoke_040_053_018:['OV5647 · Tilt yoke and payload mount','Pan and tilt · OV5647 camera yoke'],
+    mount_sg90_claw_030_084_05:['SG90 · Reversible gripper finger','Twin SG90 gripper · Reversible finger'],
+    plate_tt_070_150_02:['TT motor plate · Reversible', 'RAT-01 · Drive panel', 'RAT-01 Sprint · Left motor wall with intake', 'RAT-01 Sprint · Right motor wall with intake']
+  };
+
+  const partNames = {
+    mount_n20_corner_043_040_023:'N20 · Reversible corner mount',
+    mount_sg90_pan_090_040_03:'SG90 · Pan-tilt platform mount',
+    mount_sg90_tilt_040_049_015:'SG90 · Pan-tilt servo mount',
+    'plate_face-a_usb_040_080_02':'USB and Ethernet access plate'
+  };
 
   function parts(files, descriptions) {
     const entries = new Map();
@@ -14,10 +71,25 @@ const DeckCatalog = (() => {
       const match = name.match(/^(.+)\.(obj|stl)$/i);
       if (!match) continue;
       const id = match[1], format = match[2].toLowerCase();
-      if (!entries.has(id)) entries.set(id, {id, name:id, spec:dimensions(id), description:descriptions[id], files:{}});
+      if (!entries.has(id)) {
+        const entry = {id, name:partNames[id] || id, spec:dimensions(id), description:descriptions[id], files:{}};
+        if (id === 'mount_sg90_pan_090_040_03') entry.keywords = ['Pan and tilt · SG90 pan deck'];
+        if (id === 'mount_sg90_tilt_040_049_015') entry.keywords = ['Pan and tilt · SG90 tilt stand'];
+        if (id === 'plate_face-c_vent_040_110_02') entry.keywords = ['Deck 9 · Full-width front vent','Reversible vent plate · 110 mm'];
+        if (Object.hasOwn(sharedParts,id)) {
+          [entry.name,...entry.keywords] = sharedParts[id];
+        }
+        if (Object.hasOwn(customPrints,id) || id.startsWith('custom_')) {
+          entry.group = 'custom';
+          entry.name = customPrints[id] || id;
+          // Old filtered bookmarks can also contain the former facet label.
+          if (id.startsWith('chick_')) entry.keywords = ['PIP · Chick'];
+          if (id.startsWith('mount_')) entry.keywords = ['Mounts'];
+        }
+        entries.set(id,entry);
+      }
       const file = {name, encoded, editable:format === 'obj'};
       if (id.startsWith('decor_pip_')) {
-        entries.get(id).name = 'PIP · Nameplate';
         file.initial = {angle:-1.55,elevation:1.28,zoom:1.1};
       }
       if (id.startsWith('decor_deck2000_')) {
@@ -89,11 +161,59 @@ const DeckCatalog = (() => {
     return aliases;
   }
 
-  // Count the same layers as the viewer, including hardware resolved from joints.
-  // A placement or preview color never changes the file needed for printing.
-  // Old bookmarks open the corresponding tile. Never substitute a different
+  // Old bookmarks open the replacement part. Never substitute a different
   // size in a model or a saved assembly.
-  const trimReplacements = new Map();
+  const partReplacements = new Map([
+    ['custom_cyberpi4_mounting-tray_085_105_13',{id:'plate_inlay_grid_065_099_03',
+      message:'The CyberPi4 grid fits in an 80 × 120 mm C frame with removable standoffs.'}],
+    ['custom_cyberpi4_front-panel_100_120_03p6',{id:'plate_inlay_dual_065_099_08',
+      message:'Use the two socket bays in a portrait 80 × 120 mm C frame.'}],
+    ['custom_rat01-sprint_service-tray_079_105_03',{id:'plate_inlay_grid_065_099_03',
+      message:'Sprint uses the shorter grid with six connector pads. See the updated tray guide.'}],
+    ['custom_rat01_lift-off-lid_219_149_13',{id:'frame-c_holes-a_080_150_10',
+      message:'Use two frames, two slotted inlays and a center vent. Fit 50 mm end plates for the new latch spacing.'}],
+    ['custom_rat01_instrument-panel_100_080_02p6',{id:'plate_inlay_sonar_065_099_08',
+      message:'Use the 5 mm rim, two 50 mm ends and M3 × 12 glide screws.'}],
+    ...['99','129'].map(length => ['plate_inlay_65_'+length+'_03',{
+      id:'plate_inlay_065_'+length+'_03',message:'The inlay filename now starts with plate_inlay_065_. Its dimensions are unchanged.'}]),
+    ...[['064_099','065_99'],['064_129','065_129'],['104_134','105_135']].map(([old,size]) =>
+      ['plate_inlay_'+old+'_03',{id:'plate_inlay_'+size+'_03',
+        message:'This inlay was resized to fit the existing C frame. Check the dimensions before printing.'}]),
+    ['plate_face-a_usb_040_220_02',{id:'plate_face-a_usb_040_080_02',
+      message:'The Deck 9 rear uses an 80 mm USB plate, a 60 mm cable plate and an 80 mm vent.'}],
+    ['custom_rat01_drive-panel_150_080_02',{id:'plate_tt_070_150_02',
+      message:'Use two identical 70 mm TT plates. Both axles move 3 mm toward the rear. Keep the vents forward.'}],
+    ...['left','right'].map(side=>['custom_rat01-sprint_intake-'+side+'_150_070_17',{id:'plate_tt_070_150_02',
+      message:'Sprint uses two identical TT plates. Support the tray on four 30 mm posts as shown in the Sprint guide.'}]),
+    ['custom_rat01-sprint_canopy_110_149_48',{id:'frame-t_holes-a_080_150_10',
+      message:'Sprint uses a stock lid with bolt-on edge connectors. Use the revised end plates and the separate lift bridge.'}],
+    ['frame-b_motor_110_150_37',{id:'frame-b_holes-a_120_150_10',
+      message:'Mini V2 uses a wider frame with separate posts. Check the revised motor positions in the model.'}],
+    ['frame-t_service_110_149_13',{id:'frame-t_holes-a_120_150_10',
+      message:'Mini V2 uses a stock lid. Use the revised end plates and two edge connectors for the instrument.'}],
+    ['custom_rat01_glide-base_220_150_13',{id:'frame-b_holes-a_220_150_10',
+      message:'The full-size RAT-01 uses the stock pattern A frame with the 80 mm front glide and two short inserts. The old underside seats are absent.'}],
+    ['custom_rat01-sprint_short-base_080_150_13',{id:'frame-b_holes-a_080_150_10',
+      message:'Sprint now uses the stock 80 × 150 mm frame and the 80 mm front-mounted glide.'}],
+    ['plate_sonar_080_050_007',{id:'plate_sonar_080_050_008',
+      message:'The reinforced version is 8 mm deep. Check the mating parts before printing.'}],
+    ['plate_switch_080_050_006',{id:'plate_switch_080_050_008',
+      message:'The reinforced version is 8 mm deep. Check the mating parts before printing.'}],
+    ['plate_blank_044_034_006',{id:'plate_blank_044_034_008',
+      message:'The reinforced version is 8 mm deep. Check the mating parts before printing.'}],
+    ['rail_side_150_015_006',{id:'rail_side_150_015_008',
+      message:'The reinforced version is 8 mm deep. Check the mating parts before printing.'}],
+    ['plate_face-a_vent_040_060_02',{id:'plate_face-c_vent_040_060_02',
+      message:'The 60 mm vent plate is now called plate_face-c_vent_040_060_02.'}],
+    ['plate_face-a_vent_040_080_02',{id:'plate_face-c_vent_040_080_02',
+      message:'The 80 mm reversible vent plate is now called plate_face-c_vent_040_080_02.'}],
+    ['plate_face-a_vent_040_110_02',{id:'plate_face-c_vent_040_110_02',
+      message:'The 110 mm reversible vent plate is now called plate_face-c_vent_040_110_02.'}],
+    ['custom_cyberpi4_rear-panel_100_120_03p6',{id:'plate_face-a_rim-b_120_100',
+      message:'CyberPi4 now uses the standard Rim B rear plate without the three extra holes.'}],
+    ['plate_face-a_vent_040_220_02',{id:'plate_face-c_vent_040_110_02',
+      message:'The 220 mm front vent now uses two identical 110 mm plates. Print two copies.'}]
+  ]);
   for (const [part,old] of [
     ['grille_040_020_002',['grille_036_054_002','louver_040_020_002','intake_052_056_002',
       'radiator_036_055_001','screen_045_052_002']],
@@ -104,9 +224,12 @@ const DeckCatalog = (() => {
     ['rat_046_016_002',['rat_072_025_002']],
     ['digits_027_016_002',['digits_042_025_002']]
   ]) {
-    for (const id of old) trimReplacements.set('decor_'+id,'decor_'+part);
+    for (const id of old) partReplacements.set('decor_'+id,{id:'decor_'+part,
+      message:'This trim has changed size. Check the current placement sheet before printing.'});
   }
 
+  // Count the same layers as the viewer, including hardware resolved from joints.
+  // A placement or preview color never changes the file needed for printing.
   function billOfMaterials(modelId, layers, files, references) {
     const parts = new Map(), helpers = new Map();
     let count = 0, modified = 0, helperCount = 0;
@@ -115,9 +238,10 @@ const DeckCatalog = (() => {
       if (helper) {
         helperCount++;
         if (!helpers.has(helper)) {
-          helpers.set(helper, {id:helper, name:references[helper]?.name || helper, quantity:0});
+          helpers.set(helper, {id:helper, name:references[helper]?.name || helper, quantity:0, instanceIds:[]});
         }
         helpers.get(helper).quantity++;
+        helpers.get(helper).instanceIds.push(instance.id);
         continue;
       }
       count++;
@@ -128,10 +252,11 @@ const DeckCatalog = (() => {
           {name:modelId + '-' + variant + '.stl', encoded, fromOBJ:true} :
           {name:part + '.stl', encoded:files[part + '.stl']};
         const decor = part.startsWith('decor_');
-        parts.set(key, {part, variant, file, quantity:0, decor, colors:decor ? new Map() : null});
+        parts.set(key, {part, variant, file, quantity:0, instanceIds:[], decor, colors:decor ? new Map() : null});
       }
       const row = parts.get(key);
       row.quantity++;
+      row.instanceIds.push(instance.id);
       if (row.colors) {
         row.colors.set(instance.color,(row.colors.get(instance.color) || 0) + 1);
       }
@@ -166,22 +291,34 @@ const DeckCatalog = (() => {
         links.unshift(['Compact enclosure','#view=models&model=deck9-case']);
       if (id === 'deck9-case') links.unshift(['Inside view without floor','models/deck9-case/rear.png'],
         ['Open frame instructions','#view=models&model=deck9']);
-      const motion = id === 'rat01-mini' ? 'explode' :
-        ['rat01','rat01-pack','rat01-deck','rat01-sprint'].includes(id) ? 'lid' : null;
-      if (motion) {
+      const rat = ['rat01','rat01-pack','rat01-sprint','rat01-mini'].includes(id);
+      // Only removable assemblies have a second, selective inspection view.
+      // Travel is in model coordinates, independent of the current camera.
+      let cover;
+      if (rat) cover = {label:'lid',rat:true};
+      else if (id === 'deck9-case') cover = {label:'lid',travel:[0,80,100],
+        parts:['left','right','upper','lower','tray','monitor','nameplate']};
+      else if (id === 'chick') cover = {label:'cover',travel:[0,90,0],angle:.95,
+        parts:instances.filter(i=>i.id.startsWith('head-cover')).map(i=>i.id)};
+      else if (id === 'cyberpi4') cover = {label:'rear',travel:[0,80,0],angle:.92,parts:['rear']};
+      else if (id.startsWith('matrix-') && instances.some(i=>i.id==='guard'))
+        cover = {label:'guard',travel:[0,116,0],parts:['guard']};
+      if (rat) {
         const guide = ['rat01-sprint','rat01-mini'].includes(id) ? id : 'rat01';
         const page = 'models/' + guide + '/index.html';
         links.unshift(['Build guide and full parts list',page],['Motor mounting',page+'#drive'],['Decor by color',page+'#decor']);
       }
-      if (id === 'rat01-deck') links.unshift(['Test deck hardware','models/rat01/index.html#test-deck']);
       const resolved = model.mechanics && DeckMechanics.resolve(model,mechanics);
       const hardware = resolved?.pieces || [];
+      const warning = resolved?.warnings?.length ?
+        'The M3 × 5.7 mm inserts are shown for layout only. The current seats need modification before installation.' : '';
       function configuration(data, suffix = '') {
         const layers = [...data.instances,...hardware].map(layer);
         return {
+          description:[warning,data.description].filter(Boolean).join(' '),
           assembly:{model:data, layer, mechanics, references, helperAliases, draftId:id+suffix},
           bill:billOfMaterials(id, layers, files, references),
-          files:{json:{name:id+suffix+'.json', json:data, layers, motion}}
+          files:{json:{name:id+suffix+'.json', json:data, layers, cover}}
         };
       }
       const original = configuration(model);
@@ -189,25 +326,53 @@ const DeckCatalog = (() => {
       if (preview && preview.key === previewKey(file.layers)) file.preview = preview;
       const pod = instances.find(i => i.part === 'mount_ssd1306_044_034_020');
       let blank;
-      if (motion && pod && files['plate_blank_044_034_006.obj']) {
+      if (rat && pod && files['plate_blank_044_034_008.obj']) {
         // Both components sit on the same pair of inserts. Keep the model ID
         // for its local variant files and give the alternate a separate draft.
         const prefix = pod.id.slice(0,-4);
         const [x,y,z] = pod.position;
         const alternate = instances.filter(i => ![prefix+'-display',prefix+'-bezel'].includes(i.id))
-          .map(i => i === pod ? {...i, part:'plate_blank_044_034_006', position:[x,y,z-7]} : i);
+          .map(i => i === pod ? {...i, part:'plate_blank_044_034_008', position:[x,y,z-6]} : i);
         blank = configuration({...model, name:name+' · Blank plate', instances:alternate,
-          description:'Flat 44 × 34 mm blanking plate on the same two mounting centers as the OLED cradle. The M3 × 5.7 mm inserts require revised seats.'}, '-blank');
+          description:'Reinforced 44 × 34 × 8 mm blanking plate on the 36 mm mounting centers of the OLED cradle.'}, '-blank');
       }
       const summary = ({count,modified,helperCount:refs}) =>
-        [count + (count === 1 ? ' part' : ' parts'), modified + ' modified',
-          refs + (refs === 1 ? ' reference' : ' references')].join(' · ');
+        [count + (count === 1 ? ' part' : ' parts'), modified && modified + ' modified',
+          refs + (refs === 1 ? ' reference' : ' references')].filter(Boolean).join(' · ');
       if (blank) blank.spec = summary(blank.bill);
+      // Both optical stacks are through-bolted independently of the M3 joints.
+      // Keep the existing cover, parts picker and draft handling for each build.
+      let lidar;
+      if (rat && instances.some(i => i.id === 'front-lidar-tile')) {
+        links.unshift(['LiDAR installation and wiring','models/rat01/index.html#lidar']);
+        lidar = {};
+        for (const mode of ['front','rear','none']) {
+          const omitted = ['front','rear'].filter(end => end !== mode);
+          const title = mode === 'none' ? 'No LiDAR' : mode === 'front' ? 'Front LiDAR' : 'Rear LiDAR';
+          function swap(base, suffix) {
+            const data = base.assembly.model;
+            const parts = data.instances.flatMap(i => {
+              const end = omitted.find(e => i.id.startsWith(e+'-lidar'));
+              if (!end) return [i];
+              if (i.id !== end+'-lidar-tile') return [];
+              // Mirror the standard upper grille across the vehicle centerline.
+              const grille = instances.find(part => part.id === end+'-right-upper');
+              const [x,y,z] = grille.position;
+              return [{...grille,id:end+'-left-upper',position:[-x,y,z]}];
+            });
+            const note = title + '. Fit an orange upper grille at each unused sensor position.';
+            const build = configuration({...data,instances:parts,name:data.name+' · '+title,
+              description:note + (suffix ? ' '+data.description : '')},suffix+'-lidar-'+mode);
+            build.spec = summary(build.bill);
+            return build;
+          }
+          lidar[mode] = swap(original,'');
+          if (blank) lidar[mode].blank = swap(blank,'-blank');
+        }
+      }
       const spec = description.match(/\d+(?:\.\d+)?(?:\s*×\s*\d+(?:\.\d+)?){2}\s*mm/)?.[0];
-      const warning = resolved?.warnings?.length ?
-        'The M3 × 5.7 mm inserts are shown for layout only. The current seats need modification before installation.' : '';
       return {
-        id, name, description:[warning,description].filter(Boolean).join(' '), spec:spec || summary(original.bill), links, ...original, blank
+        id, name, spec:spec || summary(original.bill), links, ...original, blank, lidar
       };
     });
   }
@@ -221,7 +386,7 @@ const DeckCatalog = (() => {
         item.group = 'moving-parts';
         item.facetName = 'Moving Parts';
       }
-      if (key === 'parts' && item.group === 'chick') item.facetName = 'PIP · Chick';
+      if (key === 'parts' && item.group === 'custom') item.facetName = 'Custom';
       if (key === 'parts' && item.group === 'rail') item.group = 'strut';
       if (key === 'parts' && item.group === 'retainer') item.group = 'mount';
       if (key === 'parts' && item.group === 'mount') item.facetName = 'Mounts';
@@ -258,8 +423,48 @@ const DeckCatalog = (() => {
       part.links ??= [];
       part.links.push([name,device.href || '#view=parts&part=' + device.id]);
     }
+    for (const [frameId,{plates}] of Object.entries(frameInlays)) {
+      const frame = partById.get(frameId);
+      if (!frame) continue;
+      for (const id of plates) {
+        const plate = partById.get(id);
+        if (!plate) continue;
+        if (plate.description?.startsWith('Object Export From Tinkercad'))
+          plate.description = 'Print flat. Center on the recessed ledges and glue in place.';
+        const type = id.split('_')[2];
+        const label = /^\d+$/.test(type) ? 'Plain' : type[0].toUpperCase()+type.slice(1);
+        linkPair(frame,plate,label+' inlay · '+plate.spec,'Frame · '+frame.spec);
+      }
+    }
+    for (const [id,accessories] of [
+      ['plate_inlay_slots_065_129_03',['handle_bridge_020_084_032']],
+      ['plate_face_vent_060_150_10',['mount_ssd1306_044_034_020','plate_blank_044_034_008']],
+      ['plate_inlay_grid_065_099_03',['connector_pad_25_10_03']],
+      ['plate_end_050_080_008',['mount_vl53l0x_040_020_03','decor_grille_040_020_002']],
+      ['frame-r_inlay_080_120_05',['glide_front_080_013_018','plate_end_050_080_008']],
+      ...['plate_inlay_dual_065_099_08','plate_inlay_sonar_065_099_08',
+          'plate_inlay_triple_065_129_08','plate_inlay_six_105_135_08'].map(id =>
+        [id,['mount_usb-a_030_040_03','mount_kcd1_030_040_03','mount_vl53l0x_030_030_05','plate_face-c_vent_030_040_03']])
+    ]) {
+      const host = partById.get(id);
+      if (host) for (const part of accessories) linkPair(host,partById.get(part),part);
+    }
     const wheel = partById.get('wheel_n20_038_038_014');
     if (wheel) linkPair(wheel,partById.get('tire_sport_048_048_014'),'48 mm tire','38 mm D-shaft wheel');
+    // Alternative prints are linked to their counterparts without putting
+    // them on a model's bill of materials.
+    for (const [first,second] of [
+      ['chick_cam_023_004_28','chick_cam_025_004_30'],
+      ['chick_cradle_069_032_43','chick_cradle_069_032_29'],
+      ['plate_face-a_cable_040_060_02','plate_face-c_vent_040_060_02'],
+      ['plate_face-c_vent_040_070_02','plate_face-c_vent_040_060_02'],
+      ['plate_face-c_vent_040_070_02','plate_face-c_vent_040_080_02'],
+      ['plate_face-a_usb_040_080_02','plate_face-c_vent_040_080_02'],
+      ['plate_face-c_vent_040_110_02','plate_face-c_vent_040_080_02']
+    ]) {
+      const a = partById.get(first), b = partById.get(second);
+      if (a && b) linkPair(a,b,b.name);
+    }
     const badge = partById.get('decor_deck2000_080_010_002');
     if (badge) linkPair(badge,partById.get('decor_deck2000_060_008_002'),'60 × 8 mm nameplate','80 × 10 mm nameplate');
     for (const size of ['080','100','120']) {
@@ -269,7 +474,7 @@ const DeckCatalog = (() => {
     const pod = partById.get('mount_ssd1306_044_034_020');
     if (pod) {
       linkPair(pod,partById.get('bezel_ssd1306_030_029_004'),'Protective bezel','30° display cradle');
-      linkPair(pod,partById.get('plate_blank_044_034_006'),'Blank plate','OLED alternative');
+      linkPair(pod,partById.get('plate_blank_044_034_008'),'Blank plate','OLED alternative');
     }
     for (const entry of equipment) {
       const placement = references[entry.id].placement;
@@ -312,29 +517,47 @@ const DeckCatalog = (() => {
       '120° hexagon corner','60° triangle corner');
     const tray = partById.get('mount_deck9_tray_192_145_03');
     if (tray) (tray.links ??= []).push(['1:1 mounting template','models/deck9/mounting.svg']);
-    const rail = partById.get('rail_side_150_015_006');
+    const rail = partById.get('rail_side_150_015_008');
     if (rail) {
-      linkPair(rail,partById.get('plate_face-a_vent_080_150_02'),'Vent panel blank','150 mm side rail');
+      linkPair(rail,partById.get('plate_tt_070_150_02'),'TT motor plate','150 mm side rail');
       rail.links.push(['Wall mounting guide','models/rat01/index.html#walls']);
     }
+    const wall = partById.get('plate_tt_070_150_02');
+    if (wall) {
+      linkPair(wall,partById.get('mount_tt_saddle_036_027_007'),'TT gearbox saddle');
+      wall.links.push(['Drive assembly guide','models/rat01/index.html#drive']);
+    }
+    const edge = partById.get('connector_edge_050_030_013');
+    if (edge) {
+      for (const [part,label] of [['mount_ssd1306_044_034_020','OLED cradle'],
+        ['plate_blank_044_034_008','Blanking plate'],['handle_bridge_020_084_032','Lift bridge']])
+        linkPair(edge,partById.get(part),label,'Reversible edge connector');
+    }
     const retainer = 'retainer_m3_030_010_005';
-    for (const id of ['plate_end_060_080_008','plate_sonar_080_050_007','plate_switch_080_050_006']) {
+    for (const id of ['plate_end_050_080_008','plate_end_060_080_008','plate_sonar_080_050_008','plate_switch_080_050_008']) {
       const plate = partById.get(id);
       if (plate) linkPair(plate,partById.get(retainer),'Screw cover',plate.name);
     }
-    // A mount can be reused without the device it was originally designed for.
-    for (const model of Object.values(assemblies)) {
-      const mounts = new Set(model.instances.map(item => item.part)
-        .filter(id => id?.startsWith('mount_') || id?.startsWith('glide_') || id?.startsWith('decor_') || id?.startsWith('rail_') ||
-          id?.startsWith('chick_') || id?.startsWith('connector_hex-') || id === retainer));
-      for (const id of mounts) {
+    // Link each design once per assembly, even when printed multiple times.
+    const builds = models(assemblies, files, variants, references, mechanics, helperAliases, previews);
+    for (const model of builds) {
+      const href = '#view=models&model=' + model.id;
+      for (const {part:id} of model.bill.parts) {
         const part = partById.get(id);
-        if (part) (part.links ??= []).unshift([model.name,'#view=models&model=' + model.id]);
+        if (part && (part.group === 'custom' || Object.hasOwn(frameInlays,id) || id.startsWith('plate_inlay_') ||
+            id==='plate_face_vent_060_150_10' || id==='connector_pad_25_10_03' || Object.hasOwn(sharedParts,id) || id === 'plate_face-a_rim-b_120_100' ||
+            /^frame-[bt]_holes-a_(080|120|220)_150_10$/.test(id) ||
+            id === 'connector_edge_050_030_013' || id === 'strut_holes-b_nut-f_030_10_10' ||
+            /^(mount_|glide_|decor_|rail_|connector_hex-|plate_face-[ac]_\w+_040_)/.test(id))) {
+          (part.links ??= []).unshift([model.name,href]);
+        }
       }
+      const blank = partById.get('plate_blank_044_034_008');
+      if (model.blank && blank) (blank.links ??= []).unshift([model.name + ' · Blank plate',href + '&panel=blank']);
     }
     return {
-      parts:{...library('parts', 'Part', components, ['model']), trimReplacements},
-      models:library('models', 'Model', models(assemblies, files, variants, references, mechanics, helperAliases, previews)),
+      parts:{...library('parts', 'Part', components, ['model']), partReplacements},
+      models:library('models', 'Model', builds),
       construction:{...library('construction', 'Construction', equipment.filter(item => item.section === 'construction')),
         param:'helper', helperAliases},
       electronics:{...library('electronics', 'Electronics', equipment.filter(item => item.section === 'electronics')),

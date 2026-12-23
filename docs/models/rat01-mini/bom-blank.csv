@@ -1,23 +1,25 @@
 Group,Qty,Item,Catalog ID,Use
-Stock,1,100 mm strut,strut_holes-a_nut-f_100_10_10,Crossbrace with insert seats facing down
-Stock,4,M3 retainer,retainer_m3_030_010_005,One per corner. Load the spring and center screw first.
-Stock,1,Sonar mask,plate_sonar_080_050_007,Front
-Stock,1,Switch panel,plate_switch_080_050_006,Rear. Snap the switch directly into the lip.
-Stock,4,N20 flat mount,mount_n20_030_030_03,Two M1.6 face screws per motor
+Stock,1,Blanking plate,plate_blank_044_034_008,Use the two instrument inserts and screws
+Stock,1,120 × 150 mm bottom frame,frame-b_holes-a_120_150_10,Feet inside. Keep the flat face toward the ground.
+Stock,1,120 × 150 mm top frame,frame-t_holes-a_120_150_10,Sockets up. Keep the 3 mm deck intact.
+Stock,2,Reversible edge connector,connector_edge_050_030_013,Print flat side down. Use two per accessory.
+Stock,4,30 mm upright,strut_holes-b_nut-f_030_10_10,Grooves parallel to Z. Face the three Ø3.8 seats out toward the end plates.
+Stock,4,Reversible N20 corner mount,mount_n20_corner_043_040_023,Print shaft face down. Turn the 20 mm return inward at each end.
+Stock,2,70 × 40 mm side vent,plate_face-c_vent_040_070_02,Center between the corner mounts. Fasten the lower holes at Y ±30.
 Stock,4,38 mm D-shaft wheel,wheel_n20_038_038_014,Tap M2 through the hub before fitting
 Stock,4,48 mm sport tire,tire_sport_048_048_014,Flexible TPU with four drive keys
-Stock,1,Blanking plate,plate_blank_044_034_006,Use the two instrument inserts and screws
-Decor,4,Grille · 40 × 20,decor_grille_040_020_002,4× Slate · Three open slots. Stack in rows or flip one grille to form a chevron pair.
+Stock,4,M3 retainer,retainer_m3_030_010_005,One per corner. Load the spring and center screw first.
+Stock,1,Sonar mask,plate_sonar_080_050_008,Front
+Stock,1,Switch panel,plate_switch_080_050_008,Rear. Snap the switch directly into the lip.
+Decor,2,Grille · 40 × 20,decor_grille_040_020_002,2× Slate · Three open slots. Stack in rows or flip one grille to form a chevron pair.
 Decor,9,Strip · 30 × 10,decor_strip_030_010_002,"1× Slate, 8× Pink · Use as a vent, edge trim or warning stripe. Turn upright for narrow rails."
 Decor,4,Marker · 10 × 10,decor_mark_010_010_002,4× Cyan · One diagonal slash. Flip for the opposite angle or repeat in a row.
 Decor,1,RAT lettering,decor_rat_046_016_002,1× Ivory · Optional badge. A shared baseline holds the three letters together.
 Decor,1,01 numerals,decor_digits_027_016_002,1× Pink · Optional badge. Leave a 3 mm gap after the lettering.
-Modified,1,Motor pan,frame-b_holes-a_220_150_10,pan
-Modified,1,Service panel,frame-t_holes-a_220_150_10,fairing
-Catalog,8,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Two per N20 foot.
+Catalog,12,M3 × 6 ultra-low head screw,screw_m3_06_slim,Ø6 × 0.8 mm heads. Two per N20 foot and two per side vent.
 Catalog,8,M1.6 × 4 micro pan head,screw_m1p6_04_pan,Two per gearbox. Ø2.8 × 0.85 mm heads. Check allowable thread depth.
-Catalog,26,M3 × 6 socket screw,screw_m3_06,Includes four lid screws and eight cover screws
-Catalog,34,M3 × 5.7 mm heat-set insert,insert_m3_5p7,Layout only. Revise the seats before installation. Includes four lid sockets and eight retainer seats.
+Catalog,30,M3 × 6 socket screw,screw_m3_06,"Includes four captive locks, eight retainer screws and two screws per edge connector."
+Catalog,42,M3 insert locations · layout only,insert_m3_5p7,Short inserts for 24 frame and 8 post seats. 8 reinforced cover seats. Add 2 short inserts for the OLED cradle or 2 standard inserts for the blank. Use 5.7 mm only in reinforced seats. See guide.
 Catalog,4,N20 D-shaft gearmotor,motor_n20,Matched gear ratios without encoders
 Catalog,2,DRV8833 breakout,electronics_drv8833,One per axle
 Catalog,1,ESP32-S3-DevKitC-1,electronics_esp32_s3_devkitc_1,Left bay

@@ -2,15 +2,16 @@
 import json
 
 from rat_hardware import DOCS, Solid, box, cyl, hexagon, prism
+from n20_motor import CORNER
 from tt_motor import SADDLE, AXLE_X, HOLE_X, PITCH
 from variant_mesh import blank, save_obj, save_stl
 
-RAIL = 'rail_side_150_015_006'
+RAIL = 'rail_side_150_015_008'
 RAIL_TIES = (-40,0,40)
 RAIL_Z = 66
 GLIDE = 'glide_round_030_022_008'
+FRONT_GLIDE = 'glide_front_080_013_018'
 GLIDE_X = (-10,10)
-RIM_Y = 71.4  # Halfway across the 7.2 mm lower rail, measured from the chassis center.
 HOLE_Y = -7.4
 TT_BOLT = 'screw_m2p5_25_button'
 TT_NUT = 'nut_m2p5_02'
@@ -32,23 +33,25 @@ def publish_rail():
         rail -= cyl(x,60,-1,1.8,8)
         rail -= cyl(x,60,4,3.3,3)
     for x in RAIL_TIES:
-        rail -= cyl(x,RAIL_Z,-1,1.9,6)
+        rail += prism([(x-6,64),(x-4,62),(x+4,62),(x+6,64),
+                       (x+6,68),(x+4,70),(x-4,70),(x-6,68)],5.8,2.2)
+        rail -= cyl(x,RAIL_Z,-1,2,7.8)
     # Blind diagonal flutes leave the inner wall and screw lands continuous.
     for sign in (-1,1):
         for x in (13,18,23,48,53):
             rail -= prism([(a*sign,b) for a,b in
                            [(x-2,64),(x,64),(x+2,68),(x,68)]],5,2)
     path = DOCS/'parts'/(RAIL+'.obj')
-    save_obj(path,rail,'Side rail for a 2 mm wall. Two recessed M3 × 10 screws span posts 140 mm apart. Fit three flush inserts from the flat back on 40 mm centers. Use M3 × 6 screws from inside the panel.')
+    save_obj(path,rail,'Side rail for a 2 mm wall. Recessed M3 × 10 screws span posts 140 mm apart. Three reinforced Ø4 × 6.8 mm seats on 40 mm centers open on the flat back.')
     save_stl(path.with_suffix('.stl'),rail,RAIL)
 
 
 def wall_sample(panel, post):
     """Slice the right rear corner from the same three solids as the kit."""
-    strip = blank(RAIL) ^ box(128.5,7.5,-1,43,15,8)
-    panel = panel ^ box(53.5,22,-1,43,16,4)
+    strip = blank(RAIL) ^ box(128.5,7.5,-1,43,15,10)
+    panel = panel ^ box(53.5,27,-1,43,16,4)
     upright = blank(post) ^ box(5,5,0,12,12,20)
-    sample = (strip.translate((-107,0,0)) + panel.translate((-32,6,0))
+    sample = (strip.translate((-107,0,0)) + panel.translate((-32,1,0))
               + upright.translate((48,0,0)))
     assert len(sample.decompose()) == 3
     save_stl(DOCS/'models/rat01/wall-fit.stl',sample,'RAT side joint / rail, panel and post / mm')
@@ -67,22 +70,33 @@ def publish_glide():
     save_stl(path.with_suffix('.stl'),part,GLIDE)
 
 
-def glide_seats(base):
-    """Underside of the inverted rack. Stay between the existing transverse bores."""
-    for x in GLIDE_X:
-        base -= cyl(x,RIM_Y,10-4.8,1.9,5.8)
-    return base
+def publish_front_glide():
+    """Front-mounted skid for a 2 mm faceplate with 70 mm bolt spacing."""
+    # Print on the flat top edge. Local +Y faces forward and +Z points down.
+    # Recess the back 0.8 mm around the bearing pads to clear the raised rim.
+    rail = prism([(-38,0), (38,0), (40,2), (40,8), (38,10),
+                  (-38,10), (-40,8), (-40,2)], -4, 3.2).rotate((90,0,0))
+    for x in (-35,35):
+        pad = Solid.cylinder(1,2.85,quality=48).rotate((-90,0,0))
+        rail += pad.translate((x,0,5))
+        rail -= cyl(0,0,-1,1.8,6).rotate((-90,0,0)).translate((x,0,5))
+
+    # Flare the central web into the beam. Keep the rear of the R7 dome
+    # clear of the faceplate and the contact point 8 mm below the rim.
+    rail += prism([(-15,3),(15,3),(5,13),(-5,13)],0,10)
+    dome = Solid.sphere(7,quality=96).translate((0,6,11))
+    neck = cyl(0,6,9,7,2)
+    rail += (neck + dome) ^ box(0,7.4,9,16,13.2,10)
+    path = DOCS/'parts'/(FRONT_GLIDE+'.obj')
+    save_obj(path,rail,'80 mm front glide. Two M3 clearance holes on 70 mm centers. Use M3 × 10 screws through the 4 mm pads and a 2 mm panel. Print flat top down, dome up. No underside inserts.')
+    save_stl(path.with_suffix('.stl'),rail,FRONT_GLIDE)
 
 
-def front_glide(add,packed=False):
-    # A half turn around the line joining the screws parks the dome inside
-    # the floor recess. The same 2 mm flange bears on the rim in both poses.
-    sign = 1 if packed else -1
-    add('front-glide',GLIDE,(0,-RIM_Y-sign*HOLE_Y,2 if packed else -4),
-        (0 if packed else 180,0,0),'#ff651e')
-    for x,side in zip(GLIDE_X,('left','right')):
-        add('glide-'+side+'-insert',INSERT,(x,-RIM_Y,2.85),(0,0,0),BRASS)
-        add('glide-'+side+'-screw',LOW,(x,-RIM_Y,.6),(0,0,0),STEEL)
+def front_glide(add,packed=False,panel=2):
+    # Rotate in the plane of the panel about Z=5. The back pads stay seated
+    # and exchange sides while the dome moves above the feet for travel.
+    add('front-glide',FRONT_GLIDE,(0,-81.5-panel,9 if packed else 1),
+        (0,0,180) if packed else (180,0,0),'#ff651e')
 
 
 def screw(key):
@@ -149,7 +163,7 @@ def tt_drive(add,label,s,wall,axle,height):
 
     # The rail stays on the removable motor panel. Three screws start
     # inside. The two end screws clamp BOTH skins to the upright inserts.
-    add(label+'-wall-rail',RAIL,(s*(wall+5),0,62.5),(90,0,90*s),'#46516a')
+    add(label+'-wall-rail',RAIL,(s*(wall+6),0,62.5),(90,0,90*s),'#46516a')
     for i,station in enumerate(RAIL_TIES):
         k = label+'-rail-'+str(i)
         bolt(add,k+'-bolt',LOW,-s,-wall,station,RAIL_Z)
@@ -169,15 +183,28 @@ def tt_drive(add,label,s,wall,axle,height):
         add(k+'-seat',INSERT,(s*(wall-2.85),y,z),(0,-90*s,0),BRASS)
 
 
-def n20_drive(add,k,s,y):
+def n20_drive(add,k,s,y,wall,rim,tread,color,plate):
+    """Turn the same N20 corner around the axle for the opposite diagonal."""
+    face = wall+3
+    f = 1 if y>0 else -1
+    rotation = (-90*s*f,0,90*f)
+    add(k+'-mount',CORNER,(s*(face-11.5),y+6.5*f,20),rotation,plate)
+    add(k+'-motor','motor_n20',(s*(wall-7.8),y,20),rotation)
+    # Turn the wheel with the motor so the D-flat and tire keys stay aligned.
+    turn = -s*f
+    add(k+'-rim',rim,(s*(wall+10.5),y,20),(90*turn,0,90*s*turn),color)
+    add(k+'-tire',tread,(s*(wall+11.5),y,20),(90*turn,0,90*turn),'#292934')
     for sign in (-1,1):
-        bolt(add,k+'-face-'+str(1+sign),FACE,s,55,y,20+sign*4.5)
-        base = k+'-foot-'+str(10+10*sign)
-        bolt(add,base+'-bolt',LOW,s,55,y+10*sign,5)
-        add(base,INSERT,(49.15*s,y+10*sign,5),(0,-90*s,0),BRASS)
+        bolt(add,k+'-face-'+str(1+sign),FACE,s,face,y,20+sign*4.5)
+    # Both lower holes land on full-depth frame seats.
+    for i,station in enumerate(sorted((y,y-10 if y>0 else y+10))):
+        base = k+'-foot-'+str(20*i)
+        bolt(add,base+'-bolt',LOW,s,face,station,5)
+        add(base,INSERT,(s*(wall-2.85),station,5),(0,-90*s,0),BRASS)
 
 
 if __name__ == '__main__':
     publish()
     publish_rail()
     publish_glide()
+    publish_front_glide()

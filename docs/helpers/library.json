@@ -1481,6 +1481,139 @@
       }
     }
   },
+  "display_hdmi_9inch_pcb800168_compact": {
+    "name": "9″ HDMI touch monitor · PCB800168 · Compact layout",
+    "facet": "displays",
+    "facetName": "Displays",
+    "spec": "210 × 126 mm · HDMI + USB",
+    "description": "Same 9″ kit with its touch PCB and keypad mounted across the centre of the compact Deck 9 tray.",
+    "source": "https://de.aliexpress.com/item/1005006015186751.html",
+    "credit": "Deck2000 · Original geometry and screen artwork based on the listing dimensions",
+    "license": "Mesh notes",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "changes": "Assumed 8 mm LCD and touch stack. Board positions, control strip, flex bends and screen image are illustrative. Measure the stack and verify ribbon reach before printing.",
+    "placement": {
+      "kind": "monitor",
+      "seat": [
+        0,
+        -0.3,
+        2.1055
+      ],
+      "mount": "mount_deck9_tray_192_145_03",
+      "mountSeat": [
+        0,
+        0,
+        1.5
+      ],
+      "label": "Controller tray",
+      "mountModels": [
+        "deck9-case"
+      ],
+      "relatedParts": {
+        "mount_deck9_side_040_160_019": "Side rail × 2",
+        "strut_holes-a_nut-f_200_10_10": "200 mm strut × 2"
+      }
+    },
+    "licenseId": "display_hdmi_9inch_pcb800168"
+  },
+  "display_max7219_8x8": {
+    "name": "MAX7219 · 8×8 LED matrix module · 5 V",
+    "facet": "displays",
+    "facetName": "Displays",
+    "previewRotation": [
+      -6,
+      -6,
+      72
+    ],
+    "spec": "8x8 · 64 LEDs · 5 V DC · DIN / CS / CLK · PCB ≈ 50 × 32 mm",
+    "description": "Monochrome dot matrix with a socketed MAX7219 driver. The five input pins project past the PCB. The output pads under the opposite edge allow another display to be chained.",
+    "source": "https://sigmanortec.ro/de/8x8-led-matrixmodul-max7219-5v",
+    "credit": "Deck2000 · Original procedural model based on the supplied photo and SigmaNortec module description",
+    "license": "Mesh notes",
+    "changes": "Estimated PCB, four hole centers, socket heights and connector clearances. Verify your revision before designing a mount. Loose jumper leads omitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -7.045,
+      "diameter": 3,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -13.0,
+          -18.62
+        ],
+        [
+          13.0,
+          -18.62
+        ],
+        [
+          -13.0,
+          25.38
+        ],
+        [
+          13.0,
+          25.38
+        ]
+      ],
+      "pins": [
+        {
+          "name": "IN · VCC",
+          "x": -5.08,
+          "y": -20.08
+        },
+        {
+          "name": "IN · GND",
+          "x": -2.54,
+          "y": -20.08
+        },
+        {
+          "name": "IN · DIN",
+          "x": 0.0,
+          "y": -20.08
+        },
+        {
+          "name": "IN · CS",
+          "x": 2.54,
+          "y": -20.08
+        },
+        {
+          "name": "IN · CLK",
+          "x": 5.08,
+          "y": -20.08
+        },
+        {
+          "name": "OUT · VCC",
+          "x": -5.08,
+          "y": 26.84
+        },
+        {
+          "name": "OUT · GND",
+          "x": -2.54,
+          "y": 26.84
+        },
+        {
+          "name": "OUT · DOUT",
+          "x": 0.0,
+          "y": 26.84
+        },
+        {
+          "name": "OUT · CS",
+          "x": 2.54,
+          "y": 26.84
+        },
+        {
+          "name": "OUT · CLK",
+          "x": 5.08,
+          "y": 26.84
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
+    }
+  },
   "display_raspberry_pi_touch_2_5inch": {
     "name": "Raspberry Pi Touch Display 2 · 5″",
     "facet": "displays",
@@ -1638,16 +1771,94 @@
       ],
       "relatedParts": {
         "bezel_ssd1306_030_029_004": "Protective bezel",
-        "plate_blank_044_034_006": "Blank plate"
+        "plate_blank_044_034_008": "Blank plate"
       },
       "mountTilt": 30,
       "mountModels": [
         "rat01",
         "rat01-pack",
-        "rat01-deck",
         "rat01-sprint",
         "rat01-mini"
       ]
+    }
+  },
+  "display_st7789_130": {
+    "name": "1.3 inch IPS HD TFT ST7789 Drive IC 240 * 240 Full Color LCD Display",
+    "facet": "displays",
+    "facetName": "Displays",
+    "spec": "1.3″ IPS · 240 × 240 px · SPI · 3.3 V · 27.78 × 39.22 mm PCB",
+    "description": "ZJY-IPS130-V2.0 color LCD with an ST7789 controller, a seven-pin header and four corner holes. The display has no exposed chip-select pin. Allow 8.5 mm behind the board for the pins.",
+    "previewRotation": [
+      28,
+      -3,
+      20
+    ],
+    "source": "https://www.amazon.de/dp/B07QGPKWJ2",
+    "credit": "Deck2000 · Original geometry based on the supplied photos and the seven-pin IPS module drawing",
+    "license": "Mesh notes",
+    "changes": "Illustrative screen graphic. Hole diameter and spacing, header length, panel depth, flex and component positions are estimates. Check fit on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": 2.61,
+      "diameter": 2.1,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -11.43,
+          -17.145
+        ],
+        [
+          11.43,
+          -17.145
+        ],
+        [
+          -11.43,
+          17.145
+        ],
+        [
+          11.43,
+          17.145
+        ]
+      ],
+      "pins": [
+        {
+          "name": "GND",
+          "x": -7.62,
+          "y": 18.06
+        },
+        {
+          "name": "VCC",
+          "x": -5.08,
+          "y": 18.06
+        },
+        {
+          "name": "SCL",
+          "x": -2.54,
+          "y": 18.06
+        },
+        {
+          "name": "SDA",
+          "x": 0.0,
+          "y": 18.06
+        },
+        {
+          "name": "RES",
+          "x": 2.54,
+          "y": 18.06
+        },
+        {
+          "name": "DC",
+          "x": 5.08,
+          "y": 18.06
+        },
+        {
+          "name": "BLK",
+          "x": 7.62,
+          "y": 18.06
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
     }
   },
   "display_ws2812b_16x16": {
@@ -2187,6 +2398,133 @@
       ]
     }
   },
+  "electronics_433mhz_receiver": {
+    "name": "433 MHz receiver · XY-MK-5V type",
+    "pairedWith": "electronics_433mhz_transmitter",
+    "facet": "electronics",
+    "facetName": "Sensors",
+    "previewRotation": [
+      -2,
+      1,
+      7
+    ],
+    "spec": "30 × 14 mm PCB · RX · 433.92 MHz ASK pair",
+    "description": "Receiver in the SigmaNortec 433MHz set. Listens for the matching FS1000A transmitter. Four pins with two copies of DATA and an ANT pad.",
+    "credit": "Deck2000 · Original procedural model based on the supplied photo and SigmaNortec dimensions",
+    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
+    "license": "Mesh notes",
+    "licenseId": "radio_433",
+    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
+    "placement": {
+      "kind": "manual"
+    }
+  },
+  "electronics_433mhz_transmitter": {
+    "name": "433 MHz transmitter · FS1000A",
+    "pairedWith": "electronics_433mhz_receiver",
+    "facet": "emitter",
+    "facetName": "Emitter",
+    "previewRotation": [
+      9,
+      0,
+      35
+    ],
+    "spec": "19 × 19 mm PCB · TX · 433.92 MHz ASK pair",
+    "description": "Transmitter in the SigmaNortec 433MHz set. Sends on-off keyed data to the matching receiver. Three pins and an ANT pad.",
+    "credit": "Deck2000 · Original procedural model based on the supplied photo and SigmaNortec dimensions",
+    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
+    "license": "Mesh notes",
+    "licenseId": "radio_433",
+    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
+    "placement": {
+      "kind": "manual"
+    }
+  },
+  "electronics_ads1115": {
+    "name": "ADS1115 ADC ultra-compact 16-precision ADC module",
+    "facetName": "Sensors",
+    "spec": "16-bit · 4 channels · I²C · 8–860 SPS · 27.5 × 17 × 2.5 mm",
+    "description": "ADS1115 analog-to-digital converter with programmable gain. Read four single-ended inputs or two differential pairs over I²C.",
+    "previewRotation": [
+      -10,
+      0,
+      34
+    ],
+    "source": "https://www.hestore.eu/en/prod_getfile.php?id=16090#page=2",
+    "credit": "Deck2000 · Original geometry based on the supplied photo and HESTORE ADS1115-M drawing",
+    "license": "Mesh notes",
+    "changes": "Bare pads as pictured. Pad bores, traces, component details and silkscreen are approximate. Check spacing on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.22,
+      "diameter": 3,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -11.43,
+          6
+        ],
+        [
+          11.43,
+          6
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VDD",
+          "x": -11.43,
+          "y": -6.7
+        },
+        {
+          "name": "GND",
+          "x": -8.89,
+          "y": -6.7
+        },
+        {
+          "name": "SCL",
+          "x": -6.35,
+          "y": -6.7
+        },
+        {
+          "name": "SDA",
+          "x": -3.81,
+          "y": -6.7
+        },
+        {
+          "name": "ADDR",
+          "x": -1.27,
+          "y": -6.7
+        },
+        {
+          "name": "ALRT",
+          "x": 1.27,
+          "y": -6.7
+        },
+        {
+          "name": "A0",
+          "x": 3.81,
+          "y": -6.7
+        },
+        {
+          "name": "A1",
+          "x": 6.35,
+          "y": -6.7
+        },
+        {
+          "name": "A2",
+          "x": 8.89,
+          "y": -6.7
+        },
+        {
+          "name": "A3",
+          "x": 11.43,
+          "y": -6.7
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.1
+    }
+  },
   "electronics_arduino_nano_v3": {
     "name": "Arduino Nano V3.0",
     "facet": "controllers",
@@ -2608,6 +2946,195 @@
       "pinHoleDiameter": 1.0
     }
   },
+  "electronics_d1_mini_lite_esp8285": {
+    "name": "D1 Mini Lite - ESP8285",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "34.2 × 25.6 mm · Micro-USB · 1 MB flash · D1MINI-LITE",
+    "description": "ESP8285 Wi-Fi controller with an onboard PCB antenna, CH340 USB bridge and Micro-B socket. Two bare rows of eight pads on 2.54 mm pitch, 22.86 mm apart. Leave the antenna and side reset button clear.",
+    "credit": "Deck2000 · Original procedural model based on the BerryBase listing and WEMOS D1 mini Lite v1.0.0 reference",
+    "source": "https://www.berrybase.de/d1-mini-lite-esp8285-entwicklungsboard",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -5,
+      -14,
+      -44
+    ],
+    "changes": "Loose headers omitted. Estimated port position, package heights, pad offsets and board cutouts. Verify fit on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.735,
+      "holes": [],
+      "pins": [
+        {
+          "name": "RST",
+          "x": -9.35,
+          "y": -11.43
+        },
+        {
+          "name": "A0",
+          "x": -6.81,
+          "y": -11.43
+        },
+        {
+          "name": "D0",
+          "x": -4.27,
+          "y": -11.43
+        },
+        {
+          "name": "D5",
+          "x": -1.73,
+          "y": -11.43
+        },
+        {
+          "name": "D6",
+          "x": 0.81,
+          "y": -11.43
+        },
+        {
+          "name": "D7",
+          "x": 3.35,
+          "y": -11.43
+        },
+        {
+          "name": "D8",
+          "x": 5.89,
+          "y": -11.43
+        },
+        {
+          "name": "3V3",
+          "x": 8.43,
+          "y": -11.43
+        },
+        {
+          "name": "TX",
+          "x": -9.35,
+          "y": 11.43
+        },
+        {
+          "name": "RX",
+          "x": -6.81,
+          "y": 11.43
+        },
+        {
+          "name": "D1",
+          "x": -4.27,
+          "y": 11.43
+        },
+        {
+          "name": "D2",
+          "x": -1.73,
+          "y": 11.43
+        },
+        {
+          "name": "D3",
+          "x": 0.81,
+          "y": 11.43
+        },
+        {
+          "name": "D4",
+          "x": 3.35,
+          "y": 11.43
+        },
+        {
+          "name": "GND",
+          "x": 5.89,
+          "y": 11.43
+        },
+        {
+          "name": "5V",
+          "x": 8.43,
+          "y": 11.43
+        }
+      ],
+      "pitch": 2.54,
+      "rowSpacing": 22.86,
+      "pinHoleDiameter": 1.0
+    }
+  },
+  "electronics_d24v50f5": {
+    "name": "Pololu D24V50F5 · 5 V buck",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "17.8 × 20.3 × 8.8 mm · 5 V fixed",
+    "description": "Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5. Input 6–38 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.",
+    "credit": "Deck2000 · Original geometry based on Pololu’s dimensions and board photos",
+    "source": "https://www.pololu.com/product/2851",
+    "license": "Mesh notes",
+    "licenseId": "pip_power",
+    "changes": "Component positions, markings and traces are illustrative. Check solder and thermal clearance on the actual board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -3.285,
+      "seat": [
+        0,
+        0,
+        -3.285
+      ],
+      "holes": [
+        [
+          -6.75,
+          -8
+        ],
+        [
+          6.75,
+          8
+        ]
+      ],
+      "fastener": "M2",
+      "diameter": 2.18,
+      "pins": [
+        {
+          "name": "EN",
+          "x": -3.17,
+          "y": -8.88
+        },
+        {
+          "name": "VIN",
+          "x": -0.63,
+          "y": -8.88
+        },
+        {
+          "name": "GND",
+          "x": 1.91,
+          "y": -8.88
+        },
+        {
+          "name": "GND",
+          "x": 4.45,
+          "y": -8.88
+        },
+        {
+          "name": "VOUT",
+          "x": 6.99,
+          "y": -8.88
+        }
+      ],
+      "pinHoleDiameter": 1.02,
+      "pitch": 2.54,
+      "mounts": [
+        {
+          "mount": "chick_breast_100_098_48",
+          "label": "PIP · 5 V buck",
+          "mountSeat": [
+            17,
+            21.5,
+            -9
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_d24v50f5",
+          "mountLabel": "PIP · 5 V buck"
+        }
+      ],
+      "mountModels": [
+        "chick"
+      ]
+    }
+  },
   "electronics_drv8833": {
     "name": "DRV8833 · Dual H-bridge motor driver",
     "facet": "motor",
@@ -2750,6 +3277,25 @@
       "mountModels": [
         "chick"
       ]
+    }
+  },
+  "electronics_esp12e_esp8266": {
+    "name": "ESP-12E - ESP8266 WiFi Serial Module",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "ESP8266EX · 3.3 V · 22 pads · 2 mm pitch · 16 × 24 × 3 mm",
+    "description": "Bare Ai-Thinker ESP-12E Wi-Fi module with a PCB antenna and castellated contacts. Solder it onto a suitable carrier. Keep copper and metal away from the antenna.",
+    "previewRotation": [
+      15,
+      0,
+      36
+    ],
+    "source": "https://www.berrybase.de/en/detail/019234a3c10d704bbe636b8f7ac099e8",
+    "credit": "Deck2000 · Original procedural model based on the supplied photo and Ai-Thinker ESP-12E datasheet",
+    "license": "Mesh notes",
+    "changes": "Uses the Ai-Thinker 16 × 24 mm footprint. BerryBase lists 17 × 12 mm. Shield, pad and antenna details are approximate. Verify the footprint on your revision.",
+    "placement": {
+      "kind": "manual"
     }
   },
   "electronics_esp32_2432s028r": {
@@ -3073,6 +3619,90 @@
       "pinHoleDiameter": 1.0
     }
   },
+  "electronics_grove_piezo_vibration": {
+    "name": "Grove - Piezo Vibration Sensor",
+    "facetName": "Sensors",
+    "spec": "101020031 · 3.3 / 5 V · digital OUT · Grove 40 × 20 mm",
+    "description": "Adjustable vibration threshold for an LDT0-028 piezo film. Connect the film at J1 and the controller at J2. Leave the film free to move and the R6 adjustment screw accessible.",
+    "previewRotation": [
+      -4,
+      0,
+      66
+    ],
+    "source": "https://wiki.seeedstudio.com/Grove-Piezo_Vibration_Sensor/",
+    "credit": "Deck2000 · Original procedural model based on the supplied photo and Seeed Studio Grove v1.1 documentation",
+    "license": "Mesh notes",
+    "changes": "Interface board only. The detachable piezo film and cables are omitted. Mounting tabs extend beyond the nominal PCB. Check estimated holes, socket heights and component positions on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.6,
+      "diameter": 2.2,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -19.0,
+          0.0
+        ],
+        [
+          11.0,
+          10.0
+        ],
+        [
+          11.0,
+          -10.0
+        ]
+      ]
+    }
+  },
+  "electronics_gy271_qmc5883l": {
+    "name": "GY-271 · QMC5883L digital 3-axis compass",
+    "facetName": "Sensors",
+    "spec": "15 × 14 × 3.3 mm · 3.3–5 V · I²C 0x0D · HW-246",
+    "description": "Three-axis magnetic field sensor with five solder pads and printed axis markers. Keep the compass away from steel fasteners, magnets, motors and high-current wiring.",
+    "previewRotation": [
+      8,
+      0,
+      20
+    ],
+    "source": "https://www.vipitec.de/produkt/gy-271-digitaler-3-achsen-kompass-3-3-5-v-i2c-qmc5883l_06-0002-00004A",
+    "credit": "Deck2000 · Original procedural model based on the supplied photo and vipitec product dimensions",
+    "license": "Mesh notes",
+    "changes": "Loose headers omitted. Pad centers, hole diameters, package heights, markings and traces are illustrative. Verify fit on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.62,
+      "holes": [],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -5.88,
+          "y": 5.08
+        },
+        {
+          "name": "GND",
+          "x": -5.88,
+          "y": 2.54
+        },
+        {
+          "name": "SCL",
+          "x": -5.88,
+          "y": 0.0
+        },
+        {
+          "name": "SDA",
+          "x": -5.88,
+          "y": -2.54
+        },
+        {
+          "name": "DRDY",
+          "x": -5.88,
+          "y": -5.08
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1
+    }
+  },
   "electronics_hc_sr04": {
     "name": "HC-SR04 · Ultrasonic distance sensor",
     "facetName": "Sensors",
@@ -3141,8 +3771,343 @@
         "rat01-mini"
       ],
       "relatedParts": {
-        "plate_sonar_080_050_007": "80 mm sonar mask"
+        "plate_sonar_080_050_008": "80 mm sonar mask",
+        "plate_inlay_sonar_065_099_08": "Sonar and two accessory bays"
       }
+    }
+  },
+  "electronics_hc_sr501": {
+    "name": "HC-SR501 PIR Sensor Motion Detection",
+    "facetName": "Sensors",
+    "spec": "PIR · 3.3 V OUT · Ø23 mm lens · 32.34 × 24.03 × 24.66 mm",
+    "description": "Passive infrared motion sensor. Keep the faceted lens exposed and leave clearance behind the PCB for the header, delay and sensitivity controls.",
+    "previewRotation": [
+      -21,
+      0,
+      -12
+    ],
+    "source": "https://www.rasppishop.de/PIR-Infrarot-Bewegungssensor-PIR-Sensor-HC-SR501",
+    "credit": "Deck2000 · Original procedural geometry based on the supplied photo and RasppiShop dimensions",
+    "license": "Mesh notes",
+    "changes": "Lens facets, underside layout, PCB thickness and header position are illustrative. Verify fit and polarity on your revision.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -3.33,
+      "diameter": 2,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -14,
+          0
+        ],
+        [
+          14,
+          0
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": 2.54,
+          "y": -9.98
+        },
+        {
+          "name": "OUT",
+          "x": 0.0,
+          "y": -9.98
+        },
+        {
+          "name": "GND",
+          "x": -2.54,
+          "y": -9.98
+        }
+      ],
+      "pitch": 2.54
+    }
+  },
+  "electronics_heltec_wifi_lora_32_v4": {
+    "name": "Heltec WiFi LoRa 32 V4",
+    "facet": "controllers",
+    "facetName": "Controllers & Computers",
+    "spec": "ESP32-S3R2 · SX1262 · 0.96″ OLED · 51.7 × 25.4 mm PCB",
+    "description": "Programmable Wi-Fi and Bluetooth LE controller with a LoRa transmitter and receiver. V4.2 with 16 MB flash, 2 MB PSRAM, USB-C and rear battery, solar and GNSS sockets. Two 18-pin headers on 2.54 mm pitch.",
+    "source": "https://hackaday.io/project/206424-getting-started-with-the-heltec-wifi-lora-32-v4",
+    "credit": "Deck2000 · Original geometry based on Heltec V4.2 documentation and supplied photographs",
+    "previewRotation": [
+      -4,
+      1,
+      62
+    ],
+    "license": "Mesh notes",
+    "changes": "Fitted headers and OLED cover. Connector positions, height, screw details and screen graphic are illustrative. Reserve space for the external LoRa antenna cable.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": 0.78,
+      "holes": [],
+      "pitch": 2.54,
+      "rowSpacing": 22.86,
+      "pinHoleDiameter": 1,
+      "pins": [
+        {
+          "name": "GND",
+          "x": -21.94,
+          "y": 11.43
+        },
+        {
+          "name": "3V3",
+          "x": -19.4,
+          "y": 11.43
+        },
+        {
+          "name": "3V3",
+          "x": -16.86,
+          "y": 11.43
+        },
+        {
+          "name": "37",
+          "x": -14.32,
+          "y": 11.43
+        },
+        {
+          "name": "46",
+          "x": -11.78,
+          "y": 11.43
+        },
+        {
+          "name": "45",
+          "x": -9.24,
+          "y": 11.43
+        },
+        {
+          "name": "42",
+          "x": -6.7,
+          "y": 11.43
+        },
+        {
+          "name": "41",
+          "x": -4.16,
+          "y": 11.43
+        },
+        {
+          "name": "40",
+          "x": -1.62,
+          "y": 11.43
+        },
+        {
+          "name": "39",
+          "x": 0.92,
+          "y": 11.43
+        },
+        {
+          "name": "38",
+          "x": 3.46,
+          "y": 11.43
+        },
+        {
+          "name": "1",
+          "x": 6.0,
+          "y": 11.43
+        },
+        {
+          "name": "2",
+          "x": 8.54,
+          "y": 11.43
+        },
+        {
+          "name": "3",
+          "x": 11.08,
+          "y": 11.43
+        },
+        {
+          "name": "4",
+          "x": 13.62,
+          "y": 11.43
+        },
+        {
+          "name": "5",
+          "x": 16.16,
+          "y": 11.43
+        },
+        {
+          "name": "6",
+          "x": 18.7,
+          "y": 11.43
+        },
+        {
+          "name": "7",
+          "x": 21.24,
+          "y": 11.43
+        },
+        {
+          "name": "GND",
+          "x": -21.94,
+          "y": -11.43
+        },
+        {
+          "name": "5V",
+          "x": -19.4,
+          "y": -11.43
+        },
+        {
+          "name": "VE",
+          "x": -16.86,
+          "y": -11.43
+        },
+        {
+          "name": "VE",
+          "x": -14.32,
+          "y": -11.43
+        },
+        {
+          "name": "44",
+          "x": -11.78,
+          "y": -11.43
+        },
+        {
+          "name": "43",
+          "x": -9.24,
+          "y": -11.43
+        },
+        {
+          "name": "RST",
+          "x": -6.7,
+          "y": -11.43
+        },
+        {
+          "name": "0",
+          "x": -4.16,
+          "y": -11.43
+        },
+        {
+          "name": "36",
+          "x": -1.62,
+          "y": -11.43
+        },
+        {
+          "name": "35",
+          "x": 0.92,
+          "y": -11.43
+        },
+        {
+          "name": "34",
+          "x": 3.46,
+          "y": -11.43
+        },
+        {
+          "name": "33",
+          "x": 6.0,
+          "y": -11.43
+        },
+        {
+          "name": "47",
+          "x": 8.54,
+          "y": -11.43
+        },
+        {
+          "name": "48",
+          "x": 11.08,
+          "y": -11.43
+        },
+        {
+          "name": "26",
+          "x": 13.62,
+          "y": -11.43
+        },
+        {
+          "name": "21",
+          "x": 16.16,
+          "y": -11.43
+        },
+        {
+          "name": "20",
+          "x": 18.7,
+          "y": -11.43
+        },
+        {
+          "name": "19",
+          "x": 21.24,
+          "y": -11.43
+        },
+        {
+          "name": "15",
+          "x": 23.96,
+          "y": 5.72
+        },
+        {
+          "name": "16",
+          "x": 23.96,
+          "y": 3.18
+        },
+        {
+          "name": "17",
+          "x": 23.96,
+          "y": -3.18
+        },
+        {
+          "name": "18",
+          "x": 23.96,
+          "y": -5.72
+        }
+      ]
+    }
+  },
+  "electronics_hw069_tm1637": {
+    "name": "HW-069 4-digit 7-segment display",
+    "facet": "emitter",
+    "facetName": "Emitter",
+    "spec": "TM1637 · 0.36 in · red · 3.3–5 V · 42 × 24 mm PCB",
+    "description": "Four red seven-segment digits with a center colon and eight brightness levels. The right-angle header carries CLK, DIO, VCC and GND. The preview shows the 01:20 test pattern.",
+    "previewRotation": [
+      22,
+      3,
+      14
+    ],
+    "source": "https://electronicspanga.com/shop/hw-069-4-digit-digital-display-module-with-four-serial-driver-board-pack-and-7-segment-4-bits-0-36-inch-clock-red-anode-digital-tube/",
+    "credit": "Deck2000 · Original procedural model based on the supplied photo and HW-069 specifications",
+    "license": "Mesh notes",
+    "changes": "The header extends beyond the PCB. Hole centers, pin projection and component heights are estimated. Check your board before making a mount.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -3.6875,
+      "diameter": 2.6,
+      "fastener": "M2",
+      "holes": [
+        [
+          -21.65,
+          -10.0
+        ],
+        [
+          -21.65,
+          10.0
+        ],
+        [
+          16.35,
+          -10.0
+        ],
+        [
+          16.35,
+          10.0
+        ]
+      ]
+    }
+  },
+  "electronics_hw104_pam8403": {
+    "name": "HW-104 2x3W mini audio amplifier PAM8403",
+    "facet": "emitter",
+    "facetName": "Emitter",
+    "spec": "5 V · 2 × 3 W · Class D · approx. 21 × 18 × 3.4 mm",
+    "description": "Stereo amplifier with analog L/G/R inputs and two independent speaker outputs. Rated at 3 W per channel into 4 Ω at 5 V and 10% THD.",
+    "previewRotation": [
+      -18,
+      3,
+      28
+    ],
+    "source": "https://electronicsforyou.com/product/hw-104-2x3w-mini-audio-amplifier-pam8403/",
+    "credit": "Deck2000 · Original geometry based on the supplied HW-104 photo",
+    "license": "Mesh notes",
+    "changes": "Estimated outline, pad positions and height. Check fit and polarity on your board. Nine solder pads, no mounting holes.",
+    "placement": {
+      "kind": "manual"
     }
   },
   "electronics_ina219": {
@@ -3258,7 +4223,7 @@
         1.5
       ],
       "relatedParts": {
-        "plate_switch_080_050_006": "80 mm switch panel"
+        "plate_switch_080_050_008": "80 mm switch panel"
       }
     }
   },
@@ -3525,6 +4490,81 @@
       "mountModels": [
         "chick"
       ]
+    }
+  },
+  "electronics_mpu6050_gy521_compact": {
+    "name": "GY-521 MPU-6050 Gyroscope",
+    "facetName": "Sensors",
+    "spec": "20.2 × 15.4 mm PCB · I²C · 0x68 / 0x69",
+    "description": "Compact GY-521 with an MPU6050 three-axis gyroscope and three-axis accelerometer. Eight bare solder pads on 2.54 mm pitch. Check hole spacing before substituting for the larger Addicore board.",
+    "previewRotation": [
+      8,
+      0,
+      20
+    ],
+    "source": "https://www.amazon.de/dp/B0CLS2JY43",
+    "credit": "Deck2000 · Original geometry based on the supplied B0CLS2JY43 photographs",
+    "license": "Mesh notes",
+    "changes": "Board outline from the dimensioned photo. Hole centers, bores, stack height and component positions are estimates. No header fitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.541,
+      "diameter": 3.2,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -7.62,
+          -5.15
+        ],
+        [
+          7.62,
+          -5.15
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": 8.89,
+          "y": 6.72
+        },
+        {
+          "name": "GND",
+          "x": 6.35,
+          "y": 6.72
+        },
+        {
+          "name": "SCL",
+          "x": 3.81,
+          "y": 6.72
+        },
+        {
+          "name": "SDA",
+          "x": 1.27,
+          "y": 6.72
+        },
+        {
+          "name": "XDA",
+          "x": -1.27,
+          "y": 6.72
+        },
+        {
+          "name": "XCL",
+          "x": -3.81,
+          "y": 6.72
+        },
+        {
+          "name": "AD0",
+          "x": -6.35,
+          "y": 6.72
+        },
+        {
+          "name": "INT",
+          "x": -8.89,
+          "y": 6.72
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.06
     }
   },
   "electronics_mt3608": {
@@ -4560,6 +5600,110 @@
       "fastener": "M2.5"
     }
   },
+  "electronics_relay_5v_1ch": {
+    "name": "1-channel 5 V relay module · Status LEDs for Arduino",
+    "facet": "power",
+    "facetName": "Power",
+    "previewRotation": [
+      -1,
+      -10,
+      74
+    ],
+    "spec": "43 × 18 × 20 mm · 5 V DC · JQC3F-05VDC-C · SPDT",
+    "description": "Single-channel relay with green and red indicators, a VCC / GND / IN header and three screw terminals. Leave space for wires and screwdriver access. No mounting holes.",
+    "source": "https://paradisetronic.com/products/1-kanal-relais-modul-2-leds-5v",
+    "credit": "Deck2000 · Original procedural model based on the supplied photo and Paradisetronic dimensions",
+    "license": "Mesh notes",
+    "changes": "Estimated component locations and solder clearance. Verify trigger polarity and terminal order on your board. The wiring guide covers an unloaded test only.",
+    "placement": {
+      "kind": "manual"
+    }
+  },
+  "electronics_sound_lm393": {
+    "name": "Sound Detection Sensor Module LM393",
+    "facet": "electronics",
+    "facetName": "Sensors",
+    "previewRotation": [
+      14,
+      0,
+      0
+    ],
+    "spec": "45 × 17 × 10 mm · 3.3–5 V · digital OUT",
+    "description": "Three-pin electret microphone module with an adjustable sound threshold, LM393 comparator and power and trigger LEDs. OUT goes low on detection. Keep the microphone opening and adjustment screw accessible.",
+    "source": "https://www.dhm-online.com/en/arduino-modules/2060-sound-detection-sensor-module-arduino-pic-pi-lm393.html",
+    "credit": "Deck2000 · Original procedural model based on the supplied photo and DHM 08020248",
+    "license": "Mesh notes",
+    "changes": "Estimated PCB, Ø3.26 mm clearance hole, markings and component layout. Verify the mounting position and header labels on your board.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.45,
+      "diameter": 3.26,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          0.0,
+          -8.82
+        ]
+      ]
+    }
+  },
+  "electronics_tattu_450_2s": {
+    "name": "Tattu 450 mAh · 2S LiPo",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "7.4 V nominal · 8.4 V full · JST-SYP · 45 × 24 × 13 mm nominal",
+    "description": "Two-cell pack with a separate balance lead. Use a protected, fused power path and a regulator. Remove for balance charging. Never power logic directly.",
+    "credit": "Deck2000 · Original envelope based on the Tattu 75C short JST-SYP version",
+    "source": "https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-jst-syp-plug.html",
+    "license": "Mesh notes",
+    "licenseId": "pip_power",
+    "changes": "No leads, plug or protection circuitry drawn. Dimensions vary. Measure the actual pack and leave clearance for its leads.",
+    "placement": {
+      "kind": "pack",
+      "seat": [
+        0,
+        0,
+        -6.5
+      ],
+      "mounts": [
+        {
+          "mount": "chick_cradle_069_032_29",
+          "label": "PIP · High battery bed",
+          "mountSeat": [
+            0,
+            0,
+            -11.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_tattu_450_2s",
+          "mountLabel": "PIP · High battery bed"
+        },
+        {
+          "mount": "chick_cradle_069_032_43",
+          "label": "PIP · Low battery bed",
+          "mountSeat": [
+            0,
+            0,
+            -18.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "electronics_tattu_450_2s",
+          "mountLabel": "PIP · Low battery bed"
+        }
+      ],
+      "mountModels": [
+        "chick"
+      ]
+    }
+  },
   "electronics_tp4056_usb_c": {
     "name": "TP4056 USB-C · Li-ion charger with protection",
     "facet": "power",
@@ -4718,6 +5862,25 @@
       "pinHoleDiameter": 1
     }
   },
+  "electronics_usb_c_pd_trigger_dip": {
+    "name": "USB-C PD Trigger · 100 W · 3-switch DIP",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "27 × 10 × 13 mm · 5 / 9 / 12 / 15 / 20 V",
+    "description": "Adjustable USB-C Power Delivery trigger with three DIP switches and a two-pole screw terminal. Up to 100 W at 20 V / 5 A with a suitable source, cable and output path. Allow another 2.2 mm below the PCB for solder tails.",
+    "previewRotation": [
+      -22,
+      28,
+      58
+    ],
+    "source": "https://www.amazon.de/dp/B0GZ2WSLRZ",
+    "credit": "Deck2000 · Original geometry based on the supplied product image, ASIN B0GZ2WSLRZ",
+    "license": "Mesh notes",
+    "changes": "Photo-based layout. Component sizes, underside details and pin lengths are estimates. Check polarity and the DIP chart on your board. The slider positions are illustrative.",
+    "placement": {
+      "kind": "manual"
+    }
+  },
   "electronics_vl53l0x": {
     "name": "VL53L0X · Time-of-Flight distance sensor",
     "facetName": "Sensors",
@@ -4727,7 +5890,7 @@
       0,
       15
     ],
-    "description": "Six-pin VL53L0X V2 breakout. Aim the optical windows along +Z and route the header through the mount slot.",
+    "description": "Six-pin VL53L0X V2 LiDAR breakout. Aim the optical windows along +Z. Use the rail mount or the 40 × 20 mm grille tile and route leads through the slot.",
     "credit": "Deck2000 · Original mesh based on the V2 module drawing, ST package data and reference photo",
     "source": "https://manuals.plus/asin/B0B9GP4BZM",
     "license": "Mesh notes",
@@ -4807,6 +5970,15 @@
           ]
         },
         {
+          "mount": "mount_vl53l0x_040_020_03",
+          "mountSeat": [
+            0,
+            0,
+            1.5
+          ],
+          "label": "40 × 20 grille position"
+        },
+        {
           "mount": "chick_breast_100_098_48",
           "label": "PIP · Distance sensor",
           "mountSeat": [
@@ -4824,6 +5996,8 @@
         }
       ],
       "mountModels": [
+        "rat01",
+        "rat01-pack",
         "chick"
       ]
     }
@@ -5290,7 +6464,7 @@
       -29,
       -8
     ],
-    "description": "Micro metal gearmotor with a 9 mm gearbox. Fits both N20 mounts using two M1.6 face screws on 9 mm centers.",
+    "description": "Micro metal gearmotor with a 9 mm gearbox. Fits all three N20 mounts using two M1.6 face screws on 9 mm centers.",
     "credit": "Deck2000 · Original mesh based on the Pololu micro metal gearmotor drawing, page 8, and reference photo",
     "source": "https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors-rev-6-1.pdf#page=8",
     "license": "Mesh notes",
@@ -5327,6 +6501,15 @@
             0,
             5,
             1.5
+          ]
+        },
+        {
+          "mount": "mount_n20_corner_043_040_023",
+          "label": "Reversible corner mount",
+          "mountSeat": [
+            -6.5,
+            0,
+            -8.5
           ]
         },
         {
@@ -5370,7 +6553,7 @@
       -29,
       -8
     ],
-    "description": "Pololu #5133, 30:1 MP 6 V gearmotor. 12 CPR quadrature encoder with a six-pin side socket. Fits both N20 mounts.",
+    "description": "Pololu #5133, 30:1 MP 6 V gearmotor. 12 CPR quadrature encoder with a six-pin side socket. Fits all three N20 mounts.",
     "credit": "Deck2000 · Original geometry based on Pololu motor dimensions",
     "source": "https://www.pololu.com/file/0J949/micro-metal-gearmotors-dimensions.pdf#page=2",
     "license": "Mesh notes",
@@ -5405,6 +6588,15 @@
             0,
             5,
             1.5
+          ]
+        },
+        {
+          "mount": "mount_n20_corner_043_040_023",
+          "label": "Reversible corner mount",
+          "mountSeat": [
+            -6.5,
+            0,
+            -8.5
           ]
         },
         {
@@ -5519,6 +6711,9 @@
         "robot-twin-gripper",
         "chick"
       ],
+      "relatedParts": {
+        "mount_sg90_pan_090_040_03": "Pan-tilt platform mount via double horn"
+      },
       "mounts": [
         {
           "mount": "mount_sg90_030_040_03",
@@ -5545,7 +6740,7 @@
             4.3,
             -4.5
           ],
-          "label": "Tilt bracket"
+          "label": "Pan-tilt servo mount"
         },
         {
           "mount": "mount_sg90_twin_090_040_03",
@@ -5675,10 +6870,12 @@
           ]
         }
       ],
+      "relatedParts": {
+        "plate_tt_070_150_02": "Reversible TT motor plate"
+      },
       "mountModels": [
         "rat01",
         "rat01-pack",
-        "rat01-deck",
         "rat01-sprint"
       ]
     }
@@ -5779,7 +6976,7 @@
       "mounts": [
         {
           "mount": "mount_sg90_pan_090_040_03",
-          "label": "Pan deck",
+          "label": "Pan-tilt platform mount",
           "mountSeat": [
             0,
             0,
@@ -5886,120 +7083,6 @@
     "licenseId": "rat_drive",
     "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
   },
-  "screw_m2p5_25_button": {
-    "name": "M2.5 × 25 button head screw",
-    "facet": "screw",
-    "facetName": "Screws & Nuts",
-    "spec": "Head Ø4.7 × 1.5 mm",
-    "description": "Pass through the side panel, TT saddle and gearbox. Check the head against the inside of the tire.",
-    "previewRotation": [
-      148,
-      0,
-      0
-    ],
-    "color": "#bec9d4",
-    "source": "https://www.aspenfasteners.com/m2-5-0-45-x-25mm-iso-7380-1-metric-button-head-hex-socket-cap-screws-class-10-9-steel-plain/",
-    "credit": "Deck2000 · Original procedural geometry",
-    "license": "Mesh notes",
-    "licenseId": "rat_drive",
-    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
-  },
-  "screw_m3_06": {
-    "name": "M3 × 6 socket head screw",
-    "facetName": "Screws & Nuts",
-    "description": "M3 × 0.5 screw, 6 mm under the head. Local +Z runs from the bearing face toward the tip. Nominal envelope with a hex socket.",
-    "credit": "Deck2000 · Original procedural geometry",
-    "license": "Mesh notes",
-    "source": "https://www.westfieldfasteners.co.uk/Bolts-Screws-Metric/Socket-Head-Cap-Screw-M3x6-Bright-Zinc-Plate-12.9.html",
-    "changes": "Simplified thread and head. No material or strength class assigned."
-  },
-  "screw_m3_10": {
-    "name": "M3 × 10 socket head screw",
-    "facetName": "Screws & Nuts",
-    "licenseId": "rat_drive",
-    "description": "10 mm under the head. Fits the two end counterbores of the 150 mm side rail. The 4 mm rail web and 2 mm panel leave 4 mm for the post insert.",
-    "credit": "Deck2000 · Original procedural geometry",
-    "license": "Mesh notes",
-    "source": "parts/mechanics.json",
-    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket."
-  },
-  "screw_m3_12": {
-    "name": "M3 × 12 socket head screw",
-    "facetName": "Screws & Nuts",
-    "licenseId": "rat_drive",
-    "description": "12 mm under the head. Use four per Deck 9 side rail. The 9 mm screw lands leave 3 mm of thread engagement in the strut inserts.",
-    "credit": "Deck2000 · Original procedural geometry",
-    "license": "Mesh notes",
-    "source": "parts/mechanics.json",
-    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket."
-  },
-  "screw_m3_06_slim": {
-    "name": "M3 × 6 ultra-low head screw",
-    "facet": "screw",
-    "facetName": "Screws & Nuts",
-    "spec": "Head Ø6 × 0.8 mm",
-    "description": "Use at wheel stations for the N20 feet or TT side walls. A standard socket cap head would foul the tire.",
-    "previewRotation": [
-      148,
-      0,
-      0
-    ],
-    "color": "#bec9d4",
-    "source": "https://www.nbk1560.com/en/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M3/SECS-M3-6/",
-    "credit": "Deck2000 · Original procedural geometry",
-    "license": "Mesh notes",
-    "licenseId": "rat_drive",
-    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
-  },
-  "wheel_tt_065": {
-    "name": "TT wheel · 65 mm",
-    "facet": "moving-parts",
-    "facetName": "Moving Parts",
-    "spec": "Ø65 × 26.6 mm tire · 31 mm with hub",
-    "previewRotation": [
-      50,
-      0,
-      77
-    ],
-    "description": "Five-spoke wheel with a treaded rubber tire. Slide the double-flat hub onto either TT motor output shaft.",
-    "credit": "Deck2000 · Original layout mesh based on the ASS1101 wheel guide and reference photo",
-    "source": "https://handsontec.com/dataspecs/robotics/Yellow%2065mm-wheel.pdf",
-    "license": "Mesh notes",
-    "changes": "Nominal diameter. Tread, spokes, hub projection and seating depth are estimates. Check clearance on your wheel.",
-    "placement": {
-      "kind": "wheel",
-      "drive": "tt-double-flat-5.4x3.6",
-      "socket": [
-        0,
-        0,
-        -8.0
-      ],
-      "mountModels": [
-        "rat01",
-        "rat01-pack",
-        "rat01-sprint"
-      ]
-    }
-  },
-  "screw_standoff_m2p5_20": {
-    "name": "M2.5 × 20 female standoff",
-    "facet": "screw",
-    "facetName": "Screws & Nuts",
-    "spec": "5 mm AF · M2.5 both ends",
-    "description": "Raise each PCB on four posts. Fit the screws from the display side first, then attach the board from the rear.",
-    "source": "https://www.harwin.com/products/R25-1002002",
-    "credit": "Deck2000 · Original procedural geometry",
-    "license": "Mesh notes",
-    "licenseId": "deck9_hardware",
-    "changes": "Simplified threads and drive details. Verify the actual hardware.",
-    "color": "#bec9d4",
-    "placement": {
-      "kind": "manual",
-      "mountModels": [
-        "deck9"
-      ]
-    }
-  },
   "screw_m2p5_06_csk": {
     "name": "M2.5 × 6 countersunk screw",
     "facet": "screw",
@@ -6039,146 +7122,6 @@
       ]
     }
   },
-  "electronics_d24v50f5": {
-    "name": "Pololu D24V50F5 · 5 V buck",
-    "facet": "power",
-    "facetName": "Power",
-    "spec": "17.8 × 20.3 × 8.8 mm · 5 V fixed",
-    "description": "Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5. Input 6–38 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.",
-    "credit": "Deck2000 · Original geometry based on Pololu’s dimensions and board photos",
-    "source": "https://www.pololu.com/product/2851",
-    "license": "Mesh notes",
-    "licenseId": "pip_power",
-    "changes": "Component positions, markings and traces are illustrative. Check solder and thermal clearance on the actual board.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -3.285,
-      "seat": [
-        0,
-        0,
-        -3.285
-      ],
-      "holes": [
-        [
-          -6.75,
-          -8
-        ],
-        [
-          6.75,
-          8
-        ]
-      ],
-      "fastener": "M2",
-      "diameter": 2.18,
-      "pins": [
-        {
-          "name": "EN",
-          "x": -3.17,
-          "y": -8.88
-        },
-        {
-          "name": "VIN",
-          "x": -0.63,
-          "y": -8.88
-        },
-        {
-          "name": "GND",
-          "x": 1.91,
-          "y": -8.88
-        },
-        {
-          "name": "GND",
-          "x": 4.45,
-          "y": -8.88
-        },
-        {
-          "name": "VOUT",
-          "x": 6.99,
-          "y": -8.88
-        }
-      ],
-      "pinHoleDiameter": 1.02,
-      "pitch": 2.54,
-      "mounts": [
-        {
-          "mount": "chick_breast_100_098_48",
-          "label": "PIP · 5 V buck",
-          "mountSeat": [
-            17,
-            21.5,
-            -9
-          ],
-          "mountRotation": [
-            0,
-            0,
-            0
-          ],
-          "mountSite": "electronics_d24v50f5",
-          "mountLabel": "PIP · 5 V buck"
-        }
-      ],
-      "mountModels": [
-        "chick"
-      ]
-    }
-  },
-  "electronics_tattu_450_2s": {
-    "name": "Tattu 450 mAh · 2S LiPo",
-    "facet": "power",
-    "facetName": "Power",
-    "spec": "7.4 V nominal · 8.4 V full · JST-SYP · 45 × 24 × 13 mm nominal",
-    "description": "Two-cell pack with a separate balance lead. Use a protected, fused power path and a regulator. Remove for balance charging. Never power logic directly.",
-    "credit": "Deck2000 · Original envelope based on the Tattu 75C short JST-SYP version",
-    "source": "https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-jst-syp-plug.html",
-    "license": "Mesh notes",
-    "licenseId": "pip_power",
-    "changes": "No leads, plug or protection circuitry drawn. Dimensions vary. Measure the actual pack and leave clearance for its leads.",
-    "placement": {
-      "kind": "pack",
-      "seat": [
-        0,
-        0,
-        -6.5
-      ],
-      "mounts": [
-        {
-          "mount": "chick_cradle_069_032_29",
-          "label": "PIP · High battery bed",
-          "mountSeat": [
-            0,
-            0,
-            -11.5
-          ],
-          "mountRotation": [
-            0,
-            0,
-            0
-          ],
-          "mountSite": "electronics_tattu_450_2s",
-          "mountLabel": "PIP · High battery bed"
-        },
-        {
-          "mount": "chick_cradle_069_032_43",
-          "label": "PIP · Low battery bed",
-          "mountSeat": [
-            0,
-            0,
-            -18.5
-          ],
-          "mountRotation": [
-            0,
-            0,
-            0
-          ],
-          "mountSite": "electronics_tattu_450_2s",
-          "mountLabel": "PIP · Low battery bed"
-        }
-      ],
-      "mountModels": [
-        "chick"
-      ]
-    }
-  },
   "screw_m2p5_12_button": {
     "name": "M2.5 × 12 button screw",
     "description": "Four screws secure the display to the visor through its front bosses. Use M2.5 nuts behind the board.",
@@ -6194,6 +7137,71 @@
       "kind": "manual",
       "mountModel": "chick"
     }
+  },
+  "screw_m2p5_25_button": {
+    "name": "M2.5 × 25 button head screw",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "Head Ø4.7 × 1.5 mm",
+    "description": "Pass through the side panel, TT saddle and gearbox. Check the head against the inside of the tire.",
+    "previewRotation": [
+      148,
+      0,
+      0
+    ],
+    "color": "#bec9d4",
+    "source": "https://www.aspenfasteners.com/m2-5-0-45-x-25mm-iso-7380-1-metric-button-head-hex-socket-cap-screws-class-10-9-steel-plain/",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "rat_drive",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
+  },
+  "screw_m3_06": {
+    "name": "M3 × 6 socket head screw",
+    "facetName": "Screws & Nuts",
+    "description": "M3 × 0.5 screw, 6 mm under the head. Local +Z runs from the bearing face toward the tip. Nominal envelope with a hex socket.",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "source": "https://www.westfieldfasteners.co.uk/Bolts-Screws-Metric/Socket-Head-Cap-Screw-M3x6-Bright-Zinc-Plate-12.9.html",
+    "changes": "Simplified thread and head. No material or strength class assigned."
+  },
+  "screw_m3_06_slim": {
+    "name": "M3 × 6 ultra-low head screw",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "Head Ø6 × 0.8 mm",
+    "description": "Use at wheel stations for the N20 feet or TT side walls. A standard socket cap head would foul the tire.",
+    "previewRotation": [
+      148,
+      0,
+      0
+    ],
+    "color": "#bec9d4",
+    "source": "https://www.nbk1560.com/en/products/specialscrew/nedzicom/lowsmallheadscrew/SECS/SECS-M3/SECS-M3-6/",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "rat_drive",
+    "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
+  },
+  "screw_m3_10": {
+    "name": "M3 × 10 socket head screw",
+    "facetName": "Screws & Nuts",
+    "licenseId": "rat_drive",
+    "description": "10 mm under the head. Fits the two end counterbores of the 150 mm side rail. The 4 mm rail web and 2 mm panel leave 4 mm for the post insert.",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "source": "parts/mechanics.json",
+    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket."
+  },
+  "screw_m3_12": {
+    "name": "M3 × 12 socket head screw",
+    "facetName": "Screws & Nuts",
+    "licenseId": "rat_drive",
+    "description": "12 mm under the head. Use four per Deck 9 side rail. The 9 mm screw lands leave 3 mm of thread engagement in the strut inserts.",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "source": "parts/mechanics.json",
+    "changes": "Nominal envelope with a simplified thread and 2.5 mm hex socket."
   },
   "screw_shoulder_04_030": {
     "name": "Shoulder screw · Ø4 × 30 mm",
@@ -6213,6 +7221,25 @@
         "chick_carrier_116_102_73": "PIP · Motor deck",
         "chick_slider_082_012_17": "PIP · Crosshead"
       }
+    }
+  },
+  "screw_standoff_m2p5_20": {
+    "name": "M2.5 × 20 female standoff",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "5 mm AF · M2.5 both ends",
+    "description": "Raise each PCB on four posts. Fit the screws from the display side first, then attach the board from the rear.",
+    "source": "https://www.harwin.com/products/R25-1002002",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "licenseId": "deck9_hardware",
+    "changes": "Simplified threads and drive details. Verify the actual hardware.",
+    "color": "#bec9d4",
+    "placement": {
+      "kind": "manual",
+      "mountModels": [
+        "deck9"
+      ]
     }
   },
   "spring_od9_025": {
@@ -6235,609 +7262,34 @@
       }
     }
   },
-  "display_hdmi_9inch_pcb800168_compact": {
-    "name": "9″ HDMI touch monitor · PCB800168 · Compact layout",
-    "facet": "displays",
-    "facetName": "Displays",
-    "spec": "210 × 126 mm · HDMI + USB",
-    "description": "Same 9″ kit with its touch PCB and keypad mounted across the centre of the compact Deck 9 tray.",
-    "source": "https://de.aliexpress.com/item/1005006015186751.html",
-    "credit": "Deck2000 · Original geometry and screen artwork based on the listing dimensions",
-    "license": "Mesh notes",
+  "wheel_tt_065": {
+    "name": "TT wheel · 65 mm",
+    "facet": "moving-parts",
+    "facetName": "Moving Parts",
+    "spec": "Ø65 × 26.6 mm tire · 31 mm with hub",
     "previewRotation": [
-      8,
+      50,
       0,
-      0
+      77
     ],
-    "changes": "Assumed 8 mm LCD and touch stack. Board positions, control strip, flex bends and screen image are illustrative. Measure the stack and verify ribbon reach before printing.",
+    "description": "Five-spoke wheel with a treaded rubber tire. Slide the double-flat hub onto either TT motor output shaft.",
+    "credit": "Deck2000 · Original layout mesh based on the ASS1101 wheel guide and reference photo",
+    "source": "https://handsontec.com/dataspecs/robotics/Yellow%2065mm-wheel.pdf",
+    "license": "Mesh notes",
+    "changes": "Nominal diameter. Tread, spokes, hub projection and seating depth are estimates. Check clearance on your wheel.",
     "placement": {
-      "kind": "monitor",
-      "seat": [
+      "kind": "wheel",
+      "drive": "tt-double-flat-5.4x3.6",
+      "socket": [
         0,
-        -0.3,
-        2.1055
+        0,
+        -8.0
       ],
-      "mount": "mount_deck9_tray_192_145_03",
-      "mountSeat": [
-        0,
-        0,
-        1.5
-      ],
-      "label": "Controller tray",
       "mountModels": [
-        "deck9-case"
-      ],
-      "relatedParts": {
-        "mount_deck9_side_040_160_019": "Side rail × 2",
-        "strut_holes-a_nut-f_200_10_10": "200 mm strut × 2"
-      }
-    },
-    "licenseId": "display_hdmi_9inch_pcb800168"
-  },
-  "electronics_relay_5v_1ch": {
-    "name": "1-channel 5 V relay module · Status LEDs for Arduino",
-    "facet": "power",
-    "facetName": "Power",
-    "previewRotation": [
-      -1,
-      -10,
-      74
-    ],
-    "spec": "43 × 18 × 20 mm · 5 V DC · JQC3F-05VDC-C · SPDT",
-    "description": "Single-channel relay with green and red indicators, a VCC / GND / IN header and three screw terminals. Leave space for wires and screwdriver access. No mounting holes.",
-    "source": "https://paradisetronic.com/products/1-kanal-relais-modul-2-leds-5v",
-    "credit": "Deck2000 · Original procedural model based on the supplied photo and Paradisetronic dimensions",
-    "license": "Mesh notes",
-    "changes": "Estimated component locations and solder clearance. Verify trigger polarity and terminal order on your board. The wiring guide covers an unloaded test only.",
-    "placement": {
-      "kind": "manual"
-    }
-  },
-  "display_max7219_8x8": {
-    "name": "MAX7219 · 8×8 LED matrix module · 5 V",
-    "facet": "displays",
-    "facetName": "Displays",
-    "previewRotation": [
-      -6,
-      -6,
-      72
-    ],
-    "spec": "8x8 · 64 LEDs · 5 V DC · DIN / CS / CLK · PCB ≈ 50 × 32 mm",
-    "description": "Monochrome dot matrix with a socketed MAX7219 driver. The five input pins project past the PCB. The output pads under the opposite edge allow another display to be chained.",
-    "source": "https://sigmanortec.ro/de/8x8-led-matrixmodul-max7219-5v",
-    "credit": "Deck2000 · Original procedural model based on the supplied photo and SigmaNortec module description",
-    "license": "Mesh notes",
-    "changes": "Estimated PCB, four hole centers, socket heights and connector clearances. Verify your revision before designing a mount. Loose jumper leads omitted.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -7.045,
-      "diameter": 3,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          -13.0,
-          -18.62
-        ],
-        [
-          13.0,
-          -18.62
-        ],
-        [
-          -13.0,
-          25.38
-        ],
-        [
-          13.0,
-          25.38
-        ]
-      ],
-      "pins": [
-        {
-          "name": "IN · VCC",
-          "x": -5.08,
-          "y": -20.08
-        },
-        {
-          "name": "IN · GND",
-          "x": -2.54,
-          "y": -20.08
-        },
-        {
-          "name": "IN · DIN",
-          "x": 0.0,
-          "y": -20.08
-        },
-        {
-          "name": "IN · CS",
-          "x": 2.54,
-          "y": -20.08
-        },
-        {
-          "name": "IN · CLK",
-          "x": 5.08,
-          "y": -20.08
-        },
-        {
-          "name": "OUT · VCC",
-          "x": -5.08,
-          "y": 26.84
-        },
-        {
-          "name": "OUT · GND",
-          "x": -2.54,
-          "y": 26.84
-        },
-        {
-          "name": "OUT · DOUT",
-          "x": 0.0,
-          "y": 26.84
-        },
-        {
-          "name": "OUT · CS",
-          "x": 2.54,
-          "y": 26.84
-        },
-        {
-          "name": "OUT · CLK",
-          "x": 5.08,
-          "y": 26.84
-        }
-      ],
-      "pitch": 2.54,
-      "pinHoleDiameter": 1
-    }
-  },
-  "electronics_grove_piezo_vibration": {
-    "name": "Grove - Piezo Vibration Sensor",
-    "facetName": "Sensors",
-    "spec": "101020031 · 3.3 / 5 V · digital OUT · Grove 40 × 20 mm",
-    "description": "Adjustable vibration threshold for an LDT0-028 piezo film. Connect the film at J1 and the controller at J2. Leave the film free to move and the R6 adjustment screw accessible.",
-    "previewRotation": [
-      -4,
-      0,
-      66
-    ],
-    "source": "https://wiki.seeedstudio.com/Grove-Piezo_Vibration_Sensor/",
-    "credit": "Deck2000 · Original procedural model based on the supplied photo and Seeed Studio Grove v1.1 documentation",
-    "license": "Mesh notes",
-    "changes": "Interface board only. The detachable piezo film and cables are omitted. Mounting tabs extend beyond the nominal PCB. Check estimated holes, socket heights and component positions on your board.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -4.6,
-      "diameter": 2.2,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          -19.0,
-          0.0
-        ],
-        [
-          11.0,
-          10.0
-        ],
-        [
-          11.0,
-          -10.0
-        ]
+        "rat01",
+        "rat01-pack",
+        "rat01-sprint"
       ]
-    }
-  },
-  "electronics_d1_mini_lite_esp8285": {
-    "name": "D1 Mini Lite - ESP8285",
-    "facet": "controllers",
-    "facetName": "Controllers & Computers",
-    "spec": "34.2 × 25.6 mm · Micro-USB · 1 MB flash · D1MINI-LITE",
-    "description": "ESP8285 Wi-Fi controller with an onboard PCB antenna, CH340 USB bridge and Micro-B socket. Two bare rows of eight pads on 2.54 mm pitch, 22.86 mm apart. Leave the antenna and side reset button clear.",
-    "credit": "Deck2000 · Original procedural model based on the BerryBase listing and WEMOS D1 mini Lite v1.0.0 reference",
-    "source": "https://www.berrybase.de/d1-mini-lite-esp8285-entwicklungsboard",
-    "license": "Mesh notes",
-    "previewRotation": [
-      -5,
-      -14,
-      -44
-    ],
-    "changes": "Loose headers omitted. Estimated port position, package heights, pad offsets and board cutouts. Verify fit on your revision.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -1.735,
-      "holes": [],
-      "pins": [
-        {
-          "name": "RST",
-          "x": -9.35,
-          "y": -11.43
-        },
-        {
-          "name": "A0",
-          "x": -6.81,
-          "y": -11.43
-        },
-        {
-          "name": "D0",
-          "x": -4.27,
-          "y": -11.43
-        },
-        {
-          "name": "D5",
-          "x": -1.73,
-          "y": -11.43
-        },
-        {
-          "name": "D6",
-          "x": 0.81,
-          "y": -11.43
-        },
-        {
-          "name": "D7",
-          "x": 3.35,
-          "y": -11.43
-        },
-        {
-          "name": "D8",
-          "x": 5.89,
-          "y": -11.43
-        },
-        {
-          "name": "3V3",
-          "x": 8.43,
-          "y": -11.43
-        },
-        {
-          "name": "TX",
-          "x": -9.35,
-          "y": 11.43
-        },
-        {
-          "name": "RX",
-          "x": -6.81,
-          "y": 11.43
-        },
-        {
-          "name": "D1",
-          "x": -4.27,
-          "y": 11.43
-        },
-        {
-          "name": "D2",
-          "x": -1.73,
-          "y": 11.43
-        },
-        {
-          "name": "D3",
-          "x": 0.81,
-          "y": 11.43
-        },
-        {
-          "name": "D4",
-          "x": 3.35,
-          "y": 11.43
-        },
-        {
-          "name": "GND",
-          "x": 5.89,
-          "y": 11.43
-        },
-        {
-          "name": "5V",
-          "x": 8.43,
-          "y": 11.43
-        }
-      ],
-      "pitch": 2.54,
-      "rowSpacing": 22.86,
-      "pinHoleDiameter": 1.0
-    }
-  },
-  "electronics_gy271_qmc5883l": {
-    "name": "GY-271 · QMC5883L digital 3-axis compass",
-    "facetName": "Sensors",
-    "spec": "15 × 14 × 3.3 mm · 3.3–5 V · I²C 0x0D · HW-246",
-    "description": "Three-axis magnetic field sensor with five solder pads and printed axis markers. Keep the compass away from steel fasteners, magnets, motors and high-current wiring.",
-    "previewRotation": [
-      8,
-      0,
-      20
-    ],
-    "source": "https://www.vipitec.de/produkt/gy-271-digitaler-3-achsen-kompass-3-3-5-v-i2c-qmc5883l_06-0002-00004A",
-    "credit": "Deck2000 · Original procedural model based on the supplied photo and vipitec product dimensions",
-    "license": "Mesh notes",
-    "changes": "Loose headers omitted. Pad centers, hole diameters, package heights, markings and traces are illustrative. Verify fit on your revision.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -1.62,
-      "holes": [],
-      "pins": [
-        {
-          "name": "VCC",
-          "x": -5.88,
-          "y": 5.08
-        },
-        {
-          "name": "GND",
-          "x": -5.88,
-          "y": 2.54
-        },
-        {
-          "name": "SCL",
-          "x": -5.88,
-          "y": 0.0
-        },
-        {
-          "name": "SDA",
-          "x": -5.88,
-          "y": -2.54
-        },
-        {
-          "name": "DRDY",
-          "x": -5.88,
-          "y": -5.08
-        }
-      ],
-      "pitch": 2.54,
-      "pinHoleDiameter": 1
-    }
-  },
-  "electronics_433mhz_transmitter": {
-    "name": "433 MHz transmitter · FS1000A",
-    "pairedWith": "electronics_433mhz_receiver",
-    "facet": "emitter",
-    "facetName": "Emitter",
-    "previewRotation": [
-      9,
-      0,
-      35
-    ],
-    "spec": "19 × 19 mm PCB · TX · 433.92 MHz ASK pair",
-    "description": "Transmitter in the SigmaNortec 433MHz set. Sends on-off keyed data to the matching receiver. Three pins and an ANT pad.",
-    "credit": "Deck2000 · Original procedural model based on the supplied photo and SigmaNortec dimensions",
-    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
-    "license": "Mesh notes",
-    "licenseId": "radio_433",
-    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
-    "placement": {
-      "kind": "manual"
-    }
-  },
-  "electronics_433mhz_receiver": {
-    "name": "433 MHz receiver · XY-MK-5V type",
-    "pairedWith": "electronics_433mhz_transmitter",
-    "facet": "electronics",
-    "facetName": "Sensors",
-    "previewRotation": [
-      -2,
-      1,
-      7
-    ],
-    "spec": "30 × 14 mm PCB · RX · 433.92 MHz ASK pair",
-    "description": "Receiver in the SigmaNortec 433MHz set. Listens for the matching FS1000A transmitter. Four pins with two copies of DATA and an ANT pad.",
-    "credit": "Deck2000 · Original procedural model based on the supplied photo and SigmaNortec dimensions",
-    "source": "https://sigmanortec.ro/en/433mhz-transmitter-receiver-module",
-    "license": "Mesh notes",
-    "licenseId": "radio_433",
-    "changes": "Estimated package positions, coil geometry and header projection. Antenna wire omitted. Confirm pin labels on your revision.",
-    "placement": {
-      "kind": "manual"
-    }
-  },
-  "electronics_sound_lm393": {
-    "name": "Sound Detection Sensor Module LM393",
-    "facet": "electronics",
-    "facetName": "Sensors",
-    "previewRotation": [
-      14,
-      0,
-      0
-    ],
-    "spec": "45 × 17 × 10 mm · 3.3–5 V · digital OUT",
-    "description": "Three-pin electret microphone module with an adjustable sound threshold, LM393 comparator and power and trigger LEDs. OUT goes low on detection. Keep the microphone opening and adjustment screw accessible.",
-    "source": "https://www.dhm-online.com/en/arduino-modules/2060-sound-detection-sensor-module-arduino-pic-pi-lm393.html",
-    "credit": "Deck2000 · Original procedural model based on the supplied photo and DHM 08020248",
-    "license": "Mesh notes",
-    "changes": "Estimated PCB, Ø3.26 mm clearance hole, markings and component layout. Verify the mounting position and header labels on your board.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -4.45,
-      "diameter": 3.26,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          0.0,
-          -8.82
-        ]
-      ]
-    }
-  },
-  "electronics_hw069_tm1637": {
-    "name": "HW-069 4-digit 7-segment display",
-    "facet": "emitter",
-    "facetName": "Emitter",
-    "spec": "TM1637 · 0.36 in · red · 3.3–5 V · 42 × 24 mm PCB",
-    "description": "Four red seven-segment digits with a center colon and eight brightness levels. The right-angle header carries CLK, DIO, VCC and GND. The preview shows the 01:20 test pattern.",
-    "previewRotation": [
-      22,
-      3,
-      14
-    ],
-    "source": "https://electronicspanga.com/shop/hw-069-4-digit-digital-display-module-with-four-serial-driver-board-pack-and-7-segment-4-bits-0-36-inch-clock-red-anode-digital-tube/",
-    "credit": "Deck2000 · Original procedural model based on the supplied photo and HW-069 specifications",
-    "license": "Mesh notes",
-    "changes": "The header extends beyond the PCB. Hole centers, pin projection and component heights are estimated. Check your board before making a mount.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -3.6875,
-      "diameter": 2.6,
-      "fastener": "M2",
-      "holes": [
-        [
-          -21.65,
-          -10.0
-        ],
-        [
-          -21.65,
-          10.0
-        ],
-        [
-          16.35,
-          -10.0
-        ],
-        [
-          16.35,
-          10.0
-        ]
-      ]
-    }
-  },
-  "electronics_esp12e_esp8266": {
-    "name": "ESP-12E - ESP8266 WiFi Serial Module",
-    "facet": "controllers",
-    "facetName": "Controllers & Computers",
-    "spec": "ESP8266EX · 3.3 V · 22 pads · 2 mm pitch · 16 × 24 × 3 mm",
-    "description": "Bare Ai-Thinker ESP-12E Wi-Fi module with a PCB antenna and castellated contacts. Solder it onto a suitable carrier. Keep copper and metal away from the antenna.",
-    "previewRotation": [
-      15,
-      0,
-      36
-    ],
-    "source": "https://www.berrybase.de/en/detail/019234a3c10d704bbe636b8f7ac099e8",
-    "credit": "Deck2000 · Original procedural model based on the supplied photo and Ai-Thinker ESP-12E datasheet",
-    "license": "Mesh notes",
-    "changes": "Uses the Ai-Thinker 16 × 24 mm footprint. BerryBase lists 17 × 12 mm. Shield, pad and antenna details are approximate. Verify the footprint on your revision.",
-    "placement": {
-      "kind": "manual"
-    }
-  },
-  "electronics_ads1115": {
-    "name": "ADS1115 ADC ultra-compact 16-precision ADC module",
-    "facetName": "Sensors",
-    "spec": "16-bit · 4 channels · I²C · 8–860 SPS · 27.5 × 17 × 2.5 mm",
-    "description": "ADS1115 analog-to-digital converter with programmable gain. Read four single-ended inputs or two differential pairs over I²C.",
-    "previewRotation": [
-      -10,
-      0,
-      34
-    ],
-    "source": "https://www.hestore.eu/en/prod_getfile.php?id=16090#page=2",
-    "credit": "Deck2000 · Original geometry based on the supplied photo and HESTORE ADS1115-M drawing",
-    "license": "Mesh notes",
-    "changes": "Bare pads as pictured. Pad bores, traces, component details and silkscreen are approximate. Check spacing on your revision.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -1.22,
-      "diameter": 3,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          -11.43,
-          6
-        ],
-        [
-          11.43,
-          6
-        ]
-      ],
-      "pins": [
-        {
-          "name": "VDD",
-          "x": -11.43,
-          "y": -6.7
-        },
-        {
-          "name": "GND",
-          "x": -8.89,
-          "y": -6.7
-        },
-        {
-          "name": "SCL",
-          "x": -6.35,
-          "y": -6.7
-        },
-        {
-          "name": "SDA",
-          "x": -3.81,
-          "y": -6.7
-        },
-        {
-          "name": "ADDR",
-          "x": -1.27,
-          "y": -6.7
-        },
-        {
-          "name": "ALRT",
-          "x": 1.27,
-          "y": -6.7
-        },
-        {
-          "name": "A0",
-          "x": 3.81,
-          "y": -6.7
-        },
-        {
-          "name": "A1",
-          "x": 6.35,
-          "y": -6.7
-        },
-        {
-          "name": "A2",
-          "x": 8.89,
-          "y": -6.7
-        },
-        {
-          "name": "A3",
-          "x": 11.43,
-          "y": -6.7
-        }
-      ],
-      "pitch": 2.54,
-      "pinHoleDiameter": 1.1
-    }
-  },
-  "electronics_hc_sr501": {
-    "name": "HC-SR501 PIR Sensor Motion Detection",
-    "facetName": "Sensors",
-    "spec": "PIR · 3.3 V OUT · Ø23 mm lens · 32.34 × 24.03 × 24.66 mm",
-    "description": "Passive infrared motion sensor. Keep the faceted lens exposed and leave clearance behind the PCB for the header, delay and sensitivity controls.",
-    "previewRotation": [
-      -21,
-      0,
-      -12
-    ],
-    "source": "https://www.rasppishop.de/PIR-Infrarot-Bewegungssensor-PIR-Sensor-HC-SR501",
-    "credit": "Deck2000 · Original procedural geometry based on the supplied photo and RasppiShop dimensions",
-    "license": "Mesh notes",
-    "changes": "Lens facets, underside layout, PCB thickness and header position are illustrative. Verify fit and polarity on your revision.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -3.33,
-      "diameter": 2,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          -14,
-          0
-        ],
-        [
-          14,
-          0
-        ]
-      ],
-      "pins": [
-        {
-          "name": "VCC",
-          "x": 2.54,
-          "y": -9.98
-        },
-        {
-          "name": "OUT",
-          "x": 0.0,
-          "y": -9.98
-        },
-        {
-          "name": "GND",
-          "x": -2.54,
-          "y": -9.98
-        }
-      ],
-      "pitch": 2.54
     }
   }
 }

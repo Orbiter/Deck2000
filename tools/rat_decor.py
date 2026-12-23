@@ -43,9 +43,8 @@ RAT = 'decor_rat_046_016_002'
 DIGITS = 'decor_digits_027_016_002'
 # Width, length and corner cut. All tiles are through-cut, reversible and 2 mm thick.
 TILES = {GRILLE:(40,20,3), STRIP:(30,10,2), MARK:(10,10,2)}
-# Leave the internal tray ledge and the external side rail clear.
+# Leave the center stripe and the external side rail clear.
 INTAKE_ROWS = (21,51)
-REAR_ROWS = (24,47)
 
 
 def apertures(tile, inset=0):
@@ -76,7 +75,7 @@ def designs():
         STRIP: (tile(STRIP), 'Strip · 30 × 10', 'Use as a vent, edge trim or warning stripe. Turn upright for narrow rails.'),
         MARK: (tile(MARK), 'Marker · 10 × 10', 'One diagonal slash. Flip for the opposite angle or repeat in a row.'),
         RAT: (logo(False), 'RAT lettering', 'Optional badge. A shared baseline holds the three letters together.'),
-        DIGITS: (logo(True), '01 numerals', 'Optional badge. Leave a 3 mm gap after the lettering.'),
+        DIGITS: (logo(True), '01 numerals', 'Optional badge. Center on the right inlay or use the placement sheet for your model.'),
         **{key:(brand.badge(key),f'DECK2000.org · {w} × {h}',brand.NOTE)
            for key,(w,h) in brand.SIZES.items()},
     }
@@ -108,27 +107,29 @@ def install(add, layout):
 
     wide, mini = layout=='rover', layout=='mini'
     lid = 'shell' if mini else 'lid'
-    y,z,color = {'rover':(0,77,ORANGE),'sprint':(38,84,LIME),'mini':(-56.5,42,PINK)}[layout]
-    place(lid+'-lettering',RAT,(-15,y,z),BONE)
-    place(lid+'-number',DIGITS,(24.5,y,z),color)
     if wide:
-        place('lid-warning',STRIP,(-41,18,77),GOLD)
-        place('lid-nameplate',brand.WIDE,(17,18,77),None)
+        # Keep the vents and the 20 mm slot rows clear. The central 80 mm
+        # badge now lives on the solid rear inlay.
+        place('lid-lettering',RAT,(-70,-53,78.002),BONE)
+        place('lid-number',DIGITS,(70,-53,78.002),ORANGE)
+        place('rear-nameplate',brand.WIDE,(0,81,40),None,back)
         for s,label in [(-1,'left'),(1,'right')]:
-            place('front-cheek-'+label,MARK,(9.5*s,-78,38.5),ICE,front if s>0 else back)
-            place(label+'-wall-warning',STRIP,(113*s,-30,75),GOLD,side)
+            place(label+'-wall-warning',STRIP,(113*s,-36,36),GOLD,side)
             for f,end in [(-1,'front'),(1,'rear')]:
                 face = front if f<0 else back
                 name = end+'-'+label
                 for row,height in [('upper',50),('lower',28)]:
-                    place(name+'-'+row,GRILLE,(80*s,81*f,height),ORANGE,face)
-                place(name+'-stripe',STRIP,(80*s,81*f,11),GOLD,face)
-                place('lid-grip-'+name,MARK,(-83 if s<0 else 84,6*f,104),ORANGE)
-                place('lid-corner-'+name,MARK,(81*s,52*f,76),ORANGE)
-            place('lid-stripe-'+label,STRIP,(46*s,47*s,76),ICE)
-            place('lid-vent-'+label,GRILLE,(46*s,-47*s,76),ARMOR)
+                    if s < 0 and row == 'upper':
+                        continue  # Interchangeable range tile in the full-size build.
+                    place(name+'-'+row,GRILLE,(85*s,81*f,height),ORANGE,face)
+                place(name+'-stripe',STRIP,(85*s,81*f,11),GOLD,face)
+                place('lid-grip-'+name,MARK,(-83 if s<0 else 84,6*f,108.002),ORANGE)
+            place('lid-vent-'+label,GRILLE,(70*s,53,78.002),ARMOR)
+            place('rear-stripe-'+label,STRIP,(0,81,40+s*16),ICE,back)
         return
-
+    y,z,color = {'sprint':(37,74,LIME),'mini':(-38,44,PINK)}[layout]
+    place(lid+'-lettering',RAT,(-15 if mini else 0,y,z),BONE)
+    place(lid+'-number',DIGITS,(24.5 if mini else 0,y if mini else 55,z),color)
     if not mini:
         place('front-nameplate',brand.COMPACT,(0,-78,15),None,front)
     end = 0 if mini else 30
@@ -138,18 +139,16 @@ def install(add, layout):
         place('rear-vent-'+label,STRIP,(s*22,80,21+end),accent,(90,90,180))
         for f,edge in [(-1,'front'),(1,'rear')]:
             place(edge+'-marker-'+label,MARK,(s*33,-83 if f<0 else 82,15+end),ICE,front if s>0 else back)
-            place(lid+'-edge-'+edge+'-'+label,STRIP,
-                  (s*48,f*(43 if mini else 37),42 if mini else 83),accent,(0,0,90*s))
-        place(lid+'-fin-'+label,STRIP,(s*32,-26 if mini else -38,41 if mini else 83),
-              accent,(180 if s<0 else 0,0,90))
         if mini:
-            for n,y in enumerate(REAR_ROWS):
-                place(f'shell-vent-{label}-{n}',GRILLE,(s*21,y,41),ARMOR,(0,180 if s<0 else 0,0))
+            for edge,f in [('front',-1),('rear',1)]:
+                place(f'{edge}-{label}-stripe',STRIP,(s*50,79*f,20),PINK,(90,90*s,0 if f<0 else 180))
+            place('shell-chevron-'+label,GRILLE,(s*22,34,44),ARMOR,(0,180 if s<0 else 0,0))
+            place('shell-stripe-'+label,STRIP,(s*22,52,44),accent)
         else:
-            place('lid-hook-'+label,MARK,(48.8*s,0,118),LIME,(0,180 if s<0 else 0,0))
+            place('lid-hook-'+label,MARK,(6*s,10,114),LIME,(0,180 if s<0 else 0,0))
             for n,z in enumerate(INTAKE_ROWS):
-                place(f'{label}-wall-vent-{n}',GRILLE,(54*s,-36,z),LIME,side)
-            place(label+'-wall-stripe',STRIP,(54*s,-36,36),VIOLET,side)
+                place(f'{label}-wall-vent-{n}',GRILLE,(43*s,-36,z),LIME,side)
+            place(label+'-wall-stripe',STRIP,(43*s,-36,36),VIOLET,side)
 
 
 def print_sets(folder, model, counts):
@@ -205,27 +204,32 @@ def alignment(path,model):
            f'<text class="key" x="{cx}" y="190" text-anchor="middle">FRONT / SONAR</text>',
            '<g fill="none" stroke="#495a74" stroke-width=".25">']
     if wide:
-        svg += ['<rect x="7.5" y="33.5" width="219" height="149"/>',
-                '<rect x="231" y="47" width="60" height="80" rx="3"/>',
-                '<text x="231" y="43" class="key">END PLATE ×4</text>',
-                '<text x="231" y="136">Fit the yellow strip last.</text>',
-                '<text x="231" y="145">Center the side stripes</text>',
-                '<text x="231" y="150">30 mm ahead of the</text>',
-                '<text x="231" y="155">axle panel midpoint,</text>',
-                '<text x="231" y="160">5 mm below its top.</text>',
-                '<text x="231" y="169" class="key">SONAR DETAIL</text>',
-                '<circle cx="247.75" cy="180" r="8.85"/>',
-                '<circle cx="274.25" cy="180" r="8.85"/>']
+        svg += ['<rect x="7" y="33" width="220" height="150"/>',
+                '<path d="M87 33v150 M147 33v150"/>',
+                '<rect x="236" y="47" width="50" height="80" rx="2"/>',
+                '<text x="236" y="43" class="key">END PLATE ×4</text>',
+                '<text x="234" y="179">At X −85, replace the upper</text>',
+                '<text x="234" y="185">grille with the optional</text>',
+                '<text x="234" y="191">LiDAR tile at both ends.</text>',
+                '<text x="234" y="136">Rear badge at Z 40.</text>',
+                '<text x="234" y="142">Cyan strips at Z 24, 56.</text>',
+                '<text x="234" y="152">Center side stripes</text>',
+                '<text x="234" y="158">36 mm ahead of the</text>',
+                '<text x="234" y="164">axle panel midpoint,</text>',
+                '<text x="234" y="170">36 mm above its base.</text>']
     else:
-        outline = ('M33 33.5H127L135 41.5V174.5L127 182.5H33L25 174.5V41.5Z' if mini else
-                   'M40.5 33.5H119.5V42H124L135 53V163L124 174H119.5V182.5H40.5V174H36L25 163V53L36 42H40.5Z')
+        outline = ('M20 33H140V183H20Z' if mini else 'M40 33H120V183H40Z')
         svg += [f'<path d="{outline}"/>',
                 f'<g transform="translate({end_cx-205} 0)">',
                 f'<rect x="165" y="{sonar_top}" width="80" height="50" rx="2"/>',
                 '<rect x="165" y="119" width="80" height="50" rx="2"/>',
                 f'<text x="165" y="{sonar_top-4}" class="key">SONAR PLATE</text>',
                 '<text x="165" y="115" class="key">SWITCH PLATE</text>']
-        if not mini:
+        if mini:
+            for x in (145,245):
+                for y in (sonar_top+10,129):
+                    svg.append(f'<rect x="{x}" y="{y}" width="20" height="40"/>')
+        else:
             svg.append(f'<rect x="165" y="{sonar_top+50}" width="80" height="30" rx="2"/>')
         for x in (191.75,218.25):
             svg.append(f'<circle cx="{x}" cy="{sonar_top+23.65}" r="8.85"/>')
@@ -244,14 +248,12 @@ def alignment(path,model):
         if key.startswith(('lid-','shell-')):
             u,v = cx+x,108-y
         elif wide and key.startswith('front-right-'):
-            u,v = 261+x-80,127-z
-        elif wide and key.startswith('front-cheek-'):
-            u,v = 261+x,180+55.5-z
+            u,v = 261+x-85,127-z
         elif not wide and key.startswith(('front-','rear-')):
             u,v = end_cx+(x if y<0 else -x),(sonar_top+50 if y<0 else 169)-z+(0 if mini else 30)
         elif not mini and not wide and '-wall-' in key:
             # Look straight at the outside of each assembled motor wall.
-            u,v = 259,(68 if x>0 else 144)+38-z
+            u,v = 259,(68 if x>0 else 144)+36-z
             part = part.rotate((0,0,-90 if x>0 else 90)).rotate((-90,0,0))
         else:
             continue
@@ -284,7 +286,7 @@ def update_bill(folder, model):
         if colors:
             label = ', '.join(f'{qty}× {color}' for qty,color in colors)
             items.append(['Decor',sum(qty for qty,_ in colors),title,key,label+' · '+note])
-    start = next(i for i,row in enumerate(rows) if row[0]=='Modified')
+    start = next(i for i,row in enumerate(rows) if row[0] in ('Custom','Catalog'))
     rows[start:start] = items
     with path.open('w') as stream:
         csv.writer(stream,lineterminator='\n').writerows(rows)

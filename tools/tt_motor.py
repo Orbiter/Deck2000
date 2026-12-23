@@ -11,6 +11,7 @@ MOTOR = 'motor_tt_dual_shaft'
 DRIVE = 'tt-double-flat-5.4x3.6'
 MOUNT = 'mount_tt_030_038_03'
 SADDLE = 'mount_tt_saddle_036_027_007'
+TT_PANEL = 'plate_tt_070_150_02'
 SOURCE = 'https://www.electronicoscaldas.com/datasheet/TGP01D-A130_TT-Motor.pdf'
 COLORS = dict(case='ffcf0a', seam='e2a510', shaft='fff4d9', steel='aeb7c2',
               cap='252733', clip='e0e5e9', brass='dda447', dark='504f4a')
@@ -148,7 +149,8 @@ def generate():
                        oppositeSeat=local(HOLE_X,0,HALF),
                        mounts=[dict(mount=MOUNT,label='Flat strut mount',mountSeat=[0,SEAT_Y,PLATE/2]),
                                dict(mount=SADDLE,label='Side-panel saddle',mountSeat=[-13,0,-2])],
-                       mountModels=['rat01','rat01-pack','rat01-deck','rat01-sprint']))
+                       relatedParts={TT_PANEL:'Reversible TT motor plate'},
+                       mountModels=['rat01','rat01-pack','rat01-sprint']))
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
     support = saddle()

@@ -79,10 +79,24 @@ def check_print():
         # The former counterbores must be solid on the visible face.
         land = cyl(29,80+sign*65,0,2.5,2)
         assert (land-part).volume() < .001
-    for key,width in [('outer',80),('usb',80),('center',60),('cable',60)]:
+    for key,width in [('front',110),('outer',80),('usb',80),('center',60),('cable',60)]:
         panel = read_stl(DOCS/'parts'/(PANELS[key]+'.stl'))
         assert len(panel.decompose()) == 1
         assert panel.bounding_box() == (0,0,0,width,40,2)
+        # The print orientation reverses Y. The USB window occupies one
+        # corner. The 110 mm plate has an extra column on its centerline.
+        for x in (5,55,105) if key == 'front' else (5,width-5):
+            for y in (5,35):
+                if key == 'usb' and (x,y) == (5,5):
+                    continue
+                assert (panel ^ cyl(x,y,0,1.79,2)).volume() < .001
+                assert (panel ^ cyl(x,y,0,1.81,2)).volume() > .2
+        if key == 'front':
+            slots = [p for p in panel.slice(1).to_polygons() if 10 < np.ptp(p[:,1]) < 20]
+            assert sorted(round(p[:,0].mean()) for p in slots) == list(range(13,98,6))
+            left = min(p[:,0].min() for p in slots)
+            right = width - max(p[:,0].max() for p in slots)
+            assert abs(left-right) < .001
 
 
 def compact_parts():
@@ -94,9 +108,11 @@ def compact_parts():
         parts[item['id']] = mesh.rotate(item['rotation']).translate(item['position'])
     for key in ('left-wall','right-wall'):
         assert parts[key].bounding_box()[2::3] == (-50,-10)
-    for end,y in [('front',-76),('rear',76)]:
-        for side,x1,x2 in [('left',-110,-30),('center',-30,30),('right',30,110)]:
-            assert parts[f'{end}-{side}'].bounding_box() == (x1,y-1,-50,x2,y+1,-10)
+    assert parts['front-left'].bounding_box() == (-110,-77,-50,0,-75,-10)
+    assert parts['front-right'].bounding_box() == (0,-77,-50,110,-75,-10)
+    assert (parts['front-left'].mirror((1,0,0))-parts['front-right']).volume() < .001
+    for side,x1,x2 in [('left',-110,-30),('center',-30,30),('right',30,110)]:
+        assert parts[f'rear-{side}'].bounding_box() == (x1,75,-50,x2,77,-10)
     # Keep both openings in a single module, including the display cable exit.
     for key,x,z,w,h in [('rear-left',-66,-27,60,22),('rear-center',0,-24,24,13)]:
         assert (parts[key] ^ box(x,76,z-h/2,w,4,h)).volume() < .001

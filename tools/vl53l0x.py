@@ -9,6 +9,7 @@ from pcb import ROOT, box, cyl, export, legend
 from variant_mesh import DOCS, save_obj, save_stl
 
 ID = 'electronics_vl53l0x'
+TILE = 'mount_vl53l0x_040_020_03'
 MOUNT = 'mount_vl53l0x_030_030_05'
 NAME = 'VL53L0X · Time-of-Flight distance sensor'
 SOURCE = 'https://manuals.plus/asin/B0B9GP4BZM'
@@ -100,6 +101,35 @@ def mount():
     return plate
 
 
+def grille_tile():
+    """Same outline as the 40 × 20 grille. Keep the rear components clear."""
+    from rat_hardware import chamfer
+    body = chamfer(0,0,0,40,20,1.4,3)
+    for x,y in HOLES:
+        body += cyl(x,y,1.4,2.5,1.6)
+        body -= cyl(x,y,-1,1.5,5)
+    # The second slot lets the carrier turn through 180 degrees.
+    for s in (-1,1):
+        body -= chamfer(0,s*4,-1,15,4,5,.6)
+        for y in (-5,0,5):
+            body -= chamfer(16*s,y,-1,3.8,2.4,5,.6)
+    return body
+
+
+def register_tile(placement):
+    placement.update(mounts=[dict(mount=MOUNT,mountSeat=placement['mountSeat']),
+                             dict(mount=TILE,mountSeat=[0,0,1.5],label='40 × 20 grille position')],
+                     mountModels=['rat01','rat01-pack'])
+    register_chick(ID, placement)
+
+
+def publish_tile():
+    body = grille_tile()
+    save_obj(DOCS/'parts'/(TILE+'.obj'),body,
+             '40 × 20 mm VL53L0X V2 tile. Print bosses up. Replace a grille on a drilled end plate with two M2.5 × 12 bolts and nuts. Route wires through the lower slot.')
+    save_stl(DOCS/'parts'/(TILE+'.stl'),body,TILE)
+
+
 def generate():
     text, (_,_,cz) = export(NAME,board(),COLORS)
     (ROOT/(ID+'.obj')).write_text(text,encoding='utf-8')
@@ -108,7 +138,7 @@ def generate():
     entries[ID] = dict(
         name=NAME, facetName='Sensors', spec='25 × 10.6 mm PCB · 6 pins · 2.54 mm pitch',
         previewRotation=[0,0,15],
-        description='Six-pin VL53L0X V2 breakout. Aim the optical windows along +Z and route the header through the mount slot.',
+        description='Six-pin VL53L0X V2 LiDAR breakout. Aim the optical windows along +Z. Use the rail mount or the 40 × 20 mm grille tile and route leads through the slot.',
         credit='Deck2000 · Original mesh based on the V2 module drawing, ST package data and reference photo',
         source=SOURCE, license='Mesh notes',
         changes='Estimated 20 mm mounting pitch, hole sizes, thickness and component locations. Check your board before printing.',
@@ -116,7 +146,8 @@ def generate():
                        pins=[dict(name=label,x=x,y=PIN_Y) for label,x in PINS],pitch=PITCH,pinHoleDiameter=1,
                        seat=[0,0,round(-COPPER-cz,5)], mount=MOUNT, mountSeat=[0,SEAT_Y,HEIGHT/2],
                        opticalCenter=[0,OPTIC_Y,round(TOP+1-cz,5)]))
-    register_chick(ID, entries[ID]['placement'])
+    register_tile(entries[ID]['placement'])
+    publish_tile()
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     plate = mount()
     save_obj(DOCS/'parts'/(MOUNT+'.obj'),plate,
