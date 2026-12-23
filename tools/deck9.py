@@ -6,7 +6,8 @@ from math import cos, sin, pi
 from manifold3d import CrossSection as Section, Manifold as Solid
 
 import brand
-from deck9_layout import PANELS, OFFSET, MODELS, TRAY, SPACER, HEIGHT, PI, POWER, STATIONS, holes, location
+from inlays import PCB, POST
+from deck9_layout import PANELS, OFFSET, MODELS, TRAY, SPACER, HEIGHT, PI, POWER, STATIONS, holes, location, register, PIS
 from pcb import ROOT, box, cyl, export, legend
 from variant_mesh import DOCS, blank, save_obj, save_stl
 
@@ -230,13 +231,13 @@ def electronics(groups, compact):
         g['ivory'].append(box(x,y,-13.7,w,d,3.6))
     for i in range(5):
         g['metal'].append(box(21,-12+i*4,-11.2,4,1.7,1.1))
-    place(0,-5)
+    place(0,-3)
     pcb(g,68,-3,19,69,[(-6.5,31),(6.5,-31)])
     for y in (-13,4):
         chip(g,68,y,7,8)
     g['ivory'].append(box(70,27,-15.1,12,7,5))
     g['chip'].append(box(65,-30,-14.1,11,9,4))
-    place(-1,-116,90)  # Touch board centre (2, -48)
+    place(-1,-108.5,90)  # Touch board centre (2, -40.5)
     pcb(g,-66,0,15,77,[(0,-26),(0,26)])
     for y in (-18,-6,6,18):
         g['metal'].append(box(-66,y,-12.1,6,6,2))
@@ -245,8 +246,8 @@ def electronics(groups, compact):
     place(1,127,90)    # Keypad centre (1, 61)
     if compact:
         # Return below the touch PCB, then rise into the LCD socket.
-        flex(groups,0,29,-37,-1.15,-16)
-        ramp = polygon([(-37,-16.1),(-31.5,-12.1),(-31.5,-11.9),(-37,-15.9)],-14.5,29)
+        flex(groups,0,29,-30.5,-1.15,-16)
+        ramp = polygon([(-30.5,-16.1),(-29.5,-12.1),(-29.5,-11.9),(-30.5,-15.9)],-14.5,29)
         groups['ribbon'].append(ramp.rotate((90,0,90)))
     else:
         flex(groups,0,29,-26.5,-1.15)
@@ -309,42 +310,25 @@ def write_model(model):
     (path/'model.json').write_text(json.dumps(model,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
 
-def side_panel(left):
-    # Local X runs along the wall, Y up. Print outside face down so the
-    # two PCB supports grow vertically from the reinforcing rib.
-    depth = 74 if left else 66
-    panel = box(0,0,0,150,40,2) + box(0,15,-10,150,10,10)
+def shelf_wall():
+    # Outside on the bed. The two ledges grow straight up from the skin.
+    # X runs along the wall, Y up. Both ends take the same 40 mm face plates.
+    panel = box(0,0,0,150,40,2)
     for sign in (-1,1):
         panel += box(70*sign,5,-10,10,30,10)
-        panel -= cyl(0,0,0,1.9,7).rotate((0,-90*sign,0)).translate((sign*76,15,-5))
-        panel -= cyl(50*sign,-15,-1,1.8,4)
-
-    station = 'pi' if left else 'battery'
-    dx,dy,dz = OFFSET[station]
-    seat = 30+REAR-HEIGHT+dz
-    supports = [(x+dx,y+dy) for x,y in holes(station)]
-    for y in sorted({y for _,y in supports}):
-        panel += box(-y if left else y,17.5,2-depth,7,5,depth-2)
-    # Drill after merging the arms where they intersect the upper rib.
-    for sign in (-1,1):
-        panel -= cyl(sign*50,30-LINK_PITCH,-4,1.9,7)
-    for x,y in supports:
-        u, v = (-y if left else y), abs(x)-110
-        panel += cyl(0,0,0,3.3,16-seat).rotate((-90,0,0)).translate((u,seat,v))
-        # Tap the pilot from the board side. Keep the flange clear of solder tails.
-        panel -= cyl(0,0,0,1.025,12).rotate((-90,0,0)).translate((u,seat-1,v))
-    if left:
-        panel -= slot(10,8,-11,46,15,14,2)
-    else:
-        panel -= slot(-38.25+dy,15,-23,16,13,26,1.4)
-    # Keep both fastener columns solid. The short central bank sits
-    # below the connector windows on both panels.
-    for sign in (-1,1):
+        panel += box(55*sign,15,-7,20,10,7)
+        panel += box(50*sign,12,-16,8,9,16)
+        panel -= cyl(0,0,0,2,7.8).rotate((0,-90*sign,0)).translate((sign*76,15,-5))
+        panel -= cyl(sign*50,15,-4.8,2,8)
+        panel -= cyl(sign*50,-15,-1,1.8,4)
+        panel -= cyl(0,0,0,2,7.8).rotate((90,0,0)).translate((sign*50,17.5,-12))
+        panel -= slot(sign*38,14,-11,15,16,14,1.2)
         for x in range(3,40,6):
-            panel -= slot(sign*x,-6,-1,3.6,11,4,1.7)
-        for x in (57,63):
-            panel -= slot(sign*x,0,-1,3.6,19,4,1.7)
-    return panel.translate((0,0,depth/2-2))
+            panel -= slot(sign*x,-7,-1,3.6,11,4,1.7)
+        for x in (56,62):
+            panel -= slot(sign*x,-2,-1,3.6,15,4,1.7)
+    panel -= slot(0,8.5,-1,59,16,4,1.5)
+    return panel.translate((0,0,7))
 
 
 def end_panel(key):
@@ -396,11 +380,12 @@ def publish_vent70():
 def panels():
     publish_vent70()
     for key, name in PANELS.items():
-        side = key in ('left','right')
-        part = side_panel(key=='left') if side else end_panel(key)
+        side = key == 'shelf'
+        part = shelf_wall() if side else end_panel(key)
         if side:
-            description = f'Deck 9 compact enclosure · {key} panel. 40 mm high. '
-            description += ('Pi 4B' if key=='left' else 'V8') + ' support. Tap the four Ø2.05 pilots M2.5. The Ø3.8 end and side seats for the 25 mm links need modification for M3 × 5.7 mm inserts.'
+            description = ('Reversible 150 mm shelf wall. Use on either side. Two ledges on 100 mm centers take a horizontal PCB inlay. '
+                           'Fit M3 × 5.7 inserts in the Ø4 × 6.8 seats at the ledges, ends and upper links. '
+                           'Lower Ø3.6 clearances on 100 mm centers. Print outside face down.')
         elif key in ('center','cable'):
             feature = 'Vent panel with six angled slots' if key == 'center' else 'Cable panel with a 26 × 15 mm opening'
             description = (f'{feature}. Four Ø3.6 mm through holes on a 50 × 30 mm pattern. '
@@ -448,13 +433,22 @@ def enclosure(frame, center):
                            insert='insert_m3_5p7', screw='screw_m3_06'))
 
     add('floor', 'frame-b_holes-a_220_150_10', [0,0,-46.5], [180,0,0], graphite)
-    for side,x,angle in [('left',-75,-90),('right',79,90)]:
+    for side,hand,station in [('left',-1,'pi'),('right',1,'battery')]:
+        angle = hand*90
         wall = side+'-wall'
-        add(wall,PANELS[side],[x,0,-30],[90,0,angle],graphite)
+        add(wall,PANELS['shelf'],[hand*103,0,-30],[90,0,angle],graphite)
+        carrier = side+'-inlay'
+        add(carrier,PCB,[hand*69,0,-12],[180,0,angle-90],'#546675')
+        for sign,label in [(-1,'a'),(1,'b')]:
+            # On both walls the positive X edge of the inlay faces outward.
+            port = 'east-low' if sign>0 else 'east-high'
+            bolt(carrier,port,wall,'shelf-'+label)
+        dx,dy,_ = OFFSET[station]
+        for i,(x,y) in enumerate(holes(station),1):
+            add(f'{station}-post-{i}',POST,[x+dx,y+dy,-15],[0,0,0],'#e8a343')
         # In both local frames the bracket seats sit at ±50 mm along Y.
         for sign,end,seat in [(-1,'bottom','a'),(1,'top','b')]:
             link = side+'-link-'+end
-            hand = 1 if side == 'right' else -1
             add(link,LINK,[hand*113.5,hand*sign*50,-LINK_PITCH/2],
                 [-90,90,angle],'#687987')
             bolt(link,'zp-1',side,'bracket-'+end)
@@ -477,7 +471,7 @@ def enclosure(frame, center):
         bolt(panel,'high',side+'-wall','end-b' if sign>0 else 'end-a')
         bolt(panel,'low','floor',f'yp-{110+sign*35}')
     write_model(dict(frame, id=CASE, name='Deck 9 · Compact enclosure',
-                     description='236 × 160 × 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 × 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, −7), touch board at (2, −48) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor and use two M3 × 6 screws per panel. Fit two 110 mm front vents with the upper outer and lower center holes. Flip the right vent to mirror the slots. At the rear, fit the 80 mm USB plate on the left, the 60 mm cable plate in the center and the 80 mm vent on the right. Use both lower holes on the cable plate and the upper outer and lower inner holes on the 80 mm plates.',
+                     description='236 × 160 × 65 mm including feet and side screw heads. Use identical shelf walls and 65 × 129 inlays on both sides. Fit six M3 × 5.7 inserts per wall. The upper side rails and floor still need revised insert seats. Tap the eight locating posts M2.5. Orient each inlay with the hole patterns offset toward the case center and the reliefs facing down. Bond four posts per inlay with the shoulders toward the floor. Use 49 × 58 mm centers on the left and 33 × 94.5 on the right. Screw each inlay onto the two ledges from above with two M3 × 6 screws before fitting the lid. Fit the screen and tray as in the open frame. Omit the 20 mm standoffs and countersunk screws. On insulating pads, center the driver at (0, −5), touch board at (2, −40.5) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to their posts with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor and use two M3 × 6 screws per panel. Fit two 110 mm front vents with the upper outer and lower center holes. Flip the right vent to mirror the slots. At the rear, fit the 80 mm USB plate on the left, the 60 mm cable plate in the center and the 80 mm vent on the right. Use both lower holes on the cable plate and the upper outer and lower inner holes on the 80 mm plates.',
                      instances=items, mechanics=dict(version=1, joints=joints)))
 
 
@@ -564,6 +558,8 @@ def generate():
         description='Same 9″ kit with its touch PCB and keypad mounted across the centre of the compact Deck 9 tray.',
         placement=dict(entries[ID]['placement'],mountModels=[CASE],
                        seat=[-compact_center[0],-compact_center[1],round(-3.5-compact_center[2],5)]))
+    for key in PIS | {POWER}:
+        register(key, entries[key]['placement'])
     hardware(entries)
     path.write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     assembly(center, entries, compact_center)

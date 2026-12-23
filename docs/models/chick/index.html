@@ -33,12 +33,12 @@
 </style>
 <nav><a href="../../index.html#view=models&amp;model=chick">← PIP in 3D</a><a href="../../index.html">DECK2000.org</a></nav>
 <h1>PIP · Hopping chick</h1>
-<p>154 × 130 × 218 mm at rest, including the crest. In the 3D view, choose <b>Side</b>, <b>Forward</b> and <b>Hop ×3</b>. Use <b>¼ speed</b> to watch the release. <b>Rear</b> shows the service cover and <b>Cutaway</b> highlights the battery in turquoise.</p>
+<p>154 × 130 × 218 mm at rest, including the crest. In the 3D view, choose <b>Side</b>, <b>Forward</b> and <b>Hop ×3</b>. Use <b>¼ speed</b> to watch the release. <b>Rear</b> shows the service cover and <b>Cutaway</b> reveals the electronics and linkages.</p>
 <img src="pip.png" alt="PIP from the front and back. A dark rear panel with angled vents and yellow lettering closes the head.">
-<p><small><a href="#cover">Battery access</a> · <a href="#power">Power &amp; wiring</a> · <a href="#faces">Display artwork</a></small></p>
+<p><small><a href="#cover">Rear cover</a> · <a href="#power">Power &amp; wiring</a> · <a href="#faces">Display artwork</a></small></p>
 
 <h2>How PIP leans into a hop</h2>
-<p>The battery rides 14 mm higher in the short cradle. A nod swings the battery, screen and beak servo together. Each sole rolls on a 112 mm radius and blends into flat toe and heel pads at 13°. Both feet push together. Turning the head sideways changes the forward bias but does not steer.</p>
+<p>A nod swings the screen and beak servo together. Each sole rolls on a 112 mm radius and blends into flat toe and heel pads at 13°. Both feet push together. Turning the head sideways changes the forward bias but does not steer.</p>
 <img src="reach.png" alt="PIP upright and leaning into a forward hop with its beak open.">
 <table>
   <thead><tr><th>Head</th><th>Balance shift</th><th>Launch lean</th><th>Estimated travel per hop</th></tr></thead>
@@ -48,17 +48,17 @@
     <tr><td>12° up</td><td>4.2 mm back</td><td>13°</td><td>25 mm back</td></tr>
   </tbody>
 </table>
-<p>These are design estimates with the head facing straight ahead. The preview assumes a 400 g build with a 180 g head, its center 28 mm forward and 42 mm above the pitch axle. The neutral balance point is 106 mm above the floor, directly over the guides. Winding the cam lowers 90% of the mass by 11 mm. The estimate assumes the robot settles at that angle and launches along the guides with no slip or pitch change.</p>
+<p>The table illustrates the animation with the head facing straight ahead. PIP has no onboard battery. The lighter head and drag from the external cable can change the balance and travel. The preview assumes a 400 g build with a 180 g head, its center 28 mm forward and 42 mm above the pitch axle. The neutral balance point is 106 mm above the floor, directly over the guides. Winding the cam lowers 90% of the mass by 11 mm. The estimate assumes the robot settles at that angle and launches along the guides with no slip or pitch change.</p>
 <p>The two springs store 0.213 J per stroke. Assuming 70% reaches the moving mass, the model subtracts the lift during extension, then calculates a 27–28 mm rise above takeoff. For level ground the ideal horizontal range is four times that rise times the tangent of the lean. At 2 Hz the forward target is about 42 mm/s. Weigh the assembled robot and check balance before relying on these figures.</p>
-<img src="inside.png" alt="PIP with the covers removed. Rear view of the battery cradle and pitch servo, and front view of the beak linkage, fixed sensors, electronics shelves and cam.">
-<p><small>Rear and front · Covers, cables and straps omitted for clarity</small></p>
+<img src="inside.png" alt="PIP with the covers removed. Rear view of the display board and pitch servo, and front view of the beak linkage, fixed sensors, electronics shelves and cam.">
+<p><small>Rear and front · Covers and cables omitted for clarity</small></p>
 
 <h2>Build the drive first</h2>
 <ol>
   <li>Bolt the <a href="../../index.html#view=helpers&amp;helper=motor_n20">N20</a> behind the hanging motor plate with two M1.6 × 4 screws. Check gearbox thread depth. Fit the <a href="../../index.html#view=parts&amp;part=chick_cam_025_004_30">variable-pitch cam</a> on the D-shaft with its outer face 1.5 mm back from the tip. Retain the hub against axial slip.</li>
   <li>Tap the two guide pilots M3. Slide the crosshead onto the smooth Ø4 × 30 mm shoulders. Add a matched compression spring on each guide, then screw the guides into the deck. Check that the heads stop the crosshead evenly. The follower's straight edge lines up with the shaft center.</li>
   <li>Start with the low part of the cam under the follower. Turning clockwise as seen from the beak, the cam pulls both feet up 11 mm. The trailing edge clears the follower and the two springs push the feet down together. The guide heads limit extension.</li>
-  <li>Check a full turn by hand before loading the springs. Fit the pan servo from above. Mount the GY-521 on the fixed deck with two M2.5 screws. Route its cable through a window away from the cam. Leave the feet off until the chest is in place.</li>
+  <li>Check a full turn by hand before loading the springs. Fit the pan servo from above. Use the fixed deck with 15.24 mm mounting centers. Fasten the GY-521 with two M2.5 screws, with the solder pads facing forward. Route its cable through a window away from the cam. Leave the feet off until the chest is in place.</li>
 </ol>
 <aside>
   <p><b>What needs a bench test</b></p>
@@ -83,22 +83,21 @@
 <p>Center the pan servo, install its double horn and screw the yoke onto the horn through the slots. Fit thin wear pads on the two support posts below the yoke, leaving clearance in the 1 mm gap. Install the pitch servo from the right and a 3 × 13 × 5 mm bearing against the shoulder on the left. Center the horn before fitting the head.</p>
 <p>Install the side <a href="../../index.html#view=helpers&amp;helper=motor_sg90">SG90</a> through the open back before the display. Feed the jaw arm through its slot from the front. Center the servo and screw the arm to the double horn. Glue the upper bill above the slot and leave a 2 mm gap. Check the 14° opening by hand.</p>
 <p>Fasten the <a href="../../index.html#view=helpers&amp;helper=electronics_esp32_2432s028r">2.8″ ESP32 display</a> with four M2.5 × 12 screws and rear nuts. Lower the head over the yoke with the bearing axle removed. Guide the left boss down the slot. Fit the M3 × 14 axle and nut without pinching the bearing. Attach the opposite cheek to the pitch horn through the side access holes. Check free movement at ±25° turn, ±12° nod and full gape together.</p>
-<p>Allow six M2 × 8 servo flange bolts with nuts, three horn center screws and six short horn screws to suit your arms. Board fasteners, these servo screws, adhesive, pads, straps and wiring are separate from the 3D parts list.</p>
+<p>Allow six M2 × 8 servo flange bolts with nuts, three horn center screws and six short horn screws to suit your arms. Board fasteners, these servo screws, adhesive, pads and wiring are separate from the 3D parts list.</p>
 
-<h2 id="cover">Rear cover and battery access</h2>
+<h2 id="cover">Rear cover and service access</h2>
 <p>Check the four revised helmet seats before fitting the inserts and electronics. Print the <a href="../../index.html#view=parts&amp;part=chick_cover_113_003_87">vented panel</a> flat. Print two <a href="../../index.html#view=parts&amp;part=decor_pip_026_009_02">PIP badges</a> with the shared underline. Bond a dark one beside the beak and a yellow one between the rear vents. Add the two orange markers.</p>
-<p>Use the 29 mm high cradle for this setup. The original 43 mm cradle lowers the pack for a steadier stance. Tap the two cradle ears M3. Start with inert ballast matching the short 45 × 24 × 13 mm pack. Check the actual dimensions and lead exits first. Pad the cradle and use two soft straps through the slots. Keep pressure off the cells and terminals. Slide the loaded cradle in from the back and secure it through the roof with two M3 × 8 screws. Keep the screw heads accessible when bonding the crest and cheek marks.</p>
-<p>Route the leads through the right notch with strain relief and enough slack for both axes. With power off, check every pose for pinching, rubbing or cable tension. Route the loop down through the lower exit. Attach the cover with four M3 × 6 socket screws. To service the pack, isolate power, remove the rear panel, unplug the pack and remove both roof screws. Slide the cradle straight out. Stop if anything can shift or strike the pack.</p>
+<p>Leave enough slack in the display and servo leads for both neck axes. Route the loop through the lower exit. With power off, check every pose for pinching, rubbing or cable tension. Attach the cover with four M3 × 6 socket screws. Disconnect power before removing the cover for service.</p>
 
 <h2 id="power">Power &amp; wiring</h2>
-<p>Use this pin assignment when combining the boards. The linked Helpers show individual bench tests that can reuse the same GPIO pins. Click the diagram for a full-size view.</p>
+<p>Use this pin assignment when combining the boards. The linked Electronics entries show individual bench tests that can reuse the same GPIO pins. Click the diagram for a full-size view.</p>
 <div class="diagram"><a href="wiring.svg"><img src="wiring.svg" alt="PIP power distribution and signals. Each connection is listed below."></a></div>
-<p>Feed the <a href="../../index.html#view=helpers&amp;helper=electronics_tattu_450_2s&amp;connect=electronics_raspberry_pi_pico2">2S pack</a> through a suitable protected harness to the <a href="../../index.html#view=helpers&amp;helper=electronics_d24v50f5&amp;connect=electronics_raspberry_pi_pico2">5 V regulator</a>. Use a fuse close to the pack, a disconnect and a cutoff that monitors each cell. Leave EN open. Check polarity and measure 5 V under load before connecting the boards. Run separate power and return pairs from the distribution point. All grounds must be common.</p>
+<p>Use an external current-limited DC bench supply for testing. Follow the <a href="../../index.html#view=electronics&amp;helper=electronics_d24v50f5&amp;connect=electronics_raspberry_pi_pico2">5 V regulator guide</a>. Secure the supply cable at the chassis and keep it clear of the feet, cam and springs. Leave EN open. Check polarity and measure 5 V under load before connecting the boards. Run separate power and return pairs from the distribution point. All grounds must be common.</p>
 <table>
   <thead><tr><th>Load</th><th>Pico 2 pins</th><th>Connection</th></tr></thead>
   <tbody>
     <tr><td><a href="../../index.html#view=helpers&amp;helper=electronics_raspberry_pi_pico2">Pico 2</a></td><td>39, 8</td><td>5 V to VSYS and return to GND. Disconnect the regulator before connecting USB.</td></tr>
-    <tr><td><a href="../../index.html#view=helpers&amp;helper=electronics_mpu6050_gy521&amp;connect=electronics_raspberry_pi_pico2">GY-521</a></td><td>GP4, GP5<br>6, 7</td><td>SDA and SCL. Use 5 V on the regulated carrier’s VCC only. Ground AD0 for 0x68.</td></tr>
+    <tr><td><a href="../../index.html#view=electronics&amp;helper=electronics_mpu6050_gy521_compact&amp;connect=electronics_raspberry_pi_pico2">GY-521</a></td><td>GP4, GP5<br>6, 7</td><td>SDA and SCL. Use 5 V on the regulated carrier’s VCC only. Ground AD0 for 0x68.</td></tr>
     <tr><td><a href="../../index.html#view=helpers&amp;helper=electronics_vl53l0x&amp;connect=electronics_raspberry_pi_pico2">VL53L0X V2</a></td><td>6, 7, 36</td><td>Share SDA and SCL at 0x29. Supply VIN from 3V3 OUT. Check that both boards pull the bus up to 3.3 V before attaching either data line.</td></tr>
     <tr><td><a href="../../index.html#view=helpers&amp;helper=motor_sg90&amp;connect=electronics_raspberry_pi_pico2">SG90 × 3</a></td><td>GP10, GP11, GP12<br>14, 15, 16</td><td>Pan, nod and beak signals in order. Start centered at 50 Hz with horns detached. Use separate 5 V servo power. Verify 3.3 V signal compatibility or add a suitable buffer.</td></tr>
     <tr><td><a href="../../index.html#view=helpers&amp;helper=electronics_drv8833&amp;connect=electronics_raspberry_pi_pico2">DRV8833</a></td><td>GP6, GP7<br>9, 10</td><td>IN1 and IN2 directly. Connect VM to the regulated 5 V motor branch. Connect OUT1 and OUT2 to the N20. Ground IN3 and IN4. Leave OUT3 and OUT4 open.</td></tr>
@@ -108,10 +107,10 @@
 <p>Use a <a href="https://www.ti.com/product/DRV8833">DRV8833</a> module with verified heat sinking and current capacity. The PWP and RTY packages allow up to 1.5 A RMS per bridge under specified conditions. The PW version is rated for 0.5 A RMS. Check the package and board before use. Verify EEP is pulled high or connect an unconnected EEP to 3V3. Leave ULT open for this test.</p>
 
 <aside>
-  <p><b>Before fitting a live pack</b></p>
+  <p><b>Bench tests</b></p>
   <p>Start on a current-limited bench supply with the springs removed. Confirm both I²C addresses and check tilt and distance. Center each servo separately. Start both motor inputs low and pulse one briefly. Verify rotation before adding spring load. The reference motor has a published stall current of 1.6 A at 6 V. Verify the actual drive current and set a safe limit for the weakest component.</p>
-  <p>Measure combined current peaks, voltage sag and temperature. Check every connector, cable, switch and protection device. The <a href="https://www.jst-mfg.com/product/index.php?lang=2&amp;series=521">JST RCY</a> reference is 3 A with 22 AWG. The <a href="https://www.pololu.com/product/2851">regulator</a> needs headroom under load. Its rating alone cannot establish the safe load of the assembly.</p>
-  <p>Use a tether and inert ballast for the first spring and landing tests. Measure the loaded center of mass and check that it stays below the 112 mm center of curvature. Verify return to neutral, foot grip and battery retention. Remove the pack for supervised charging with a compatible <a href="https://genstattu.com/blog/lipo-lithium-battery-safety-guide">2S balance charger</a>.</p>
+  <p>Measure combined current peaks, voltage sag and temperature. Check every connector, cable, switch and protection device. The <a href="https://www.pololu.com/product/2851">regulator</a> needs headroom under load. Its rating alone cannot establish the safe load of the assembly.</p>
+  <p>Use a tether for the first spring and landing tests. Measure the loaded center of mass and check that it stays below the 112 mm center of curvature. Verify return to neutral, foot grip and free cable movement.</p>
 </aside>
 <p>This is a mechanical prototype. The protective harness, distribution and wiring still need physical layout. No firmware or cam position sensor is included. Timed motor pulses alone cannot guarantee one complete hop.</p>
 

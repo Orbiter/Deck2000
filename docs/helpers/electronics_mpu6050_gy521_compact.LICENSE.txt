@@ -8,7 +8,7 @@ https://www.amazon.de/dp/B0CLS2JY43
 
 The dimensioned view gives a 20.2 x 15.4 mm PCB. VCC is at the right
 end of the upper pad row in that view. No header is fitted. The estimated
-3.2 mm holes on 15.24 mm centers differ from the Addicore board. Check
+3.2 mm mounting holes are on 15.24 mm centers. Check
 actual spacing, thickness, regulator and pin order before installation.
 Components, silk, masked traces and vias are illustrative.
 

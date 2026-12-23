@@ -15,7 +15,19 @@ const DeckEditor = (() => {
       const before = item?.helper;
       const after = assembly.helperAliases?.get(before);
       if (!after || !assembly.references[after]) continue;
-      if (after === 'insert_m3_5p7' || after === 'electronics_usb_a_2_wire') {
+      if (after === 'electronics_mpu6050_gy521_compact') {
+        // The compact board has its pads on +Y. Preserve the old header direction
+        // in local coordinates, even in a draft with a tilted carrier.
+        const group = new THREE.Group();
+        placeInstance(group,item);
+        group.rotateZ(Math.PI/2);
+        item.rotation = group.rotation.toArray().slice(0,3).map(r=>Number((r*180/Math.PI).toFixed(8)) || 0);
+        if (saved.id === 'chick') {
+          const seat = assembly.references[after].placement.seat;
+          group.translateZ(-1.65-seat[2]);
+          item.position = group.position.toArray().map(n=>Number(n.toFixed(8)) || 0);
+        }
+      } else if (after === 'insert_m3_5p7' || after === 'electronics_usb_a_2_wire') {
         // Keep the mounting face fixed. The wired socket's leads shift its mesh center.
         const group = new THREE.Group();
         placeInstance(group,item);
@@ -84,7 +96,7 @@ const DeckEditor = (() => {
     if (sessions.has(draftId)) return sessions.get(draftId);
     // Keep earlier drafts intact when a new frame changes mounting positions.
     const revision = ['rat01','rat01-pack'].includes(source.id) ? '.lidar'
-      : ['cyberpi4','rat01-sprint'].includes(source.id)
+      : ['cyberpi4','rat01-sprint','deck9-case'].includes(source.id)
       ? '.inlays' : source.id==='rat01-mini' ? '.frame2' : '';
     const key = 'deck2000.draft.v1.' + draftId + revision;
     let data = structuredClone(source);

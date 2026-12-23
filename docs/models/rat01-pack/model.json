@@ -2755,9 +2755,9 @@
       "rotation": [
         0,
         0,
-        0
+        90
       ],
-      "helper": "electronics_mpu6050_gy521"
+      "helper": "electronics_mpu6050_gy521_compact"
     }
   ],
   "mechanics": {

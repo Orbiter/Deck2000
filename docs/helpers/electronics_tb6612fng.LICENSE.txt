@@ -1,0 +1,14 @@
+Deck2000 TB6612FNG dual H-bridge motor driver reference
+
+SparkFun Electronics, Motor Driver Dual TB6612FNG, ROB-14451, v11.
+https://www.sparkfun.com/sparkfun-motor-driver-dual-tb6612fng-1a.html
+https://github.com/sparkfun/Motor_Driver-Dual_TB6612FNG/blob/master/Hardware/SparkFun_Motor_Driver-TB6612FNG_v11.brd
+Hardware and this adapted board illustration licensed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Toshiba TB6612FNG package and pin functions
+https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf?did=10660&prodName=TB6612FNG
+
+Deck2000 procedural redraw by tools/tb6612fng.py. Simplified tracks,
+markings and solder joints, estimated passive heights, no headers.
+PCB 20.32 × 20.32 × 1.6 mm. Two 8-pin rows, 2.54 mm pitch, 15.24 mm
+between rows, Ø1.1176 mm nominal drills. For placement and identification.

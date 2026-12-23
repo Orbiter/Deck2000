@@ -25,7 +25,7 @@ const shortInlays = ['plate_inlay_065_99_03','plate_inlay_grid_065_099_03',
 const frameInlays = {
   'frame-c_holes-a_080_120_10':{ledge:2.998,plates:shortInlays},
   'frame-r_inlay_080_120_05':{ledge:2,plates:shortInlays},
-  'frame-c_holes-a_080_150_10':{ledge:2.998,plates:['plate_inlay_065_129_03','plate_inlay_slots_065_129_03','plate_inlay_triple_065_129_08']},
+  'frame-c_holes-a_080_150_10':{ledge:2.998,plates:['plate_inlay_065_129_03','plate_inlay_slots_065_129_03','plate_inlay_pcb_065_129_03','plate_inlay_triple_065_129_08']},
   'frame-c_holes-a_120_150_10':{ledge:2.998,plates:['plate_inlay_105_135_03','plate_inlay_six_105_135_08']}
 };
 

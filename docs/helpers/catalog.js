@@ -3,6 +3,15 @@ const mechanicsCatalog = {
   "version": 1,
   "units": "mm",
   "profiles": {
+    "seat-m3-ref": {
+      "kind": "insertSeat",
+      "diameter": 4.0,
+      "depth": 7.0,
+      "wallThickness": 2.0,
+      "accepts": [
+        "insert_m3_5p7"
+      ]
+    },
     "seat-m3-6p8": {
       "kind": "insertSeat",
       "diameter": 4,
@@ -102,6 +111,183 @@ const mechanicsCatalog = {
     }
   },
   "parts": {
+    "mount_3s_18650_090_070_010": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "lf": [
+            -40.0,
+            -30.0,
+            -2.0
+          ],
+          "rf": [
+            40.0,
+            -30.0,
+            -2.0
+          ],
+          "lb": [
+            -40.0,
+            30.0,
+            -2.0
+          ],
+          "rb": [
+            40.0,
+            30.0,
+            -2.0
+          ]
+        }
+      }
+    ],
+    "mount_l76k_040_030_006": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "lf": [
+            -15.0,
+            -10.0,
+            0.0
+          ],
+          "rf": [
+            15.0,
+            -10.0,
+            0.0
+          ],
+          "lb": [
+            -15.0,
+            10.0,
+            0.0
+          ],
+          "rb": [
+            15.0,
+            10.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "mount_rain_yl83_050_060_022": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "lf": [
+            -20.0,
+            -25.0,
+            -8.0
+          ],
+          "rf": [
+            20.0,
+            -25.0,
+            -8.0
+          ],
+          "lb": [
+            -20.0,
+            25.0,
+            -8.0
+          ],
+          "rb": [
+            20.0,
+            25.0,
+            -8.0
+          ]
+        }
+      }
+    ],
+    "mount_tb6612fng_030_040_005": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "l": [
+            -10.0,
+            -15.0,
+            0.5
+          ],
+          "c": [
+            0.0,
+            -15.0,
+            0.5
+          ],
+          "r": [
+            10.0,
+            -15.0,
+            0.5
+          ]
+        }
+      }
+    ],
+    "mount_jgy370_050_056_008": [
+      {
+        "profile": "pass-m3-4mm",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "lf": [
+            -20.0,
+            -20.0,
+            0.0
+          ],
+          "rf": [
+            20.0,
+            -20.0,
+            0.0
+          ],
+          "lb": [
+            -20.0,
+            20.0,
+            0.0
+          ],
+          "rb": [
+            20.0,
+            20.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "mount_jack_n20_030_030_064": [
+      {
+        "profile": "seat-m3-ref",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "top-l": [
+            -10.5,
+            0.0,
+            32.0
+          ],
+          "top-r": [
+            10.5,
+            0.0,
+            32.0
+          ]
+        }
+      }
+    ],
     "handle_bridge_020_084_032": [
       {
         "profile": "seat-m3-6p8",
@@ -1693,9 +1879,9 @@ const mechanicsCatalog = {
         }
       }
     ],
-    "plate_face-a_pi_040_150_074": [
+    "plate_face-a_shelf_040_150_18": [
       {
-        "profile": "seat-m3",
+        "profile": "seat-m3-6p8",
         "inward": [
           0,
           0,
@@ -1705,17 +1891,17 @@ const mechanicsCatalog = {
           "top-a": [
             -50,
             15,
-            37
+            9
           ],
           "top-b": [
             50,
             15,
-            37
+            9
           ]
         }
       },
       {
-        "profile": "seat-m3",
+        "profile": "seat-m3-6p8",
         "inward": [
           1,
           0,
@@ -1725,12 +1911,12 @@ const mechanicsCatalog = {
           "end-a": [
             -75,
             15,
-            30
+            2
           ]
         }
       },
       {
-        "profile": "seat-m3",
+        "profile": "seat-m3-6p8",
         "inward": [
           -1,
           0,
@@ -1740,7 +1926,27 @@ const mechanicsCatalog = {
           "end-b": [
             75,
             15,
-            30
+            2
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          -1,
+          0
+        ],
+        "ports": {
+          "shelf-a": [
+            -50,
+            16.5,
+            -5
+          ],
+          "shelf-b": [
+            50,
+            16.5,
+            -5
           ]
         }
       },
@@ -1755,84 +1961,114 @@ const mechanicsCatalog = {
           "low-a": [
             -50,
             -15,
-            37
+            9
           ],
           "low-b": [
             50,
             -15,
-            37
+            9
           ]
         }
       }
     ],
-    "plate_face-a_v8_040_150_066": [
+    "plate_inlay_pcb_065_129_03": [
       {
-        "profile": "seat-m3",
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          1
+        ],
+        "ports": {
+          "east-low": [
+            29,
+            -50,
+            -1.5
+          ],
+          "east-high": [
+            29,
+            50,
+            -1.5
+          ],
+          "west-low": [
+            -29,
+            -50,
+            -1.5
+          ],
+          "west-high": [
+            -29,
+            50,
+            -1.5
+          ]
+        }
+      },
+      {
+        "profile": "pass-m3",
         "inward": [
           0,
           0,
           -1
         ],
         "ports": {
-          "top-a": [
-            -50,
-            15,
-            33
+          "grid-0-0": [
+            -20,
+            -20,
+            1.5
           ],
-          "top-b": [
-            50,
-            15,
-            33
-          ]
-        }
-      },
-      {
-        "profile": "seat-m3",
-        "inward": [
-          1,
-          0,
-          0
-        ],
-        "ports": {
-          "end-a": [
-            -75,
-            15,
-            26
-          ]
-        }
-      },
-      {
-        "profile": "seat-m3",
-        "inward": [
-          -1,
-          0,
-          0
-        ],
-        "ports": {
-          "end-b": [
-            75,
-            15,
-            26
-          ]
-        }
-      },
-      {
-        "profile": "pass-m3-2mm",
-        "inward": [
-          0,
-          0,
-          -1
-        ],
-        "ports": {
-          "low-a": [
-            -50,
-            -15,
-            33
+          "grid-0-1": [
+            -20,
+            0,
+            1.5
           ],
-          "low-b": [
-            50,
-            -15,
-            33
+          "grid-0-2": [
+            -20,
+            20,
+            1.5
+          ],
+          "grid-1-0": [
+            -10,
+            -20,
+            1.5
+          ],
+          "grid-1-1": [
+            -10,
+            0,
+            1.5
+          ],
+          "grid-1-2": [
+            -10,
+            20,
+            1.5
+          ],
+          "grid-2-0": [
+            10,
+            -20,
+            1.5
+          ],
+          "grid-2-1": [
+            10,
+            0,
+            1.5
+          ],
+          "grid-2-2": [
+            10,
+            20,
+            1.5
+          ],
+          "grid-3-0": [
+            20,
+            -20,
+            1.5
+          ],
+          "grid-3-1": [
+            20,
+            0,
+            1.5
+          ],
+          "grid-3-2": [
+            20,
+            20,
+            1.5
           ]
         }
       }
@@ -6363,7 +6599,7 @@ const helperCatalog = {
     "licenseId": "display_hdmi_9inch_pcb800168",
     "obj": {
       "src": "helpers/mesh-displays.js",
-      "key": "11ac0ccc8c7d502932cd5a3d"
+      "key": "96ce0741a91415a6dd382ddd"
     }
   },
   "display_max7219_8x8": {
@@ -7140,19 +7376,19 @@ const helperCatalog = {
           "label": "Deck 9 tray"
         },
         {
-          "mount": "plate_face-a_v8_040_150_066",
+          "mount": "plate_inlay_pcb_065_129_03",
           "mountSite": "battery",
           "mountSeat": [
-            4,
-            12.5,
-            -13
+            -3,
+            0,
+            6.5
           ],
           "mountRotation": [
-            -90,
             0,
-            180
+            0,
+            90
           ],
-          "label": "Deck 9 compact side panel"
+          "label": "65 \u00d7 129 inlay with four 5 mm posts"
         }
       ]
     },
@@ -7286,6 +7522,35 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-power.js",
       "key": "34d4d5465f0341c83093f3a7"
+    }
+  },
+  "electronics_3s_18650_bms": {
+    "name": "3S 18650 Battery Pack \u00b7 12 V BMS",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "77 \u00d7 61 \u00d7 24 mm \u00b7 11.1 V nom / 12.6 V max \u00b7 3S 20 A BMS",
+    "description": "Protected 3S 18650 Li-ion pack for compatible drives and buck-regulated 5 V electronics. Check the continuous rating of the assembled pack.",
+    "credit": "Deck2000 \u00b7 Original procedural geometry based on standard 3S 18650 holder & BMS",
+    "source": "https://www.handsontec.com/dataspecs/module/3S-20A-BMS.pdf",
+    "license": "Mesh notes",
+    "changes": "Estimated cell seating, BMS placement and lead stubs. Add an inline fuse and check pack dimensions before printing the cradle.",
+    "placement": {
+      "kind": "pack",
+      "seat": [
+        0,
+        -2.25,
+        -12.0
+      ],
+      "mount": "mount_3s_18650_090_070_010",
+      "mountSeat": [
+        0,
+        0,
+        -2.0
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-power.js",
+      "key": "efafed84cd57cca5a77fe7ce"
     }
   },
   "electronics_433mhz_receiver": {
@@ -7991,7 +8256,7 @@ const helperCatalog = {
       "seat": [
         0,
         0,
-        -3.285
+        -3.317
       ],
       "holes": [
         [
@@ -9205,6 +9470,80 @@ const helperCatalog = {
       "key": "2acf93954a529fa6735fd38f"
     }
   },
+  "electronics_l76k_gnss": {
+    "name": "L76K \u00b7 Multi-constellation GNSS",
+    "facet": "electronics",
+    "facetName": "Sensors",
+    "spec": "26 \u00d7 22 mm PCB \u00b7 18 mm patch \u00b7 GPS/BDS \u00b7 UART",
+    "description": "Face the ceramic antenna toward open sky. Turn the board over to see the shielded Quectel L76K, backup cell and eight-pin socket. The wiring guide uses the four UART pads.",
+    "credit": "Deck2000 \u00b7 Original geometry based on Quectel L76K and Taoglas patch antenna drawings.",
+    "source": "https://resource.heltec.cn/download/Heltec%20Capsule%20Sensor%20V3/Quectel_L76K_V1.1-1.pdf",
+    "license": "Mesh notes",
+    "changes": "Reference breakout with a 21 \u00d7 17 mm mounting pattern. Check the connector location and pad order on your board before building.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.735,
+      "holes": [
+        [
+          -10.5,
+          -8.5
+        ],
+        [
+          -10.5,
+          8.5
+        ],
+        [
+          10.5,
+          -8.5
+        ],
+        [
+          10.5,
+          8.5
+        ]
+      ],
+      "diameter": 2.6,
+      "fastener": "M2.5",
+      "pitch": 2.54,
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -3.81,
+          "y": -9.2
+        },
+        {
+          "name": "GND",
+          "x": -1.27,
+          "y": -9.2
+        },
+        {
+          "name": "TX",
+          "x": 1.27,
+          "y": -9.2
+        },
+        {
+          "name": "RX",
+          "x": 3.81,
+          "y": -9.2
+        }
+      ],
+      "pinHoleDiameter": 1.0,
+      "seat": [
+        0,
+        0,
+        -1.735
+      ],
+      "mount": "mount_l76k_040_030_006",
+      "mountSeat": [
+        0,
+        0,
+        3.0
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "9c6dbf83f2e353f83ba50bc9"
+    }
+  },
   "electronics_l9110s": {
     "name": "L9110S \u00b7 Dual H-bridge motor driver",
     "facet": "motor",
@@ -9385,116 +9724,11 @@ const helperCatalog = {
       "key": "caa9a2e8be9c7048f9728d14"
     }
   },
-  "electronics_mpu6050_gy521": {
-    "name": "MPU6050 \u00b7 GY-521 motion sensor",
-    "facetName": "Sensors",
-    "spec": "21.2 \u00d7 16.4 \u00d7 3.3 mm \u00b7 I\u00b2C",
-    "description": "Measures acceleration and rotation on three axes each. Fix the board rigidly to the chassis to track tilt and turns. Leave space for an eight-pin header.",
-    "previewRotation": [
-      8,
-      0,
-      6
-    ],
-    "source": "https://www.addicore.com/collections/all-products/products/gy-521-mpu6050-3-axis-gyroscope-and-accelerometer-imu",
-    "credit": "Deck2000 \u00b7 Original geometry based on the Addicore GY-521",
-    "license": "Mesh notes",
-    "changes": "Estimated hole centers, bore sizes and component positions. Check your board before printing.",
-    "placement": {
-      "kind": "pcb",
-      "bottom": -1.62,
-      "diameter": 3.2,
-      "fastener": "unthreaded",
-      "holes": [
-        [
-          6.1,
-          -8.4
-        ],
-        [
-          6.1,
-          8.4
-        ]
-      ],
-      "pins": [
-        {
-          "name": "VCC",
-          "x": -6.9,
-          "y": 8.89
-        },
-        {
-          "name": "GND",
-          "x": -6.9,
-          "y": 6.35
-        },
-        {
-          "name": "SCL",
-          "x": -6.9,
-          "y": 3.81
-        },
-        {
-          "name": "SDA",
-          "x": -6.9,
-          "y": 1.27
-        },
-        {
-          "name": "XDA",
-          "x": -6.9,
-          "y": -1.27
-        },
-        {
-          "name": "XCL",
-          "x": -6.9,
-          "y": -3.81
-        },
-        {
-          "name": "AD0",
-          "x": -6.9,
-          "y": -6.35
-        },
-        {
-          "name": "INT",
-          "x": -6.9,
-          "y": -8.89
-        }
-      ],
-      "pitch": 2.54,
-      "pinHoleDiameter": 1,
-      "seat": [
-        0,
-        0,
-        -1.65
-      ],
-      "mounts": [
-        {
-          "mount": "chick_carrier_116_102_73",
-          "label": "PIP \u00b7 IMU",
-          "mountSeat": [
-            0,
-            -28,
-            26.5
-          ],
-          "mountRotation": [
-            0,
-            0,
-            90
-          ],
-          "mountSite": "electronics_mpu6050_gy521",
-          "mountLabel": "PIP \u00b7 IMU"
-        }
-      ],
-      "mountModels": [
-        "chick"
-      ]
-    },
-    "obj": {
-      "src": "helpers/mesh-boards.js",
-      "key": "9174a1e094f84fecf3807136"
-    }
-  },
   "electronics_mpu6050_gy521_compact": {
     "name": "GY-521 MPU-6050 Gyroscope",
     "facetName": "Sensors",
     "spec": "20.2 \u00d7 15.4 mm PCB \u00b7 I\u00b2C \u00b7 0x68 / 0x69",
-    "description": "Compact GY-521 with an MPU6050 three-axis gyroscope and three-axis accelerometer. Eight bare solder pads on 2.54 mm pitch. Check hole spacing before substituting for the larger Addicore board.",
+    "description": "Compact GY-521 with an MPU6050 three-axis gyroscope and three-axis accelerometer. Eight bare solder pads on 2.54 mm pitch. Two mounting holes on 15.24 mm centers.",
     "previewRotation": [
       8,
       0,
@@ -9562,7 +9796,50 @@ const helperCatalog = {
         }
       ],
       "pitch": 2.54,
-      "pinHoleDiameter": 1.06
+      "pinHoleDiameter": 1.06,
+      "seat": [
+        0,
+        0,
+        -1.555
+      ],
+      "mounts": [
+        {
+          "mount": "chick_carrier_116_102_73",
+          "label": "PIP \u00b7 IMU",
+          "mountSeat": [
+            0,
+            -28,
+            26.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            180
+          ],
+          "mountSite": "electronics_mpu6050_gy521_compact",
+          "mountLabel": "PIP \u00b7 IMU"
+        },
+        {
+          "mount": "mount_pico2_gy521_044_054_05",
+          "label": "Dual board bridge",
+          "mountSeat": [
+            11,
+            0,
+            2.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            90
+          ],
+          "mountLabel": "Dual board bridge",
+          "mountSite": "electronics_mpu6050_gy521_compact"
+        }
+      ],
+      "mountModels": [
+        "chick",
+        "robot-duo"
+      ]
     },
     "obj": {
       "src": "helpers/mesh-boards.js",
@@ -10264,17 +10541,104 @@ const helperCatalog = {
       "key": "040f516b7dba92cff23ec9f3"
     }
   },
+  "electronics_rain_sensor_yl83": {
+    "name": "YL-83 / MH-RD \u00b7 Raindrop sensor",
+    "facet": "electronics",
+    "facetName": "Sensors",
+    "spec": "54 \u00d7 40 mm plate \u00b7 LM393 \u00b7 3.3\u20135 V \u00b7 DO + AO",
+    "description": "Drops bridge two sets of nickel tracks on the MH-RD plate. The separate LM393 board switches DO low at the threshold set by the blue trimmer. AO falls as the plate gets wetter.",
+    "credit": "Deck2000 \u00b7 Original geometry based on the HandsOn Technology SSR1031 drawing and MH-RD product photos.",
+    "source": "https://www.handsontec.com/dataspecs/sensor/Raindrop%20sensor.pdf",
+    "license": "Mesh notes",
+    "changes": "Bond the back edges of the plate to the 20\u00b0 cradle. Its centre hole does not match the four plate holes. Keep the comparator dry and mount it separately. Hole spacing and cable routing are estimates.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -2.865,
+      "seat": [
+        -11.05,
+        10.975,
+        -2.865
+      ],
+      "holes": [
+        [
+          -27.05,
+          -12.025
+        ],
+        [
+          4.95,
+          -12.025
+        ],
+        [
+          -27.05,
+          33.975
+        ],
+        [
+          4.95,
+          33.975
+        ]
+      ],
+      "diameter": 3.2,
+      "fastener": "M3",
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.0,
+      "pins": [
+        {
+          "name": "AO",
+          "x": 20.14,
+          "y": 15.625
+        },
+        {
+          "name": "DO",
+          "x": 22.68,
+          "y": 15.625
+        },
+        {
+          "name": "GND",
+          "x": 25.22,
+          "y": 15.625
+        },
+        {
+          "name": "VCC",
+          "x": 27.76,
+          "y": 15.625
+        }
+      ],
+      "mount": "mount_rain_yl83_050_060_022",
+      "mountSeat": [
+        0,
+        0,
+        2.0
+      ],
+      "mountTilt": -20.0,
+      "mounts": [
+        {
+          "mount": "mount_rain_yl83_050_060_022",
+          "mountSeat": [
+            0,
+            0,
+            2.0
+          ],
+          "label": "20\u00b0 cradle \u00b7 adhesive mounting",
+          "holes": []
+        }
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "644b31341a7ffc38ce84b575"
+    }
+  },
   "electronics_raspberry_pi_2b": {
     "name": "Raspberry Pi 2 Model B",
     "facet": "controllers",
     "facetName": "Controllers & Computers",
     "spec": "PCB 85 \u00d7 56 mm \u00b7 4 \u00d7 M2.5",
-    "description": "Micro-USB power, full-size HDMI, audio, four USB 2.0 ports and Ethernet. Mounting pitch 58 \u00d7 49 mm.",
+    "description": "Revision 1.1 with BCM2836, 1 GB LPDDR2 and 40-pin GPIO. Micro-USB power, full-size HDMI, audio, four USB 2.0 ports, Ethernet, camera and display connectors. Mounting pitch 58 \u00d7 49 mm.",
     "credit": "Deck2000 \u00b7 Original layout mesh based on Raspberry Pi mechanical drawings",
-    "source": "https://raspiworld.com/images/other/drawings/Raspberry-Pi-1-2-3-Model-B.pdf",
+    "source": "https://www.raspberrypi.com/products/raspberry-pi-2-model-b/",
     "license": "Mesh notes",
     "licenseId": "electronics_raspberry_pi",
-    "changes": "Approximate connector bodies and components. Verify clearances on the actual board.",
+    "changes": "Revision 1.1 layout with simplified traces, connector internals and package markings. Component heights and small device positions are approximate.",
     "placement": {
       "kind": "pcb",
       "holes": [
@@ -10316,11 +10680,43 @@ const helperCatalog = {
       ],
       "mountSite": "pi",
       "mountLabel": "Pi \u00b7 58 \u00d7 49 mm",
-      "label": "Deck 9 tray"
+      "label": "Deck 9 tray",
+      "mounts": [
+        {
+          "mount": "mount_deck9_tray_192_145_03",
+          "mountSite": "pi",
+          "mountRotation": [
+            180,
+            0,
+            90
+          ],
+          "mountSeat": [
+            -6,
+            -2,
+            -21.5
+          ],
+          "label": "Deck 9 tray"
+        },
+        {
+          "mount": "plate_inlay_pcb_065_129_03",
+          "mountSite": "pi",
+          "mountSeat": [
+            -3,
+            0,
+            6.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            90
+          ],
+          "label": "65 \u00d7 129 inlay with four 5 mm posts"
+        }
+      ]
     },
     "obj": {
       "src": "helpers/mesh-controllers.js",
-      "key": "0895755a22f0617d90207fa6"
+      "key": "90b1cfbf161815d34d892843"
     }
   },
   "electronics_raspberry_pi_3b": {
@@ -10328,12 +10724,12 @@ const helperCatalog = {
     "facet": "controllers",
     "facetName": "Controllers & Computers",
     "spec": "PCB 85 \u00d7 56 mm \u00b7 4 \u00d7 M2.5",
-    "description": "Micro-USB power, full-size HDMI, audio, four USB 2.0 ports, Ethernet and onboard wireless. Mounting pitch 58 \u00d7 49 mm.",
+    "description": "Revision 1.2 with BCM2837, 1 GB LPDDR2, Wi-Fi, Bluetooth and 40-pin GPIO. Micro-USB power, full-size HDMI, audio, four USB 2.0 ports, Ethernet, camera and display connectors. Mounting pitch 58 \u00d7 49 mm.",
     "credit": "Deck2000 \u00b7 Original layout mesh based on Raspberry Pi mechanical drawings",
     "source": "https://pip.raspberrypi.com/documents/RP-008335-DS",
     "license": "Mesh notes",
     "licenseId": "electronics_raspberry_pi",
-    "changes": "Approximate connector bodies and components. Verify clearances on the actual board.",
+    "changes": "Revision 1.2 layout with simplified traces, connector internals and package markings. Component heights and small device positions are approximate.",
     "placement": {
       "kind": "pcb",
       "holes": [
@@ -10375,11 +10771,43 @@ const helperCatalog = {
       ],
       "mountSite": "pi",
       "mountLabel": "Pi \u00b7 58 \u00d7 49 mm",
-      "label": "Deck 9 tray"
+      "label": "Deck 9 tray",
+      "mounts": [
+        {
+          "mount": "mount_deck9_tray_192_145_03",
+          "mountSite": "pi",
+          "mountRotation": [
+            180,
+            0,
+            90
+          ],
+          "mountSeat": [
+            -6,
+            -2,
+            -21.5
+          ],
+          "label": "Deck 9 tray"
+        },
+        {
+          "mount": "plate_inlay_pcb_065_129_03",
+          "mountSite": "pi",
+          "mountSeat": [
+            -3,
+            0,
+            6.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            90
+          ],
+          "label": "65 \u00d7 129 inlay with four 5 mm posts"
+        }
+      ]
     },
     "obj": {
       "src": "helpers/mesh-controllers.js",
-      "key": "f1f80048a62a0068a4f567a4"
+      "key": "72f75dab09b1835b8994ea85"
     }
   },
   "electronics_raspberry_pi_4b": {
@@ -10387,12 +10815,12 @@ const helperCatalog = {
     "facet": "controllers",
     "facetName": "Controllers & Computers",
     "spec": "PCB 85 \u00d7 56 mm \u00b7 4 \u00d7 M2.5",
-    "description": "USB-C, dual micro HDMI and audio. Ethernet at the GPIO edge. Mounting pitch 58 \u00d7 49 mm.",
+    "description": "BCM2711, LPDDR4, Wi-Fi, Bluetooth, 40-pin GPIO and PoE header. USB-C power, dual micro HDMI, audio, camera and display connectors, two USB 2.0 and two USB 3.0 ports, and Gigabit Ethernet. Mounting pitch 58 \u00d7 49 mm.",
     "credit": "Deck2000 \u00b7 Original layout mesh based on Raspberry Pi mechanical drawings",
     "source": "https://pip.raspberrypi.com/documents/RP-008343-DS",
     "license": "Mesh notes",
     "licenseId": "electronics_raspberry_pi",
-    "changes": "Approximate connector bodies and components. Verify clearances on the actual board.",
+    "changes": "Representative Pi 4 B layout. Traces, chip markings, small component positions and connector internals are approximate. Check clearance on the actual revision.",
     "placement": {
       "kind": "pcb",
       "holes": [
@@ -10456,25 +10884,25 @@ const helperCatalog = {
           "label": "Deck 9 tray"
         },
         {
-          "mount": "plate_face-a_pi_040_150_074",
+          "mount": "plate_inlay_pcb_065_129_03",
           "mountSite": "pi",
           "mountSeat": [
-            2,
-            10.5,
-            -9
+            -3,
+            0,
+            6.5
           ],
           "mountRotation": [
-            -90,
             0,
-            180
+            0,
+            90
           ],
-          "label": "Deck 9 compact side panel"
+          "label": "65 \u00d7 129 inlay with four 5 mm posts"
         }
       ]
     },
     "obj": {
       "src": "helpers/mesh-controllers.js",
-      "key": "284c80ef382057c74153755c"
+      "key": "dfe17caf1797be7b1ea7113c"
     }
   },
   "electronics_raspberry_pi_5": {
@@ -10482,12 +10910,12 @@ const helperCatalog = {
     "facet": "controllers",
     "facetName": "Controllers & Computers",
     "spec": "PCB 85 \u00d7 56 mm \u00b7 4 \u00d7 M2.5",
-    "description": "USB-C, dual micro HDMI, dual camera/display sockets, PCIe and a power button. Mounting pitch 58 \u00d7 49 mm.",
+    "description": "BCM2712, LPDDR4X, RP1 I/O controller, Wi-Fi, Bluetooth and 40-pin GPIO. USB-C power, dual micro HDMI, two camera/display sockets, PCIe, Gigabit Ethernet, PoE header, two USB 3.0 and two USB 2.0 ports. Power button, RTC battery, debug UART and fan connectors. Mounting pitch 58 \u00d7 49 mm.",
     "credit": "Deck2000 \u00b7 Original layout mesh based on Raspberry Pi mechanical drawings",
     "source": "https://pip.raspberrypi.com/documents/RP-008347-DS",
     "license": "Mesh notes",
     "licenseId": "electronics_raspberry_pi",
-    "changes": "Approximate connector bodies and components. Verify clearances on the actual board.",
+    "changes": "Representative Pi 5 layout. Traces, chip markings, small component positions and connector internals are approximate. Check clearance on the actual revision.",
     "placement": {
       "kind": "pcb",
       "holes": [
@@ -10529,11 +10957,43 @@ const helperCatalog = {
       ],
       "mountSite": "pi",
       "mountLabel": "Pi \u00b7 58 \u00d7 49 mm",
-      "label": "Deck 9 tray"
+      "label": "Deck 9 tray",
+      "mounts": [
+        {
+          "mount": "mount_deck9_tray_192_145_03",
+          "mountSite": "pi",
+          "mountRotation": [
+            180,
+            0,
+            90
+          ],
+          "mountSeat": [
+            -6,
+            -2,
+            -21.5
+          ],
+          "label": "Deck 9 tray"
+        },
+        {
+          "mount": "plate_inlay_pcb_065_129_03",
+          "mountSite": "pi",
+          "mountSeat": [
+            -3,
+            0,
+            6.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            90
+          ],
+          "label": "65 \u00d7 129 inlay with four 5 mm posts"
+        }
+      ]
     },
     "obj": {
       "src": "helpers/mesh-controllers.js",
-      "key": "95071f2fc42bb944e175cc5d"
+      "key": "1ae01406670d6fd103cbe01e"
     }
   },
   "electronics_raspberry_pi_pico2": {
@@ -10541,12 +11001,12 @@ const helperCatalog = {
     "facet": "controllers",
     "facetName": "Controllers & Computers",
     "spec": "PCB 51 \u00d7 21 mm \u00b7 4 \u00d7 M2",
-    "description": "RP2350, micro-USB, BOOTSEL button and 40 castellated side pads. No headers. Mounting pitch 47 \u00d7 11.4 mm.",
+    "description": "RP2350A, 4 MB QSPI flash, Micro-USB, BOOTSEL switch and GP25 LED. 40 castellated side pads, three SWD debug pads and seven underside test points. No headers. Mounting pitch 47 \u00d7 11.4 mm.",
     "credit": "Deck2000 \u00b7 Original layout mesh based on Raspberry Pi mechanical drawings",
     "source": "https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf#page=8",
     "license": "Mesh notes",
     "licenseId": "electronics_raspberry_pi",
-    "changes": "Approximate connector bodies and components. Verify clearances on the actual board.",
+    "changes": "Representative Pico 2 layout. Traces, chip markings, small component positions and connector internals are approximate. Check clearance on the actual revision.",
     "placement": {
       "kind": "pcb",
       "holes": [
@@ -10591,15 +11051,32 @@ const helperCatalog = {
           ],
           "mountSite": "electronics_raspberry_pi_pico2",
           "mountLabel": "PIP \u00b7 Controller"
+        },
+        {
+          "mount": "mount_pico2_gy521_044_054_05",
+          "label": "Dual board bridge",
+          "mountSeat": [
+            -10,
+            -0.65,
+            2.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            90
+          ],
+          "mountLabel": "Dual board bridge",
+          "mountSite": "electronics_raspberry_pi_pico2"
         }
       ],
       "mountModels": [
-        "chick"
+        "chick",
+        "robot-duo"
       ]
     },
     "obj": {
       "src": "helpers/mesh-controllers.js",
-      "key": "58328a98fec29b900d526e02"
+      "key": "146bff956c1c6192e4ca58f9"
     }
   },
   "electronics_raspberry_pi_zero2w": {
@@ -10607,12 +11084,12 @@ const helperCatalog = {
     "facet": "controllers",
     "facetName": "Controllers & Computers",
     "spec": "PCB 65 \u00d7 30 mm \u00b7 4 \u00d7 M2.5",
-    "description": "Mini HDMI, two micro-USB ports, microSD, camera socket and wireless. No GPIO header. Mounting pitch 58 \u00d7 23 mm.",
+    "description": "RP3A0 with 512 MB LPDDR2, Wi-Fi and Bluetooth. Mini HDMI, Micro-USB OTG and power, microSD, 22-pin CSI camera socket and 40 unpopulated GPIO pads. Mounting pitch 58 \u00d7 23 mm.",
     "credit": "Deck2000 \u00b7 Original layout mesh based on Raspberry Pi mechanical drawings",
     "source": "https://pip.raspberrypi.com/documents/RP-008358-DS",
     "license": "Mesh notes",
     "licenseId": "electronics_raspberry_pi",
-    "changes": "Approximate connector bodies and components. Verify clearances on the actual board.",
+    "changes": "Representative Zero 2 W layout. Traces, chip markings, small component positions and connector internals are approximate. Check clearance on the actual revision.",
     "placement": {
       "kind": "pcb",
       "holes": [
@@ -10639,7 +11116,7 @@ const helperCatalog = {
     },
     "obj": {
       "src": "helpers/mesh-controllers.js",
-      "key": "822504505351d180a8265a27"
+      "key": "84e8f110fbf698dbefbc8cf7"
     }
   },
   "electronics_relay_5v_1ch": {
@@ -10697,65 +11174,138 @@ const helperCatalog = {
       "key": "aae97e97e50c460794ab4497"
     }
   },
-  "electronics_tattu_450_2s": {
-    "name": "Tattu 450 mAh \u00b7 2S LiPo",
-    "facet": "power",
-    "facetName": "Power",
-    "spec": "7.4 V nominal \u00b7 8.4 V full \u00b7 JST-SYP \u00b7 45 \u00d7 24 \u00d7 13 mm nominal",
-    "description": "Two-cell pack with a separate balance lead. Use a protected, fused power path and a regulator. Remove for balance charging. Never power logic directly.",
-    "credit": "Deck2000 \u00b7 Original envelope based on the Tattu 75C short JST-SYP version",
-    "source": "https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-jst-syp-plug.html",
-    "license": "Mesh notes",
-    "licenseId": "pip_power",
-    "changes": "No leads, plug or protection circuitry drawn. Dimensions vary. Measure the actual pack and leave clearance for its leads.",
+  "electronics_tb6612fng": {
+    "name": "TB6612FNG \u00b7 Dual 12 V motor driver",
+    "facet": "motor",
+    "facetName": "Servos, Motors & Drivers",
+    "spec": "20.32 \u00d7 20.32 mm \u00b7 2 \u00d7 8 pins \u00b7 2.54 mm pitch \u00b7 15.24 mm row spacing",
+    "description": "SparkFun ROB-14451 v11 dual H-bridge for two brushed DC motors with independent PWM and direction inputs. The dot on the SSOP-24 marks pin 1. Clamp the bare board by its edges.",
+    "credit": "SparkFun Electronics \u00b7 ROB-14451 v11 \u00b7 Deck2000 procedural redraw",
+    "source": "https://www.sparkfun.com/sparkfun-motor-driver-dual-tb6612fng-1a.html",
+    "license": "CC BY-SA 4.0",
+    "changes": "Simplified traces, markings and solder joints. Passive heights estimated. Headers omitted.",
     "placement": {
-      "kind": "pack",
+      "kind": "pcb",
+      "bottom": -1.6725,
+      "holes": [],
+      "pitch": 2.54,
+      "rowSpacing": 15.24,
+      "pins": [
+        {
+          "name": "VM",
+          "x": -7.62,
+          "y": 8.89
+        },
+        {
+          "name": "VCC",
+          "x": -7.62,
+          "y": 6.35
+        },
+        {
+          "name": "GND",
+          "x": -7.62,
+          "y": 3.81
+        },
+        {
+          "name": "AO1",
+          "x": -7.62,
+          "y": 1.27
+        },
+        {
+          "name": "AO2",
+          "x": -7.62,
+          "y": -1.27
+        },
+        {
+          "name": "BO2",
+          "x": -7.62,
+          "y": -3.81
+        },
+        {
+          "name": "BO1",
+          "x": -7.62,
+          "y": -6.35
+        },
+        {
+          "name": "GND",
+          "x": -7.62,
+          "y": -8.89
+        },
+        {
+          "name": "PWMA",
+          "x": 7.62,
+          "y": 8.89
+        },
+        {
+          "name": "AIN2",
+          "x": 7.62,
+          "y": 6.35
+        },
+        {
+          "name": "AIN1",
+          "x": 7.62,
+          "y": 3.81
+        },
+        {
+          "name": "STBY",
+          "x": 7.62,
+          "y": 1.27
+        },
+        {
+          "name": "BIN1",
+          "x": 7.62,
+          "y": -1.27
+        },
+        {
+          "name": "BIN2",
+          "x": 7.62,
+          "y": -3.81
+        },
+        {
+          "name": "PWMB",
+          "x": 7.62,
+          "y": -6.35
+        },
+        {
+          "name": "GND",
+          "x": 7.62,
+          "y": -8.89
+        }
+      ],
+      "pinHoleDiameter": 1.1176,
       "seat": [
         0,
         0,
-        -6.5
+        -1.6725
       ],
-      "mounts": [
+      "mount": "mount_tb6612fng_030_040_005",
+      "mountSeat": [
+        0,
+        4.5,
+        1.0
+      ],
+      "mountBolts": [
         {
-          "mount": "chick_cradle_069_032_29",
-          "label": "PIP \u00b7 High battery bed",
-          "mountSeat": [
-            0,
-            0,
-            -11.5
-          ],
-          "mountRotation": [
-            0,
-            0,
-            0
-          ],
-          "mountSite": "electronics_tattu_450_2s",
-          "mountLabel": "PIP \u00b7 High battery bed"
+          "name": "M3 edge clamp",
+          "position": [
+            0.0,
+            -8.1,
+            2.5
+          ]
         },
         {
-          "mount": "chick_cradle_069_032_43",
-          "label": "PIP \u00b7 Low battery bed",
-          "mountSeat": [
-            0,
-            0,
-            -18.5
-          ],
-          "mountRotation": [
-            0,
-            0,
-            0
-          ],
-          "mountSite": "electronics_tattu_450_2s",
-          "mountLabel": "PIP \u00b7 Low battery bed"
+          "name": "M3 edge clamp",
+          "position": [
+            0.0,
+            17.1,
+            2.5
+          ]
         }
-      ],
-      "mountModels": [
-        "chick"
       ]
     },
     "obj": {
-      "src": "helpers/mesh-power.js",
-      "key": "8a8b5d98f60a9f9be2a230e0"
+      "src": "helpers/mesh-boards.js",
+      "key": "ed38e5c1d6d199ce3baab81e"
     }
   },
   "electronics_tp4056_usb_c": {
@@ -11597,6 +12147,68 @@ const helperCatalog = {
       "key": "5a470f652c47a5280a2b9fe3"
     }
   },
+  "motor_jgy370": {
+    "name": "JGY-370 \u00b7 12 V worm gearmotor",
+    "facet": "motor",
+    "facetName": "Servos, Motors & Drivers",
+    "spec": "12 V DC \u00b7 46 \u00d7 32 mm worm gearbox \u00b7 \u00d86 mm D-shaft",
+    "description": "High-torque 12 V right-angle DC worm gearmotor with a 6 mm D-shaft and four mounting holes on a 33 \u00d7 18 mm pattern.",
+    "credit": "Deck2000 \u00b7 Original procedural geometry based on JGY-370 drawings",
+    "source": "https://www.oyostepper.com/goods-1145-JGY370-12V-DC-Worm-Gear-Motor.html",
+    "license": "Mesh notes",
+    "changes": "Nominal 46 \u00d7 32 \u00d7 22 mm gearbox and 14 mm D-shaft. Check exact M3 face pattern and gear ratio current draw before selecting driver and fasteners.",
+    "previewRotation": [
+      0,
+      150,
+      55
+    ],
+    "placement": {
+      "kind": "motor",
+      "drive": "jgy370",
+      "thread": "M3",
+      "pitch": 18,
+      "faceHoles": [
+        [
+          -9.0,
+          -25.0
+        ],
+        [
+          -9.0,
+          8.0
+        ],
+        [
+          9.0,
+          -25.0
+        ],
+        [
+          9.0,
+          8.0
+        ]
+      ],
+      "seat": [
+        -0.0,
+        26.125,
+        -5.0
+      ],
+      "shaftEnds": [
+        [
+          -0.0,
+          26.125,
+          -19.0
+        ]
+      ],
+      "mount": "mount_jgy370_050_056_008",
+      "mountSeat": [
+        0.0,
+        8.0,
+        0.0
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "9ba766bbb778ba8020d46d4d"
+    }
+  },
   "motor_n20": {
     "name": "N20 gearmotor \u00b7 Without encoder",
     "facetName": "Servos, Motors & Drivers",
@@ -11761,6 +12373,64 @@ const helperCatalog = {
       "key": "19ca3304f1e1097c5403d407"
     }
   },
+  "motor_n20_m4_55": {
+    "name": "N20 gearmotor \u00b7 M4 \u00d7 55 mm leadscrew",
+    "facet": "motor",
+    "facetName": "Servos, Motors & Drivers",
+    "spec": "6 V DC \u00b7 12 \u00d7 10 mm gearbox \u00b7 M4 \u00d7 55 mm leadscrew",
+    "description": "N20 micro metal gearmotor fitted with a 55 mm M4 \u00d7 0.7 threaded leadscrew for compact linear actuators and leveling jacks.",
+    "credit": "Deck2000 \u00b7 Original procedural geometry based on N20 M4\u00d755 specifications",
+    "source": "https://cdn.robotshop.com/rbm/a00a7635-653b-4220-aac9-b0c23c5c5e2c/0/08a37e32-6ed0-4c49-821e-344d26d0f404/ccb1646f_12sg-n20-with-screw-shaft.pdf",
+    "license": "Mesh notes",
+    "changes": "Thread grooves are stylized on a 4.0 mm nominal cylinder. Verify shaft length and gear ratio speed/force before fabrication.",
+    "previewRotation": [
+      0,
+      -95,
+      -20
+    ],
+    "placement": {
+      "kind": "motor",
+      "drive": "n20-m4",
+      "thread": "M1.6",
+      "pitch": 9,
+      "seat": [
+        -0.0,
+        -0.0,
+        14.7
+      ],
+      "shaftEnds": [
+        [
+          -0.0,
+          -0.0,
+          -40.3
+        ]
+      ],
+      "mounts": [
+        {
+          "mount": "mount_n20_030_030_03",
+          "mountSeat": [
+            0,
+            5,
+            1.5
+          ],
+          "label": "Flat face mount"
+        },
+        {
+          "mount": "mount_jack_n20_030_030_064",
+          "mountSeat": [
+            0,
+            0,
+            24.0
+          ],
+          "label": "GT leveling jack housing"
+        }
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "2bab0d9d94ecc59f22fe2578"
+    }
+  },
   "motor_rds3218": {
     "credit": "Deck2000 \u00b7 Original parametric layout based on the DSSERVO kit dimensions",
     "source": "https://aifitlab.com/products/dsservo-rds3218-servo-motor",
@@ -11863,7 +12533,9 @@ const helperCatalog = {
       "mountModels": [
         "robot-pan-tilt",
         "robot-twin-gripper",
-        "chick"
+        "chick",
+        "robot-stride",
+        "robot-duo"
       ],
       "relatedParts": {
         "mount_sg90_pan_090_040_03": "Pan-tilt platform mount via double horn"
@@ -11959,6 +12631,49 @@ const helperCatalog = {
           ],
           "mountSite": "motor_sg90",
           "mountLabel": "PIP \u00b7 Pitch servo"
+        },
+        {
+          "mount": "mount_sg90_link_022_080_03",
+          "label": "Articulated link",
+          "mountSeat": [
+            0,
+            20,
+            1.5
+          ]
+        },
+        {
+          "mount": "mount_sg90_fourbar_020_044_018",
+          "label": "Four-bar drive",
+          "mountSeat": [
+            0,
+            2,
+            -6
+          ]
+        },
+        {
+          "mount": "mount_sg90_fourbar_044_044_018",
+          "label": "Two-stage four-bar drive",
+          "mountSeat": [
+            -12,
+            2,
+            -6
+          ]
+        },
+        {
+          "mount": "mount_sg90_fork_020_034_042",
+          "label": "Roll fork",
+          "mountSeat": [
+            0,
+            -2.5,
+            -5.8
+          ],
+          "mountRotation": [
+            -90,
+            0,
+            0
+          ],
+          "mountLabel": "Roll fork",
+          "mountSite": "motor_sg90"
         }
       ]
     },
@@ -12137,7 +12852,9 @@ const helperCatalog = {
       "mountModels": [
         "robot-pan-tilt",
         "robot-twin-gripper",
-        "chick"
+        "chick",
+        "robot-stride",
+        "robot-duo"
       ],
       "mounts": [
         {
@@ -12209,6 +12926,59 @@ const helperCatalog = {
           "mountSite": "moving-parts_sg90_double_horn",
           "mountLabel": "PIP \u00b7 Beak horn",
           "slotAxis": 1
+        },
+        {
+          "mount": "mount_sg90_link_022_080_03",
+          "label": "Articulated link",
+          "mountSeat": [
+            0,
+            -20,
+            -1.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountSite": "input",
+          "mountLabel": "Input horn",
+          "slotAxis": 1
+        },
+        {
+          "mount": "mount_sg90_lever_012_066_08",
+          "label": "Output lever",
+          "mountSeat": [
+            0,
+            -13,
+            -4
+          ],
+          "slotAxis": 1
+        },
+        {
+          "mount": "mount_sg90_crank_010_077_03",
+          "label": "52 mm crank",
+          "mountSeat": [
+            0,
+            -18.5,
+            -1.5
+          ],
+          "slotAxis": 1
+        },
+        {
+          "mount": "mount_sg90_sole_044_064_028",
+          "label": "Roll sole",
+          "mountSeat": [
+            0,
+            12.5,
+            7
+          ],
+          "mountRotation": [
+            -90,
+            0,
+            0
+          ],
+          "mountLabel": "Roll sole",
+          "mountSite": "moving-parts_sg90_double_horn"
         }
       ]
     },

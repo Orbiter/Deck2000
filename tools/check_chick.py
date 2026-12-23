@@ -2,6 +2,7 @@
 import json
 from math import ceil, cos, radians, sin, sqrt
 from variant_mesh import DOCS, blank
+from pcb import cyl
 from check_robot_joints import assembly, check, turn
 from chick import ROCKER, LAND, CAM_START, cam_radius
 
@@ -92,6 +93,19 @@ def ground_contact(parts):
             assert body.bounding_box()[2] > 0, (key,lean)
 
 
+def imu_mount(parts):
+    # The compact GY-521 has 15.24 mm hole spacing. Check the finished
+    # meshes so a mismatched pilot or a floating sensor fails the test.
+    for x in (-7.62, 7.62):
+        pilot = cyl(x,-22.85,74,1.0,9)
+        clearance = cyl(x,-22.85,82,1.55,2)
+        assert (parts['carrier'] ^ pilot).volume() < .001
+        assert (parts['imu'] ^ clearance).volume() < .001
+        ring = cyl(x,-22.85,81,2,1) - cyl(x,-22.85,81,1.1,1)
+        assert (ring - parts['carrier']).volume() < .001
+        assert (ring ^ parts['imu'].translate((0,0,-.05))).volume() > .1
+
+
 def install(parts):
     # Test the insertion paths too. The idle axle is fitted after lowering
     # the shell and the foot keys are bonded after installing the breast.
@@ -102,10 +116,9 @@ def install(parts):
             check({**fixed,**moving},f'assembly step {step}',moving)
     cover = {k for k in parts if k.startswith('head-cover')}
     slide(cover,(0,1,0),12,set())
-    slide({'head-pack','head-tray'},(0,2,0),35,cover)
     hardware = {'head-nut','head-axle'}
     hood = {k for k in parts if k.startswith(('head-','beak-'))}
-    later = hardware|cover|{'head-pack','head-tray'}
+    later = hardware|cover
     slide(hood-later-{'head-bearing','head-pitch-horn'},(0,0,1),24,later)
     slide({'breast','controller','range','buck','bridge','wing-left','wing-right'},
           (0,0,-2),30,{'foot-left','foot-right'})
@@ -114,6 +127,7 @@ def install(parts):
 if __name__ == '__main__':
     triangle()
     chick = assembly('chick')
+    imu_mount(chick)
     ground_contact(chick)
     install(chick)
     face(chick)

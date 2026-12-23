@@ -146,7 +146,7 @@ def assembly(packed):
     add('bridge','electronics_drv8833',(-57,-6,14))
     add('servo','motor_sg90',(79,-43,26))
     rat_display.install(add,'lid',0,-46,73,3)
-    add('imu','electronics_mpu6050_gy521',(-77,-43,27))
+    add('imu','electronics_mpu6050_gy521_compact',(-77,-43,27),(0,0,90))
     name = 'rat01-pack' if packed else 'rat01'
     state = ('Both wheels ride under the lid. Turn the front glide dome up on the same two screws so the case rests on its feet.'
              if packed else 'Move the wheels from the lid to the TT shafts. Fit the 80 mm front glide with the dome down.')

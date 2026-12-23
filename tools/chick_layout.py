@@ -5,7 +5,6 @@ JAW = 'chick_jaw_027_057_07'
 CAM = 'chick_cam_025_004_30'
 YOKE = 'chick_yoke_052_048_31'
 BREAST = 'chick_breast_100_098_48'
-CRADLE = 'chick_cradle_069_032_29'
 
 
 def register(key, placement):
@@ -32,13 +31,10 @@ def register(key, placement):
                  dict(on(JAW,'Beak horn',[6.5,12.5,.3],[-90,0,-90]),slotAxis=1)]
     elif key == 'aluminium-struts_10x10_bearing':
         extra = [on(YOKE,'Pitch bearing',[-19.5,5,5.5],[0,90,0])]
-    elif key == 'electronics_tattu_450_2s':
-        placement.update(kind='pack',seat=[0,0,-6.5])
-        extra = [on(CRADLE,'High battery bed',[0,0,-11.5],[0,0,0]),
-                 on('chick_cradle_069_032_43','Low battery bed',[0,0,-18.5],[0,0,0])]
-    elif key == 'electronics_mpu6050_gy521':
-        placement['seat'] = [0,0,-1.65]
-        extra = [on(DECK,'IMU',[0,-28,26.5],[0,0,90])]
+    elif key == 'electronics_mpu6050_gy521_compact':
+        # The underside traces cross the two support rings.
+        placement['seat'] = [0,0,round(placement['bottom'] - .014, 5)]
+        extra = [on(DECK,'IMU',[0,-28,26.5],[0,0,180])]
     elif key == 'electronics_vl53l0x':
         extra = [on(BREAST,'Distance sensor',[0,-42.92,9],[90,0,0])]
     elif key == 'electronics_raspberry_pi_pico2':

@@ -6,6 +6,8 @@ SMALL = 'frame-c_holes-a_080_120_10'
 LONG = 'frame-c_holes-a_080_150_10'
 PLAIN = 'plate_inlay_065_99_03'
 GRID = 'plate_inlay_grid_065_099_03'
+PCB = 'plate_inlay_pcb_065_129_03'
+POST = 'connector_pcb_m2p5_006_006_07'
 SLOTS = 'plate_inlay_slots_065_129_03'
 DUAL = 'plate_inlay_dual_065_099_08'
 TRIPLE = 'plate_inlay_triple_065_129_08'
@@ -63,6 +65,34 @@ def slots():
     return sheet
 
 
+def pcb_inlay():
+    """Keep the long axis continuous between opposite cable entries."""
+    sheet = box(0,0,0,65,129,3)
+    for sx in (-1,1):
+        for sy in (-1,1):
+            # Shift both patterns 3 mm toward the free edge for rear plug clearance.
+            # The shallow recess on the post face clears a charging plug.
+            for x,y in [(24.5,29),(16.5,47.25)]:
+                sheet -= cyl(sx*x-3,sy*y,-1,2,5)
+            sheet -= cyl(sx*29,sy*50,-1,1.8,5)
+            # Open cable entries under either long edge and ribbon exits at the ends.
+            sheet -= chamfer(sx*23,sy*38.5,-1,32,12.5,5,1)
+            sheet -= chamfer(sx*8,sy*60,-1,10,18,5,1.5)
+            sheet -= chamfer(sx*27,sy*38.25,1.4,15,14.5,2,1)
+            for x in (10,20):
+                sheet -= cyl(sx*x,sy*20,-1,1.8,5)
+            for y in (10,27):
+                sheet -= chamfer(sx*10,sy*y,-1,13,4,5,1.5)
+        for x in (10,20):
+            sheet -= cyl(sx*x,0,-1,1.8,5)
+    return sheet
+
+
+def pcb_post():
+    # 5 mm shoulder, 2 mm locating spigot, through pilot for tapping.
+    return (cyl(0,0,0,3,5) + cyl(0,0,5,1.9,2)) - cyl(0,0,-1,1.025,9)
+
+
 def sockets(width, length, columns, rows, sonar=False):
     """One interface for the 30 × 40 carriers. Print flat, bosses up."""
     sheet = box(0,0,0,width,length,3)
@@ -96,6 +126,8 @@ def vent_cap():
 
 def publish():
     for key,body,note in [
+        (PCB,pcb_inlay(),'65 × 129 electronics inlay. Print reliefs up. Bond to an 80 × 150 C frame or bolt one long edge to a shelf wall using two of the four 58 × 100 mm clearance holes. Twelve M3 clearances on a 10 mm grid. Fit four locating posts on the recessed face, using either the 49 × 58 or 33 × 94.5 mm pattern. Both patterns sit 3 mm off center. Leave the other holes open.'),
+        (POST,pcb_post(),'5 mm PCB standoff with a Ø3.8 × 2 locating spigot. Print wide end down. Tap the Ø2.05 through pilot M2.5 and bond the spigot into a Ø4 hole. Check the fit and adhesive on a sample first.'),
         (VENT_CAP,vent_cap(),'Reversible vent for a 20 × 30 mm socket. Four M3 clearance holes. Print flat.'),
         (RIM,rim(),'Reversible 120 × 80 mm face frame. Bond a 65 × 99 inlay to the ledge. Four recessed screw lands per side and two 70 mm bolt patterns.'),
         (GRID,grid(),'Flat electronics carrier. Ø3.6 clearances on a 10 mm grid and four Ø3.2 holes on a 45 mm square. Four 10 mm strap slots. Print with nut recesses up.'),

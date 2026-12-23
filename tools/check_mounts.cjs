@@ -131,7 +131,7 @@ const examples = {
     carrier:['drive','pan','imu'], pan:['carrier','neck-horn'], 'neck-horn':['pan','neck-yoke'],
     'neck-yoke':['neck-horn','neck-tilt','head-bearing'],
     'neck-tilt':['neck-yoke','head-pitch-horn'], 'head-pitch-horn':['neck-tilt','head-shell'],
-    breast:['range','bridge','controller','buck'], 'head-tray':['head-pack'],
+    breast:['range','bridge','controller','buck'],
     'head-shell':['head-screen','head-jaw','head-pitch-horn'], 'head-jaw':['head-shell','beak-horn'],
     'beak-horn':['head-jaw','beak-jaw'], 'beak-jaw':['beak-horn'],
     'corner-0':['rail-5','rail-5','rail-0','rail-0']
@@ -152,6 +152,36 @@ for (const [model,points] of Object.entries(examples)) {
     assert.equal(issues.length,0,JSON.stringify(issues));
     const seated = Array.from(matches.filter(m=>m.distance<1e-5),m=>m.target.body.item.id);
     assert.deepEqual(seated.sort(),targets.sort(),model+' '+id+' mounting points');
+  }
+}
+// The rain plate rests on the rails. Its four PCB holes are not cradle bores.
+{
+  const helper='electronics_rain_sensor_yl83', p=references[helper].placement;
+  const pair=[
+    {id:'base',part:p.mount,position:[0,0,0],rotation:[0,0,0]},
+    {id:'rain',helper,position:[0,0,0],rotation:[p.mountTilt,0,0]}
+  ];
+  const snap=mounts.analyze(pair,'rain',mechanics,references).matches.find(m=>m.source.kind==='deviceSeat');
+  pair[1].position=snap.position;
+  const plate=mounts.analyze(pair,'rain',mechanics,references);
+  const base=mounts.analyze(pair,'base',mechanics,references);
+  assert.ok(plate.matches.some(m=>m.distance<1e-5 && m.target.kind==='mountSeat'));
+  assert.equal(plate.points.filter(p=>p.kind==='pcb' && p.label.startsWith('Hole ')).length,4);
+  assert.equal(base.points.filter(p=>p.kind==='mountReference').length,0);
+  assert.equal(base.points.filter(p=>p.kind==='adapterHole').length,4);
+}
+// The JGY-370 shaft is offset from the center of the four face screws.
+{
+  const pair=[
+    {id:'plate',part:'mount_jgy370_050_056_008',position:[0,0,0],rotation:[0,0,0]},
+    {id:'motor',helper:'motor_jgy370',position:[0,-18.125,5],rotation:[0,0,0]}
+  ];
+  for (const item of pair) {
+    const {points,matches}=mounts.analyze(pair,item.id,mechanics,references);
+    assert.ok(matches.some(m=>m.distance<1e-5),item.id);
+    const holes=points.filter(p=>p.kind==='motorReference');
+    assert.deepEqual(Array.from(holes,p=>[...p.position.toArray()]),[[-9,-17,0],[-9,16,0],[9,-17,0],[9,16,0]]);
+    if(item.part)assert.equal(points.filter(p=>p.kind==='adapterHole').length,4);
   }
 }
 // Both faces of a TT case are usable. The Sprint flips one motor.
@@ -251,7 +281,7 @@ for (const id of ['deck9','deck9-case']) {
     const original = models.deck9.instances;
     for (const item of original.filter(i=>i.part))
       assert.deepEqual(model.instances.find(i=>i.id===item.id),item);
-    for (const [id,support] of [['pi','left-wall'],['battery','right-wall'],['monitor','tray']]) {
+    for (const [id,support] of [['pi','left-inlay'],['battery','right-inlay'],['monitor','tray']]) {
       const board = mounts.analyze(model.instances,id,mechanics,references);
       assert.ok(board.matches.some(m=>m.distance<1e-5 && m.target.body.item.id===support),id);
     }
@@ -260,6 +290,21 @@ for (const id of ['deck9','deck9-case']) {
     const panels = model.instances.filter(i=>i.id.startsWith('front-'));
     assert.deepEqual(Array.from(panels,i=>i.part),[front,front]);
     const bill = catalog.models.entries.find(m=>m.id===id).bill;
+    const wall = 'plate_face-a_shelf_040_150_18', inlay = 'plate_inlay_pcb_065_129_03';
+    const post = 'connector_pcb_m2p5_006_006_07';
+    for (const [part,count] of [[wall,2],[inlay,2],[post,8]]) {
+      const row = bill.parts.find(item=>item.part===part);
+      assert.equal(row.quantity,count);
+      assert.equal(row.file.name,part+'.stl');
+      assert.equal(parts.get(part).group,part===post?'connector':'plate');
+    }
+    for (const asset of [wall,post,'frame-c_holes-a_080_150_10']) checkPair(inlay,asset);
+    for (const side of ['left','right']) {
+      const fasteners = installed.connections.filter(c=>c.through.instance===side+'-inlay');
+      assert.equal(fasteners.length,2);
+      assert.ok(fasteners.every(c=>c.seat.instance===side+'-wall' && c.seat.port.startsWith('shelf-') &&
+        c.grip===3 && c.engagement===3 && c.screw==='screw_m3_06'));
+    }
     const frontRow = bill.parts.find(item=>item.part===front);
     assert.equal(frontRow.quantity,2);
     assert.equal(frontRow.file.name,front+'.stl');
@@ -330,7 +375,13 @@ for (const id of ['deck9','deck9-case']) {
       assert.ok(joints.some(c=>c.seat.instance.endsWith('-wall')));
     }
     for (const item of model.instances.filter(i=>i.part && !original.some(o=>o.id===i.id))) {
-      if (item.id !== 'floor' && !links.includes(item)) assert.match(item.part,/^plate_face-[ac]_.*_040_/);
+      if (item.part === post) {
+        const {matches} = mounts.analyze(model.instances,item.id,mechanics,references);
+        const host = item.id.startsWith('pi-') ? 'left-inlay' : 'right-inlay';
+        assert.ok(matches.some(m=>m.distance<1e-5 && m.target.body.item.id===host),item.id);
+        continue; // Bonded posts have no M3 joint.
+      }
+      if (item.part !== inlay && item.id !== 'floor' && !links.includes(item)) assert.match(item.part,/^plate_face-[ac]_.*_040_/);
       assert.ok(item.part && !item.variant && lifted.has(item.id),item.id);
     }
     for (const key of ['left','right','upper','lower']) assert.ok(lifted.has(key),key);
@@ -566,7 +617,7 @@ for (const part of customParts) {
   assert.ok(part.links?.length,part.id);
 }
 for (const id of parts.keys()) {
-  if (/^(chick_|mount_deck9_|plate_face-a_\w+_040_(150|220)_|mount_rds3218_grip_)/.test(id))
+  if (/^(chick_|mount_deck9_|mount_rds3218_grip_)/.test(id))
     assert.equal(parts.get(id).group,'custom',id);
 }
 for (const [id,group] of [['frame-b_holes-a_220_150_10','frame'],['plate_face-a_vent_080_150_02','plate'],

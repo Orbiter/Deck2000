@@ -43,7 +43,7 @@ Catalog,1,KCD1-101 rocker,electronics_kcd1,Motor disconnect with verified DC rat
 Catalog,1,HC-SR04,electronics_hc_sr04,Central ultrasonic pair
 Catalog,2,VL53L0X V2,electronics_vl53l0x,Optional front and rear LiDAR. Six-pin boards with 20 mm mounting pitch.
 Catalog,1,SG90 with lead and horn,motor_sg90,Right foam pocket
-Catalog,1,MPU6050 GY-521,electronics_mpu6050_gy521,Left foam pocket
+Catalog,1,GY-521 MPU-6050 Gyroscope,electronics_mpu6050_gy521_compact,Left foam pocket
 Extra,2,M3 × 3 mm short heat-set insert,,"Front glide only. Ø4 mm finished bore, Ø4.5 mm knurl. Install flush. Not shown in 3D."
 Extra,4,M3 return spring,,"Target ID 3.7 mm, OD 4.2 mm, free length 6 mm, solid height ≤1.2 mm. Check return on the test print."
 Extra,2,M1.4 × 12 screw with nut,,Use diagonally opposite sonar seats.

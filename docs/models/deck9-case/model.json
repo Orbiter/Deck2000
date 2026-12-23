@@ -4,7 +4,7 @@
   "id": "deck9-case",
   "name": "Deck 9 · Compact enclosure",
   "units": "mm",
-  "description": "236 × 160 × 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 × 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, −7), touch board at (2, −48) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor and use two M3 × 6 screws per panel. Fit two 110 mm front vents with the upper outer and lower center holes. Flip the right vent to mirror the slots. At the rear, fit the 80 mm USB plate on the left, the 60 mm cable plate in the center and the 80 mm vent on the right. Use both lower holes on the cable plate and the upper outer and lower inner holes on the 80 mm plates.",
+  "description": "236 × 160 × 65 mm including feet and side screw heads. Use identical shelf walls and 65 × 129 inlays on both sides. Fit six M3 × 5.7 inserts per wall. The upper side rails and floor still need revised insert seats. Tap the eight locating posts M2.5. Orient each inlay with the hole patterns offset toward the case center and the reliefs facing down. Bond four posts per inlay with the shoulders toward the floor. Use 49 × 58 mm centers on the left and 33 × 94.5 on the right. Screw each inlay onto the two ledges from above with two M3 × 6 screws before fitting the lid. Fit the screen and tray as in the open frame. Omit the 20 mm standoffs and countersunk screws. On insulating pads, center the driver at (0, −5), touch board at (2, −40.5) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 × 6 screws per link. Screw the Pi 4B and V8 to their posts with M2.5 × 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor and use two M3 × 6 screws per panel. Fit two 110 mm front vents with the upper outer and lower center holes. Flip the right vent to mirror the slots. At the rear, fit the 80 mm USB plate on the left, the 60 mm cable plate in the center and the 80 mm vent on the right. Use both lower holes on the cable plate and the upper outer and lower inner holes on the 80 mm plates.",
   "instances": [
     {
       "id": "right",
@@ -114,8 +114,8 @@
       "helper": "electronics_raspberry_pi_4b",
       "position": [
         -67.375,
-        9.5,
-        -27.52
+        11.5,
+        -26.52
       ],
       "rotation": [
         180,
@@ -128,8 +128,8 @@
       "helper": "screw_m2p5_06_small",
       "position": [
         -90.5,
-        -31.0,
-        -19.39
+        -29.0,
+        -18.39
       ],
       "rotation": [
         0,
@@ -143,8 +143,8 @@
       "helper": "screw_m2p5_06_small",
       "position": [
         -90.5,
-        27.0,
-        -19.39
+        29.0,
+        -18.39
       ],
       "rotation": [
         0,
@@ -158,8 +158,8 @@
       "helper": "screw_m2p5_06_small",
       "position": [
         -41.5,
-        -31.0,
-        -19.39
+        -29.0,
+        -18.39
       ],
       "rotation": [
         0,
@@ -173,8 +173,8 @@
       "helper": "screw_m2p5_06_small",
       "position": [
         -41.5,
-        27.0,
-        -19.39
+        29.0,
+        -18.39
       ],
       "rotation": [
         0,
@@ -188,8 +188,8 @@
       "helper": "electronics_18650_battery_shield_v8",
       "position": [
         65.275,
-        5.0,
-        -24.0
+        1.0,
+        -25.0
       ],
       "rotation": [
         180,
@@ -202,8 +202,8 @@
       "helper": "screw_m2p5_06_small",
       "position": [
         49.5,
-        -43.25,
-        -17.35
+        -47.25,
+        -18.35
       ],
       "rotation": [
         0,
@@ -217,8 +217,8 @@
       "helper": "screw_m2p5_06_small",
       "position": [
         49.5,
-        51.25,
-        -17.35
+        47.25,
+        -18.35
       ],
       "rotation": [
         0,
@@ -232,8 +232,8 @@
       "helper": "screw_m2p5_06_small",
       "position": [
         82.5,
-        -43.25,
-        -17.35
+        -47.25,
+        -18.35
       ],
       "rotation": [
         0,
@@ -247,8 +247,8 @@
       "helper": "screw_m2p5_06_small",
       "position": [
         82.5,
-        51.25,
-        -17.35
+        47.25,
+        -18.35
       ],
       "rotation": [
         0,
@@ -274,9 +274,9 @@
     },
     {
       "id": "left-wall",
-      "part": "plate_face-a_pi_040_150_074",
+      "part": "plate_face-a_shelf_040_150_18",
       "position": [
-        -75,
+        -103,
         0,
         -30
       ],
@@ -286,6 +286,81 @@
         -90
       ],
       "color": "#354450"
+    },
+    {
+      "id": "left-inlay",
+      "part": "plate_inlay_pcb_065_129_03",
+      "position": [
+        -69,
+        0,
+        -12
+      ],
+      "rotation": [
+        180,
+        0,
+        -180
+      ],
+      "color": "#546675"
+    },
+    {
+      "id": "pi-post-1",
+      "part": "connector_pcb_m2p5_006_006_07",
+      "position": [
+        -90.5,
+        -29.0,
+        -15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e8a343"
+    },
+    {
+      "id": "pi-post-2",
+      "part": "connector_pcb_m2p5_006_006_07",
+      "position": [
+        -90.5,
+        29.0,
+        -15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e8a343"
+    },
+    {
+      "id": "pi-post-3",
+      "part": "connector_pcb_m2p5_006_006_07",
+      "position": [
+        -41.5,
+        -29.0,
+        -15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e8a343"
+    },
+    {
+      "id": "pi-post-4",
+      "part": "connector_pcb_m2p5_006_006_07",
+      "position": [
+        -41.5,
+        29.0,
+        -15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e8a343"
     },
     {
       "id": "left-link-bottom",
@@ -319,9 +394,9 @@
     },
     {
       "id": "right-wall",
-      "part": "plate_face-a_v8_040_150_066",
+      "part": "plate_face-a_shelf_040_150_18",
       "position": [
-        79,
+        103,
         0,
         -30
       ],
@@ -331,6 +406,81 @@
         90
       ],
       "color": "#354450"
+    },
+    {
+      "id": "right-inlay",
+      "part": "plate_inlay_pcb_065_129_03",
+      "position": [
+        69,
+        0,
+        -12
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#546675"
+    },
+    {
+      "id": "battery-post-1",
+      "part": "connector_pcb_m2p5_006_006_07",
+      "position": [
+        49.5,
+        -47.25,
+        -15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e8a343"
+    },
+    {
+      "id": "battery-post-2",
+      "part": "connector_pcb_m2p5_006_006_07",
+      "position": [
+        49.5,
+        47.25,
+        -15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e8a343"
+    },
+    {
+      "id": "battery-post-3",
+      "part": "connector_pcb_m2p5_006_006_07",
+      "position": [
+        82.5,
+        -47.25,
+        -15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e8a343"
+    },
+    {
+      "id": "battery-post-4",
+      "part": "connector_pcb_m2p5_006_006_07",
+      "position": [
+        82.5,
+        47.25,
+        -15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e8a343"
     },
     {
       "id": "right-link-bottom",
@@ -554,6 +704,34 @@
         "screw": "screw_m3_12"
       },
       {
+        "id": "left-inlay-east-high",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left-inlay",
+          "port": "east-high"
+        },
+        "seat": {
+          "instance": "left-wall",
+          "port": "shelf-a"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-inlay-east-low",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left-inlay",
+          "port": "east-low"
+        },
+        "seat": {
+          "instance": "left-wall",
+          "port": "shelf-b"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
         "id": "left-link-bottom-zp-1",
         "kind": "insertScrew",
         "through": {
@@ -633,6 +811,34 @@
         "seat": {
           "instance": "floor",
           "port": "xp-125"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-inlay-east-high",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right-inlay",
+          "port": "east-high"
+        },
+        "seat": {
+          "instance": "right-wall",
+          "port": "shelf-a"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-inlay-east-low",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right-inlay",
+          "port": "east-low"
+        },
+        "seat": {
+          "instance": "right-wall",
+          "port": "shelf-b"
         },
         "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"

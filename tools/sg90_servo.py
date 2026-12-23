@@ -2,6 +2,8 @@
 from collections import defaultdict
 import json
 from chick_layout import register as register_chick
+from duo_layout import register as register_duo
+from stride_layout import register as register_stride
 from math import cos, sin, tau
 
 from manifold3d import CrossSection, Manifold as Solid
@@ -126,6 +128,8 @@ def generate():
                                dict(mount='mount_sg90_tilt_040_049_015',mountSeat=[0,4.3,-4.5],label='Pan-tilt servo mount'),
                                dict(mount='mount_sg90_twin_090_040_03',mountSeats=[[-25,0,1.5],[25,0,1.5]],label='Twin bracket')]))
     register_chick(SERVO, entries[SERVO]['placement'])
+    register_stride(SERVO, entries[SERVO]['placement'])
+    register_duo(SERVO, entries[SERVO]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     plate = mount()
     save_obj(DOCS/'parts'/(MOUNT+'.obj'),plate,

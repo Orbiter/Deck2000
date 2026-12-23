@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>DUO · Parallel-link biped · Deck2000</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:auto; max-width:860px; padding:24px; background:#0c1421; color:#e4edf7;
+    font:16px/1.6 system-ui,sans-serif }
+  a { color:#56ebdb; text-underline-offset:4px }
+  nav, small, th { font:600 13px ui-monospace,monospace }
+  h1 { font-size:clamp(36px,7vw,68px); margin:18px 0 0; line-height:1.15 }
+  h2 { font-size:22px; color:#ffcb28; margin:30px 0 10px }
+  li { margin-bottom:10px }
+  ol { padding-left:22px }
+  li::marker { color:#ffcb28; font-weight:bold }
+  aside { border-left:3px solid #ff7432; padding:12px 16px; background:#172235 }
+  header { display:grid; grid-template-columns:1fr 42%; gap:16px; align-items:center; margin:20px 0 }
+  img { width:100%; display:block }
+  table { width:100%; border-collapse:collapse; text-align:left }
+  td, th { padding:7px; border-bottom:1px solid #344256 }
+  @media (max-width:560px) { header { display:block } img { max-width:280px; margin:auto } }
+</style>
+<nav><a href="../../index.html#view=models&amp;model=robot-duo">← Deck2000 / Models</a></nav>
+<header>
+  <div>
+    <small>SG90 SERIES &nbsp; / &nbsp; 06 AXES</small>
+    <h1>DUO</h1>
+    <p>A pair of legs with two stacked parallelograms on each side. The hip bridge carries the Pico 2 and its motion sensor. The knees point forward, toward the Pico’s USB port.</p>
+    <b>91 × 83 × 183 mm</b><br>Width, depth and height at rest
+  </div>
+  <img id="robot" alt="DUO with orange drive cranks, ivory links and open soles">
+</header>
+<aside>Supported prototype. The preview shows the commanded gait. It has no ground reaction or balance simulation. Use an overhead support that catches the bridge when torque drops. Keep a servo power disconnect within reach.</aside>
+<h2>How the legs work</h2>
+<p>Each stage pairs a slotted crank with a parallel link. Both pivots are 52 mm apart along the link and 24 mm apart across the carrier. The knee stays parallel to the hip bridge, so the second servo can set the shin angle independently. A third servo at each ankle controls side tilt. Moving both ankles together shifts weight toward the planted foot.</p>
+<p>Select <b>Walk</b> for the nominal 3.2 second cycle. Both soles stay down while the bridge leans. One foot then swings 10 mm with 6 mm of clearance. The controller targets 7.5° of lean and can trim it by up to 2° using the gyroscope and accelerometer. There is no active fore-aft ankle axis. Pitch is monitored for shutdown only.</p>
+<h2>Build light</h2>
+<p>Print 17 pieces in seven shapes. The mesh volume totals 61.5 cm³. At an assumed 1.24 g/cm³ a solid set would weigh about 76 g. Six nominal 9 g servos add 54 g. Add the boards, horns, fasteners, wires, adhesive and grip strips to your own slicer estimate. Weigh the assembled legs before testing. Keep power off-board and suspend the leads with slack.</p>
+<ol>
+  <li>Print one crank and one parallel link flat to check the horn and bolt fit. Print carriers with the bosses up, bridge pads up and soles down. Support the fork crosspieces and horizontal holes as needed. Keep solid walls around the pivots. Clear the bores for free rotation without side play.</li>
+  <li>Use six <b>positional</b> SG90s with double horns. Compare one case with the 12.8 × 23.2 mm opening and 27.5 mm tab pitch. Provide 12 M2 × 8 bolts with nuts for the tabs, six spline screws and 12 short horn screws. Match the latter to the actual horns and check the tips. This small hardware is additional to the 3D list.</li>
+  <li>Fit the four pitch servos from outside. Both left splines face out and sit toward the rear, both right splines toward the front. Bond the two single-row plates under the bridge with plate midplanes 34 mm apart. Their top edges sit at X ±17 mm and their centers are offset 4.8 mm rearward on the left and forward on the right. Dry-fit and square them before bonding. The bridge carries the entire load across these seams.</li>
+  <li>Fit the ankle servos with the outputs low and facing rearward. Mount the horns horizontally on the inside of the heel plates. Bond thin non-slip strips along the sole edges. The adjacent feet have only 3 mm of clearance at rest.</li>
+  <li>With the servos centered and power disconnected, set the upper links 27.8° forward and lower links 27.8° rearward from vertical. The knee pivot rows are 24 mm apart vertically. Attach each crank through both horn slots. Check the center screws through the hub holes.</li>
+  <li>Use the eight M2.5 × 25 bolts at the hip and knee pivots and four M2.5 × 12 bolts at the forks. Insert from outside. Use lightweight fasteners where practical. Secure the nuts against loosening while allowing each link to rotate. Check all pivots by hand. Keep each knee lead clear through the full swing.</li>
+  <li>Fasten the Pico to the four small pads and the GY-521 to the two larger pads with short nylon screws. The pilots are 1.7 and 2.5 mm respectively. Choose screws to suit the print and tap as needed. Keep screw tips clear of the hip seams. The IMU sits component side up, header edge left, marked X toward the robot’s right and Y toward its rear. Verify the markings on your board.</li>
+</ol>
+<h2>Wiring · Pico 2</h2>
+<p>Use USB for the Pico and a separate regulated 4.8 V rail for the six servos. Connect all grounds together. Route motor current directly back to the supply, clear of the Pico and sensor. Size distribution, protection and supply for the combined stall currents of the actual units. Verify the servo lead order and 3.3 V signal compatibility. Use a suitable non-inverting buffer if required.</p>
+<table>
+  <thead><tr><th>Signal</th><th>Left GPIO / pin</th><th>Right GPIO / pin</th></tr></thead>
+  <tbody>
+    <tr><td>Upper crank</td><td>GP6 / 9</td><td>GP9 / 12</td></tr>
+    <tr><td>Lower crank</td><td>GP7 / 10</td><td>GP10 / 14</td></tr>
+    <tr><td>Ankle roll</td><td>GP8 / 11</td><td>GP11 / 15</td></tr>
+  </tbody>
+</table>
+<p>For a GY-521 breakout confirmed to have a 5 V input regulator, connect VCC to USB VBUS (40), GND and AD0 to ground (8). Verify both data lines idle at 3.3 V before connecting SDA to GP4 (6) and SCL to GP5 (7). Leave INT, XDA and XCL open. The program polls address 0x68.</p>
+<p>Offline diagrams &nbsp; <a href="../../index.html#view=electronics&amp;helper=electronics_mpu6050_gy521_compact&amp;connect=electronics_raspberry_pi_pico2&amp;preview=wiring">GY-521 to Pico 2</a> · <a href="../../index.html#view=electronics&amp;helper=motor_sg90&amp;connect=electronics_raspberry_pi_pico2&amp;preview=wiring">One servo channel</a>. Repeat the signal connection using the table above.</p>
+<h2>First motion · MicroPython</h2>
+<ol>
+  <li>Copy <a href="duo.py" download>duo.py</a> to the Pico 2. Use <code>import duo</code> in the REPL. Keep the hips level and stationary for startup calibration. Importing the module leaves the outputs off.</li>
+  <li>With horns removed, use <code>duo.run(scale=0)</code> to mark the neutral positions. Repeat with <code>duo.run()</code> for a quarter-amplitude cycle. Adjust <code>CENTERS</code> and signed <code>GAINS</code> for each unloaded servo. Increasing pulse width is assumed to turn clockwise when looking at the spline. Disconnect power before fitting horns.</li>
+  <li>Support the frame so both feet can move freely. Confirm that the right side drops first, both soles counter-rotate and the left foot lifts. Check that a small additional right lean commands a correction to the left. If reversed, stop and correct sensor orientation and servo direction. Never tune through a mechanical stop.</li>
+  <li>Try a single supported cycle on a flat surface. Only increase toward <code>duo.run(1, 1)</code> after checking travel, support transfer and power under load. A single sole has a narrow balance margin. Observe tipping, servo temperature and deflection. Hold the support through shutdown.</li>
+</ol>
+<aside>Controller limits are initial tuning values. Excess tilt, high angular rate, invalid samples, missed deadlines and I²C errors interrupt the run. The program releases PWM after a run or exception. The physical support and power switch remain essential.</aside>
+<p><small>References &nbsp; <a href="https://towerpro.com.tw/product/sg90-7/">TowerPro SG90</a> · <a href="https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008301-DS-1-Pico-2-Pinout.pdf">Pico 2 pins</a> · <a href="https://cdn.sparkfun.com/datasheets/Sensors/Accelerometers/RM-MPU-6000A.pdf">MPU-6050 registers</a> · <a href="https://docs.micropython.org/en/latest/rp2/quickref.html">MicroPython RP2</a></small></p>
+<script src="../previews.js"></script>
+<script>document.getElementById('robot').src = modelPreviews['robot-duo'].image;</script>
+</html>

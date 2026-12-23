@@ -9,6 +9,7 @@ from check_rat01 import check_pairs, read_stl, solid
 from check_robot_joints import assembly, check
 from deck9_layout import PANELS, PIS, location, holes, OFFSET
 from pcb import box, cyl
+from inlays import PCB, POST
 from variant_mesh import DOCS
 
 
@@ -61,6 +62,35 @@ def check_sockets(rail):
         pawl = box(111.6,y,-5.6,2,9,1.6)
         assert (pawl ^ rail).volume() < .001
         assert (pawl.translate((0,0,.4)) ^ rail).volume() > 1
+
+
+def check_shelf():
+    for key,size in [(PANELS['shelf'],(150,40,18)),(PCB,(65,129,3)),(POST,(6,6,7))]:
+        part = read_stl(DOCS/'parts'/(key+'.stl'))
+        assert len(part.decompose()) == 1
+        bounds = np.reshape(part.bounding_box(), (2,3))
+        assert np.allclose(bounds[1]-bounds[0],size) and bounds[0,2]==0
+        part = part.translate(-bounds.mean(axis=0))
+        if key == PANELS['shelf']:
+            wall = part.rotate((180,0,0))
+            assert (wall-wall.mirror((1,0,0))).volume() < .001
+            part = wall
+        reference = solid(DOCS/'parts'/(key+'.obj'))
+        assert abs(part.volume()-reference.volume()) < .01
+        assert (part-reference).volume() < .01
+
+    # Check pilot, 1.6 mm radial wall and 1 mm backing on all three axes.
+    rotations = {(0,0,-1):(180,0,0), (1,0,0):(0,90,0), (-1,0,0):(0,-90,0), (0,-1,0):(90,0,0)}
+    groups = json.loads((DOCS/'parts/mechanics.json').read_text())['parts'][PANELS['shelf']]
+    for group in groups:
+        if group['profile'] != 'seat-m3-6p8':
+            continue
+        rotation = rotations[tuple(group['inward'])]
+        for port,position in group['ports'].items():
+            core = cyl(0,0,0,2,6.8).rotate(rotation).translate(position)
+            surround = cyl(0,0,0,3.6,6.8) + cyl(0,0,6.8,2,1)
+            assert (core ^ wall).volume() < .001,port
+            assert (surround.rotate(rotation).translate(position)-core-wall).volume() < .001,port
 
 
 def check_print():
@@ -128,17 +158,19 @@ def compact_parts():
             assert any(a[k+3] <= b[k] or b[k+3] <= a[k] for k in (0,1)), (a,b)
     # Check each printed pilot, then represent the tapped thread by its
     # clearance envelope, as on the purchased standoffs of the open model.
-    for station,wall in [('pi','left-wall'),('battery','right-wall')]:
+    for station,carrier in [('pi','left-inlay'),('battery','right-inlay')]:
         dx,dy,dz = OFFSET[station]
         for i,(x,y) in enumerate(holes(station),1):
+            post = f'{station}-post-{i}'
+            assert (parts[post].translate((0,0,.05)) ^ parts[carrier]).volume() > .1
             y += dy
             z = -26.5+dz
             pilot = cyl(x+dx,y,z,1.015,6)
-            assert (parts[wall] ^ pilot).volume() < .001
-            sleeve = cyl(x+dx,y,z,2.4,6)-cyl(x+dx,y,z,1.04,6)
-            assert (sleeve-parts[wall]).volume() < .001
-            parts[wall] -= cyl(x+dx,y,z-.1,1.27,6.1)
-            assert (parts[wall].translate((0,0,-.05)) ^ parts[station]).volume() > .01
+            assert (parts[post] ^ pilot).volume() < .001
+            sleeve = cyl(x+dx,y,z,2.4,5)-cyl(x+dx,y,z,1.04,5)
+            assert (sleeve-parts[post]).volume() < .001
+            parts[post] -= cyl(x+dx,y,z-.1,1.27,6.1)
+            assert (parts[post].translate((0,0,-.05)) ^ parts[station]).volume() > .01
             cap = parts[f'{station}-cap-{i}']
             assert (cap.translate((0,0,.05)) ^ parts[station]).volume() > .01
             assert (cap ^ sleeve).volume() > 5
@@ -170,7 +202,7 @@ def verify(name):
     dy = OFFSET['battery'][1] if compact else 0
     for sign in (-1, 1):
         cell = cyl(0,0,0,9,65).rotate((90,0,0))
-        parts[f'cell-{sign}'] = cell.translate((66+sign*10.5,25.25+dy,-29.7 if compact else -38.7))
+        parts[f'cell-{sign}'] = cell.translate((66+sign*10.5,25.25+dy,-38.7+(OFFSET['battery'][2] if compact else 0)))
     # Locate the 9 × 3.4 mm USB-C shell on the V8, distinct from Micro-USB.
     # Center the straight plug gauge on its actual mouth in both assemblies.
     bounds = (body.bounding_box() for body in parts['battery'].decompose())
@@ -178,15 +210,15 @@ def verify(name):
     _,y,z,x,v,w = socket
     # Straight access gauges beyond the socket mouths, not cable bend models.
     parts['charge-plug'] = box(x+15,(y+v)/2,(z+w)/2-4.5,30,13,9)
-    driver_y = 35 if compact else 40
-    dx,_,dz = OFFSET['pi'] if compact else (0,0,0)
+    driver_y = 37 if compact else 40
+    dx,pi_y,dz = OFFSET['pi'] if compact else (0,0,0)
     parts.update({
         'hdmi-plug': box(0,driver_y,-19,21,30,11),
         'display-power': box(-20,driver_y,-17,12,30,9),
-        'touch-plug': box(-44,-46,-17,25,12,6.5) if compact else box(70,43,-17,12,25,6.5),
-        'usb-ethernet': box(-6+dx,75,-45+dz,60,43,22),
-        'pi-display-power': box(-55+dx if compact else -57,-10,-35+dz,39,41,12),
-        'sd-access': box(-6+dx,-47,-28+dz,15,25,5)
+        'touch-plug': box(-44,-38.5,-17,25,12,6.5) if compact else box(70,43,-17,12,25,6.5),
+        'usb-ethernet': box(-6+dx,75+pi_y,-45+dz,60,43,22),
+        'pi-display-power': box(-55+dx if compact else -57,-10+pi_y,-35+dz,39,41,12),
+        'sd-access': box(-6+dx,-47+pi_y,-28+dz,15,25,5)
     })
     check(parts,name+' loaded')
     if compact:
@@ -208,6 +240,7 @@ def verify(name):
 
 
 if __name__ == '__main__':
+    check_shelf()
     check_print()
     verify('deck9')
     verify('deck9-case')

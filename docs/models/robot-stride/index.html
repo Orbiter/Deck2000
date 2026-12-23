@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>STRIDE · Mini quadruped · Deck2000</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:auto; max-width:860px; padding:24px; background:#0c1421; color:#e4edf7;
+    font:16px/1.6 system-ui,sans-serif }
+  a { color:#56ebdb; text-underline-offset:4px }
+  nav, small, th { font:600 13px ui-monospace,monospace }
+  h1 { font-size:clamp(36px,7vw,68px); margin:18px 0 0; line-height:1.15 }
+  h2 { font-size:22px; color:#ffcb28; margin:30px 0 10px }
+  li { margin-bottom:10px }
+  ol { padding-left:22px }
+  li::marker { color:#ffcb28; font-weight:bold }
+  aside { border-left:3px solid #ff7432; padding:12px 16px; background:#172235 }
+  header { display:grid; grid-template-columns:1fr 42%; gap:16px; align-items:center; margin:20px 0 }
+  img { width:100%; display:block }
+  table { width:100%; border-collapse:collapse; text-align:left }
+  td, th { padding:7px; border-bottom:1px solid #344256 }
+  @media (max-width:560px) { header { display:block } img { max-width:280px; margin:auto } }
+</style>
+<nav><a href="../../index.html#view=models&amp;model=robot-stride">← Deck2000 / Models</a></nav>
+<header>
+  <div>
+    <small>SG90 SERIES &nbsp; / &nbsp; 08 AXES</small>
+    <h1>STRIDE</h1>
+    <p>Four identical legs, each with a hip and knee. The orange eyes mark the front. Select <b>Walk</b> in the model viewer to watch each diagonal pair take a turn.</p>
+    <b>130 × 128 × 105 mm</b><br>Approximate length, width and height at rest
+  </div>
+  <img alt="STRIDE with ivory upper links and orange levers" id="robot">
+</header>
+<aside>Experimental design. The motion preview checks geometry only. Balance, grip, joint loads and cable clearance still need a physical test. Keep the controller and supply off the chassis and support the tether above its center.</aside>
+<h2>Build the 90 × 46 mm body</h2>
+<ol>
+  <li>Print two <a href="../../index.html#view=parts&amp;part=mount_sg90_twin_090_040_03">twin plates</a>, four <a href="../../index.html#view=parts&amp;part=mount_sg90_link_022_080_03">links</a> and four <a href="../../index.html#view=parts&amp;part=mount_sg90_lever_012_066_08">levers</a> flat, bosses up. Test one set first. Check the 12.8 × 23.2 mm openings, 27.5 mm tab pitch, wire exit and horn fit against your servos.</li>
+  <li>Use eight positional SG90s and eight matching double horns. Fit two servos through each twin plate from outside with shafts offset downward. Fit each knee servo through its link from the outer face with the shaft toward the foot. Allow 16 M2 × 8 bolts and nuts for the tabs.</li>
+  <li>Join the plates with three 40 mm aluminium profiles. At the front use the upper and lower holes, at the rear the middle hole. Fit six M3 × 6 screws through the plates into the tapped ends. The 3 mm engagement assumes the specified end threads. Glue the two markers and grille to the front rails if desired.</li>
+  <li>Center the servos as described below. Power down. Align each double horn lengthwise under its slotted print. Secure each horn with its center screw and two short linkage screws on opposite arms, for example at ±13 mm. Match the screws to your horn and check tip clearance. The center screws, linkage screws and tab hardware are extra to the 3D list.</li>
+  <li>Slip a rubber ring around each toe boss for traction. Try a 9 mm inside diameter and 2 mm section on the 10 mm waist. Leave slack at moving joints and keep wires clear of the horns. Rings, wiring and tether are omitted from the model.</li>
+</ol>
+<h2>Bench setup · Arduino Nano</h2>
+<p>Use a USB-powered classic Nano and the Servo library. Connect all eight servo grounds to the external supply negative and join that to Nano GND. Connect the red leads to a separate regulated 4.8 V servo rail. Keep servo power off the Nano and USB rails. Verify lead polarity and size the supply, wiring and protection for the combined stall current of your actual servos.</p>
+<table>
+  <thead><tr><th>Leg</th><th>Hip signal</th><th>Knee signal</th></tr></thead>
+  <tbody>
+    <tr><td>Front left</td><td>D2</td><td>D3</td></tr>
+    <tr><td>Front right</td><td>D4</td><td>D5</td></tr>
+    <tr><td>Rear left</td><td>D6</td><td>D7</td></tr>
+    <tr><td>Rear right</td><td>D8</td><td>D9</td></tr>
+  </tbody>
+</table>
+<p>Left and right are from the robot’s perspective. Follow the <a href="../../index.html#view=electronics&amp;helper=motor_sg90&amp;connect=electronics_arduino_nano_v3&amp;preview=wiring">single-servo wiring diagram</a> for each channel, replacing its signal pin with the table entry.</p>
+<h2>Set the stance and test</h2>
+<ol>
+  <li>Download <a href="Stride/Stride.ino" download>Stride.ino</a>. With horns removed and servo power off, upload the sketch. Switch on servo power to center all outputs. Mark each shaft position. Send <b>1</b> at 115200 baud for a single quarter-amplitude cycle. Confirm direction and travel before attaching the legs. The sketch assumes increasing pulse width turns clockwise viewed from the shaft end. Adjust each signed gain to suit your servos.</li>
+  <li>Support the frame. With power off, index the horns to the neutral pose. From vertical, the front upper links lean 32.8° forward and the lower levers 25.9° backward. Mirror these angles at the rear. The toe centers sit 74 mm below their hips and 7 mm toward the nearest end. Trim each center pulse to level the feet.</li>
+  <li>Repeat <b>1</b> suspended. Watch for binding and cut servo power if anything catches. Send <b>4</b> for four cycles with a gradual start and finish. Send <b>x</b> to return to center. Keep a power disconnect within reach. Try a supported floor test before letting go.</li>
+</ol>
+<p>The 45.2 and 40 mm links trace 16 mm of stance travel and 7 mm of lift over a 1.6 second cycle. Each foot stays down for 60% of the cycle. Most of the cycle relies on two diagonal feet, so tipping and slip are possible. The preview holds the chassis still to show the motion.</p>
+<p><small>References &nbsp; <a href="https://towerpro.com.tw/product/sg90-7/">TowerPro SG90</a> · <a href="https://docs.arduino.cc/learn/electronics/servo-motors/">Arduino servo power</a> · <a href="https://github.com/arduino-libraries/Servo">Servo library</a></small></p>
+<script src="../previews.js"></script>
+<script>document.getElementById('robot').src = modelPreviews['robot-stride'].image;</script>
+</html>

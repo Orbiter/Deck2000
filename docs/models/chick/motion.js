@@ -142,8 +142,7 @@ function pipControls(article, model, redraw, camera) {
     <div><button class="btn" data-view-pip="-1.30">Front</button>
     <button class="btn" data-view-pip="0">Side</button>
     <button class="btn" data-view-pip="1.72">Rear</button>
-    <label><input type="checkbox" name="cut">Cutaway</label></div>
-    <small class="pip-key" hidden>Battery shown in turquoise</small>`;
+    <label><input type="checkbox" name="cut">Cutaway</label></div>`;
   article.querySelector('.details').after(ui);
   const [pan,nod,beak,slow,cut] = ui.querySelectorAll('input');
   const buttons = ui.querySelectorAll('[data-mood]');
@@ -167,9 +166,7 @@ function pipControls(article, model, redraw, camera) {
   const cover = new Set(['head-name','head-crest','head-mark-left','head-mark-right','wing-left','wing-right']);
   // Only the cutaway changes the finish. Keep the saved model and editor colors intact.
   const shell = pieces.filter(p => p.id === 'head-shell' || p.id === 'breast');
-  const battery = pieces.find(p => p.id === 'head-pack').group;
   function showInterior(show) {
-    ui.querySelector('.pip-key').hidden = !show;
     for (const {group} of shell) group.traverse(node => {
       if (node.isLineSegments) node.material.opacity = show ? .065 : .68;
       if (!node.isMesh) return;
@@ -177,11 +174,6 @@ function pipControls(article, model, redraw, camera) {
         transparent:show, opacity:show ? .10 : 1, depthWrite:!show,
         side:show ? THREE.FrontSide : THREE.DoubleSide, needsUpdate:true
       });
-    });
-    battery.traverse(node => {
-      if (!node.isMesh) return;
-      if (show) node.material.color.setHex(0x04dfcb);
-      else node.material.color.copy(node.userData.tint);
     });
   }
   function pose(lift=0,flight=0,angle=0,gape=beak.valueAsNumber,progress=0) {
@@ -223,7 +215,7 @@ function pipControls(article, model, redraw, camera) {
     for (const b of choices) b.setAttribute('aria-pressed',+b.dataset.bias === nod.valueAsNumber && !pan.valueAsNumber);
     const reach = balance.travel ? Math.abs(balance.travel).toFixed(0)+' mm '+
       (balance.travel > 0 ? 'forward' : 'back') : 'vertical';
-    readout.textContent = 'Est. shift '+Math.abs(balance.forward).toFixed(1)+' mm · '+reach+' · '+pipDrive.hz+' Hz target';
+    readout.textContent = 'Simulated shift '+Math.abs(balance.forward).toFixed(1)+' mm · '+reach+' · '+pipDrive.hz+' Hz target';
     distance = 0;
     stop();
   }

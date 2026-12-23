@@ -1,0 +1,821 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "robot-duo",
+  "units": "mm",
+  "name": "DUO · Parallel-link biped",
+  "description": "Two stacked parallelograms per leg keep the ankle forks parallel to the hip bridge. Six 9 g SG90 servos drive stride, lift and lateral balance. Onboard Pico 2 and GY-521 IMU with tethered power. Walk shows the nominal gait. Prototype for supported testing.",
+  "instances": [
+    {
+      "id": "bridge",
+      "position": [
+        0,
+        0,
+        176.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_pico2_gy521_044_054_05",
+      "color": "#263345"
+    },
+    {
+      "id": "pico",
+      "position": [
+        -10,
+        -0.65,
+        180.91
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "helper": "electronics_raspberry_pi_pico2"
+    },
+    {
+      "id": "imu",
+      "position": [
+        11,
+        0,
+        180.555
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "helper": "electronics_mpu6050_gy521_compact"
+    },
+    {
+      "id": "left-hip",
+      "position": [
+        -24.5,
+        4.8,
+        164
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "part": "mount_sg90_fourbar_020_044_018",
+      "color": "#263345"
+    },
+    {
+      "id": "left-knee",
+      "position": [
+        -24.5,
+        -19.448711,
+        106
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "part": "mount_sg90_fourbar_044_044_018",
+      "color": "#263345"
+    },
+    {
+      "id": "left-fork",
+      "position": [
+        -23.5,
+        0,
+        32
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_sg90_fork_020_034_042",
+      "color": "#263345"
+    },
+    {
+      "id": "left-roll",
+      "position": [
+        -23.5,
+        -4,
+        26.2
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "left-roll-horn",
+      "position": [
+        -23.5,
+        10.4,
+        21
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "left-foot",
+      "position": [
+        -23.5,
+        0,
+        14
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_sg90_sole_044_064_028",
+      "color": "#ff651c"
+    },
+    {
+      "id": "left-upper-motor",
+      "position": [
+        -17,
+        6.8,
+        164
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "left-upper-horn",
+      "position": [
+        -31.4,
+        12,
+        164
+      ],
+      "rotation": [
+        -90,
+        117.795772,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "left-upper-crank",
+      "position": [
+        -35,
+        3.373055,
+        147.634615
+      ],
+      "rotation": [
+        -90,
+        27.795772,
+        90
+      ],
+      "part": "mount_sg90_crank_010_077_03",
+      "color": "#ff651c"
+    },
+    {
+      "id": "left-upper-rod",
+      "position": [
+        -35,
+        -24.124356,
+        141.0
+      ],
+      "rotation": [
+        -90,
+        27.795772,
+        90
+      ],
+      "part": "connector_link_010_062_03",
+      "color": "#fff1cb"
+    },
+    {
+      "id": "left-lower-motor",
+      "position": [
+        -17,
+        -17.448711,
+        94
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "left-lower-horn",
+      "position": [
+        -31.4,
+        -12.248711,
+        94
+      ],
+      "rotation": [
+        -90,
+        62.204228,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "left-lower-crank",
+      "position": [
+        -35,
+        -3.621766,
+        77.634615
+      ],
+      "rotation": [
+        -90,
+        -27.795772,
+        90
+      ],
+      "part": "mount_sg90_crank_010_077_03",
+      "color": "#ff651c"
+    },
+    {
+      "id": "left-lower-rod",
+      "position": [
+        -35,
+        -24.124356,
+        71.0
+      ],
+      "rotation": [
+        -90,
+        -27.795772,
+        90
+      ],
+      "part": "connector_link_010_062_03",
+      "color": "#fff1cb"
+    },
+    {
+      "id": "left-hip-idler-bolt",
+      "position": [
+        -24.75,
+        -12,
+        164
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "screw_m2p5_25_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-hip-idler-nut",
+      "position": [
+        -14.5,
+        -12,
+        164
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-top-drive-bolt",
+      "position": [
+        -24.75,
+        -12.248711,
+        118
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "screw_m2p5_25_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-top-drive-nut",
+      "position": [
+        -14.5,
+        -12.248711,
+        118
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-top-idler-bolt",
+      "position": [
+        -24.75,
+        -36.248711,
+        118
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "screw_m2p5_25_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-top-idler-nut",
+      "position": [
+        -14.5,
+        -36.248711,
+        118
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-base-idler-bolt",
+      "position": [
+        -24.75,
+        -36.248711,
+        94
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "screw_m2p5_25_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-base-idler-nut",
+      "position": [
+        -14.5,
+        -36.248711,
+        94
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-toe-drive-bolt",
+      "position": [
+        -31.25,
+        12,
+        48
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "screw_m2p5_12_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-toe-drive-nut",
+      "position": [
+        -26.5,
+        12,
+        48
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-toe-idler-bolt",
+      "position": [
+        -31.25,
+        -12,
+        48
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "screw_m2p5_12_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "left-toe-idler-nut",
+      "position": [
+        -26.5,
+        -12,
+        48
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-hip",
+      "position": [
+        24.5,
+        -4.8,
+        164
+      ],
+      "rotation": [
+        0,
+        -90,
+        180
+      ],
+      "part": "mount_sg90_fourbar_020_044_018",
+      "color": "#263345"
+    },
+    {
+      "id": "right-knee",
+      "position": [
+        24.5,
+        -29.048711,
+        106
+      ],
+      "rotation": [
+        0,
+        -90,
+        180
+      ],
+      "part": "mount_sg90_fourbar_044_044_018",
+      "color": "#263345"
+    },
+    {
+      "id": "right-fork",
+      "position": [
+        23.5,
+        0,
+        32
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_sg90_fork_020_034_042",
+      "color": "#263345"
+    },
+    {
+      "id": "right-roll",
+      "position": [
+        23.5,
+        -4,
+        26.2
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "right-roll-horn",
+      "position": [
+        23.5,
+        10.4,
+        21
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "right-foot",
+      "position": [
+        23.5,
+        0,
+        14
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_sg90_sole_044_064_028",
+      "color": "#ff651c"
+    },
+    {
+      "id": "right-upper-motor",
+      "position": [
+        17,
+        -6.8,
+        164
+      ],
+      "rotation": [
+        0,
+        -90,
+        180
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "right-upper-horn",
+      "position": [
+        31.4,
+        -12,
+        164
+      ],
+      "rotation": [
+        90,
+        117.795772,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "right-upper-crank",
+      "position": [
+        35,
+        -20.626945,
+        147.634615
+      ],
+      "rotation": [
+        -90,
+        -27.795772,
+        -90
+      ],
+      "part": "mount_sg90_crank_010_077_03",
+      "color": "#ff651c"
+    },
+    {
+      "id": "right-upper-rod",
+      "position": [
+        35,
+        -0.124356,
+        141.0
+      ],
+      "rotation": [
+        -90,
+        -27.795772,
+        -90
+      ],
+      "part": "connector_link_010_062_03",
+      "color": "#fff1cb"
+    },
+    {
+      "id": "right-lower-motor",
+      "position": [
+        17,
+        -31.048711,
+        94
+      ],
+      "rotation": [
+        0,
+        -90,
+        180
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "right-lower-horn",
+      "position": [
+        31.4,
+        -36.248711,
+        94
+      ],
+      "rotation": [
+        90,
+        62.204228,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "right-lower-crank",
+      "position": [
+        35,
+        -27.621766,
+        77.634615
+      ],
+      "rotation": [
+        -90,
+        27.795772,
+        -90
+      ],
+      "part": "mount_sg90_crank_010_077_03",
+      "color": "#ff651c"
+    },
+    {
+      "id": "right-lower-rod",
+      "position": [
+        35,
+        -0.124356,
+        71.0
+      ],
+      "rotation": [
+        -90,
+        27.795772,
+        -90
+      ],
+      "part": "connector_link_010_062_03",
+      "color": "#fff1cb"
+    },
+    {
+      "id": "right-hip-idler-bolt",
+      "position": [
+        24.75,
+        12,
+        164
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "screw_m2p5_25_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-hip-idler-nut",
+      "position": [
+        14.5,
+        12,
+        164
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-top-drive-bolt",
+      "position": [
+        24.75,
+        -36.248711,
+        118
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "screw_m2p5_25_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-top-drive-nut",
+      "position": [
+        14.5,
+        -36.248711,
+        118
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-top-idler-bolt",
+      "position": [
+        24.75,
+        -12.248711,
+        118
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "screw_m2p5_25_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-top-idler-nut",
+      "position": [
+        14.5,
+        -12.248711,
+        118
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-base-idler-bolt",
+      "position": [
+        24.75,
+        -12.248711,
+        94
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "screw_m2p5_25_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-base-idler-nut",
+      "position": [
+        14.5,
+        -12.248711,
+        94
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-toe-drive-bolt",
+      "position": [
+        31.25,
+        -12,
+        48
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "screw_m2p5_12_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-toe-drive-nut",
+      "position": [
+        26.5,
+        -12,
+        48
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-toe-idler-bolt",
+      "position": [
+        31.25,
+        12,
+        48
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "screw_m2p5_12_button",
+      "color": "#8392a5"
+    },
+    {
+      "id": "right-toe-idler-nut",
+      "position": [
+        26.5,
+        12,
+        48
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "nut_m2p5_02",
+      "color": "#8392a5"
+    }
+  ]
+}

@@ -25,6 +25,7 @@ const DeckWiring = (() => {
     const zero = id === 'zero2w';
     hosts['electronics_raspberry_pi_'+id] = {
       name, usb, amps, camera, display, pi:true,
+      cameraPins:zero || id==='5' ? 22 : 15,
       hdmi:zero ? 'Mini HDMI' : ['4b','5'].includes(id) ? 'Micro HDMI · HDMI0' : 'HDMI',
       usbOTG:zero,
       supply:'5 V / '+amps+' A'+(id === '5' ? ' USB-PD' : ''),
@@ -694,27 +695,23 @@ void loop() {
 }`};
   }
 
-  function gy521(name) {
-    return {
-      name, type:'I²C · 0x68',
-      summary:'MPU-6050 six-axis IMU with a three-axis accelerometer (±2 to ±16 g) and gyroscope (±250 to ±2000 °/s). This hookup assumes a GY-521 with an onboard 3.3 V regulator.',
-      connect:h=>({
-        caution:'Confirm that your module accepts 5 V at VCC. Never apply 5 V to the chip or data pins. With only power and ground connected, verify that SDA and SCL idle at 3.3 V. Switch off before wiring data. The chip typically draws 3.8 mA with both sensors on and the DMP off. Allow extra current for the regulator and LED.',
-        blocks:[block(name,h.name,...sensorPower(h),
-          wire('SDA',h.sda),clock('SCL',h.scl),ground('AD0','GND'))],
-        steps:['Face the components toward you with VCC at the top left. Tie AD0 to ground for 0x68. A 3.3 V logic high selects 0x69. Leave XDA, XCL and INT open for polling.',
-          h.bus+' Look for 0x68.'+(h.pi?' Install python3-smbus2.':''),
-          'Run the example to wake the chip and select ±250 °/s. Hold the board still. All three angular rates should settle near zero, with some offset.',
-          'Rotate around each marked axis, then spin the board flat to test Z. Reverse the motion and check that the sign changes. Readings are rates in degrees per second.'],
-        example:gyroTest(h),
-        docs:[['GY-521 module','https://smartxpwiki.ewi.utwente.nl/lib/exe/fetch.php?media=arduino_playground_-_mpu-6050.pdf'],
-          ['MPU-6050 specifications','https://cdn.sparkfun.com/assets/a/4/6/8/e/MPU_6050.pdf'],
-          ['Address selection','https://learn.adafruit.com/mpu6050-6-dof-accelerometer-and-gyro/pinouts']]
-      })
-    };
-  }
-  devices.electronics_mpu6050_gy521 = gy521('GY-521');
-  devices.electronics_mpu6050_gy521_compact = gy521('GY-521 · 20.2 mm');
+  devices.electronics_mpu6050_gy521_compact = {
+    name:'GY-521', type:'I²C · 0x68',
+    summary:'MPU-6050 six-axis IMU with a three-axis accelerometer (±2 to ±16 g) and gyroscope (±250 to ±2000 °/s). This hookup assumes a GY-521 with an onboard 3.3 V regulator.',
+    connect:h=>({
+      caution:'Confirm that your module accepts 5 V at VCC. Never apply 5 V to the chip or data pins. With only power and ground connected, verify that SDA and SCL idle at 3.3 V. Switch off before wiring data. The chip typically draws 3.8 mA with both sensors on and the DMP off. Allow extra current for the regulator and LED.',
+      blocks:[block('GY-521',h.name,...sensorPower(h),
+        wire('SDA',h.sda),clock('SCL',h.scl),ground('AD0','GND'))],
+      steps:['Face the components toward you with VCC at the top left. Tie AD0 to ground for 0x68. A 3.3 V logic high selects 0x69. Leave XDA, XCL and INT open for polling.',
+        h.bus+' Look for 0x68.'+(h.pi?' Install python3-smbus2.':''),
+        'Run the example to wake the chip and select ±250 °/s. Hold the board still. All three angular rates should settle near zero, with some offset.',
+        'Rotate around each marked axis, then spin the board flat to test Z. Reverse the motion and check that the sign changes. Readings are rates in degrees per second.'],
+      example:gyroTest(h),
+      docs:[['GY-521 module','https://smartxpwiki.ewi.utwente.nl/lib/exe/fetch.php?media=arduino_playground_-_mpu-6050.pdf'],
+        ['MPU-6050 specifications','https://cdn.sparkfun.com/assets/a/4/6/8/e/MPU_6050.pdf'],
+        ['Address selection','https://learn.adafruit.com/mpu6050-6-dof-accelerometer-and-gyro/pinouts']]
+    })
+  };
   devices.electronics_vl53l0x = {
     name:'VL53L0X', type:'I²C · 0x29',
     summary:'Measures distance by timing reflected infrared light. The six-pin V2 carrier includes a regulator and I²C level shifting. Use 3.3 V at VIN.',
@@ -1120,9 +1117,9 @@ void loop() {}`
     summary:'5 MP camera for a Raspberry Pi CSI port. The ribbon supplies power and carries control signals and image data.',
     connect:h=>{
       if (!h.camera) return unsupported(h.name+' lacks a CSI camera port. Use a Raspberry Pi computer with a CSI socket, including the Zero 2 W.');
-      const mini = h.camera !== 'CAMERA';
+      const mini = h.cameraPins === 22;
       return {
-        blocks:[block('Camera',h.name,wire('CSI · 15 pins',h.camera+(mini?' · 22 pins':' · 15 pins')))],
+        blocks:[block('Camera',h.name,wire('CSI · 15 pins',h.camera+' · '+h.cameraPins+' pins'))],
         steps:['Use a '+(mini?'15-to-22':'15-to-15')+' pin camera ribbon. Open both latches. Align the exposed contacts with the connector contacts. On the Pi the contacts face away from the latch.',
           'Seat both ends straight, close the latches and leave a loose bend for camera movement. No separate power wire is needed.',
           'Boot Raspberry Pi OS and run rpicam-hello --list-cameras. Look for ov5647. Test with rpicam-still -o test.jpg. If undetected, check the cable with power off and check the vendor’s overlay instructions.'],
@@ -1257,6 +1254,109 @@ void loop() {}`
     name:'TT motor', type:'Brushed DC',
     summary:'Both shafts turn together from one DC motor. The TGP01D-A130 12215-48 winding is rated 3 V, 0.45 A at stall. Other TT windings differ.',
     connect:h=>drive(h,'TT · 12215-48','3 V supply +')
+  };
+  devices.motor_n20_m4_55 = {
+    name:'N20 M4×55', type:'6 V · M4 leadscrew',
+    summary:'N20 gearmotor with a 55 mm M4 × 0.7 leadscrew for linear actuators and leveling jacks.',
+    connect:h=>{
+      const plan=drive(h,'N20 M4×55','6 V supply +');
+      plan.steps[1]='Secure the motor and test unloaded with the nut removed. Start with both inputs low. Apply 6 V to the driver and briefly pulse IN1. Stop before reversing with IN2. Fit travel limits before driving a load.';
+      return plan;
+    }
+  };
+  const tbDocs = [['TB6612FNG breakout','https://www.sparkfun.com/sparkfun-motor-driver-dual-tb6612fng-1a.html'],
+    ['SparkFun v11 PCB','https://github.com/sparkfun/Motor_Driver-Dual_TB6612FNG/blob/master/Hardware/SparkFun_Motor_Driver-TB6612FNG_v11.brd'],
+    ['Toshiba TB6612FNG datasheet','https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf?did=10660&prodName=TB6612FNG']];
+  function tbDrive(h, dual) {
+    const logic=h.nano?h.five:h.v;
+    return {
+      caution:'Use a separate current-limited 12 V motor supply. Check the stall current of each motor against the board rating and cooling. At 12 V with PWM held high, keep each channel within 1 A. The 3.2 A rating is for a single 10 ms pulse. Keep VM off VCC and GPIO.',
+      blocks:[
+        block(h.name,'TB6612FNG',power(logic,'VCC'),power(logic,'STBY'),ground(h.g,'GND'),
+          wire(h.a,'AIN1'),wire(h.b,'AIN2'),power(logic,'PWMA'),
+          ...(dual?[wire(h.c,'BIN1'),wire(h.d,'BIN2'),power(logic,'PWMB')]:[])),
+        block('12 V DC supply','TB6612FNG',power('Supply +','VM'),ground('Supply −','GND')),
+        block('TB6612FNG',dual?'DC motors':'JGY-370',wire('AO1','Motor A +'),wire('AO2','Motor A −'),
+          ...(dual?[wire('BO1','Motor B +'),wire('BO2','Motor B −')]:[]))
+      ],
+      steps:[
+        'Connect VCC, STBY and the active PWM inputs to '+logic+' for full speed. Join controller and supply grounds.',
+        'On the SparkFun v11 board, AI1/AI2 and BI1/BI2 are the AIN and BIN inputs. A01/A02 and B01/B02 are the AO and BO motor outputs.',
+        dual?'Use two 12 V brushed motors. Disconnect other devices sharing these control pins.':'Leave channel B unused. Secure the gearbox. Never rely on the worm gear alone to hold a load.',
+        'Test unloaded. Set all direction pins LOW before applying motor power. Briefly pulse AIN1 HIGH with AIN2 LOW. Check that the shaft turns, then return both LOW. Wait for a complete stop before pulsing AIN2 for reverse.'+
+          (dual?' Repeat on BIN1 and BIN2 for motor B.':'')
+      ],
+      docs:tbDocs
+    };
+  }
+  devices.electronics_tb6612fng = {
+    name:'TB6612FNG', type:'Dual H-bridge · 12 V',
+    summary:'Two brushed DC motor channels with independent direction and PWM inputs. Logic VCC is 2.7–5.5 V. Use at most 13.5 V on VM.',
+    connect:h=>tbDrive(h,true)
+  };
+  devices.motor_jgy370 = {
+    name:'JGY-370', type:'12 V · worm gear',
+    summary:'Right-angle DC worm gearmotor with a 6 mm D-shaft. This example requires a 12 V version within the TB6612FNG current limits.',
+    connect:h=>tbDrive(h,false)
+  };
+  function gnssTest(h) {
+    if (h.pi || h.name==='Pico 2') {
+      const port = h.name==='Pi 5' ? '/dev/ttyAMA0' : '/dev/serial0';
+      return {title:h.pi?'Python 3 · pySerial':'MicroPython · UART0',
+        code:h.pi
+          ? `import serial\nwith serial.Serial('${port}', 9600, timeout=2) as gps:\n    for _ in range(10):\n        print(gps.readline().decode('ascii', 'ignore').strip())`
+          : `from machine import UART, Pin\ngps = UART(0, 9600, tx=Pin(0), rx=Pin(1))\nfor _ in range(10):\n    line = gps.readline()\n    if line: print(line.decode('ascii', 'ignore').strip())`};
+    }
+    const soft = h.nano || h.esp8266;
+    return {title:soft?'Arduino · SoftwareSerial':'Arduino · UART1',
+      code:soft
+        ? `#include <SoftwareSerial.h>\nSoftwareSerial gps(${h.nano?'8, 7':h.bare?'12, 14':'D6, D5'});  // RX, TX\nvoid setup() { Serial.begin(115200); gps.begin(9600); }\nvoid loop() { while (gps.available()) Serial.write(gps.read()); }`
+        : `void setup() {\n  Serial.begin(115200);\n  Serial1.begin(9600, SERIAL_8N1, ${gpioNumbers(h.rx,h.tx)});\n}\nvoid loop() { while (Serial1.available()) Serial.write(Serial1.read()); }`};
+  }
+  devices.electronics_l76k_gnss = {
+    name:'L76K GNSS', type:'UART · 9600 baud · 3.3 V',
+    summary:'Multi-constellation GNSS receiver with a ceramic patch antenna and 9600 baud NMEA output.',
+    connect:h=>({
+      externalVcc:h.nano,
+      caution:'Use a regulated 3.3 V supply and 3.3 V UART. Never apply 5 V to VCC or RX. Quectel specifies at least 100 mA of supply capacity for the receiver. Allow extra for the breakout.'+
+        (h.nano?' Use a separate 3.3 V supply for the GNSS board. Join grounds and keep its positive rail separate from Nano 3V3.':' Check the available rail current before connecting.'),
+      blocks:[
+        ...(h.nano?[block('3.3 V DC','L76K GNSS',power('+','VCC'),ground('−','GND'))]:[]),
+        block(h.name,'L76K GNSS',...(h.nano?[]:[power(h.v,'VCC')]),ground(h.g,'GND'),wire(h.tx,'RX'),wire(h.rx,'TX'))
+      ],
+      steps:[
+        'With the patch facing you and the pads at the bottom, check for VCC, GND, TX and RX from left to right. Follow your board’s markings if they differ. Cross TX and RX. Leave the eight-pin socket unused.',
+        uartSetup(h),
+        'Face the ceramic patch toward open sky. Run the reader at 9600 baud, 8N1. Look for NMEA lines such as $GNGGA. A position fix can take longer. Repeat the test to check for coordinates.'
+      ],
+      example:gnssTest(h),
+      docs:[['18 mm patch drawing','https://www.taoglas.com/datasheets/CGGBP.18.4.A.02.pdf'],
+        ['Quectel L76K','https://resource.heltec.cn/download/Heltec%20Capsule%20Sensor%20V3/Quectel_L76K_V1.1-1.pdf']]
+    })
+  };
+  devices.electronics_rain_sensor_yl83 = {
+    name:'YL-83 / MH-RD', type:'LM393 · digital threshold + analog wetness',
+    summary:'Water conducts between the nickel tracks. AO falls as more tracks are bridged. It indicates relative wetness and cannot measure rainfall in millimetres. The trimmer sets the switching point for DO only.',
+    connect:h=>({
+      caution:(h.nano?'Use the classic Nano’s 5 V rail.':'Use a 3.3 V rated module on the 3.3 V rail. A 5 V supply can pull DO above the GPIO limit.')+
+        ' Only the plate should get wet. Keep the comparator and both connectors sheltered.',
+      blocks:[block('MH-RD plate','YL-38 probe input',wire('A','+'),wire('B','−')),
+        block(h.name,'YL-38 · LM393',power(h.nano?h.five:h.v,'VCC'),ground(h.g,'GND'),wire(h.a,'DO'))],
+      steps:[
+        'Connect the two plate contacts to + and − on the two-pin header. A and B are diagram labels. Either lead can go to either input. Use the four-pin header for power and signals.',
+        'Check the printed pin order on your board. Connect VCC to '+(h.nano?h.five:h.v)+', GND to '+h.g+' and DO to '+h.a+'. Leave AO open for this test.',
+        powerController(h)+'. Check the power LED. With the plate dry, turn the blue trimmer slowly until the DO indicator goes out and DO reads HIGH.',
+        (h.pi?'Run the gpiozero example with BCM pin numbering. ':h.name==='Pico 2'?'Run the MicroPython example in the console. ':'Upload the sketch and open Serial Monitor at 115200 baud. ')+
+          'After “Ready”, bridge adjacent tracks with a drop of tap water. DO should go LOW, the DO indicator should light and “Rain” should print once.',
+        'If the drop goes undetected, adjust the trimmer with the drop in place. Wipe the plate dry and check that the indicator goes out. Repeat the test to confirm the threshold.',
+        'For installation, tilt the plate so it drains. Leave the tracks exposed and clean off residue if the trigger stays on after drying.'
+      ],
+      example:thresholdTest(h,{event:'Rain',activeLow:true,sampleUs:10000}),
+      docs:[['MH-RD dimensions','https://www.handsontec.com/dataspecs/sensor/Raindrop%20sensor.pdf'],
+        ['Product photos','https://scccltd.com/products/raindrops-detection-sensor-module-for-arduino'],
+        ['Pinout and circuit','https://components101.com/sensors/rain-drop-sensor-module'],
+        ['LM393 datasheet','https://www.ti.com/lit/ds/symlink/lm393.pdf']]
+    })
   };
   const batteryDocs = ['Cell safety','https://www.cpsc.gov/Newsroom/News-Releases/2021/CPSC-Issues-Consumer-Safety-Warning-Serious-Injury-or-Death-Can-Occur-if-Lithium-Ion-Battery-Cells-Are-Separated-from-Battery-Packs-and-Used-to-Power-Devices'];
   const batterySafety = 'Use a properly protected, assembled battery system approved for this board. Avoid loose or salvaged cells. Verify polarity, charge current and protection with the manufacturer. Never charge unattended.';
@@ -1400,8 +1500,8 @@ send(0x88)  # display on, minimum brightness`};
     connect:h=>playerPlan(h,true)
   };
 
-  function playerPlan(h,stereo) {
-    const setup = h.pi ? (h.name==='Pi 5' ?
+  function uartSetup(h) {
+    return h.pi ? (h.name==='Pi 5' ?
       'Enable the header UART with dtoverlay=uart0-pi5 in /boot/firmware/config.txt and reboot. Check that /dev/ttyAMA0 serves pins 8 and 10. The Pi 5 debug port is separate.' :
       'In raspi-config enable serial port hardware and disable the serial login console. Reboot and check /dev/serial0.')+
       ' Install python3-serial and keep the UART free of console traffic.' :
@@ -1410,6 +1510,10 @@ send(0x88)  # display on, minimum brightness`};
       h.esp8266 ? 'Use the ESP8266 Arduino core’s SoftwareSerial on D6 and D5. Leave the USB serial port free for uploading.' :
       h.name==='Pico 2' ? 'Use UART0 on GP0 and GP1 in MicroPython. Keep the USB console available for testing.' :
       'Use UART1 with RX on '+h.rx+' and TX on '+h.tx+'. Keep the USB programming port free.';
+  }
+
+  function playerPlan(h,stereo) {
+    const setup = uartSetup(h);
     const caution='Give the player its own regulated 3.2–5.0 V supply. Its 20 mA standby rating excludes playback peaks. Use 3.3 V UART logic. ';
     const blocks=[
       block('Player supply','MP3-TF-16P',power('Regulated 4.2 V +','VCC · 1'),ground('Supply −','GND · 7')),
@@ -1491,27 +1595,25 @@ send(0x88)  # display on, minimum brightness`};
     })
   };
   const buckDocs = ['Pololu #2851','https://www.pololu.com/product/2851'];
-  const packDocs = ['LiPo safety','https://genstattu.com/blog/lipo-lithium-battery-safety-guide'];
   devices.electronics_usb_c_pd_trigger_dip = {
     name:'USB-C PD Trigger · DIP', type:'USB PD · DC output', preferred:pico,
     summary:'Three DIP switches request 5, 9, 12, 15 or 20 V from a compatible USB-C PD source. The terminal carries the negotiated voltage. No data or GPIO connection. The advertised 100 W requires a 20 V / 5 A source, a 5 A e-marked cable and a fully rated output path.',
     connect:fiveVoltPath('dip')
   };
   function fiveVoltPath(input) {
-    const pack = input==='pack', dip = input==='dip';
+    const three = input==='3s', dip = input==='dip';
     return h => {
       if (h.bare) return needsRegulator();
       if (h.pi && h.amps === 5) return unsupported('The 5 V regulator output cannot negotiate USB PD with the Pi or guarantee a 5 A margin. Use the recommended Pi 5 supply.');
       const buck = 'D24V50F5';
-      const source = dip ? 'PD terminal · 9 V' : pack ? 'Fused 2S cutoff' : '12 V bench supply';
+      const source = three ? 'Fused 3S pack' : dip ? 'PD terminal · 9 V' : '12 V bench supply';
       const blocks = [
-        block(source,buck,power('OUT+','VIN'),ground('OUT−','GND · input')),
+        block(source,buck,power(three?'P+':'OUT+','VIN'),ground(three?'P−':'OUT−','GND · input')),
         block(buck,'DC meter',power('VOUT','V · red'),ground('GND · output','COM'))
       ];
       if (dip) blocks.unshift(
         block('PD charger','Trigger',power('USB-C cable','USB-C input')),
         block('Trigger terminal','DC meter',power('OUT+','V · red'),ground('OUT−','COM')));
-      if (pack) blocks.unshift(block('2S discharge plug','Protected harness',power('Pack +','BAT+'),ground('Pack −','BAT−')));
       if (h.pi) {
         blocks.push(block(buck,'Rated 5 V USB source adapter',power('VOUT','IN+'),ground('GND · output','IN−')),
           block('USB adapter',h.name,power('5 V cable',h.usb)));
@@ -1520,7 +1622,7 @@ send(0x88)  # display on, minimum brightness`};
       }
       return {
         supply:'Regulated 5 V via '+(h.pi?h.usb:h.dcInput),
-        caution:(dip?'Never feed the raw PD output to the controller. Switch codes and terminal positions vary. Follow the markings on your board. Unplug USB-C before changing settings or wiring. ':pack?'Use a compatible assembled harness with a fuse close to the pack, a disconnect and a two-cell low-voltage cutoff. Never connect the pack directly to a controller. ':'')+
+        caution:(three?'Use a professionally assembled protected 3S pack with a fuse close to P+ and a disconnect. Never connect the pack directly to a controller. ':dip?'Never feed the raw PD output to the controller. Switch codes and terminal positions vary. Follow the markings on your board. Unplug USB-C before changing settings or wiring. ':'')+
           'Leave EN disconnected. It is pulled toward VIN. Keep raw voltage off the GPIO and disconnect other power sources.',
         blocks,
         steps:[
@@ -1529,24 +1631,23 @@ send(0x88)  # display on, minimum brightness`};
             'Set a meter to DC volts. Connect red to the marked positive terminal and black to negative. Plug in the charger. Expect about +9 V. Stop if the sign or voltage differs. Repeat after any setting, charger or cable change.',
             'Unplug the charger. Connect OUT+ to VIN and OUT− to input GND on the D24V50F5. Keep the controller disconnected and reapply power. Check the lowest current rating among the charger profile, cable, trigger, terminals, wiring and converter.'
           ]:[]),
-          ...(pack?['Check the label, connector polarity and current rating. The balance plug stays off the load. Remove the pack for supervised charging with a suitable 2S balance charger. Never use a 1S charger or a damaged pack.']:[]),
+          ...(three?['Verify the pack label, polarity, BMS cutoff and continuous ratings of the complete harness. Use only a pack-approved 12.6 V 3S Li-ion charger with the load disconnected. Never use a damaged pack.']:[]),
           ...(dip?[]:['Test the regulator first on a current-limited bench supply. Facing the components, the bottom pads read EN, VIN, GND, GND, VOUT from left to right. Both grounds are common.']),
           'Measure VOUT against GND before attaching anything. Expect +5 V. Test with a dummy load matching the peak demand. Check temperature and the voltage at the far end of the cable.',
-          ...(dip?[]:[(pack?'Allow for input sag and converter losses. Confirm the full current path, including the cutoff, connector and cable. ':'')+
-            'At high load allow up to 1.5 V above the output. The regulator lockout cannot protect individual cells.']),
+          ...(dip?[]:['At high load allow up to 1.5 V above the output. The regulator lockout cannot protect individual cells.']),
           h.pi?'Use a compliant 5 V USB source adapter and cable rated for at least '+h.amps+' A. If voltage drops or you see a power warning, stop and use the recommended Pi supply.':
             'Power off. Unplug USB before wiring '+h.dcInput+' and '+h.g+'. Power up and check that the board boots reliably. Disconnect the regulator before attaching USB.'
         ],
         docs:[...(dip?[['Module listing','https://www.amazon.de/dp/B0GZ2WSLRZ'],
           ['Similar PD trigger · output wiring','https://shillehtek.com/blogs/shillehtek-product-manuals/pdsink-pd-decoy-pd-fast-charging-test-board-5-20v-manual']]:[]),
-          buckDocs,...(pack?[packDocs,['JST RCY limits','https://www.jst-mfg.com/product/index.php?lang=2&series=521']]:[]),...(h.pi?[piPower]:[])]
+          buckDocs,...(three?[batteryDocs]:[]),...(h.pi?[piPower]:[])]
       };
     };
   }
-  devices.electronics_tattu_450_2s = {
-    name:'Tattu 2S', type:'LiPo · 450 mAh', preferred:pico,
-    summary:'7.4 V nominal and 8.4 V fully charged. This example uses a protected discharge harness and a fixed 5 V buck. The JST RCY reference lists 3 A with 22 AWG. Verify the actual mating pair. The cell C rating is not a connector rating.',
-    connect:fiveVoltPath('pack')
+  devices.electronics_3s_18650_bms = {
+    name:'3S 18650 pack', type:'Li-ion · protected 3S',
+    summary:'11.1 V nominal, 12.6 V fully charged. The BMS marking alone does not establish a safe pack current. This example uses a D24V50F5 regulator to supply 5 V.',
+    preferred:pico, connect:fiveVoltPath('3s')
   };
   // Both ends of the bench test use the same short pulse-width pattern.
   function radioTest(h,tx) {
@@ -1850,7 +1951,8 @@ void loop() {}`};
         block(converter,atLeft?group.right:group.left,...signals.map((row,i)=>['LV'+(i+1),row[atLeft?1:0],row[2]]))
       ];
     });
-    const warning = 'The classic Nano uses 5 V logic. Route both signals through the bidirectional converter. Power the Nano by USB. Keep total 3V3 current below 50 mA. If the load needs more, disconnect it and LV from 3V3 and use a separate regulated 3.3 V supply with common ground.';
+    const warning = 'The classic Nano uses 5 V logic. Route both signals through the bidirectional converter. Power the Nano by USB. '+
+      (plan.externalVcc?'Use Nano 3V3 only for the converter LV reference.':'Keep total 3V3 current below 50 mA. If the load needs more, disconnect it and LV from 3V3 and use a separate regulated 3.3 V supply with common ground.');
     const setup = 'Use a four-channel BSS138 board. Connect HV to 5V, LV to 3V3 and GND to common ground. Leave channels 3 and 4 open. '+
       (uart?'Send D7 through channel 1 to RX. Return TX through channel 2 to D8.':
         'Use channel 1 for SDA and 2 for SCL. Check the pull-ups on each side, including those on the converter. The low side must idle at 3.3 V.');
@@ -1869,7 +1971,7 @@ void loop() {}`};
         plan.steps.unshift('Check the third pad down on the left with the antenna at the top. With USB power and no sensor attached, verify about 5 V between VU and G. Unplug USB before wiring. If the pad is reserved or unpowered, use a separate regulated 5 V supply for the sensor with a common ground. Never feed power into VU.');
       }
       if (!h.nano || plan.reason || plan.i2cVoltage===5) return plan;
-      if (id==='electronics_mp3_tf_16p' || id==='electronics_hw104_pam8403') return nanoBus(h,plan,true);
+      if (id==='electronics_mp3_tf_16p' || id==='electronics_hw104_pam8403' || id==='electronics_l76k_gnss') return nanoBus(h,plan,true);
       if (plan.blocks.some(b=>b.rows.some(([a,b])=>a===h.sda || b===h.sda))) return nanoBus(h,plan,false);
       return plan;
     }};

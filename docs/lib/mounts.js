@@ -16,6 +16,8 @@ const DeckMounts = (() => {
     Math.abs(v.getComponent(i)) > .999999 ? (v.getComponent(i)>0 ? '+' : '−') + a : '').join('');
   const key = v => v.toArray().map(clean).join(',');
 
+  const adapterBore = (profile,onMount)=>profile==='pass-m3' || (onMount && profile==='pass-m3-4mm');
+
   function describe(item,library,placement,showInsertSeats,boardSeats) {
     const group = new THREE.Group();
     placeInstance(group,item);
@@ -71,7 +73,10 @@ const DeckMounts = (() => {
       const holes = board.kind === 'motor' ? signs.map(sign => [0,sign*board.pitch/2]) : board.holes || [];
       holes.forEach(([x,y],i) => {
         const offset = vector(x,y,origin.z).sub(origin).applyQuaternion(pose.quaternion);
-        add('mountReference',board.mountLabel+' · '+(i+1),offset.add(pose.position),normal);
+        const label = board.mountLabel+' · '+(i+1);
+        add('mountReference',label,offset.add(pose.position),normal);
+        if (part === 'plate_inlay_pcb_065_129_03')
+          add('postHole',label,vector(offset.x,offset.y,c/2),normal);
       });
     }
     const hardware = item.helper && library?.hardware[part];
@@ -92,11 +97,11 @@ const DeckMounts = (() => {
     const edgeConnector = part === 'connector_edge_050_030_013';
     if (onMount || part.startsWith('connector_hex-') || edgeConnector) {
       for (const group of library?.parts[part] || []) {
-        if (group.profile !== (edgeConnector ? 'pass-m3-2mm' : 'pass-m3')) continue;
+        if (edgeConnector ? group.profile !== 'pass-m3-2mm' : !adapterBore(group.profile,onMount)) continue;
         const direction = vector(...group.inward);
         for (const [id,entry] of Object.entries(group.ports)) {
           const exit = vector(...entry).addScaledVector(direction,library.profiles[group.profile].depth);
-          add('adapterHole',id,exit,direction);
+          add('adapterHole',id,exit,direction).depth = library.profiles[group.profile].depth;
         }
       }
     }
@@ -121,6 +126,7 @@ const DeckMounts = (() => {
     } else if (placement?.guard && !onMount) {
       add('guardSeat','Clear front guard',vector(...placement.guardSeat),unit(2));
     } else if (placement?.kind === 'profile') {
+      body.profile = placement;
       rail(0,[placement.length,10,10]);
     } else if (placement?.kind === 'servoJoint') {
       if (!onMount) {
@@ -133,10 +139,10 @@ const DeckMounts = (() => {
       const z = seats[0][2];
       const outward = unit(2,onMount ? 1 : -1);
       const bore = !onMount && placement.thread ? placement.thread + ' thread ' : 'Through hole ';
-      for (const [x,y,height] of seats) for (const sign of signs) {
-        add('motorReference', bore + (sign < 0 ? 'A' : 'B'),
-          vector(x,y + sign*placement.pitch/2,height),outward);
-      }
+      const holes = placement.faceHoles || signs.map(sign=>[0,sign*placement.pitch/2]);
+      for (const [x,y,height] of seats) holes.forEach(([dx,dy],i)=>{
+        add('motorReference',bore + String.fromCharCode(65+i),vector(x+dx,y+dy,height),outward);
+      });
       if (!onMount && placement.oppositeSeat) {
         add('deviceSeat', 'Opposite gearbox face',vector(...placement.oppositeSeat),unit(2,1));
       }
@@ -184,6 +190,7 @@ const DeckMounts = (() => {
         }
       });
     } else if (hardware) {
+      if (hardware.kind === 'screw') body.screw = hardware;
       const screw = hardware.kind === 'screw';
       const z = screw ? (hardware.headHeight-hardware.length)/2 : -hardware.length/2;
       add('hardware',screw ? 'Head bearing face' : 'Thread entry',vector(0,0,z),unit(2));
@@ -218,6 +225,8 @@ const DeckMounts = (() => {
         edge.direction = body.axes[0];
         edge.span = 192;
       }
+    } else if (part === 'connector_pcb_m2p5_006_006_07') {
+      add('postShoulder','Locating shoulder',unit(2,1.5),unit(2));
     } else if (Object.hasOwn(frameInlays,part)) {
       add('glueSeat','Cover plate ledge',vector(0,0,frameInlays[part].ledge-c/2),unit(2));
     } else if (part.startsWith('plate_inlay_')) {
@@ -267,7 +276,7 @@ const DeckMounts = (() => {
       }
     } else if (part.startsWith('plate_face-')) {
       body.face = true;
-      // Compact walls have integrated PCB supports and inset floor screws.
+      // Compact walls have inset floor screws.
       // Use the back of each real clearance hole instead of nominal corners.
       if (a === 40 && library?.parts[part]) {
         for (const group of library.parts[part]) {
@@ -405,7 +414,7 @@ const DeckMounts = (() => {
     end:['end','rail'], blade:['rail'], grip:['end','rail','handleSeat','panelSeat'], corner:['rail'],
     pad:['joint'], bay:['baySeat'], fan:['frame','grille'], panel:['end','rail','panelSeat'],
     bracket:['rail'], edge:['groove'], deviceSeat:['mountSeat'], socket:['shaft'], guard:['guardSeat'],
-    adapterHole:['insertSeat'], base36:['shelf36'], base40:['shelf40']
+    postShoulder:['postHole'], adapterHole:['insertSeat'], base36:['shelf36'], base40:['shelf40']
   };
   function compatible(a,b) {
     if (a.body === b.body || !opposite(a.normal,b.normal)) return false;
@@ -419,6 +428,10 @@ const DeckMounts = (() => {
       const seat = a.clearance ? b : a;
       return !!seat.body.stack && Math.abs(seat.normal.x)>.999999;
     }
+    // A measured M3 clearance bore can also land on a tapped extrusion end.
+    // These are alignment datums only, never insert seats or resolved joints.
+    if ((a.kind === 'adapterHole' && b.kind === 'end') || (b.kind === 'adapterHole' && a.kind === 'end'))
+      return (a.kind === 'end' ? a : b).body.profile?.endThread === 'M3';
     if (!mates[a.kind]?.includes(b.kind) && !mates[b.kind]?.includes(a.kind)) return false;
     if (a.kind === 'grip' || b.kind === 'grip') {
       const [grip,seat] = a.kind === 'grip' ? [a,b] : [b,a];
@@ -479,7 +492,7 @@ const DeckMounts = (() => {
     const showInsertSeats = items.some(item => !item.variant && (item.part === 'connector_edge_050_030_013' ||
       (item.part?.startsWith('plate_face-') && library?.parts[item.part]?.some(group => group.profile==='pass-m3-2mm')) ||
       ((mounts.has(item.part) || item.part?.startsWith('connector_hex-')) &&
-        library?.parts[item.part]?.some(group => group.profile === 'pass-m3'))));
+        library?.parts[item.part]?.some(group => adapterBore(group.profile,mounts.has(item.part))))));
     const bodies = items.map(item => describe(item,library,item.helper ?
       references?.[item.helper]?.placement : !item.variant && mounts.get(item.part),showInsertSeats,boardSeats.get(item.part)?.values()));
     // A mobile base can use the recessed face up to keep the feet clear
@@ -564,7 +577,13 @@ const DeckMounts = (() => {
         Math.abs(Math.abs(delta.dot(host.axes[2]))-z)<tolerance;
     }
     const gridSupports = new Set();
+    // A removable inlay uses a pair of shelf screws in place of a glue joint.
     const trays = new Set();
+    for (const carrier of bodies.filter(b=>b.item.part==='plate_inlay_pcb_065_129_03')) {
+      const seats = connections.filter(c=>c.through.instance===carrier.item.id && c.seat.port.startsWith('shelf-'));
+      if (seats.some(a=>seats.some(b=>a.seat.instance===b.seat.instance && a.seat.port!==b.seat.port)))
+        trays.add(carrier);
+    }
     for (const grid of bodies.filter(b=>b.item.part==='plate_inlay_grid_065_099_03')) {
       for (const rail of bodies.filter(b=>b.rail && parallel(b.rail,grid.axes[2]))) {
         // A 10 mm post can straddle the edge. Require at least 3 mm overlap.
@@ -574,6 +593,19 @@ const DeckMounts = (() => {
           trays.add(grid);
         }
       }
+    }
+    // Match the head bearing face, shaft direction and available thread depth.
+    // A rail station or a nearby screw alone cannot establish this contact.
+    function atTappedEnd(point) {
+      const screw = point.body.screw;
+      if (screw?.thread !== 'm3') return false;
+      for (const [hole,end] of occupied) {
+        if (hole.kind !== 'adapterHole' || end.kind !== 'end' || !end.body.profile) continue;
+        const engagement = screw.length-hole.depth;
+        if (engagement <= 0 || engagement > end.body.profile.threadDepth || !opposite(point.normal,end.normal)) continue;
+        if (same(point.position.clone().addScaledVector(point.normal,hole.depth),end.position)) return true;
+      }
+      return false;
     }
     function bondedPad(pad) {
       if (pad.item.part!=='connector_pad_25_10_03') return false;
@@ -586,12 +618,14 @@ const DeckMounts = (() => {
       const {item,axes,points} = b;
       const warn = message => issues.push({id:item.id,message});
       const linked = kind => points.filter(p => p.kind === kind && occupied.has(p));
-      if (points.some(p => p.kind === 'hardware'))
+      if (points.some(p => p.kind === 'hardware' && !atTappedEnd(p)))
         warn('Loose hardware. Use Fasteners on a connector or strut to create a joint.');
       if (conflicts.has(b)) warn('Another component already uses this mounting point.');
       if (points.some(p => p.kind === 'glueFace') && !linked('glueFace').length &&
           !trays.has(b))
-        warn('Center the plate on the ledge of its matching generic frame.');
+        warn(item.part==='plate_inlay_pcb_065_129_03' ? 'Fit both shelf screws or bond the inlay to its matching frame.' : 'Center the plate on the ledge of its matching generic frame.');
+      if (points.some(p => p.kind === 'postShoulder') && !linked('postShoulder').length)
+        warn('Seat the locating post in a PCB inlay hole.');
       if (points.some(p => p.kind === 'edge' && !occupied.has(p)))
         warn('Align the panel edges with the matching grooves.');
       if (points.some(p => p.kind === 'bracket') && new Set(linked('bracket').map(p => occupied.get(p).body)).size < 2)

@@ -7,7 +7,7 @@ const modelCatalog = {
     "id": "chick",
     "units": "mm",
     "name": "PIP \u00b7 Hopping chick",
-    "description": "A nod shifts the battery and tips PIP onto its toes or heels. The N20 winds two springs through a variable-pitch cam. Choose Forward and Hop for a three-hop preview at the 2 Hz design target. Speed, balance and reach need bench tests.",
+    "description": "A nod shifts PIP\u2019s weight toward its toes or heels. The N20 winds two springs through a variable-pitch cam. Choose Forward and Hop for a three-hop preview at the 2 Hz design target. Speed, balance and reach need bench tests.",
     "instances": [
       {
         "id": "rail-0",
@@ -191,16 +191,16 @@ const modelCatalog = {
       },
       {
         "id": "imu",
-        "helper": "electronics_mpu6050_gy521",
+        "helper": "electronics_mpu6050_gy521_compact",
         "position": [
           0,
           -28.0,
-          83.65
+          83.555
         ],
         "rotation": [
           0,
           0,
-          90
+          180
         ]
       },
       {
@@ -458,7 +458,7 @@ const modelCatalog = {
         "position": [
           17.0,
           21.5,
-          45.285
+          45.317
         ],
         "rotation": [
           0,
@@ -925,35 +925,6 @@ const modelCatalog = {
           0
         ],
         "color": "#ff6412"
-      },
-      {
-        "id": "head-tray",
-        "part": "chick_cradle_069_032_29",
-        "position": [
-          0,
-          -5.0,
-          177.5
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "color": "#243044"
-      },
-      {
-        "id": "head-pack",
-        "helper": "electronics_tattu_450_2s",
-        "position": [
-          0,
-          -5.0,
-          172.5
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ]
       }
     ],
     "mechanics": {
@@ -3247,7 +3218,7 @@ const modelCatalog = {
     "id": "deck9-case",
     "name": "Deck 9 \u00b7 Compact enclosure",
     "units": "mm",
-    "description": "236 \u00d7 160 \u00d7 65 mm including feet and side screw heads. Tap the side panel supports M2.5. The side recesses, wall ribs and floor need revised seats for the M3 \u00d7 5.7 mm inserts. Fit the screen and tray as in the open frame. Omit the standoffs and countersunk screws. On insulating pads, center the driver at (0, \u22127), touch board at (2, \u221248) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 \u00d7 6 screws per link. Screw the Pi 4B and V8 to the side supports with M2.5 \u00d7 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor and use two M3 \u00d7 6 screws per panel. Fit two 110 mm front vents with the upper outer and lower center holes. Flip the right vent to mirror the slots. At the rear, fit the 80 mm USB plate on the left, the 60 mm cable plate in the center and the 80 mm vent on the right. Use both lower holes on the cable plate and the upper outer and lower inner holes on the 80 mm plates.",
+    "description": "236 \u00d7 160 \u00d7 65 mm including feet and side screw heads. Use identical shelf walls and 65 \u00d7 129 inlays on both sides. Fit six M3 \u00d7 5.7 inserts per wall. The upper side rails and floor still need revised insert seats. Tap the eight locating posts M2.5. Orient each inlay with the hole patterns offset toward the case center and the reliefs facing down. Bond four posts per inlay with the shoulders toward the floor. Use 49 \u00d7 58 mm centers on the left and 33 \u00d7 94.5 on the right. Screw each inlay onto the two ledges from above with two M3 \u00d7 6 screws before fitting the lid. Fit the screen and tray as in the open frame. Omit the 20 mm standoffs and countersunk screws. On insulating pads, center the driver at (0, \u22125), touch board at (2, \u221240.5) and keypad at (1, 61) mm as viewed through the screen. Route the wide ribbon under the touch board. Check cable reach and bends. Seat the four 25 mm links vertically in the side sockets, in line with the floor screws. Use two M3 \u00d7 6 screws per link. Screw the Pi 4B and V8 to their posts with M2.5 \u00d7 6 screws. Check the V8 pitch and cell fit before closing. Fit the floor and use two M3 \u00d7 6 screws per panel. Fit two 110 mm front vents with the upper outer and lower center holes. Flip the right vent to mirror the slots. At the rear, fit the 80 mm USB plate on the left, the 60 mm cable plate in the center and the 80 mm vent on the right. Use both lower holes on the cable plate and the upper outer and lower inner holes on the 80 mm plates.",
     "instances": [
       {
         "id": "right",
@@ -3357,8 +3328,8 @@ const modelCatalog = {
         "helper": "electronics_raspberry_pi_4b",
         "position": [
           -67.375,
-          9.5,
-          -27.52
+          11.5,
+          -26.52
         ],
         "rotation": [
           180,
@@ -3371,8 +3342,8 @@ const modelCatalog = {
         "helper": "screw_m2p5_06_small",
         "position": [
           -90.5,
-          -31.0,
-          -19.39
+          -29.0,
+          -18.39
         ],
         "rotation": [
           0,
@@ -3386,8 +3357,8 @@ const modelCatalog = {
         "helper": "screw_m2p5_06_small",
         "position": [
           -90.5,
-          27.0,
-          -19.39
+          29.0,
+          -18.39
         ],
         "rotation": [
           0,
@@ -3401,8 +3372,8 @@ const modelCatalog = {
         "helper": "screw_m2p5_06_small",
         "position": [
           -41.5,
-          -31.0,
-          -19.39
+          -29.0,
+          -18.39
         ],
         "rotation": [
           0,
@@ -3416,8 +3387,8 @@ const modelCatalog = {
         "helper": "screw_m2p5_06_small",
         "position": [
           -41.5,
-          27.0,
-          -19.39
+          29.0,
+          -18.39
         ],
         "rotation": [
           0,
@@ -3431,8 +3402,8 @@ const modelCatalog = {
         "helper": "electronics_18650_battery_shield_v8",
         "position": [
           65.275,
-          5.0,
-          -24.0
+          1.0,
+          -25.0
         ],
         "rotation": [
           180,
@@ -3445,8 +3416,8 @@ const modelCatalog = {
         "helper": "screw_m2p5_06_small",
         "position": [
           49.5,
-          -43.25,
-          -17.35
+          -47.25,
+          -18.35
         ],
         "rotation": [
           0,
@@ -3460,8 +3431,8 @@ const modelCatalog = {
         "helper": "screw_m2p5_06_small",
         "position": [
           49.5,
-          51.25,
-          -17.35
+          47.25,
+          -18.35
         ],
         "rotation": [
           0,
@@ -3475,8 +3446,8 @@ const modelCatalog = {
         "helper": "screw_m2p5_06_small",
         "position": [
           82.5,
-          -43.25,
-          -17.35
+          -47.25,
+          -18.35
         ],
         "rotation": [
           0,
@@ -3490,8 +3461,8 @@ const modelCatalog = {
         "helper": "screw_m2p5_06_small",
         "position": [
           82.5,
-          51.25,
-          -17.35
+          47.25,
+          -18.35
         ],
         "rotation": [
           0,
@@ -3517,9 +3488,9 @@ const modelCatalog = {
       },
       {
         "id": "left-wall",
-        "part": "plate_face-a_pi_040_150_074",
+        "part": "plate_face-a_shelf_040_150_18",
         "position": [
-          -75,
+          -103,
           0,
           -30
         ],
@@ -3529,6 +3500,81 @@ const modelCatalog = {
           -90
         ],
         "color": "#354450"
+      },
+      {
+        "id": "left-inlay",
+        "part": "plate_inlay_pcb_065_129_03",
+        "position": [
+          -69,
+          0,
+          -12
+        ],
+        "rotation": [
+          180,
+          0,
+          -180
+        ],
+        "color": "#546675"
+      },
+      {
+        "id": "pi-post-1",
+        "part": "connector_pcb_m2p5_006_006_07",
+        "position": [
+          -90.5,
+          -29.0,
+          -15
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#e8a343"
+      },
+      {
+        "id": "pi-post-2",
+        "part": "connector_pcb_m2p5_006_006_07",
+        "position": [
+          -90.5,
+          29.0,
+          -15
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#e8a343"
+      },
+      {
+        "id": "pi-post-3",
+        "part": "connector_pcb_m2p5_006_006_07",
+        "position": [
+          -41.5,
+          -29.0,
+          -15
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#e8a343"
+      },
+      {
+        "id": "pi-post-4",
+        "part": "connector_pcb_m2p5_006_006_07",
+        "position": [
+          -41.5,
+          29.0,
+          -15
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#e8a343"
       },
       {
         "id": "left-link-bottom",
@@ -3562,9 +3608,9 @@ const modelCatalog = {
       },
       {
         "id": "right-wall",
-        "part": "plate_face-a_v8_040_150_066",
+        "part": "plate_face-a_shelf_040_150_18",
         "position": [
-          79,
+          103,
           0,
           -30
         ],
@@ -3574,6 +3620,81 @@ const modelCatalog = {
           90
         ],
         "color": "#354450"
+      },
+      {
+        "id": "right-inlay",
+        "part": "plate_inlay_pcb_065_129_03",
+        "position": [
+          69,
+          0,
+          -12
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "color": "#546675"
+      },
+      {
+        "id": "battery-post-1",
+        "part": "connector_pcb_m2p5_006_006_07",
+        "position": [
+          49.5,
+          -47.25,
+          -15
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#e8a343"
+      },
+      {
+        "id": "battery-post-2",
+        "part": "connector_pcb_m2p5_006_006_07",
+        "position": [
+          49.5,
+          47.25,
+          -15
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#e8a343"
+      },
+      {
+        "id": "battery-post-3",
+        "part": "connector_pcb_m2p5_006_006_07",
+        "position": [
+          82.5,
+          -47.25,
+          -15
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#e8a343"
+      },
+      {
+        "id": "battery-post-4",
+        "part": "connector_pcb_m2p5_006_006_07",
+        "position": [
+          82.5,
+          47.25,
+          -15
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#e8a343"
       },
       {
         "id": "right-link-bottom",
@@ -3797,6 +3918,34 @@ const modelCatalog = {
           "screw": "screw_m3_12"
         },
         {
+          "id": "left-inlay-east-high",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left-inlay",
+            "port": "east-high"
+          },
+          "seat": {
+            "instance": "left-wall",
+            "port": "shelf-a"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "left-inlay-east-low",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left-inlay",
+            "port": "east-low"
+          },
+          "seat": {
+            "instance": "left-wall",
+            "port": "shelf-b"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
           "id": "left-link-bottom-zp-1",
           "kind": "insertScrew",
           "through": {
@@ -3876,6 +4025,34 @@ const modelCatalog = {
           "seat": {
             "instance": "floor",
             "port": "xp-125"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-inlay-east-high",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right-inlay",
+            "port": "east-high"
+          },
+          "seat": {
+            "instance": "right-wall",
+            "port": "shelf-a"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-inlay-east-low",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right-inlay",
+            "port": "east-low"
+          },
+          "seat": {
+            "instance": "right-wall",
+            "port": "shelf-b"
           },
           "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
@@ -7649,9 +7826,9 @@ const modelCatalog = {
         "rotation": [
           0,
           0,
-          0
+          90
         ],
-        "helper": "electronics_mpu6050_gy521"
+        "helper": "electronics_mpu6050_gy521_compact"
       }
     ],
     "mechanics": {
@@ -12851,9 +13028,9 @@ const modelCatalog = {
         "rotation": [
           0,
           0,
-          0
+          90
         ],
-        "helper": "electronics_mpu6050_gy521"
+        "helper": "electronics_mpu6050_gy521_compact"
       }
     ],
     "mechanics": {
@@ -16066,6 +16243,827 @@ const modelCatalog = {
       ]
     }
   },
+  "robot-duo": {
+    "$schema": "../../../tools/model.schema.json",
+    "version": 1,
+    "id": "robot-duo",
+    "units": "mm",
+    "name": "DUO \u00b7 Parallel-link biped",
+    "description": "Two stacked parallelograms per leg keep the ankle forks parallel to the hip bridge. Six 9 g SG90 servos drive stride, lift and lateral balance. Onboard Pico 2 and GY-521 IMU with tethered power. Walk shows the nominal gait. Prototype for supported testing.",
+    "instances": [
+      {
+        "id": "bridge",
+        "position": [
+          0,
+          0,
+          176.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "part": "mount_pico2_gy521_044_054_05",
+        "color": "#263345"
+      },
+      {
+        "id": "pico",
+        "position": [
+          -10,
+          -0.65,
+          180.91
+        ],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
+        "helper": "electronics_raspberry_pi_pico2"
+      },
+      {
+        "id": "imu",
+        "position": [
+          11,
+          0,
+          180.555
+        ],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
+        "helper": "electronics_mpu6050_gy521_compact"
+      },
+      {
+        "id": "left-hip",
+        "position": [
+          -24.5,
+          4.8,
+          164
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "part": "mount_sg90_fourbar_020_044_018",
+        "color": "#263345"
+      },
+      {
+        "id": "left-knee",
+        "position": [
+          -24.5,
+          -19.448711,
+          106
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "part": "mount_sg90_fourbar_044_044_018",
+        "color": "#263345"
+      },
+      {
+        "id": "left-fork",
+        "position": [
+          -23.5,
+          0,
+          32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "part": "mount_sg90_fork_020_034_042",
+        "color": "#263345"
+      },
+      {
+        "id": "left-roll",
+        "position": [
+          -23.5,
+          -4,
+          26.2
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "left-roll-horn",
+        "position": [
+          -23.5,
+          10.4,
+          21
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "left-foot",
+        "position": [
+          -23.5,
+          0,
+          14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "part": "mount_sg90_sole_044_064_028",
+        "color": "#ff651c"
+      },
+      {
+        "id": "left-upper-motor",
+        "position": [
+          -17,
+          6.8,
+          164
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "left-upper-horn",
+        "position": [
+          -31.4,
+          12,
+          164
+        ],
+        "rotation": [
+          -90,
+          117.795772,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "left-upper-crank",
+        "position": [
+          -35,
+          3.373055,
+          147.634615
+        ],
+        "rotation": [
+          -90,
+          27.795772,
+          90
+        ],
+        "part": "mount_sg90_crank_010_077_03",
+        "color": "#ff651c"
+      },
+      {
+        "id": "left-upper-rod",
+        "position": [
+          -35,
+          -24.124356,
+          141.0
+        ],
+        "rotation": [
+          -90,
+          27.795772,
+          90
+        ],
+        "part": "connector_link_010_062_03",
+        "color": "#fff1cb"
+      },
+      {
+        "id": "left-lower-motor",
+        "position": [
+          -17,
+          -17.448711,
+          94
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "left-lower-horn",
+        "position": [
+          -31.4,
+          -12.248711,
+          94
+        ],
+        "rotation": [
+          -90,
+          62.204228,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "left-lower-crank",
+        "position": [
+          -35,
+          -3.621766,
+          77.634615
+        ],
+        "rotation": [
+          -90,
+          -27.795772,
+          90
+        ],
+        "part": "mount_sg90_crank_010_077_03",
+        "color": "#ff651c"
+      },
+      {
+        "id": "left-lower-rod",
+        "position": [
+          -35,
+          -24.124356,
+          71.0
+        ],
+        "rotation": [
+          -90,
+          -27.795772,
+          90
+        ],
+        "part": "connector_link_010_062_03",
+        "color": "#fff1cb"
+      },
+      {
+        "id": "left-hip-idler-bolt",
+        "position": [
+          -24.75,
+          -12,
+          164
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "screw_m2p5_25_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-hip-idler-nut",
+        "position": [
+          -14.5,
+          -12,
+          164
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-top-drive-bolt",
+        "position": [
+          -24.75,
+          -12.248711,
+          118
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "screw_m2p5_25_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-top-drive-nut",
+        "position": [
+          -14.5,
+          -12.248711,
+          118
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-top-idler-bolt",
+        "position": [
+          -24.75,
+          -36.248711,
+          118
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "screw_m2p5_25_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-top-idler-nut",
+        "position": [
+          -14.5,
+          -36.248711,
+          118
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-base-idler-bolt",
+        "position": [
+          -24.75,
+          -36.248711,
+          94
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "screw_m2p5_25_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-base-idler-nut",
+        "position": [
+          -14.5,
+          -36.248711,
+          94
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-toe-drive-bolt",
+        "position": [
+          -31.25,
+          12,
+          48
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "screw_m2p5_12_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-toe-drive-nut",
+        "position": [
+          -26.5,
+          12,
+          48
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-toe-idler-bolt",
+        "position": [
+          -31.25,
+          -12,
+          48
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "screw_m2p5_12_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "left-toe-idler-nut",
+        "position": [
+          -26.5,
+          -12,
+          48
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-hip",
+        "position": [
+          24.5,
+          -4.8,
+          164
+        ],
+        "rotation": [
+          0,
+          -90,
+          180
+        ],
+        "part": "mount_sg90_fourbar_020_044_018",
+        "color": "#263345"
+      },
+      {
+        "id": "right-knee",
+        "position": [
+          24.5,
+          -29.048711,
+          106
+        ],
+        "rotation": [
+          0,
+          -90,
+          180
+        ],
+        "part": "mount_sg90_fourbar_044_044_018",
+        "color": "#263345"
+      },
+      {
+        "id": "right-fork",
+        "position": [
+          23.5,
+          0,
+          32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "part": "mount_sg90_fork_020_034_042",
+        "color": "#263345"
+      },
+      {
+        "id": "right-roll",
+        "position": [
+          23.5,
+          -4,
+          26.2
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "right-roll-horn",
+        "position": [
+          23.5,
+          10.4,
+          21
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "right-foot",
+        "position": [
+          23.5,
+          0,
+          14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "part": "mount_sg90_sole_044_064_028",
+        "color": "#ff651c"
+      },
+      {
+        "id": "right-upper-motor",
+        "position": [
+          17,
+          -6.8,
+          164
+        ],
+        "rotation": [
+          0,
+          -90,
+          180
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "right-upper-horn",
+        "position": [
+          31.4,
+          -12,
+          164
+        ],
+        "rotation": [
+          90,
+          117.795772,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "right-upper-crank",
+        "position": [
+          35,
+          -20.626945,
+          147.634615
+        ],
+        "rotation": [
+          -90,
+          -27.795772,
+          -90
+        ],
+        "part": "mount_sg90_crank_010_077_03",
+        "color": "#ff651c"
+      },
+      {
+        "id": "right-upper-rod",
+        "position": [
+          35,
+          -0.124356,
+          141.0
+        ],
+        "rotation": [
+          -90,
+          -27.795772,
+          -90
+        ],
+        "part": "connector_link_010_062_03",
+        "color": "#fff1cb"
+      },
+      {
+        "id": "right-lower-motor",
+        "position": [
+          17,
+          -31.048711,
+          94
+        ],
+        "rotation": [
+          0,
+          -90,
+          180
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "right-lower-horn",
+        "position": [
+          31.4,
+          -36.248711,
+          94
+        ],
+        "rotation": [
+          90,
+          62.204228,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "right-lower-crank",
+        "position": [
+          35,
+          -27.621766,
+          77.634615
+        ],
+        "rotation": [
+          -90,
+          27.795772,
+          -90
+        ],
+        "part": "mount_sg90_crank_010_077_03",
+        "color": "#ff651c"
+      },
+      {
+        "id": "right-lower-rod",
+        "position": [
+          35,
+          -0.124356,
+          71.0
+        ],
+        "rotation": [
+          -90,
+          27.795772,
+          -90
+        ],
+        "part": "connector_link_010_062_03",
+        "color": "#fff1cb"
+      },
+      {
+        "id": "right-hip-idler-bolt",
+        "position": [
+          24.75,
+          12,
+          164
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "screw_m2p5_25_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-hip-idler-nut",
+        "position": [
+          14.5,
+          12,
+          164
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-top-drive-bolt",
+        "position": [
+          24.75,
+          -36.248711,
+          118
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "screw_m2p5_25_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-top-drive-nut",
+        "position": [
+          14.5,
+          -36.248711,
+          118
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-top-idler-bolt",
+        "position": [
+          24.75,
+          -12.248711,
+          118
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "screw_m2p5_25_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-top-idler-nut",
+        "position": [
+          14.5,
+          -12.248711,
+          118
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-base-idler-bolt",
+        "position": [
+          24.75,
+          -12.248711,
+          94
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "screw_m2p5_25_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-base-idler-nut",
+        "position": [
+          14.5,
+          -12.248711,
+          94
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-toe-drive-bolt",
+        "position": [
+          31.25,
+          -12,
+          48
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "screw_m2p5_12_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-toe-drive-nut",
+        "position": [
+          26.5,
+          -12,
+          48
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-toe-idler-bolt",
+        "position": [
+          31.25,
+          12,
+          48
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "screw_m2p5_12_button",
+        "color": "#8392a5"
+      },
+      {
+        "id": "right-toe-idler-nut",
+        "position": [
+          26.5,
+          12,
+          48
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "nut_m2p5_02",
+        "color": "#8392a5"
+      }
+    ]
+  },
   "robot-gripper": {
     "$schema": "../../../tools/model.schema.json",
     "version": 1,
@@ -16624,6 +17622,561 @@ const modelCatalog = {
         }
       ]
     }
+  },
+  "robot-stride": {
+    "$schema": "../../../tools/model.schema.json",
+    "version": 1,
+    "id": "robot-stride",
+    "units": "mm",
+    "name": "STRIDE \u00b7 Mini quadruped",
+    "description": "Eight SG90 micro servos move four identical legs. Two twin brackets and three 40 mm profiles form the chassis. Select Walk to see a diagonal trot in place. Tethered prototype with off-board control and power. See the build guide for servo hardware, calibration and gait limits.",
+    "instances": [
+      {
+        "id": "brow",
+        "position": [
+          0,
+          -40,
+          95.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "helper": "aluminium-struts_10x10_profile_clear_0040"
+      },
+      {
+        "id": "brow-l",
+        "position": [
+          -21.5,
+          -40,
+          95.2
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "screw_m3_06"
+      },
+      {
+        "id": "brow-r",
+        "position": [
+          21.5,
+          -40,
+          95.2
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "screw_m3_06"
+      },
+      {
+        "id": "chin",
+        "position": [
+          0,
+          -40,
+          75.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "helper": "aluminium-struts_10x10_profile_clear_0040"
+      },
+      {
+        "id": "chin-l",
+        "position": [
+          -21.5,
+          -40,
+          75.2
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "screw_m3_06"
+      },
+      {
+        "id": "chin-r",
+        "position": [
+          21.5,
+          -40,
+          75.2
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "screw_m3_06"
+      },
+      {
+        "id": "tail",
+        "position": [
+          0,
+          40,
+          85.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "helper": "aluminium-struts_10x10_profile_clear_0040"
+      },
+      {
+        "id": "tail-l",
+        "position": [
+          -21.5,
+          40,
+          85.2
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "helper": "screw_m3_06"
+      },
+      {
+        "id": "tail-r",
+        "position": [
+          21.5,
+          40,
+          85.2
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "helper": "screw_m3_06"
+      },
+      {
+        "id": "left-eye",
+        "part": "decor_mark_010_010_002",
+        "position": [
+          -11,
+          -46,
+          95.2
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "color": "#ff651c"
+      },
+      {
+        "id": "right-eye",
+        "part": "decor_mark_010_010_002",
+        "position": [
+          11,
+          -46,
+          95.2
+        ],
+        "rotation": [
+          90,
+          90,
+          0
+        ],
+        "color": "#ff651c"
+      },
+      {
+        "id": "grille",
+        "part": "decor_grille_040_020_002",
+        "position": [
+          0,
+          -46,
+          75.2
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "color": "#253449"
+      },
+      {
+        "id": "left",
+        "position": [
+          -21.5,
+          0,
+          85.2
+        ],
+        "rotation": [
+          -90,
+          -0.0,
+          90
+        ],
+        "part": "mount_sg90_twin_090_040_03",
+        "color": "#253449"
+      },
+      {
+        "id": "front-left-hip",
+        "position": [
+          -21.5,
+          -25,
+          85.2
+        ],
+        "rotation": [
+          -90,
+          -0.0,
+          90
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "front-left-hip-horn",
+        "position": [
+          -35.9,
+          -25.0,
+          80.0
+        ],
+        "rotation": [
+          -90,
+          122.75934,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "front-left-link",
+        "position": [
+          -39.5,
+          -35.822231,
+          63.180984
+        ],
+        "rotation": [
+          -90,
+          32.75934,
+          90
+        ],
+        "part": "mount_sg90_link_022_080_03",
+        "color": "#f4eee0"
+      },
+      {
+        "id": "front-left-knee",
+        "position": [
+          -39.5,
+          -46.644462,
+          46.361967
+        ],
+        "rotation": [
+          -90,
+          32.75934,
+          90
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "front-left-knee-horn",
+        "position": [
+          -53.9,
+          -49.458242,
+          41.989023
+        ],
+        "rotation": [
+          -90,
+          64.122018,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "front-left-lever",
+        "position": [
+          -60,
+          -43.784314,
+          30.29259
+        ],
+        "rotation": [
+          -90,
+          -25.877982,
+          90
+        ],
+        "part": "mount_sg90_lever_012_066_08",
+        "color": "#ff651c"
+      },
+      {
+        "id": "rear-left-hip",
+        "position": [
+          -21.5,
+          25,
+          85.2
+        ],
+        "rotation": [
+          -90,
+          -0.0,
+          90
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "rear-left-hip-horn",
+        "position": [
+          -35.9,
+          25.0,
+          80.0
+        ],
+        "rotation": [
+          -90,
+          57.24066,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "rear-left-link",
+        "position": [
+          -39.5,
+          35.822231,
+          63.180984
+        ],
+        "rotation": [
+          -90,
+          -32.75934,
+          90
+        ],
+        "part": "mount_sg90_link_022_080_03",
+        "color": "#f4eee0"
+      },
+      {
+        "id": "rear-left-knee",
+        "position": [
+          -39.5,
+          46.644462,
+          46.361967
+        ],
+        "rotation": [
+          -90,
+          -32.75934,
+          90
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "rear-left-knee-horn",
+        "position": [
+          -53.9,
+          49.458242,
+          41.989023
+        ],
+        "rotation": [
+          -90,
+          115.877982,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "rear-left-lever",
+        "position": [
+          -60,
+          43.784314,
+          30.29259
+        ],
+        "rotation": [
+          -90,
+          25.877982,
+          90
+        ],
+        "part": "mount_sg90_lever_012_066_08",
+        "color": "#ff651c"
+      },
+      {
+        "id": "right",
+        "position": [
+          21.5,
+          0,
+          85.2
+        ],
+        "rotation": [
+          -90,
+          0.0,
+          -90
+        ],
+        "part": "mount_sg90_twin_090_040_03",
+        "color": "#253449"
+      },
+      {
+        "id": "front-right-hip",
+        "position": [
+          21.5,
+          -25,
+          85.2
+        ],
+        "rotation": [
+          -90,
+          0.0,
+          -90
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "front-right-hip-horn",
+        "position": [
+          35.9,
+          -25.0,
+          80.0
+        ],
+        "rotation": [
+          90,
+          122.75934,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "front-right-link",
+        "position": [
+          39.5,
+          -35.822231,
+          63.180984
+        ],
+        "rotation": [
+          -90,
+          -32.75934,
+          -90
+        ],
+        "part": "mount_sg90_link_022_080_03",
+        "color": "#f4eee0"
+      },
+      {
+        "id": "front-right-knee",
+        "position": [
+          39.5,
+          -46.644462,
+          46.361967
+        ],
+        "rotation": [
+          -90,
+          -32.75934,
+          -90
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "front-right-knee-horn",
+        "position": [
+          53.9,
+          -49.458242,
+          41.989023
+        ],
+        "rotation": [
+          90,
+          64.122018,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "front-right-lever",
+        "position": [
+          60,
+          -43.784314,
+          30.29259
+        ],
+        "rotation": [
+          -90,
+          25.877982,
+          -90
+        ],
+        "part": "mount_sg90_lever_012_066_08",
+        "color": "#ff651c"
+      },
+      {
+        "id": "rear-right-hip",
+        "position": [
+          21.5,
+          25,
+          85.2
+        ],
+        "rotation": [
+          -90,
+          0.0,
+          -90
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "rear-right-hip-horn",
+        "position": [
+          35.9,
+          25.0,
+          80.0
+        ],
+        "rotation": [
+          90,
+          57.24066,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "rear-right-link",
+        "position": [
+          39.5,
+          35.822231,
+          63.180984
+        ],
+        "rotation": [
+          -90,
+          32.75934,
+          -90
+        ],
+        "part": "mount_sg90_link_022_080_03",
+        "color": "#f4eee0"
+      },
+      {
+        "id": "rear-right-knee",
+        "position": [
+          39.5,
+          46.644462,
+          46.361967
+        ],
+        "rotation": [
+          -90,
+          32.75934,
+          -90
+        ],
+        "helper": "motor_sg90"
+      },
+      {
+        "id": "rear-right-knee-horn",
+        "position": [
+          53.9,
+          49.458242,
+          41.989023
+        ],
+        "rotation": [
+          90,
+          115.877982,
+          90
+        ],
+        "helper": "moving-parts_sg90_double_horn"
+      },
+      {
+        "id": "rear-right-lever",
+        "position": [
+          60,
+          43.784314,
+          30.29259
+        ],
+        "rotation": [
+          -90,
+          -25.877982,
+          -90
+        ],
+        "part": "mount_sg90_lever_012_066_08",
+        "color": "#ff651c"
+      }
+    ]
   },
   "robot-twin-gripper": {
     "$schema": "../../../tools/model.schema.json",

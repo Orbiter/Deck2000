@@ -512,7 +512,7 @@ function mountLibrary(catalogs) {
         link.rel = 'noopener';
       }
     }
-    const initial = hostView ? 'electronics_mpu6050_gy521' : item.wiring.preferred || 'electronics_raspberry_pi_4b';
+    const initial = hostView ? 'electronics_mpu6050_gy521_compact' : item.wiring.preferred || 'electronics_raspberry_pi_4b';
     if (!choices.length) return;
     select.value = [selected,initial,choices[0].id].find(id=>choices.some(entry=>entry.id===id));
     if(new URLSearchParams(location.hash.slice(1)).get('preview')==='3d') active=false;
@@ -633,6 +633,13 @@ function mountLibrary(catalogs) {
       const {cover} = item.files.json;
       if (cover) lid.textContent = 'Open ' + cover.label;
       else lid.remove();
+      if (item.id === 'robot-stride' || item.id === 'robot-duo') {
+        const walk = document.createElement('button');
+        walk.className = 'btn walk-toggle';
+        walk.textContent = 'Walk';
+        walk.setAttribute('aria-pressed','false');
+        tools.prepend(walk);
+      }
       panel.append(tools);
     }
     if (item.files.json?.cover?.rat) {
@@ -926,7 +933,7 @@ function mountLibrary(catalogs) {
           canonical.set('view',key);
           continue;
         }
-        const alias = ['type','helper','q'].includes(name) && aliases.get(value);
+        const alias = ['type','helper','q','connect'].includes(name) && aliases.get(value);
         let next = (name === 'type' && oldTypes.get(value)) || alias || value;
         if (name === 'type') {
           if (next === oldGroup) next = entry.group;

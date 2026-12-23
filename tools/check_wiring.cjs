@@ -6,10 +6,17 @@ const vm = require('node:vm');
 const docs = path.join(__dirname, '../docs');
 const read = name => fs.readFileSync(path.join(docs,name),'utf8');
 const diagrams = vm.runInNewContext([read('lib/wiring-art.js'),read('lib/wiring-diagrams.js'),'WiringDiagrams'].join('\n'));
+const references = JSON.parse(read('helpers/library.json'));
 const catalog = vm.runInNewContext([
   read('lib/assembly.js'), read('parts/catalog.js'), read('lib/wiring.js'), read('lib/catalog.js'),
   'DeckCatalog.create({files:partCatalog, descriptions:partDescriptions, references, wiring:DeckWiring})'
-].join('\n'), {references:JSON.parse(read('helpers/library.json'))});
+].join('\n'), {references});
+
+// The two v11 header rows must line up with the motor driver's drawing, including all three grounds.
+const driver = references.electronics_tb6612fng.placement;
+assert.equal(driver.rowSpacing,15.24);
+assert.equal(driver.pitch,2.54);
+assert.equal(driver.pins.length,16);
 
 const equipment = [...catalog.construction.entries,...catalog.electronics.entries];
 for (const {id,description} of [...catalog.parts.entries,...equipment]) {
@@ -29,8 +36,9 @@ for (const item of equipment) {
 assert.ok(hosts.length && devices.length);
 assert.equal(devices.find(d=>d.id==='electronics_hw069_tm1637').facetName,'Emitter');
 const ampId='electronics_hw104_pam8403';
-const gy521Ids=['electronics_mpu6050_gy521','electronics_mpu6050_gy521_compact'];
-for (const id of gy521Ids) assert.equal(devices.find(d=>d.id===id).facetName,'Sensors');
+const gy521Id='electronics_mpu6050_gy521_compact';
+assert.equal(devices.find(d=>d.id===gy521Id).facetName,'Sensors');
+assert.equal(devices.filter(d=>d.name.includes('GY-521')).length,1);
 const lcdId='display_st7789_130';
 assert.equal(devices.find(d=>d.id===lcdId).facetName,'Displays');
 assert.equal(devices.find(d=>d.id===ampId).facetName,'Emitter');
@@ -74,6 +82,12 @@ for (const {id,wiring} of devices) {
     const pages = host===bare ? drawings.slice(0,-3) : drawings;
     assert.equal(pages.length > 0,!plan.reason,key);
     if (!plan.reason) assert.ok(pages.some(p=>[p.left,p.right].some(d=>d.name===host.wiring.name)),key);
+    if(id==='electronics_ov5647_wide' && host.wiring.pi){
+      const pins=['electronics_raspberry_pi_zero2w','electronics_raspberry_pi_5'].includes(host.id)?22:15;
+      const ribbon='15-to-'+pins+' pin';
+      assert.ok(plan.steps[0].includes(ribbon) && pages[0].note.includes(ribbon),key+' ribbon');
+      assert.ok(JSON.stringify(plan.blocks).includes(host.wiring.camera+' · '+pins+' pins'),key+' socket');
+    }
     // Catch drift between the illustrated GPIO contacts and the text guide.
     const table = JSON.stringify(plan.blocks || []);
     for (const field of ['a','b','c','d','sda','scl','g','v','five','dcInput','tx','rx']) {
@@ -93,6 +107,19 @@ for (const {id,wiring} of devices) {
       sheets++;
     });
     assert.doesNotMatch(JSON.stringify(plan),/undefined|\[object Object\]/,key);
+    if (id==='electronics_rain_sensor_yl83') {
+      const h=host.wiring;
+      assert.equal(pages.length,2,key);
+      const connections=[[['A','+'],['B','−']],[[h.nano?h.five:h.v,'VCC'],[h.g,'GND'],[h.a,'DO']]];
+      for (const [i,{paths,left,right}] of pages.entries()) {
+        assert.equal(paths.length,connections[i].length,key);
+        for (const [a,b] of connections[i]) {
+          assert.ok(paths.some(w=>w.from===left.pins[a] && w.to===right.pins[b]),key+' '+b);
+          assert.ok(plan.blocks[i].rows.some(row=>row[0]===a && row[1]===b),key+' table '+b);
+        }
+      }
+      assert.ok(pages[1].right.pins.AO && plan.example.code.includes('Rain'),key);
+    }
     if (host===heltec && !plan.reason) {
       const board=pages.find(page=>page.left.name===host.wiring.name).left;
       for (const [key,ref] of [['GND','J2.1'],['5V','J2.2'],['3V3','J3.2'],['GPIO45','J3.6'],
@@ -105,7 +132,7 @@ for (const {id,wiring} of devices) {
       if (usesPlayer) assert.ok(code.includes('Serial1.begin(9600, SERIAL_8N1, 4, 5)'),key);
     }
     if (host===bare) {
-      if (/^electronics_(18650_|usb_a_|usb_c_pd_trigger_dip|tp4056|mt3608|d24v50f5|tattu_)/.test(id)) assert.ok(plan.reason,key);
+      if (/^electronics_(18650_|usb_a_|usb_c_pd_trigger_dip|tp4056|mt3608|d24v50f5|3s_18650_bms)/.test(id)) assert.ok(plan.reason,key);
       if (!plan.reason) {
         assert.match(plan.supply,/3\.3 V.*500 mA/,key);
         assert.doesNotMatch(JSON.stringify(plan),/\bD[0-8]\b/,key);
@@ -133,15 +160,64 @@ for (const {id,wiring} of devices) {
       }
     }
     if (host===lolin && !plan.reason) {
-      if (id==='electronics_hc_sr04' || gy521Ids.includes(id)) {
+      if (id==='electronics_hc_sr04' || id===gy521Id) {
         assert.ok(table.includes('VU · USB 5 V') && plan.steps.some(s=>s.includes('verify about 5 V')),key);
       }
-      if (['electronics_mt3608','electronics_lm2596','electronics_d24v50f5','electronics_tattu_450_2s','electronics_usb_c_pd_trigger_dip'].includes(id)) {
+      if (['electronics_mt3608','electronics_lm2596','electronics_d24v50f5','electronics_3s_18650_bms','electronics_usb_c_pd_trigger_dip'].includes(id)) {
         assert.ok(table.includes('VIN · 5 V in') && !table.includes('VU · USB 5 V'),key);
       }
       if (usesPlayer) assert.ok(plan.example.code.includes('player(D6, D5)'),key);
       if (id==='electronics_bh1750_gy302' || id==='electronics_bmp180_gy68') {
         assert.ok(plan.example.code.includes('Wire.begin(D2, D1)'),key);
+      }
+    }
+    if (id==='electronics_3s_18650_bms') {
+      const h=host.wiring;
+      assert.equal(!!plan.reason,!!(h.bare || (h.pi && h.amps===5)),key);
+      if (!plan.reason) {
+        const [pack,meter,load]=pages;
+        assert.equal(pack.right.name,'D24V50F5',key);
+        assert.equal(meter.right,pack.right,key);
+        assert.equal(load.right,pack.right,key);
+        assert.ok(pack.paths.some(w=>w.from===pack.left.pins['P+'] && w.to===pack.right.pins.VIN),key);
+        assert.ok(pack.paths.some(w=>w.from===pack.left.pins['P−'] && w.to===pack.right.pins['GND in']),key);
+      }
+    }
+    if (id==='electronics_l76k_gnss') {
+      const signals=pages.at(-1), h=host.wiring;
+      const supply=pages[0], rail=h.nano?'+':h.v;
+      assert.ok(supply.paths.some(w=>w.from===supply.left.pins[rail] && w.to===supply.right.pins.VCC),key);
+      if (h.nano) {
+        assert.equal(supply.left.name,'3.3 V DC');
+        assert.equal(plan.blocks[0].left,supply.left.name);
+        assert.ok(!plan.blocks.some(b=>b.rows.some(([from,to])=>from===h.v && to==='VCC')),key);
+        assert.ok(pages[1].paths.some(w=>w.from===pages[1].left.pins.GND && w.to===supply.right.pins.GND),key);
+      }
+      for (const [a,b] of [[h.nano?'LV1':h.tx,'RX'],[h.nano?'LV2':h.rx,'TX']]) {
+        assert.ok(signals.paths.some(w=>w.from===signals.left.pins[a] && w.to===signals.right.pins[b]),key);
+      }
+      assert.ok(plan.example.code.includes('9600'),key);
+      if (h.heltec) assert.ok(plan.example.code.includes('SERIAL_8N1, 4, 5)'),key);
+    }
+    if (id==='electronics_tb6612fng' || id==='motor_jgy370') {
+      const [rails,control,supply,outputs]=pages;
+      const dual=id==='electronics_tb6612fng';
+      assert.equal(rails.right,control.right,key);
+      assert.equal(supply.right,outputs.left,key);
+      assert.equal(supply.right,rails.right,key);
+      assert.equal(outputs.paths.length,dual?4:2,key);
+      const pads=rails.right.pins;
+      const scale=(pads.PWMA.x-pads.VM.x)/driver.rowSpacing;
+      assert.ok(scale>0 && pads.VM.y<pads.GND.y,key);
+      for(const {name,x,y} of driver.pins){
+        const matches=Object.values(pads).filter(p=>p.label===name &&
+          Math.abs(p.x-pads.VM.x-(x+driver.rowSpacing/2)*scale)<.01 &&
+          Math.abs(p.y-pads.VM.y-(3.5*driver.pitch-y)*scale)<.01);
+        assert.equal(matches.length,1,key+' misplaced '+name);
+      }
+      for(const [i,pin] of ['AIN1','AIN2','BIN1','BIN2'].slice(0,dual?4:2).entries()){
+        const gpio=host.wiring['abcd'[i]];
+        assert.ok(control.paths.some(w=>w.from===control.left.pins[gpio] && w.to===control.right.pins[pin]),key);
       }
     }
     if (id==='electronics_usb_c_pd_trigger_dip') {
@@ -300,7 +376,7 @@ for (const {id,wiring} of devices) {
       for (const value of ['0x3E','DECK2000','GROVE LCD 16x2']) assert.ok(plan.example.code.includes(value),key+' '+value);
     }
     if (host===nano && !plan.reason) {
-      const uart=usesPlayer;
+      const uart=usesPlayer || id==='electronics_l76k_gnss';
       const i2c=table.includes('"A4"') && plan.i2cVoltage!==5;
       if (uart || i2c) {
         const [rails,high,low]=pages.filter(p=>[p.left,p.right].some(d=>d.name==='BSS138 converter'));
@@ -310,7 +386,7 @@ for (const {id,wiring} of devices) {
         }
         assert.ok(low.paths.length===2 && low.paths.every(w=>[low.left.pins.LV1,low.left.pins.LV2].includes(w.from)),key);
         if (i2c && plan.example) assert.ok(plan.example.code.includes('Wire.begin();'),key);
-        if (uart) assert.ok(plan.example.code.includes('player(8, 7)'),key);
+        if (uart) assert.ok(plan.example.code.includes(usesPlayer?'player(8, 7)':'gps(8, 7)'),key);
       }
       if (id==='electronics_hc_sr04') {
         assert.equal(pages.length,1,key);
@@ -319,7 +395,7 @@ for (const {id,wiring} of devices) {
       }
       if (id==='electronics_usb_a_2_wire') assert.ok(plan.steps.join(' ').includes('Mini-B'),key);
     }
-    if (gy521Ids.includes(id)) {
+    if (id===gy521Id) {
       const h=host.wiring, first=pages[0], signals=h.nano?pages.at(-1):first;
       const supply=h.five?first:pages.at(-1);
       assert.equal(Object.keys(signals.right.pins).join(' '),'VCC GND SCL SDA XDA XCL AD0 INT',key);

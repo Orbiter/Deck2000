@@ -5,18 +5,32 @@ geometry, artwork or logos are included. Refer to the project terms for reuse.
 Raspberry Pi is a trademark of Raspberry Pi Ltd.
 
 Dimensional references
-Raspberry Pi 2 Model B (shared board layout)
+Raspberry Pi 2 Model B (revision 1.1, BCM2836 and underside LPDDR2)
+https://www.raspberrypi.com/products/raspberry-pi-2-model-b/
+https://learn.adafruit.com/introducing-the-raspberry-pi-2-model-b
+Shared mechanical layout
 https://raspiworld.com/images/other/drawings/Raspberry-Pi-1-2-3-Model-B.pdf
-Raspberry Pi 3 Model B
+Raspberry Pi 3 Model B (revision 1.2, BCM2837 and underside BCM43438)
 https://pip.raspberrypi.com/documents/RP-008335-DS
-Raspberry Pi 4 Model B
+https://www.raspberrypi.com/news/raspberry-pi-3-on-sale/
+https://raspi.tv/2016/raspberry-pi-3-model-b-launches-today-64-bit-quad-a53-1-2-ghz-bcm2837
+Raspberry Pi 4 Model B (illustrative component placement and trace routing)
+https://www.raspberrypi.com/products/raspberry-pi-4-model-b/
+https://micropropro.com/notes/raspberry-pi-4-hardware/
 https://pip.raspberrypi.com/documents/RP-008343-DS
-Raspberry Pi 5
+Raspberry Pi 5 (illustrative component placement and trace routing)
+https://www.raspberrypi.com/products/raspberry-pi-5/
+https://www.raspberrypi.com/news/introducing-raspberry-pi-5/
+https://www.raspberrypi.com/documentation/computers/raspberry-pi.html
 https://pip.raspberrypi.com/documents/RP-008347-DS
-Raspberry Pi Pico 2 (Figure 3)
+Raspberry Pi Pico 2 (Figures 1–5, component layout, pinout and footprint)
+https://www.raspberrypi.com/products/raspberry-pi-pico-2/
 https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf#page=8
-Raspberry Pi Zero 2 W
+Raspberry Pi Zero 2 W (component layout, outline and underside test pads)
+https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/
+https://www.raspberrypi.com/news/new-raspberry-pi-zero-2-w-2/
 https://pip.raspberrypi.com/documents/RP-008358-DS
+https://pip.raspberrypi.com/documents/RP-008361-DS
 
 All measurements are in millimeters. The origin is the center of the full
 bounding box. Components face +Z. Four mounting points mark the underside
@@ -27,12 +41,16 @@ mounting pattern. USB-A and Ethernet face +X and GPIO runs along +Y.
 
 Pico 2 uses a 51 x 21 x 1 PCB with 2.1 diameter holes on a 47 x 11.4
 mounting pattern. Micro-USB faces -X. Both rows of 20 side pads and the
-three debug pads at +X have through holes and castellated edges.
+three debug pads at +X have through holes and castellated edges. The seven
+underside test pads, USB shell lands and silkscreen are visual references.
+Use the datasheet footprint for surface mounting.
 
 Zero 2 W uses a 65 x 30 PCB with a 58 x 23 mounting pattern. The model
 assumes a 1.6 board thickness and a 2.7 mounting hole diameter. Mini HDMI
 and both micro-USB ports face -Y. GPIO runs along +Y. The camera connector
-faces +X and the microSD slot faces -X. Both compact boards omit headers.
+faces +X and the microSD slot faces -X. The 23 underside test pad centers
+use the mirrored X coordinates from the test pad drawing. Pad diameters,
+traces and package markings are illustrative. Both compact boards omit headers.
 
 These are simplified enclosure layout references. Connector envelopes,
 heights, package placement and small components are approximate. Allow for

@@ -3,12 +3,14 @@ from collections import defaultdict
 import json
 
 from manifold3d import Manifold as Solid
-from gy521 import PINS
+from chick_layout import register as register_chick
+from duo_layout import register as register_duo
 from pcb import ROOT, box, cyl, export, legend, rounded
 
 ID = 'electronics_mpu6050_gy521_compact'
 NAME = 'GY-521 MPU-6050 Gyroscope'
 SOURCE = 'https://www.amazon.de/dp/B0CLS2JY43'
+PINS = ['VCC', 'GND', 'SCL', 'SDA', 'XDA', 'XCL', 'AD0', 'INT']
 TOP = 1.55
 HOLES = [(x, -5.15) for x in (-7.62, 7.62)]
 COLORS = dict(pcb='103c74', trace='1166a4', ink='f5f8ee', chip='303238', mark='898b86',
@@ -118,12 +120,14 @@ def generate():
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
         name=NAME, facetName='Sensors', spec='20.2 × 15.4 mm PCB · I²C · 0x68 / 0x69',
-        description='Compact GY-521 with an MPU6050 three-axis gyroscope and three-axis accelerometer. Eight bare solder pads on 2.54 mm pitch. Check hole spacing before substituting for the larger Addicore board.',
+        description='Compact GY-521 with an MPU6050 three-axis gyroscope and three-axis accelerometer. Eight bare solder pads on 2.54 mm pitch. Two mounting holes on 15.24 mm centers.',
         previewRotation=[8, 0, 20], source=SOURCE,
         credit='Deck2000 · Original geometry based on the supplied B0CLS2JY43 photographs',
         license='Mesh notes', changes='Board outline from the dimensioned photo. Hole centers, bores, stack height and component positions are estimates. No header fitted.',
         placement=dict(kind='pcb', bottom=round(-cz, 5), diameter=3.2, fastener='unthreaded',
                        holes=HOLES, pins=pins, pitch=2.54, pinHoleDiameter=1.06))
+    register_chick(ID, entries[ID]['placement'])
+    register_duo(ID, entries[ID]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

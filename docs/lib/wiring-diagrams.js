@@ -98,7 +98,7 @@ const WiringDiagrams = (() => {
       }
       break;
     }
-    case 'mpu6050_gy521':case 'mpu6050_gy521_compact':case 'hc_sr04':{
+    case 'mpu6050_gy521_compact':case 'hc_sr04':{
       const imu=key!=='hc_sr04', sensor=board(), divider=aux('divider','ECHO divider');
       if (h.nano && !imu) {
         sheet('Pulse · 5 V',host,sensor,[v(h.five,'VCC'),g(h.g,'GND'),link(h.a,'TRIG'),link(h.b,'ECHO','c')],
@@ -214,7 +214,7 @@ const WiringDiagrams = (() => {
     case 'kcd1':
       sheet('Switch',host,board(),[link(h.a,'tab0'),g(h.g,'tab1')],'Use an input with its internal pull-up enabled. The two tabs are interchangeable.');break;
     case 'ov5647_wide':
-      sheet('CSI ribbon',host,board(),[cable('camera','CSI')],(h.camera==='CSI'?'15-to-15':'22-to-15')+' pin ribbon. Release both latches before inserting the cable.');break;
+      sheet('CSI ribbon',host,board(),[cable('camera','CSI')],'15-to-'+h.cameraPins+' pin ribbon. Release both latches before inserting the cable.');break;
     case 'esp32_2432s028r':
       sheet('CN1',host,board(),[g(h.g,'GND'),link(h.scl,'GPIO22','c'),link(h.sda,'GPIO27')],
         'Verify the CN1 labels. Leave 3V3 open. This requires the revision with GPIO22 on CN1.');
@@ -240,9 +240,9 @@ const WiringDiagrams = (() => {
     case 'motor_sg90':
       sheet('Servo signal',host,servo(),[link(h.a,'PWM','a'),link(h.g,'GND','brown')],'Use a common ground with the servo supply.');
       sheet('Servo power',supply('4.8–5 V'),servo(),[v('+','+'),link('−','GND','brown')],'Size the external supply for stall current.');break;
-    case 'drv8833':case 'motor_n20':case 'motor_n20_encoder':case 'motor_tt_dual_shaft':{
+    case 'drv8833':case 'motor_n20_m4_55':case 'motor_n20':case 'motor_n20_encoder':case 'motor_tt_dual_shaft':{
       const driver=board('drv8833','DRV8833'), dual=key==='drv8833', enc=key==='motor_n20_encoder', tt=key==='motor_tt_dual_shaft';
-      const motor=aux(dual?'dual':enc?'encoder':tt?'tt':'motor',dual?'DC motors':device.name);
+      const motor=aux(dual?'dual':enc?'encoder':tt?'tt':key==='motor_n20_m4_55'?'screw':'motor',dual?'DC motors':device.name);
       sheet('Control',host,driver,[g(h.g,'GND'),link(h.a,'IN1'),link(h.b,'IN2','c'),
         ...dual?[link(h.c,'IN3','a'),link(h.d,'IN4','b')]:[]],'Check the EEP pull-up on your board. Leave ULT open. Start with all inputs low.');
       sheet('Motor power',supply(dual?'Motor DC':tt?'3 V DC':'6 V DC'),driver,pair('VCC','GND'),'Match the motor voltage and stall current. Join the two supply grounds.');
@@ -250,6 +250,40 @@ const WiringDiagrams = (() => {
         ...dual?[link('OUT3','B+','a'),link('OUT4','B−','b')]:[]],'Motor leads go only to bridge outputs. Stop before reversing.');
       if(enc)sheet('Encoder',host,motor,[link(h.v,'VCC','c'),link(h.g,'GND','s'),link(h.c,'A','yellow'),link(h.d,'B','white')],
         'Pololu cable colors are in the labels. Green is ground. Black is a motor lead.');
+      break;
+    }
+    case 'tb6612fng':case 'motor_jgy370':{
+      const driver=board('tb6612fng','TB6612FNG'), dual=key==='tb6612fng';
+      const motor=aux(dual?'dual':'worm',dual?'DC motors':device.name);
+      const logic=h.nano?h.five:h.v;
+      sheet('Logic power',host,driver,[v(logic,'VCC'),v(logic,'STBY'),g(h.g,'GND'),
+        v(logic,'PWMA'),...dual?[v(logic,'PWMB')]:[]],
+        'STBY high enables the bridge. PWM high selects full speed.');
+      sheet('Direction',host,driver,[link(h.a,'AIN1'),link(h.b,'AIN2','c'),
+        ...dual?[link(h.c,'BIN1','a'),link(h.d,'BIN2','b')]:[]],
+        'Start with all direction pins low. Test one motor at a time.');
+      sheet('12 V motor power',supply('12 V DC'),driver,pair('VM','PGND'),
+        '13.5 V max recommended on VM. Join the 12 V supply negative to controller ground.');
+      sheet('Motor outputs',driver,motor,[link('AO1','A+'),link('AO2','A−','c'),
+        ...dual?[link('BO1','B+','a'),link('BO2','B−','b')]:[]],
+        'Stop the motor before reversing direction. Keep motor leads away from logic pins.');
+      break;
+    }
+    case 'l76k_gnss': {
+      const receiver=board();
+      if(plan.externalVcc) sheet('GNSS power',supply('3.3 V DC'),receiver,pair('VCC','GND'),
+        'Use a separate regulated 3.3 V supply rated for at least 100 mA plus breakout loads. Join grounds.');
+      sheet('GNSS UART',host,receiver,[...(plan.externalVcc?[]:[v(h.v,'VCC')]),g(h.g,'GND'),link(h.tx,'RX'),link(h.rx,'TX','c')],
+        plan.externalVcc?'Keep the receiver on its separate supply. Connect Nano GND to receiver GND.':
+          '3.3 V power and 9600 baud UART. Cross TX and RX. Keep the ceramic patch facing clear sky.');
+      break;
+    }
+    case 'rain_sensor_yl83': {
+      const control=board(key,'YL-38 · LM393');
+      sheet('Probe leads',board('rain_plate','MH-RD plate'),control,[link('A','+','a'),link('B','−','yellow')],
+        'A and B mark the two plate contacts here. Either lead can go to either probe pin. Keep the blue board dry.');
+      sheet('Rain trigger',host,control,[v(h.nano?h.five:h.v,'VCC'),g(h.g,'GND'),link(h.a,'DO')],
+        'Use '+(h.nano?'5':'3.3')+' V on VCC. Leave AO open. DO goes LOW when wetness crosses the trimmer setting.');
       break;
     }
     case 'l9110s':
@@ -301,9 +335,8 @@ const WiringDiagrams = (() => {
         'Join outputs 6 and 7 to IN. Test without a load. LOW may energize the relay.');
       break;
     }
-    case 'usb_c_pd_trigger_dip':case 'tattu_450_2s':case 'd24v50f5':{
-      const pack=key==='tattu_450_2s', buck=board('d24v50f5','D24V50F5');
-      const cutoff=board('cutoff_2s','2S protection');
+    case '3s_18650_bms':case 'usb_c_pd_trigger_dip':case 'd24v50f5':{
+      const buck=board('d24v50f5','D24V50F5');
       const dip=key==='usb_c_pd_trigger_dip', trigger=dip && board();
       if(dip){
         sheet('PD input',usb('PD charger'),trigger,[cable('usb','usb')],
@@ -311,8 +344,9 @@ const WiringDiagrams = (() => {
         sheet('Check 9 V',aux('meter','V DC'),trigger,pair('+','−'),
           'Verify the marked terminals and measure +9 V with no load. Unplug before connecting the regulator.');
       }
-      if(pack)sheet('Discharge',board(),cutoff,pair('BAT+','BAT−'),'Use the protected discharge path. The balance lead is for the external charger.');
-      sheet('DC input',dip?trigger:pack?cutoff:supply('12 V DC'),buck,pack?[v('OUT+','VIN'),g('OUT−','GND in')]:pair('VIN','GND in'),
+      if(key==='3s_18650_bms')sheet('Protected pack',board(),buck,[v('P+','VIN'),g('P−','GND in')],
+        'Fit a fuse close to P+. Keep the controller disconnected until the regulator has been tested.');
+      else sheet('DC input',dip?trigger:supply('12 V DC'),buck,pair('VIN','GND in'),
         'Leave EN open. Check polarity before connecting. Keep the controller unplugged.');
       sheet('Check 5 V',aux('meter','V DC'),buck,pair('VOUT','GND out'),'Verify 5 V at the expected load, then switch off.');
       if(h.pi){

@@ -4,8 +4,9 @@ import json
 from pathlib import Path
 import subprocess
 
+from deck9_layout import PIS, POWER
 from check_rat01 import check_pairs, read_stl, solid
-from inlays import DOCS, SMALL, LONG, RIM, GRID, SIX, TRIPLE, DUAL, SONAR, SLOTS, PLAIN, USB, SWITCH, cyl
+from inlays import DOCS, SMALL, LONG, RIM, GRID, SIX, TRIPLE, DUAL, SONAR, SLOTS, PCB, POST, PLAIN, USB, SWITCH, cyl
 import numpy as np
 
 
@@ -41,7 +42,7 @@ def check_carriers(asset, frame, sheet):
 def fits():
     small = [PLAIN, GRID, DUAL, SONAR]
     for frame,ledge,plates in [(SMALL,2.998,small), (RIM,2,small),
-                               (LONG,2.998,['plate_inlay_065_129_03', SLOTS, TRIPLE]),
+                               (LONG,2.998,['plate_inlay_065_129_03', SLOTS, TRIPLE, PCB]),
                                ('frame-c_holes-a_120_150_10',2.998,['plate_inlay_105_135_03', SIX])]:
         for ext in ['obj','stl']:
             stock = mesh(frame,ext)
@@ -72,6 +73,29 @@ def seats():
         print(asset,count,'reinforced insert seats')
 
 
+def pcb_carrier():
+    """Populate the stock 80 × 150 frame independently of the shelf wall."""
+    refs = json.loads((DOCS/'helpers/library.json').read_text())
+    sheet = mesh(PCB,'stl')
+    frame = mesh(LONG,'stl').translate((0,0,5-2.998-1.5))
+    for key in sorted(PIS | {POWER}):
+        placement = refs[key]['placement']
+        option, = [m for m in placement['mounts'] if m['mount']==PCB]
+        x,y,z = placement['seat']
+        board = solid(DOCS/'helpers'/(key+'.obj')).translate((-x,-y,-z))
+        board = board.rotate(option['mountRotation']).translate(option['mountSeat'])
+        parts = {'frame':frame,'inlay':sheet,key:board}
+        for i,(u,v) in enumerate(placement['holes']):
+            # Derive post centers from the helper holes in its 90° inlay pose.
+            assert option['mountRotation']==[0,0,90]
+            post = mesh(POST,'stl').rotate((180,0,0)).translate((-3-v+y,u-x,3))
+            assert (post.translate((0,0,-.05)) ^ sheet).volume() > .1
+            assert (post.translate((0,0,.05)) ^ board).volume() > .01
+            parts[str(i)] = post
+        check_pairs(parts,set())
+    print('PCB inlay · four Raspberry Pi boards and V8 on selectable locating posts')
+
+
 def cyberpi4():
     model = DOCS/'models/cyberpi4/model.json'
     graph = json.loads(subprocess.check_output(['node',Path(__file__).with_name('check_mechanics.cjs'),model]))
@@ -100,4 +124,5 @@ def cyberpi4():
 if __name__ == '__main__':
     fits()
     seats()
+    pcb_carrier()
     cyberpi4()

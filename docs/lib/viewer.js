@@ -434,6 +434,8 @@ const DeckViewer = (() => {
     if (file.json?.id === 'chick') {
       model.initial = {angle:-1.30,elevation:.12,zoom:1.16};
     }
+    if (file.json?.id === 'robot-duo') model.initial = {angle:-.81,elevation:.32,zoom:1.13};
+    if (file.json?.id === 'robot-stride') model.initial = {angle:-.88,elevation:.32,zoom:1.26};
     if (file.cover?.rat) model.initial = {angle:-1.19, elevation:.59, zoom:1.13};
     return model;
   }
@@ -674,6 +676,7 @@ const DeckViewer = (() => {
   function assemblyControls(view,tools) {
     const lid = tools.querySelector('.lid-toggle');
     const explode = tools.querySelector('.explode-toggle');
+    const walk = tools.querySelector('.walk-toggle');
     const spacing = tools.querySelector('label');
     const slider = spacing.querySelector('input');
     const openLabel = lid?.textContent;
@@ -683,6 +686,10 @@ const DeckViewer = (() => {
       if (lid) {
         lid.setAttribute('aria-pressed',active === lid);
         lid.textContent = active === lid ? 'Close ' + view.file.cover.label : openLabel;
+      }
+      if (walk) {
+        walk.setAttribute('aria-pressed',active === walk);
+        walk.textContent = active === walk ? 'Stop' : 'Walk';
       }
       explode.setAttribute('aria-pressed',active === explode);
       explode.textContent = active === explode ? 'Assemble' : 'Explode';
@@ -740,6 +747,24 @@ const DeckViewer = (() => {
       if (ticket !== request || !view.model?.meshes || view.assembly || view.session?.handles) return;
       const closing = active === button;
       cancelAnimationFrame(frame);
+      if (button === walk) {
+        reset();
+        if (closing) return;
+        const duo = view.file.json.id === 'robot-duo';
+        const step = duo ? duoMotion(view.model) : strideMotion(view.model);
+        const start = performance.now();
+        // Keep the frame fixed throughout the gait. Only refit on reset.
+        pose = () => step(0,0);
+        pressed(walk);
+        function tick(now) {
+          const elapsed = Math.max(0,now-start);
+          step(elapsed/(duo ? 3200 : 1600),Math.min(1,elapsed/(duo ? 800 : 450)));
+          redraw(view);
+          frame = requestAnimationFrame(tick);
+        }
+        tick(start);
+        return;
+      }
       if (!closing) {
         reset();
         view.resetPip?.();
@@ -763,7 +788,7 @@ const DeckViewer = (() => {
       cancelAnimationFrame(frame);
       apply(slider.valueAsNumber/100);
     };
-    for (const button of [explode,lid]) if (button) button.onclick = () => toggle(button);
+    for (const button of [explode,lid,walk]) if (button) button.onclick = () => toggle(button);
     return reset;
   }
 

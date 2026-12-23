@@ -1,4 +1,4 @@
-"""Original layout meshes for PIP's two-cell pack and fixed-output regulator."""
+"""Original layout mesh for PIP's fixed-output regulator."""
 from collections import defaultdict
 import json
 
@@ -6,11 +6,11 @@ from manifold3d import CrossSection, Manifold as Solid
 from pcb import ROOT, box, cyl, export, legend, rounded
 from chick_layout import register
 
-PACK = 'electronics_tattu_450_2s'
 BUCK = 'electronics_d24v50f5'
 BORES = [(-6.75,-8),(6.75,8)]
 CONTACTS = ['EN','VIN','GND','GND','VOUT']
 PCB = 1.57
+PLATING = .032
 COLORS = dict(board='208457', edge='cfbd85', mask='349365', trace='126844', via='0a4637',
               gold='eabc62', tin='bec8cb', can='dce0df', ceramic='cf9b6c', ink='f8f6e8',
               black='1c2028', chip='333439', ferrite='505158', blue='146cba', copper='c47946')
@@ -140,8 +140,8 @@ def regulator():
         bore = cyl(x,y,-1,r,4)
         pcb -= cyl(x,y,-1,r+.04,4)
         parts['gold'].append(cyl(x,y,0,r+.04,PCB)-bore)
-        for z in (-.032,PCB):
-            pad = box(x,y,z,2*outer,2*outer,.032) if square else cyl(x,y,z,outer,.032)
+        for z in (-PLATING,PCB):
+            pad = box(x,y,z,2*outer,2*outer,PLATING) if square else cyl(x,y,z,outer,PLATING)
             parts['gold'].append(pad-bore)
     for x,y in BORES:
         plated(x,y,1.09,1.61)
@@ -169,39 +169,21 @@ def regulator():
             parts[color].extend(s.rotate((0,180,0)) if back else s.translate((0,0,PCB)) for s in solids)
     text,center = export('Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5',parts,COLORS)
     (ROOT/(BUCK+'.obj')).write_text(text)
+    # The plated mounting rings rest on the printed supports.
+    seat = round(-center[2] - PLATING, 5)
     return dict(name='Pololu D24V50F5 · 5 V buck',facet='power',facetName='Power',
                 spec='17.8 × 20.3 × 8.8 mm · 5 V fixed',
                 description='Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5. Input 6–38 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.',
                 credit='Deck2000 · Original geometry based on Pololu’s dimensions and board photos',
                 source='https://www.pololu.com/product/2851',license='Mesh notes',licenseId='pip_power',
                 changes='Component positions, markings and traces are illustrative. Check solder and thermal clearance on the actual board.',
-                placement=dict(kind='pcb',bottom=-center[2],seat=[0,0,-center[2]],holes=BORES,
+                placement=dict(kind='pcb',bottom=-center[2],seat=[0,0,seat],holes=BORES,
                                fastener='M2',diameter=2.18,pins=pins,pinHoleDiameter=1.02,pitch=2.54))
-
-
-def pack():
-    # The pigtails are flexible. Mark the exit instead of fixing a route.
-    body = CrossSection.square((41,20),center=True).offset(2,quality=24).extrude(12.6)
-    parts = {'wrap':[body], 'label':[box(0,0,12.6,35,20,.2)],
-             'stripe':[box(-11,0,12.8,5,20,.2),box(-5,0,12.8,2,20,.2)],
-             'red':[box(17,5,12.8,1,7,.2)], 'dark':[box(17,-5,12.8,1,7,.2)]}
-    text,_ = export('Tattu 2S 450 mAh JST-SYP',parts,
-                    dict(wrap='252f3c',label='e0e9ec',stripe='fd8422',red='eb2836',dark='222838'))
-    (ROOT/(PACK+'.obj')).write_text(text)
-    return dict(name='Tattu 450 mAh · 2S LiPo',facet='power',facetName='Power',
-                spec='7.4 V nominal · 8.4 V full · JST-SYP · 45 × 24 × 13 mm nominal',
-                description='Two-cell pack with a separate balance lead. Use a protected, fused power path and a regulator. Remove for balance charging. Never power logic directly.',
-                credit='Deck2000 · Original envelope based on the Tattu 75C short JST-SYP version',
-                source='https://genstattu.com/tattu-450mah-7-4v-75c-2s1p-lipo-battery-pack-with-jst-syp-plug.html',
-                license='Mesh notes',licenseId='pip_power',
-                changes='No leads, plug or protection circuitry drawn. Dimensions vary. Measure the actual pack and leave clearance for its leads.',
-                placement=dict(kind='manual'))
 
 
 if __name__ == '__main__':
     path = ROOT/'library.json'
     entries = json.loads(path.read_text())
-    for key,entry in ((PACK,pack()),(BUCK,regulator())):
-        register(key,entry['placement'])
-        entries[key] = entry
+    entries[BUCK] = regulator()
+    register(BUCK, entries[BUCK]['placement'])
     path.write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n')

@@ -1,0 +1,555 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "robot-stride",
+  "units": "mm",
+  "name": "STRIDE · Mini quadruped",
+  "description": "Eight SG90 micro servos move four identical legs. Two twin brackets and three 40 mm profiles form the chassis. Select Walk to see a diagonal trot in place. Tethered prototype with off-board control and power. See the build guide for servo hardware, calibration and gait limits.",
+  "instances": [
+    {
+      "id": "brow",
+      "position": [
+        0,
+        -40,
+        95.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_profile_clear_0040"
+    },
+    {
+      "id": "brow-l",
+      "position": [
+        -21.5,
+        -40,
+        95.2
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "screw_m3_06"
+    },
+    {
+      "id": "brow-r",
+      "position": [
+        21.5,
+        -40,
+        95.2
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "screw_m3_06"
+    },
+    {
+      "id": "chin",
+      "position": [
+        0,
+        -40,
+        75.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_profile_clear_0040"
+    },
+    {
+      "id": "chin-l",
+      "position": [
+        -21.5,
+        -40,
+        75.2
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "screw_m3_06"
+    },
+    {
+      "id": "chin-r",
+      "position": [
+        21.5,
+        -40,
+        75.2
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "screw_m3_06"
+    },
+    {
+      "id": "tail",
+      "position": [
+        0,
+        40,
+        85.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "aluminium-struts_10x10_profile_clear_0040"
+    },
+    {
+      "id": "tail-l",
+      "position": [
+        -21.5,
+        40,
+        85.2
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "helper": "screw_m3_06"
+    },
+    {
+      "id": "tail-r",
+      "position": [
+        21.5,
+        40,
+        85.2
+      ],
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "helper": "screw_m3_06"
+    },
+    {
+      "id": "left-eye",
+      "part": "decor_mark_010_010_002",
+      "position": [
+        -11,
+        -46,
+        95.2
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#ff651c"
+    },
+    {
+      "id": "right-eye",
+      "part": "decor_mark_010_010_002",
+      "position": [
+        11,
+        -46,
+        95.2
+      ],
+      "rotation": [
+        90,
+        90,
+        0
+      ],
+      "color": "#ff651c"
+    },
+    {
+      "id": "grille",
+      "part": "decor_grille_040_020_002",
+      "position": [
+        0,
+        -46,
+        75.2
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#253449"
+    },
+    {
+      "id": "left",
+      "position": [
+        -21.5,
+        0,
+        85.2
+      ],
+      "rotation": [
+        -90,
+        -0.0,
+        90
+      ],
+      "part": "mount_sg90_twin_090_040_03",
+      "color": "#253449"
+    },
+    {
+      "id": "front-left-hip",
+      "position": [
+        -21.5,
+        -25,
+        85.2
+      ],
+      "rotation": [
+        -90,
+        -0.0,
+        90
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "front-left-hip-horn",
+      "position": [
+        -35.9,
+        -25.0,
+        80.0
+      ],
+      "rotation": [
+        -90,
+        122.75934,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "front-left-link",
+      "position": [
+        -39.5,
+        -35.822231,
+        63.180984
+      ],
+      "rotation": [
+        -90,
+        32.75934,
+        90
+      ],
+      "part": "mount_sg90_link_022_080_03",
+      "color": "#f4eee0"
+    },
+    {
+      "id": "front-left-knee",
+      "position": [
+        -39.5,
+        -46.644462,
+        46.361967
+      ],
+      "rotation": [
+        -90,
+        32.75934,
+        90
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "front-left-knee-horn",
+      "position": [
+        -53.9,
+        -49.458242,
+        41.989023
+      ],
+      "rotation": [
+        -90,
+        64.122018,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "front-left-lever",
+      "position": [
+        -60,
+        -43.784314,
+        30.29259
+      ],
+      "rotation": [
+        -90,
+        -25.877982,
+        90
+      ],
+      "part": "mount_sg90_lever_012_066_08",
+      "color": "#ff651c"
+    },
+    {
+      "id": "rear-left-hip",
+      "position": [
+        -21.5,
+        25,
+        85.2
+      ],
+      "rotation": [
+        -90,
+        -0.0,
+        90
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "rear-left-hip-horn",
+      "position": [
+        -35.9,
+        25.0,
+        80.0
+      ],
+      "rotation": [
+        -90,
+        57.24066,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "rear-left-link",
+      "position": [
+        -39.5,
+        35.822231,
+        63.180984
+      ],
+      "rotation": [
+        -90,
+        -32.75934,
+        90
+      ],
+      "part": "mount_sg90_link_022_080_03",
+      "color": "#f4eee0"
+    },
+    {
+      "id": "rear-left-knee",
+      "position": [
+        -39.5,
+        46.644462,
+        46.361967
+      ],
+      "rotation": [
+        -90,
+        -32.75934,
+        90
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "rear-left-knee-horn",
+      "position": [
+        -53.9,
+        49.458242,
+        41.989023
+      ],
+      "rotation": [
+        -90,
+        115.877982,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "rear-left-lever",
+      "position": [
+        -60,
+        43.784314,
+        30.29259
+      ],
+      "rotation": [
+        -90,
+        25.877982,
+        90
+      ],
+      "part": "mount_sg90_lever_012_066_08",
+      "color": "#ff651c"
+    },
+    {
+      "id": "right",
+      "position": [
+        21.5,
+        0,
+        85.2
+      ],
+      "rotation": [
+        -90,
+        0.0,
+        -90
+      ],
+      "part": "mount_sg90_twin_090_040_03",
+      "color": "#253449"
+    },
+    {
+      "id": "front-right-hip",
+      "position": [
+        21.5,
+        -25,
+        85.2
+      ],
+      "rotation": [
+        -90,
+        0.0,
+        -90
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "front-right-hip-horn",
+      "position": [
+        35.9,
+        -25.0,
+        80.0
+      ],
+      "rotation": [
+        90,
+        122.75934,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "front-right-link",
+      "position": [
+        39.5,
+        -35.822231,
+        63.180984
+      ],
+      "rotation": [
+        -90,
+        -32.75934,
+        -90
+      ],
+      "part": "mount_sg90_link_022_080_03",
+      "color": "#f4eee0"
+    },
+    {
+      "id": "front-right-knee",
+      "position": [
+        39.5,
+        -46.644462,
+        46.361967
+      ],
+      "rotation": [
+        -90,
+        -32.75934,
+        -90
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "front-right-knee-horn",
+      "position": [
+        53.9,
+        -49.458242,
+        41.989023
+      ],
+      "rotation": [
+        90,
+        64.122018,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "front-right-lever",
+      "position": [
+        60,
+        -43.784314,
+        30.29259
+      ],
+      "rotation": [
+        -90,
+        25.877982,
+        -90
+      ],
+      "part": "mount_sg90_lever_012_066_08",
+      "color": "#ff651c"
+    },
+    {
+      "id": "rear-right-hip",
+      "position": [
+        21.5,
+        25,
+        85.2
+      ],
+      "rotation": [
+        -90,
+        0.0,
+        -90
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "rear-right-hip-horn",
+      "position": [
+        35.9,
+        25.0,
+        80.0
+      ],
+      "rotation": [
+        90,
+        57.24066,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "rear-right-link",
+      "position": [
+        39.5,
+        35.822231,
+        63.180984
+      ],
+      "rotation": [
+        -90,
+        32.75934,
+        -90
+      ],
+      "part": "mount_sg90_link_022_080_03",
+      "color": "#f4eee0"
+    },
+    {
+      "id": "rear-right-knee",
+      "position": [
+        39.5,
+        46.644462,
+        46.361967
+      ],
+      "rotation": [
+        -90,
+        32.75934,
+        -90
+      ],
+      "helper": "motor_sg90"
+    },
+    {
+      "id": "rear-right-knee-horn",
+      "position": [
+        53.9,
+        49.458242,
+        41.989023
+      ],
+      "rotation": [
+        90,
+        115.877982,
+        90
+      ],
+      "helper": "moving-parts_sg90_double_horn"
+    },
+    {
+      "id": "rear-right-lever",
+      "position": [
+        60,
+        43.784314,
+        30.29259
+      ],
+      "rotation": [
+        -90,
+        -25.877982,
+        -90
+      ],
+      "part": "mount_sg90_lever_012_066_08",
+      "color": "#ff651c"
+    }
+  ]
+}

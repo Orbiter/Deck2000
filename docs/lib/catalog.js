@@ -16,8 +16,6 @@ const DeckCatalog = (() => {
 
     mount_deck9_side_040_160_019:'Deck 9 · Side rail',
     mount_deck9_tray_192_145_03:'Deck 9 · Electronics tray',
-    'plate_face-a_pi_040_150_074':'Deck 9 · Raspberry Pi side panel',
-    'plate_face-a_v8_040_150_066':'Deck 9 · V8 battery side panel',
 
     chick_bill_031_020_11:'PIP · Upper bill',
     chick_breast_100_098_48:'PIP · Sensor and electronics housing',
@@ -25,8 +23,6 @@ const DeckCatalog = (() => {
     chick_cam_025_004_30:'PIP · Variable-pitch cam',
     chick_carrier_116_102_73:'PIP · Motor deck',
     chick_cover_113_003_87:'PIP · Rear cover',
-    chick_cradle_069_032_29:'PIP · Battery cradle',
-    chick_cradle_069_032_43:'PIP · Lowered battery cradle',
     chick_crest_030_043_24:'PIP · Crest',
     chick_foot_042_076_50:'PIP · Rocker foot',
     chick_helmet_114_086_88:'PIP · Head shell',
@@ -42,6 +38,9 @@ const DeckCatalog = (() => {
 
   // Standard display name followed by former labels for search and saved filters.
   const sharedParts = {
+    'plate_face-a_shelf_040_150_18':['Reversible shelf wall · 150 mm','Deck 9 · Raspberry Pi side panel','Deck 9 · V8 battery side panel'],
+    plate_inlay_pcb_065_129_03:['PCB inlay · 65 × 129 mm'],
+    connector_pcb_m2p5_006_006_07:['PCB locating post · M2.5 × 5 mm'],
     mount_vl53l0x_040_020_03:['VL53L0X · LiDAR grille tile'],
     'plate_face-c_vent_030_040_03':['Vent plate · 20 × 30 mm centers'],
     plate_end_050_080_008:['50 mm end plate · Captive M3 latch'],
@@ -141,6 +140,7 @@ const DeckCatalog = (() => {
   // Only migrate known article references. Unrelated or unknown IDs stay intact.
   function legacyHelpers(records) {
     const aliases = new Map();
+    if (records.electronics_mpu6050_gy521_compact) aliases.set('electronics_mpu6050_gy521','electronics_mpu6050_gy521_compact');
     if (records.electronics_usb_a_2_wire) aliases.set('connector_usb-a_024_015_018','electronics_usb_a_2_wire');
     if (records.insert_m3_5p7) {
       for (const old of ['insert_m3_04','insert_m3_04_d4']) aliases.set(old,'insert_m3_5p7');
@@ -164,6 +164,9 @@ const DeckCatalog = (() => {
   // Old bookmarks open the replacement part. Never substitute a different
   // size in a model or a saved assembly.
   const partReplacements = new Map([
+    ...['plate_face-a_pi_040_150_074','plate_face-a_v8_040_150_066'].map(old=>[old,{
+      id:'plate_face-a_shelf_040_150_18',
+      message:'Each side now uses one shelf wall, a 65 × 129 PCB inlay and four M2.5 locating posts. See the compact enclosure for placement.'}]),
     ['custom_cyberpi4_mounting-tray_085_105_13',{id:'plate_inlay_grid_065_099_03',
       message:'The CyberPi4 grid fits in an 80 × 120 mm C frame with removable standoffs.'}],
     ['custom_cyberpi4_front-panel_100_120_03p6',{id:'plate_inlay_dual_065_099_08',
@@ -283,6 +286,8 @@ const DeckCatalog = (() => {
           instance.variant ? variants[id + '/' + instance.variant] : files[instance.part + '.obj']
       });
       const links = [['Model JSON','models/' + id + '/model.json']];
+      if (id === 'robot-duo') links.unshift(['Build guide & balance control','models/robot-duo/index.html']);
+      if (id === 'robot-stride') links.unshift(['Build guide & gait','models/robot-stride/index.html']);
       if (id === 'chick') links.unshift(['Mechanism & build notes','models/chick/index.html'],
         ['Power & wiring','models/chick/index.html#power']);
       if (id === 'deck9') links.unshift(['Rear view with cells','models/deck9/rear.png'],
@@ -380,6 +385,12 @@ const DeckCatalog = (() => {
   function library(key, noun, entries, aliases = []) {
     const formats = [...new Set(entries.flatMap(item => Object.keys(item.files)))].sort();
     entries.sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    if (key === 'models') {
+      const featured = ['chick', 'robot-duo', 'robot-stride', 'rat01-mini', 'rat01-sprint'];
+      const rank = new Map(featured.map((id,i) => [id,i]));
+      rank.set('cube', featured.length + 1);
+      entries.sort((a,b) => (rank.get(a.id) ?? featured.length) - (rank.get(b.id) ?? featured.length));
+    }
     for (const item of entries) {
       item.group ??= item.id.split(/[_-]/)[0];
       if (key === 'parts' && ['wheel','tire','glide'].includes(item.group)) {
@@ -432,11 +443,12 @@ const DeckCatalog = (() => {
         if (plate.description?.startsWith('Object Export From Tinkercad'))
           plate.description = 'Print flat. Center on the recessed ledges and glue in place.';
         const type = id.split('_')[2];
-        const label = /^\d+$/.test(type) ? 'Plain' : type[0].toUpperCase()+type.slice(1);
+        const label = /^\d+$/.test(type) ? 'Plain' : type==='pcb' ? 'PCB' : type[0].toUpperCase()+type.slice(1);
         linkPair(frame,plate,label+' inlay · '+plate.spec,'Frame · '+frame.spec);
       }
     }
     for (const [id,accessories] of [
+      ['plate_inlay_pcb_065_129_03',['plate_face-a_shelf_040_150_18','connector_pcb_m2p5_006_006_07']],
       ['plate_inlay_slots_065_129_03',['handle_bridge_020_084_032']],
       ['plate_face_vent_060_150_10',['mount_ssd1306_044_034_020','plate_blank_044_034_008']],
       ['plate_inlay_grid_065_099_03',['connector_pad_25_10_03']],
@@ -455,7 +467,6 @@ const DeckCatalog = (() => {
     // them on a model's bill of materials.
     for (const [first,second] of [
       ['chick_cam_023_004_28','chick_cam_025_004_30'],
-      ['chick_cradle_069_032_43','chick_cradle_069_032_29'],
       ['plate_face-a_cable_040_060_02','plate_face-c_vent_040_060_02'],
       ['plate_face-c_vent_040_070_02','plate_face-c_vent_040_060_02'],
       ['plate_face-c_vent_040_070_02','plate_face-c_vent_040_080_02'],
@@ -548,7 +559,7 @@ const DeckCatalog = (() => {
             id==='plate_face_vent_060_150_10' || id==='connector_pad_25_10_03' || Object.hasOwn(sharedParts,id) || id === 'plate_face-a_rim-b_120_100' ||
             /^frame-[bt]_holes-a_(080|120|220)_150_10$/.test(id) ||
             id === 'connector_edge_050_030_013' || id === 'strut_holes-b_nut-f_030_10_10' ||
-            /^(mount_|glide_|decor_|rail_|connector_hex-|plate_face-[ac]_\w+_040_)/.test(id))) {
+            /^(mount_|glide_|decor_|rail_|connector_link_|connector_hex-|plate_face-[ac]_\w+_040_)/.test(id))) {
           (part.links ??= []).unshift([model.name,href]);
         }
       }

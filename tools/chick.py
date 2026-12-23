@@ -3,6 +3,7 @@ import json
 from math import cos, sin, radians, pi, tan
 
 import numpy as np
+import gy521_compact as imu
 from manifold3d import CrossSection, Manifold as Solid, Mesh
 
 from pcb import box, cyl
@@ -139,11 +140,13 @@ def carrier():
                                seat=dict(instance='breast',port=key),insert='insert_m3_5p7',screw='screw_m3_06'))
     # Short standoffs bridge the cable openings. The long IMU edge is
     # transverse and its data pads are accessible from the front.
-    deck += box(0,-21.9,75,22,6,3)
-    for sign in SIGNS:
-        deck += cyl(sign*8.4,-21.9,78,2.38,4)
-        deck -= cyl(sign*8.4,-21.9,74,1.04,9)
-    add('imu','electronics_mpu6050_gy521',position=(0,-28,83.65),rotation=(0,0,90))
+    seat_y = -28
+    hole_y = seat_y - imu.HOLES[0][1]
+    deck += box(0,hole_y,75,22,6,3)
+    for x,y in imu.HOLES:
+        deck += cyl(-x,seat_y-y,78,2.38,4)
+        deck -= cyl(-x,seat_y-y,74,1.04,9)
+    add('imu',imu.ID,position=(0,seat_y,83.555),rotation=(0,0,180))
     # This pendant is the gearbox face. Webs behind it keep the cam track clear.
     deck += box(0,-1.5,19,18,3,57)
     for sign in SIGNS:
@@ -290,7 +293,7 @@ def electronics(vest):
     for x,y in ((10.25,13.5),(23.75,29.5)):
         rear += cyl(x,y,35,2,7)
         rear -= cyl(x,y,34,.82,9)
-    add('buck','electronics_d24v50f5',position=(17,21.5,45.285))
+    add('buck','electronics_d24v50f5',position=(17,21.5,45.317))
     return vest+front+rear
 
 
@@ -365,29 +368,6 @@ def neck():
         add('head-'+label,'aluminium-struts_10x10_'+asset,STEEL,(x,17,114),(0,90,0))
 
 
-def battery(low=False):
-    # Slide the loaded cradle in from the rear and retain it through the
-    # crown. Slots run under the pack so straps never load the terminals.
-    base = 149 if low else 163
-    tray = chamfer(0,-5,base,58,32,3,2)
-    for sign in SIGNS:
-        tray += box(0,-5+sign*14.5,base+3,52,2,4)
-        tray += box(27*sign,-5,base+3,4,30,189-base)
-        tray += box(30*sign,-4,184,9,16,8)
-        tray -= cyl(30*sign,-4,183,1.3,11)
-        for end in SIGNS:
-            tray -= box(13*sign,-5+end*12.7,base-1,8,1.9,10)
-    tray -= box(27,-5,base+5,9,16,14)
-    if low:
-        # Keep the original bed for a lower center of mass with the same roof pattern.
-        part('chick_cradle',tray,'Lower battery bed for a steadier stance. Mount the strapped pack 14 mm lower. Tap both ears M3.')
-        return
-    add('head-tray',part('chick_cradle',tray,
-        'Removable 2S cradle. Sleeve the short pack, secure with two soft straps and route the leads out the back. '
-        'Tap both ears M3. Attach through the crown before fitting the crest.'),INK)
-    add('head-pack','electronics_tattu_450_2s',position=(0,-5,172.5))
-
-
 def badge():
     # A continuous underline makes the three stencil letters one print.
     p = CrossSection([(0,0),(2.6,0),(2.6,3),(7.7,3),(9,4.3),(9,7.7),
@@ -423,7 +403,7 @@ def backplate(hood):
             plate -= cyl(0,0,0,1.8,5).rotate((90,0,0)).translate((x,44,z))
     name = part('chick_cover',plate,
                 'Vented rear cover with two mirrored 20 × 20 mm mounting patterns on a 10 mm grid. Print flat. Use the four outer holes on 94 × 44 mm centers for PIP. '
-                'Release the cover from the rear for battery access. Keep the lower cable slot clear.')
+                'Remove the rear cover to access the display and servo. Keep the lower cable slot clear.')
     add('head-cover',name,INK)
     mark = badge()
     add('head-name',mark,INK,(32.5,-47,112),(90,0,0))
@@ -465,7 +445,6 @@ def helmet():
     # helmet nods. Local coordinates here are 13 mm below the final pose.
     hood -= box(0,9,92,45,58,6)
     for sign in SIGNS:
-        hood -= cyl(30*sign,-4,176,1.7,7)
         hood += box(sign*24,17,94,3,37,14)
     hood -= horn_cut().rotate((90,0,90)).translate((22.5,17,101))
     hood += x_bore(-22.5,17,101,2.55,3)
@@ -527,7 +506,7 @@ def write_model():
     DIR.mkdir(exist_ok=True)
     data = {'$schema':'../../../tools/model.schema.json','version':1,'id':'chick','units':'mm',
             'name':'PIP · Hopping chick',
-            'description':'A nod shifts the battery and tips PIP onto its toes or heels. The N20 winds two springs '
+            'description':'A nod shifts PIP’s weight toward its toes or heels. The N20 winds two springs '
                           'through a variable-pitch cam. Choose Forward and Hop for a three-hop preview at the '
                           '2 Hz design target. Speed, balance and reach need bench tests.',
             'instances':instances,'mechanics':dict(version=1,joints=joints)}
@@ -541,8 +520,6 @@ if __name__ == '__main__':
     breast()
     neck()
     helmet()
-    battery(low=True)
-    battery()
     # Keep explicit ports in sync with the actual centered solids.
     specs = json.loads((DOCS/'parts/mechanics.json').read_text())
     for name,groups in ports.items():

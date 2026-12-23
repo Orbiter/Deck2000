@@ -2,6 +2,8 @@
 from collections import defaultdict
 import json
 from chick_layout import register as register_chick
+from duo_layout import register as register_duo
+from stride_layout import register as register_stride
 
 from manifold3d import CrossSection, Manifold as Solid
 
@@ -195,6 +197,8 @@ def generate():
                                dict(mount='mount_sg90_claw_030_084_05',label='Gripper finger',
                                     mountSeat=[-10,-22,-2.5],reversible=True,slotAxis=1)]))
     register_chick(HORN, entries[HORN]['placement'])
+    register_stride(HORN, entries[HORN]['placement'])
+    register_duo(HORN, entries[HORN]['placement'])
     path.write_text(json.dumps(dict(sorted(entries.items())),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
 

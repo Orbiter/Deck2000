@@ -4,7 +4,7 @@
   "id": "chick",
   "units": "mm",
   "name": "PIP · Hopping chick",
-  "description": "A nod shifts the battery and tips PIP onto its toes or heels. The N20 winds two springs through a variable-pitch cam. Choose Forward and Hop for a three-hop preview at the 2 Hz design target. Speed, balance and reach need bench tests.",
+  "description": "A nod shifts PIP’s weight toward its toes or heels. The N20 winds two springs through a variable-pitch cam. Choose Forward and Hop for a three-hop preview at the 2 Hz design target. Speed, balance and reach need bench tests.",
   "instances": [
     {
       "id": "rail-0",
@@ -188,16 +188,16 @@
     },
     {
       "id": "imu",
-      "helper": "electronics_mpu6050_gy521",
+      "helper": "electronics_mpu6050_gy521_compact",
       "position": [
         0,
         -28.0,
-        83.65
+        83.555
       ],
       "rotation": [
         0,
         0,
-        90
+        180
       ]
     },
     {
@@ -455,7 +455,7 @@
       "position": [
         17.0,
         21.5,
-        45.285
+        45.317
       ],
       "rotation": [
         0,
@@ -922,35 +922,6 @@
         0
       ],
       "color": "#ff6412"
-    },
-    {
-      "id": "head-tray",
-      "part": "chick_cradle_069_032_29",
-      "position": [
-        0,
-        -5.0,
-        177.5
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "color": "#243044"
-    },
-    {
-      "id": "head-pack",
-      "helper": "electronics_tattu_450_2s",
-      "position": [
-        0,
-        -5.0,
-        172.5
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ]
     }
   ],
   "mechanics": {

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 538" font-family="system-ui,sans-serif" font-size="15" fill="#e4edf7" role="img" aria-labelledby="name description">
   <title id="name">PIP power and control connections</title>
-  <desc id="description">A protected 2S battery feeds a five volt regulator. The Pico connects to both sensors on I2C, drives three servos and commands the N20 via a DRV8833 H-bridge. The ESP32 display has its own USB power branch. All returns share ground.</desc>
+  <desc id="description">An external bench supply feeds a five volt regulator. The Pico connects to both sensors on I2C, drives three servos and commands the N20 via a DRV8833 H-bridge. The ESP32 display has its own USB power branch. All returns share ground.</desc>
   <style>
     .part{fill:#1e324c;stroke:#436282;stroke-width:1.2}
     .name{fill:#f4faff;font-weight:700;font-size:17px}
@@ -38,15 +38,15 @@
   <circle cx="356" cy="431" r="4" fill="#66eddd"/>
   <g text-anchor="middle">
     <g class="name">
-      <text x="95" y="54">2S LiPo</text><text x="316" y="54">Protected harness</text>
+      <text x="95" y="54">Bench supply</text><text x="316" y="54">Protected harness</text>
       <text x="539" y="54">D24V50F5</text><text x="740" y="54">Distribution</text>
       <text x="111" y="213">Pico 2</text>
       <text x="504" y="214">3 × SG90</text><text x="732" y="214">ESP32 display</text>
       <text x="504" y="318">DRV8833</text><text x="732" y="318">N20 · 150:1 HP</text>
       <text x="504" y="420">GY-521</text><text x="732" y="420">VL53L0X V2</text>
     </g>
-    <text class="power" x="95" y="80">7.4 V nominal</text>
-    <text x="316" y="76" font-size="14">Fuse · disconnect</text><text x="316" y="94" font-size="14">Per-cell cutoff</text>
+    <text class="power" x="95" y="80">DC input</text>
+    <text x="316" y="76" font-size="14">Fuse · disconnect</text><text x="316" y="94" font-size="14">Current limit</text>
     <text class="power" x="539" y="80">5 V out</text><text class="power" x="740" y="80">5 V · common GND</text>
     <text class="power" x="111" y="240">5 V to VSYS</text>
     <text class="note" x="111" y="261">39 · GND 8</text>
