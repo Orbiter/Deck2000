@@ -18,6 +18,7 @@
   aside { border-left:3px solid #ff7432; padding:12px 16px; background:#172235 }
   header { display:grid; grid-template-columns:1fr 42%; gap:16px; align-items:center; margin:20px 0 }
   img { width:100%; display:block }
+  pre { overflow-x:auto }
   table { width:100%; border-collapse:collapse; text-align:left }
   td, th { padding:7px; border-bottom:1px solid #344256 }
   @media (max-width:560px) { header { display:block } img { max-width:280px; margin:auto } }
@@ -27,28 +28,47 @@
   <div>
     <small>SG90 SERIES &nbsp; / &nbsp; 06 AXES</small>
     <h1>DUO</h1>
-    <p>A pair of legs with two stacked parallelograms on each side. The hip bridge carries the Pico 2 and its motion sensor. The knees point forward, toward the Pico’s USB port.</p>
-    <b>91 × 83 × 183 mm</b><br>Width, depth and height at rest
+    <p>Six SG90 servos move two parallel-link legs. A single hip frame supports a removable electronics deck. The Pico 2 and GY-521 plug into the MB-102, the V3 shield sits behind them and the VL53L0X looks forward.</p>
+    <b>106.5 × 98.2 × 212 mm</b><br>Width, depth and height at rest without cables or cell
   </div>
   <img id="robot" alt="DUO with orange drive cranks, ivory links and open soles">
 </header>
-<aside>Supported prototype. The preview shows the commanded gait. It has no ground reaction or balance simulation. Use an overhead support that catches the bridge when torque drops. Keep a servo power disconnect within reach.</aside>
+<aside>Supported prototype. The preview shows the commanded gait. It has no ground reaction or balance simulation. Use an overhead support that catches the hip frame when torque drops. Keep a servo power disconnect within reach.</aside>
 <h2>How the legs work</h2>
-<p>Each stage pairs a slotted crank with a parallel link. Both pivots are 52 mm apart along the link and 24 mm apart across the carrier. The knee stays parallel to the hip bridge, so the second servo can set the shin angle independently. A third servo at each ankle controls side tilt. Moving both ankles together shifts weight toward the planted foot.</p>
-<p>Select <b>Walk</b> for the nominal 3.2 second cycle. Both soles stay down while the bridge leans. One foot then swings 10 mm with 6 mm of clearance. The controller targets 7.5° of lean and can trim it by up to 2° using the gyroscope and accelerometer. There is no active fore-aft ankle axis. Pitch is monitored for shutdown only.</p>
+<p>Each stage pairs a slotted crank with a parallel link. Both pivots are 52 mm apart along the link and 24 mm apart across the carrier. The knee stays parallel to the hip frame, so the second servo can set the shin angle independently. A third servo at each ankle controls side tilt. Moving both ankles together shifts weight toward the planted foot.</p>
+<p>Select <b>Walk</b> for the nominal 3.2 second cycle. Both soles stay down while the hip frame leans. One foot then swings 10 mm with 6 mm of clearance. The controller targets 7.5° of lean and can trim it by up to 2° using the gyroscope and accelerometer. There is no active fore-aft ankle axis. Pitch is monitored for shutdown only.</p>
 <h2>Build light</h2>
-<p>Print 17 pieces in seven shapes. The mesh volume totals 61.5 cm³. At an assumed 1.24 g/cm³ a solid set would weigh about 76 g. Six nominal 9 g servos add 54 g. Add the boards, horns, fasteners, wires, adhesive and grip strips to your own slicer estimate. Weigh the assembled legs before testing. Keep power off-board and suspend the leads with slack.</p>
+<p>Print 16 pieces in seven shapes. The mesh volume totals 73.25 cm³. At an assumed 1.24 g/cm³ a solid set would weigh about 91 g. Six nominal 9 g servos add 54 g. Include the boards, breadboard, cell, horns, hardware, leads, adhesive and grip strips in your weight estimate. Weigh the finished assembly. The added mass high on the hips increases tipping risk. Test with the holder empty and external USB power first. Suspend the servo supply leads with slack.</p>
 <ol>
-  <li>Print one crank and one parallel link flat to check the horn and bolt fit. Print carriers with the bosses up, bridge pads up and soles down. Support the fork crosspieces and horizontal holes as needed. Keep solid walls around the pivots. Clear the bores for free rotation without side play.</li>
+  <li>Print a crank and parallel link flat to check the horn and bolt fit. Print the one-piece hip frame upside down, knee carriers with bosses up and soles down. Support the crosspieces and horizontal holes as needed. Keep solid walls around the pivots. Clear the bores for free rotation without side play.</li>
   <li>Use six <b>positional</b> SG90s with double horns. Compare one case with the 12.8 × 23.2 mm opening and 27.5 mm tab pitch. Provide 12 M2 × 8 bolts with nuts for the tabs, six spline screws and 12 short horn screws. Match the latter to the actual horns and check the tips. This small hardware is additional to the 3D list.</li>
-  <li>Fit the four pitch servos from outside. Both left splines face out and sit toward the rear, both right splines toward the front. Bond the two single-row plates under the bridge with plate midplanes 34 mm apart. Their top edges sit at X ±17 mm and their centers are offset 4.8 mm rearward on the left and forward on the right. Dry-fit and square them before bonding. The bridge carries the entire load across these seams.</li>
+  <li>Before installing the servos, heat-set four M3 × 5.7 mm inserts flush in the Ø4 × 7 mm blind holes of the hip frame, two at the front and two at the rear. Check the deck fit below. Fit the four pitch servos from outside. Both left splines face out toward the rear of their openings, both right splines face out toward the front.</li>
   <li>Fit the ankle servos with the outputs low and facing rearward. Mount the horns horizontally on the inside of the heel plates. Bond thin non-slip strips along the sole edges. The adjacent feet have only 3 mm of clearance at rest.</li>
   <li>With the servos centered and power disconnected, set the upper links 27.8° forward and lower links 27.8° rearward from vertical. The knee pivot rows are 24 mm apart vertically. Attach each crank through both horn slots. Check the center screws through the hub holes.</li>
   <li>Use the eight M2.5 × 25 bolts at the hip and knee pivots and four M2.5 × 12 bolts at the forks. Insert from outside. Use lightweight fasteners where practical. Secure the nuts against loosening while allowing each link to rotate. Check all pivots by hand. Keep each knee lead clear through the full swing.</li>
-  <li>Fasten the Pico to the four small pads and the GY-521 to the two larger pads with short nylon screws. The pilots are 1.7 and 2.5 mm respectively. Choose screws to suit the print and tap as needed. Keep screw tips clear of the hip seams. The IMU sits component side up, header edge left, marked X toward the robot’s right and Y toward its rear. Verify the markings on your board.</li>
 </ol>
+<h2>Removable electronics deck</h2>
+<p>For an existing DUO, reprint the revised <b>mount_mb102_v3_100_094_021</b> and one <b>mount_sg90_fourbar_067_054_033</b>. Keep the knees, links and feet. The paired frame replaces both hip plates and the Pico carrier. The front sensor mounts directly to the deck.</p>
+<ol>
+  <li>Print the deck with the four shield posts facing the print bed. Support the rails and keep the four hanging tabs clear. Lower the tabs over the 44 mm span of the hip frame with the cable notch facing forward. Deburr the mating faces until the rails rest flat on all four bosses and the deck lifts off freely. The holes at each end are 30 mm apart.</li>
+  <li>Tap the four shield posts and two front lugs M2.5 using the 2.05 mm pilots. Use six M2.5 × 6 small-head screws. Check their reach on your boards. Fit the VL53L0X to the front lugs with two screws, windows facing forward. Guide its leads through the central 14 mm notch, clear of the screw paths.</li>
+  <li>Center the MB-102 across the rails with its front edge 5 mm behind the lip. Use its adhesive backing on the rails only. Face row 1 to the left and column A to the front. Verify the estimated 92.5 × 25.4 mm hole pattern on the empty V3 shield. Fit it with four small-head screws, USB-A to the left and switch to the rear.</li>
+  <li>Solder the short ends of two straight 20-pin strips to the Pico 2 and one 8-pin strip to the GY-521. Plug the long ends into the sockets below. Support the free edge of the GY-521 with a removable insulating pad about 2.5 mm thick. Check that the board stays level without rocking.</li>
+  <li>Bench-test the module before fitting it. Lower it onto the hip frame and install two M3 × 6 socket screws from the front and two from the rear. The 3 mm tabs leave 3 mm of thread engagement. Tighten evenly. Bundle the servo signals and common ground in a labeled detachable connector with a slack loop.</li>
+</ol>
+<aside><b>Open deck</b> shows the service sequence. Support the hips, switch off both supplies, remove the cell and unplug USB and the servo harness. Withdraw the four horizontal screws with a straight 2.5 mm hex driver. Lift the complete deck vertically for access to the hip servos. Leave the boards and jumpers in place.</aside>
+<h2>MB-102 layout</h2>
+<table>
+  <thead><tr><th>Board</th><th>Sockets</th><th>Orientation</th></tr></thead>
+  <tbody>
+    <tr><td>Pico 2</td><td>C1–C20, H1–H20</td><td>USB left, pin 1 at C1 and pin 40 at H1</td></tr>
+    <tr><td>GY-521</td><td>F22–F29</td><td>Components up, header toward the rear, INT at F22 and VCC at F29</td></tr>
+  </tbody>
+</table>
+<p>Use the updated <a href="duo.py" download>duo.py</a> with this layout. The IMU’s marked X axis points forward and Y points right. Verify the markings and correction direction before loading the legs.</p>
 <h2>Wiring · Pico 2</h2>
-<p>Use USB for the Pico and a separate regulated 4.8 V rail for the six servos. Connect all grounds together. Route motor current directly back to the supply, clear of the Pico and sensor. Size distribution, protection and supply for the combined stall currents of the actual units. Verify the servo lead order and 3.3 V signal compatibility. Use a suitable non-inverting buffer if required.</p>
+<p>The V3 holder is shown empty. To power the Pico and sensors from a charged shield, check cell polarity, disconnect the charger and computer, then connect the shield’s USB-A output to the Pico’s Micro-USB port. Test for automatic shutoff under light load. The <a href="https://ormix.lv/files/item_uploads/3dbb78e4807cf4a81f3845bb6ac10955.pdf">V3 datasheet</a> specifies up to 1 A. Keep all servo current off the shield and breadboard.</p>
+<p>Use a separate regulated 4.8 V rail for the six servos. Connect all grounds together. Route motor current directly back to the supply, clear of the Pico and sensor. Size distribution, protection and supply for the combined stall currents of the actual units. Verify the servo lead order and 3.3 V signal compatibility. Use a suitable non-inverting buffer if required.</p>
 <table>
   <thead><tr><th>Signal</th><th>Left GPIO / pin</th><th>Right GPIO / pin</th></tr></thead>
   <tbody>
@@ -58,7 +78,24 @@
   </tbody>
 </table>
 <p>For a GY-521 breakout confirmed to have a 5 V input regulator, connect VCC to USB VBUS (40), GND and AD0 to ground (8). Verify both data lines idle at 3.3 V before connecting SDA to GP4 (6) and SCL to GP5 (7). Leave INT, XDA and XCL open. The program polls address 0x68.</p>
+<p>Check the rail continuity and polarity before connecting the boards. Use the front A sockets at the physical pin numbers in the table for the six servo signals. Keep the motor supply off these rails.</p>
+<table>
+  <thead><tr><th>Net</th><th>MB-102 jumpers</th><th>VL53L0X V2</th></tr></thead>
+  <tbody>
+    <tr><td>3.3 V</td><td>J5 to red rail</td><td>VIN to red rail</td></tr>
+    <tr><td>Ground</td><td>A8, J28 and J23 to blue rail</td><td>GND to blue rail</td></tr>
+    <tr><td>USB VBUS</td><td>J1 to J29 for regulated GY-521 only</td><td>Leave disconnected</td></tr>
+    <tr><td>SDA</td><td>A6 to J26</td><td>SDA to I26</td></tr>
+    <tr><td>SCL</td><td>A7 to J27</td><td>SCL to I27</td></tr>
+  </tbody>
+</table>
+<p>Leave GPIO1 and XSHUT open on the VL53L0X. Verify 3.3 V logic on both breakouts before attaching the Pico.</p>
+<p>With the servo supply off and the computer as the only USB source, run this MicroPython check. Expect <code>0x29</code> for the <a href="https://www.st.com/resource/en/datasheet/vl53l0x.pdf">VL53L0X</a> and <code>0x68</code> for the GY-521. Test distance readings with a VL53L0X driver and a moving target. The walking program uses only the IMU for feedback and will not stop at obstacles.</p>
+<pre><code>from machine import I2C, Pin
+bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)
+print([hex(address) for address in bus.scan()])</code></pre>
 <p>Offline diagrams &nbsp; <a href="../../index.html#view=electronics&amp;helper=electronics_mpu6050_gy521_compact&amp;connect=electronics_raspberry_pi_pico2&amp;preview=wiring">GY-521 to Pico 2</a> · <a href="../../index.html#view=electronics&amp;helper=motor_sg90&amp;connect=electronics_raspberry_pi_pico2&amp;preview=wiring">One servo channel</a>. Repeat the signal connection using the table above.</p>
+<p>Additional Pico 2 diagrams &nbsp; <a href="../../index.html#view=electronics&amp;helper=electronics_18650_battery_shield_v3&amp;connect=electronics_raspberry_pi_pico2&amp;preview=wiring">V3 shield</a> · <a href="../../index.html#view=electronics&amp;helper=electronics_vl53l0x&amp;connect=electronics_raspberry_pi_pico2&amp;preview=wiring">VL53L0X</a> · <a href="../../index.html#view=electronics&amp;helper=electronics_mb102_breadboard&amp;connect=electronics_raspberry_pi_pico2&amp;preview=wiring">MB-102 standalone LED test</a></p>
 <h2>First motion · MicroPython</h2>
 <ol>
   <li>Copy <a href="duo.py" download>duo.py</a> to the Pico 2. Use <code>import duo</code> in the REPL. Keep the hips level and stationary for startup calibration. Importing the module leaves the outputs off.</li>

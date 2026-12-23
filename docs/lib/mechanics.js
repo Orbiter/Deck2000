@@ -32,10 +32,11 @@ const DeckMechanics = (() => {
   }
 
   function portsFor(item,library) {
-    if (!item.part || item.variant || !Object.hasOwn(library.parts,item.part)) return [];
+    const asset = item.part || item.helper;
+    if (!asset || item.variant || !Object.hasOwn(library.parts,asset)) return [];
     const group = new THREE.Group();
     placeInstance(group,item);
-    return library.parts[item.part].flatMap(row => {
+    return library.parts[asset].flatMap(row => {
       const profile = library.profiles[row.profile];
       const axis = new THREE.Vector3(...row.inward).applyQuaternion(group.quaternion);
       return Object.entries(row.ports).map(([port,xyz]) => {

@@ -514,11 +514,19 @@ const partCatalog = {
   },
   "mount_3s_18650_090_070_010.obj": {
     "src": "parts/mesh-obj.js",
-    "key": "1a7c162bf85d75a05416fcfb"
+    "key": "7aaba03ae993b5c3d9552bce"
   },
   "mount_3s_18650_090_070_010.stl": {
     "src": "parts/mesh-stl.js",
     "key": "bd30f275b4884c75811a35b7"
+  },
+  "mount_as5600_040_029_053.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "0183c45664811fb075953d20"
+  },
+  "mount_as5600_040_029_053.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "f0ff5551ffc4443c288176f8"
   },
   "mount_bearing_opposed_046_040_020.obj": {
     "src": "parts/mesh-obj.js",
@@ -560,6 +568,22 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "fc14d75ab7d7e11865557ea1"
   },
+  "mount_feetech_cradle_050_044_020.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "d3845674a1e33add06f8a264"
+  },
+  "mount_feetech_cradle_050_044_020.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "87bfc8207263b7c2e5a957f7"
+  },
+  "mount_feetech_yoke_030_046_040.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "2db34a2197368ff2f899df53"
+  },
+  "mount_feetech_yoke_030_046_040.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "97053296b09ddfc1eaf4a06d"
+  },
   "mount_jack_n20_030_030_064.obj": {
     "src": "parts/mesh-obj.js",
     "key": "17a3a96ee1565e1aeb2211f8"
@@ -591,6 +615,22 @@ const partCatalog = {
   "mount_l76k_040_030_006.stl": {
     "src": "parts/mesh-stl.js",
     "key": "deb4b6a69ab79a45a35b0187"
+  },
+  "mount_magnet_d6_020_020_05.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "f7d56b5e3f5b72452feea20b"
+  },
+  "mount_magnet_d6_020_020_05.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "3c4f0f6b051061f29c6b8774"
+  },
+  "mount_mb102_v3_100_094_021.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "ba3437fcaa637464d50690a6"
+  },
+  "mount_mb102_v3_100_094_021.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "0aeb807a74397f1a66f1c97f"
   },
   "mount_n20_030_030_03.obj": {
     "src": "parts/mesh-obj.js",
@@ -639,14 +679,6 @@ const partCatalog = {
   "mount_ov5647_yoke_040_053_018.stl": {
     "src": "parts/mesh-stl.js",
     "key": "5cbc6246fb31f88d521ca852"
-  },
-  "mount_pico2_gy521_044_054_05.obj": {
-    "src": "parts/mesh-obj.js",
-    "key": "7417bbdf94a8f971290fbd68"
-  },
-  "mount_pico2_gy521_044_054_05.stl": {
-    "src": "parts/mesh-stl.js",
-    "key": "5b5c45ac7a3a6784d25d94f1"
   },
   "mount_rain_yl83_050_060_022.obj": {
     "src": "parts/mesh-obj.js",
@@ -728,14 +760,6 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "76be67bbbe844177710ef924"
   },
-  "mount_sg90_fourbar_020_044_018.obj": {
-    "src": "parts/mesh-obj.js",
-    "key": "3e844add4ebb99bd2c162645"
-  },
-  "mount_sg90_fourbar_020_044_018.stl": {
-    "src": "parts/mesh-stl.js",
-    "key": "c4f00c509c63ef692d4c913b"
-  },
   "mount_sg90_fourbar_044_044_018.obj": {
     "src": "parts/mesh-obj.js",
     "key": "2d80f0290c336a8c80d43b6f"
@@ -743,6 +767,14 @@ const partCatalog = {
   "mount_sg90_fourbar_044_044_018.stl": {
     "src": "parts/mesh-stl.js",
     "key": "6b6f0567a19854abf103d583"
+  },
+  "mount_sg90_fourbar_067_054_033.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "34bd5e7e9c5be5e0882e96ac"
+  },
+  "mount_sg90_fourbar_067_054_033.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "b695b8cebecd0ffd7dc216b7"
   },
   "mount_sg90_lever_012_066_08.obj": {
     "src": "parts/mesh-obj.js",
@@ -1296,6 +1328,22 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "7f0cff63f649e73f9c5628ff"
   },
+  "rail_m3_040_010_018.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "0dd5a9338bf2e7cf9cca9e40"
+  },
+  "rail_m3_040_010_018.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "f61f9681eb557d220fa50245"
+  },
+  "rail_m3_060_010_010.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "b976c2b84b5ee69b2cc9d4e8"
+  },
+  "rail_m3_060_010_010.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "7ad3b3252c50965d7e9db53a"
+  },
   "rail_side_150_015_008.obj": {
     "src": "parts/mesh-obj.js",
     "key": "89fe576074556ed8f7724102"
@@ -1490,23 +1538,27 @@ const partDescriptions = {
   "handle_100_25_10": "100 x 25 x 10 mm rack handle for the smooth front of frame-s_fan_100_100_10. Mount at 5, 20, 80 and 95 mm from the bottom. With a 90 mm fan pitch, use only the 20 and 80 mm holes.",
   "handle_120_25_10": "120 x 25 x 10 mm front or rear rack handle. Connects blades to frames and protects switches and plugs from impact.",
   "handle_bridge_020_084_032": "Lift bridge with \u00d84 \u00d7 6.8 mm insert seats on 40 mm centers at both faces. The top pair accepts a slotted tray.",
-  "mount_3s_18650_090_070_010": "90 x 70 x 10 mm 3S 18650 battery cradle. Corner walls retain a 77 x 61 mm pack with velcro strap slots. Four M3 holes sit on an 80 x 60 mm Deck2000 grid.",
+  "mount_3s_18650_090_070_010": "90 x 70 x 10 mm cradle for the 76 x 61 mm 3S 18650 holder. Secure it with a strap through the floor slots. Four M3 holes sit on an 80 x 60 mm Deck2000 grid.",
+  "mount_as5600_040_029_053": "AS5600 upright for 30 mm rail spacing. Axis 40 mm above the rails. Integrated spacers on a 17 mm square take four M3 \u00d7 5.7 inserts. Shim equally to adjust the gap.",
   "mount_bearing_opposed_046_040_020": "Opposing bearing support for the tilt joint. Seat a 3 x 13 x 5 mm bearing against the shoulder and retain the outer race. Check the 13.2 mm pocket on a test print.",
   "mount_deck9_side_040_160_019": "Deck 9 side rail. Print two with the flat rim down as in the STL. Turn the left rail 180 degrees for assembly. Use four M3 \u00d7 12 screws per side. Twin sockets on 100 mm centers. The \u00d83.8 \u00d7 5 mm blind seats are too small for M3 \u00d7 5.7 mm inserts. For a sliding clamp, leave the seat empty. The dovetail opens below with a 16 mm bed, 11.6 mm mouth and 1.6 mm latch ledge.",
   "mount_deck9_tray_192_145_03": "Electronics tray with mirrored 3.6 \u00d7 11 mm mounting slots on a 10 mm grid and 40 mm bridge pitch. Print flat with the eight head recesses up, facing the LCD. Use M2.5 \u00d7 6 countersunk screws here, 20 mm female standoffs and M2.5 \u00d7 6 small heads at the boards. Pi 2B, 3B, 4B or 5 on 58 \u00d7 49 mm centres. Dual 18650 V8 on estimated 94.5 \u00d7 33 mm centres. Check your board. Keep the narrow cable notch on the right as seen from the front.",
   "mount_drv8833_030_040_05": "30 x 40 x 5 mm DRV8833 holder. Clamp the bare PCB edges with two M3 bolts and 7 mm OD washers. Use two M3 screws on the strut grid.",
   "mount_esp32_2432s028r_090_070_10": "90 x 70 x 10 mm ESP32-2432S028R mount. Bolt the display to the four posts with M2.5 screws and nuts. Use M3 screws on the two rail rows, 60 mm apart.",
+  "mount_feetech_cradle_050_044_020": "Fixed Feetech ST-3215-C018 cradle. Print flat on the foot. Check case screw spacing before printing. The two rows of three M3 clearance holes sit 40 mm apart.",
+  "mount_feetech_yoke_030_046_040": "Reversible U for two Feetech discs 37.3 mm apart. Print bridge down. Each cheek has four M3 holes on a 14 mm bolt circle. Fit M3 \u00d7 5.7 mm inserts where needed on the bridge.",
   "mount_jack_n20_030_030_064": "30 x 30 x 64 mm GT-style vertical N20 M4x55 leveling jack housing. Two top \u00d84 x 7 mm M3 insert seats bolt directly to a chassis brace.",
   "mount_jgy370_050_056_008": "50 x 56 x 8 mm JGY-370 worm gearmotor plate. Four M3 face holes fit the 33 x 18 mm gearbox pattern; four outer M3 bores sit on a 40 x 40 mm Deck2000 grid.",
   "mount_kcd1_030_040_03": "KCD1-101 rocker switch frame. Print with the flat face down. Snap the switch into the 19.2 x 13.2 mm opening from the flat side. The rear recesses leave 1.4 mm lips for the clips. Use M3 screws on the 10 mm grid.",
   "mount_l76k_040_030_006": "40 x 30 x 6 mm L76K GNSS carrier. Four 3 mm standoffs lift the underside module clear; four corner M3 holes sit on a 30 x 20 mm grid.",
+  "mount_magnet_d6_020_020_05": "Rotating \u00d86 mm magnet carrier. Locate the collar in the \u00d88 mm follower opening. Align the four reliefs over the screw heads and bond to the moving U only. Keep adhesive off the center screw.",
+  "mount_mb102_v3_100_094_021": "Removable MB-102 and V3 carrier. Clamp to a 44 mm span with four horizontal M3 \u00d7 6 screws on 30 mm centers. Tap the four shield posts and two VL53L0X lugs M2.5.",
   "mount_n20_030_030_03": "30 x 30 x 3 mm N20 face mount for both motor versions. Use two M1.6 screws on 9 mm centers and two M3 screws on the 10 mm strut grid. Check screw depth.",
   "mount_n20_angle_030_025_030": "N20 right-angle mount, with or without encoder. Axle 15 mm above base. Print on the shaft face. Fit M3 rail screws on the 10 mm grid first, then two M1.6 face screws at 9 mm pitch. Check screw depth.",
   "mount_n20_corner_043_040_023": "Reversible N20 corner mount with a 20 mm return. Print shaft face down. Two M1.6 screws on 9 mm centers. Use either pair of M3 holes on 10 mm centers. Axle 20 mm above the base and 25 mm from the inside of the return.",
   "mount_ov5647_sg90_040_040_22": "40 x 40 x 22 mm OV5647 pan bracket. Fit four M2 bolts on 28 mm centers. Fasten the slotted foot to an SG90 double horn. Print with the foot down.",
   "mount_ov5647_strut_040_050_06": "40 x 50 x 6 mm OV5647 strut mount. Fit four M2 bolts on 28 mm centers. Use two M3 screws in the 10 mm rail row.",
   "mount_ov5647_yoke_040_053_018": "U-shaped tilt bracket. Use four M2 camera bolts on 28 mm centers or the 30 x 10 mm M3 payload pattern. Fit the double horn at the slotted end and the M3 pivot at the opposite boss.",
-  "mount_pico2_gy521_044_054_05": "Pico 2 and GY-521 bridge. Six pilot holes in raised pads for short nylon screws. Route wires through the windows.",
   "mount_rain_yl83_050_060_022": "50 \u00d7 60 \u00d7 22 mm rain sensor cradle. Bond the MH-RD plate to the 20\u00b0 rails. Mount the comparator separately. Four M3 holes attach the base to the 40 \u00d7 50 mm deck grid.",
   "mount_rds3218_040_030_03": "Flat RDS3218 adapter for either metal U. Use the four inner bores with M2.5 bolts and nuts. The outer rows take M3 screws on the 10 mm grid. Check the kit hole pattern first.",
   "mount_rds3218_angle_050_030_025": "Right-angle RDS3218 adapter for either metal U. Use the four inner bores with M2.5 bolts and nuts. The outer rows take M3 screws on the 10 mm grid. Check the kit hole pattern first.",
@@ -1517,8 +1569,8 @@ const partDescriptions = {
   "mount_sg90_crank_010_077_03": "SG90 drive crank. Double horn slots and a 52 mm pivot radius. Fit the horn to the flat side.",
   "mount_sg90_double_040_040_03": "Double-sided SG90 plate. Two M3 rows on 10 mm centers span two rails 30 mm apart. Install the servo from above with two M2 bolts.",
   "mount_sg90_fork_020_034_042": "SG90 roll fork. Pivot holes on 24 mm centers for parallel links on either cheek.",
-  "mount_sg90_fourbar_020_044_018": "Single-row four-bar SG90 carrier. Output to idler pitch 24 mm. Print on the flat back.",
   "mount_sg90_fourbar_044_044_018": "Two-row four-bar SG90 carrier. Pivot rows on 24 mm centers. Use M2.5 pivot bolts.",
+  "mount_sg90_fourbar_067_054_033": "Paired SG90 carrier. Drive and idler on 24 mm centers. Heat-set four M3 \u00d7 5.7 inserts into the front and rear \u00d84 \u00d7 7 mm sockets. Print upside down with supports.",
   "mount_sg90_lever_012_066_08": "SG90 double horn lever. Three M3 clearance holes on 10 mm centers for a pad, linkage or pushrod. The end boss takes a rubber ring. Print flat with the boss up.",
   "mount_sg90_link_022_080_03": "SG90 articulated link. Attach the slotted end to a double horn. Fit the next servo from the opposite face, 40 mm from the hub to the case center. Print flat.",
   "mount_sg90_pan_090_040_03": "Pan deck for the SG90 double horn. Use two opposite horn holes at equal radii. Attach the tilt stand at X=-35 and the bearing support at X=40.",
@@ -1588,6 +1640,8 @@ const partDescriptions = {
   "plate_switch_080_050_008": "KCD1 end plate. Snap the switch into the relieved opening. Fit two M3 retainers and two vertical 30 \u00d7 10 strips. Each 8 mm retainer pad has two \u00d84 \u00d7 6.8 mm seats on 20 mm centers.",
   "plate_tt_070_150_02": "Reversible TT motor plate for 150 mm frames. Print twice, flat. Vents forward, shaft at Y +38.6 and Z 24.5 above the bottom edge. Use the TT saddle and 150 mm rail.",
   "plate_vent_120_120_10": "120 x 120 x 10 mm ventilation grille. Mount on the outward-facing side of the fan.",
+  "rail_m3_040_010_018": "Raised crossbar. M3 insert seats on both ends and three on top at 10 mm pitch. Print on a 40 \u00d7 18 mm side. Heat-set M3 \u00d7 5.7 mm inserts flush in the required \u00d84 \u00d7 6.8 mm pockets.",
+  "rail_m3_060_010_010": "Solid reversible rail with five \u00d84 \u00d7 6.8 mm seats on 10 mm centers for M3 \u00d7 5.7 mm inserts. Print with holes up.",
   "rail_side_150_015_008": "Side rail for a 2 mm wall. Recessed M3 \u00d7 10 screws span posts 140 mm apart. Three reinforced \u00d84 \u00d7 6.8 mm seats on 40 mm centers open on the flat back.",
   "retainer_m3_030_010_005": "Captive M3 screw cover for the 8 mm pad with two screws on 20 mm centers. Load the center screw and spring before fitting the cover.",
   "strut_holes-a_nut-d_200_10_10": "200 x 10 x 10 mm double-groove strut. Press-fit two 3 mm outer enclosure panels, one in each opposing groove. 3.8 mm holes for M3 heat-set inserts at every position along the strut. For enclosure frames and mechanical supports. Compatible with 10 x 10 mm aluminium-struts.",

@@ -36,6 +36,16 @@ for (const item of equipment) {
 assert.ok(hosts.length && devices.length);
 assert.equal(devices.find(d=>d.id==='electronics_hw069_tm1637').facetName,'Emitter');
 const ampId='electronics_hw104_pam8403';
+const angleId='electronics_as5600';
+const angleSensor=devices.find(d=>d.id===angleId);
+const jointServo=devices.find(d=>d.id==='motor_rds3218');
+const busServoId='motor_feetech_st3215_c018';
+assert.equal(devices.find(d=>d.id===busServoId).facetName,jointServo.facetName);
+assert.equal(angleSensor.facetName,'Sensors');
+assert.deepEqual(references[angleId].placement.holes,[[-8.5,-8.5],[-8.5,8.5],[8.5,-8.5],[8.5,8.5]]);
+for (const [item,mate] of [[angleSensor,jointServo],[jointServo,angleSensor]]) {
+  assert.ok(item.links.some(([label,url])=>label.includes(mate.name) && url===mate.href),item.id);
+}
 const gy521Id='electronics_mpu6050_gy521_compact';
 assert.equal(devices.find(d=>d.id===gy521Id).facetName,'Sensors');
 assert.equal(devices.filter(d=>d.name.includes('GY-521')).length,1);
@@ -90,6 +100,23 @@ for (const {id,wiring} of devices) {
     }
     // Catch drift between the illustrated GPIO contacts and the text guide.
     const table = JSON.stringify(plan.blocks || []);
+    if (id===busServoId) {
+      const h=host.wiring;
+      assert.equal(pages.length,3,key);
+      assert.equal(plan.baud,h.nano || h.esp8266 ? 38400 : 1000000,key);
+      assert.ok(table.includes('12 V DC') && table.includes('5264-3P'),key);
+      const expected=[
+        h.pi ? [['host','USB']] : [[h.tx,'RX'],[h.rx,'TX'],[h.g,'GND']],
+        [['+','DC +'],['−','DC −']],
+        [['bus0',1],['bus1',2],['bus2',3]]
+      ];
+      pages.forEach(({left,right,paths},i)=>{
+        assert.equal(paths.length,expected[i].length,key);
+        for(const [a,b] of expected[i]) {
+          assert.ok(paths.some(p=>p.from===left.pins[a] && p.to===right.pins[b]),key+' '+a+' → '+b);
+        }
+      });
+    }
     for (const field of ['a','b','c','d','sda','scl','g','v','five','dcInput','tx','rx']) {
       const pin = host.wiring[field];
       if (!pin || !table.includes('"'+pin+'"')) continue;
@@ -132,7 +159,7 @@ for (const {id,wiring} of devices) {
       if (usesPlayer) assert.ok(code.includes('Serial1.begin(9600, SERIAL_8N1, 4, 5)'),key);
     }
     if (host===bare) {
-      if (/^electronics_(18650_|usb_a_|usb_c_pd_trigger_dip|tp4056|mt3608|d24v50f5|3s_18650_bms)/.test(id)) assert.ok(plan.reason,key);
+      if (/^electronics_(18650_|usb_a_|usb_c_pd_trigger_dip|tp4056|mt3608|d24v50f5|3s_18650_holder)/.test(id)) assert.ok(plan.reason,key);
       if (!plan.reason) {
         assert.match(plan.supply,/3\.3 V.*500 mA/,key);
         assert.doesNotMatch(JSON.stringify(plan),/\bD[0-8]\b/,key);
@@ -163,7 +190,7 @@ for (const {id,wiring} of devices) {
       if (id==='electronics_hc_sr04' || id===gy521Id) {
         assert.ok(table.includes('VU · USB 5 V') && plan.steps.some(s=>s.includes('verify about 5 V')),key);
       }
-      if (['electronics_mt3608','electronics_lm2596','electronics_d24v50f5','electronics_3s_18650_bms','electronics_usb_c_pd_trigger_dip'].includes(id)) {
+      if (['electronics_mt3608','electronics_lm2596','electronics_d24v50f5','electronics_3s_18650_holder','electronics_usb_c_pd_trigger_dip'].includes(id)) {
         assert.ok(table.includes('VIN · 5 V in') && !table.includes('VU · USB 5 V'),key);
       }
       if (usesPlayer) assert.ok(plan.example.code.includes('player(D6, D5)'),key);
@@ -171,16 +198,39 @@ for (const {id,wiring} of devices) {
         assert.ok(plan.example.code.includes('Wire.begin(D2, D1)'),key);
       }
     }
-    if (id==='electronics_3s_18650_bms') {
+    if (id==='electronics_d24v50f5') {
+      const holder=devices.find(d=>d.id==='electronics_3s_18650_holder');
+      assert.deepEqual(plan,holder.wiring.connect(host.wiring),key+' shared 3S plan');
+      const bench=wiring.connect(host.wiring,'bench');
+      assert.equal(bench.reason,plan.reason,key);
+      if (!bench.reason) {
+        const benchPages=diagrams.build(id,host.wiring,wiring,bench);
+        assert.equal(benchPages[0].left.name,'12 V DC',key);
+        assert.equal(benchPages[0].right.name,wiring.name,key);
+        assert.equal(benchPages.length,pages.length-1,key);
+        assert.equal(pages[0].right.name,holder.wiring.name,key);
+        assert.equal(pages[1].right.name,wiring.name,key);
+      }
+    }
+    if (id==='electronics_3s_18650_holder') {
       const h=host.wiring;
       assert.equal(!!plan.reason,!!(h.bare || (h.pi && h.amps===5)),key);
       if (!plan.reason) {
-        const [pack,meter,load]=pages;
-        assert.equal(pack.right.name,'D24V50F5',key);
-        assert.equal(meter.right,pack.right,key);
-        assert.equal(load.right,pack.right,key);
-        assert.ok(pack.paths.some(w=>w.from===pack.left.pins['P+'] && w.to===pack.right.pins.VIN),key);
-        assert.ok(pack.paths.some(w=>w.from===pack.left.pins['P−'] && w.to===pack.right.pins['GND in']),key);
+        const [check,protection,meter,load]=pages;
+        assert.equal(check.left.name,'V DC',key);
+        assert.equal(check.right.name,wiring.name,key);
+        assert.match(wiring.summary,/12\.6 V.*No BMS/,key);
+        for (const [pin,label] of [['+','Red +'],['−','Black −']]) {
+          assert.ok(check.paths.some(w=>w.from===check.left.pins[pin] && w.to.label===label),key);
+          assert.ok(plan.blocks[0].rows.some(row=>row[0]===label),key);
+        }
+        assert.ok(pages.slice(1).every(p=>p.left.name!==wiring.name && p.right.name!==wiring.name),key);
+        assert.equal(protection.left.name,'3S BMS output',key);
+        assert.equal(protection.right.name,'D24V50F5',key);
+        assert.equal(meter.right,protection.right,key);
+        assert.equal(load.right,protection.right,key);
+        assert.ok(protection.paths.some(w=>w.from===protection.left.pins['P+'] && w.component==='Fuse' && w.to===protection.right.pins.VIN),key);
+        assert.ok(protection.paths.some(w=>w.from===protection.left.pins['P−'] && w.to===protection.right.pins['GND in']),key);
       }
     }
     if (id==='electronics_l76k_gnss') {
@@ -406,6 +456,17 @@ for (const {id,wiring} of devices) {
       assert.ok(diagrams.render(first,0,pages.length).includes('GND → AD0'),key);
       assert.ok(plan.blocks[0].rows.some(([a,b])=>a==='AD0' && b==='GND'),key);
       for (const token of ['0x68','0x6B','0x1B','0x43','131']) assert.ok(plan.example.code.includes(token),key);
+    }
+    if (id===angleId) {
+      const h=host.wiring, signals=pages.at(-1);
+      assert.equal(pages.length,h.nano?4:1,key);
+      assert.deepEqual(Object.keys(signals.right.pins),references[id].placement.pins.map(p=>p.name),key);
+      for (const [page,src,pad] of [[pages[0],h.v,'VCC'],[pages[0],h.g,'GND'],[pages[0],h.g,'DIR'],
+          [signals,h.nano?'LV1':h.sda,'SDA'],[signals,h.nano?'LV2':h.scl,'SCL']]) {
+        assert.ok(page.paths.some(w=>w.from===page.left.pins[src] && w.to===page.right.pins[pad]),key+' '+pad);
+        assert.ok(plan.blocks.some(b=>b.rows.some(r=>r.includes(src) && r.includes(pad))),key+' table '+pad);
+      }
+      for (const token of ['0x36','0x0B','0x0C','0x1A','4096']) assert.ok(plan.example.code.includes(token),key);
     }
     if (id==='electronics_ads1115') {
       assert.equal(pages.length,host===nano?5:2,key);

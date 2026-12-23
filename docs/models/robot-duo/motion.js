@@ -1,4 +1,4 @@
-// Two parallel links per stage keep both carriers parallel to the bridge.
+// Two parallel links per stage keep both carriers parallel to the hip frame.
 // Positive roll about Y shifts the hips toward the right support foot.
 function duoGait(phase, scale, correction) {
   const t = 2*(phase-Math.floor(phase));

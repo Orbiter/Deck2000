@@ -446,12 +446,15 @@ function mountLibrary(catalogs) {
       }
       add(groups.get(group),'option',entry.name).value = entry.id;
     }
+    let input = new URLSearchParams(location.hash.slice(1)).get('input');
     const plan = add(section,'div',null,'connection');
     plan.setAttribute('aria-live','polite');
     function setMode(open) {
       active=open;
       const params = new URLSearchParams(location.hash.slice(1));
       params.set('connect',select.value);
+      if (input) params.set('input',input);
+      else params.delete('input');
       if(open) params.delete('preview');
       else params.set('preview','3d');
       history.replaceState(history.state,'','#'+params);
@@ -460,7 +463,9 @@ function mountLibrary(catalogs) {
       const other = choices.find(entry=>entry.id===select.value);
       const host = hostView ? item.wiring : other.wiring;
       const device = hostView ? other.wiring : item.wiring;
-      const connection=device.connect(host);
+      const inputs = device.inputs;
+      if (!inputs || !Object.hasOwn(inputs,input)) input = inputs && Object.keys(inputs)[0];
+      const connection=device.connect(host,input);
       const {blocks,steps,caution,reason,supply:powerInput,example,docs=[]} = connection;
       el.querySelectorAll('.circuit,.circuit-tabs').forEach(node=>node.remove());
       plan.replaceChildren();
@@ -470,8 +475,19 @@ function mountLibrary(catalogs) {
         add(plan,'p',reason,'caution');
       } else {
         const id=hostView ? other.id : item.id;
+        if (inputs) {
+          const source = add(add(plan,'label','Power source'),'select');
+          for (const [key,name] of Object.entries(inputs)) add(source,'option',name).value=key;
+          source.value=input;
+          source.onchange=()=>{
+            input=source.value;
+            setMode(true);
+            render();
+            plan.querySelector('select').focus({preventScroll:true});
+          };
+        }
         const pages=WiringDiagrams.build(id,host,device,connection);
-        showDrawings(el,pages,id+'-'+(hostView?item.id:other.id),active,setMode);
+        showDrawings(el,pages,id+'-'+(hostView?item.id:other.id)+(input?'-'+input:''),active,setMode);
         const open=add(plan,'button','View wiring diagram'+(pages.length>1?' · '+pages.length+' steps':''),'btn show-circuit');
         open.onclick=()=>el.querySelector('.circuit-tabs button:last-child').click();
         const supply = add(plan,'p',null,'supply');
@@ -504,7 +520,7 @@ function mountLibrary(catalogs) {
         }
       }
       const links = add(plan,'div',null,'references');
-      add(links,'a','View '+other.name).href = other.href+'&connect='+item.id;
+      add(links,'a','View '+other.name).href = other.href+'&connect='+item.id+(input?'&input='+input:'');
       for (const [text,url] of [...host.docs,...docs]) {
         const link = add(links,'a',text);
         link.href = url;
@@ -517,6 +533,7 @@ function mountLibrary(catalogs) {
     select.value = [selected,initial,choices[0].id].find(id=>choices.some(entry=>entry.id===id));
     if(new URLSearchParams(location.hash.slice(1)).get('preview')==='3d') active=false;
     select.onchange = () => {
+      if (hostView) input=null;
       setMode(true);
       render();
     };
@@ -580,6 +597,13 @@ function mountLibrary(catalogs) {
     lidarButtons?.('both');
   }
 
+  const animations = {
+    'robot-stride':{label:'Walk',motion:strideMotion,period:1600,ramp:450},
+    'robot-duo':{label:'Walk',motion:duoMotion,period:3200,ramp:800},
+    'feetech-st3215':{label:'Swing',motion:feetechJointMotion,period:3600},
+    'robot-twin-gripper':{label:'Grip',motion:twinGripperMotion,period:3200}
+  };
+
   function createCard(item, index) {
     const el = $('#row').content.firstElementChild.cloneNode(true);
     el.querySelector('h2 button').textContent = item.name;
@@ -627,18 +651,26 @@ function mountLibrary(catalogs) {
     }
     if (related.childElementCount) el.querySelector('.note').after(related);
     const panel = el.querySelector('.panel');
+    if (item.files.obj?.discs) {
+      const options = add(el.querySelector('.details'),'div',null,'instrument disc-controls');
+      options.setAttribute('role','group');
+      options.setAttribute('aria-label','Servo preview');
+      add(options,'button','Show rear','flip-servo').disabled = true;
+      add(options,'button','Hide discs','hide-discs').disabled = true;
+    }
+    const animation = animations[item.id];
     if (item.assembly) {
       const tools = $('#assembly-views').content.firstElementChild.cloneNode(true);
       const lid = tools.querySelector('.lid-toggle');
       const {cover} = item.files.json;
       if (cover) lid.textContent = 'Open ' + cover.label;
       else lid.remove();
-      if (item.id === 'robot-stride' || item.id === 'robot-duo') {
-        const walk = document.createElement('button');
-        walk.className = 'btn walk-toggle';
-        walk.textContent = 'Walk';
-        walk.setAttribute('aria-pressed','false');
-        tools.prepend(walk);
+      if (animation) {
+        const play = document.createElement('button');
+        play.className = 'btn motion-toggle '+animation.label.toLowerCase()+'-toggle';
+        play.textContent = animation.label;
+        play.setAttribute('aria-pressed','false');
+        tools.prepend(play);
       }
       panel.append(tools);
     }
@@ -662,11 +694,11 @@ function mountLibrary(catalogs) {
     const copy = $('.filters .copy-link').cloneNode(true);
     copy.onclick = copyLink;
     panel.append(copy);
-    const view = DeckViewer.create(panel, (file,text) => setupComment(el,file,text), download);
+    const view = DeckViewer.create(panel, (file,text) => setupComment(el,file,text), download, animation);
     const row = {el, item, view};
-    const add = el.querySelector('.insert-item');
-    add.setAttribute('aria-label','Add ' + item.name);
-    add.onclick = () => picker.add(item);
+    const insert = el.querySelector('.insert-item');
+    insert.setAttribute('aria-label','Add ' + item.name);
+    insert.onclick = () => picker.add(item);
     if (item.bill) row.highlight = addPartsList(el, item.bill);
     if (item.blank) instrumentSelector(row);
     if (item.assembly) {

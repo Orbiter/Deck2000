@@ -6,7 +6,9 @@ from manifold3d import Manifold as Solid
 from pcb import box, cyl, rounded
 from robot_joints import SERVO, HORN, horn_cut, sg90_opening
 from variant_mesh import DOCS, save_obj, save_stl
-from duo_layout import ANKLE, ARM, FOOT, HIP, IMU, KNEE, MODEL, PICO, ROD, TRAY, register
+from duo_layout import (ANKLE, ARM, BREADBOARD, DECK, FOOT, HIP, IMU, KNEE, MODEL,
+                        PICO, ROD, SENSOR, SHIELD, SHIELD_HOLES, HEADER,
+                        PICO_X, IMU_X, IMU_Y, IMU_PAD, register)
 
 INK, CREAM, ORANGE, METAL = '#263345', '#fff1cb', '#ff651c', '#8392a5'
 LENGTH = 52
@@ -26,7 +28,7 @@ def link(driven):
 def carrier(two):
     # Local X points up. Turning the part about vertical swaps front and
     # rear drive positions, so both sides can use an identical print.
-    plate = rounded(0,0,-1.5,20,44,3,3)
+    plate = rounded(0,0,-1.5,20,44 if two else 44.4,3,3)
     if two:
         plate += rounded(12,-5.2,-1.5,44,24,3,4)
         plate += rounded(24,-4.8,-1.5,20,34,3,4)
@@ -71,27 +73,51 @@ def sole():
     return pad+back
 
 
-def bridge():
-    plate = rounded(0,0,0,44,54,2.2,4)
-    for x in (-7,7):
-        plate -= rounded(x,0,-1,9,38,5,3)
-    # Pico rotated 90 degrees, IMU X points right and Y aft.
-    for x,y,r in [(x,y,.85) for x in (-15.7,-4.3) for y in (-23.5,23.5)] + [
-                    (16.15,y,1.25) for y in (-7.62,7.62)]:
-        plate += cyl(x,y,2.2,2.9,2.8)
-        plate -= cyl(x,y,-1,r,7)
-    return plate
+def hip_frame():
+    # One rigid pair. Keep the top of the servo windows at least 3.6 mm
+    # below the ties and leave the center open for access to both motors.
+    frame = Solid()
+    for side in (-1,1):
+        frame += carrier(False).rotate((0,-90,90+90*side)).translate((side*17,-side*4.8,0))
+        frame += rounded(side*17,0,9,4,43,5,1.5)
+    for side in (-1,1):
+        frame += rounded(0,side*17,10,38,8,3,1.5)
+        for x in (-15,15):
+            frame += box(x,side*17.5,11,8,9,12)
+            frame -= cyl(0,0,0,2,8).rotate((side*90,0,0)).translate((x,side*23,16))
+    return frame
+
+
+def expansion():
+    # The underside is 13 mm above the old plate tops. M3 clamp faces
+    # sit at Y ±22 in hip coordinates, 6 mm aft of the deck center.
+    frame = rounded(0,-15,13,82,64,3,4) - rounded(0,-15,12,74,54,5,3)
+    frame += rounded(0,29,13,100,36,3,4) - rounded(0,29,12,85,28,5,3)
+    for x,y in SHIELD_HOLES:
+        frame += cyl(x,y,16,2.1,5)
+        frame -= cyl(x,y,12,1.025,10)
+    for side in (-1,1):
+        x = side*15
+        frame += box(x,0,13,5,90,3)
+        for end in (-1,1):
+            y = 6+end*23.5
+            frame += box(x,y,0,8,3,13)
+            frame -= cyl(0,0,-3,1.8,6).rotate((90,0,0)).translate((x,y,6))
+        # A shallow tapped lug on either side of the cable notch.
+        frame += rounded(side*10,-44.7,10,5.8,4.6,11,1)
+        frame -= cyl(0,0,0,1.025,6).rotate((-90,0,0)).translate((side*10,-48,16))
+    return frame - box(0,-45,9,14,7,13)
 
 
 def prints():
     return {
-        HIP:(carrier(False),'Single-row four-bar SG90 carrier. Output to idler pitch 24 mm. Print on the flat back.'),
+        HIP:(hip_frame(),'Paired SG90 carrier. Drive and idler on 24 mm centers. Heat-set four M3 × 5.7 inserts into the front and rear Ø4 × 7 mm sockets. Print upside down with supports.'),
         KNEE:(carrier(True),'Two-row four-bar SG90 carrier. Pivot rows on 24 mm centers. Use M2.5 pivot bolts.'),
         ARM:(link(True),'SG90 drive crank. Double horn slots and a 52 mm pivot radius. Fit the horn to the flat side.'),
         ROD:(link(False),'Lightweight parallel link. Two M2.5 pivots on 52 mm centers. Use in pairs with a matching crank.'),
         ANKLE:(fork(),'SG90 roll fork. Pivot holes on 24 mm centers for parallel links on either cheek.'),
         FOOT:(sole(),'Open sole with a horizontal SG90 double horn seat. Print sole down. Bond thin rubber strips under the perimeter.'),
-        TRAY:(bridge(),'Pico 2 and GY-521 bridge. Six pilot holes in raised pads for short nylon screws. Route wires through the windows.')
+        DECK:(expansion(),'Removable MB-102 and V3 carrier. Clamp to a 44 mm span with four horizontal M3 × 6 screws on 30 mm centers. Tap the four shield posts and two VL53L0X lugs M2.5.')
     }
 
 
@@ -100,7 +126,7 @@ def model():
 
     def add(key,asset,xyz,rot=(0,0,0),color=None):
         data = dict(id=key,position=[round(v,6) for v in xyz],rotation=[round(v,6) for v in rot])
-        data['part' if asset in (HIP,KNEE,ARM,ROD,ANKLE,FOOT,TRAY) else 'helper'] = asset
+        data['part' if asset in (HIP,KNEE,ARM,ROD,ANKLE,FOOT,DECK) else 'helper'] = asset
         if color:
             data['color'] = color
         items.append(data)
@@ -109,16 +135,41 @@ def model():
     offset = -LENGTH*sin(angle)
     low = 48+DROP
     high = low+24+DROP
-    add('bridge',TRAY,(0,0,high+12.5),color=INK)
-    add('pico',PICO,(-10,-.65,high+16.91),(0,0,90))
-    add('imu',IMU,(11,0,high+16.555),(0,0,90))
+    add('hips',HIP,(0,0,high+6.5),color=INK)
+    deck_y, bed = -6, high+26
+    add('expansion',DECK,(0,deck_y,bed-5.5),color=INK)
+    board_y = deck_y-15
+    add('breadboard',BREADBOARD,(0,board_y,bed+4.5),(0,0,90))
+    add('pico',PICO,(PICO_X,board_y,bed+9+HEADER+1.91))
+    add('imu',IMU,(IMU_X,board_y+IMU_Y,bed+9+HEADER+IMU_PAD+1.555))
+    # Model only the exposed header and the tip in the socket mouth.
+    header_z = bed+9+HEADER/2+1
+    for side,dy in [('front',-8.89),('rear',8.89)]:
+        add('pico-'+side,'electronics_header_1x20',(PICO_X+.65,board_y+dy,header_z))
+    add('imu-header','electronics_header_1x8',(IMU_X,board_y+IMU_Y+6.72,header_z))
+    add('battery',SHIELD,(-4,deck_y+29,bed+12))
+    add('range',SENSOR,(0,deck_y-47.78,bed),(90,0,0))
+    # Under-head faces rest on the 1.6 mm shield PCB and the 1.66 mm
+    # plated sensor pads. The screw mesh extends along local +Z.
+    inset = (6-2.5)/2
+    for i,(x,y) in enumerate(SHIELD_HOLES):
+        add(f'battery-bolt-{i}', 'screw_m2p5_06_small', (x,deck_y+y,bed+5+1.6-inset),(180,0,0))
+    for side,x in [('left',-10),('right',10)]:
+        add('range-bolt-'+side, 'screw_m2p5_06_small', (x,deck_y-47-1.66+inset,bed),(-90,0,0))
+    joints = []
+    for end in ('front','rear'):
+        for side in ('left','right'):
+            port = end+'-'+side
+            joints.append(dict(id='deck-'+port,kind='insertScrew',
+                               through=dict(instance='expansion',port=port),
+                               seat=dict(instance='hips',port=port),
+                               insert='insert_m3_5p7',screw='screw_m3_06'))
     for label,s in [('left',-1),('right',1)]:
         def put(name,asset,x,y,z,rot=(0,0,0),color=None):
             add(label+'-'+name,asset,(s*x,y,z),rot,color)
 
         # Carrier X points up, Y runs along the row of parallel pivots.
         mount = (0,-90,90+90*s)
-        put('hip',HIP,24.5,-s*4.8,high,mount,INK)
         put('knee',KNEE,24.5,offset-s*4.8,low+12,mount,INK)
         put('fork',ANKLE,23.5,0,32,color=INK)
         put('roll',SERVO,23.5,-4,26.2,(-90,0,0))
@@ -141,8 +192,8 @@ def model():
                     y+s*sign*12,z,(0,-90*s,0),METAL)
     return {'$schema':'../../../tools/model.schema.json','version':1,'id':MODEL,'units':'mm',
             'name':'DUO · Parallel-link biped',
-            'description':'Two stacked parallelograms per leg keep the ankle forks parallel to the hip bridge. Six 9 g SG90 servos drive stride, lift and lateral balance. Onboard Pico 2 and GY-521 IMU with tethered power. Walk shows the nominal gait. Prototype for supported testing.',
-            'instances':items}
+            'description':'Six 9 g servos drive two parallel-link legs. Open deck lifts the complete electronics module off the paired hip carrier. Release two M3 × 6 screws at each end. The Pico 2 and GY-521 plug into the MB-102, with the V3 shield behind and VL53L0X facing forward. Use a separate servo supply. Walk previews the nominal gait for supported testing.',
+            'instances':items,'mechanics':dict(version=1,joints=joints)}
 
 
 if __name__ == '__main__':
@@ -157,6 +208,6 @@ if __name__ == '__main__':
     (folder/'model.json').write_text(json.dumps(model(),ensure_ascii=False,indent=2)+'\n')
     path = DOCS/'helpers/library.json'
     entries = json.loads(path.read_text())
-    for key in (SERVO,HORN,IMU,PICO):
-        register(key,entries[key]['placement'])
+    for key in (SERVO,HORN,IMU,PICO,SHIELD,BREADBOARD,SENSOR):
+        register(key,entries[key].setdefault('placement',{}))
     path.write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n')

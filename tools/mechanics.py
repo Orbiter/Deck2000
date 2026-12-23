@@ -114,7 +114,9 @@ def audit(data, docs, helpers):
                         part.get('minWall',0) <= spec.get('wallThickness',0), f'{name} incompatible insert')
     count = 0
     for name, groups in data['parts'].items():
-        lines = (docs/'parts'/(name+'.obj')).read_text().splitlines()
+        require(name not in helpers or not (docs/'parts'/(name+'.obj')).exists(), f'Ambiguous port owner {name}')
+        folder = 'helpers' if name in helpers else 'parts'
+        lines = (docs/folder/(name+'.obj')).read_text().splitlines()
         vertices = [list(map(float, s.split()[1:4])) for s in lines if s.startswith('v ')]
         center = [(min(a)+max(a))/2 for a in zip(*vertices)]
         vertices = [[x-c for x,c in zip(v,center)] for v in vertices]

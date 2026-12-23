@@ -4,65 +4,233 @@
   "id": "robot-duo",
   "units": "mm",
   "name": "DUO · Parallel-link biped",
-  "description": "Two stacked parallelograms per leg keep the ankle forks parallel to the hip bridge. Six 9 g SG90 servos drive stride, lift and lateral balance. Onboard Pico 2 and GY-521 IMU with tethered power. Walk shows the nominal gait. Prototype for supported testing.",
+  "description": "Six 9 g servos drive two parallel-link legs. Open deck lifts the complete electronics module off the paired hip carrier. Release two M3 × 6 screws at each end. The Pico 2 and GY-521 plug into the MB-102, with the V3 shield behind and VL53L0X facing forward. Use a separate servo supply. Walk previews the nominal gait for supported testing.",
   "instances": [
     {
-      "id": "bridge",
+      "id": "hips",
       "position": [
         0,
         0,
-        176.5
+        170.5
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "part": "mount_pico2_gy521_044_054_05",
+      "part": "mount_sg90_fourbar_067_054_033",
       "color": "#263345"
     },
     {
-      "id": "pico",
+      "id": "expansion",
       "position": [
-        -10,
-        -0.65,
-        180.91
+        0,
+        -6,
+        184.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "part": "mount_mb102_v3_100_094_021",
+      "color": "#263345"
+    },
+    {
+      "id": "breadboard",
+      "position": [
+        0,
+        -21,
+        194.5
       ],
       "rotation": [
         0,
         0,
         90
+      ],
+      "helper": "electronics_mb102_breadboard"
+    },
+    {
+      "id": "pico",
+      "position": [
+        -13.35,
+        -21,
+        203.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
       ],
       "helper": "electronics_raspberry_pi_pico2"
     },
     {
       "id": "imu",
       "position": [
-        11,
-        0,
-        180.555
+        25.4,
+        -23.91,
+        203.124
       ],
       "rotation": [
         0,
         0,
-        90
+        0
       ],
       "helper": "electronics_mpu6050_gy521_compact"
     },
     {
-      "id": "left-hip",
+      "id": "pico-front",
       "position": [
-        -24.5,
-        4.8,
-        164
+        -12.7,
+        -29.89,
+        201.27
       ],
       "rotation": [
         0,
-        -90,
+        0,
         0
       ],
-      "part": "mount_sg90_fourbar_020_044_018",
-      "color": "#263345"
+      "helper": "electronics_header_1x20"
+    },
+    {
+      "id": "pico-rear",
+      "position": [
+        -12.7,
+        -12.11,
+        201.27
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "electronics_header_1x20"
+    },
+    {
+      "id": "imu-header",
+      "position": [
+        25.4,
+        -17.19,
+        201.27
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "electronics_header_1x8"
+    },
+    {
+      "id": "battery",
+      "position": [
+        -4,
+        23,
+        202
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "helper": "electronics_18650_battery_shield_v3"
+    },
+    {
+      "id": "range",
+      "position": [
+        0,
+        -53.78,
+        190
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "helper": "electronics_vl53l0x"
+    },
+    {
+      "id": "battery-bolt-0",
+      "position": [
+        -46.25,
+        10.3,
+        194.85
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "helper": "screw_m2p5_06_small"
+    },
+    {
+      "id": "battery-bolt-1",
+      "position": [
+        -46.25,
+        35.7,
+        194.85
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "helper": "screw_m2p5_06_small"
+    },
+    {
+      "id": "battery-bolt-2",
+      "position": [
+        46.25,
+        10.3,
+        194.85
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "helper": "screw_m2p5_06_small"
+    },
+    {
+      "id": "battery-bolt-3",
+      "position": [
+        46.25,
+        35.7,
+        194.85
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "helper": "screw_m2p5_06_small"
+    },
+    {
+      "id": "range-bolt-left",
+      "position": [
+        -10,
+        -52.91,
+        190
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "screw_m2p5_06_small"
+    },
+    {
+      "id": "range-bolt-right",
+      "position": [
+        10,
+        -52.91,
+        190
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "helper": "screw_m2p5_06_small"
     },
     {
       "id": "left-knee",
@@ -434,21 +602,6 @@
       "color": "#8392a5"
     },
     {
-      "id": "right-hip",
-      "position": [
-        24.5,
-        -4.8,
-        164
-      ],
-      "rotation": [
-        0,
-        -90,
-        180
-      ],
-      "part": "mount_sg90_fourbar_020_044_018",
-      "color": "#263345"
-    },
-    {
       "id": "right-knee",
       "position": [
         24.5,
@@ -817,5 +970,66 @@
       "helper": "nut_m2p5_02",
       "color": "#8392a5"
     }
-  ]
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "deck-front-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "expansion",
+          "port": "front-left"
+        },
+        "seat": {
+          "instance": "hips",
+          "port": "front-left"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "deck-front-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "expansion",
+          "port": "front-right"
+        },
+        "seat": {
+          "instance": "hips",
+          "port": "front-right"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "deck-rear-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "expansion",
+          "port": "rear-left"
+        },
+        "seat": {
+          "instance": "hips",
+          "port": "rear-left"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "deck-rear-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "expansion",
+          "port": "rear-right"
+        },
+        "seat": {
+          "instance": "hips",
+          "port": "rear-right"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
 }

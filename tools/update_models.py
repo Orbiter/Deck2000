@@ -163,6 +163,16 @@ def read_helpers(folder, geometry):
         if group not in ("controllers", "displays", "power", "connector"):
             group = "boards" if key.startswith("electronics_") else "hardware"
         entry["obj"] = geometry.add((folder / f"{key}.obj").read_bytes(), group)
+        # A kit download combines the helpers that the editor places separately.
+        companion = entry.get("placement", {}).get("companion")
+        if companion is not None:
+            check_fields(companion, key + ".companion", {"helper", "position", "rotation"})
+            check_id(companion["helper"], key + ".companion.helper")
+            if companion["helper"] == key or companion["helper"] not in helpers:
+                raise ValueError(f"{key} needs a separate companion helper")
+            for field in ("position", "rotation"):
+                check_vector(companion[field], key + ".companion." + field)
+            entry["kitObj"] = geometry.add((folder / "kits" / f"{key}.obj").read_bytes(), group)
         # Assemblies and fit checks use the nominal envelope. Only load the
         # higher resolution thread mesh when viewing standalone hardware.
         detail = folder / "details" / f"{key}.obj"

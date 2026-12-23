@@ -41,7 +41,8 @@ def sample(bus):
     ax, ay, az, _, gx, gy, gz = unpack('>7h', bus.readfrom_mem(ADDRESS, 0x3b, 14))
     if not 8192**2 < ax*ax+ay*ay+az*az < 24576**2 or az <= 0:
         raise ValueError('Invalid gravity vector')
-    return degrees(atan2(-ax, az)), degrees(atan2(ay, az)), gy/131
+    # Header in F22–F29. Marked X points forward (−Y), Y points right (+X).
+    return degrees(atan2(-ay, az)), degrees(atan2(-ax, az)), -gx/131
 
 
 def calibrate(bus, sleep_ms):
@@ -63,8 +64,8 @@ def calibrate(bus, sleep_ms):
 def feedback(bus, roll, bias, dt, goal, goal_rate):
     if not 0 < dt <= .06:
         raise ValueError('Control deadline missed')
-    measured, pitch, gy = sample(bus)
-    rate = gy-bias
+    measured, pitch, rate = sample(bus)
+    rate -= bias
     # Combine short-term gyro integration and slow gravity correction.
     alpha = .35/(.35+dt)
     roll = alpha*(roll+rate*dt)+(1-alpha)*measured

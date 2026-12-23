@@ -14,9 +14,19 @@ the supplier's reference assembly. Its internal name mentions RDS3115,
 so confirm the hole pattern on your specific RDS3218 before fabrication.
 https://cdn.shopify.com/s/files/1/0673/6848/5000/files/RDS3218.stp?v=1768825767
 
-The straight assembly spans 64 x 55.6 x 20 mm. The output disc is shown
-on +Y and the follower on -Y. Disc faces, fasteners, case seams, cable
-exit and bend radii are illustrative. No spline tooth geometry, cable run,
-internal transmission, mechanical stops or verified load capacity is
-represented. The printable adapters use 10 mm centers with clearance for
+The supplied dimensioned kit photos and specification table inform the
+brackets, 19.5 mm discs, screw details, lead colors and PWM variants.
+kits/motor_rds3218.obj combines the two independently placed helpers in
+the straight pose. The nominal span is 64 x 55.6 x 20 mm excluding screw
+heads and leads. The case measures 40 x 40 x 20 mm. The fixed U is 44.5 mm
+wide and 27 mm long. The moving U is 55.6 mm wide and extends 27 mm
+from pivot to mounting face (37 mm including the rounded end). At the
+same pivot, a 31.5 mm bracket would shorten the straight kit by 5.5 mm.
+Check this dimension on your kit before fabricating the linkage.
+
+The output disc is shown on +Y and the follower on -Y. Disc faces,
+fasteners, case seams, cable exit and bend radii are illustrative.
+No spline tooth geometry, cable run, internal transmission, mechanical
+stops or verified load capacity is represented.
+The printable adapters use 10 mm centers with clearance for
 the approximately 9.9 mm square center pattern on both purchased brackets.

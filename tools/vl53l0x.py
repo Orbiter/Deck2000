@@ -1,6 +1,7 @@
 """Generate the purple VL53L0X V2 breakout and rail mount with manifold3d 4.0.0."""
 from collections import defaultdict
 import json
+from duo_layout import register as register_duo
 from chick_layout import register as register_chick
 
 from manifold3d import CrossSection, Manifold as Solid
@@ -121,6 +122,7 @@ def register_tile(placement):
                              dict(mount=TILE,mountSeat=[0,0,1.5],label='40 × 20 grille position')],
                      mountModels=['rat01','rat01-pack'])
     register_chick(ID, placement)
+    register_duo(ID, placement)
 
 
 def publish_tile():

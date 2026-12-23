@@ -147,6 +147,22 @@ const DeckWiring = (() => {
   }
   const i2c = 'Use one set of suitable bus pull-ups to 3.3 V. Check the breakout for built-in resistors before adding any. Use 7-bit addresses.';
   const devices = {};
+  for (const n of [8,20]) {
+    devices['electronics_header_1x'+n] = {
+      name:'1 × '+n+' header',type:'Passive · 2.54 mm pitch',
+      summary:'Each pin passes straight through. Adjacent pins are independent. DUO uses two 20-pin strips for the Pico 2 and one 8-pin strip for the GY-521.',
+      connect:h=>h.bare ? unsupported('Test the loose strip with a meter. The bare ESP-12E has castellated pads and needs a breakout for jumper leads.') : ({
+        caution:'Unpowered continuity test only. Disconnect USB, batteries and all other supplies. Use an empty strip before soldering.',
+        blocks:[block(h.name,'Header',ground(h.g,'Pin 1'))],
+        steps:[
+          'With the board disconnected, clip a jumper from the indicated ground to the long end of pin 1. Use a breakout lead if needed.',
+          'Check continuity between board ground and the short end of pin 1. The meter should beep only on pin 1. Move the jumper to test each remaining pin separately.',
+          'Remove the jumper. Match the hole pitch and strip length to the board. Solder short ends to the PCB and place long ends in separate numbered breadboard rows.'
+        ],
+        docs:[['Breakaway strip','https://www.adafruit.com/product/392']]
+      })
+    };
+  }
   devices.electronics_mb102_breadboard = {
     name:'MB-102 mini breadboard', type:'Passive · 2.54 mm pitch',
     summary:'400 solderless contacts. Each of the 30 rows connects A–E together and F–J separately. The four side rails run lengthwise. Try a red LED on the 3.3 V rail without code.',
@@ -260,6 +276,84 @@ void loop() {
       docs:[['Seeed sensor guide','https://wiki.seeedstudio.com/Grove-Piezo_Vibration_Sensor/'],
         ['Grove cable colors','https://wiki.seeedstudio.com/Grove_System/'],
         ['Piezo film','https://files.seeedstudio.com/wiki/Grove-Piezo_Vibration_Sensor/res/Piezo_Vibration_Sensor.pdf']]
+    })
+  };
+  function as5600Test(h) {
+    if (h.pi || h.name==='Pico 2') {
+      const setup = h.pi ? `from smbus2 import SMBus
+bus = SMBus(1)
+read = bus.read_i2c_block_data` : `from machine import I2C, Pin
+bus = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)
+read = bus.readfrom_mem`;
+      return {title:h.pi?'Python 3 · smbus2':'MicroPython · I²C0',code:`from time import sleep
+${setup}
+
+while True:
+    status = read(0x36, 0x0B, 1)[0]
+    if not status & 0x20:
+        print("No magnet")
+    elif status & 0x18:
+        print("Too weak" if status & 0x10 else "Too strong")
+    else:
+        hi, lo = read(0x36, 0x0C, 2)
+        raw = ((hi & 15) << 8) | lo
+        print(raw * 360.0 / 4096, "deg  AGC", read(0x36, 0x1A, 1)[0])
+    sleep(0.1)`};
+    }
+    return {title:'Arduino · Serial Monitor at 115200 baud',code:`#include <Wire.h>
+const uint8_t addr = 0x36;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(${wirePins(h)});
+  Wire.setClock(100000);
+}
+
+bool request(uint8_t reg, uint8_t count) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  return Wire.endTransmission(false) == 0 &&
+         Wire.requestFrom(addr, count) == count;
+}
+
+void loop() {
+  delay(100);
+  if (!request(0x0B, 1)) {
+    Serial.println("Check I2C");
+    return;
+  }
+  uint8_t status = Wire.read();
+  if (!(status & 0x20)) Serial.println("No magnet");
+  else if (status & 0x10) Serial.println("Too weak");
+  else if (status & 0x08) Serial.println("Too strong");
+  else if (request(0x0C, 2)) {
+    uint16_t raw = (Wire.read() & 15) << 8;
+    raw |= Wire.read();
+    Serial.print(raw * 360.0 / 4096, 2);
+    Serial.print(" deg  AGC ");
+    if (request(0x1A, 1)) Serial.println(Wire.read());
+    else Serial.println("n/a");
+  } else Serial.println("Check I2C");
+}`};
+  }
+
+  devices.electronics_as5600 = {
+    name:'AS5600', type:'12-bit angle · I²C · 0x36',
+    summary:'The RDS3218 joint requires a DIAMETRICALLY magnetized Ø6 × 2.5 mm neodymium disc. An axial magnet will not work. This contactless encoder reads 4096 positions per turn and also supports analog or PWM output.',
+    connect:h=>({
+      caution:'Use regulated 3.3 V for this white V371 board with the 0 Ω link R1 fitted. Verify the link on your revision. Keep the sensor and its pull-ups off the servo supply. Allow up to 6.5 mA for the chip in normal mode plus pull-up current.',
+      blocks:[block('AS5600',h.name,...bus(h),ground('DIR',h.g))],
+      steps:[
+        'Solder leads to both pad rows. Ground DIR for clockwise increase. Leave OUT and GPO (the PGO programming pin) open for this read-only test. '+i2c,
+        'Center a diametrically magnetized disc over the chip. Start with a 1 mm gap and rotate the magnet by hand before attaching it to the joint.',
+        h.bus+' Look for 0x36. Use a separate bus or an I²C multiplexer for a second AS5600.'+(h.pi?' Install python3-smbus2 for the example.':''),
+        'Run the example. It checks STATUS at 0x0B before reading RAW ANGLE at 0x0C–0x0D. Reduce the gap for a weak field or increase it for a strong field. A quarter turn should change the reading by about 90° across a 0–360° scale.',
+        'For the RDS3218, glue the disc into the moving cap on the support side. Center the fixed chip opposite it. Start at a 1 mm gap. Check clearance, STATUS and AGC (0x1A) throughout the motion. Record the center reading at 1500 µs and subtract it in software, accounting for wraparound at 360°.'
+      ],
+      example:as5600Test(h),
+      docs:[['White module and magnet alignment','https://mechanics.ju.se/Mechatronics/I2CSensors.html'],
+        ['V371 pinout','https://pcbkit.io/parts/as5600_magnetic_encoder_module'],
+        ['ams AS5600 datasheet','https://cdn.sparkfun.com/assets/f/a/b/b/a/AS5600_Datasheet.pdf']]
     })
   };
   function ads1115Test(h) {
@@ -1169,21 +1263,55 @@ void loop() {}`
     })
   };
 
+  devices.motor_feetech_st3215_c018 = {
+    name:'Feetech ST-3215-C018', type:'Bus servo · 12 V TTL',
+    summary:'Two aluminium discs support a U-profile on the driven spline and rear countershaft. The magnetic encoder reports 0–4095 per turn over a half-duplex TTL bus. At 12 V the rated torque is 10 kg·cm at 0.9 A. Stall figures are 30 kg·cm and 2.7 A.',
+    connect:h=>{
+      const soft = h.nano || h.esp8266;
+      const logic = h.nano ? '5 V' : '3.3 V';
+      const mode = h.pi ? 'USB' : 'UART';
+      return {
+        caution:'Use a Feetech ST-compatible TTL bus adapter with automatic direction control. A PWM servo port, PCA9685 or direct UART cannot drive this bus. Use a separate regulated 12 V supply and a power path rated for at least 3 A for one servo. Keep 12 V off the controller and breadboard.',
+        mode, logic:h.pi ? null : logic, baud:soft ? 38400 : 1000000,
+        blocks:[
+          h.pi ? block(h.name,'Bus adapter',wire(h.usbOTG?'USB data via OTG':'USB host','USB data')) :
+            block(h.name,'Adapter · '+logic+' UART',wire(h.tx,'RX'),wire(h.rx,'TX'),ground(h.g,'GND')),
+          block('12 V DC · ≥3 A','Adapter input',power('+','DC +'),ground('−','DC −')),
+          block('Adapter bus','Servo · 5264-3P',ground('GND','1 · GND'),power('V+','2 · Vcc'),wire('DATA','3 · TTL'))
+        ],
+        steps:[
+          'Start with one unloaded C018 and both discs removed. With power off, check supply polarity and match the numbered contacts on either rear socket. Leave the other socket empty.',
+          ...(soft ? ['First use the adapter in USB mode on a computer. Power the servo at 12 V, find it at the factory 1 Mbps and save 38400 baud in its settings. Reconnect at 38400 to verify, then power down and unplug USB.'] : []),
+          h.pi ? 'Select USB mode. Connect the adapter to '+(h.usbOTG?'the USB data port with an OTG cable, leaving PWR IN for power':'a USB host port')+'. Find its serial device under /dev/serial/by-id/.' :
+            'Select UART mode and use an adapter with '+logic+' host I/O or add a fast UART level translator. Cross TX and RX, join grounds and leave adapter USB disconnected. Configure '+(soft?'SoftwareSerial':'a hardware UART')+' with RX on '+h.rx+' and TX on '+h.tx+'.',
+          'Apply 12 V and open the port at '+(soft?'38400 baud':'1 Mbps (factory setting)')+', 8N1. Use the Feetech STS protocol to ping ID 1 or scan for the configured ID. Read present position and voltage before commanding motion. Expect a count from 0 to 4095 and about 12 V.',
+          'Assign unique IDs one servo at a time before daisy-chaining. Check the combined current against the supply, adapter and cable limits.'
+        ],
+        docs:[['Feetech C018 specifications','https://www.feetechrc.com/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf'],
+          ['STS3215 disc drawings','https://pages.switch-science.com/comparison/files/feetech/serial-sts/STS3215_datasheet.pdf#page=7'],
+          ['Bus adapter example','https://docs.waveshare.com/Bus_Servo_Adapter_A']]
+      };
+    }
+  };
+
   devices.motor_rds3218 = {
     name:'RDS3218', type:'Robot servo · 4.8–6.8 V',
-    summary:'180° PWM joint servo. The short U holds the case. The long U links the 25T drive disc to the opposite support. The reference version draws 1.6 A at stall on 5 V and 2.5 A on 6.8 V. Check the travel and current of your version.',
+    summary:'The moving U-bracket connects the 25T output disc to the opposite support. An optional AS5600 can measure the joint angle. At stall, the reference servo draws 1.6 A at 5 V (21.5 kg·cm) or 2.5 A at 6.8 V (25 kg·cm).',
     connect:h=>({
       caution:servoCaution+' Use a dedicated 5 V, 3 A supply for one reference servo. Keep motor current out of the breadboard.',
       blocks:[block('RDS3218',h.name+' / supply',
         wire('Orange · PWM',h.a),power('Red · power','External 5 V +'),ground('Brown · GND',h.g+' and supply −'))],
       steps:[
-        h.nano ? 'Confirm the connector order and verify the input accepts a 5 V signal. Use the Arduino Servo library on D9.' :
-          'Confirm the connector order. Some versions use white for signal and black for ground. Check that the input accepts 3.3 V logic before connecting GPIO. Use a 3.3-to-5 V logic buffer if required.',
+        'Check the 3-pin JR plug (2.54 mm). The diagram shows the 180° version with brown ground, red power and orange PWM. The 270° reference version uses black ground, red power and white PWM. Verify your lead before connecting it.',
+        h.nano ? 'Verify the input accepts a 5 V signal. Use the Arduino Servo library on D9.' :
+          'Check that the input accepts 3.3 V logic before connecting GPIO. Use a 3.3-to-5 V logic buffer if required.',
         'Leave the long U off. Set '+h.a+' to 50 Hz with 1500 µs high. Apply servo power, check centering, then try 1450 and 1550 µs. Return to center and switch off.',
-        'Fit both discs and the moving U using the kit hardware. Test small steps without load. Stop if the linkage binds or buzzes. The 500–2500 µs specification covers different 180° and 270° versions. Establish safe limits for the fitted arm.'
+        'Fit both discs and the moving U using the kit hardware. Test small steps without load. Stop if the linkage binds or buzzes. The specified 500–2500 µs range at 50–330 Hz maps to either 180° or 270° depending on the version. Limit travel to the available mechanical clearance.',
+        'For optional angle feedback, center a diametrically magnetized magnet on the pivot at the support end. Fix it to the moving U and mount the AS5600 opposite it on a stationary support. Read the angle over I²C and record the zero offset at 1500 µs. Verify the reading changes smoothly in both directions.'
       ],
       docs:[['Kit specifications','https://aifitlab.com/products/dsservo-rds3218-servo-motor'],
-        ['Lead colors and timing','https://kitsguru.com/products/rds3218-180-degree-servo-motor'],servoDocs]
+        ['Lead colors and timing','https://kitsguru.com/products/rds3218-180-degree-servo-motor'],
+        ['AS5600 angle sensor','https://cdn.sparkfun.com/assets/f/a/b/b/a/AS5600_Datasheet.pdf'],servoDocs]
     })
   };
 
@@ -1606,7 +1734,7 @@ send(0x88)  # display on, minimum brightness`};
       if (h.bare) return needsRegulator();
       if (h.pi && h.amps === 5) return unsupported('The 5 V regulator output cannot negotiate USB PD with the Pi or guarantee a 5 A margin. Use the recommended Pi 5 supply.');
       const buck = 'D24V50F5';
-      const source = three ? 'Fused 3S pack' : dip ? 'PD terminal · 9 V' : '12 V bench supply';
+      const source = three ? 'Fused 3S BMS output' : dip ? 'PD terminal · 9 V' : '12 V bench supply';
       const blocks = [
         block(source,buck,power(three?'P+':'OUT+','VIN'),ground(three?'P−':'OUT−','GND · input')),
         block(buck,'DC meter',power('VOUT','V · red'),ground('GND · output','COM'))
@@ -1644,10 +1772,25 @@ send(0x88)  # display on, minimum brightness`};
       };
     };
   }
-  devices.electronics_3s_18650_bms = {
-    name:'3S 18650 pack', type:'Li-ion · protected 3S',
-    summary:'11.1 V nominal, 12.6 V fully charged. The BMS marking alone does not establish a safe pack current. This example uses a D24V50F5 regulator to supply 5 V.',
-    preferred:pico, connect:fiveVoltPath('3s')
+  devices.electronics_3s_18650_holder = {
+    name:'3S 18650 holder', type:'3S · Two bare leads', preferred:pico,
+    summary:'Empty 3 × 18650 series holder. The center cell faces the opposite way. With 3.7 V Li-ion cells the output is 11.1 V nominal and up to 12.6 V. No BMS, charger or regulated 12 V output.',
+    connect(h) {
+      const plan = fiveVoltPath('3s')(h);
+      if (plan.reason) return plan;
+      plan.caution = 'Never connect the two leads directly to a controller or charger. A 3S BMS needs access to each cell. The two leads alone cannot provide this. The holder has no published current rating. '+plan.caution;
+      plan.blocks.unshift(block('Holder · voltage check only','DC meter',
+        power('Red +','V · red'),ground('Black −','COM')));
+      plan.steps.unshift(
+        'Check the polarity markings with the holder empty. The springs mark the negative ends. Keep the bare leads apart. Do not use loose or salvaged cells.',
+        'Only on an approved, protected assembly, check the unloaded output in DC volts. Use V and COM, never the current range. Expect a positive reading up to 12.6 V for three 4.2 V maximum cells.',
+        'The next diagram shows the protected assembly. If you only have the bare holder, stop here. With power off, connect fused P+ to VIN and P− to input GND on the D24V50F5. Check the ratings of the contacts, leads, protection and fuse.'
+      );
+      plan.holder = true;
+      plan.docs.unshift(['BerryBase BH-3K18650','https://www.berrybase.de/en/product-datasheet/019234a3fcd470aa9f57d10992d577b4/create'],
+        ['3S cell protection','https://www.ti.com/product/BQ77915']);
+      return plan;
+    }
   };
   // Both ends of the bench test use the same short pulse-width pattern.
   function radioTest(h,tx) {
@@ -1848,8 +1991,11 @@ void loop() {}`};
   };
   devices.electronics_d24v50f5 = {
     name:'D24V50F5', type:'Buck · 5 V fixed', preferred:pico,
-    summary:'Step-Down Voltage Regulator D24V50F5. Fixed 5 V output from a 6–38 V input, subject to dropout. Up to 5 A typical continuous output depending on input and cooling. Two common ground pads.',
-    connect:fiveVoltPath('bench')
+    summary:'Fixed 5 V output from a 6–38 V input, subject to dropout. Up to 5 A typical with adequate cooling. The 3 × 18650 example uses a protected 3S assembly and a fuse. The holder alone has no cell protection.',
+    inputs:{holder:'3 × 18650 holder with 3S protection',bench:'12 V bench supply'},
+    connect(h,input) {
+      return input==='bench' ? fiveVoltPath('bench')(h) : devices.electronics_3s_18650_holder.connect(h);
+    }
   };
   function converter(name, input, source, adjustment) {
     return h=>{
@@ -1964,8 +2110,8 @@ void loop() {}`};
     if (hosts[id]) return {...hosts[id],host:true,type:hosts[id].nano?'5 V GPIO':'3.3 V GPIO'};
     const device = id.startsWith('fan_') ? fan : devices[id];
     if (!device) return;
-    return {...device,connect:h=>{
-      const plan = device.connect(h);
+    return {...device,connect:(h,input)=>{
+      const plan = device.connect(h,input);
       if (h.bare && !plan.reason) return esp12Setup(h,plan);
       if (h.lolin && !plan.reason && plan.blocks.some(b=>b.rows.some(row=>row.includes(h.five)))) {
         plan.steps.unshift('Check the third pad down on the left with the antenna at the top. With USB power and no sensor attached, verify about 5 V between VU and G. Unplug USB before wiring. If the pad is reserved or unpowered, use a separate regulated 5 V supply for the sensor with a common ground. Never feed power into VU.');

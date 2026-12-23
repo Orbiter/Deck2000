@@ -173,7 +173,9 @@ def regulator():
     seat = round(-center[2] - PLATING, 5)
     return dict(name='Pololu D24V50F5 · 5 V buck',facet='power',facetName='Power',
                 spec='17.8 × 20.3 × 8.8 mm · 5 V fixed',
-                description='Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5. Input 6–38 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.',
+                description='Pololu D24V50F5 step-down regulator. Leave EN open for normal operation. '
+                            'Example with the 12V Battery Holder Case Box for 3X 18650 in a protected 3S assembly. '
+                            'Feed VIN and GND from the fused BMS output. Verify 5 V between VOUT and GND before connecting the controller.',
                 credit='Deck2000 · Original geometry based on Pololu’s dimensions and board photos',
                 source='https://www.pololu.com/product/2851',license='Mesh notes',licenseId='pip_power',
                 changes='Component positions, markings and traces are illustrative. Check solder and thermal clearance on the actual board.',

@@ -134,6 +134,10 @@ const WiringDiagrams = (() => {
       sheet('Digital input',host,board(),[link(h.a,'OUT','yellow'),v(h.nano?h.five:h.v,'VCC'),g(h.g,'GND')],
         'Use '+(h.nano?'5':'3.3')+' V at J2. Leave white NC open. Plug the film into J1 and keep the tip free.');
       break;
+    case 'as5600':
+      sheet('I²C · 0x36',host,board(),[...i2c(),g(h.g,'DIR')],
+        'Use 3.3 V with R1 fitted. Ground DIR for clockwise increase. Center a diametric magnet over the chip.');
+      break;
     case 'ads1115':{
       const adc=board();
       sheet('I²C · 0x48',host,adc,i2c('VDD'),
@@ -207,6 +211,10 @@ const WiringDiagrams = (() => {
         sheet('Channel 0',servo(),board(),[link('PWM','PWM','a'),v('+','V+0'),link('GND','GND0','brown')],'Signal on the inner row, ground on the edge. Verify the channel 0 markings.');
       }
       break;
+    case 'header_1x8':case 'header_1x20':
+      sheet('Continuity',host,board(),[g(h.g,'1')],
+        'Disconnect all power. Probe GND and the short end of pin 1. Adjacent pins must stay isolated.');
+      break;
     case 'mb102_breadboard':
       sheet('LED test',host,aux('breadboard','MB-102'),[v(h.v,'+'),g(h.g,'−')],
         'Red rail → A1 · 1 kΩ B1–B5 · LED long leg C5, short leg C6 · A6 → blue rail');
@@ -228,6 +236,18 @@ const WiringDiagrams = (() => {
       sheet('Digitizer',touch,lcd,[cable('Tail','tail')],'Fit the narrow four-wire tail to the touch board.');
       sheet('Touch USB',host,touch,[cable('host','USB')],h.usbOTG?'Use the USB data port with an OTG adapter.':'Use a USB data cable for touch input.');
       sheet('Power',usb('5 V · 2 A'),driver,[cable('usb','USB')],'Use the separate Micro-USB input 3. Leave the four-pin extension open.');break;
+    }
+    case 'motor_feetech_st3215_c018':{
+      const adapter=aux('stsBridge',plan.mode+' bus adapter');
+      if(h.pi) sheet('USB',host,adapter,[cable('host','USB')],
+        h.usbOTG?'Use the USB data port with an OTG cable. Select USB mode.':'Use a USB data cable and select USB mode.');
+      else sheet('UART',host,adapter,[link(h.tx,'RX'),link(h.rx,'TX','c'),g(h.g,'GND')],
+        'Use '+plan.logic+' host logic. '+(plan.baud===38400?'Set the servo to 38400 baud over USB first.':'Use 1 Mbps, 8N1.')+' Disconnect USB for UART mode.');
+      sheet('Power',supply('12 V DC · ≥3 A'),adapter,pair('DC +','DC −'),
+        'Check polarity with power off. Use a separate regulated supply for one C018.');
+      sheet('TTL bus',adapter,aux('stsServo',device.name),[g('bus0',1),v('bus1',2),link('bus2',3)],
+        'Match pin numbers on the keyed cable. Pin 3 carries half-duplex serial data. Leave the second port free.');
+      break;
     }
     case 'motor_rds3218':{
       const joint=aux('jointServo',device.name);
@@ -335,8 +355,10 @@ const WiringDiagrams = (() => {
         'Join outputs 6 and 7 to IN. Test without a load. LOW may energize the relay.');
       break;
     }
-    case '3s_18650_bms':case 'usb_c_pd_trigger_dip':case 'd24v50f5':{
+    case '3s_18650_holder':case 'usb_c_pd_trigger_dip':case 'd24v50f5':{
       const buck=board('d24v50f5','D24V50F5');
+      if(plan.holder)sheet('Polarity check',aux('meter','V DC'),board('3s_18650_holder','3S 18650 holder'),pair('+','−'),
+        'Voltage check only on a protected assembly. Never feed a controller directly from these leads.');
       const dip=key==='usb_c_pd_trigger_dip', trigger=dip && board();
       if(dip){
         sheet('PD input',usb('PD charger'),trigger,[cable('usb','usb')],
@@ -344,8 +366,9 @@ const WiringDiagrams = (() => {
         sheet('Check 9 V',aux('meter','V DC'),trigger,pair('+','−'),
           'Verify the marked terminals and measure +9 V with no load. Unplug before connecting the regulator.');
       }
-      if(key==='3s_18650_bms')sheet('Protected pack',board(),buck,[v('P+','VIN'),g('P−','GND in')],
-        'Fit a fuse close to P+. Keep the controller disconnected until the regulator has been tested.');
+      if(plan.holder)sheet('Protected output',aux('protected-3s','3S BMS output'),buck,
+        [link('P+','VIN','v','Fuse'),g('P−','GND in')],
+        'Use only the protected pack output. Fit a fuse close to P+. Leave the controller disconnected.');
       else sheet('DC input',dip?trigger:supply('12 V DC'),buck,pair('VIN','GND in'),
         'Leave EN open. Check polarity before connecting. Keep the controller unplugged.');
       sheet('Check 5 V',aux('meter','V DC'),buck,pair('VOUT','GND out'),'Verify 5 V at the expected load, then switch off.');

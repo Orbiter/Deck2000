@@ -1,6 +1,7 @@
 """Generate the 30-row MB-102 breadboard reference with manifold3d 4.0.0."""
 from collections import defaultdict
 import json
+from duo_layout import HEADER, MODEL, register as register_duo
 
 from manifold3d import CrossSection, Manifold as Solid, OpType
 
@@ -18,6 +19,29 @@ def label(g, text, x, y, height, color='ink'):
     strokes = defaultdict(list)
     legend(strokes, text, 0, 0, 8.975, height, color)
     g[color].extend(s.rotate((0, 0, -90)).translate((x, y, 0)) for s in strokes[color])
+
+
+def headers(entries):
+    # The socket interiors are solid in this reference. End each contact
+    # just inside its socket mouth so the mated models can be checked.
+    source = 'https://www.adafruit.com/product/392'
+    for n in (8,20):
+        key = f'electronics_header_1x{n}'
+        name = f'1 × {n} straight pin header · 2.54 mm'
+        g = defaultdict(list)
+        for i in range(n):
+            x = (i-(n-1)/2)*PITCH
+            g['insulator'].append(box(x,0,0,2.5,2.5,HEADER)-box(x,0,-1,.64,.64,5))
+            g['pin'].append(box(x,0,-.5,.64,.64,HEADER+3))
+        text, _ = export(name,g,dict(insulator='272e39',pin='e6b452'))
+        (ROOT/(key+'.obj')).write_text(text)
+        entries[key] = dict(name=name,facet='connector',facetName='Connector',
+            spec=f'{n} independent pins · 0.1 inch pitch',
+            description='Straight breakaway strip for a breadboard. Solder the short ends to the PCB. Insert the long ends into separate numbered rows.',
+            source=source,credit='Deck2000 · Original seated header geometry',
+            licenseId='pin_header',license='Mesh notes',
+            changes='Seated view with a 2.54 mm insulating body. Hidden tails stop inside the socket mouths. Check actual pin length and fit.',
+            placement=dict(mountModels=[MODEL]))
 
 
 def generate():
@@ -76,6 +100,8 @@ def generate():
         credit='Deck2000 · Original model of the 400-point MB-102 layout',
         license='Mesh notes',
         changes='Nominal 54 × 82 × 9 mm body. Check the actual board and any edge tabs before sizing a mount. Internal spring clips and interlocking tabs are omitted.')
+    register_duo(ID, entries[ID].setdefault('placement', {}))
+    headers(entries)
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

@@ -70,7 +70,7 @@ const DeckMounts = (() => {
       seat.seatY = rotate(unit(1).applyQuaternion(pose.quaternion));
       seat.site = board.mountSite;
       const origin = vector(...board.seat);
-      const holes = board.kind === 'motor' ? signs.map(sign => [0,sign*board.pitch/2]) : board.holes || [];
+      const holes = board.kind === 'motor' ? board.faceHoles || signs.map(sign => [0,sign*board.pitch/2]) : board.holes || [];
       holes.forEach(([x,y],i) => {
         const offset = vector(x,y,origin.z).sub(origin).applyQuaternion(pose.quaternion);
         const label = board.mountLabel+' · '+(i+1);
@@ -87,15 +87,16 @@ const DeckMounts = (() => {
     const seats = onMount ? placement.mountSeats || [placement.mountSeat] : [placement?.seat];
     if ((placement?.mount || placement?.mounts) && placement.kind !== 'horn') {
       if (!onMount) body.mounts = placement.mounts || [placement];
-      const label = placement.kind === 'motor' ? 'Motor seat · ' + placement.pitch + ' mm pitch' :
-        {pcb:'PCB seat', switch:'Rocker switch seat', panelSocket:'Panel socket seat',
+      const label = placement.kind === 'motor' ? (placement.pitch ? 'Motor seat · ' + placement.pitch + ' mm pitch' : 'Servo seat') :
+        {pcb:'PCB seat', disc:'Magnet seat', switch:'Rocker switch seat', panelSocket:'Panel socket seat',
           monitor:'Display tray seat', matrix:'Matrix carrier', servoJoint:'U-bracket mounting face',
           pack:'Battery bed', bearing:'Bearing shoulder'}[placement.kind];
       seats.forEach((seat,i) => add(onMount ? 'mountSeat' : 'deviceSeat',
         seats.length > 1 ? label+' · '+(i+1) : label,vector(...seat),seatNormal));
     }
     const edgeConnector = part === 'connector_edge_050_030_013';
-    if (onMount || part.startsWith('connector_hex-') || edgeConnector) {
+    const cradle = part === 'mount_feetech_cradle_050_044_020';
+    if (cradle || onMount || part.startsWith('connector_hex-') || edgeConnector || part === 'plate_inlay_grid_065_099_03') {
       for (const group of library?.parts[part] || []) {
         if (edgeConnector ? group.profile !== 'pass-m3-2mm' : !adapterBore(group.profile,onMount)) continue;
         const direction = vector(...group.inward);
@@ -150,6 +151,13 @@ const DeckMounts = (() => {
         const side = Math.sign(tip[2]-z);
         add('shaft','Output shaft ' + (i ? 'B' : 'A'),vector(...tip),unit(2,side)).drive = placement.drive;
       });
+      if (!onMount && placement.counterAxis) {
+        // The passive pivot cannot mate with a splined horn.
+        add('motorReference','Countershaft tip',vector(...placement.counterAxis),unit(2,-1));
+        placement.discFaces.forEach((face,i) => {
+          add('motorReference',i ? 'Idler disc face' : 'Drive disc face',vector(...face),unit(2,i ? -1 : 1));
+        });
+      }
     } else if (onMount && placement.kind === 'horn') {
       const [x,y,z] = placement.mountSeat;
       for (const sign of placement.reversible ? signs : [1]) {
@@ -194,6 +202,27 @@ const DeckMounts = (() => {
       const screw = hardware.kind === 'screw';
       const z = screw ? (hardware.headHeight-hardware.length)/2 : -hardware.length/2;
       add('hardware',screw ? 'Head bearing face' : 'Thread entry',vector(0,0,z),unit(2));
+    } else if (part === 'mount_feetech_yoke_030_046_040') {
+      // The spline tip sits 1.3 mm behind the face of the driven disc.
+      const socket = add('socket','25T joint axis',vector(0,-17.35,10),unit(1));
+      socket.drive = 'feetech-25t';
+      socket.swivel = true;
+      for (const group of library?.parts[part] || []) {
+        const profile = library.profiles[group.profile];
+        for (const [id,entry] of Object.entries(group.ports)) {
+          const inward = vector(...group.inward);
+          if (profile.kind === 'insertSeat') add('insertSeat',id,vector(...entry),inward.negate());
+          else add('discHole',id,vector(...entry),inward).depth = profile.depth;
+        }
+      }
+    } else if (part === 'rail_m3_060_010_010' || part === 'rail_m3_040_010_018') {
+      // The raised crossbar has off-center end seats, not a centered rail axis.
+      if (part === 'rail_m3_060_010_010') rail(0,[a,b,c]);
+      if (showInsertSeats || part === 'rail_m3_040_010_018') {
+        for (const group of library?.parts[part] || [])
+          for (const [id,entry] of Object.entries(group.ports))
+            add('insertSeat',id,vector(...entry),vector(...group.inward).negate());
+      }
     } else if (part.startsWith('strut_')) {
       // The OBJ length axis varies across the three profiles.
       if (part.includes('nut-s')) rail(1,[b,a,c]);
@@ -448,7 +477,7 @@ const DeckMounts = (() => {
     if (a.kind === 'deviceSeat' || b.kind === 'deviceSeat') {
       const [device,seat] = a.kind === 'deviceSeat' ? [a.body,b] : [b.body,a];
       const mount = seat.body;
-      if (!device.mounts.some(option => option.mount === mount.item.part && option.mountSite === seat.site)) return false;
+      if (!device.mounts.some(option => option.mount === (mount.item.part || mount.item.helper) && option.mountSite === seat.site)) return false;
       if (seat.seatY) return device.axes[1].dot(seat.seatY) > .999999;
       // Either TT case face can seat on the saddle, but its axle cutout must point forward along local X.
       if (mount.item.part === 'mount_tt_saddle_036_027_007') return device.axes[0].dot(mount.axes[0]) > .999999;
@@ -490,11 +519,12 @@ const DeckMounts = (() => {
       }
     }
     const showInsertSeats = items.some(item => !item.variant && (item.part === 'connector_edge_050_030_013' ||
+      item.part === 'plate_inlay_grid_065_099_03' ||
       (item.part?.startsWith('plate_face-') && library?.parts[item.part]?.some(group => group.profile==='pass-m3-2mm')) ||
-      ((mounts.has(item.part) || item.part?.startsWith('connector_hex-')) &&
+      ((mounts.has(item.part) || boardSeats.has(item.part) || item.part?.startsWith('connector_hex-')) &&
         library?.parts[item.part]?.some(group => adapterBore(group.profile,mounts.has(item.part))))));
     const bodies = items.map(item => describe(item,library,item.helper ?
-      references?.[item.helper]?.placement : !item.variant && mounts.get(item.part),showInsertSeats,boardSeats.get(item.part)?.values()));
+      references?.[item.helper]?.placement : !item.variant && mounts.get(item.part),showInsertSeats,boardSeats.get(item.part || item.helper)?.values()));
     // A mobile base can use the recessed face up to keep the feet clear
     // of the ground. Require matching motor plates on opposite side rails.
     const drives = bodies.filter(b=>
@@ -585,6 +615,9 @@ const DeckMounts = (() => {
         trays.add(carrier);
     }
     for (const grid of bodies.filter(b=>b.item.part==='plate_inlay_grid_065_099_03')) {
+      // Count actual fastened supports, not nearby rails or aligned grid holes.
+      const supports = new Set(connections.filter(c=>c.through.instance===grid.item.id).map(c=>c.seat.instance));
+      if (supports.size >= 2) trays.add(grid);
       for (const rail of bodies.filter(b=>b.rail && parallel(b.rail,grid.axes[2]))) {
         // A 10 mm post can straddle the edge. Require at least 3 mm overlap.
         if (rail.points.some(p=>p.kind==='end' && onFace(p.position,grid,51.5,34.5,1.5) &&
@@ -596,10 +629,20 @@ const DeckMounts = (() => {
     }
     // Match the head bearing face, shaft direction and available thread depth.
     // A rail station or a nearby screw alone cannot establish this contact.
-    function atTappedEnd(point) {
+    function atThreadedSeat(point) {
       const screw = point.body.screw;
       if (screw?.thread !== 'm3') return false;
       for (const [hole,end] of occupied) {
+        // The free disc and the splined disc rotate with the U. Check
+        // actual bearing planes and engagement only on a seated yoke.
+        if (hole.kind === 'socket' && end.drive === 'feetech-25t') {
+          for (const bore of hole.body.points.filter(p=>p.kind==='discHole')) {
+            const engagement = screw.length-bore.depth;
+            const thickness = bore.normal.dot(end.normal)<0 ? 2.5 : 2.1;
+            if (engagement>0 && engagement<=thickness && same(point.position,bore.position) &&
+                point.normal.dot(bore.normal)>.999999) return true;
+          }
+        }
         if (hole.kind !== 'adapterHole' || end.kind !== 'end' || !end.body.profile) continue;
         const engagement = screw.length-hole.depth;
         if (engagement <= 0 || engagement > end.body.profile.threadDepth || !opposite(point.normal,end.normal)) continue;
@@ -618,12 +661,14 @@ const DeckMounts = (() => {
       const {item,axes,points} = b;
       const warn = message => issues.push({id:item.id,message});
       const linked = kind => points.filter(p => p.kind === kind && occupied.has(p));
-      if (points.some(p => p.kind === 'hardware' && !atTappedEnd(p)))
+      if (points.some(p => p.kind === 'hardware' && !atThreadedSeat(p)))
         warn('Loose hardware. Use Fasteners on a connector or strut to create a joint.');
       if (conflicts.has(b)) warn('Another component already uses this mounting point.');
       if (points.some(p => p.kind === 'glueFace') && !linked('glueFace').length &&
           !trays.has(b))
-        warn(item.part==='plate_inlay_pcb_065_129_03' ? 'Fit both shelf screws or bond the inlay to its matching frame.' : 'Center the plate on the ledge of its matching generic frame.');
+        warn(item.part==='plate_inlay_pcb_065_129_03' ? 'Fit both shelf screws or bond the inlay to its matching frame.' :
+          item.part==='plate_inlay_grid_065_099_03' ? 'Fasten the grid to two supports or seat it on a matching frame.' :
+          'Center the plate on the ledge of its matching generic frame.');
       if (points.some(p => p.kind === 'postShoulder') && !linked('postShoulder').length)
         warn('Seat the locating post in a PCB inlay hole.');
       if (points.some(p => p.kind === 'edge' && !occupied.has(p)))

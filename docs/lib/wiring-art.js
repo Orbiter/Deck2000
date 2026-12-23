@@ -699,19 +699,47 @@ const WiringArt = (() => {
       }
       break;
     }
-    case '3s_18650_bms':
-      board(22,36,236,356,black);
-      for(let i=0;i<3;i++){
-        const x=40+i*68;
-        box(x,56,56,220,'#1b7699',12,'#104a63');
-        box(x+14,48,28,10,silver,2);
-        text(x+28,166,'18650',13);text(x+28,190,'3.7 V',11,'#cdeef8');
+    case 'header_1x8':case 'header_1x20':{
+      const count=id==='header_1x8'?8:20;
+      const start=220-(count-1)*9;
+      text(90,24,'Long ends',14,pcb);
+      text(201,24,'Short ends',14,pcb);
+      for(let i=0;i<count;i++){
+        const y=start+18*i;
+        box(83,y-3,112,6,gold,2);
+        box(147,y-9,25,18,black,3);
+        text(210,y,i+1,12,pcb);
+        pin(String(i+1),83,y,'Pin '+(i+1));
       }
-      box(38,292,204,76,green,6,'#0e4f38');
-      text(140,316,'3S BMS · 11.1 V nominal',12);
-      pad('P+',76,348,'P+');text(104,348,'P+',13,white,'start');
-      pad('P−',204,348,'P−');text(176,348,'P−',13,white,'end');
+      text(140,416,'2.54 mm pitch',15,pcb);
       break;
+    }
+    case '3s_18650_holder':{
+      board(30,88,242,300,'#303744');
+      for(const [x,mid] of [[75,false],[151,true],[227,false]]){
+        box(x-35,97,70,282,'#171d26',8,'#596879');
+        const end=mid?368:108;
+        box(x-16,end-4,32,8,gold,3);
+        for(let i=0;i<6;i++){
+          const r=23-1.65*i, y=mid?109+i*7:367-i*7;
+          add(`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="5" fill="none" stroke="${silver}" stroke-width="3"/>`);
+        }
+        for(const [y,polarity] of [[170,mid?'−':'+'],[306,mid?'+':'−']]){
+          dot(x,y,13,'none','#92a2b7',1.5);
+          text(x,y,polarity,21);
+        }
+        box(x-22,200,44,76,'#303b4a',4,'#738196');
+        box(x-9,mid?276:194,18,6,silver,1);
+        text(x,238,'18650',13);
+        if(!mid)dot(x,257,6,white,silver,2);
+      }
+      for(const [key,x,y,c,label] of [['+',238,29,red,'Red +'],['−',225,60,black,'Black −']]){
+        add(`<path d="M${x} 89 V${y+10} Q${x} ${y} ${x-10} ${y} H26" fill="none" stroke="${c}" stroke-width="6"/>`);
+        pin(key,26,y,label);
+      }
+      text(151,412,'3S  ·  No BMS',16,pcb);
+      break;
+    }
     case 'hw069_tm1637':{
       text(151,30,'Back · header on the left',15,pcb);
       board(39,51,230,158,'#085587');
@@ -905,6 +933,37 @@ const WiringArt = (() => {
       box(160,375,44,52,silver,2);
       text(95,393,'Piezo film',14,pcb);
       text(95,412,'LDT0-028',12,pcb);
+      break;
+    }
+    case 'as5600': {
+      // Component side, turned 90° counterclockwise to fan the leads out
+      // above and below the board without covering the silkscreen.
+      board(14,94,252,252,'#dcecf4');
+      for (const x of [47,233]) for (const y of [127,313])
+        dot(x,y,19,'#f8fafc','#a0a49d',3);
+      for (const [names,y,side] of [[['VCC','OUT','GND'],290,-1],[['DIR','SCL','SDA','GPO'],150,1]]) {
+        box(140-14*names.length,y-14,28*names.length,28,'none',1,pcb);
+        names.forEach((name,i)=>{
+          const x=140+(i-(names.length-1)/2)*28;
+          if (i) dot(x,y,9,silver,pcb);
+          else box(x-9,y-9,18,18,silver,1,pcb);
+          dot(x,y,5,hole);
+          pin(name,x,y);
+          text(x,y+side*25,name,11,pcb);
+        });
+      }
+      for (const [i,ref] of ['C1','C2','R1','R3','R2','R4'].entries()) {
+        const left=i<3, x=left?67:213, y=185+i%3*35;
+        box(x-21,y-9,42,18,silver,2,pcb);
+        box(x-12,y-8,24,16,i===0?'#c7954d':i===1?'#885d3f':black);
+        if (i>=2) text(x,y,i===2?'0':i===5?'102':'103',10);
+        text(left?34:246,y,ref,11,pcb);
+      }
+      add('<g transform="translate(140 220) rotate(-90)">');
+      chip(-24,-28,48,56,4,'AS5600');
+      add('</g>');
+      text(140,387,'V371 · 3.3 V with R1 fitted',15,pcb);
+      text(140,409,'Leave OUT and GPO open',13,pcb);
       break;
     }
     case 'ads1115':
@@ -1344,6 +1403,17 @@ const WiringArt = (() => {
       text(x+21,y,'+',18);text(x+21,y+55,'−',18);
     }
     switch(type){
+    case 'protected-3s':
+      board(24,84,232,272,green);
+      text(140,116,'3S PROTECTION',16);
+      text(140,141,'Output terminals only',13);
+      chip(62,202,68,60,5,'BMS');
+      for(const [key,y,color] of [['P+',196,red],['P−',268,black]]) {
+        contact(key,224,y,key,color);
+        text(198,y,key,16,white,'end');
+      }
+      text(140,322,'Check terminal labels',13);
+      break;
     case 'adc-divider':{
       box(14,48,252,344,'#e7edf4',14);
       text(140,75,'Use the module supply',15,pcb);
@@ -1528,8 +1598,63 @@ const WiringArt = (() => {
       }
       break;
     }
+    case 'stsBridge':
+      board(26,60,228,320,green);
+      box(14,86,52,40,silver,5);
+      box(16,91,12,30,black,4);
+      pin('USB',17,106,'USB');
+      text(91,106,'USB',15);
+      chip(150,90,54,38,5,'USB');
+      line(37,149,242,149,'#90c7aa');
+      header(['RX','TX','GND'],44,178,30);
+      chip(111,187,45,46,5,'TTL');
+      text(135,167,'ST BUS',13);
+      box(207,160,40,96,white,4);
+      for (const [i,key] of ['GND','V+','DATA'].entries()) {
+        const y=238-i*30;
+        pad('bus'+i,227,y,key,8);
+        text(201,y,key,12,white,'end');
+      }
+      box(30,272,60,91,blue,4);
+      for(const [i,key] of ['DC +','DC −'].entries()){
+        const y=296+i*42;
+        contact(key,59,y,key,silver);
+        line(54,y+4,64,y-4,black,2);
+        text(118,y,key,15);
+      }
+      text(199,301,'12 V',19);
+      text(199,328,'≥ 3 A',16);
+      text(140,405,'Adapter schematic',15,pcb);
+      break;
+    case 'stsServo':
+      // Rear face, idler above the sockets. Each keyed port reads D, V, G.
+      text(140,20,'Rear · idler disc',15,pcb);
+      box(44,40,192,350,black,16);
+      box(49,45,182,339,'#343c46',13,hole);
+      for(const x of [61,219]) for(const y of [187,370]) dot(x,y,7,hole,black);
+      dot(140,119,76,silver,hole,2);
+      for(const [x,y] of [[140,66],[140,172],[87,119],[193,119]]) dot(x,y,11,hole,white,2);
+      dot(140,119,24,black,white,2);
+      dot(140,119,10,hole,'#505866');
+      box(53,201,174,58,hole,3);
+      for(const x of [58,142]){
+        box(x,207,80,46,'#fff6dc',3);
+        box(x+6,213,68,34,black);
+        for(let i=0;i<3;i++){
+          const px=x+18+i*22;
+          dot(px,230,5,gold);
+          text(px,301,['D','V','G'][i],13);
+          if(x===58) pin(3-i,px,230,['3 TTL','2 Vcc','1 GND'][i]);
+        }
+      }
+      box(78,319,124,57,black,5);
+      box(92,328,96,39,'#30353a',4);
+      dot(140,347,8,hole);
+      text(140,417,'5264-3P · either port',15,pcb);
+      break;
     case 'jointServo':
       // Broad side of the kit, short U below, moving U above the case.
+      text(162,26,'Moving U-bracket',16,pcb);
       box(65,49,194,12,silver);
       for (const x of [65,247]) box(x,59,12,116,silver);
       box(84,101,156,214,black,8);

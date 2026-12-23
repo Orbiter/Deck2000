@@ -83,7 +83,7 @@ h1 { font-size:clamp(28px,2.6vw,36px); letter-spacing:-.045em; font-weight:700; 
 article:not(.expanded) .assembly-views label, .editing .assembly-views,
 article:not(.expanded) :is(.drive-toggle,.wall-toggle), .editing :is(.drive-toggle,.wall-toggle),
 .expanded:has(.assembly-views [aria-pressed=true]) .pip-controls { display:none }
-:is(.drive-toggle,.wall-toggle,.lid-toggle,.explode-toggle)[aria-pressed=true] { border-color:var(--yellow); background:var(--badge) }
+:is(.drive-toggle,.wall-toggle,.lid-toggle,.explode-toggle,.motion-toggle)[aria-pressed=true] { border-color:var(--yellow); background:var(--badge) }
 @container (max-width:590px) {
   .expanded .panel .copy-link span { display:none }
   .expanded .assembly-views { right:106px }
@@ -374,6 +374,7 @@ canvas:focus-visible { outline-offset:-4px }
 .instrument button { flex:1; padding:9px 3px; border:0; border-radius:6px; background:transparent; color:var(--secondary); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer }
 .instrument button[aria-pressed=true] { background:var(--yellow); color:#191c20; font-weight:700 }
 .instrument button:hover { text-decoration:underline; text-underline-offset:3px }
+.expanded:has(.circuit:not([hidden])) .disc-controls { display:none }
 .expanded .edit-model { font-size:14px }
 .expanded .show-parts,article:not(.expanded) .parts-list { display:none }
 .expanded:has(.parts-list) .references { align-items:center }

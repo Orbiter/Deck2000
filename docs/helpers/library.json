@@ -2090,7 +2090,31 @@
         }
       ],
       "mountModels": [
-        "rat01-mini"
+        "rat01-mini",
+        "robot-duo"
+      ],
+      "seat": [
+        4,
+        0,
+        -7.0
+      ],
+      "mounts": [
+        {
+          "mount": "mount_mb102_v3_100_094_021",
+          "label": "V3 on 5 mm bosses",
+          "mountSeat": [
+            0,
+            29,
+            10.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountLabel": "V3 on 5 mm bosses",
+          "mountSite": "electronics_18650_battery_shield_v3"
+        }
       ]
     }
   },
@@ -2398,29 +2422,35 @@
       ]
     }
   },
-  "electronics_3s_18650_bms": {
-    "name": "3S 18650 Battery Pack · 12 V BMS",
+  "electronics_3s_18650_holder": {
+    "name": "12V Battery Holder Case Box for 3X 18650",
     "facet": "power",
     "facetName": "Power",
-    "spec": "77 × 61 × 24 mm · 11.1 V nom / 12.6 V max · 3S 20 A BMS",
-    "description": "Protected 3S 18650 Li-ion pack for compatible drives and buck-regulated 5 V electronics. Check the continuous rating of the assembled pack.",
-    "credit": "Deck2000 · Original procedural geometry based on standard 3S 18650 holder & BMS",
-    "source": "https://www.handsontec.com/dataspecs/module/3S-20A-BMS.pdf",
+    "source": "https://www.berrybase.de/en/product-datasheet/019234a3fcd470aa9f57d10992d577b4/create",
     "license": "Mesh notes",
-    "changes": "Estimated cell seating, BMS placement and lead stubs. Add an inline fuse and check pack dimensions before printing the cradle.",
+    "spec": "76 × 61 × 20 mm · 3S · 11.1 V nominal · 12.6 V full",
+    "description": "Empty 3 × 18650 series holder with red (+) and black (−) leads. No cells, protection circuit, charger or regulator included.",
+    "credit": "Deck2000 · Original geometry from the reference photo and BerryBase BH-3K18650 dimensions",
+    "changes": "Representative body size. Leads shortened for display. Spring geometry and floor holes are approximate. Check the actual case and strap it into the cradle.",
+    "previewRotation": [
+      0,
+      0,
+      80
+    ],
     "placement": {
       "kind": "pack",
       "seat": [
-        0,
-        -2.25,
-        -12.0
+        -5.89,
+        -4.64,
+        -10.0
       ],
       "mount": "mount_3s_18650_090_070_010",
       "mountSeat": [
         0,
         0,
         -2.0
-      ]
+      ],
+      "label": "3S holder cradle"
     }
   },
   "electronics_433mhz_receiver": {
@@ -2743,6 +2773,102 @@
       "pitch": 2.54,
       "rowSpacing": 15.24,
       "pinHoleDiameter": 1
+    }
+  },
+  "electronics_as5600": {
+    "name": "AS5600 · Magnetic angle sensor",
+    "facetName": "Sensors",
+    "pairedWith": "motor_rds3218",
+    "spec": "12-bit · 360° · I²C 0x36 · 23 × 23 mm",
+    "description": "The RDS3218 joint requires a DIAMETRICALLY magnetized Ø6 × 2.5 mm neodymium disc. The poles must lie across the diameter. An axially magnetized disc will not work. Read the absolute angle over I²C, analog or PWM.",
+    "previewRotation": [
+      -12,
+      0,
+      32
+    ],
+    "source": "https://mechanics.ju.se/Mechatronics/I2CSensors.html",
+    "credit": "Deck2000 · Original V371 layout based on the supplied board photo",
+    "license": "Mesh notes",
+    "changes": "17 × 17 mm mounting pattern. Verify bore diameter, pad offsets and component heights on your board. Magnet and headers omitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.64,
+      "diameter": 3.7,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -8.5,
+          -8.5
+        ],
+        [
+          -8.5,
+          8.5
+        ],
+        [
+          8.5,
+          -8.5
+        ],
+        [
+          8.5,
+          8.5
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -6.35,
+          "y": 2.54
+        },
+        {
+          "name": "OUT",
+          "x": -6.35,
+          "y": 0.0
+        },
+        {
+          "name": "GND",
+          "x": -6.35,
+          "y": -2.54
+        },
+        {
+          "name": "DIR",
+          "x": 6.35,
+          "y": 3.81
+        },
+        {
+          "name": "SCL",
+          "x": 6.35,
+          "y": 1.27
+        },
+        {
+          "name": "SDA",
+          "x": 6.35,
+          "y": -1.27
+        },
+        {
+          "name": "GPO",
+          "x": 6.35,
+          "y": -3.81
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.04,
+      "mount": "mount_as5600_040_029_053",
+      "seat": [
+        0,
+        0,
+        -1.64
+      ],
+      "mountSeat": [
+        0,
+        -5.9,
+        13.5
+      ],
+      "mountTilt": -90,
+      "label": "Fixed sensor arm",
+      "relatedParts": {
+        "mount_magnet_d6_020_020_05": "Rotating magnet cap"
+      },
+      "mountModel": "rds3218"
     }
   },
   "electronics_bh1750_gy302": {
@@ -3082,7 +3208,7 @@
     "facet": "power",
     "facetName": "Power",
     "spec": "17.8 × 20.3 × 8.8 mm · 5 V fixed",
-    "description": "Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5. Input 6–38 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.",
+    "description": "Pololu D24V50F5 step-down regulator. Leave EN open for normal operation. Example with the 12V Battery Holder Case Box for 3X 18650 in a protected 3S assembly. Feed VIN and GND from the fused BMS output. Verify 5 V between VOUT and GND before connecting the controller.",
     "credit": "Deck2000 · Original geometry based on Pololu’s dimensions and board photos",
     "source": "https://www.pololu.com/product/2851",
     "license": "Mesh notes",
@@ -3850,6 +3976,40 @@
       "pitch": 2.54
     }
   },
+  "electronics_header_1x20": {
+    "name": "1 × 20 straight pin header · 2.54 mm",
+    "facet": "connector",
+    "facetName": "Connector",
+    "spec": "20 independent pins · 0.1 inch pitch",
+    "description": "Straight breakaway strip for a breadboard. Solder the short ends to the PCB. Insert the long ends into separate numbered rows.",
+    "source": "https://www.adafruit.com/product/392",
+    "credit": "Deck2000 · Original seated header geometry",
+    "licenseId": "pin_header",
+    "license": "Mesh notes",
+    "changes": "Seated view with a 2.54 mm insulating body. Hidden tails stop inside the socket mouths. Check actual pin length and fit.",
+    "placement": {
+      "mountModels": [
+        "robot-duo"
+      ]
+    }
+  },
+  "electronics_header_1x8": {
+    "name": "1 × 8 straight pin header · 2.54 mm",
+    "facet": "connector",
+    "facetName": "Connector",
+    "spec": "8 independent pins · 0.1 inch pitch",
+    "description": "Straight breakaway strip for a breadboard. Solder the short ends to the PCB. Insert the long ends into separate numbered rows.",
+    "source": "https://www.adafruit.com/product/392",
+    "credit": "Deck2000 · Original seated header geometry",
+    "licenseId": "pin_header",
+    "license": "Mesh notes",
+    "changes": "Seated view with a 2.54 mm insulating body. Hidden tails stop inside the socket mouths. Check actual pin length and fit.",
+    "placement": {
+      "mountModels": [
+        "robot-duo"
+      ]
+    }
+  },
   "electronics_heltec_wifi_lora_32_v4": {
     "name": "Heltec WiFi LoRa 32 V4",
     "facet": "controllers",
@@ -4465,7 +4625,38 @@
     "source": "https://www.nznelectronics.co.nz/products/solderless-breadboard-400-point",
     "credit": "Deck2000 · Original model of the 400-point MB-102 layout",
     "license": "Mesh notes",
-    "changes": "Nominal 54 × 82 × 9 mm body. Check the actual board and any edge tabs before sizing a mount. Internal spring clips and interlocking tabs are omitted."
+    "changes": "Nominal 54 × 82 × 9 mm body. Check the actual board and any edge tabs before sizing a mount. Internal spring clips and interlocking tabs are omitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.5,
+      "seat": [
+        0,
+        0,
+        -4.5
+      ],
+      "holes": [],
+      "mounts": [
+        {
+          "mount": "mount_mb102_v3_100_094_021",
+          "label": "MB-102 adhesive bed",
+          "mountSeat": [
+            0,
+            -15,
+            5.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            90
+          ],
+          "mountLabel": "MB-102 adhesive bed",
+          "mountSite": "electronics_mb102_breadboard"
+        }
+      ],
+      "mountModels": [
+        "robot-duo"
+      ]
+    }
   },
   "electronics_mp3_tf_16p": {
     "name": "MP3-TF-16P · MP3 player",
@@ -4582,20 +4773,21 @@
           "mountLabel": "PIP · IMU"
         },
         {
-          "mount": "mount_pico2_gy521_044_054_05",
-          "label": "Dual board bridge",
+          "mount": "electronics_mb102_breadboard",
+          "label": "MB-102 · F22–29",
           "mountSeat": [
-            11,
-            0,
-            2.5
+            -2.91,
+            -25.4,
+            7.069
           ],
           "mountRotation": [
             0,
             0,
-            90
+            -90
           ],
-          "mountLabel": "Dual board bridge",
-          "mountSite": "electronics_mpu6050_gy521_compact"
+          "mountLabel": "MB-102 · F22–29",
+          "mountSite": "electronics_mpu6050_gy521_compact",
+          "holes": []
         }
       ],
       "mountModels": [
@@ -5775,20 +5967,21 @@
           "mountLabel": "PIP · Controller"
         },
         {
-          "mount": "mount_pico2_gy521_044_054_05",
-          "label": "Dual board bridge",
+          "mount": "electronics_mb102_breadboard",
+          "label": "MB-102 · C/H 1–20",
           "mountSeat": [
-            -10,
-            -0.65,
-            2.5
+            0,
+            13.35,
+            7.04
           ],
           "mountRotation": [
             0,
             0,
-            90
+            -90
           ],
-          "mountLabel": "Dual board bridge",
-          "mountSite": "electronics_raspberry_pi_pico2"
+          "mountLabel": "MB-102 · C/H 1–20",
+          "mountSite": "electronics_raspberry_pi_pico2",
+          "holes": []
         }
       ],
       "mountModels": [
@@ -6299,12 +6492,29 @@
           ],
           "mountSite": "electronics_vl53l0x",
           "mountLabel": "PIP · Distance sensor"
+        },
+        {
+          "mount": "mount_mb102_v3_100_094_021",
+          "label": "Forward sensor",
+          "mountSeat": [
+            0,
+            -47,
+            5.5
+          ],
+          "mountRotation": [
+            90,
+            0,
+            0
+          ],
+          "mountLabel": "Forward sensor",
+          "mountSite": "electronics_vl53l0x"
         }
       ],
       "mountModels": [
         "rat01",
         "rat01-pack",
-        "chick"
+        "chick",
+        "robot-duo"
       ]
     }
   },
@@ -6761,6 +6971,98 @@
     "source": "https://www.ruthex.de/products/ruthex-gewindeeinsatz-m3-100-stuck-rx-m3x5-7-messing-gewindebuchsen",
     "changes": "Incompatible with the current Ø3.8 × 6 mm strut seats. Knurl shape, lead-in and thread runout are illustrative."
   },
+  "magnet_ndfeb_diametral_006_02p5": {
+    "name": "Neodymium disc · Ø6 × 2.5 mm · Diametrically magnetized",
+    "facetName": "Magnets",
+    "spec": "NdFeB · N35 · Ø6 × 2.5 mm",
+    "description": "Opposite poles lie across the diameter. Use this disc for AS5600 feedback. Glue it into the rotating cap with a flat face toward the chip.",
+    "source": "https://www.magnethandel.de/neodym-magnete-6-25-mm-n35-diametral",
+    "credit": "Deck2000 · Original dimensional illustration",
+    "license": "Mesh notes",
+    "changes": "Red and blue illustrate the magnetic poles. Actual discs are usually nickel plated.",
+    "placement": {
+      "kind": "disc",
+      "seat": [
+        0,
+        0,
+        -1.25
+      ],
+      "mount": "mount_magnet_d6_020_020_05",
+      "mountSeat": [
+        0,
+        0,
+        1.01
+      ],
+      "label": "Rotating magnet cap",
+      "mountModel": "rds3218"
+    }
+  },
+  "motor_feetech_st3215_c018": {
+    "name": "Feetech ST-3215-C018",
+    "facetName": "Servos, Motors & Drivers",
+    "spec": "45.23 × 24.73 mm · 36.5 mm shaft to shaft · 12 V TTL",
+    "description": "The STS3215 kit has two aluminium discs for a U-shaped profile. The front disc engages the brass 25T spline. The rear disc turns freely on the coaxial Ø6 mm countershaft. Both discs have four M3 holes on a Ø14 mm bolt circle. Keep the two rear bus sockets clear of the moving profile.",
+    "credit": "Deck2000 · Original parametric mesh based on Feetech specifications",
+    "source": "https://www.feetechrc.com/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf",
+    "license": "Mesh notes",
+    "licenseId": "motor_feetech_st3215_c018",
+    "changes": "The 55 g bare servo uses a 12-bit magnetic encoder and metal gears. The two Ø19.95 mm discs follow the STS3215 accessory drawing. The model assumes 37.3 mm between their outer faces. Check seating, fastener clearance and the actual kit before cutting a U-profile. Case details and socket placement are approximate. Cables and retaining screws are omitted.",
+    "placement": {
+      "kind": "motor",
+      "drive": "feetech-25t",
+      "shaftEnds": [
+        [
+          12.5,
+          0,
+          17.6
+        ]
+      ],
+      "seat": [
+        0,
+        0,
+        -14.8
+      ],
+      "faceHoles": [],
+      "counterAxis": [
+        12.5,
+        0,
+        -18.9
+      ],
+      "discFaces": [
+        [
+          12.5,
+          0,
+          18.9
+        ],
+        [
+          12.5,
+          0,
+          -18.4
+        ]
+      ],
+      "mount": "mount_feetech_cradle_050_044_020",
+      "mountSeat": [
+        0,
+        -15.05,
+        17.5
+      ],
+      "mountRotation": [
+        0,
+        -90,
+        -90
+      ],
+      "mountLabel": "C018 cradle",
+      "relatedParts": {
+        "mount_feetech_yoke_030_046_040": "Moving U-bracket"
+      },
+      "mountModel": "feetech-st3215"
+    },
+    "previewRotation": [
+      0,
+      0,
+      91
+    ]
+  },
   "motor_jgy370": {
     "name": "JGY-370 · 12 V worm gearmotor",
     "facet": "motor",
@@ -7080,18 +7382,35 @@
         11.0
       ],
       "drive": "rds3218-discs",
-      "moving": false
+      "moving": false,
+      "relatedParts": {
+        "mount_as5600_040_029_053": "Fixed angle sensor arm"
+      },
+      "companion": {
+        "helper": "moving-parts_rds3218_yoke",
+        "position": [
+          0,
+          0,
+          19.5
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ]
+      }
     },
-    "changes": "Simplified metalwork, holes and hubs. Verify the bracket revision, fasteners, cable path and travel. No load rating.",
+    "changes": "Nominal dimensions exclude screw heads and leads. The 64 mm kit uses a 27 × 44.5 mm fixed U and a 37 × 55.6 mm moving U. The separate 31.5 mm dimension conflicts with the assembled drawing. Check bracket reach, hole spacing and cable clearance on your revision before fabrication.",
     "name": "RDS3218 · Robot servo",
     "facetName": "Servos, Motors & Drivers",
-    "spec": "40 × 20 × 40 mm body · 180° PWM",
+    "pairedWith": "electronics_as5600",
+    "spec": "64 × 55.6 × 20 mm kit · 180° / 270° PWM",
     "previewRotation": [
-      -12,
       0,
-      -35
+      90,
+      52
     ],
-    "description": "Robot joint servo with the fixed short U, 25T drive disc and opposite support disc. Add the long U to carry the moving link on both sides. The cable is shown at its exit only."
+    "description": "The short U holds the 40 × 20 × 40 mm servo. The moving U spans the 25T output disc and opposite support disc. The editor inserts both halves together. An optional AS5600 can read the actual joint angle."
   },
   "motor_sg90": {
     "name": "SG90 · 9 g micro servo",
@@ -7227,22 +7546,36 @@
           "mountLabel": "PIP · Pitch servo"
         },
         {
-          "mount": "mount_sg90_link_022_080_03",
-          "label": "Articulated link",
+          "mount": "mount_sg90_fourbar_067_054_033",
+          "label": "Dual four-bar · left",
           "mountSeat": [
+            -18.5,
+            6.8,
+            -6.5
+          ],
+          "mountRotation": [
             0,
-            20,
-            1.5
-          ]
+            -90,
+            0
+          ],
+          "mountLabel": "Dual four-bar · left",
+          "mountSite": "motor_sg90-left"
         },
         {
-          "mount": "mount_sg90_fourbar_020_044_018",
-          "label": "Four-bar drive",
+          "mount": "mount_sg90_fourbar_067_054_033",
+          "label": "Dual four-bar · right",
           "mountSeat": [
+            18.5,
+            -6.8,
+            -6.5
+          ],
+          "mountRotation": [
             0,
-            2,
-            -6
-          ]
+            -90,
+            180
+          ],
+          "mountLabel": "Dual four-bar · right",
+          "mountSite": "motor_sg90-right"
         },
         {
           "mount": "mount_sg90_fourbar_044_044_018",
@@ -7268,6 +7601,15 @@
           ],
           "mountLabel": "Roll fork",
           "mountSite": "motor_sg90"
+        },
+        {
+          "mount": "mount_sg90_link_022_080_03",
+          "label": "Articulated link",
+          "mountSeat": [
+            0,
+            20,
+            1.5
+          ]
         }
       ]
     }
@@ -7394,9 +7736,12 @@
         8.5
       ],
       "drive": "rds3218-discs",
-      "moving": true
+      "moving": true,
+      "relatedParts": {
+        "mount_magnet_d6_020_020_05": "Follower magnet cap"
+      }
     },
-    "changes": "Simplified metalwork, holes and hubs. Verify the bracket revision, fasteners, cable path and travel. No load rating.",
+    "changes": "Nominal dimensions exclude screw heads and leads. The 64 mm kit uses a 27 × 44.5 mm fixed U and a 37 × 55.6 mm moving U. The separate 31.5 mm dimension conflicts with the assembled drawing. Check bracket reach, hole spacing and cable clearance on your revision before fabrication.",
     "name": "RDS3218 · Moving U-bracket",
     "facetName": "Moving Parts",
     "spec": "20 × 55.6 × 37 mm · aluminum",
@@ -7510,6 +7855,32 @@
           "slotAxis": 1
         },
         {
+          "mount": "mount_sg90_crank_010_077_03",
+          "label": "52 mm crank",
+          "mountSeat": [
+            0,
+            -18.5,
+            -1.5
+          ],
+          "slotAxis": 1
+        },
+        {
+          "mount": "mount_sg90_sole_044_064_028",
+          "label": "Roll sole",
+          "mountSeat": [
+            0,
+            12.5,
+            7
+          ],
+          "mountRotation": [
+            -90,
+            0,
+            0
+          ],
+          "mountLabel": "Roll sole",
+          "mountSite": "moving-parts_sg90_double_horn"
+        },
+        {
           "mount": "mount_sg90_link_022_080_03",
           "label": "Articulated link",
           "mountSeat": [
@@ -7535,32 +7906,6 @@
             -4
           ],
           "slotAxis": 1
-        },
-        {
-          "mount": "mount_sg90_crank_010_077_03",
-          "label": "52 mm crank",
-          "mountSeat": [
-            0,
-            -18.5,
-            -1.5
-          ],
-          "slotAxis": 1
-        },
-        {
-          "mount": "mount_sg90_sole_044_064_028",
-          "label": "Roll sole",
-          "mountSeat": [
-            0,
-            12.5,
-            7
-          ],
-          "mountRotation": [
-            -90,
-            0,
-            0
-          ],
-          "mountLabel": "Roll sole",
-          "mountSite": "moving-parts_sg90_double_horn"
         }
       ]
     }

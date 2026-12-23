@@ -1,6 +1,7 @@
 """Generate the empty V3, dual V8 and quad V9 shields with manifold3d 4.0.0."""
 from collections import defaultdict
 import json
+from duo_layout import register as register_duo
 
 import deck9_layout
 
@@ -317,6 +318,7 @@ def generate():
     quad = defaultdict(list)
     quad_board(quad)
     entries[ID]['placement']['mountModels'] = ['rat01-mini']
+    register_duo(ID, entries[ID]['placement'])
     entries[V8]['placement']['mountModels'] = ['rat01','rat01-pack','rat01-sprint']
     deck9_layout.register(V8, entries[V8]['placement'])
     save(entries,V9,'18650 Battery Expansion Shield V9 · Quad',quad,

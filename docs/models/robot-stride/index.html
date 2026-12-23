@@ -27,20 +27,28 @@
   <div>
     <small>SG90 SERIES &nbsp; / &nbsp; 08 AXES</small>
     <h1>STRIDE</h1>
-    <p>Four identical legs, each with a hip and knee. The orange eyes mark the front. Select <b>Walk</b> in the model viewer to watch each diagonal pair take a turn.</p>
-    <b>130 × 128 × 105 mm</b><br>Approximate length, width and height at rest
+    <p>Four identical legs, each with a hip and knee. The orange eyes mark the front. A removable grid plate carries a battery and electronics of your choice. Select <b>Walk</b> in the model viewer to watch each diagonal pair take a turn.</p>
+    <b>130 × 128 × 114 mm</b><br>Approximate length, width and height at rest
   </div>
   <img alt="STRIDE with ivory upper links and orange levers" id="robot">
 </header>
-<aside>Experimental design. The motion preview checks geometry only. Balance, grip, joint loads and cable clearance still need a physical test. Keep the controller and supply off the chassis and support the tether above its center.</aside>
+<aside>Experimental design. The motion preview checks geometry only. Balance, grip, joint loads and cable clearance still need a physical test. Test the empty deck first with off-board power and the tether supported above the center. Repeat the supported test after adding any payload.</aside>
 <h2>Build the 90 × 46 mm body</h2>
 <ol>
   <li>Print two <a href="../../index.html#view=parts&amp;part=mount_sg90_twin_090_040_03">twin plates</a>, four <a href="../../index.html#view=parts&amp;part=mount_sg90_link_022_080_03">links</a> and four <a href="../../index.html#view=parts&amp;part=mount_sg90_lever_012_066_08">levers</a> flat, bosses up. Test one set first. Check the 12.8 × 23.2 mm openings, 27.5 mm tab pitch, wire exit and horn fit against your servos.</li>
   <li>Use eight positional SG90s and eight matching double horns. Fit two servos through each twin plate from outside with shafts offset downward. Fit each knee servo through its link from the outer face with the shaft toward the foot. Allow 16 M2 × 8 bolts and nuts for the tabs.</li>
-  <li>Join the plates with three 40 mm aluminium profiles. At the front use the upper and lower holes, at the rear the middle hole. Fit six M3 × 6 screws through the plates into the tapped ends. The 3 mm engagement assumes the specified end threads. Glue the two markers and grille to the front rails if desired.</li>
+  <li>Print two identical <a href="../../index.html#view=parts&amp;part=rail_m3_040_010_018">40 × 10 × 18 mm crossbars</a> on a broad side. Check the Ø4 × 6.8 mm pockets. Heat-set four M3 × 5.7 mm inserts flush in each bar, one in either end and two in the outer top holes. Leave the middle top hole empty.</li>
+  <li>Fit the bars between the side plates at the upper front and upper rear holes, 80 mm apart. The end holes sit 5 mm above the bottom. Face the three-hole rows up. Install four M3 × 6 screws through the plates before attaching the legs. The bars stand 3 mm above the plates.</li>
+  <li>Keep one 40 mm aluminium profile across the lower front. Fit two M3 × 6 screws into its tapped ends. When converting an earlier frame, remove the upper front and middle rear profiles. Transfer the eyes to the front crossbar. The grille stays on the lower profile.</li>
   <li>Center the servos as described below. Power down. Align each double horn lengthwise under its slotted print. Secure each horn with its center screw and two short linkage screws on opposite arms, for example at ±13 mm. Match the screws to your horn and check tip clearance. The center screws, linkage screws and tab hardware are extra to the 3D list.</li>
   <li>Slip a rubber ring around each toe boss for traction. Try a 9 mm inside diameter and 2 mm section on the 10 mm waist. Leave slack at moving joints and keep wires clear of the horns. Rings, wiring and tether are omitted from the model.</li>
 </ol>
+<h2>Removable battery and electronics carrier</h2>
+<p>Print one <a href="../../index.html#view=parts&amp;part=plate_inlay_grid_065_099_03">65 × 99 × 3 mm grid plate</a> flat with the four round nut recesses up. Set the long axis front to back. Use the pair of holes 20 mm apart at each end, centered on the bars. Four more M3 × 6 screws secure the plate from above. The frame and deck together use ten M3 × 6 screws and eight inserts.</p>
+<img src="deck.svg" alt="Top view with the front at left. Two straps hold a 70 × 20 mm battery case on the centerline. A 45 × 18 mm Nano fits alongside. Four screws are accessible at the ends." style="max-width:680px;margin:20px auto">
+<p>The drawing shows example footprints. The kit leaves the deck empty. A centered <b>60 × 72 mm</b> area clears all four screw heads. Keep the battery low and near the centerline. Feed two thin 8 mm straps through opposite slots before fitting the plate. Keep buckles above the plate, clear of the hip servos. Check the actual case, connector and cable bends.</p>
+<p>Use the Ø3.6 mm holes on the 10 mm grid for an insulated electronics adapter. A separate 45 mm square pattern accepts four standoffs. Check the hole pattern on your board. Keep projecting pins and fasteners clear of the side plates and wiring. Weigh the complete module and check the balance before walking.</p>
+<aside>Select <b>Open deck</b> to inspect the hips. For service, support the chassis, disconnect power and unplug the harness. Remove the four top screws with a 2.5 mm hex driver and lift the plate straight up. Both bars stay attached to the side plates.</aside>
 <h2>Bench setup · Arduino Nano</h2>
 <p>Use a USB-powered classic Nano and the Servo library. Connect all eight servo grounds to the external supply negative and join that to Nano GND. Connect the red leads to a separate regulated 4.8 V servo rail. Keep servo power off the Nano and USB rails. Verify lead polarity and size the supply, wiring and protection for the combined stall current of your actual servos.</p>
 <table>

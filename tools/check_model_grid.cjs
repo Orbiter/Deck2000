@@ -52,6 +52,32 @@ async function check() {
     assert.equal(JSON.parse(fs.readFileSync(await download.path())).id,'rat01');
     assert.deepEqual(bundles,[],'Browsing and downloading JSON should not build meshes');
 
+    for (const [id,label] of [['robot-twin-gripper','Grip'],['feetech-st3215','Swing']]) {
+      const joint = card(id);
+      const play = joint.locator('.motion-toggle');
+      assert.equal(await play.textContent(),label);
+      await play.click();
+      await joint.locator('canvas[data-frame="live"]').waitFor();
+      assert.equal(await play.textContent(),'Stop');
+      await joint.locator('canvas').evaluate(async canvas=>{
+        const start = canvas.toDataURL();
+        for (let i=0;i<20;i++) {
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+          if (canvas.toDataURL()!==start) return;
+        }
+        throw Error('Expected joint motion');
+      });
+      await play.click();
+      assert.equal(await play.getAttribute('aria-pressed'),'false');
+      await joint.locator('canvas').click();
+      await play.click();
+      await joint.locator('.explode-toggle').click();
+      assert.equal(await play.textContent(),label);
+      await joint.locator('.explode-toggle[aria-pressed=true]').waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator('.expanded').waitFor({state:'detached'});
+    }
+
     const lid = card('rat01').locator('.lid-toggle');
     await lid.click();
     await card('rat01').locator('.lid-toggle[aria-pressed=true]').waitFor();
@@ -113,14 +139,28 @@ async function check() {
     const selected = cube.locator('.parts-list li[aria-current="true"]');
     // At the home pose in this viewport, hit the left post, then two
     // different instances of the same horizontal strut.
-    for (const [x,y,part] of [[193,528,'strut_holes-b_nut-f_100_10_10'],
-                              [391,719,'strut_holes-a_nut-s_120_10_10'],
-                              [373,435,'strut_holes-a_nut-s_120_10_10']]) {
+    const targets = [[193,528,'strut_holes-b_nut-f_100_10_10'],
+                     [391,719,'strut_holes-a_nut-s_120_10_10'],
+                     [373,435,'strut_holes-a_nut-s_120_10_10']];
+    const samples = () => canvas.evaluate(async (el,points) => {
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      const ctx = el.getContext('2d');
+      return points.map(([x,y])=>ctx.getImageData(
+        x*el.width/el.clientWidth-4,y*el.height/el.clientHeight-4,9,9
+      ).data.join());
+    },targets);
+    const original = await samples();
+    for (const [i,[x,y,part]] of targets.entries()) {
       await canvas.click({position:{x,y}});
       assert.equal(await selected.count(),1);
       assert.equal(await selected.locator('.quantity').textContent(),'4×');
       assert.equal(await selected.locator('.get-stl').getAttribute('title'),'Download '+part+'.stl');
+      const changed = (await samples()).map((value,j)=>value!==original[j]);
+      assert.deepEqual(changed,targets.map((_,j)=>i===j),'Only the clicked copy should change color');
     }
+    await canvas.click({position:{x:820,y:730}});
+    assert.deepEqual(await samples(),original,'Clicking the background restores all finishes');
+    await canvas.click({position:{x:373,y:435}});
     await canvas.press('f');
     await cube.locator('.reset').click();
     await canvas.click({position:{x:820,y:730}});

@@ -38,6 +38,8 @@ const DeckCatalog = (() => {
 
   // Standard display name followed by former labels for search and saved filters.
   const sharedParts = {
+    mount_feetech_cradle_050_044_020:['Feetech ST-3215 · Fixed U-cradle'],
+    mount_feetech_yoke_030_046_040:['Feetech ST-3215 · Moving U-bracket'],
     'plate_face-a_shelf_040_150_18':['Reversible shelf wall · 150 mm','Deck 9 · Raspberry Pi side panel','Deck 9 · V8 battery side panel'],
     plate_inlay_pcb_065_129_03:['PCB inlay · 65 × 129 mm'],
     connector_pcb_m2p5_006_006_07:['PCB locating post · M2.5 × 5 mm'],
@@ -58,6 +60,12 @@ const DeckCatalog = (() => {
   };
 
   const partNames = {
+    rail_m3_040_010_018:'40 mm raised crossbar · M3 end and top seats',
+    mount_mb102_v3_100_094_021:'MB-102 + V3 · Removable electronics deck',
+    mount_sg90_fourbar_067_054_033:'SG90 · Paired four-bar carrier',
+    rail_m3_060_010_010:'60 mm solid rail · Five M3 insert seats',
+    mount_as5600_040_029_053:'AS5600 · Fixed sensor arm',
+    mount_magnet_d6_020_020_05:'Ø6 mm disc magnet · Follower cap',
     mount_n20_corner_043_040_023:'N20 · Reversible corner mount',
     mount_sg90_pan_090_040_03:'SG90 · Pan-tilt platform mount',
     mount_sg90_tilt_040_049_015:'SG90 · Pan-tilt servo mount',
@@ -104,7 +112,7 @@ const DeckCatalog = (() => {
   const electronicGroups = new Set(['connector','displays','power','controllers','motor','electronics','fan','emitter']);
 
   function helperFile(id, item) {
-    const encoded = item.detailObj || item.obj;
+    const encoded = item.kitObj || item.detailObj || item.obj;
     const instance = {id, position:[0,0,0], rotation:item.previewRotation || [0,0,0],
       color:item.color, defaultColor:'#bc793e'};
     if (item.detailObj || (item.facet || id.split('_')[0]) === 'screw') {
@@ -119,7 +127,8 @@ const DeckCatalog = (() => {
       else if (/_nut_(cap|lock)_/.test(id)) instance.rotation = [170,0,15];
       else if (!id.startsWith('insert_')) instance.rotation = [-10,0,12];
     }
-    return {name:id + '.obj', encoded, layers:[{encoded,instance}]};
+    return {name:id + '.obj', encoded, layers:[{encoded,instance}],
+      discs:item.placement?.discFaces && ['drive_disc','idler_disc']};
   }
 
   function helpers(records, wiring) {
@@ -164,6 +173,10 @@ const DeckCatalog = (() => {
   // Old bookmarks open the replacement part. Never substitute a different
   // size in a model or a saved assembly.
   const partReplacements = new Map([
+    ['mount_sg90_fourbar_020_044_018',{id:'mount_sg90_fourbar_067_054_033',
+      message:'The paired carrier replaces both single hip plates. Print one for DUO.'}],
+    ['mount_pico2_gy521_044_054_05',{id:'mount_mb102_v3_100_094_021',
+      message:'The Pico 2 and GY-521 now plug into the MB-102 on the removable deck.'}],
     ...['plate_face-a_pi_040_150_074','plate_face-a_v8_040_150_066'].map(old=>[old,{
       id:'plate_face-a_shelf_040_150_18',
       message:'Each side now uses one shelf wall, a 65 × 129 PCB inlay and four M2.5 locating posts. See the compact enclosure for placement.'}]),
@@ -301,6 +314,10 @@ const DeckCatalog = (() => {
       // Travel is in model coordinates, independent of the current camera.
       let cover;
       if (rat) cover = {label:'lid',rat:true};
+      else if (id === 'robot-stride') cover = {label:'deck',travel:[0,0,40],parts:['deck']};
+      else if (id === 'robot-duo') cover = {label:'deck',travel:[0,0,54],withdraw:16,
+        parts:['expansion','breadboard','pico','pico-front','pico-rear','imu','imu-header','battery','range',
+          ...instances.filter(i=>i.helper==='screw_m2p5_06_small').map(i=>i.id)]};
       else if (id === 'deck9-case') cover = {label:'lid',travel:[0,80,100],
         parts:['left','right','upper','lower','tray','monitor','nameplate']};
       else if (id === 'chick') cover = {label:'cover',travel:[0,90,0],angle:.95,
@@ -425,9 +442,9 @@ const DeckCatalog = (() => {
     }
     const partById = new Map(components.map(item => [item.id,item]));
     const helperById = new Map(equipment.map(item => [item.id,item]));
-    function linkPair(device, part, label, name=device.name) {
-      if (!part) return;
-      const target = '#view=parts&part=' + part.id;
+    function linkPair(device, part, label, name=device?.name) {
+      if (!device || !part) return;
+      const target = part.href || '#view=parts&part=' + part.id;
       device.links ??= [];
       if (device.links.some(([,url]) => url === target)) return;
       device.links.unshift([label,target]);
@@ -451,7 +468,7 @@ const DeckCatalog = (() => {
       ['plate_inlay_pcb_065_129_03',['plate_face-a_shelf_040_150_18','connector_pcb_m2p5_006_006_07']],
       ['plate_inlay_slots_065_129_03',['handle_bridge_020_084_032']],
       ['plate_face_vent_060_150_10',['mount_ssd1306_044_034_020','plate_blank_044_034_008']],
-      ['plate_inlay_grid_065_099_03',['connector_pad_25_10_03']],
+      ['plate_inlay_grid_065_099_03',['connector_pad_25_10_03','rail_m3_040_010_018']],
       ['plate_end_050_080_008',['mount_vl53l0x_040_020_03','decor_grille_040_020_002']],
       ['frame-r_inlay_080_120_05',['glide_front_080_013_018','plate_end_050_080_008']],
       ...['plate_inlay_dual_065_099_08','plate_inlay_sonar_065_099_08',
@@ -482,6 +499,11 @@ const DeckCatalog = (() => {
       const frame = partById.get(`frame-s_fan_${size}_${size}_10`);
       if (frame) linkPair(frame,partById.get(`handle_${size}_25_10`),Number(size)+' mm handle',Number(size)+' mm fan frame');
     }
+    linkPair(helperById.get('electronics_as5600'),helperById.get('magnet_ndfeb_diametral_006_02p5'),
+      'Ø6 × 2.5 mm diametric magnet','AS5600 angle sensor');
+    const holder = helperById.get('electronics_3s_18650_holder');
+    const buck = helperById.get('electronics_d24v50f5');
+    if (holder && buck) linkPair(buck,holder,'Example with '+holder.name,'5 V regulator · '+buck.name);
     const pod = partById.get('mount_ssd1306_044_034_020');
     if (pod) {
       linkPair(pod,partById.get('bezel_ssd1306_030_029_004'),'Protective bezel','30° display cradle');
@@ -513,7 +535,7 @@ const DeckCatalog = (() => {
       }
       const options = placement?.mounts || (placement?.mount ? [placement] : []);
       for (const option of options) {
-        const mount = partById.get(option.mount);
+        const mount = partById.get(option.mount) || helperById.get(option.mount);
         const label = option.label || 'View mount';
         linkPair(entry,mount,label);
         const adapter = helperById.get(option.adapter);

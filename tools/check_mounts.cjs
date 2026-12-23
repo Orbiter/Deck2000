@@ -38,7 +38,7 @@ assert.equal(standoff.facetName,'Screws & Nuts');
 for (const model of catalog.models.entries) {
   for (const {instance,encoded} of model.files.json.layers) {
     const ref = references[instance.helper];
-    if (ref?.detailObj) assert.equal(encoded,ref.obj,model.id+' assembly '+instance.helper);
+    if (ref?.detailObj || ref?.kitObj) assert.equal(encoded,ref.obj,model.id+' assembly '+instance.helper);
   }
 }
 for (const library of [catalog.construction,catalog.electronics]) {
@@ -109,8 +109,39 @@ for (const joint of rearJoints) {
   assert.equal(joint.axis[1],-1);
   assert.equal(joint.origin[1],40);
 }
-// The moving bracket must mate at the pivot even in the angled example pose.
+const joint = DeckMechanics.resolve(models.rds3218,mechanics);
+assert.equal(joint.issues.length,0);
+assert.equal(joint.warnings.length,0);
+assert.equal(joint.connections.length,10);
+assert.equal(joint.connections.filter(c=>c.through.instance==='encoder' &&
+  c.seat.instance==='sensor-arm' && c.engagement===4.4).length,4);
+checkPair('electronics_as5600','magnet_ndfeb_diametral_006_02p5');
+checkPair('electronics_d24v50f5','electronics_3s_18650_holder');
 checkPair('motor_rds3218','moving-parts_rds3218_yoke');
+// The catalog shows a complete kit. In a draft its moving U is a separate
+// instance, concentric with the shaft, even when the kit is rotated.
+{
+  const helper = 'motor_rds3218', file = helpers.get(helper).files.obj;
+  assert.ok(references[helper].kitObj);
+  assert.equal(file.encoded,references[helper].kitObj);
+  assert.equal(file.layers[0].encoded,file.encoded);
+  const editor = vm.runInNewContext([read('lib/three.min.js'),read('lib/assembly.js'),
+    read('lib/layout.js'),read('lib/editor.js'),'DeckEditor'].join('\n'),{structuredClone});
+  const draft = editor.draftFor(catalog.models.entries.find(m=>m.id==='cube').assembly);
+  const before = draft.data.instances.length;
+  for (const rotation of [[0,0,0],[15,40,90]]) {
+    draft.add({helper,position:[120,150,210],rotation});
+    assert.equal(draft.selection.length,2);
+    assert.equal(draft.selected.helper,helper);
+    const pair = draft.data.instances.slice(before);
+    assert.equal(pair.length,2);
+    assert.equal(pair[1].helper,'moving-parts_rds3218_yoke');
+    const {matches} = mounts.analyze(pair,draft.selected.id,mechanics,references);
+    assert.ok(matches.some(m=>m.target.body.item.id===pair[1].id && m.distance<1e-5));
+    draft.undo();
+    assert.equal(draft.data.instances.length,before);
+  }
+}
 // The pan platform attaches to the double horn, not the servo's mounting tabs.
 const platform = parts.get('mount_sg90_pan_090_040_03');
 assert.equal(platform.group,'mount');
@@ -126,7 +157,30 @@ assert.ok(tiltStand.search.includes('sg90 tilt stand'));
 checkPair('motor_sg90',tiltStand.id);
 assert.equal(references.motor_sg90.placement.mounts.find(option=>option.mount===tiltStand.id)?.label,'Pan-tilt servo mount');
 const rails = ['left','left','right','right'];
+const duo = DeckMechanics.resolve(models['robot-duo'],mechanics);
+assert.equal(duo.issues.length,0);
+assert.equal(duo.warnings.length,0);
+assert.equal(duo.connections.length,4);
+assert.ok(duo.connections.every(c=>c.through.instance==='expansion' && c.seat.instance==='hips' && c.engagement===3));
+const duoBuild = catalog.models.entries.find(item=>item.id==='robot-duo');
+assert.equal(duoBuild.bill.count,16);
+assert.equal(duoBuild.bill.parts.length,7);
+const deckParts = new Set(duoBuild.files.json.cover.parts);
+assert.ok(deckParts.has('expansion') && !deckParts.has('hips'));
+for (const [key,count] of Object.entries({
+  electronics_header_1x20:2, electronics_header_1x8:1, screw_m2p5_06_small:6,
+  screw_m3_06:4, insert_m3_5p7:4
+})) {
+  const row = duoBuild.bill.helpers.find(item=>item.id===key);
+  assert.equal(row?.quantity,count,key);
+  const liftsWithDeck = key.startsWith('electronics_header_') || key==='screw_m2p5_06_small';
+  assert.ok(row.instanceIds.every(id=>deckParts.has(id)===liftsWithDeck),key);
+}
 const examples = {
+  'robot-duo': {
+    hips:['left-upper-motor','right-upper-motor'], expansion:['breadboard','battery','range'],
+    breadboard:['expansion','imu','pico'], pico:['breadboard'], imu:['breadboard']
+  },
   chick: {
     carrier:['drive','pan','imu'], pan:['carrier','neck-horn'], 'neck-horn':['pan','neck-yoke'],
     'neck-yoke':['neck-horn','neck-tilt','head-bearing'],
@@ -136,7 +190,9 @@ const examples = {
     'beak-horn':['head-jaw','beak-jaw'], 'beak-jaw':['beak-horn'],
     'corner-0':['rail-5','rail-5','rail-0','rail-0']
   },
-  rds3218: {servo:['foot','fork'],fork:['servo','link'],foot:['servo',...rails]},
+  'feetech-st3215': {servo:['cradle','yoke'],cradle:['servo',...rails,'left','right'],yoke:['servo']},
+  rds3218: {servo:['foot','fork'],fork:['servo','link'],foot:['servo',...rails,'left','right'],
+    encoder:['sensor-arm'],'sensor-arm':['encoder','left','right'],magnet:['magnet-cap']},
   'robot-gripper': {base:['servo',...rails],fork:['servo','finger']},
   'robot-pan-tilt': {
     base:['pan',...rails],'pan-horn':['pan','deck'],tilt:['tilt-stand','tilt-horn'],
@@ -169,6 +225,33 @@ for (const [model,points] of Object.entries(examples)) {
   assert.equal(plate.points.filter(p=>p.kind==='pcb' && p.label.startsWith('Hole ')).length,4);
   assert.equal(base.points.filter(p=>p.kind==='mountReference').length,0);
   assert.equal(base.points.filter(p=>p.kind==='adapterHole').length,4);
+}
+// Only the driven end of the C018 accepts a splined horn. The rear post and
+// the aluminium faces are independent layout references for a U-profile.
+{
+  const helper='motor_feetech_st3215_c018';
+  const servo={id:'servo',helper,position:[0,0,0],rotation:[0,90,0]};
+  const {points}=mounts.analyze([servo],servo.id,mechanics,references);
+  const axis=points.filter(p=>p.kind==='shaft' || p.kind==='motorReference');
+  const [drive,pivot,front,rear]=axis;
+  assert.equal(points.filter(p=>p.kind==='shaft').length,1);
+  assert.equal(pivot.kind,'motorReference');
+  for (const point of axis) {
+    assert.ok(Math.abs(point.position.z+12.5)<1e-6 && Math.abs(point.position.y)<1e-6);
+  }
+  assert.ok(drive.normal.dot(pivot.normal)<-.99999);
+  assert.ok(Math.abs(drive.position.distanceTo(pivot.position)-36.5)<1e-6);
+  assert.ok(Math.abs(front.position.distanceTo(rear.position)-37.3)<1e-6);
+  const joint = models['feetech-st3215'].instances;
+  for (const change of [{position:[7,22,40]}, {rotation:[-90,0,0]}, {helper:'screw_m3_10'}]) {
+    const moved = joint.map(item=>item.id==='drive-0' ? {...item,...change} : item);
+    const {issues} = mounts.analyze(moved,'drive-0',mechanics,references);
+    assert.ok(issues.some(i=>i.id==='drive-0' && i.message.includes('Loose hardware')));
+  }
+  const obj=read('helpers/'+helper+'.obj');
+  for (const name of [...helpers.get(helper).files.obj.discs,'counter_axis','socket']) {
+    assert.ok(obj.includes('o '+name+'\n'),name);
+  }
 }
 // The JGY-370 shaft is offset from the center of the four face screws.
 {

@@ -53,6 +53,12 @@
       "diameter": 3.6,
       "depth": 2
     },
+    "pass-m3-pcb-1p6": {
+      "kind": "clearance",
+      "diameter": 3.7,
+      "depth": 1.6,
+      "minEngagement": 3
+    },
     "pass-m3": {
       "kind": "clearance",
       "diameter": 3.6,
@@ -106,6 +112,30 @@
     }
   },
   "parts": {
+    "mount_sg90_fourbar_067_054_033": [
+      {
+        "profile": "seat-m3-ref",
+        "inward": [0, 1, 0],
+        "ports": {"front-left": [-15, -22, 9.5], "front-right": [15, -22, 9.5]}
+      },
+      {
+        "profile": "seat-m3-ref",
+        "inward": [0, -1, 0],
+        "ports": {"rear-left": [-15, 22, 9.5], "rear-right": [15, 22, 9.5]}
+      }
+    ],
+    "mount_mb102_v3_100_094_021": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 1, 0],
+        "ports": {"front-left": [-15, -19, -4.5], "front-right": [15, -19, -4.5]}
+      },
+      {
+        "profile": "pass-m3",
+        "inward": [0, -1, 0],
+        "ports": {"rear-left": [-15, 31, -4.5], "rear-right": [15, 31, -4.5]}
+      }
+    ],
     "mount_3s_18650_090_070_010": [
       {
         "profile": "pass-m3",
@@ -1434,6 +1464,119 @@
           "rail-left": [-10, -20, 0],
           "rail-center": [0, -20, 0],
           "rail-right": [10, -20, 0]
+        }
+      }
+    ],
+    "rail_m3_040_010_018": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [1, 0, 0],
+        "ports": {"end-left": [-20, 0, -4]}
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [-1, 0, 0],
+        "ports": {"end-right": [20, 0, -4]}
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, -1],
+        "ports": {"top-left": [-10, 0, 9], "top-center": [0, 0, 9], "top-right": [10, 0, 9]}
+      }
+    ],
+    "rail_m3_060_010_010": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, 1],
+        "ports": {
+          "zp-1": [-20, 0, -5],
+          "zp-2": [-10, 0, -5],
+          "zp-3": [0, 0, -5],
+          "zp-4": [10, 0, -5],
+          "zp-5": [20, 0, -5]
+        }
+      }
+    ],
+    "electronics_as5600": [
+      {
+        "profile": "pass-m3-pcb-1p6",
+        "inward": [0, 0, -1],
+        "ports": {
+          "lower-left": [-8.5, 8.5, -0.04],
+          "upper-left": [-8.5, -8.5, -0.04],
+          "lower-right": [8.5, 8.5, -0.04],
+          "upper-right": [8.5, -8.5, -0.04]
+        }
+      }
+    ],
+    "mount_as5600_040_029_053": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left": [-15, 10.5, -23.5],
+          "right": [15, 10.5, -23.5]
+        }
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, -1, 0],
+        "ports": {
+          "lower-left": [-8.5, -5.9, 5],
+          "upper-left": [-8.5, -5.9, 22],
+          "lower-right": [8.5, -5.9, 5],
+          "upper-right": [8.5, -5.9, 22]
+        }
+      }
+    ],
+    "mount_feetech_cradle_050_044_020": [
+      {
+        "profile": "pass-m3",
+        "inward": [0, 0, -1],
+        "ports": {
+          "left-front": [-20, -10, -7],
+          "left-center": [-20, 0, -7],
+          "left-rear": [-20, 10, -7],
+          "right-front": [20, -10, -7],
+          "right-center": [20, 0, -7],
+          "right-rear": [20, 10, -7]
+        }
+      }
+    ],
+    "mount_feetech_yoke_030_046_040": [
+      {
+        "profile": "pass-m3-4mm",
+        "inward": [0, 1, 0],
+        "ports": {
+          "drive-0": [7, -22.65, 10],
+          "drive-1": [0, -22.65, 3],
+          "drive-2": [-7, -22.65, 10],
+          "drive-3": [0, -22.65, 17]
+        }
+      },
+      {
+        "profile": "pass-m3-4mm",
+        "inward": [0, -1, 0],
+        "ports": {
+          "idler-0": [7, 22.65, 10],
+          "idler-1": [0, 22.65, 3],
+          "idler-2": [-7, 22.65, 10],
+          "idler-3": [0, 22.65, 17]
+        }
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [0, 0, 1],
+        "ports": {
+          "left-front": [-10, -10, -20],
+          "left-center": [-10, 0, -20],
+          "left-rear": [-10, 10, -20],
+          "middle-front": [0, -10, -20],
+          "middle-center": [0, 0, -20],
+          "middle-rear": [0, 10, -20],
+          "right-front": [10, -10, -20],
+          "right-center": [10, 0, -20],
+          "right-rear": [10, 10, -20]
         }
       }
     ],

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 404" role="img" aria-labelledby="title desc" font-family="system-ui,sans-serif" text-anchor="middle">
+  <title id="title">STRIDE · Example deck layout in millimeters</title>
+  <desc id="desc">Top view, front left. The 99 by 65 plate has four screws on 80 by 20 centers. A battery case runs between the strap slots with a controller alongside.</desc>
+  <defs>
+    <circle id="hole" r="1.8" fill="#687586"/>
+    <g id="row">
+      <use href="#hole" y="-20"/><use href="#hole" y="-10"/><use href="#hole"/>
+      <use href="#hole" y="10"/><use href="#hole" y="20"/>
+    </g>
+    <g id="half">
+      <use href="#row" x="40"/>
+      <use href="#hole" x="20" y="-10"/><use href="#hole" x="20"/><use href="#hole" x="20" y="10"/>
+      <use href="#hole" x="10" y="-20"/><use href="#hole" x="10" y="20"/>
+      <use href="#hole" x="30" y="-20"/><use href="#hole" x="30" y="20"/>
+      <g fill="#c0c8ce" stroke="#687586" stroke-width=".35">
+        <circle cx="22.5" cy="-22.5" r="3.5"/><circle cx="22.5" cy="22.5" r="3.5"/>
+      </g>
+      <g fill="#687586"><circle cx="22.5" cy="-22.5" r="1.6"/><circle cx="22.5" cy="22.5" r="1.6"/></g>
+      <g fill="#132738">
+        <rect x="25.5" y="-13.75" width="11" height="2.5"/>
+        <rect x="25.5" y="11.25" width="11" height="2.5"/>
+      </g>
+    </g>
+    <g id="screw">
+      <circle r="2.75" fill="#34475b"/>
+      <path d="M-1.44 0L-.72-1.25H.72L1.44 0 .72 1.25H-.72Z" fill="#ecf2f4"/>
+    </g>
+  </defs>
+  <rect width="600" height="404" rx="10" fill="#172235"/>
+  <g transform="translate(300 198) scale(5)">
+    <rect x="-49.5" y="-32.5" width="99" height="65" fill="#e9e5da"/>
+    <use href="#half"/><use href="#half" transform="scale(-1 1)"/><use href="#row"/>
+    <g stroke="#ad5912" stroke-dasharray="1 1" stroke-width=".32" fill="none">
+      <rect x="-36" y="-30" width="72" height="60"/>
+    </g>
+    <use href="#screw" x="-40" y="-10"/><use href="#screw" x="-40" y="10"/>
+    <use href="#screw" x="40" y="-10"/><use href="#screw" x="40" y="10"/>
+    <rect x="-35" y="-10" width="70" height="20" rx="2" fill="#273749"/>
+    <g fill="#ff812f">
+      <rect x="-34" y="-12.5" width="8" height="25"/>
+      <rect x="26" y="-12.5" width="8" height="25"/>
+    </g>
+    <rect x="-22.5" y="13.5" width="45" height="18" rx="1" fill="#12685e"/>
+  </g>
+  <g fill="#ecf2f4" font-size="16" font-weight="600">
+    <text x="300" y="24">99 mm</text>
+    <text transform="translate(577 198) rotate(90)">65 mm</text>
+    <text transform="translate(31 198) rotate(-90)" fill="#ff994e">FRONT</text>
+    <text x="300" y="203">Battery case · 70 × 20</text>
+    <text x="300" y="316">Nano · 45 × 18</text>
+    <text x="300" y="388" font-size="15">Top view  ·  4 × M3 on 80 × 20 mm centers  ·  2 × 8 mm straps</text>
+  </g>
+  <path d="M52.5 28V14H255M345 14H547.5V28M553 35.5H572V151M572 245V360.5H553" stroke="#99abbd" fill="none"/>
+  <path d="M285 114V49H354" stroke="#ad5912" stroke-width="1.5" fill="none"/>
+  <text x="300" y="134" font-size="15" font-weight="600" fill="#833b0a">72 × 60 clear area</text>
+</svg>

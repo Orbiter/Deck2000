@@ -4,7 +4,7 @@
   "id": "rds3218",
   "units": "mm",
   "name": "RDS3218 · Robot joint",
-  "description": "Fixed short U on two 60 mm struts. Moving long U shown 30° from straight. Use the kit discs and screws. Bolt one flat adapter to each U with four M2.5 × 8 screws and nuts per face (not shown). Fit screw heads inside the channels. Check head and cable clearance before applying load. The modeled pose is not a travel limit.",
+  "description": "AS5600 feedback requires a DIAMETRICALLY magnetized Ø6 × 2.5 mm neodymium disc. An axially magnetized disc will not work. Bond the cap only to the moving U at the follower end, clear of the center screw. Glue the disc into its outer pocket. Fit four M3 inserts to the fixed arm and screw the PCB to its bosses, chip toward the magnet. Center both on the shaft and start with a 1 mm air gap. Check STATUS, AGC and cable clearance throughout travel. On the 270° version limit motion to ±120° or less. The adapter contacts the case near ±133°. Set software zero at 1500 µs. The 30° pose is illustrative. Use the kit discs and screws and four M2.5 × 8 bolts with nuts per U adapter (not shown), heads inside.",
   "instances": [
     {
       "id": "servo",
@@ -65,8 +65,66 @@
       "color": "#ff671c"
     },
     {
+      "id": "sensor-arm",
+      "part": "mount_as5600_040_029_053",
+      "position": [
+        0,
+        -30.6,
+        -3.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#168b89"
+    },
+    {
+      "id": "encoder",
+      "helper": "electronics_as5600",
+      "position": [
+        0,
+        -34.86,
+        10
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "magnet-cap",
+      "part": "mount_magnet_d6_020_020_05",
+      "position": [
+        0,
+        -28.7,
+        10
+      ],
+      "rotation": [
+        90,
+        30,
+        0
+      ],
+      "color": "#ff8533"
+    },
+    {
+      "id": "magnet",
+      "helper": "magnet_ndfeb_diametral_006_02p5",
+      "position": [
+        0,
+        -30.96,
+        10
+      ],
+      "rotation": [
+        90,
+        30,
+        0
+      ]
+    },
+    {
       "id": "left",
-      "part": "strut_holes-a_nut-f_060_10_10",
+      "part": "rail_m3_060_010_010",
       "position": [
         -15,
         -0.1,
@@ -81,7 +139,7 @@
     },
     {
       "id": "right",
-      "part": "strut_holes-a_nut-f_060_10_10",
+      "part": "rail_m3_060_010_010",
       "position": [
         15,
         -0.1,
@@ -98,6 +156,76 @@
   "mechanics": {
     "version": 1,
     "joints": [
+      {
+        "id": "encoder-lower-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "encoder",
+          "port": "lower-left"
+        },
+        "seat": {
+          "instance": "sensor-arm",
+          "port": "lower-left"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "encoder-upper-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "encoder",
+          "port": "upper-left"
+        },
+        "seat": {
+          "instance": "sensor-arm",
+          "port": "upper-left"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "encoder-lower-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "encoder",
+          "port": "lower-right"
+        },
+        "seat": {
+          "instance": "sensor-arm",
+          "port": "lower-right"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "encoder-upper-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "encoder",
+          "port": "upper-right"
+        },
+        "seat": {
+          "instance": "sensor-arm",
+          "port": "upper-right"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-arm",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "sensor-arm",
+          "port": "left"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-1"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
       {
         "id": "left-front",
         "kind": "insertScrew",
@@ -121,7 +249,21 @@
         },
         "seat": {
           "instance": "left",
-          "port": "zp-3"
+          "port": "zp-4"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-arm",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "sensor-arm",
+          "port": "right"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-1"
         },
         "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"
@@ -149,7 +291,7 @@
         },
         "seat": {
           "instance": "right",
-          "port": "zp-3"
+          "port": "zp-4"
         },
         "insert": "insert_m3_5p7",
         "screw": "screw_m3_06"

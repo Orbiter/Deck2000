@@ -1,0 +1,265 @@
+{
+  "$schema": "../../../tools/model.schema.json",
+  "version": 1,
+  "id": "feetech-st3215",
+  "units": "mm",
+  "name": "Feetech ST-3215-C018 Robot joint",
+  "description": "The fixed U-cradle bolts to two rails. Slide the servo in from above and secure the two front tabs with matching case screws (omitted). Before printing, verify the 20.7 mm pilot spacing, 6.165 mm above the case base, and the 37.3 mm span across the fitted discs. Center the servo. Seat the free rear disc first and locate the countershaft in the rear cheek before sliding the other cheek over the 25T disc. Use four M3 × 6 screws per side. Check engagement and free rotation. The bridge accepts M3 inserts on a 10 mm grid. Read the internal encoder over the TTL bus. Swing previews ±55°. Check plug and cable clearance by hand before powering the joint.",
+  "instances": [
+    {
+      "id": "servo",
+      "helper": "motor_feetech_st3215_c018",
+      "position": [
+        0,
+        -0.25,
+        27.5
+      ],
+      "rotation": [
+        0,
+        -90,
+        -90
+      ]
+    },
+    {
+      "id": "cradle",
+      "part": "mount_feetech_cradle_050_044_020",
+      "position": [
+        0,
+        0,
+        10
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#297b91"
+    },
+    {
+      "id": "yoke",
+      "part": "mount_feetech_yoke_030_046_040",
+      "position": [
+        0,
+        0,
+        50
+      ],
+      "rotation": [
+        180,
+        0,
+        0
+      ],
+      "color": "#ff751e"
+    },
+    {
+      "id": "left",
+      "part": "rail_m3_060_010_010",
+      "position": [
+        -20,
+        0,
+        -5
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "color": "#394651"
+    },
+    {
+      "id": "right",
+      "part": "rail_m3_060_010_010",
+      "position": [
+        20,
+        0,
+        -5
+      ],
+      "rotation": [
+        180,
+        0,
+        90
+      ],
+      "color": "#394651"
+    },
+    {
+      "id": "drive-0",
+      "helper": "screw_m3_06",
+      "color": "#bbc6d0",
+      "position": [
+        7,
+        21.150000000000002,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "drive-1",
+      "helper": "screw_m3_06",
+      "color": "#bbc6d0",
+      "position": [
+        0,
+        21.150000000000002,
+        47
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "drive-2",
+      "helper": "screw_m3_06",
+      "color": "#bbc6d0",
+      "position": [
+        -7,
+        21.150000000000002,
+        40
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "drive-3",
+      "helper": "screw_m3_06",
+      "color": "#bbc6d0",
+      "position": [
+        0,
+        21.150000000000002,
+        33
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "idler-0",
+      "helper": "screw_m3_06",
+      "color": "#bbc6d0",
+      "position": [
+        7,
+        -21.150000000000002,
+        40
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "idler-1",
+      "helper": "screw_m3_06",
+      "color": "#bbc6d0",
+      "position": [
+        0,
+        -21.150000000000002,
+        47
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "idler-2",
+      "helper": "screw_m3_06",
+      "color": "#bbc6d0",
+      "position": [
+        -7,
+        -21.150000000000002,
+        40
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "idler-3",
+      "helper": "screw_m3_06",
+      "color": "#bbc6d0",
+      "position": [
+        0,
+        -21.150000000000002,
+        33
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ]
+    }
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "left-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "cradle",
+          "port": "left-front"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "left-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "cradle",
+          "port": "left-rear"
+        },
+        "seat": {
+          "instance": "left",
+          "port": "zp-4"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-front",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "cradle",
+          "port": "right-front"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-2"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "right-rear",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "cradle",
+          "port": "right-rear"
+        },
+        "seat": {
+          "instance": "right",
+          "port": "zp-4"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
+}

@@ -4284,6 +4284,271 @@ const modelCatalog = {
       ]
     }
   },
+  "feetech-st3215": {
+    "$schema": "../../../tools/model.schema.json",
+    "version": 1,
+    "id": "feetech-st3215",
+    "units": "mm",
+    "name": "Feetech ST-3215-C018 Robot joint",
+    "description": "The fixed U-cradle bolts to two rails. Slide the servo in from above and secure the two front tabs with matching case screws (omitted). Before printing, verify the 20.7 mm pilot spacing, 6.165 mm above the case base, and the 37.3 mm span across the fitted discs. Center the servo. Seat the free rear disc first and locate the countershaft in the rear cheek before sliding the other cheek over the 25T disc. Use four M3 \u00d7 6 screws per side. Check engagement and free rotation. The bridge accepts M3 inserts on a 10 mm grid. Read the internal encoder over the TTL bus. Swing previews \u00b155\u00b0. Check plug and cable clearance by hand before powering the joint.",
+    "instances": [
+      {
+        "id": "servo",
+        "helper": "motor_feetech_st3215_c018",
+        "position": [
+          0,
+          -0.25,
+          27.5
+        ],
+        "rotation": [
+          0,
+          -90,
+          -90
+        ]
+      },
+      {
+        "id": "cradle",
+        "part": "mount_feetech_cradle_050_044_020",
+        "position": [
+          0,
+          0,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#297b91"
+      },
+      {
+        "id": "yoke",
+        "part": "mount_feetech_yoke_030_046_040",
+        "position": [
+          0,
+          0,
+          50
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "color": "#ff751e"
+      },
+      {
+        "id": "left",
+        "part": "rail_m3_060_010_010",
+        "position": [
+          -20,
+          0,
+          -5
+        ],
+        "rotation": [
+          180,
+          0,
+          90
+        ],
+        "color": "#394651"
+      },
+      {
+        "id": "right",
+        "part": "rail_m3_060_010_010",
+        "position": [
+          20,
+          0,
+          -5
+        ],
+        "rotation": [
+          180,
+          0,
+          90
+        ],
+        "color": "#394651"
+      },
+      {
+        "id": "drive-0",
+        "helper": "screw_m3_06",
+        "color": "#bbc6d0",
+        "position": [
+          7,
+          21.150000000000002,
+          40
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "drive-1",
+        "helper": "screw_m3_06",
+        "color": "#bbc6d0",
+        "position": [
+          0,
+          21.150000000000002,
+          47
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "drive-2",
+        "helper": "screw_m3_06",
+        "color": "#bbc6d0",
+        "position": [
+          -7,
+          21.150000000000002,
+          40
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "drive-3",
+        "helper": "screw_m3_06",
+        "color": "#bbc6d0",
+        "position": [
+          0,
+          21.150000000000002,
+          33
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "idler-0",
+        "helper": "screw_m3_06",
+        "color": "#bbc6d0",
+        "position": [
+          7,
+          -21.150000000000002,
+          40
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "idler-1",
+        "helper": "screw_m3_06",
+        "color": "#bbc6d0",
+        "position": [
+          0,
+          -21.150000000000002,
+          47
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "idler-2",
+        "helper": "screw_m3_06",
+        "color": "#bbc6d0",
+        "position": [
+          -7,
+          -21.150000000000002,
+          40
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "idler-3",
+        "helper": "screw_m3_06",
+        "color": "#bbc6d0",
+        "position": [
+          0,
+          -21.150000000000002,
+          33
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ]
+      }
+    ],
+    "mechanics": {
+      "version": 1,
+      "joints": [
+        {
+          "id": "left-front",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "cradle",
+            "port": "left-front"
+          },
+          "seat": {
+            "instance": "left",
+            "port": "zp-2"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "left-rear",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "cradle",
+            "port": "left-rear"
+          },
+          "seat": {
+            "instance": "left",
+            "port": "zp-4"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-front",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "cradle",
+            "port": "right-front"
+          },
+          "seat": {
+            "instance": "right",
+            "port": "zp-2"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-rear",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "cradle",
+            "port": "right-rear"
+          },
+          "seat": {
+            "instance": "right",
+            "port": "zp-4"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        }
+      ]
+    }
+  },
   "matrix-16x16": {
     "$schema": "../../../tools/model.schema.json",
     "version": 1,
@@ -16090,7 +16355,7 @@ const modelCatalog = {
     "id": "rds3218",
     "units": "mm",
     "name": "RDS3218 \u00b7 Robot joint",
-    "description": "Fixed short U on two 60 mm struts. Moving long U shown 30\u00b0 from straight. Use the kit discs and screws. Bolt one flat adapter to each U with four M2.5 \u00d7 8 screws and nuts per face (not shown). Fit screw heads inside the channels. Check head and cable clearance before applying load. The modeled pose is not a travel limit.",
+    "description": "AS5600 feedback requires a DIAMETRICALLY magnetized \u00d86 \u00d7 2.5 mm neodymium disc. An axially magnetized disc will not work. Bond the cap only to the moving U at the follower end, clear of the center screw. Glue the disc into its outer pocket. Fit four M3 inserts to the fixed arm and screw the PCB to its bosses, chip toward the magnet. Center both on the shaft and start with a 1 mm air gap. Check STATUS, AGC and cable clearance throughout travel. On the 270\u00b0 version limit motion to \u00b1120\u00b0 or less. The adapter contacts the case near \u00b1133\u00b0. Set software zero at 1500 \u00b5s. The 30\u00b0 pose is illustrative. Use the kit discs and screws and four M2.5 \u00d7 8 bolts with nuts per U adapter (not shown), heads inside.",
     "instances": [
       {
         "id": "servo",
@@ -16151,8 +16416,66 @@ const modelCatalog = {
         "color": "#ff671c"
       },
       {
+        "id": "sensor-arm",
+        "part": "mount_as5600_040_029_053",
+        "position": [
+          0,
+          -30.6,
+          -3.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#168b89"
+      },
+      {
+        "id": "encoder",
+        "helper": "electronics_as5600",
+        "position": [
+          0,
+          -34.86,
+          10
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "magnet-cap",
+        "part": "mount_magnet_d6_020_020_05",
+        "position": [
+          0,
+          -28.7,
+          10
+        ],
+        "rotation": [
+          90,
+          30,
+          0
+        ],
+        "color": "#ff8533"
+      },
+      {
+        "id": "magnet",
+        "helper": "magnet_ndfeb_diametral_006_02p5",
+        "position": [
+          0,
+          -30.96,
+          10
+        ],
+        "rotation": [
+          90,
+          30,
+          0
+        ]
+      },
+      {
         "id": "left",
-        "part": "strut_holes-a_nut-f_060_10_10",
+        "part": "rail_m3_060_010_010",
         "position": [
           -15,
           -0.1,
@@ -16167,7 +16490,7 @@ const modelCatalog = {
       },
       {
         "id": "right",
-        "part": "strut_holes-a_nut-f_060_10_10",
+        "part": "rail_m3_060_010_010",
         "position": [
           15,
           -0.1,
@@ -16184,6 +16507,76 @@ const modelCatalog = {
     "mechanics": {
       "version": 1,
       "joints": [
+        {
+          "id": "encoder-lower-left",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "encoder",
+            "port": "lower-left"
+          },
+          "seat": {
+            "instance": "sensor-arm",
+            "port": "lower-left"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "encoder-upper-left",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "encoder",
+            "port": "upper-left"
+          },
+          "seat": {
+            "instance": "sensor-arm",
+            "port": "upper-left"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "encoder-lower-right",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "encoder",
+            "port": "lower-right"
+          },
+          "seat": {
+            "instance": "sensor-arm",
+            "port": "lower-right"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "encoder-upper-right",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "encoder",
+            "port": "upper-right"
+          },
+          "seat": {
+            "instance": "sensor-arm",
+            "port": "upper-right"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "left-arm",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "sensor-arm",
+            "port": "left"
+          },
+          "seat": {
+            "instance": "left",
+            "port": "zp-1"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
         {
           "id": "left-front",
           "kind": "insertScrew",
@@ -16207,7 +16600,21 @@ const modelCatalog = {
           },
           "seat": {
             "instance": "left",
-            "port": "zp-3"
+            "port": "zp-4"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "right-arm",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "sensor-arm",
+            "port": "right"
+          },
+          "seat": {
+            "instance": "right",
+            "port": "zp-1"
           },
           "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
@@ -16235,7 +16642,7 @@ const modelCatalog = {
           },
           "seat": {
             "instance": "right",
-            "port": "zp-3"
+            "port": "zp-4"
           },
           "insert": "insert_m3_5p7",
           "screw": "screw_m3_06"
@@ -16249,65 +16656,233 @@ const modelCatalog = {
     "id": "robot-duo",
     "units": "mm",
     "name": "DUO \u00b7 Parallel-link biped",
-    "description": "Two stacked parallelograms per leg keep the ankle forks parallel to the hip bridge. Six 9 g SG90 servos drive stride, lift and lateral balance. Onboard Pico 2 and GY-521 IMU with tethered power. Walk shows the nominal gait. Prototype for supported testing.",
+    "description": "Six 9 g servos drive two parallel-link legs. Open deck lifts the complete electronics module off the paired hip carrier. Release two M3 \u00d7 6 screws at each end. The Pico 2 and GY-521 plug into the MB-102, with the V3 shield behind and VL53L0X facing forward. Use a separate servo supply. Walk previews the nominal gait for supported testing.",
     "instances": [
       {
-        "id": "bridge",
+        "id": "hips",
         "position": [
           0,
           0,
-          176.5
+          170.5
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "part": "mount_pico2_gy521_044_054_05",
+        "part": "mount_sg90_fourbar_067_054_033",
         "color": "#263345"
       },
       {
-        "id": "pico",
+        "id": "expansion",
         "position": [
-          -10,
-          -0.65,
-          180.91
+          0,
+          -6,
+          184.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "part": "mount_mb102_v3_100_094_021",
+        "color": "#263345"
+      },
+      {
+        "id": "breadboard",
+        "position": [
+          0,
+          -21,
+          194.5
         ],
         "rotation": [
           0,
           0,
           90
+        ],
+        "helper": "electronics_mb102_breadboard"
+      },
+      {
+        "id": "pico",
+        "position": [
+          -13.35,
+          -21,
+          203.45
+        ],
+        "rotation": [
+          0,
+          0,
+          0
         ],
         "helper": "electronics_raspberry_pi_pico2"
       },
       {
         "id": "imu",
         "position": [
-          11,
-          0,
-          180.555
+          25.4,
+          -23.91,
+          203.124
         ],
         "rotation": [
           0,
           0,
-          90
+          0
         ],
         "helper": "electronics_mpu6050_gy521_compact"
       },
       {
-        "id": "left-hip",
+        "id": "pico-front",
         "position": [
-          -24.5,
-          4.8,
-          164
+          -12.7,
+          -29.89,
+          201.27
         ],
         "rotation": [
           0,
-          -90,
+          0,
           0
         ],
-        "part": "mount_sg90_fourbar_020_044_018",
-        "color": "#263345"
+        "helper": "electronics_header_1x20"
+      },
+      {
+        "id": "pico-rear",
+        "position": [
+          -12.7,
+          -12.11,
+          201.27
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "helper": "electronics_header_1x20"
+      },
+      {
+        "id": "imu-header",
+        "position": [
+          25.4,
+          -17.19,
+          201.27
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "helper": "electronics_header_1x8"
+      },
+      {
+        "id": "battery",
+        "position": [
+          -4,
+          23,
+          202
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "helper": "electronics_18650_battery_shield_v3"
+      },
+      {
+        "id": "range",
+        "position": [
+          0,
+          -53.78,
+          190
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "helper": "electronics_vl53l0x"
+      },
+      {
+        "id": "battery-bolt-0",
+        "position": [
+          -46.25,
+          10.3,
+          194.85
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "helper": "screw_m2p5_06_small"
+      },
+      {
+        "id": "battery-bolt-1",
+        "position": [
+          -46.25,
+          35.7,
+          194.85
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "helper": "screw_m2p5_06_small"
+      },
+      {
+        "id": "battery-bolt-2",
+        "position": [
+          46.25,
+          10.3,
+          194.85
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "helper": "screw_m2p5_06_small"
+      },
+      {
+        "id": "battery-bolt-3",
+        "position": [
+          46.25,
+          35.7,
+          194.85
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ],
+        "helper": "screw_m2p5_06_small"
+      },
+      {
+        "id": "range-bolt-left",
+        "position": [
+          -10,
+          -52.91,
+          190
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "helper": "screw_m2p5_06_small"
+      },
+      {
+        "id": "range-bolt-right",
+        "position": [
+          10,
+          -52.91,
+          190
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "helper": "screw_m2p5_06_small"
       },
       {
         "id": "left-knee",
@@ -16679,21 +17254,6 @@ const modelCatalog = {
         "color": "#8392a5"
       },
       {
-        "id": "right-hip",
-        "position": [
-          24.5,
-          -4.8,
-          164
-        ],
-        "rotation": [
-          0,
-          -90,
-          180
-        ],
-        "part": "mount_sg90_fourbar_020_044_018",
-        "color": "#263345"
-      },
-      {
         "id": "right-knee",
         "position": [
           24.5,
@@ -17062,7 +17622,68 @@ const modelCatalog = {
         "helper": "nut_m2p5_02",
         "color": "#8392a5"
       }
-    ]
+    ],
+    "mechanics": {
+      "version": 1,
+      "joints": [
+        {
+          "id": "deck-front-left",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "expansion",
+            "port": "front-left"
+          },
+          "seat": {
+            "instance": "hips",
+            "port": "front-left"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "deck-front-right",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "expansion",
+            "port": "front-right"
+          },
+          "seat": {
+            "instance": "hips",
+            "port": "front-right"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "deck-rear-left",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "expansion",
+            "port": "rear-left"
+          },
+          "seat": {
+            "instance": "hips",
+            "port": "rear-left"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "deck-rear-right",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "expansion",
+            "port": "rear-right"
+          },
+          "seat": {
+            "instance": "hips",
+            "port": "rear-right"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        }
+      ]
+    }
   },
   "robot-gripper": {
     "$schema": "../../../tools/model.schema.json",
@@ -17629,50 +18250,8 @@ const modelCatalog = {
     "id": "robot-stride",
     "units": "mm",
     "name": "STRIDE \u00b7 Mini quadruped",
-    "description": "Eight SG90 micro servos move four identical legs. Two twin brackets and three 40 mm profiles form the chassis. Select Walk to see a diagonal trot in place. Tethered prototype with off-board control and power. See the build guide for servo hardware, calibration and gait limits.",
+    "description": "Eight SG90 micro servos move four identical legs. A removable 65 \u00d7 99 mm grid plate provides strap slots for a battery and mounting holes for electronics. Two identical 40 mm crossbars support the plate. Select Open deck for access to the hips or Walk for the diagonal trot. Battery and controller are optional payloads and are omitted from the parts list.",
     "instances": [
-      {
-        "id": "brow",
-        "position": [
-          0,
-          -40,
-          95.2
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "helper": "aluminium-struts_10x10_profile_clear_0040"
-      },
-      {
-        "id": "brow-l",
-        "position": [
-          -21.5,
-          -40,
-          95.2
-        ],
-        "rotation": [
-          0,
-          90,
-          0
-        ],
-        "helper": "screw_m3_06"
-      },
-      {
-        "id": "brow-r",
-        "position": [
-          21.5,
-          -40,
-          95.2
-        ],
-        "rotation": [
-          0,
-          -90,
-          0
-        ],
-        "helper": "screw_m3_06"
-      },
       {
         "id": "chin",
         "position": [
@@ -17716,46 +18295,49 @@ const modelCatalog = {
         "helper": "screw_m3_06"
       },
       {
+        "id": "deck",
+        "part": "plate_inlay_grid_065_099_03",
+        "position": [
+          0,
+          0,
+          109.7
+        ],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
+        "color": "#f4eee0"
+      },
+      {
+        "id": "brow",
+        "part": "rail_m3_040_010_018",
+        "position": [
+          0,
+          -40,
+          99.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "color": "#253449"
+      },
+      {
         "id": "tail",
+        "part": "rail_m3_040_010_018",
         "position": [
           0,
           40,
-          85.2
+          99.2
         ],
         "rotation": [
           0,
           0,
           0
         ],
-        "helper": "aluminium-struts_10x10_profile_clear_0040"
-      },
-      {
-        "id": "tail-l",
-        "position": [
-          -21.5,
-          40,
-          85.2
-        ],
-        "rotation": [
-          0,
-          90,
-          0
-        ],
-        "helper": "screw_m3_06"
-      },
-      {
-        "id": "tail-r",
-        "position": [
-          21.5,
-          40,
-          85.2
-        ],
-        "rotation": [
-          0,
-          -90,
-          0
-        ],
-        "helper": "screw_m3_06"
+        "color": "#253449"
       },
       {
         "id": "left-eye",
@@ -18176,7 +18758,124 @@ const modelCatalog = {
         "part": "mount_sg90_lever_012_066_08",
         "color": "#ff651c"
       }
-    ]
+    ],
+    "mechanics": {
+      "version": 1,
+      "joints": [
+        {
+          "id": "brow-left",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left",
+            "port": "left-front"
+          },
+          "seat": {
+            "instance": "brow",
+            "port": "end-left"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "deck-brow-left",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "deck",
+            "port": "grid-0-3"
+          },
+          "seat": {
+            "instance": "brow",
+            "port": "top-left"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "brow-right",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right",
+            "port": "right-front"
+          },
+          "seat": {
+            "instance": "brow",
+            "port": "end-right"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "deck-brow-right",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "deck",
+            "port": "grid-0-1"
+          },
+          "seat": {
+            "instance": "brow",
+            "port": "top-right"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "tail-left",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "left",
+            "port": "right-front"
+          },
+          "seat": {
+            "instance": "tail",
+            "port": "end-left"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "deck-tail-left",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "deck",
+            "port": "grid-8-3"
+          },
+          "seat": {
+            "instance": "tail",
+            "port": "top-left"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "tail-right",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "right",
+            "port": "left-front"
+          },
+          "seat": {
+            "instance": "tail",
+            "port": "end-right"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        },
+        {
+          "id": "deck-tail-right",
+          "kind": "insertScrew",
+          "through": {
+            "instance": "deck",
+            "port": "grid-8-1"
+          },
+          "seat": {
+            "instance": "tail",
+            "port": "top-right"
+          },
+          "insert": "insert_m3_5p7",
+          "screw": "screw_m3_06"
+        }
+      ]
+    }
   },
   "robot-twin-gripper": {
     "$schema": "../../../tools/model.schema.json",

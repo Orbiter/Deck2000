@@ -7,6 +7,7 @@ import subprocess
 
 import numpy as np
 from manifold3d import Manifold, Mesh
+from pcb import cyl
 
 from check_robot_joints import check
 from duo import DOCS, MODEL, model
@@ -28,7 +29,7 @@ for (const item of instances) {
   const part=new THREE.Group();
   placeInstance(part,item);
   group.add(part);
-  if (item.helper==='motor_sg90' || item.id==='imu' || item.id==='pico') {
+  if (item.helper==='motor_sg90' || ['imu','pico','breadboard','battery','range'].includes(item.id)) {
     const {matches}=DeckMounts.analyze(instances,item.id,ports,refs);
     assert.ok(matches.some(m=>m.distance<1e-4 && m.source.kind==='deviceSeat'),item.id);
   }
@@ -36,6 +37,14 @@ for (const item of instances) {
   const {matches}=DeckMounts.analyze(instances,item.id,ports,refs);
   assert.equal(matches.filter(m=>m.distance<1e-4).length,2,item.id);
 }
+// The V3 envelope includes the projecting USB socket. Verify each physical
+// hole against a boss independently of the shared snap point.
+const shield=DeckMounts.analyze(instances,'battery',ports,refs);
+const holes=shield.points.filter(p=>p.kind==='pcb' && p.label.startsWith('Hole '));
+assert.equal(holes.length,4);
+const bosses=DeckMounts.analyze(instances,'expansion',ports,refs).points.filter(p=>p.kind==='mountReference' && p.label.startsWith('V3 '));
+assert.equal(bosses.length,4);
+for (const hole of holes) assert.ok(bosses.some(b=>b.position.distanceTo(hole.position)<1e-4));
 const pose=duoMotion({group});
 // Compare the actual endpoints in world space, independently of IK.
 const nodes=new Map(group.children.map(node=>[node.name,node]));
@@ -89,7 +98,7 @@ def load(item):
 
 def check_sensor(fw):
     class Bus:
-        raw = (0,0,16384,0,0,131,0)
+        raw = (0,0,16384,0,-131,0,0)
 
         def readfrom_mem(self,address,reg,n):
             assert address==0x68
@@ -103,10 +112,10 @@ def check_sensor(fw):
     assert bias==1
     feedback = fw['feedback']
     for sign in (-1,1):
-        bus.raw = (-sign*1000,0,16350,0,0,131+sign*1310,0)
+        bus.raw = (0,-sign*1000,16350,0,-131-sign*1310,0,0)
         tilt,trim = feedback(bus,0,bias,.02,0,0)
         assert tilt*sign>0 and -2<=trim*sign<0
-    for bus.raw in [(0,)*7,(9000,0,14000,0,0,0,0),(0,0,16384,0,0,18000,0)]:
+    for bus.raw in [(0,)*7,(9000,0,14000,0,0,0,0),(0,0,16384,0,18000,0,0)]:
         try:
             feedback(bus,0,bias,.02,0,0)
         except ValueError:
@@ -114,13 +123,56 @@ def check_sensor(fw):
         raise AssertionError('Expected IMU shutdown')
 
 
+def tapped_deck(deck):
+    # The print has pilot holes. Only the tapped length accepts the
+    # nominal Ø2.5 thread envelope. Verify the pilot first.
+    for x in (-46.25,46.25):
+        for y in (10.3,35.7):
+            assert (deck ^ cyl(x,y,190,1,5)).volume()<.001
+            deck -= cyl(x,y,190,1.26,5.1)
+    for x in (-10,10):
+        def tap(radius):
+            return cyl(0,0,0,radius,4.6).rotate((-90,0,0)).translate((x,-53,190))
+        assert (deck ^ tap(1)).volume()<.001
+        deck -= tap(1.26)
+    return deck
+
+
+def check_deck(bodies):
+    report = json.loads(subprocess.check_output(
+        ['node',DOCS.parent/'tools/check_mechanics.cjs',DOCS/'models'/MODEL/'model.json']))
+    assert not report['warnings'] and len(report['connections']) == 4
+    screws = {b['id']:load(dict(helper=b['asset'],id=b['id'])).rotate(b['rotation']).translate(b['position'])
+              for b in report['bodies'] if b['id'].endswith('/screw')}
+    assert len(screws) == 4
+    check({**bodies,**screws},'installed')
+    # Straight access for a 6 mm diameter driver from outside the deck.
+    for joint in report['connections']:
+        assert joint['seat']['instance']=='hips' and joint['through']['instance']=='expansion'
+        assert joint['engagement']==3
+        sign = joint['axis'][1]
+        tool = cyl(0,0,joint["grip"],3,55).rotate((90*sign,0,0)).translate(joint['origin'])
+        check({**bodies,'driver':tool},joint['id'],{'driver'})
+    moving = {'pico','pico-front','pico-rear','imu','imu-header','breadboard','range','expansion','battery'}
+    bolts = {key for key in bodies if key.startswith(('battery-bolt-', 'range-bolt-'))}
+    assert len(bolts)==6
+    moving.update(bolts)
+    for z in range(1,21):
+        raised = {key:bodies[key].translate((0,0,z)) for key in moving}
+        check({**bodies,**raised},f'lift {z}',moving)
+
+
 def main():
     data = json.loads((DOCS/'models'/MODEL/'model.json').read_text())
     assert data == json.loads(json.dumps(model())), 'Regenerate DUO'
     poses = json.loads(subprocess.check_output(['node','-e',SCRIPT],cwd=DOCS))
     parts = {item['id']:load(item) for item in data['instances']}
+    origin = next(i['position'] for i in data['instances'] if i['id']=='expansion')
+    parts['expansion'] = tapped_deck(parts['expansion'].translate(origin)).translate(-np.array(origin))
     fw = run_path(str(DOCS/'models'/MODEL/'duo.py'))
     check_sensor(fw)
+    check_deck({item['id']:parts[item['id']].rotate(item['rotation']).translate(item['position'])
+                for item in data['instances']})
     for i,(phase,scale,trim,commands,pose) in enumerate(poses):
         _,angles = fw['targets'](phase,scale,trim)
         assert np.allclose([degrees(a) for a in commands],angles,atol=1e-7)

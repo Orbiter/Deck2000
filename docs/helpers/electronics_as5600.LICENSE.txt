@@ -1,0 +1,17 @@
+AS5600 magnetic angle sensor, white V371 module
+
+Original Deck2000 geometry in tools/as5600.py and original wiring illustration
+in docs/lib/wiring-art.js. Project license terms apply. No third-party photo,
+mesh, texture or diagram is included.
+
+The supplied photograph specifies a 23 mm square PCB with four mounting holes
+on a 17 mm square. The layout represents the bare module with R1 fitted.
+PCB thickness, pad positions, package details and markings are illustrative.
+Verify clearances and magnet alignment on your board before fabrication.
+
+Module layout, nominal 3.7 mm clearance holes and pinout
+https://pcbkit.io/parts/as5600_magnetic_encoder_module
+White breakout, supply bridge, pull-ups and magnet setup
+https://mechanics.ju.se/Mechatronics/I2CSensors.html
+ams AS5600 electrical limits, magnetic field diagnostics and registers
+https://cdn.sparkfun.com/assets/f/a/b/b/a/AS5600_Datasheet.pdf

@@ -58,6 +58,12 @@ const mechanicsCatalog = {
       "diameter": 3.6,
       "depth": 2
     },
+    "pass-m3-pcb-1p6": {
+      "kind": "clearance",
+      "diameter": 3.7,
+      "depth": 1.6,
+      "minEngagement": 3
+    },
     "pass-m3": {
       "kind": "clearance",
       "diameter": 3.6,
@@ -111,6 +117,90 @@ const mechanicsCatalog = {
     }
   },
   "parts": {
+    "mount_sg90_fourbar_067_054_033": [
+      {
+        "profile": "seat-m3-ref",
+        "inward": [
+          0,
+          1,
+          0
+        ],
+        "ports": {
+          "front-left": [
+            -15,
+            -22,
+            9.5
+          ],
+          "front-right": [
+            15,
+            -22,
+            9.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-ref",
+        "inward": [
+          0,
+          -1,
+          0
+        ],
+        "ports": {
+          "rear-left": [
+            -15,
+            22,
+            9.5
+          ],
+          "rear-right": [
+            15,
+            22,
+            9.5
+          ]
+        }
+      }
+    ],
+    "mount_mb102_v3_100_094_021": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          1,
+          0
+        ],
+        "ports": {
+          "front-left": [
+            -15,
+            -19,
+            -4.5
+          ],
+          "front-right": [
+            15,
+            -19,
+            -4.5
+          ]
+        }
+      },
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          -1,
+          0
+        ],
+        "ports": {
+          "rear-left": [
+            -15,
+            31,
+            -4.5
+          ],
+          "rear-right": [
+            15,
+            31,
+            -4.5
+          ]
+        }
+      }
+    ],
     "mount_3s_18650_090_070_010": [
       {
         "profile": "pass-m3",
@@ -4159,6 +4249,343 @@ const mechanicsCatalog = {
         }
       }
     ],
+    "rail_m3_040_010_018": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          1,
+          0,
+          0
+        ],
+        "ports": {
+          "end-left": [
+            -20,
+            0,
+            -4
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          -1,
+          0,
+          0
+        ],
+        "ports": {
+          "end-right": [
+            20,
+            0,
+            -4
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "top-left": [
+            -10,
+            0,
+            9
+          ],
+          "top-center": [
+            0,
+            0,
+            9
+          ],
+          "top-right": [
+            10,
+            0,
+            9
+          ]
+        }
+      }
+    ],
+    "rail_m3_060_010_010": [
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          1
+        ],
+        "ports": {
+          "zp-1": [
+            -20,
+            0,
+            -5
+          ],
+          "zp-2": [
+            -10,
+            0,
+            -5
+          ],
+          "zp-3": [
+            0,
+            0,
+            -5
+          ],
+          "zp-4": [
+            10,
+            0,
+            -5
+          ],
+          "zp-5": [
+            20,
+            0,
+            -5
+          ]
+        }
+      }
+    ],
+    "electronics_as5600": [
+      {
+        "profile": "pass-m3-pcb-1p6",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "lower-left": [
+            -8.5,
+            8.5,
+            -0.04
+          ],
+          "upper-left": [
+            -8.5,
+            -8.5,
+            -0.04
+          ],
+          "lower-right": [
+            8.5,
+            8.5,
+            -0.04
+          ],
+          "upper-right": [
+            8.5,
+            -8.5,
+            -0.04
+          ]
+        }
+      }
+    ],
+    "mount_as5600_040_029_053": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left": [
+            -15,
+            10.5,
+            -23.5
+          ],
+          "right": [
+            15,
+            10.5,
+            -23.5
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          -1,
+          0
+        ],
+        "ports": {
+          "lower-left": [
+            -8.5,
+            -5.9,
+            5
+          ],
+          "upper-left": [
+            -8.5,
+            -5.9,
+            22
+          ],
+          "lower-right": [
+            8.5,
+            -5.9,
+            5
+          ],
+          "upper-right": [
+            8.5,
+            -5.9,
+            22
+          ]
+        }
+      }
+    ],
+    "mount_feetech_cradle_050_044_020": [
+      {
+        "profile": "pass-m3",
+        "inward": [
+          0,
+          0,
+          -1
+        ],
+        "ports": {
+          "left-front": [
+            -20,
+            -10,
+            -7
+          ],
+          "left-center": [
+            -20,
+            0,
+            -7
+          ],
+          "left-rear": [
+            -20,
+            10,
+            -7
+          ],
+          "right-front": [
+            20,
+            -10,
+            -7
+          ],
+          "right-center": [
+            20,
+            0,
+            -7
+          ],
+          "right-rear": [
+            20,
+            10,
+            -7
+          ]
+        }
+      }
+    ],
+    "mount_feetech_yoke_030_046_040": [
+      {
+        "profile": "pass-m3-4mm",
+        "inward": [
+          0,
+          1,
+          0
+        ],
+        "ports": {
+          "drive-0": [
+            7,
+            -22.65,
+            10
+          ],
+          "drive-1": [
+            0,
+            -22.65,
+            3
+          ],
+          "drive-2": [
+            -7,
+            -22.65,
+            10
+          ],
+          "drive-3": [
+            0,
+            -22.65,
+            17
+          ]
+        }
+      },
+      {
+        "profile": "pass-m3-4mm",
+        "inward": [
+          0,
+          -1,
+          0
+        ],
+        "ports": {
+          "idler-0": [
+            7,
+            22.65,
+            10
+          ],
+          "idler-1": [
+            0,
+            22.65,
+            3
+          ],
+          "idler-2": [
+            -7,
+            22.65,
+            10
+          ],
+          "idler-3": [
+            0,
+            22.65,
+            17
+          ]
+        }
+      },
+      {
+        "profile": "seat-m3-6p8",
+        "inward": [
+          0,
+          0,
+          1
+        ],
+        "ports": {
+          "left-front": [
+            -10,
+            -10,
+            -20
+          ],
+          "left-center": [
+            -10,
+            0,
+            -20
+          ],
+          "left-rear": [
+            -10,
+            10,
+            -20
+          ],
+          "middle-front": [
+            0,
+            -10,
+            -20
+          ],
+          "middle-center": [
+            0,
+            0,
+            -20
+          ],
+          "middle-rear": [
+            0,
+            10,
+            -20
+          ],
+          "right-front": [
+            10,
+            -10,
+            -20
+          ],
+          "right-center": [
+            10,
+            0,
+            -20
+          ],
+          "right-rear": [
+            10,
+            10,
+            -20
+          ]
+        }
+      }
+    ],
     "mount_rds3218_040_030_03": [
       {
         "profile": "pass-m3",
@@ -7204,7 +7631,31 @@ const helperCatalog = {
         }
       ],
       "mountModels": [
-        "rat01-mini"
+        "rat01-mini",
+        "robot-duo"
+      ],
+      "seat": [
+        4,
+        0,
+        -7.0
+      ],
+      "mounts": [
+        {
+          "mount": "mount_mb102_v3_100_094_021",
+          "label": "V3 on 5 mm bosses",
+          "mountSeat": [
+            0,
+            29,
+            10.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            0
+          ],
+          "mountLabel": "V3 on 5 mm bosses",
+          "mountSite": "electronics_18650_battery_shield_v3"
+        }
       ]
     },
     "obj": {
@@ -7524,33 +7975,39 @@ const helperCatalog = {
       "key": "34d4d5465f0341c83093f3a7"
     }
   },
-  "electronics_3s_18650_bms": {
-    "name": "3S 18650 Battery Pack \u00b7 12 V BMS",
+  "electronics_3s_18650_holder": {
+    "name": "12V Battery Holder Case Box for 3X 18650",
     "facet": "power",
     "facetName": "Power",
-    "spec": "77 \u00d7 61 \u00d7 24 mm \u00b7 11.1 V nom / 12.6 V max \u00b7 3S 20 A BMS",
-    "description": "Protected 3S 18650 Li-ion pack for compatible drives and buck-regulated 5 V electronics. Check the continuous rating of the assembled pack.",
-    "credit": "Deck2000 \u00b7 Original procedural geometry based on standard 3S 18650 holder & BMS",
-    "source": "https://www.handsontec.com/dataspecs/module/3S-20A-BMS.pdf",
+    "source": "https://www.berrybase.de/en/product-datasheet/019234a3fcd470aa9f57d10992d577b4/create",
     "license": "Mesh notes",
-    "changes": "Estimated cell seating, BMS placement and lead stubs. Add an inline fuse and check pack dimensions before printing the cradle.",
+    "spec": "76 \u00d7 61 \u00d7 20 mm \u00b7 3S \u00b7 11.1 V nominal \u00b7 12.6 V full",
+    "description": "Empty 3 \u00d7 18650 series holder with red (+) and black (\u2212) leads. No cells, protection circuit, charger or regulator included.",
+    "credit": "Deck2000 \u00b7 Original geometry from the reference photo and BerryBase BH-3K18650 dimensions",
+    "changes": "Representative body size. Leads shortened for display. Spring geometry and floor holes are approximate. Check the actual case and strap it into the cradle.",
+    "previewRotation": [
+      0,
+      0,
+      80
+    ],
     "placement": {
       "kind": "pack",
       "seat": [
-        0,
-        -2.25,
-        -12.0
+        -5.89,
+        -4.64,
+        -10.0
       ],
       "mount": "mount_3s_18650_090_070_010",
       "mountSeat": [
         0,
         0,
         -2.0
-      ]
+      ],
+      "label": "3S holder cradle"
     },
     "obj": {
       "src": "helpers/mesh-power.js",
-      "key": "efafed84cd57cca5a77fe7ce"
+      "key": "8b49b37fa3eb0e5e418fd2c5"
     }
   },
   "electronics_433mhz_receiver": {
@@ -7889,6 +8346,106 @@ const helperCatalog = {
     "obj": {
       "src": "helpers/mesh-controllers.js",
       "key": "dea977bdb09d6ade536b688a"
+    }
+  },
+  "electronics_as5600": {
+    "name": "AS5600 \u00b7 Magnetic angle sensor",
+    "facetName": "Sensors",
+    "pairedWith": "motor_rds3218",
+    "spec": "12-bit \u00b7 360\u00b0 \u00b7 I\u00b2C 0x36 \u00b7 23 \u00d7 23 mm",
+    "description": "The RDS3218 joint requires a DIAMETRICALLY magnetized \u00d86 \u00d7 2.5 mm neodymium disc. The poles must lie across the diameter. An axially magnetized disc will not work. Read the absolute angle over I\u00b2C, analog or PWM.",
+    "previewRotation": [
+      -12,
+      0,
+      32
+    ],
+    "source": "https://mechanics.ju.se/Mechatronics/I2CSensors.html",
+    "credit": "Deck2000 \u00b7 Original V371 layout based on the supplied board photo",
+    "license": "Mesh notes",
+    "changes": "17 \u00d7 17 mm mounting pattern. Verify bore diameter, pad offsets and component heights on your board. Magnet and headers omitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -1.64,
+      "diameter": 3.7,
+      "fastener": "unthreaded",
+      "holes": [
+        [
+          -8.5,
+          -8.5
+        ],
+        [
+          -8.5,
+          8.5
+        ],
+        [
+          8.5,
+          -8.5
+        ],
+        [
+          8.5,
+          8.5
+        ]
+      ],
+      "pins": [
+        {
+          "name": "VCC",
+          "x": -6.35,
+          "y": 2.54
+        },
+        {
+          "name": "OUT",
+          "x": -6.35,
+          "y": 0.0
+        },
+        {
+          "name": "GND",
+          "x": -6.35,
+          "y": -2.54
+        },
+        {
+          "name": "DIR",
+          "x": 6.35,
+          "y": 3.81
+        },
+        {
+          "name": "SCL",
+          "x": 6.35,
+          "y": 1.27
+        },
+        {
+          "name": "SDA",
+          "x": 6.35,
+          "y": -1.27
+        },
+        {
+          "name": "GPO",
+          "x": 6.35,
+          "y": -3.81
+        }
+      ],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.04,
+      "mount": "mount_as5600_040_029_053",
+      "seat": [
+        0,
+        0,
+        -1.64
+      ],
+      "mountSeat": [
+        0,
+        -5.9,
+        13.5
+      ],
+      "mountTilt": -90,
+      "label": "Fixed sensor arm",
+      "relatedParts": {
+        "mount_magnet_d6_020_020_05": "Rotating magnet cap"
+      },
+      "mountModel": "rds3218"
+    },
+    "obj": {
+      "src": "helpers/mesh-boards.js",
+      "key": "103ba462213ed6f15cb15ebd"
     }
   },
   "electronics_bh1750_gy302": {
@@ -8244,7 +8801,7 @@ const helperCatalog = {
     "facet": "power",
     "facetName": "Power",
     "spec": "17.8 \u00d7 20.3 \u00d7 8.8 mm \u00b7 5 V fixed",
-    "description": "Pololu 5 V, 5 A Step-Down Voltage Regulator D24V50F5. Input 6\u201338 V subject to dropout. Up to 5 A typical with adequate cooling. Leave EN open for normal operation.",
+    "description": "Pololu D24V50F5 step-down regulator. Leave EN open for normal operation. Example with the 12V Battery Holder Case Box for 3X 18650 in a protected 3S assembly. Feed VIN and GND from the fused BMS output. Verify 5 V between VOUT and GND before connecting the controller.",
     "credit": "Deck2000 \u00b7 Original geometry based on Pololu\u2019s dimensions and board photos",
     "source": "https://www.pololu.com/product/2851",
     "license": "Mesh notes",
@@ -9048,6 +9605,48 @@ const helperCatalog = {
       "key": "27b02c391c09245df0121ac7"
     }
   },
+  "electronics_header_1x20": {
+    "name": "1 \u00d7 20 straight pin header \u00b7 2.54 mm",
+    "facet": "connector",
+    "facetName": "Connector",
+    "spec": "20 independent pins \u00b7 0.1 inch pitch",
+    "description": "Straight breakaway strip for a breadboard. Solder the short ends to the PCB. Insert the long ends into separate numbered rows.",
+    "source": "https://www.adafruit.com/product/392",
+    "credit": "Deck2000 \u00b7 Original seated header geometry",
+    "licenseId": "pin_header",
+    "license": "Mesh notes",
+    "changes": "Seated view with a 2.54 mm insulating body. Hidden tails stop inside the socket mouths. Check actual pin length and fit.",
+    "placement": {
+      "mountModels": [
+        "robot-duo"
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-connector.js",
+      "key": "63976c9490f8699de1710867"
+    }
+  },
+  "electronics_header_1x8": {
+    "name": "1 \u00d7 8 straight pin header \u00b7 2.54 mm",
+    "facet": "connector",
+    "facetName": "Connector",
+    "spec": "8 independent pins \u00b7 0.1 inch pitch",
+    "description": "Straight breakaway strip for a breadboard. Solder the short ends to the PCB. Insert the long ends into separate numbered rows.",
+    "source": "https://www.adafruit.com/product/392",
+    "credit": "Deck2000 \u00b7 Original seated header geometry",
+    "licenseId": "pin_header",
+    "license": "Mesh notes",
+    "changes": "Seated view with a 2.54 mm insulating body. Hidden tails stop inside the socket mouths. Check actual pin length and fit.",
+    "placement": {
+      "mountModels": [
+        "robot-duo"
+      ]
+    },
+    "obj": {
+      "src": "helpers/mesh-connector.js",
+      "key": "43fcd7818dad8c7a547952fb"
+    }
+  },
   "electronics_heltec_wifi_lora_32_v4": {
     "name": "Heltec WiFi LoRa 32 V4",
     "facet": "controllers",
@@ -9696,6 +10295,37 @@ const helperCatalog = {
     "credit": "Deck2000 \u00b7 Original model of the 400-point MB-102 layout",
     "license": "Mesh notes",
     "changes": "Nominal 54 \u00d7 82 \u00d7 9 mm body. Check the actual board and any edge tabs before sizing a mount. Internal spring clips and interlocking tabs are omitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.5,
+      "seat": [
+        0,
+        0,
+        -4.5
+      ],
+      "holes": [],
+      "mounts": [
+        {
+          "mount": "mount_mb102_v3_100_094_021",
+          "label": "MB-102 adhesive bed",
+          "mountSeat": [
+            0,
+            -15,
+            5.5
+          ],
+          "mountRotation": [
+            0,
+            0,
+            90
+          ],
+          "mountLabel": "MB-102 adhesive bed",
+          "mountSite": "electronics_mb102_breadboard"
+        }
+      ],
+      "mountModels": [
+        "robot-duo"
+      ]
+    },
     "obj": {
       "src": "helpers/mesh-connector.js",
       "key": "0b6d51757066da8989601b9b"
@@ -9820,20 +10450,21 @@ const helperCatalog = {
           "mountLabel": "PIP \u00b7 IMU"
         },
         {
-          "mount": "mount_pico2_gy521_044_054_05",
-          "label": "Dual board bridge",
+          "mount": "electronics_mb102_breadboard",
+          "label": "MB-102 \u00b7 F22\u201329",
           "mountSeat": [
-            11,
-            0,
-            2.5
+            -2.91,
+            -25.4,
+            7.069
           ],
           "mountRotation": [
             0,
             0,
-            90
+            -90
           ],
-          "mountLabel": "Dual board bridge",
-          "mountSite": "electronics_mpu6050_gy521_compact"
+          "mountLabel": "MB-102 \u00b7 F22\u201329",
+          "mountSite": "electronics_mpu6050_gy521_compact",
+          "holes": []
         }
       ],
       "mountModels": [
@@ -11053,20 +11684,21 @@ const helperCatalog = {
           "mountLabel": "PIP \u00b7 Controller"
         },
         {
-          "mount": "mount_pico2_gy521_044_054_05",
-          "label": "Dual board bridge",
+          "mount": "electronics_mb102_breadboard",
+          "label": "MB-102 \u00b7 C/H 1\u201320",
           "mountSeat": [
-            -10,
-            -0.65,
-            2.5
+            0,
+            13.35,
+            7.04
           ],
           "mountRotation": [
             0,
             0,
-            90
+            -90
           ],
-          "mountLabel": "Dual board bridge",
-          "mountSite": "electronics_raspberry_pi_pico2"
+          "mountLabel": "MB-102 \u00b7 C/H 1\u201320",
+          "mountSite": "electronics_raspberry_pi_pico2",
+          "holes": []
         }
       ],
       "mountModels": [
@@ -11613,12 +12245,29 @@ const helperCatalog = {
           ],
           "mountSite": "electronics_vl53l0x",
           "mountLabel": "PIP \u00b7 Distance sensor"
+        },
+        {
+          "mount": "mount_mb102_v3_100_094_021",
+          "label": "Forward sensor",
+          "mountSeat": [
+            0,
+            -47,
+            5.5
+          ],
+          "mountRotation": [
+            90,
+            0,
+            0
+          ],
+          "mountLabel": "Forward sensor",
+          "mountSite": "electronics_vl53l0x"
         }
       ],
       "mountModels": [
         "rat01",
         "rat01-pack",
-        "chick"
+        "chick",
+        "robot-duo"
       ]
     },
     "obj": {
@@ -12147,6 +12796,106 @@ const helperCatalog = {
       "key": "5a470f652c47a5280a2b9fe3"
     }
   },
+  "magnet_ndfeb_diametral_006_02p5": {
+    "name": "Neodymium disc \u00b7 \u00d86 \u00d7 2.5 mm \u00b7 Diametrically magnetized",
+    "facetName": "Magnets",
+    "spec": "NdFeB \u00b7 N35 \u00b7 \u00d86 \u00d7 2.5 mm",
+    "description": "Opposite poles lie across the diameter. Use this disc for AS5600 feedback. Glue it into the rotating cap with a flat face toward the chip.",
+    "source": "https://www.magnethandel.de/neodym-magnete-6-25-mm-n35-diametral",
+    "credit": "Deck2000 \u00b7 Original dimensional illustration",
+    "license": "Mesh notes",
+    "changes": "Red and blue illustrate the magnetic poles. Actual discs are usually nickel plated.",
+    "placement": {
+      "kind": "disc",
+      "seat": [
+        0,
+        0,
+        -1.25
+      ],
+      "mount": "mount_magnet_d6_020_020_05",
+      "mountSeat": [
+        0,
+        0,
+        1.01
+      ],
+      "label": "Rotating magnet cap",
+      "mountModel": "rds3218"
+    },
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "eae8ef7aa8f74b9d449173e2"
+    }
+  },
+  "motor_feetech_st3215_c018": {
+    "name": "Feetech ST-3215-C018",
+    "facetName": "Servos, Motors & Drivers",
+    "spec": "45.23 \u00d7 24.73 mm \u00b7 36.5 mm shaft to shaft \u00b7 12 V TTL",
+    "description": "The STS3215 kit has two aluminium discs for a U-shaped profile. The front disc engages the brass 25T spline. The rear disc turns freely on the coaxial \u00d86 mm countershaft. Both discs have four M3 holes on a \u00d814 mm bolt circle. Keep the two rear bus sockets clear of the moving profile.",
+    "credit": "Deck2000 \u00b7 Original parametric mesh based on Feetech specifications",
+    "source": "https://www.feetechrc.com/Data/feetechrc/upload/file/20240507/6385067068652648096680943.pdf",
+    "license": "Mesh notes",
+    "licenseId": "motor_feetech_st3215_c018",
+    "changes": "The 55 g bare servo uses a 12-bit magnetic encoder and metal gears. The two \u00d819.95 mm discs follow the STS3215 accessory drawing. The model assumes 37.3 mm between their outer faces. Check seating, fastener clearance and the actual kit before cutting a U-profile. Case details and socket placement are approximate. Cables and retaining screws are omitted.",
+    "placement": {
+      "kind": "motor",
+      "drive": "feetech-25t",
+      "shaftEnds": [
+        [
+          12.5,
+          0,
+          17.6
+        ]
+      ],
+      "seat": [
+        0,
+        0,
+        -14.8
+      ],
+      "faceHoles": [],
+      "counterAxis": [
+        12.5,
+        0,
+        -18.9
+      ],
+      "discFaces": [
+        [
+          12.5,
+          0,
+          18.9
+        ],
+        [
+          12.5,
+          0,
+          -18.4
+        ]
+      ],
+      "mount": "mount_feetech_cradle_050_044_020",
+      "mountSeat": [
+        0,
+        -15.05,
+        17.5
+      ],
+      "mountRotation": [
+        0,
+        -90,
+        -90
+      ],
+      "mountLabel": "C018 cradle",
+      "relatedParts": {
+        "mount_feetech_yoke_030_046_040": "Moving U-bracket"
+      },
+      "mountModel": "feetech-st3215"
+    },
+    "previewRotation": [
+      0,
+      0,
+      91
+    ],
+    "obj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "00b7436cbb34020860e9ecf7"
+    }
+  },
   "motor_jgy370": {
     "name": "JGY-370 \u00b7 12 V worm gearmotor",
     "facet": "motor",
@@ -12482,21 +13231,42 @@ const helperCatalog = {
         11.0
       ],
       "drive": "rds3218-discs",
-      "moving": false
+      "moving": false,
+      "relatedParts": {
+        "mount_as5600_040_029_053": "Fixed angle sensor arm"
+      },
+      "companion": {
+        "helper": "moving-parts_rds3218_yoke",
+        "position": [
+          0,
+          0,
+          19.5
+        ],
+        "rotation": [
+          180,
+          0,
+          0
+        ]
+      }
     },
-    "changes": "Simplified metalwork, holes and hubs. Verify the bracket revision, fasteners, cable path and travel. No load rating.",
+    "changes": "Nominal dimensions exclude screw heads and leads. The 64 mm kit uses a 27 \u00d7 44.5 mm fixed U and a 37 \u00d7 55.6 mm moving U. The separate 31.5 mm dimension conflicts with the assembled drawing. Check bracket reach, hole spacing and cable clearance on your revision before fabrication.",
     "name": "RDS3218 \u00b7 Robot servo",
     "facetName": "Servos, Motors & Drivers",
-    "spec": "40 \u00d7 20 \u00d7 40 mm body \u00b7 180\u00b0 PWM",
+    "pairedWith": "electronics_as5600",
+    "spec": "64 \u00d7 55.6 \u00d7 20 mm kit \u00b7 180\u00b0 / 270\u00b0 PWM",
     "previewRotation": [
-      -12,
       0,
-      -35
+      90,
+      52
     ],
-    "description": "Robot joint servo with the fixed short U, 25T drive disc and opposite support disc. Add the long U to carry the moving link on both sides. The cable is shown at its exit only.",
+    "description": "The short U holds the 40 \u00d7 20 \u00d7 40 mm servo. The moving U spans the 25T output disc and opposite support disc. The editor inserts both halves together. An optional AS5600 can read the actual joint angle.",
     "obj": {
       "src": "helpers/mesh-hardware.js",
-      "key": "b0e7c19b89492120bd75ddba"
+      "key": "f62cef8591bbaf27f7e249ad"
+    },
+    "kitObj": {
+      "src": "helpers/mesh-hardware.js",
+      "key": "c527b5d863d973b980c1a00c"
     }
   },
   "motor_sg90": {
@@ -12633,22 +13403,36 @@ const helperCatalog = {
           "mountLabel": "PIP \u00b7 Pitch servo"
         },
         {
-          "mount": "mount_sg90_link_022_080_03",
-          "label": "Articulated link",
+          "mount": "mount_sg90_fourbar_067_054_033",
+          "label": "Dual four-bar \u00b7 left",
           "mountSeat": [
+            -18.5,
+            6.8,
+            -6.5
+          ],
+          "mountRotation": [
             0,
-            20,
-            1.5
-          ]
+            -90,
+            0
+          ],
+          "mountLabel": "Dual four-bar \u00b7 left",
+          "mountSite": "motor_sg90-left"
         },
         {
-          "mount": "mount_sg90_fourbar_020_044_018",
-          "label": "Four-bar drive",
+          "mount": "mount_sg90_fourbar_067_054_033",
+          "label": "Dual four-bar \u00b7 right",
           "mountSeat": [
+            18.5,
+            -6.8,
+            -6.5
+          ],
+          "mountRotation": [
             0,
-            2,
-            -6
-          ]
+            -90,
+            180
+          ],
+          "mountLabel": "Dual four-bar \u00b7 right",
+          "mountSite": "motor_sg90-right"
         },
         {
           "mount": "mount_sg90_fourbar_044_044_018",
@@ -12674,6 +13458,15 @@ const helperCatalog = {
           ],
           "mountLabel": "Roll fork",
           "mountSite": "motor_sg90"
+        },
+        {
+          "mount": "mount_sg90_link_022_080_03",
+          "label": "Articulated link",
+          "mountSeat": [
+            0,
+            20,
+            1.5
+          ]
         }
       ]
     },
@@ -12808,16 +13601,19 @@ const helperCatalog = {
         8.5
       ],
       "drive": "rds3218-discs",
-      "moving": true
+      "moving": true,
+      "relatedParts": {
+        "mount_magnet_d6_020_020_05": "Follower magnet cap"
+      }
     },
-    "changes": "Simplified metalwork, holes and hubs. Verify the bracket revision, fasteners, cable path and travel. No load rating.",
+    "changes": "Nominal dimensions exclude screw heads and leads. The 64 mm kit uses a 27 \u00d7 44.5 mm fixed U and a 37 \u00d7 55.6 mm moving U. The separate 31.5 mm dimension conflicts with the assembled drawing. Check bracket reach, hole spacing and cable clearance on your revision before fabrication.",
     "name": "RDS3218 \u00b7 Moving U-bracket",
     "facetName": "Moving Parts",
     "spec": "20 \u00d7 55.6 \u00d7 37 mm \u00b7 aluminum",
     "description": "Long U from the servo kit. Join the driven disc and opposite support with the kit screws. Fit a grid adapter to the four central holes. Turn 180\u00b0 about X for the straight pose.",
     "obj": {
       "src": "helpers/mesh-hardware.js",
-      "key": "542bb9fea0511261e200f1b5"
+      "key": "253d7403a8be2d3f9d52ba3f"
     }
   },
   "moving-parts_sg90_double_horn": {
@@ -12928,6 +13724,32 @@ const helperCatalog = {
           "slotAxis": 1
         },
         {
+          "mount": "mount_sg90_crank_010_077_03",
+          "label": "52 mm crank",
+          "mountSeat": [
+            0,
+            -18.5,
+            -1.5
+          ],
+          "slotAxis": 1
+        },
+        {
+          "mount": "mount_sg90_sole_044_064_028",
+          "label": "Roll sole",
+          "mountSeat": [
+            0,
+            12.5,
+            7
+          ],
+          "mountRotation": [
+            -90,
+            0,
+            0
+          ],
+          "mountLabel": "Roll sole",
+          "mountSite": "moving-parts_sg90_double_horn"
+        },
+        {
           "mount": "mount_sg90_link_022_080_03",
           "label": "Articulated link",
           "mountSeat": [
@@ -12953,32 +13775,6 @@ const helperCatalog = {
             -4
           ],
           "slotAxis": 1
-        },
-        {
-          "mount": "mount_sg90_crank_010_077_03",
-          "label": "52 mm crank",
-          "mountSeat": [
-            0,
-            -18.5,
-            -1.5
-          ],
-          "slotAxis": 1
-        },
-        {
-          "mount": "mount_sg90_sole_044_064_028",
-          "label": "Roll sole",
-          "mountSeat": [
-            0,
-            12.5,
-            7
-          ],
-          "mountRotation": [
-            -90,
-            0,
-            0
-          ],
-          "mountLabel": "Roll sole",
-          "mountSite": "moving-parts_sg90_double_horn"
         }
       ]
     },

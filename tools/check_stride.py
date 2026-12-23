@@ -7,23 +7,33 @@ import numpy as np
 from manifold3d import Manifold, Mesh
 
 from check_robot_joints import check
+from pcb import box, cyl
 from stride import DOCS, MODEL, model
 
 # Capture real Three.js placements, including the ramp to full travel.
 SCRIPT = """
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const context=vm.createContext({});
-for (const path of ['lib/three.min','lib/assembly','lib/mounts','models/robot-stride/motion']) {
+for (const path of ['lib/three.min','lib/assembly','lib/mechanics','lib/mounts','models/robot-stride/motion']) {
   vm.runInContext(fs.readFileSync(path+'.js','utf8'),context);
 }
-const {THREE,placeInstance,strideMotion,DeckMounts}=vm.runInContext('({THREE,placeInstance,strideMotion,DeckMounts})',context);
+const {THREE,placeInstance,strideMotion,DeckMounts,DeckMechanics}=vm.runInContext('({THREE,placeInstance,strideMotion,DeckMounts,DeckMechanics})',context);
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
-const {instances}=read('models/robot-stride/model.json');
+const model=read('models/robot-stride/model.json'), {instances}=model;
 const refs=read('helpers/library.json'), ports=read('parts/mechanics.json');
 const group=new THREE.Group();
-assert.equal(DeckMounts.analyze(instances,null,ports,refs).issues.length,0);
-const loose=instances.map(i=>i.id==='brow-l' ? {...i,position:[i.position[0]-.2,...i.position.slice(1)]} : i);
-assert.ok(DeckMounts.analyze(loose,null,ports,refs).issues.some(i=>i.id==='brow-l'));
+const {connections,issues,warnings}=DeckMechanics.resolve(model,ports);
+assert.equal(issues.length+warnings.length,0);
+assert.equal(connections.length,8);
+assert.ok(connections.every(c=>c.engagement===3));
+const inspect=items=>DeckMounts.analyze(items,'deck',ports,refs,connections);
+const deck=inspect(instances);
+assert.equal(deck.issues.length,0,JSON.stringify(deck.issues));
+assert.equal(deck.matches.filter(m=>m.distance<1e-5).length,6); // Two free center seats.
+assert.ok(DeckMounts.analyze(instances,'deck',ports,refs,connections.filter(c=>c.seat.instance==='brow'))
+  .issues.some(i=>i.id==='deck'));
+const loose=instances.map(i=>i.id==='chin-l' ? {...i,position:[i.position[0]-.2,...i.position.slice(1)]} : i);
+assert.ok(inspect(loose).issues.some(i=>i.id==='chin-l'));
 for (const item of instances) {
   const part=new THREE.Group();
   placeInstance(part,item);
@@ -64,23 +74,53 @@ def load(item):
     return solid
 
 
+def fasteners():
+    report = json.loads(subprocess.check_output(
+        ['node',DOCS.parent/'tools/check_mechanics.cjs',DOCS/'models'/MODEL/'model.json']))
+    # Explicit insert joints are stationary during the gait. Omit the
+    # interference-fit knurls, which overlap the pilot bores by design.
+    screws = {b['id']:load(dict(helper=b['asset'],id=b['id'])).rotate(b['rotation']).translate(b['position'])
+              for b in report['bodies'] if b['id'].endswith('/screw')}
+    assert len(screws)==8
+    return screws
+
+
+def check_deck(bodies):
+    # Use the sample footprints in the guide. Both ties pass below the
+    # deck, clear of the servo cases and crossbars.
+    sample = {**bodies,'case':box(0,0,111.2,20,70,20),'board':box(22.5,0,111.2,18,45,19)}
+    check(sample,'example payload')
+    for y in (-30,30):
+        tie = box(0,y,106.2,26,8,2)
+        for x in (-12.5,12.5):
+            tie += box(x,y,106.2,1,8,26)
+        tie += box(0,y,131.2,26,8,1)
+        check({**sample,'tie':tie},'tie slots',{'tie'})
+    for x in (-10,10):
+        for y in (-40,40):
+            tool = cyl(x,y,114.2,3,45)
+            check({**sample,'driver':tool},'driver access',{'driver'})
+    # All four top screws are accessible outside the central payload area.
+    check({**bodies,'payload':box(0,0,111.2,60,72,25)},'payload space',{'payload'})
+
+
 def main():
     data = json.loads((DOCS/'models'/MODEL/'model.json').read_text())
     assert data == json.loads(json.dumps(model())), 'Regenerate STRIDE'
     poses = json.loads(subprocess.check_output(['node','-e',SCRIPT],cwd=DOCS))
     parts = {item['id']:load(item) for item in data['instances']}
+    screws = fasteners()
     for i,pose in enumerate(poses):
         bodies = {key:solid.rotate(np.degrees(rot)).translate(pos)
                   for (key,solid),(pos,rot) in zip(parts.items(),pose)}
-        # The nominal M3 screws overlap the thread cores only. Verify each
-        # mate independently, then check every remaining pair for interference.
-        for beam in ('brow','chin','tail'):
-            for end in ('-l','-r'):
-                screw = beam+end
-                overlap = (bodies[beam]^bodies[screw]).volume()
-                # Three millimeters of engagement, 3 mm shank and 2.5 mm core.
-                assert abs(overlap - 3*pi*(1.5**2-1.25**2)) < .05, (screw,overlap)
-                bodies[beam] -= bodies[screw]
+        bodies.update(screws)
+        # Only the lower aluminium profile still uses tapped end threads.
+        for screw in ('chin-l','chin-r'):
+            overlap = (bodies['chin']^bodies[screw]).volume()
+            assert abs(overlap - 3*pi*(1.5**2-1.25**2)) < .05, (screw,overlap)
+            bodies['chin'] -= bodies[screw]
+        if i==0:
+            check_deck(bodies)
         check(bodies,i)
         feet = [b.bounding_box()[2] for key,b in bodies.items() if key.endswith('-lever')]
         assert min(feet) > -.001 and max(feet) < 7.04, (i,feet)

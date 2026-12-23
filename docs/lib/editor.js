@@ -222,7 +222,17 @@ const DeckEditor = (() => {
         });
       },
       add(item) {
-        this.change((items,i,next) => { next.selection = [append(items,item)]; });
+        this.change((items,i,next) => {
+          next.selection = [append(items,item)];
+          // Insert the complete kit once. Keep the main helper as the anchor
+          // and the moving component independently selectable in the draft.
+          const companion = assembly.references?.[item.helper]?.placement?.companion;
+          if (companion) {
+            const pose = DeckLayout.rotate(companion,[0,0,0],item.rotation);
+            pose.position = pose.position.map((v,axis)=>v+item.position[axis]);
+            next.selection.unshift(append(items,{helper:companion.helper,...pose}));
+          }
+        });
       },
       duplicate(field='position',values) {
         if (!this.selected) return;

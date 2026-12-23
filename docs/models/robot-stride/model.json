@@ -4,50 +4,8 @@
   "id": "robot-stride",
   "units": "mm",
   "name": "STRIDE · Mini quadruped",
-  "description": "Eight SG90 micro servos move four identical legs. Two twin brackets and three 40 mm profiles form the chassis. Select Walk to see a diagonal trot in place. Tethered prototype with off-board control and power. See the build guide for servo hardware, calibration and gait limits.",
+  "description": "Eight SG90 micro servos move four identical legs. A removable 65 × 99 mm grid plate provides strap slots for a battery and mounting holes for electronics. Two identical 40 mm crossbars support the plate. Select Open deck for access to the hips or Walk for the diagonal trot. Battery and controller are optional payloads and are omitted from the parts list.",
   "instances": [
-    {
-      "id": "brow",
-      "position": [
-        0,
-        -40,
-        95.2
-      ],
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "helper": "aluminium-struts_10x10_profile_clear_0040"
-    },
-    {
-      "id": "brow-l",
-      "position": [
-        -21.5,
-        -40,
-        95.2
-      ],
-      "rotation": [
-        0,
-        90,
-        0
-      ],
-      "helper": "screw_m3_06"
-    },
-    {
-      "id": "brow-r",
-      "position": [
-        21.5,
-        -40,
-        95.2
-      ],
-      "rotation": [
-        0,
-        -90,
-        0
-      ],
-      "helper": "screw_m3_06"
-    },
     {
       "id": "chin",
       "position": [
@@ -91,46 +49,49 @@
       "helper": "screw_m3_06"
     },
     {
+      "id": "deck",
+      "part": "plate_inlay_grid_065_099_03",
+      "position": [
+        0,
+        0,
+        109.7
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": "#f4eee0"
+    },
+    {
+      "id": "brow",
+      "part": "rail_m3_040_010_018",
+      "position": [
+        0,
+        -40,
+        99.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#253449"
+    },
+    {
       "id": "tail",
+      "part": "rail_m3_040_010_018",
       "position": [
         0,
         40,
-        85.2
+        99.2
       ],
       "rotation": [
         0,
         0,
         0
       ],
-      "helper": "aluminium-struts_10x10_profile_clear_0040"
-    },
-    {
-      "id": "tail-l",
-      "position": [
-        -21.5,
-        40,
-        85.2
-      ],
-      "rotation": [
-        0,
-        90,
-        0
-      ],
-      "helper": "screw_m3_06"
-    },
-    {
-      "id": "tail-r",
-      "position": [
-        21.5,
-        40,
-        85.2
-      ],
-      "rotation": [
-        0,
-        -90,
-        0
-      ],
-      "helper": "screw_m3_06"
+      "color": "#253449"
     },
     {
       "id": "left-eye",
@@ -551,5 +512,122 @@
       "part": "mount_sg90_lever_012_066_08",
       "color": "#ff651c"
     }
-  ]
+  ],
+  "mechanics": {
+    "version": 1,
+    "joints": [
+      {
+        "id": "brow-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "left-front"
+        },
+        "seat": {
+          "instance": "brow",
+          "port": "end-left"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "deck-brow-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "deck",
+          "port": "grid-0-3"
+        },
+        "seat": {
+          "instance": "brow",
+          "port": "top-left"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "brow-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "right-front"
+        },
+        "seat": {
+          "instance": "brow",
+          "port": "end-right"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "deck-brow-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "deck",
+          "port": "grid-0-1"
+        },
+        "seat": {
+          "instance": "brow",
+          "port": "top-right"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "tail-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "left",
+          "port": "right-front"
+        },
+        "seat": {
+          "instance": "tail",
+          "port": "end-left"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "deck-tail-left",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "deck",
+          "port": "grid-8-3"
+        },
+        "seat": {
+          "instance": "tail",
+          "port": "top-left"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "tail-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "right",
+          "port": "left-front"
+        },
+        "seat": {
+          "instance": "tail",
+          "port": "end-right"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      },
+      {
+        "id": "deck-tail-right",
+        "kind": "insertScrew",
+        "through": {
+          "instance": "deck",
+          "port": "grid-8-1"
+        },
+        "seat": {
+          "instance": "tail",
+          "port": "top-right"
+        },
+        "insert": "insert_m3_5p7",
+        "screw": "screw_m3_06"
+      }
+    ]
+  }
 }
