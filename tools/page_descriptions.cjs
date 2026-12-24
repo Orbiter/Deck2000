@@ -149,6 +149,9 @@ const wiringNotes = {
 function wiringDescription({controller,component,device,type,bus,plan}) {
   const connection = bus || (['PWM','USB'].includes(type) ? type : '');
   const lead = 'See the '+(connection ? connection+' ' : '')+'wiring diagram for the '+controller+' and '+component+'. ';
+  if (plan.chain) return lead+'Wire DOUT to the second DIN and send a 32-bit test pattern using the example code.';
+  if (plan.pair) return lead+'Connect SDA and SCL and test two unloaded servos independently on channels 0 and 1.';
+  if (plan.driver==='electronics_pca9685') return lead+'Connect SDA and SCL, check address 0x40 and center an unloaded servo on channel 0.';
   if (plan.example) {
     const language = plan.example.title.match(/Arduino|MicroPython|Python/)?.[0];
     const task = tests[device.id] || (type==='WS2812B' ? 'light the first pixel' : 'test the connection');
@@ -161,7 +164,7 @@ function wiringDescription({controller,component,device,type,bus,plan}) {
     case 'motor_feetech_st3215_c018': return lead+'Check the bus adapter, servo power and device ID.';
     case 'motor_n20_encoder': return lead+'Trace the motor driver and both quadrature encoder channels.';
   }
-  if (device.group==='fan') return lead+'Compare fixed-speed power connections with optional speed control.';
+  if (device.group==='fan') return lead+'Trace the buffered PWM signal to pin 4 and check fan compatibility.';
   return lead+(wiringNotes[type] || 'Check the pin connections, power requirements and first test.');
 }
 

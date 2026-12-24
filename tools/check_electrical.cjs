@@ -38,6 +38,13 @@ function checkController(id,h,board) {
 
 module.exports = function checkElectrical(id,host,plan,pages,key) {
   const h=host.wiring;
+  if(plan.driver==='electronics_pca9685') {
+    assert.ok(['motor_sg90','motor_rds3218'].includes(id),key);
+    assert.equal(pages.at(-1).left.name,id==='motor_sg90'?'SG90 2':'RDS3218',key);
+    assert.match(plan.caution,/3.3 V pulses/,key);
+    assert.match(plan.steps.join(' '),/50 Hz.*1.5 ms/,key);
+    id=plan.driver;
+  }
   if (id.startsWith('electronics_18650_battery_shield_') && host.id==='electronics_raspberry_pi_4b')
     assert.ok(plan.reason,key+' needs a verified USB-C source');
   if (plan.reason) return;
@@ -105,7 +112,7 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
     circuit(0,[h.g,'1']); assert.match(plan.caution,/Unpowered/,key);
   }
   if (id==='electronics_mb102_breadboard') {
-    circuit(0,[h.v,'+'],[h.g,'−']); assert.match(pages[0].note,/1 kΩ/,key);
+    circuit(0,[h.a,'A1'],[h.g,'−']); row(0,h.a,'A1'); assert.match(pages[0].note,/1 kΩ/,key);
   }
   if (id==='electronics_kcd1') circuit(0,[h.a,'tab0'],[h.g,'tab1']);
   if (id==='electronics_usb_a_2_wire') {
@@ -133,6 +140,23 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
       power(3,'VCC','GND');
       circuit(4,['A1','A+'],['A2','A−'],['B1','B+'],['B2','B−']);
     }
+  }
+  if(plan.driver==='electronics_tb6612fng' || id==='electronics_tb6612fng' || id==='motor_jgy370') {
+    const dual=id==='electronics_tb6612fng', enc=id==='motor_n20_encoder', high=h.nano?h.five:h.v;
+    const six=['motor_n20','motor_n20_m4_55','motor_n20_encoder'].includes(id);
+    assert.equal(six,!!plan.driver,key);
+    circuit(0,[high,'VCC'],[high,'STBY'],[h.g,'GND'],[high,'PWMA'],...dual?[[high,'PWMB']]:[]);
+    circuit(1,[h.a,'AIN1'],[h.b,'AIN2'],...dual?[[h.c,'BIN1'],[h.d,'BIN2']]:[]);
+    power(2,'VM','PGND');
+    assert.equal(pages[2].left.name,six?'6 V DC':'12 V DC',key);
+    assert.equal(plan.blocks[1].left,pages[2].left.name+' supply',key);
+    circuit(3,['AO1',enc?'M1':'A+'],['AO2',enc?'M2':'A−'],...dual?[['BO1','B+'],['BO2','B−']]:[]);
+    if(enc) {
+      circuit(4,[h.v,'VCC'],[h.g,'GND'],[h.c,'A'],[h.d,'B']);
+      row(2,'AO1','6 · red M1'); row(2,'AO2','5 · black M2');
+      row(3,'3 · yellow A',h.c); row(3,'2 · white B',h.d);
+    }
+    return;
   }
   if (id==='electronics_drv8833' || /^motor_(n20(_encoder|_m4_55)?|tt_dual_shaft)$/.test(id)) {
     const dual=id==='electronics_drv8833', enc=id==='motor_n20_encoder';
@@ -190,11 +214,22 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
   }
   if (id==='motor_sg90' || id==='motor_rds3218') {
     circuit(0,[h.a,'PWM'],[h.g,'GND']); power(1,'+','GND');
-    assert.equal(pages[1].left.name,id==='motor_sg90'?'4.8–5 V':'5 V · 3 A',key);
+    assert.equal(pages[1].left.name,id==='motor_sg90'?'4.8 V':'5 V · 3 A',key);
   }
   if (id==='electronics_pca9685') {
-    power(-2,'s+','s−');
-    circuit(-1,['PWM','PWM'],['+','V+0'],['GND','GND0']);
+    const n=plan.pair?2:1;
+    power(-1-n,'s+','s−');
+    assert.equal(pages.at(-1-n).left.name,pages.at(-1).left.name.startsWith('SG90')?'4.8 V':'5 V · 3 A',key);
+    for(let i=0;i<n;i++) {
+      circuit(i-n,['PWM','PWM'+i],['+','V+'+i],['GND','GND'+i]);
+      const {left,right}=pages.at(i-n);
+      if(plan.pair) assert.equal(left.name,'SG90 '+(i+1),key);
+      for(const [j,pad] of ['PWM','V+','GND'].entries()) {
+        const pin=right.pins[pad+i];
+        assert.equal(pin.x,27+15*i,key);
+        assert.equal(pin.y,271+16*j,key);
+      }
+    }
   }
   if (id.startsWith('display_ws2812b_') || id.startsWith('fan_')) {
     const fan=id.startsWith('fan_');

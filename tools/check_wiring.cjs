@@ -87,14 +87,50 @@ let supported = 0, sheets = 0, unsupported = 0;
 for (const {id,wiring} of devices) {
   const usesPlayer=id==='electronics_mp3_tf_16p' || id===ampId;
   let plans = 0;
-  const inputs = wiring.inputs ? Object.keys(wiring.inputs) : [undefined];
+  const inputs = wiring.options;
+  const variant = {display_max7219_8x8:'chain',motor_sg90:'pca',motor_rds3218:'pca',
+    motor_n20:'tb',motor_n20_encoder:'tb',motor_n20_m4_55:'tb'}[id];
+  if(variant) assert.deepEqual(Array.from(inputs),[undefined,variant],id);
   for (const host of hosts) for (const input of inputs) {
     const key = id+' and '+host.id+(input?' / '+input:'');
     const plan = wiring.connect(host.wiring,input);
-    const drawings = diagrams.build(id,host.wiring,wiring,plan);
+    if(variant) {
+      assert.ok(!plan.reason,key);
+      const driver=input==='pca'?'electronics_pca9685':input==='tb'?'electronics_tb6612fng':undefined;
+      assert.equal(plan.driver,driver,key);
+      assert.equal(!!plan.chain,input==='chain',key);
+    }
+    const drawings = diagrams.circuit(id,host.wiring,wiring,plan);
+    const published = diagrams.views(host.wiring,plan,drawings);
     const pages = host===bare ? drawings.slice(0,-3) : drawings;
     assert.equal(pages.length > 0,!plan.reason,key);
     checkElectrical(id,host,plan,pages,key);
+    if(!plan.reason) {
+      const first=published[0],h=host.wiring;
+      assert.equal(first.left.name,h.name,key);
+      const powerAccessory=/^electronics_(18650_|3s_|lm2596|mt3608|d24v50f5|tp4056|usb_a_2_wire|usb_c_pd_trigger_dip)/.test(id);
+      if(!powerAccessory && !id.startsWith('electronics_header_')) {
+        const pins=[h.a,h.b,h.c,h.d,h.sda,h.scl,h.tx,h.rx,'GPIO10 · pin 19','GPIO11 · pin 23','host','camera','display','hdmi'];
+        assert.ok(first.paths.some(w=>pins.some(pin=>first.left.pins[pin]===w.from)),key+' needs a controller signal on the preview');
+      }
+      if(powerAccessory) assert.ok(published.every(p=>p.left===first.left),key+' controller missing from accessory');
+      if(first.adapter) {
+        assert.equal(first.paths[0].from,first.left.pins.usb,key);
+        assert.equal(first.paths[0].to,first.adapter.left.pins.usb,key);
+        assert.equal(first.adapter.right,first.right,key);
+        if(id==='electronics_tp4056_usb_c') {
+          assert.match(first.note,/Unplug the charger/,key);
+          assert.doesNotMatch(first.keys.join(' '),/5 V USB/,key);
+        }
+      }
+      for(const p of published) {
+        assert.ok(p.left.svg && p.right.svg,key);
+        assert.doesNotMatch(p.label,/^(?:Power|.* power|DC input|PD input|Unused gate|Charge only|Battery|Discharge|Measure|Supply|Polarity check)/,key);
+        assert.ok(p.keys.length<=4,key);
+        assert.ok(!p.left.source && !p.right.source && !p.left.setup && !p.right.setup,key+' '+p.label);
+        assert.ok(p.paths.length,key);
+      }
+    }
     if (!plan.reason) assert.ok(pages.some(p=>[p.left,p.right].some(d=>d.name===host.wiring.name)),key);
     if (id.startsWith('display_raspberry_pi_touch_') && !plan.reason) {
       const expected=host.id==='electronics_raspberry_pi_5'?22:15;
@@ -132,8 +168,8 @@ for (const {id,wiring} of devices) {
       assert.ok(drawings.some(p=>p.left.name===host.wiring.name &&
         p.paths.some(w=>w.from===p.left.pins[pin])),key+' missing '+pin);
     }
-    drawings.forEach((page,i)=>{
-      const svg = diagrams.render(page,i,drawings.length);
+    published.forEach((page,i)=>{
+      const svg = diagrams.render(page,i,published.length);
       assert.ok(svg.includes('Power off before wiring. Verify pin labels, polarity and ratings.'),key);
       assert.doesNotMatch(svg,/NaN|undefined|Infinity|\[object Object\]/,key);
       assert.ok(page.paths.length && page.note,key);
@@ -213,7 +249,7 @@ for (const {id,wiring} of devices) {
       const bench=wiring.connect(host.wiring,'bench');
       assert.equal(bench.reason,plan.reason,key);
       if (!bench.reason) {
-        const benchPages=diagrams.build(id,host.wiring,wiring,bench);
+        const benchPages=diagrams.circuit(id,host.wiring,wiring,bench);
         assert.equal(benchPages[0].left.name,'12 V DC',key);
         assert.equal(benchPages[0].right.name,wiring.name,key);
         assert.equal(benchPages.length,pages.length-1,key);
@@ -369,9 +405,31 @@ for (const {id,wiring} of devices) {
       assert.ok(code.includes(input) && code.includes(edge) && code.includes(sound?'Sound':'Vibration'),key+' example');
     }
     if (id==='display_max7219_8x8') {
+      const first=published[0];
+      assert.match(first.keys.join(' '),/5 V.*\+ to VCC.*− to GND/,key);
+      if(host!==nano) {
+        assert.match(first.keys.join(' '),/\+ to 14 · VCC.*− to 7 · GND, 1 · 1OE, 4 · 2OE, 10 · 3OE/,key);
+        assert.match(first.keys.join(' '),/\+ to 13 · 4OE.*− to 12 · 4A/,key);
+      }
+      assert.match(first.right.name,/MAX7219/,key);
+      assert.equal(first.via?.name,host===nano?undefined:'74AHCT125',key);
+      for(const [field,pad,mid] of [['a','DIN','2 · 1A → 3 · 1Y'],['b','CS','5 · 2A → 6 · 2Y'],['c','CLK','9 · 3A → 8 · 3Y']]) {
+        assert.ok(first.paths.some(w=>w.from===first.left.pins[host.wiring[field]] &&
+          w.to===first.right.pins[pad] && w.mid===(host===nano?undefined:mid)),key+' '+pad);
+      }
+      if(input==='chain') {
+        const [chain,power]=pages.slice(-2);
+        assert.equal(chain.left,first.right,key);
+        assert.equal(chain.right,power.right,key);
+        assert.equal(chain.paths.length,3,key);
+        for(const [a,b] of [['DOUT','DIN'],['CS','CS'],['CLK','CLK']])
+          assert.ok(chain.paths.some(w=>w.from===chain.left.pins['OUT '+a] && w.to===chain.right.pins[b]),key+' '+a);
+        assert.match(plan.caution,/1 A for two modules/,key);
+        assert.ok(plan.example.code.includes('range(31, -1, -1)') || plan.example.code.match(/shiftOut\(/g)?.length===4,key);
+      }
       const direct=host===nano;
-      assert.equal(pages.length,direct?2:5,key);
-      const matrix=pages[0].right, signals=pages.at(-1), control=direct?signals:pages.at(-2);
+      assert.equal(pages.length,(direct?2:5)+(plan.chain?2:0),key);
+      const matrix=pages[0].right, signals=pages[direct?1:4], control=direct?signals:pages[3];
       const checkWire=(page,a,b)=>assert.ok(page.paths.some(w=>
         w.from===page.left.pins[a] && w.to===page.right.pins[b]),key+' '+a+' → '+b);
       assert.equal(signals.right,matrix,key);
@@ -589,7 +647,7 @@ for (const {id,wiring} of devices) {
       assert.ok(plan.caution.includes((pixels*.06).toFixed(2)+' A'),key+' current estimate');
     }
     if (report) report.push({
-      controller:host.id, device:id, input:input ?? null, drawings:drawings.length,
+      controller:host.id, device:id, input:input ?? null, drawings:published.length,
       status:plan.reason?'unsupported':'reference', reason:plan.reason,
       caution:plan.caution, supply:plan.reason?undefined:id.startsWith('electronics_header_')?
         'Unpowered continuity test only':plan.supply || host.wiring.supply,

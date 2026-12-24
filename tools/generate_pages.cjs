@@ -535,17 +535,13 @@ function pair(host,device,input) {
   if (plan.holder) input='holder';
   const controller = entries[host.id].wire, component = entries[primary.id].wire;
   const type = connectionType(primary,plan);
-  const source = input ? ' · '+primary.wiring.inputs[input] : '';
+  const variant = primary.wiring.variants?.[input];
+  const source = input ? ' · '+(variant || primary.wiring.inputs[input]) : '';
   const addBus = ['I²C','SPI','UART','HDMI','CSI-2','DSI'].includes(type) &&
     !('-'+slug(component)+'-').includes('-'+slug(type)+'-');
-  const name = controller+' to '+component+(addBus ? ' ('+type+')' : '')+source;
+  const name = controller+' to '+component+source+(addBus ? ' ('+type+')' : '');
   const dir = 'wiring/'+slug(name)+'.html';
   const sheets = diagrams.build(device.id,h,d,plan);
-  // Fan wiring is independent of frame dimensions. Remove just the size
-  // caption before comparing diagrams for the shared controller guide.
-  if (device.group==='fan') for (const {right} of sheets) {
-    if (right.name.startsWith('Fan · ')) right.name = 'Axial fan';
-  }
   const pictures = sheets.map((sheet,i,all)=>({
     path:drawing(diagrams.render(sheet,i,all.length),sheet.left.name+' '+sheet.right.name),
     label:sheet.label+' · '+sheet.left.name+' to '+sheet.right.name,note:sheet.note
@@ -554,6 +550,7 @@ function pair(host,device,input) {
   const family = h.pi || controller.startsWith('Raspberry Pi') ? 'Raspberry Pi' :
     h.nano ? 'Arduino' : h.esp8266 ? 'ESP8266' : 'ESP32';
   connections.get(device.id).push({path:dir,label:controller+source,family});
+  if (plan.driver) connections.get(plan.driver).push({path:dir,label:controller+' · '+component,family});
   if (pairPages.has(dir)) {
     const previous = pairPages.get(dir);
     if (JSON.stringify([plan,pictures,primary.wiring.summary])!==JSON.stringify([previous.plan,previous.pictures,previous.device.wiring.summary]))
@@ -570,6 +567,7 @@ function pair(host,device,input) {
 // Display the connection used in the guide. Some profile labels describe
 // voltage or a product feature instead of the interface.
 function connectionType({id,group,wiring},plan) {
+  if (plan.driver==='electronics_pca9685') return 'I²C';
   const {type} = wiring;
   if (type.includes('I²C')) return 'I²C';
   if (type.includes('UART')) return 'UART';
@@ -625,7 +623,7 @@ const filterValue = label => slug(label.normalize('NFKC'));
 function diagramCard(dir,guide,label) {
   const {controller,component,category,type,pictures,plan,name,devices,host} = guide;
   const index = dir===menuPaths.wiring;
-  const search = index ? [host.wiring.name,...[host.id,...devices].flatMap(id=>{
+  const search = index ? [host.wiring.name,...[host.id,...devices,...(plan.driver?[plan.driver]:[])].flatMap(id=>{
     const {name,short,number,aliases} = entries[id];
     return [name,short,number,aliases];
   })].filter(Boolean).join(' ') : '';
@@ -652,8 +650,10 @@ function wiringChoices(item,dir) {
     // Switching guides should stay compact even for many power options.
     const choices = [...groups].map(([family,items])=>
       '<div><h3>'+escape(family)+'</h3><ul>'+items.join('')+'</ul></div>').join('');
+    const count=new Set(connections.get(item.id).map(pair=>pairPages.get(pair.path).host.id)).size;
     return '<details class="switch-controller"><summary>Change controller'+
-      (item.wiring.inputs?' or power source':'')+'</summary><div class="wiring-choices">'+choices+'</div></details>';
+      (item.wiring.inputs?' or power source':item.wiring.variants?' or circuit':'')+
+      ' ('+count+' compatible '+(count===1?'board':'boards')+')'+'</summary><div class="wiring-choices">'+choices+'</div></details>';
   }
   const families = [...groups];
   if (!item.wiring.host) {
@@ -673,6 +673,8 @@ ${shortcuts}<div class="diagram-families">${gallery}</div></section>`;
 function wiringGuide(guide) {
   const {host,device,devices,plan,pictures,name,dir} = guide;
   const h = host.wiring, d = device.wiring;
+  const subjects = [host.id,...devices];
+  if (plan.driver) subjects.push(plan.driver);
   const steps = [...plan.steps];
   const troubleshooting = steps.at(-1)?.startsWith('If ') ? steps.pop() : '';
   // Shared wiring plans apply to several sizes. Let the reader pick the
@@ -704,7 +706,7 @@ ${rows.map(([a,b])=>'<tr><td>'+escape(a)+'</td><td>'+escape(b)+'</td></tr>').joi
   const notice = 'Disconnect all power before wiring.';
   const setup = 'Setup and first test';
   const power = passive ? 'Keep all power disconnected throughout this test.' : plan.supply || h.supply+' via '+h.usb;
-  page.instructions = {headline,subjects:[host.id,...devices],pictures,sources:references,
+  page.instructions = {headline,subjects,pictures,sources:references,
     wiring:{type:guide.type,controller:guide.controller,component:guide.component,alternatives:devices.length>1 && !plan.holder,
       power:h.name+' power · '+power,blocks:plan.blocks,troubleshooting},
     procedures:[{name:setup,steps:steps.map(text=>({text})),
@@ -716,7 +718,7 @@ ${wiringChoices(device,dir)}
 <p class="notice wiring-notice"><strong>${notice}</strong> ${escape(caution)}</p>
 ${checks}
 <div class="schematics" id="wiring-steps">${figures}</div>
-<div id="components">${group('Components',[host.id,...devices].map(id=>entryLink(dir,id)))}</div>
+<div id="components">${group('Components',subjects.map(id=>entryLink(dir,id)))}</div>
 <p>${escape(d.summary)}</p>
 <p id="power"><strong>${escape(h.name)} power</strong> · ${escape(power)}</p>
 ${passive?'':'<p>'+escape(h.summary)+'</p>'}
@@ -821,7 +823,7 @@ for (const host of hosts) {
   if (controllerIds.has(key)) throw Error('Controller slug '+key+' shared by '+controllerIds.get(key)+' and '+host.id);
   controllerIds.set(key,host.id);
   for (const device of devices) {
-    for (const input of device.wiring.inputs ? Object.keys(device.wiring.inputs) : [undefined]) pair(host,device,input);
+    for (const input of device.wiring.options) pair(host,device,input);
   }
 }
 for (const item of electronics) previewOptions(item);

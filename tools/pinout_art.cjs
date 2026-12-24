@@ -51,7 +51,7 @@ function breakoutMap(spec,caption) {
   return {positions,headings:headings.join('')};
 }
 
-// The pairing artwork only needs channel 0. Render the complete rev C
+// The pairing artwork uses channels 0 and 1. Render the complete rev C
 // footprint here with the terminal on the right and bank 0 at the top.
 function servoBoard(d,pins) {
   const {board,box,chip,text,dot,pin,holeAt,cap,line}=d;

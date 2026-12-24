@@ -513,11 +513,27 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.locator('.schematics svg:visible').waitFor();
   assert.match(await page.locator('table').first().innerText(),/D9/);
   assert.equal(page.url(),url('wiring/arduino-nano-v3-to-sg90-servo.html'));
-  await page.goto(url('wiring/arduino-nano-v3-to-sg90-servo.html#diagram-2'));
+  assert.equal(await page.locator('#wiring-steps figure').count(),1);
+  await page.locator('.switch-controller summary').click();
+  await page.locator('.switch-controller a[href$="arduino-nano-v3-to-sg90-servo-pair-via-pca9685-i2c.html"]').click();
+  assert.match(await page.locator('.sheet:visible svg').textContent(),/BSS138/);
+  await page.locator('.resources a[href$="adafruit-815-pca9685-16-channel-servo-driver.html"]').click();
+  await page.locator('#wiring a[href$="arduino-nano-v3-to-sg90-servo-pair-via-pca9685-i2c.html"]').click();
+  const matrix='wiring/raspberry-pi-2-to-max7219-8x8-led-matrix';
+  await page.goto(url(matrix+'.html#diagram-2'));
   await page.locator('#diagram-2:visible').waitFor();
   assert.equal(await page.locator('.sheet-tools select').inputValue(),'1');
-  await page.goto(url('wiring/arduino-nano-v3-to-sg90-servo.html#diagram-1'));
-  await page.locator('#diagram-1:visible').waitFor();
+  await page.goto(url(matrix+'.html#diagram-1'));
+  const overview=page.locator('#diagram-1:visible svg');
+  assert.match(await overview.getAttribute('aria-label'),/74AHCT125.*Pi 2 B to MAX7219/);
+  for(const [gpio,terminal] of [[18,'DIN'],[23,'CS'],[24,'CLK']])
+    await overview.locator('.trace[aria-label*="GPIO'+gpio+'"][aria-label$="'+terminal+'"]').waitFor();
+  await page.locator('.switch-controller summary').click();
+  assert.equal(await page.locator('.switch-controller a[href$="-to-max7219-8x8-led-matrix.html"]').count(),13);
+  await page.locator('.switch-controller a[href$="raspberry-pi-2-to-max7219-8x8-led-matrix-two-chained-modules.html"]').click();
+  await page.locator('.sheet-tools select').selectOption('3');
+  assert.match(await page.locator('.sheet:visible svg').textContent(),/DOUT.*DIN/);
+  await page.goto(url('wiring/arduino-nano-v3-to-sg90-servo.html'));
   await page.locator('.resources a[href$="arduino-a000005-nano-v3-atmega328p.html"]').click();
   await page.locator('#wiring a[href$="arduino-nano-v3-to-sg90-servo.html"]').click();
   assert.equal(page.url(),url('wiring/arduino-nano-v3-to-sg90-servo.html'));
@@ -546,14 +562,14 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.goto(url('wiring/raspberry-pi-5-to-mp3-tf-16p-uart.html'));
   assert.match(await page.locator('pre').textContent(),/01\/001.mp3/);
   assert.match(await page.locator('pre').textContent(),/ttyAMA0/);
-  for (const step of ['Player power','UART','Speaker']) {
+  for (const step of ['UART','Speaker']) {
     assert.ok((await page.locator('.sheet:visible svg').textContent()).includes(step),step);
     const next = page.locator('[aria-label="Next wiring step"]');
     if (await next.isEnabled()) await next.click();
   }
   const svgDownload = page.waitForEvent('download');
   await page.locator('[aria-label="Download all wiring steps as SVG"]').click();
-  assert.match(fs.readFileSync(await (await svgDownload).path(),'utf8'),/height="1800"/);
+  assert.match(fs.readFileSync(await (await svgDownload).path(),'utf8'),/height="1200"/);
   for (const controller of ['d1-mini-lite-esp8285','nodemcu-lolin-v3-esp8266',nano]) {
     await page.locator('.switch-controller summary').click();
     await page.locator('.switch-controller a[href*="/'+controller+'-to-"]').click();

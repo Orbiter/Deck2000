@@ -30,14 +30,79 @@ Click the title to read the overview. Each destination has a separate file.
 | Collection | `electronics/oled-displays.html` |
 | Overview | `electronics/joy-it-sbc-oled01-ssd1306-i2c-oled-display.html` |
 | 3D viewer | `electronics/joy-it-sbc-oled01-ssd1306-i2c-oled-display-3d.html` |
+| Pinout | `pinouts/raspberry-pi-4-model-b.html` |
 | Controller collection | `wiring/arduino-nano-v3-wiring-diagrams.html` |
 | Wiring guide | `wiring/arduino-nano-v3-to-hc-sr04-ultrasonic-sensor.html` |
 | Assembly editor | `models/cyberpi-editor.html` |
+
+### Pinouts
+
+Open [Pinouts](docs/pinouts.html) from Electronics or select **Pinout** on
+a supported card. Select a contact on the drawing, search or highlight a bus.
+
+| Board | Try it |
+| --- | --- |
+| [Raspberry Pi 2 Model B](docs/pinouts/raspberry-pi-2-model-b.html#pin-8) | Locate UART transmit on GPIO14. |
+| [Raspberry Pi 3 Model B](docs/pinouts/raspberry-pi-3-model-b.html#pcm) | Highlight PCM clock, frame sync and data. |
+| [Raspberry Pi 4 Model B](docs/pinouts/raspberry-pi-4-model-b.html#pin-12) | Compare physical pin 12 with BCM GPIO18. |
+| [Raspberry Pi 5](docs/pinouts/raspberry-pi-5.html#pwm) | Compare the six RP1 PWM routes and their four channels. |
+| [Raspberry Pi Zero 2 W](docs/pinouts/raspberry-pi-zero-2-w.html#pin-1) | Find the square pad at the microSD end of the board. |
+| [Raspberry Pi Pico 2](docs/pinouts/raspberry-pi-pico-2-rp2350.html#debug) | Find the SWD pads and identify the underside test points by ID. |
+| [Arduino Nano V3](docs/pinouts/arduino-a000005-nano-v3-atmega328p.html#pin-icsp-1) | Locate ICSP pin 1 and compare its signal with D12. |
+| [ESP32-S3-DevKitC-1 v1.1](docs/pinouts/espressif-esp32-s3-devkitc-1.html#pin-j3-10) | Find the RGB LED on J3.10 or highlight ADC inputs. |
+| [Heltec WiFi LoRa 32 V4.2](docs/pinouts/heltec-wifi-lora-32-v4-esp32-s3-oled.html#i2c) | Compare the external I²C pair with the OLED signals. |
+| [NodeMCU LoLin V3](docs/pinouts/nodemcu-lolin-v3-esp8266.html#pin-l3) | Check VU and VIN on the wide LoLin board. |
+| [D1 Mini ESP8266 USB-C](docs/pinouts/d1-mini-c-esp8266-usb-c.html#pin-r3) | Match D1 to GPIO5. |
+| [D1 Mini Lite ESP8285](docs/pinouts/d1mini-lite-esp8285.html#pin-r6) | Check the boot level and LED function on D4. |
+| [Ai-Thinker ESP-12E](docs/pinouts/ai-thinker-esp-12e-esp8266-wifi-module.html#reserved) | Highlight the six flash pads on the short edge. |
+| [Adafruit 815 PCA9685](docs/pinouts/adafruit-815-pca9685-16-channel-servo-driver.html#channel-7) | Choose a channel to highlight PWM, V+ and ground together. |
+| [Joy-IT SEN-US01 HC-SR04](docs/pinouts/joy-it-sen-us01-hc-sr04-ultrasonic-distance-sensor.html#pin-3) | Check TRIG and ECHO direction and compare supported interface modes. |
+
+Use arrow keys between header contacts and Enter or Space to select.
+On a phone, switch between the board and header. Share a selection with
+`#pin-12` or `#i2c`. The reference tables and downloadable SVGs work
+offline without JavaScript.
+
+For boards with multiple headers or terminals, select a connector to
+highlight its contacts, for example the
+[Grove piezo film socket](docs/pinouts/seeed-studio-101020031-grove-piezo-vibration-sensor.html#bank-2).
+The five Raspberry Pi computers also have camera pinouts. The
+[Pi 5 fan connector](docs/pinouts/raspberry-pi-5.html#socket-fan),
+[debug UART](docs/pinouts/raspberry-pi-5.html#socket-debug) and
+[INA219 STEMMA QT sockets](docs/pinouts/adafruit-904-ina219-current-sensor.html#socket-qt0)
+have separate diagrams. Select a contact in a diagram to jump to its
+table entry. Pin numbers start over on each socket.
+
+The [pinout library](docs/pinouts.html) covers all 43 entries in groups A–C.
+For example, compare the
+[MAX7219 chain output](docs/pinouts/max7219-8x8-led-matrix.html#pin-8),
+[ADS1115 address choices](docs/pinouts/ads1115-16-bit-i2c-adc.html#alternates)
+and [INA219 shunt terminals](docs/pinouts/adafruit-904-ina219-current-sensor.html#sense).
+Check the orientation and numbering guide on each page. For example, the
+[Pololu 5133 side connector](docs/pinouts/pololu-5133-n20-gear-motor-with-encoder.html#encoder)
+counts from the bottom up, and the
+[MP3-TF-16P](docs/pinouts/mp3-tf-16p-uart-audio-player.html#speaker)
+counts down the left side and up the right. Match the labels on the PCB.
+
+| Group | Coverage |
+| --- | --- |
+| A · Controllers and computers | All 13 published above. |
+| B · Physical pin data | All 22 published. MAX7219, SSD1306, ST7789, ADS1115, AS5600, BH1750, BMP180, D24V50F5, DRV8833, GY-271, HC-SR04, INA219, L76K, L9110S, LM2596S, GY-521, MT3608, PCA9685, YL-83, TB6612FNG, TP4056 and VL53L0X. |
+| C · Illustrated contacts | All 8 published. Grove 16×2 LCD, XY-MK-5V receiver, FS1000A transmitter, Grove piezo sensor, HW-069 TM1637, HW-104 PAM8403, MP3-TF-16P and Pololu 5133 encoder motor. |
+
+### Wiring
 
 Open **Wiring** (`wiring.html`) to search the illustrated guides by board
 or device. Combine controller, category and connection filters. The URL
 keeps the selection for sharing and reloads. Each card shows the first
 drawing, the step count and a Code label when an example is included.
+
+Start with the controller in the first drawing. Dark boxes in a signal path
+identify a required intermediate chip and the pins on each side. Check the
+pin views and the supply notes below the wires before making connections.
+Use **Change controller or circuit** to compare variants, including
+[one matrix](docs/wiring/raspberry-pi-2-to-max7219-8x8-led-matrix.html)
+and [two chained matrices](docs/wiring/raspberry-pi-2-to-max7219-8x8-led-matrix-two-chained-modules.html).
 
 Before building, read the [electrical review and bench checks](WIRING_REVIEW.md).
 The drawings are examples for the identified hardware. Confirm the exact board,
@@ -50,7 +115,7 @@ featured guide directly. **All wiring diagrams** opens the same gallery
 as the badge. Both ends of a connection link to the same guide.
 
 Link directly to a drawing with a fragment such as
-`wiring/arduino-nano-v3-to-sg90-servo.html#diagram-2`. Drawings, pin tables
+`wiring/raspberry-pi-2-to-max7219-8x8-led-matrix.html#diagram-2`. Drawings, pin tables
 and setup steps each have their own numbering, starting at 1. Use
 `#pin-table-1`, `#setup-step-1`, `#example-code` or `#troubleshooting` when
 the corresponding content is present.
@@ -110,6 +175,23 @@ then repeat with a warm cache. Check the first preview, scrolling, filtering
 and the first 3D interaction separately.
 
 ### Editing the generated site
+
+- Define controller pins, supported wiring variants and setup in
+  `docs/lib/wiring.js`. Keep physical contacts in `docs/lib/wiring-art.js`.
+  In `docs/lib/wiring-diagrams.js`, `circuit()` records all wire groups,
+  including power and preflight checks. `views()` builds controller-first
+  drawings with rail labels. Keep the matching pin tables and independent
+  expectations in `tools/check_electrical.cjs` and `tools/check_wiring.cjs`
+  in sync. Run `node tools/check_wiring.cjs --report` for the compatibility
+  list and review [bench limits](WIRING_REVIEW.md).
+
+- Edit pin definitions in `tools/pinouts.cjs`, `tools/pinout_controllers.cjs`,
+  `tools/pinout_breakouts.cjs`, `tools/pinout_illustrated.cjs`, `tools/pinout_connectors.cjs`
+  and `tools/pinout_modules.cjs`, drawings in
+  `tools/pinout_art.cjs` and markup in `tools/pinout_pages.cjs`.
+  Regenerate with `python3 tools/generate_pages.py` and verify with
+  `python3 tools/generate_pages.py --check` and `node tools/check_pinouts.cjs`.
+  Keep interactive behavior in `docs/lib/pinout-viewer.js`.
 
 - Edit the shared HTML in `tools/library.html`. The generator writes the home
   page and section grids, entry pages, wiring drawings and guides, the route

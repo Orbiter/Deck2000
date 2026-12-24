@@ -43,6 +43,8 @@ class Page(HTMLParser):
         self.images = []
         self.scripts = {}
         self.downloads = []
+        self.wiring_cards = {}
+        self.wiring_target = None
         self.schema = []
         self.capture = None
         self.feed(path.read_text(encoding="utf-8"))
@@ -53,6 +55,8 @@ class Page(HTMLParser):
         if tag == "header":
             self.section = info.get("data-section")
         if tag == "a" and "href" in info:
+            if info.get("class") in ("diagram-card", "wiring-sample"):
+                self.wiring_target = info["href"]
             self.anchors.add(info["href"])
             if info.get("rel") == "author":
                 self.author_links.append(info["href"])
@@ -120,6 +124,8 @@ class Page(HTMLParser):
         if "src" in info:
             self.links.append(info["src"])
         if tag == "img":
+            if self.wiring_target:
+                self.wiring_cards[self.wiring_target] = info["src"]
             assert info["alt"].strip(), info["src"]
             assert info["decoding"] == "async", info["src"]
             assert int(info["width"]) > 0 and int(info["height"]) > 0, info["src"]
@@ -136,6 +142,8 @@ class Page(HTMLParser):
             self.capture.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "a":
+            self.wiring_target = None
         if tag == "ol":
             self.in_list = False
         if tag == "h3":
@@ -547,6 +555,21 @@ def check_site():
                 errors.add((url, link))
     assert not errors, sorted(errors)[:20]
     assert visited == pages.keys(), pages.keys() - visited
+    # Every gallery and featured preview must show the controller view
+    # actually offered as the first download on its guide.
+    for url, page in pages.items():
+        for link, image in page.wiring_cards.items():
+            guide = urljoin(url, link)
+            assert urljoin(url, image) == urljoin(guide, pages[guide].downloads[0]), (url, link)
+    gallery = ORIGIN + "/wiring.html"
+    listed = {urljoin(gallery, link) for link in pages[gallery].wiring_cards}
+    for url, page in pages.items():
+        if "/wiring/" in url and "-to-" in url:
+            assert url in listed, url
+            article = json.loads("".join(page.schema))[0]["mainEntity"]
+            for subject in article["about"]:
+                board = subject["url"]
+                assert any(urljoin(board, link) == url for link in pages[board].wiring_cards), (board, url)
     drawings = list((DOCS / "wiring/diagrams").glob("*.svg"))
     for svg in drawings:
         assert ORIGIN + "/wiring/diagrams/" + svg.name in indexed_images, svg

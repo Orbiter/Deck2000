@@ -1210,9 +1210,13 @@ const WiringArt = (() => {
       for(let i=0;i<16;i++)for(let j=0;j<3;j++){
         const x=27+i*15,y=271+j*16;
         box(x-7,y-7,14,14,[gold,red,black][j],1);dot(x,y,3,'#fff0ac');
-        if(!i)pin(['PWM','V+0','GND0'][j],x,y,['0 · PWM','0 · V+','0 · GND'][j]);
+        if(i<2) {
+          const key=['PWM'+i,'V+'+i,'GND'+i][j];
+          pin(key,x,y,i+' · '+['PWM','V+','GND'][j]);
+          if(i) d.pins[key].across=8;
+        }
       }
-      text(26,254,'0');text(250,254,'15');break;
+      text(27,261,'0',10);text(42,261,'1',10);text(250,261,'15',10);break;
     case 'kcd1':
       box(58,91,164,258,black,18);box(78,124,124,192,'#393e46',10);
       for(const [i,y] of [162,244].entries()){
@@ -1423,7 +1427,7 @@ const WiringArt = (() => {
   }
 
 
-  function accessory(type,name,pinout=false) {
+  function accessory(type,name,pinout=false,leadsRight=false) {
     const d=drawing(name);
     const {board,box,chip,cap,socket,pin,pad,text,dot,line,add,header}=d;
     function contact(key,x,y,label=key,c=gold) {
@@ -1434,17 +1438,6 @@ const WiringArt = (() => {
       text(x+21,y-14,'+',18);text(x+21,y+41,'−',18);
     }
     switch(type){
-    case 'protected-3s':
-      board(24,84,232,272,green);
-      text(140,116,'3S PROTECTION',16);
-      text(140,141,'Output terminals only',13);
-      chip(62,202,68,60,5,'BMS');
-      for(const [key,y,color] of [['P+',196,red],['P−',268,black]]) {
-        contact(key,224,y,key,color);
-        text(205,y-15,key,16,white,'end');
-      }
-      text(140,322,'Check terminal labels',13);
-      break;
     case 'adc-divider':{
       box(14,48,252,344,'#e7edf4',14);
       text(140,75,'Use the module supply',15,pcb);
@@ -1463,22 +1456,6 @@ const WiringArt = (() => {
         contact(key,239,y,label,c);
         text(177,y-15,label,14,pcb);
       }
-      break;
-    }
-    case 'esp-power':case 'esp-straps':{
-      const power=type==='esp-power';
-      const keys=power?['RST','EN','VCC','GND']:['GPIO0','GPIO2','GPIO15'];
-      box(52,80,176,302,pcb,14);
-      text(140,111,'Regulated DC',17);
-      line(182,150,182,242,red,6);
-      keys.forEach((k,i)=>{
-        const low=i===keys.length-1, y=low?331:150+i*(power?46:92);
-        const label=low?'GND':'3.3 V', c=low?hole:red;
-        line(70,y,182,y,c,6);
-        contact(k,70,y,label,c);
-        dot(182,y,7,c,white);
-        text(126,y-14,label,16);
-      });
       break;
     }
     case 'esp-uart':
@@ -1517,27 +1494,12 @@ const WiringArt = (() => {
       });
       break;
     }
-    case 'power':case 'meter':case 'pack':case 'load':case 'usb':
-      box(36,101,208,238,type==='meter'?'#ffbf2f':pcb,16);
+    case 'load':
+      box(36,101,208,238,pcb,16);
       box(51,119,178,73,'#c4d7cb',7,black);text(140,155,name,Math.min(21,258/name.length),black);
-      if(type==='usb'){socket(89,247,102,49);pin('usb',140,271,'USB')}
-      else {
-        if(type==='meter'){
-          contact('+',66,232,'V',red); contact('−',66,287,'COM',black);
-          text(81,215,'V',15,black); text(84,270,'COM',14,black);
-        } else pair(66,232);
-        if(type==='pack'){
-          box(129,210,58,100,'#409e9f',8);
-          text(158,260,'1S',21);
-        }
-        else if(type==='load'){
-          box(156,211,32,93,'#c4a676',8);
-          for(let i=0;i<4;i++) box(156,222+i*19,32,7,['#854118',black,'#854118',gold][i]);
-        } else {
-          dot(169,258,41,black,silver,3);line(169,258,152,229,white,5);
-          text(169,316,'DC',14,type==='meter'?black:white);
-        }
-      }
+      pair(66,232);
+      box(156,211,32,93,'#c4a676',8);
+      for(let i=0;i<4;i++) box(156,222+i*19,32,7,['#854118',black,'#854118',gold][i]);
       break;
     case 'battery':{
       const n=name.endsWith('3')?1:name.endsWith('8')?2:4;
@@ -1707,19 +1669,23 @@ const WiringArt = (() => {
       box(74,350,176,10,silver);
       for (const [i,label] of ['Orange','Red','Brown'].entries()) {
         const y=122+i*26, color=['#eb7d18',red,'#8a4928'][i];
+        if(leadsRight) add('<g transform="translate(280 0) scale(-1 1)">');
         add(`<path d="M${114-i*9} 101 V${73+i*9} H${31+i*9} V${y} H13" stroke="${color}" stroke-width="6" fill="none"/>`);
-        pin(['PWM','+','GND'][i],13,y,label);
+        if(leadsRight) add('</g>');
+        pin(['PWM','+','GND'][i],leadsRight?267:13,y,label);
       }
       text(162,392,'Fixed U-bracket',16,pcb);
       break;
     case 'servo':
+      if(leadsRight) add('<g transform="translate(-60 0)">');
       box(97,116,137,202,blue,8);box(79,142,173,21,blue);
       for(const x of [90,240])dot(x,152,6,white);
       dot(166,143,45,'#218ada');dot(166,143,21,white);
       box(110,206,113,74,pcb);text(166,242,'SG90',20);
+      if(leadsRight) add('</g>');
       for(const [i,s] of ['Orange','Red','Brown'].entries()){
-        line(98,206+i*17,25,206+i*17,['#eb7d18',red,'#8a4928'][i],9);
-        pin(['PWM','+','GND'][i],25,206+i*17,s);
+        line(leadsRight?174:98,206+i*17,leadsRight?255:25,206+i*17,['#eb7d18',red,'#8a4928'][i],9);
+        pin(['PWM','+','GND'][i],leadsRight?255:25,206+i*17,s);
       }
       break;
     case 'fan':
@@ -1752,8 +1718,8 @@ const WiringArt = (() => {
         for(let k=0;k<29;k++)if(k%6!==5)box(x-3,45+k*12.3,6,6,pcb,1);
         if(i<2)pin(i?'−':'+',x,48+12.3*(i?16:12),i?'Blue −':'Red +');
       }
-      // A1 and A6 attach to separate holes on the two left rails.
-      line(24,48,68,44,red,4);line(40,109.5,68,105.5,black,4);
+      // A1 is the GPIO input to the LED circuit. Only A6 uses a rail.
+      line(40,109.5,68,105.5,black,4);
       line(81,44,81,93.2,silver,3);box(76,53,10,31,'#d3af79',3,pcb);
       for(let i=0;i<3;i++)box(76,59+8*i,10,3,['#865329',black,red][i]);
       line(94,93.2,110,93.2,pcb);line(94,105.5,110,105.5,pcb);

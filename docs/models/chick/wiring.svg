@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 538" font-family="system-ui,sans-serif" font-size="15" fill="#e4edf7" role="img" aria-labelledby="name description">
   <title id="name">PIP power and control connections</title>
-  <desc id="description">An external bench supply feeds a five volt regulator. The Pico connects to both sensors on I2C, drives three servos and commands the N20 via a DRV8833 H-bridge. The ESP32 display has its own USB power branch. All returns share ground.</desc>
+  <desc id="description">An external bench supply feeds a five volt regulator. The Pico connects to both sensors on I2C, drives three servos and commands the N20 via a DRV8833 H-bridge. The ESP32 display has its own USB power branch. The servos have a separate 4.8 V supply. All returns share ground.</desc>
   <style>
     .part{fill:#1e324c;stroke:#436282;stroke-width:1.2}
     .name{fill:#f4faff;font-weight:700;font-size:17px}
@@ -58,7 +58,7 @@
       <text x="302" y="417">GP4 · GP5</text><text x="302" y="456">SDA · SCL</text>
     </g>
     <g class="power">
-      <text x="504" y="241">5 V servo branch</text><text x="732" y="241">5 V USB adapter</text>
+      <text x="504" y="241">Separate 4.8 V rail</text><text x="732" y="241">5 V USB adapter</text>
       <text x="504" y="345">5 V · VM</text><text x="732" y="345" class="signal">OUT1 · OUT2</text>
       <text x="504" y="447">5 V VCC · 0x68</text><text x="732" y="447">3V3 pin 36 · 0x29</text>
     </g>

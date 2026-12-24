@@ -165,19 +165,19 @@ const DeckWiring = (() => {
   }
   devices.electronics_mb102_breadboard = {
     name:'MB-102 mini breadboard', type:'Passive · 2.54 mm pitch',
-    summary:'400 solderless contacts. Each of the 30 rows connects A–E together and F–J separately. The four side rails run lengthwise. Try a red LED on the 3.3 V rail without code.',
+    summary:'400 solderless contacts. Each of the 30 rows connects A–E together and F–J separately. The four side rails run lengthwise. Drive a red LED from one digital output through a series resistor.',
     connect:h=>({
-      caution:'Use only the 3.3 V rail and GND for this test. Keep the 1 kΩ resistor in series with the LED. Route motor and LED panel power off the breadboard.',
+      caution:'Leave both positive rails disconnected. Use one GPIO output and GND. Keep the 1 kΩ resistor in series with the LED. Route motor and LED panel power off the breadboard.',
       blocks:[
-        block(h.name,'Left rails',power(h.v,'Red +'),ground(h.g,'Blue −')),
-        block('Jumper from','To hole',power('Left red +','A1'),ground('Left blue −','A6')),
+        block(h.name,'MB-102',wire(h.a,'A1'),ground(h.g,'Left blue −')),
+        block('Jumper from','To hole',ground('Left blue −','A6')),
         block('Component','Holes',wire('1 kΩ resistor','B1 to B5'),wire('Red LED · long leg','C5'),wire('Short leg · flat side','C6'))
       ],
       steps:[
         'Start with the board empty and row 1 at the top. In continuity mode, check that A1 connects to E1. F1 and A2 should each be isolated from A1.',
         'Check each left rail for continuity between the two holes you plan to use. Red and blue must be isolated. The right pair stays unused.',
-        'Wire the rails and jumpers using separate holes on each rail. Fit the resistor and LED. B5 connects to C5 through the clip under row 5. C6 returns to ground through A6.',
-        powerController(h)+'. The red LED should light steadily. If it stays dark, disconnect power and check the LED polarity, row numbers and rail connections.'
+        'Wire '+h.a+' to A1 and A6 to the ground rail. Fit the resistor and LED. B5 connects to C5 through the clip under row 5. C6 returns to ground through A6.',
+        powerController(h)+'. Set '+h.a+' as a digital output, initially LOW. Alternate HIGH and LOW once a second. The LED should light only during HIGH. If it stays dark, disconnect power and check the LED polarity, row numbers and rail connections.'
       ],
       docs:[['Breadboard layout','https://learn.adafruit.com/breadboards-for-beginners?view=all']]
     })
@@ -898,7 +898,7 @@ void loop() {}`};
       };
     }
   };
-  function max7219Test(h) {
+  function max7219Test(h,chain) {
     if (h.pi || h.name==='Pico 2') {
       const setup = h.pi ? `from gpiozero import DigitalOutputDevice
 din, cs, clk = [DigitalOutputDevice(n) for n in (18, 23, 24)]
@@ -914,7 +914,7 @@ def set_pin(pin, state):
 def write_reg(reg, data):
     set_pin(cs, 0)
     word = (reg << 8) | data
-    for bit in range(15, -1, -1):
+    ${chain?'word |= word << 16  # one word per driver, farthest first\n    ':''}for bit in range(${chain?31:15}, -1, -1):
         set_pin(din, (word >> bit) & 1)
         set_pin(clk, 1)
         set_pin(clk, 0)
@@ -934,8 +934,7 @@ write_reg(0x0C, 1)`};
 
 void writeReg(byte reg, byte data) {
   digitalWrite(csPin, LOW);
-  shiftOut(dataPin, clockPin, MSBFIRST, reg);
-  shiftOut(dataPin, clockPin, MSBFIRST, data);
+${'  shiftOut(dataPin, clockPin, MSBFIRST, reg);\n  shiftOut(dataPin, clockPin, MSBFIRST, data);\n'.repeat(chain?2:1).trimEnd()}
   digitalWrite(csPin, HIGH);
 }
 
@@ -959,32 +958,42 @@ void loop() {}`};
   devices.display_max7219_8x8 = {
     name:'MAX7219 · 8×8', type:'5 V · DIN / CS / CLK',
     summary:'The MAX7219 scans 64 single-color LEDs. It shifts data in on rising clock edges and latches each 16-bit word when CS (LOAD) rises. Use the DIN end for a single module.',
-    connect:h=>({
-      caution:'Use a separate regulated 5 V supply rated for at least 500 mA for one module. The driver typically draws 330 mA with all segments on at 40 mA per segment. Actual current depends on the fitted resistor and brightness. '+powerController(h)+' and share ground only. Keep the 5 V DOUT pin disconnected.',
-      blocks:[
-        block('External 5 V','Matrix input',power('Supply +','VCC'),ground('Supply −','GND')),
-        ...(h.nano ? [
-          block(h.name,'Matrix input',wire(h.a,'DIN'),wire(h.b,'CS'),clock(h.c,'CLK'),ground(h.g,'GND'))
-        ] : [
-          block('Same 5 V supply','74AHCT125 · DIP-14',power('Supply +','14 · VCC'),ground('Supply −','7 · GND'),
-            ground('Supply −','1, 4, 10 · OE'),power('Supply +','13 · 4OE'),ground('Supply −','12 · 4A')),
-          block(h.name,'74AHCT125 inputs',wire(h.a,'2 · 1A'),wire(h.b,'5 · 2A'),clock(h.c,'9 · 3A'),ground(h.g,'7 · GND')),
-          block('74AHCT125 outputs','Matrix input',wire('3 · 1Y','DIN'),wire('6 · 2Y','CS'),clock('8 · 3Y','CLK'))
-        ])
-      ],
-      steps:[
-        'Use the header marked DIN. The opposite row is for chaining another display. Check for 10 µF and 100 nF across VCC and GND near the driver. Add them if missing, with the electrolytic negative lead at GND.',
-        h.nano ? 'The classic Nano has 5 V outputs. Connect its three signal pins directly. Keep the external supply positive off the Nano.' :
-          'The MAX7219 requires at least 3.5 V for HIGH. Use a 5 V 74AHCT125 to translate all three signals. Fit 100 nF between 14 and 7. Tie 1, 4 and 10 low to enable the first three gates. Leave pin 11 open.',
-        'Fit a separate 10 kΩ pull-down from each '+(h.nano?'signal to ground.':'buffer input (2, 5, 9) to ground.')+' Power the display before sending data.',
-        (h.pi?'Install python3-gpiozero. Use BCM numbering. ':'')+'Run the example with one module. It sends the register byte first, most significant bit first, using ordinary digital outputs.',
-        'Expect a dim X across both diagonals. If the screen stays dark, check the DIN end, common ground and CS and CLK labels before increasing brightness.'
-      ],
-      example:max7219Test(h),
-      docs:[['SigmaNortec module','https://sigmanortec.ro/de/8x8-led-matrixmodul-max7219-5v'],
-        ['MAX7219 registers','https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf'],
-        ...(!h.nano ? [['74AHCT125 pinout','https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf']] : [])]
-    })
+    variants:{chain:'Two chained modules'},
+    connect(h,variant) {
+      const chain=variant==='chain';
+      return {
+        chain,
+        caution:'Use a separate regulated 5 V supply rated for at least '+(chain?'1 A for two modules':'500 mA for one module')+'. The driver typically draws 330 mA with all segments on at 40 mA per segment. Actual current depends on the fitted resistor and brightness. '+powerController(h)+' and join grounds. Never feed 5 V back into the controller. Leave the last DOUT disconnected.',
+        blocks:[
+          block('External 5 V','Matrix input',power('Supply +','VCC'),ground('Supply −','GND')),
+          ...(h.nano ? [
+            block(h.name,'Matrix input',wire(h.a,'DIN'),wire(h.b,'CS'),clock(h.c,'CLK'),ground(h.g,'GND'))
+          ] : [
+            block('Same 5 V supply','74AHCT125 · DIP-14',power('Supply +','14 · VCC'),ground('Supply −','7 · GND'),
+              ground('Supply −','1, 4, 10 · OE'),power('Supply +','13 · 4OE'),ground('Supply −','12 · 4A')),
+            block(h.name,'74AHCT125 inputs',wire(h.a,'2 · 1A'),wire(h.b,'5 · 2A'),clock(h.c,'9 · 3A'),ground(h.g,'7 · GND')),
+            block('74AHCT125 outputs','Matrix input',wire('3 · 1Y','DIN'),wire('6 · 2Y','CS'),clock('8 · 3Y','CLK'))
+          ]),
+          ...(chain ? [
+            block('Matrix 1 · output','Matrix 2 · input',wire('DOUT','DIN'),wire('CS','CS'),clock('CLK','CLK')),
+            block('Same external 5 V','Matrix 2 · input',power('Supply +','VCC'),ground('Supply −','GND'))
+          ]:[])
+        ],
+        steps:[
+          ...(chain?['Wire the controller interface to the first DIN row. Connect only DOUT, CS and CLK from its output row to DIN, CS and CLK on the second module. Feed both modules in parallel from the same fused 5 V supply with separate returns. Leave the first output power pads open. Verify pad order by label.']:[]),
+          'Use the header marked DIN. The opposite row is for chaining another display. Check for 10 µF and 100 nF across VCC and GND near each driver. Add them if missing, with the electrolytic negative lead at GND.',
+          h.nano ? 'The classic Nano has 5 V outputs. Connect its three signal pins directly. Keep the external supply positive off the Nano.' :
+            'The MAX7219 requires at least 3.5 V for HIGH. Use a 5 V 74AHCT125 to translate all three signals. Fit 100 nF between 14 and 7. Tie 1, 4 and 10 low to enable the first three gates. Connect 13 to 5 V and 12 to ground. Leave pin 11 open.',
+          'Fit a separate 10 kΩ pull-down from each '+(h.nano?'signal to ground.':'buffer input (2, 5, 9) to ground.')+' Keep outputs low while starting. Power the display'+(h.nano?'':' and buffer')+' before sending data. Stop data and drive the lines low before removing display power.',
+          (h.pi?'Install python3-gpiozero. Use BCM numbering. ':'')+'Run the example with '+(chain?'two modules. Shift two 16-bit words before raising CS, farthest module first.':'one module.')+' Send the register byte first, most significant bit first.',
+          'Expect a dim X across both diagonals on each module. If the screen stays dark, check the DIN end, common ground and CS and CLK labels before increasing brightness.'
+        ],
+        example:max7219Test(h,chain),
+        docs:[['SigmaNortec module','https://sigmanortec.ro/de/8x8-led-matrixmodul-max7219-5v'],
+          ['MAX7219 registers','https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf'],
+          ...(!h.nano ? [['74AHCT125 pinout','https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf']] : [])]
+      };
+    }
   };
   function st7789Test(h) {
     if (!h.pi && h.name!=='Pico 2') {
@@ -1239,31 +1248,52 @@ void loop() {}`
     })
   };
 
+  const sg90Docs = ['SG90 rating','https://towerpro.com.tw/product/sg90-7/'];
   const servoDocs = ['Servo power','https://learn.adafruit.com/16-channel-pwm-servo-driver/hooking-it-up'];
   const servoCaution = 'Size a separate regulated supply and fused wiring for simultaneous stall current. Return servo current directly to that supply. Join grounds, keep positive rails separate and never run servos through the controller or breadboard. Immobilize the assembly and remove horns before testing.';
+  const jointDocs=[['Kit specifications','https://aifitlab.com/products/dsservo-rds3218-servo-motor'],
+    ['Lead colors and timing','https://kitsguru.com/products/rds3218-180-degree-servo-motor']];
+  function servoDriver(h,servo,pair=false) {
+    const joint=servo==='RDS3218';
+    const channel=i=>block('Channel '+i,pair?servo+' '+(i+1):servo,
+      wire('PWM','Orange · signal'),power('V+','Red · power'),ground('GND','Brown · GND'));
+    return {
+      driver:'electronics_pca9685',pair,
+      caution:servoCaution+' Use only a servo documented to accept 3.3 V pulses. '+(joint?
+        'Use a separate 5 V, 3 A supply. Verify stall current and all connector ratings.':
+        'Use a separate regulated 4.8 V servo supply.'),
+      blocks:[block('PCA9685',h.name,...bus(h)),
+        block('Terminal block','Servo supply',power('V+',joint?'5 V for RDS3218':'4.8 V for SG90'),ground('GND','Supply −')),
+        channel(0),...(pair?[channel(1)]:[])],
+      steps:[
+        joint?'Use the 180° version with the orange signal wire. Remove the U-bracket. Match the red wire to the middle V+ row and brown to the ground edge.':
+          'Remove the horn and check the plug order. Brown goes to the ground edge, red to the middle V+ row and orange to PWM.',
+        'Leave the servo disconnected for the signal check. Keep the address jumpers open and leave OE open on the Adafruit #815. '+i2c,
+        h.bus,
+        'Check for 0x40. With the servo disconnected, set 50 Hz and channel 0 to about 307 of 4096 counts. Verify a 1.5 ms HIGH pulse with a scope. Disable the output and switch off all power before attaching one unloaded servo.',
+        'Start with channel 0 off. Apply servo power, keep clear of the shaft and repeat the center pulse. Stop on binding. Disable the output before switching off V+.',
+        ...(pair?['Verify the supply, fuse and terminal ratings against both stall currents together. Repeat the unloaded test on channel 1 alone. Power down before fitting both plugs. Set both channels off, apply servo power, then center one shaft at a time. Change only channel 1 to 1.45 ms and check that only the second shaft moves.']:[])],
+      docs:[servoDocs,...(joint?jointDocs:[sg90Docs]),['Driver pins','https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts'],
+        ['PCA9685 timing','https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf']]
+    };
+  }
   devices.electronics_pca9685 = {
     name:'PCA9685', type:'I²C · 0x40',
     summary:'16 channels of 12-bit PWM at one shared frequency. VCC powers the logic. V+ on the terminal block supplies the servos.',
-    connect:h=>({
-      caution:servoCaution,
-      blocks:[block('PCA9685',h.name,...bus(h)),block('Terminal block','Servo supply',power('V+','5 V for SG90'),ground('GND','Supply −')),
-        block('Channel 0','SG90',wire('PWM','Orange · signal'),power('V+','Red · power'),ground('GND','Brown · GND'))],
-      steps:['Verify that the servo accepts the PCA9685 output level (3.3 V here). Start with one unloaded servo. Keep the address jumpers open and leave OE open on the Adafruit #815. '+i2c,
-        h.bus,'Check for 0x40. Leave outputs low until servo power is present. Set the PCA9685 to 50 Hz and channel 0 to a 1.5 ms pulse (about 307 of 4096 counts). Check the center position.'],
-      docs:[servoDocs,['Driver pins','https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts']]
-    })
+    connect:h=>({...servoDriver(h,'SG90'),driver:null})
   };
   devices.motor_sg90 = {
-    name:'SG90', type:'50 Hz · 4.8–5 V',
+    name:'SG90', type:'50 Hz · 4.8 V',
     summary:'Position servo with three leads. Pulse duration sets the angle. A 1.5 ms pulse every 20 ms commands the approximate center.',
-    connect:h=>({
+    variants:{pca:'Pair via PCA9685'},
+    connect:(h,variant)=>variant==='pca'?servoDriver(h,'SG90',true):({
       caution:servoCaution,
-      blocks:[block('SG90',h.name+' / supply',power('Red · power','4.8–5 V supply'),ground('Brown · GND',h.g+' and supply −'),wire('Orange · signal',h.a))],
+      blocks:[block('SG90',h.name+' / supply',power('Red · power','4.8 V supply'),ground('Brown · GND',h.g+' and supply −'),wire('Orange · signal',h.a))],
       steps:[h.nano ? 'Verify the lead colors and 5 V signal rating. Use the Arduino Servo library on D9.' :
         'Check wire colors and confirm the servo accepts a 3.3 V signal. Use a 3.3-to-5 V logic buffer if required.',
         'Remove the horn for the first test. Keep the signal low until the servo is powered. Apply a 50 Hz pulse train at 1.5 ms high. Try 1.4 and 1.6 ms. Stop if it binds or buzzes.',
         'Center the shaft before fitting the horn with power off. Use the PCA9685 guide for multiple servos or if software timing causes jitter.'],
-      docs:[servoDocs]
+      docs:[servoDocs,sg90Docs]
     })
   };
 
@@ -1301,7 +1331,8 @@ void loop() {}`
   devices.motor_rds3218 = {
     name:'RDS3218', type:'Robot servo · 4.8–6.8 V',
     summary:'The moving U-bracket connects the 25T output disc to the opposite support. An optional AS5600 can measure the joint angle. At stall, the reference servo draws 1.6 A at 5 V (21.5 kg·cm) or 2.5 A at 6.8 V (25 kg·cm).',
-    connect:h=>({
+    variants:{pca:'via PCA9685'},
+    connect:(h,variant)=>variant==='pca'?servoDriver(h,'RDS3218'):({
       caution:servoCaution+' Use a dedicated 5 V, 3 A supply for one reference servo. Keep motor current out of the breadboard.',
       blocks:[block('RDS3218',h.name+' / supply',
         wire('Orange · PWM',h.a),power('Red · power','External 5 V +'),ground('Brown · GND',h.g+' and supply −'))],
@@ -1313,14 +1344,19 @@ void loop() {}`
         'Fit both discs and the moving U using the kit hardware. Test small steps without load. Stop if the linkage binds or buzzes. The specified 500–2500 µs range at 50–330 Hz maps to either 180° or 270° depending on the version. Limit travel to the available mechanical clearance.',
         'For optional angle feedback, center a diametrically magnetized magnet on the pivot at the support end. Fix it to the moving U and mount the AS5600 opposite it on a stationary support. Read the angle over I²C and record the zero offset at 1500 µs. Verify the reading changes smoothly in both directions.'
       ],
-      docs:[['Kit specifications','https://aifitlab.com/products/dsservo-rds3218-servo-motor'],
-        ['Lead colors and timing','https://kitsguru.com/products/rds3218-180-degree-servo-motor'],
-        ['AS5600 angle sensor','https://cdn.sparkfun.com/assets/f/a/b/b/a/AS5600_Datasheet.pdf'],servoDocs]
+      docs:[...jointDocs,['AS5600 angle sensor','https://cdn.sparkfun.com/assets/f/a/b/b/a/AS5600_Datasheet.pdf'],servoDocs]
     })
   };
 
   const driverDocs = ['DRV8833 limits','https://www.ti.com/lit/ds/symlink/drv8833.pdf'];
   const n20Docs = ['Pololu pinout','https://www.pololu.com/file/0J1487/pololu-micro-metal-gearmotors-rev-6-1.pdf#page=2'];
+  const encoderCheck='With everything unplugged, identify pin 1 on the Pololu side-connector drawing (page 2). The back-connector version faces a different way. Verify the cable end to end. Green is encoder ground (1), blue is encoder power (4), and only black (5) and red (6) go to the motor bridge. Set A and B as inputs without pull-ups. Turn the shaft by hand if it turns freely and check the counts before applying motor power.';
+  const encoderDocs=[n20Docs,['Pololu #5133','https://www.pololu.com/product/5133']];
+  const sharedMotorPin=h=>h.d+' is also SDA. This example reserves it for the motor circuit. Disconnect other I²C devices first.';
+  function encoderPins(h) {
+    return block('Encoder',h.name,power('4 · blue VCC',h.v),ground('1 · green GND',h.g),
+      wire('3 · yellow A',h.c),wire('2 · white B',h.d));
+  }
   function drive(h, motor, voltage, encoder=false, dual=false) {
     const blocks = [
       block('DRV8833',h.name+' / supply',power('VCC · VM',voltage),ground('GND',h.g+' and supply −'),
@@ -1328,16 +1364,15 @@ void loop() {}`
       block('DRV8833',motor,wire('OUT1',encoder?'6 · red M1':'Motor A +'),wire('OUT2',encoder?'5 · black M2':'Motor A −'),
         ...(dual?[wire('OUT3','Motor B +'),wire('OUT4','Motor B −')]:[]))
     ];
-    if (encoder) blocks.push(block('Encoder',h.name,power('4 · blue VCC',h.v),ground('1 · green GND',h.g),
-      wire('3 · yellow A',h.c),wire('2 · white B',h.d)));
+    if (encoder) blocks.push(encoderPins(h));
     const steps = [
       'Use the DRV8833 breakout shown in Electronics. Check EEP (nSLEEP). Leave it open only with a documented pull-up. If the board requires an external logic high, follow its schematic. Never tie an unknown pull-up to the controller supply. Leave ULT (fault) open.',
       'Lift the wheels. Start with all inputs low. Apply motor power. Pulse IN1 with IN2 low for forward. Set both low to coast. Stop before swapping the inputs for reverse.'+
         (dual?' IN3 and IN4 do the same for motor B.':' Leave OUT3 and OUT4 disconnected.'),
     ];
-    if (encoder) steps.unshift('With everything unplugged, identify pin 1 on the Pololu side-connector drawing (page 2). The back-connector version faces a different way. Verify the cable end to end. Green is encoder ground (1), blue is encoder power (4), and only black (5) and red (6) go to the motor bridge. Set A and B as inputs without pull-ups. Turn the shaft by hand if it turns freely and check the counts before applying motor power.');
-    if ((dual || encoder) && h.d===h.sda) steps.push(h.d+' is also SDA. This example reserves it for the motor circuit. Disconnect other I²C devices first.');
-    return {blocks,steps,docs:encoder?[driverDocs,n20Docs,['Pololu #5133','https://www.pololu.com/product/5133']]:[driverDocs],
+    if (encoder) steps.unshift(encoderCheck);
+    if ((dual || encoder) && h.d===h.sda) steps.push(sharedMotorPin(h));
+    return {blocks,steps,docs:encoder?[driverDocs,...encoderDocs]:[driverDocs],
       caution:(encoder?'Pololu #5133 only. Pin 1 is encoder GND, pin 4 is 3.3 V here and pins 5 and 6 are motor leads. Verify the keyed connector before powering either circuit. ':'')+
         'Use a separate current-limited motor supply within 2.7–10.8 V at VM. Check winding voltage and stall current against the supply and the breakout’s thermal and current limits. Never connect motor leads to GPIO.'};
   }
@@ -1375,14 +1410,17 @@ void loop() {}`
   };
   devices.motor_n20 = {
     name:'N20', type:'Brushed DC',
-    summary:'Two-terminal gearmotor without feedback. N20 specifies the form factor. Check the winding label. This example uses a 6 V motor through one DRV8833 bridge.',
-    connect:h=>drive(h,'N20','6 V supply +')
+    summary:'Two-terminal gearmotor without feedback. N20 specifies the form factor. Check the winding label. Use a 6 V winding within the selected driver’s limits.',
+    variants:{tb:'via TB6612FNG'},
+    connect:(h,variant)=>variant==='tb'?tbDrive(h,false,'N20'):drive(h,'N20','6 V supply +')
   };
   devices.motor_n20_encoder = {
     name:'N20 + encoder', type:'6 V · quadrature',
     summary:'Pololu #5133 draws 70 mA unloaded at 6 V, with 0.67 A estimated stall current. The encoder has a separate supply and two digital outputs pulled up to that supply.',
-    connect:h=>drive(h,'Pololu #5133','6 V supply +',true)
+    variants:{tb:'via TB6612FNG'},
+    connect:(h,variant)=>variant==='tb'?tbDrive(h,false,'Pololu #5133',true):drive(h,'Pololu #5133','6 V supply +',true)
   };
+  // The 3 V TT winding stalls at 0.45 A, above the TB6612FNG limit of 0.4 A at that VM.
   devices.motor_tt_dual_shaft = {
     name:'TT motor', type:'Brushed DC',
     summary:'Both shafts turn together from one DC motor. The TGP01D-A130 12215-48 winding is rated 3 V, 0.45 A at stall. Other TT windings differ.',
@@ -1391,7 +1429,9 @@ void loop() {}`
   devices.motor_n20_m4_55 = {
     name:'N20 M4×55', type:'6 V · M4 leadscrew',
     summary:'N20 gearmotor with a 55 mm M4 × 0.7 leadscrew for linear actuators and leveling jacks.',
-    connect:h=>{
+    variants:{tb:'via TB6612FNG'},
+    connect:(h,variant)=>{
+      if(variant==='tb') return tbDrive(h,false,'N20 M4×55',false,true);
       const plan=drive(h,'N20 M4×55','6 V supply +');
       plan.steps[1]='Secure the motor and test unloaded with the nut removed. Start with both inputs low. Apply 6 V to the driver and briefly pulse IN1. Stop before reversing with IN2. Fit travel limits before driving a load.';
       return plan;
@@ -1400,26 +1440,35 @@ void loop() {}`
   const tbDocs = [['TB6612FNG breakout','https://www.sparkfun.com/sparkfun-motor-driver-dual-tb6612fng-1a.html'],
     ['SparkFun v11 PCB','https://github.com/sparkfun/Motor_Driver-Dual_TB6612FNG/blob/master/Hardware/SparkFun_Motor_Driver-TB6612FNG_v11.brd'],
     ['Toshiba TB6612FNG datasheet','https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf?did=10660&prodName=TB6612FNG']];
-  function tbDrive(h, dual) {
+  function tbDrive(h, dual, motor, encoder=false, screw=false) {
+    const voltage=motor?'6 V':'12 V';
     const logic=h.nano?h.five:h.v;
     return {
-      caution:'Use a separate current-limited 12 V motor supply with a suitable fuse and local bypass capacitors. Do not connect any motor with unknown stall current. Check the combined thermal limit and keep VM below 13.5 V including braking transients. At 12 V with PWM held high, keep each channel within 1 A. The 3.2 A rating is for a single 10 ms pulse. Keep VM off VCC and GPIO.',
+      driver:motor?'electronics_tb6612fng':null,
+      caution:(encoder?'Pololu #5133 only. Estimated stall current is 0.67 A. Use 3.3 V for the encoder and disable internal pull-ups on A and B. ':'')+
+        'Use a separate current-limited '+voltage+' motor supply with a suitable fuse and local bypass capacitors. Do not connect any motor with unknown stall current. Check the combined thermal limit and keep VM below 13.5 V including braking transients. With PWM held high, limit each channel to 1 A or the lower board limit, including stall. Match the winding to '+voltage+'. The 3.2 A rating is for a single 10 ms pulse. Keep VM off VCC and GPIO.',
       blocks:[
         block(h.name,'TB6612FNG',power(logic,'VCC'),power(logic,'STBY'),ground(h.g,'GND'),
           wire(h.a,'AIN1'),wire(h.b,'AIN2'),power(logic,'PWMA'),
           ...(dual?[wire(h.c,'BIN1'),wire(h.d,'BIN2'),power(logic,'PWMB')]:[])),
-        block('12 V DC supply','TB6612FNG',power('Supply +','VM'),ground('Supply −','GND')),
-        block('TB6612FNG',dual?'DC motors':'JGY-370',wire('AO1','Motor A +'),wire('AO2','Motor A −'),
-          ...(dual?[wire('BO1','Motor B +'),wire('BO2','Motor B −')]:[]))
+        block(voltage+' DC supply','TB6612FNG',power('Supply +','VM'),ground('Supply −','GND')),
+        block('TB6612FNG',dual?'DC motors':motor || 'JGY-370',wire('AO1',encoder?'6 · red M1':'Motor A +'),wire('AO2',encoder?'5 · black M2':'Motor A −'),
+          ...(dual?[wire('BO1','Motor B +'),wire('BO2','Motor B −')]:[])),
+        ...(encoder?[encoderPins(h)]:[])
       ],
       steps:[
+        ...(encoder?[encoderCheck]:[]),
+        ...((dual || encoder) && h.d===h.sda?[sharedMotorPin(h)]:[]),
         'Connect VCC, STBY and the active PWM inputs to '+logic+' for full speed. Join controller and supply grounds.',
         'On the SparkFun v11 board, AI1/AI2 and BI1/BI2 are the AIN and BIN inputs. A01/A02 and B01/B02 are the AO and BO motor outputs.',
-        dual?'Use two 12 V brushed motors. Disconnect other devices sharing these control pins.':'Leave channel B unused. Secure the gearbox. Never rely on the worm gear alone to hold a load.',
+        dual?'Use two 12 V brushed motors. Disconnect other devices sharing these control pins.':
+          screw?'Leave channel B unused. Secure the motor, remove the nut and fit travel limits before driving a load.':
+          motor?'Leave channel B unused. Lift the wheels and secure the unloaded gearbox.':
+          'Leave channel B unused. Secure the gearbox. Never rely on the worm gear alone to hold a load.',
         'Keep motor power disconnected during reset and programming. Secure the load. Set all direction pins LOW before applying motor power. Briefly pulse AIN1 HIGH with AIN2 LOW. Check that the shaft turns, then return both LOW. Wait for a complete stop before pulsing AIN2 for reverse.'+
           (dual?' Repeat on BIN1 and BIN2 for motor B.':'')
       ],
-      docs:tbDocs
+      docs:encoder?[...tbDocs,...encoderDocs]:tbDocs
     };
   }
   devices.electronics_tb6612fng = {
@@ -1719,13 +1768,13 @@ send(0x88)  # display on, minimum brightness`};
       blocks:[
         block('PD charger','HUSB238',power('USB-C cable','USB-C input')),
         block('Screw terminals','DC voltmeter',power('+ · left','Red · V'),ground('− · right','Black · COM')),
-        block('Optional STEMMA QT',h.name,ground('GND · black',h.g),power('VIN · red',h.v),
+        block('STEMMA QT',h.name,ground('GND · black',h.g),power('VIN · red',h.v),
           wire('SDA · blue',h.sda),clock('SCL · yellow',h.scl))
       ],
       steps:[
         'Unplug the charger and disconnect the load before any voltage change. With USB-C at the top, move only the 5 V switch toward ON. Leave D+, D− and the OFF pads open.',
-        'Set the meter to DC volts and connect it as shown. Plug in the PD charger. Check for about +5 V. Repeat this check after any switch, charger or cable change.',
-        'For standalone use, unplug the charger before replacing the meter with a compatible load. Check the charger profile and cable rating. The closed ISET jumper requests 1.25 A. This is not a fuse or current limiter. Check your load’s current draw before connecting it.',
+        'Set the meter to DC volts. Use V and COM with the polarity in the pin table. Plug in the PD charger. Check for about +5 V. Repeat this check after any switch, charger or cable change.',
+        'Keep the output unloaded for this test. Check the charger profile and cable rating. The closed ISET jumper requests 1.25 A. This is not a fuse or current limiter. Check your load’s current draw before connecting it.',
         'For I²C monitoring, leave the meter attached and the load disconnected. With both supplies off, wire the four-pin cable as shown. Power the controller and reconnect the PD charger.',
         h.bus+' Look for 0x08. Read the negotiated voltage with the HUSB238 library and compare it with the meter. The switches set the startup request before software takes control.'
       ],
@@ -2069,7 +2118,7 @@ void loop() {}`};
           block('Charger unplugged','5 V USB boost',power('OUT+','VIN +'),ground('OUT−','VIN −')),
           block('Boost output',h.name,power('5 V USB',h.usb))],
         steps:['Require the schematic for the exact protected board, a matched 4.2 V termination, single-cell Li-ion pack and documented temperature protection. Verify the programmed charge current, wiring, fuse and thermal limits against the pack specification. If any are unknown, use a certified power bank instead.',
-          'The charge and discharge diagrams are mutually exclusive. Keep B− and OUT− separate. Joining them through a shared USB ground or test equipment can bypass protection. Follow the validated system’s charge procedure only. Unplug USB-C before connecting the boost.',
+          'Charging and discharging are mutually exclusive. Keep B− and OUT− separate. Joining them through a shared USB ground or test equipment can bypass protection. Follow the validated system’s charge procedure only. Unplug USB-C before connecting the boost.',
           'Use a boost with undervoltage cutoff and a USB output rated for the controller’s peak load. Check the pack discharge current at minimum voltage including conversion loss. Measure 5 V under a test load before plugging in the board. Disconnect before recharging.'],
         docs:[['Charger terminals','https://mantech.co.za/datasheets/products/tp4056-200901a.pdf'],batteryDocs]
       };
@@ -2077,17 +2126,17 @@ void loop() {}`};
   };
 
   const fan = {
-    name:'Axial fan', type:'DC · optional PWM',
+    name:'Axial fan', type:'4-wire PWM',
     summary:'Frame size alone does not specify voltage, current or connector. Use the rating on the fan label. Two wires carry power, a third can report speed and a fourth can control speed.',
     connect:h=>({
       caution:'Use a current-limited supply matched to the fan’s rated voltage and startup current. Secure the fan and guard the blades. Keep fan power and the tachometer off GPIO. Confirm connector numbering first.',
       blocks:[block('Fan','Fan supply',power('Positive','Rated DC +'),ground('Negative','Supply −')),
-        block('Optional 4-wire PWM','74AHCT125 · DIP-14',power('Regulated 5 V','14 · VCC'),
+        block('4-wire PWM','74AHCT125 · DIP-14',power('Regulated 5 V','14 · VCC'),
           ground(h.g+' and supply −','7 · GND and 1 · OE'),
           wire(h.a,'2 · 1A'),wire('Fan pin 4 · PWM','3 · 1Y'))],
-      steps:['For fixed speed use just the first diagram. On a standard PC fan, pin 1 is ground and pin 2 is power. Leave pin 3 (tach) and pin 4 (PWM) open for full speed.',
+      steps:['Use only a four-wire fan with documented 5 V push-pull PWM compatibility. On the specified connector, pin 1 is ground and pin 2 is rated fan power. Leave pin 3 (tach) open. Pin 4 takes the buffered PWM signal. Leave two- and three-wire fans disconnected.',
         'For a Noctua-compatible 4-wire fan only, add the non-inverting buffer shown. Join the 5 V supply negative to common ground. Fit 100 nF between 14 and 7. Fit a 10 kΩ pull-down from pin 2 to ground. Tie unused enables (4, 10, 13) high and unused data inputs (5, 9, 12) low. Leave outputs 6, 8 and 11 open.',
-        'Generate 25 kHz PWM on the indicated GPIO. Start at 100% duty, confirm airflow, then reduce to 60%. Use fixed speed if the controller cannot generate steady PWM.'],
+        'Generate 25 kHz PWM on the indicated GPIO. Start at 100% duty, confirm airflow, then reduce to 60%. Verify timing and polarity before attachment. If PWM is unstable, stop.'],
       docs:[['Fan PWM specification','https://cdn.noctua.at/media/Noctua_PWM_specifications_white_paper.pdf'],['Buffer pinout','https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf']]
     })
   };
@@ -2123,7 +2172,8 @@ void loop() {}`};
     if (hosts[id]) return {...hosts[id],host:true,type:hosts[id].nano?'5 V GPIO':'3.3 V GPIO'};
     const device = id.startsWith('fan_') ? fan : devices[id];
     if (!device) return;
-    return {...device,connect:(h,input)=>{
+    const options=device.inputs?Object.keys(device.inputs):[undefined,...Object.keys(device.variants || {})];
+    return {...device,options,connect:(h,input)=>{
       const plan = device.connect(h,input);
       if (h.bare && !plan.reason) return esp12Setup(h,plan);
       if (h.lolin && !plan.reason && plan.blocks.some(b=>b.rows.some(row=>row.includes(h.five)))) {
