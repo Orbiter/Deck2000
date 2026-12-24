@@ -55,14 +55,10 @@ async function checkFacets(page,key,total) {
   const bar = await facets.boundingBox(), grid = await page.locator('#list').boundingBox();
   assert.ok(bar.x>=0 && bar.width>0 && bar.x+bar.width<=grid.x,key+' left sidebar');
   const credit = page.locator('.site-credit');
-  if (key==='models') {
-    assert.equal(await credit.innerText(),'Impressum');
-    const link = await credit.locator('a').boundingBox();
-    assert.ok(link.y>=bar.y+bar.height && link.x>=bar.x && link.x+link.width<=bar.x+bar.width,
-      'Impressum below the Models filters');
-  } else {
-    assert.equal(await page.locator('.library-intro .site-credit').innerText(),'© Michael Christen · Impressum');
-  }
+  assert.equal(await credit.innerText(),'Impressum');
+  const link = await credit.locator('a[href="impressum.html"]').boundingBox();
+  assert.ok(link.y>=bar.y+bar.height && link.x>=bar.x && link.x+link.width<=bar.x+bar.width,
+    'Impressum below the '+key+' filters');
   const count = Number(await first.locator('small').innerText());
   assert.ok(count>0 && count<total,key+' filter count');
   await first.click();

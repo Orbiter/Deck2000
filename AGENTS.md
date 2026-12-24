@@ -163,10 +163,11 @@ renamed. Keep suffixes out of object names and internal IDs.
 - Reserve `-wiring-diagrams` for collections. Individual wiring guides
   use the pairing name alone, as in `wiring/esp32-s3-devkitc-1-to-sg90-servo.html`.
 - Document any new page type here before adding its suffix to the generator.
-- Generate the site-wide legal notice at `docs/impressum.html`. On Models,
-  place the standalone “Impressum” link below the filter panel. Keep it
-  accessible when filters are collapsed or JavaScript is disabled. Other
-  pages retain their author credit and link outside the main navigation.
+- Generate the site-wide legal notice at `docs/impressum.html`. On the Models,
+  Parts, Construction and Electronics grids, place the standalone “Impressum”
+  link below the filter panel. Keep it accessible when filters are collapsed
+  or JavaScript is disabled. Other pages retain their author credit and link
+  outside the main navigation.
 
 ### Future libraries
 

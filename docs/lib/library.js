@@ -761,14 +761,6 @@ function mountLibrary(catalogs) {
     for (const intro of document.querySelectorAll('.library-intro [data-intro]')) {
       intro.hidden = intro.dataset.intro !== key;
     }
-    // In-page navigation reuses the same grid and its single legal link.
-    const notice = $('.site-credit');
-    const destination = $(key==='models' ? '.library-sidebar' : '.library-intro');
-    if (notice.parentElement !== destination) {
-      notice.replaceChildren(notice.querySelector('a'));
-      if (key!=='models') notice.prepend('© '+$('meta[name=author]').content+' · ');
-      destination.append(notice);
-    }
     query.placeholder = 'Search ' + library.key + '…';
     query.setAttribute('aria-label','Search ' + library.key);
     $('.facets').setAttribute('aria-label',library.noun + ' filters');

@@ -68,7 +68,8 @@ const group = (title,items) => items.length ? `<section><h2>${escape(title)}</h2
 <ul class="resources">${items.map(value=>'<li>'+value+'</li>').join('\n')}</ul></section>` : '';
 const guideFile = id => entries[id].guide;
 const entryLink = (dir,id) => link(dir,entries[id].path,entries[id].name);
-const credit = dir => (dir===home ? '' : '© '+escape(identity.name)+' · ')+link(dir,identity.path,'Impressum',' rel="author"');
+const impressumLink = dir => link(dir,identity.path,'Impressum',' rel="author"');
+const credit = dir => '© '+escape(identity.name)+' · '+impressumLink(dir);
 
 // Size the illustrated guides from their source assets. For print SVGs the
 // viewBox supplies the aspect ratio without treating millimetres as pixels.
@@ -184,9 +185,7 @@ function layout(page,key,content,cards) {
       collectionLinks(dir,collections.filter(group=>group.key===section)));
     html = html.replace(new RegExp('data-intro="'+section+'"( hidden)?'),'data-intro="'+section+'"'+(section===key?'':' hidden'));
   }
-  const notice = '<p class="site-credit">'+credit(dir)+'</p>';
-  const placement = dir===home ? 'sidebar' : 'intro';
-  return html.replace(/^ *{{(intro|sidebar)Credit}}\n/gm,(_,slot)=>slot===placement ? '      '+notice+'\n' : '')
+  return html.replace('{{impressum}}',impressumLink(dir))
     .replace('{{guides}}',base+'build-guides.html').replaceAll('{{wiring}}',base+menuPaths.wiring)
     .replace('{{section}}',catalog[key].label).replace('{{heading}}',page.heading || catalog[key].noun+' Library')
     .replaceAll('Search models', 'Search '+key).replace('Model filters',catalog[key].noun+' filters')
