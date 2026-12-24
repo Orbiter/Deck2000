@@ -127,7 +127,10 @@ article:not(.expanded) :is(.drive-toggle,.wall-toggle), .editing :is(.drive-togg
 .search input::placeholder { color:var(--subtle) }
 kbd { font:12px var(--mono); line-height:19px; text-align:center; width:19px; border:1px solid var(--line); border-radius:4px; color:var(--subtle); background:var(--page) }
 .library { display:grid; grid-template-columns:clamp(188px,15vw,244px) minmax(0,1fr); gap:clamp(14px,1.35vw,24px); align-items:start }
-.facets { position:sticky; top:20px; max-height:calc(100dvh - 40px); overflow:auto; background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:0 12px 12px; box-shadow:0 2px 4px #0e162008 }
+.library-sidebar { display:flex; flex-direction:column; position:sticky; top:20px; max-height:calc(100dvh - 40px) }
+.library-sidebar .site-credit { flex:none; text-align:center }
+.library-sidebar .site-credit a { padding:6px 12px }
+.facets { overflow:auto; background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:0 12px 12px; box-shadow:0 2px 4px #0e162008 }
 .format { padding:0 0 16px; border-bottom:1px solid var(--line) }
 #format { display:flex; background:var(--page); border:1px solid var(--line); padding:3px; border-radius:9px; gap:3px }
 #format label { position:relative; flex:1; display:flex; align-items:center; justify-content:center; height:34px; border-radius:6px; gap:7px; color:var(--secondary); font:600 13px var(--mono); cursor:pointer }
@@ -255,7 +258,8 @@ canvas:focus-visible { outline-offset:-4px }
   kbd { display:none }
   .tools { margin:25px 0 20px }
   .library { grid-template-columns:minmax(0,1fr); gap:16px }
-  .facets { position:static; padding:0 14px; max-height:none }
+  .library-sidebar { position:static; max-height:none }
+  .facets { padding:0 14px }
   .facet-heading { display:none }
   .format { display:flex; justify-content:space-between; align-items:center; padding:8px 0 }
   .format .facet-heading { display:flex; padding:0; height:auto; font-size:14px }
@@ -462,6 +466,7 @@ canvas:focus-visible { outline-offset:-4px }
 .static-card span { color:var(--secondary); font-size:14px }
 .static-card:hover strong { text-decoration:underline }
 .library:has(.static-card) .facets,.tools:has(+ .library .static-card) .filters { display:none }
+.library:has(.static-card) .library-sidebar { display:contents }
 .library:has(.static-card) { grid-template-columns:1fr }
 :is(#list,#detail) .open[href] { text-decoration:underline; text-decoration-color:var(--border); text-underline-offset:3px }
 :is(#list,#detail) .open[href]:hover { text-decoration-color:var(--yellow) }

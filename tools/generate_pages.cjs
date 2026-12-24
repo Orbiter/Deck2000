@@ -68,7 +68,7 @@ const group = (title,items) => items.length ? `<section><h2>${escape(title)}</h2
 <ul class="resources">${items.map(value=>'<li>'+value+'</li>').join('\n')}</ul></section>` : '';
 const guideFile = id => entries[id].guide;
 const entryLink = (dir,id) => link(dir,entries[id].path,entries[id].name);
-const credit = dir => '© '+escape(identity.name)+' · '+link(dir,identity.path,'Impressum',' rel="author"');
+const credit = dir => (dir===home ? '' : '© '+escape(identity.name)+' · ')+link(dir,identity.path,'Impressum',' rel="author"');
 
 // Size the illustrated guides from their source assets. For print SVGs the
 // viewBox supplies the aspect ratio without treating millimetres as pixels.
@@ -184,10 +184,13 @@ function layout(page,key,content,cards) {
       collectionLinks(dir,collections.filter(group=>group.key===section)));
     html = html.replace(new RegExp('data-intro="'+section+'"( hidden)?'),'data-intro="'+section+'"'+(section===key?'':' hidden'));
   }
-  return html.replace('{{guides}}',base+'build-guides.html').replaceAll('{{wiring}}',base+menuPaths.wiring)
+  const notice = '<p class="site-credit">'+credit(dir)+'</p>';
+  const placement = dir===home ? 'sidebar' : 'intro';
+  return html.replace(/^ *{{(intro|sidebar)Credit}}\n/gm,(_,slot)=>slot===placement ? '      '+notice+'\n' : '')
+    .replace('{{guides}}',base+'build-guides.html').replaceAll('{{wiring}}',base+menuPaths.wiring)
     .replace('{{section}}',catalog[key].label).replace('{{heading}}',page.heading || catalog[key].noun+' Library')
     .replaceAll('Search models', 'Search '+key).replace('Model filters',catalog[key].noun+' filters')
-    .replaceAll('Model types',catalog[key].noun+' types').replace('{{cards}}',()=>cards).replace('{{credit}}',credit(dir));
+    .replaceAll('Model types',catalog[key].noun+' types').replace('{{cards}}',()=>cards);
 }
 
 function article(page,key,content) {
@@ -198,9 +201,12 @@ function article(page,key,content) {
 
 function impressum() {
   const {path,name,profiles} = identity;
-  const page = {path,title:'Impressum – '+name+' | Deck2000',
+  const privacy = {id:'gdpr',name:'GDPR statement',
+    text:'We do not use Cookies, so preferences and drafts stay in your browser. GitHub Pages hosts this site and logs IP addresses for security.',
+    policy:'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'};
+  const page = {path,title:'Impressum – '+name+' | Deck2000',privacy,
     shareImage:{file:'apple-touch-icon.png',alt:'Deck2000 icon with three yellow layers on a dark background'},
-    description:'Deck2000 site information and legal notice for '+name+', author and maintainer. Find the GitHub repository and OrbiterLab profiles.'};
+    description:'Read the Deck2000 legal notice and GDPR statement, meet author and maintainer '+name+', and find the project on GitHub and social media.'};
   const links = Object.entries(profiles).map(([label,url])=>anchor(url,label,' rel="me"')).join(' · ');
   article(page,'impressum',`<h1>Impressum</h1>
 <p id="${identity.id}"><strong>${escape(name)}</strong> is the author and maintainer of Deck2000.</p>
@@ -208,7 +214,9 @@ function impressum() {
 <p>Deck2000 is a library of 3D-printable cyberdecks, robots and parts. The repository includes the model files, wiring diagrams and source code for the offline viewer.</p>
 ${anchor(repository,'Deck2000 on GitHub',' class="btn github-link"')}</section>
 <section><h2>Follow and support OrbiterLab</h2>
-<p>${links}</p></section>`);
+<p>${links}</p></section>
+<section id="${privacy.id}" aria-labelledby="gdpr-title"><h2 id="gdpr-title">${escape(privacy.name)}</h2>
+<p>${escape(privacy.text)} ${anchor(privacy.policy,'GitHub Privacy Statement')}</p></section>`);
 }
 
 const usage = new Map();

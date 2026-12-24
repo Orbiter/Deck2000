@@ -419,6 +419,10 @@ def check_site():
             assert sitemap[url] == expected_images, (url, sitemap[url] ^ expected_images)
         if url == impressum:
             assert data["@type"] == "AboutPage" and not page.noindex
+            privacy = data["hasPart"]
+            assert privacy["@type"] == "WebPageElement" and privacy["name"] == "GDPR statement"
+            assert privacy["url"] == impressum + "#gdpr" and "gdpr" in page.ids
+            assert privacy["citation"] in page.anchors
             person = data["mainEntity"]
             assert person["@type"] == "Person" and person["name"] == "Michael Christen"
             assert person["@id"] == creator_id and person["url"] == impressum

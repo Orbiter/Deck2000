@@ -49,11 +49,20 @@ async function checkCollections(page,url) {
 
 async function checkFacets(page,key,total) {
   // Static cards can still be visible when the interactive library failed.
-  const facets = page.locator('#library > .facets');
+  const facets = page.locator('#library > .library-sidebar > .facets');
   const first = facets.locator('#types .facet').first();
   await first.waitFor();
   const bar = await facets.boundingBox(), grid = await page.locator('#list').boundingBox();
   assert.ok(bar.x>=0 && bar.width>0 && bar.x+bar.width<=grid.x,key+' left sidebar');
+  const credit = page.locator('.site-credit');
+  if (key==='models') {
+    assert.equal(await credit.innerText(),'Impressum');
+    const link = await credit.locator('a').boundingBox();
+    assert.ok(link.y>=bar.y+bar.height && link.x>=bar.x && link.x+link.width<=bar.x+bar.width,
+      'Impressum below the Models filters');
+  } else {
+    assert.equal(await page.locator('.library-intro .site-credit').innerText(),'© Michael Christen · Impressum');
+  }
   const count = Number(await first.locator('small').innerText());
   assert.ok(count>0 && count<total,key+' filter count');
   await first.click();
@@ -67,6 +76,7 @@ async function checkFacets(page,key,total) {
   assert.ok(await first.isVisible(),key+' mobile filters');
   await toggle.click();
   assert.ok(await first.isHidden(),key+' mobile filters closed');
+  assert.ok(await credit.locator('a').isVisible(),key+' mobile Impressum link');
   await page.setViewportSize({width:1360,height:850});
 }
 
@@ -131,13 +141,19 @@ async function check(browser,offline,javaScriptEnabled=true) {
     }
   }
   await openHome('');
-  const notice = page.locator('.library-intro a[href="impressum.html"]');
+  const notice = page.locator('.library-sidebar > .site-credit a[href="impressum.html"]');
+  assert.equal(await page.locator('.site-credit').innerText(),'Impressum');
   assert.ok(await notice.isVisible());
   assert.equal(await menu.locator('header a[href$="impressum.html"]').count(),0);
   await notice.click();
   await page.waitForURL(url('impressum.html'));
   assert.equal(await page.locator('h1').innerText(),'Impressum');
   assert.match(await page.locator('#michael-christen').innerText(),/Michael Christen/);
+  const privacy = page.locator('main > section#gdpr:last-child');
+  assert.equal(await privacy.locator('h2').innerText(),'GDPR statement');
+  const [about] = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  assert.equal(await privacy.locator('p').innerText(),about.hasPart.text+' GitHub Privacy Statement');
+  assert.equal(await privacy.locator('a').getAttribute('href'),about.hasPart.citation);
   const github = page.locator('main .github-link');
   assert.equal(await github.getAttribute('href'),'https://github.com/Orbiter/Deck2000');
   assert.ok((await github.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).includes(url('img/github.svg')));

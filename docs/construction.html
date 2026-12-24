@@ -60,32 +60,34 @@
     </div>
   </div>
   <div class="library" id="library">
-    <nav class="facets" aria-label="Construction filters">
-      <div class="format">
-        <div class="facet-heading" id="format-heading">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5Z M14 3v6h5 M9 13h6m-6 4h4"/></svg>
-          File format
+    <div class="library-sidebar">
+      <nav class="facets" aria-label="Construction filters">
+        <div class="format">
+          <div class="facet-heading" id="format-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5Z M14 3v6h5 M9 13h6m-6 4h4"/></svg>
+            File format
+          </div>
+          <div id="format" role="radiogroup" aria-labelledby="format-heading">
+          </div>
         </div>
-        <div id="format" role="radiogroup" aria-labelledby="format-heading">
+        <div class="facet-heading">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
+          <span class="type-label">Construction types</span>
         </div>
-      </div>
-      <div class="facet-heading">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
-        <span class="type-label">Construction types</span>
-      </div>
-      <button id="facet-toggle" class="facet-heading" aria-expanded="false" aria-controls="facet-options">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
-        <span class="type-label">Construction types</span> <span id="selection">All</span>
-        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div id="facet-options">
-        <button id="all" class="facet" aria-pressed="true" aria-controls="list">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          All <small></small>
+        <button id="facet-toggle" class="facet-heading" aria-expanded="false" aria-controls="facet-options">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
+          <span class="type-label">Construction types</span> <span id="selection">All</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div id="types"></div>
-      </div>
-    </nav>
+        <div id="facet-options">
+          <button id="all" class="facet" aria-pressed="true" aria-controls="list">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            All <small></small>
+          </button>
+          <div id="types"></div>
+        </div>
+      </nav>
+    </div>
     <div>
       <section id="list" aria-label="Construction"><article class="static-card"><a class="static-preview" href="construction/m3x30-hex-bolt-3d.html">
 <img loading="eager" fetchpriority="high" decoding="async" src="previews/m3x30-hex-bolt.webp" alt="M3×30 Hex Bolt 3D model" width="1200" height="1200"></a>

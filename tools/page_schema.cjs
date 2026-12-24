@@ -94,13 +94,15 @@ function createSchema({origin,home,docs,entries,breadcrumbs,sections,collections
     if (sources.length) article.citation = sources.map(([name,url])=>({'@type':'CreativeWork',name,url}));
   }
 
-  return function schema({path:dir,title,description,picture,crumbs=[],item,files,items,instructions}) {
+  return function schema({path:dir,title,description,picture,crumbs=[],item,files,items,instructions,privacy}) {
     const url = absolute(dir);
     const page = {'@context':context,'@type':items?'CollectionPage':'WebPage','@id':url+'#webpage',
       name:title,url,description,inLanguage:'en',isPartOf:dir===home ? site : ref(site['@id'])};
     if (dir===identity.path) {
       page['@type'] = 'AboutPage';
       page.mainEntity = person;
+      page.hasPart = {'@type':'WebPageElement',name:privacy.name,url:url+'#'+privacy.id,
+        text:privacy.text,citation:privacy.policy};
     }
     if (picture) {
       page.image = absolute(picture);
