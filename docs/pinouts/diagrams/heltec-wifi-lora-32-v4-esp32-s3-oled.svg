@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="Heltec WiFi LoRa 32 V4 pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>Heltec WiFi LoRa 32 V4 pinout</title>
+<desc>OLED facing you, USB-C below. J3 is on the left and J2 on the right. Both count upward from GND at the USB end. Four more pads flank the LoRa antenna socket.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">Heltec WiFi LoRa 32 V4</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">COMPONENT SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><path d="M37 39H66L98 8H182L214 39H243V416L228 431H52L37 416Z" fill="#22232a" stroke="#11141a" stroke-width="2"/><rect x="125" y="10" width="30" height="26" rx="2" fill="#eee8d7" stroke="none"/><circle cx="140" cy="23" r="9" fill="#e7b246" stroke="#ad8035" stroke-width="2"/><circle cx="140" cy="23" r="4" fill="#fffada" stroke="none" stroke-width="1"/><circle cx="92" cy="29" r="5" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="92" cy="29" r="2.9" fill="#142335" stroke="none" stroke-width="1"/><text x="92" y="48.4" font-size="10" text-anchor="middle" fill="#fff">15</text><circle cx="111" cy="29" r="5" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="111" cy="29" r="2.9" fill="#142335" stroke="none" stroke-width="1"/><text x="111" y="48.4" font-size="10" text-anchor="middle" fill="#fff">16</text><circle cx="169" cy="29" r="5" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="169" cy="29" r="2.9" fill="#142335" stroke="none" stroke-width="1"/><text x="169" y="48.4" font-size="10" text-anchor="middle" fill="#fff">17</text><circle cx="188" cy="29" r="5" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="188" cy="29" r="2.9" fill="#142335" stroke="none" stroke-width="1"/><text x="188" y="48.4" font-size="10" text-anchor="middle" fill="#fff">18</text><rect x="82" y="53" width="116" height="272" rx="12" fill="#36373e" stroke="#666977"/><circle cx="95" cy="66" r="9" fill="#202731" stroke="#878794" stroke-width="1"/><path d="M91 66L99 66" stroke="#777" stroke-width="2"/><path d="M95 62L95 70" stroke="#777" stroke-width="2"/><circle cx="95" cy="312" r="9" fill="#202731" stroke="#878794" stroke-width="1"/><path d="M91 312L99 312" stroke="#777" stroke-width="2"/><path d="M95 308L95 316" stroke="#777" stroke-width="2"/><circle cx="185" cy="66" r="9" fill="#202731" stroke="#878794" stroke-width="1"/><path d="M181 66L189 66" stroke="#777" stroke-width="2"/><path d="M185 62L185 70" stroke="#777" stroke-width="2"/><circle cx="185" cy="312" r="9" fill="#202731" stroke="#878794" stroke-width="1"/><path d="M181 312L189 312" stroke="#777" stroke-width="2"/><path d="M185 308L185 316" stroke="#777" stroke-width="2"/><rect x="93" y="92" width="92" height="190" rx="2" fill="#08101c" stroke="none"/><g transform="translate(139 187) rotate(-90)"><text x="0" y="-1.799999999999999" font-size="30" text-anchor="middle" fill="#47efff">HELTEC</text><text x="0" y="20.44" font-size="16" text-anchor="middle" fill="#47efff">WiFi LoRa 32 V4</text></g><rect x="86" y="340.3333333333333" width="33" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="86" y="351" width="33" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="86" y="361.6666666666667" width="33" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="92" y="337" width="21" height="32" rx="3" fill="#202731" stroke="#101722"/><circle cx="98" cy="343" r="2.4" fill="#59616a" stroke="none" stroke-width="1"/><rect x="160" y="336.1666666666667" width="32" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="160" y="342.5" width="32" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="160" y="348.8333333333333" width="32" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="166" y="335" width="20" height="19" rx="3" fill="#202731" stroke="#101722"/><circle cx="172" cy="341" r="2.4" fill="#59616a" stroke="none" stroke-width="1"/><rect x="165" y="361" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="169" y="361" width="12" height="8" rx="1" fill="#ffb432" stroke="none"/><rect x="165" y="371" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="169" y="371" width="12" height="8" rx="1" fill="#fff" stroke="none"/><rect x="125" y="343" width="29" height="21" rx="2" fill="#fff" stroke="none"/><text x="140" y="357.42" font-size="13" text-anchor="middle" fill="#202731">V4</text><rect x="111" y="383" width="58" height="53" rx="3" fill="#c3ced4" stroke="#596976"/><rect x="114" y="384" width="52" height="51" rx="1" fill="#e1e7eb" stroke="none"/><rect x="124.24000000000001" y="399.96" width="6" height="16.96" rx="1" fill="#75838d" stroke="none"/><rect x="149.76" y="399.96" width="6" height="16.96" rx="1" fill="#75838d" stroke="none"/><rect x="81" y="392" width="24" height="27" rx="4" fill="#f3edc6" stroke="none"/><circle cx="93" cy="405" r="9" fill="#ffdf95" stroke="#a79c6f" stroke-width="1"/><text x="93" y="387.4" font-size="10" text-anchor="middle" fill="#fff">PRG</text><rect x="175" y="392" width="24" height="27" rx="4" fill="#f3edc6" stroke="none"/><circle cx="187" cy="405" r="9" fill="#ffdf95" stroke="#a79c6f" stroke-width="1"/><text x="187" y="387.4" font-size="10" text-anchor="middle" fill="#fff">RST</text><text x="48" y="32.08" font-size="12" text-anchor="middle" fill="#20364e">J3</text><rect x="41" y="395" width="14" height="14" rx="1" fill="#efbc58" stroke="none"/><circle cx="48" cy="402" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="402" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="405.4" font-size="10" text-anchor="start" fill="#fff">GND</text><circle cx="48" cy="381.4" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="381.4" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="384.79999999999995" font-size="10" text-anchor="start" fill="#fff">3V3</text><circle cx="48" cy="360.8" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="360.8" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="364.2" font-size="10" text-anchor="start" fill="#fff">3V3</text><circle cx="48" cy="340.2" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="340.2" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="343.59999999999997" font-size="10" text-anchor="start" fill="#fff">37</text><circle cx="48" cy="319.6" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="319.6" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="323" font-size="10" text-anchor="start" fill="#fff">46</text><circle cx="48" cy="299" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="299" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="302.4" font-size="10" text-anchor="start" fill="#fff">45</text><circle cx="48" cy="278.4" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="278.4" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="281.79999999999995" font-size="10" text-anchor="start" fill="#fff">42</text><circle cx="48" cy="257.79999999999995" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="257.79999999999995" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="261.19999999999993" font-size="10" text-anchor="start" fill="#fff">41</text><circle cx="48" cy="237.2" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="237.2" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="240.6" font-size="10" text-anchor="start" fill="#fff">40</text><circle cx="48" cy="216.6" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="216.6" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="220" font-size="10" text-anchor="start" fill="#fff">39</text><circle cx="48" cy="196" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="196" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="199.4" font-size="10" text-anchor="start" fill="#fff">38</text><circle cx="48" cy="175.39999999999998" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="175.39999999999998" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="178.79999999999998" font-size="10" text-anchor="start" fill="#fff">1</text><circle cx="48" cy="154.79999999999998" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="154.79999999999998" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="158.2" font-size="10" text-anchor="start" fill="#fff">2</text><circle cx="48" cy="134.2" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="134.2" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="137.6" font-size="10" text-anchor="start" fill="#fff">3</text><circle cx="48" cy="113.59999999999997" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="113.59999999999997" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="116.99999999999997" font-size="10" text-anchor="start" fill="#fff">4</text><circle cx="48" cy="93" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="93" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="96.4" font-size="10" text-anchor="start" fill="#fff">5</text><circle cx="48" cy="72.39999999999998" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="72.39999999999998" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="75.79999999999998" font-size="10" text-anchor="start" fill="#fff">6</text><circle cx="48" cy="51.799999999999955" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="48" cy="51.799999999999955" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="58" y="55.19999999999995" font-size="10" text-anchor="start" fill="#fff">7</text><text x="232" y="32.08" font-size="12" text-anchor="middle" fill="#20364e">J2</text><rect x="225" y="395" width="14" height="14" rx="1" fill="#efbc58" stroke="none"/><circle cx="232" cy="402" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="402" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="405.4" font-size="10" text-anchor="end" fill="#fff">GND</text><circle cx="232" cy="381.4" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="381.4" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="384.79999999999995" font-size="10" text-anchor="end" fill="#fff">5V</text><circle cx="232" cy="360.8" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="360.8" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="364.2" font-size="10" text-anchor="end" fill="#fff">Ve</text><circle cx="232" cy="340.2" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="340.2" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="343.59999999999997" font-size="10" text-anchor="end" fill="#fff">Ve</text><circle cx="232" cy="319.6" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="319.6" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="323" font-size="10" text-anchor="end" fill="#fff">44</text><circle cx="232" cy="299" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="299" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="302.4" font-size="10" text-anchor="end" fill="#fff">43</text><circle cx="232" cy="278.4" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="278.4" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="281.79999999999995" font-size="10" text-anchor="end" fill="#fff">RST</text><circle cx="232" cy="257.79999999999995" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="257.79999999999995" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="261.19999999999993" font-size="10" text-anchor="end" fill="#fff">0</text><circle cx="232" cy="237.2" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="237.2" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="240.6" font-size="10" text-anchor="end" fill="#fff">36</text><circle cx="232" cy="216.6" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="216.6" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="220" font-size="10" text-anchor="end" fill="#fff">35</text><circle cx="232" cy="196" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="196" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="199.4" font-size="10" text-anchor="end" fill="#fff">34</text><circle cx="232" cy="175.39999999999998" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="175.39999999999998" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="178.79999999999998" font-size="10" text-anchor="end" fill="#fff">33</text><circle cx="232" cy="154.79999999999998" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="154.79999999999998" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="158.2" font-size="10" text-anchor="end" fill="#fff">47</text><circle cx="232" cy="134.2" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="134.2" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="137.6" font-size="10" text-anchor="end" fill="#fff">48</text><circle cx="232" cy="113.59999999999997" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="113.59999999999997" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="116.99999999999997" font-size="10" text-anchor="end" fill="#fff">26</text><circle cx="232" cy="93" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="93" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="96.4" font-size="10" text-anchor="end" fill="#fff">21</text><circle cx="232" cy="72.39999999999998" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="72.39999999999998" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="75.79999999999998" font-size="10" text-anchor="end" fill="#fff">20</text><circle cx="232" cy="51.799999999999955" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="232" cy="51.799999999999955" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="222" y="55.19999999999995" font-size="10" text-anchor="end" fill="#fff">19</text>
+<circle cx="48" cy="51.799999999999955" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin J3.18 · GPIO7 · RF power</title></circle><circle cx="48" cy="72.39999999999998" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin J3.17 · GPIO6 · Digital I/O</title></circle><circle cx="48" cy="93" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin J3.16 · GPIO5 · Digital I/O</title></circle><circle cx="48" cy="113.59999999999997" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin J3.15 · GPIO4 · Digital I/O</title></circle><circle cx="48" cy="134.2" r="5.6" fill="#a13556" stroke="#fff" stroke-width="1.25"><title>Pin J3.14 · GPIO3 · Strap</title></circle><circle cx="48" cy="154.79999999999998" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin J3.13 · GPIO2 · Digital I/O</title></circle><circle cx="48" cy="175.39999999999998" r="5.6" fill="#007086" stroke="#fff" stroke-width="1.25"><title>Pin J3.12 · GPIO1 · Battery</title></circle><circle cx="48" cy="196" r="5.6" fill="#7344bb" stroke="#fff" stroke-width="1.25"><title>Pin J3.11 · GPIO38 · GNSS RX</title></circle><circle cx="48" cy="216.6" r="5.6" fill="#7344bb" stroke="#fff" stroke-width="1.25"><title>Pin J3.10 · GPIO39 · GNSS TX</title></circle><circle cx="48" cy="237.2" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin J3.9 · GPIO40 · GNSS wake</title></circle><circle cx="48" cy="257.79999999999995" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin J3.8 · GPIO41 · GNSS PPS</title></circle><circle cx="48" cy="278.4" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin J3.7 · GPIO42 · GNSS RST</title></circle><circle cx="48" cy="299" r="5.6" fill="#a13556" stroke="#fff" stroke-width="1.25"><title>Pin J3.6 · GPIO45 · Strap</title></circle><circle cx="48" cy="319.6" r="5.6" fill="#a13556" stroke="#fff" stroke-width="1.25"><title>Pin J3.5 · GPIO46 · Strap</title></circle><circle cx="48" cy="340.2" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin J3.4 · GPIO37 · ADC ctrl</title></circle><circle cx="48" cy="360.8" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin J3.3 · 3V3 · 3.3 V rail</title></circle><circle cx="48" cy="381.4" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin J3.2 · 3V3 · 3.3 V rail</title></circle><circle cx="48" cy="402" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin J3.1 · GND · Ground</title></circle><circle cx="232" cy="51.799999999999955" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin J2.18 · GPIO19 · USB D−</title></circle><circle cx="232" cy="72.39999999999998" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin J2.17 · GPIO20 · USB D+</title></circle><circle cx="232" cy="93" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin J2.16 · GPIO21 · OLED RST</title></circle><circle cx="232" cy="113.59999999999997" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin J2.15 · GPIO26 · Digital I/O</title></circle><circle cx="232" cy="134.2" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin J2.14 · GPIO48 · SCL</title></circle><circle cx="232" cy="154.79999999999998" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin J2.13 · GPIO47 · SDA</title></circle><circle cx="232" cy="175.39999999999998" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin J2.12 · GPIO33 · Digital I/O</title></circle><circle cx="232" cy="196" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin J2.11 · GPIO34 · GNSS rail</title></circle><circle cx="232" cy="216.6" r="5.6" fill="#a13556" stroke="#fff" stroke-width="1.25"><title>Pin J2.10 · GPIO35 · LED</title></circle><circle cx="232" cy="237.2" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin J2.9 · GPIO36 · Vext</title></circle><circle cx="232" cy="257.79999999999995" r="5.6" fill="#a13556" stroke="#fff" stroke-width="1.25"><title>Pin J2.8 · GPIO0 · PRG</title></circle><circle cx="232" cy="278.4" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin J2.7 · RST · Reset</title></circle><circle cx="232" cy="299" r="5.6" fill="#7344bb" stroke="#fff" stroke-width="1.25"><title>Pin J2.6 · GPIO43 · UART0 TX</title></circle><circle cx="232" cy="319.6" r="5.6" fill="#7344bb" stroke="#fff" stroke-width="1.25"><title>Pin J2.5 · GPIO44 · UART0 RX</title></circle><circle cx="232" cy="340.2" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin J2.4 · VE · Vext</title></circle><circle cx="232" cy="360.8" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin J2.3 · VE · Vext</title></circle><circle cx="232" cy="381.4" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin J2.2 · 5V · 5 V rail</title></circle><circle cx="232" cy="402" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin J2.1 · GND · Ground</title></circle><circle cx="92" cy="29" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin A4 · GPIO15 · Digital I/O</title></circle><circle cx="111" cy="29" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin A3 · GPIO16 · Digital I/O</title></circle><circle cx="169" cy="29" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin A2 · GPIO17 · OLED SDA</title></circle><circle cx="188" cy="29" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin A1 · GPIO18 · OLED SCL</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">V4.2 · ESP32-S3R2</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">Pin 1 at the USB end</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(532 112)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#233347">J3 · 18–1</text></g></g><g transform="translate(812 112)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#233347">J2 · 18–1</text></g></g><g transform="translate(672 15)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#233347">Antenna end · additional pads</text></g></g>
+<g transform="translate(532 152.11111111111111)" class="contact"><title>Pin J3.18 · GPIO7 · RF power</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO7</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">RF power</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">18</text></g></g>
+<g transform="translate(532 186.33333333333331)" class="contact"><title>Pin J3.17 · GPIO6 · Digital I/O</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#087552"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO6</text>
+<text x="75" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Digital I/O</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">17</text></g></g>
+<g transform="translate(532 220.55555555555554)" class="contact"><title>Pin J3.16 · GPIO5 · Digital I/O</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#087552"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO5</text>
+<text x="75" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Digital I/O</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">16</text></g></g>
+<g transform="translate(532 254.77777777777777)" class="contact"><title>Pin J3.15 · GPIO4 · Digital I/O</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#087552"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO4</text>
+<text x="75" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Digital I/O</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">15</text></g></g>
+<g transform="translate(532 289)" class="contact"><title>Pin J3.14 · GPIO3 · Strap</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#a13556"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO3</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Strap</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">14</text></g></g>
+<g transform="translate(532 323.22222222222223)" class="contact"><title>Pin J3.13 · GPIO2 · Digital I/O</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#087552"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO2</text>
+<text x="75" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Digital I/O</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">13</text></g></g>
+<g transform="translate(532 357.44444444444446)" class="contact"><title>Pin J3.12 · GPIO1 · Battery</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#007086"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO1</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Battery</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">12</text></g></g>
+<g transform="translate(532 391.6666666666667)" class="contact"><title>Pin J3.11 · GPIO38 · GNSS RX</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#7344bb"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO38</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GNSS RX</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">11</text></g></g>
+<g transform="translate(532 425.88888888888886)" class="contact"><title>Pin J3.10 · GPIO39 · GNSS TX</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#7344bb"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO39</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GNSS TX</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">10</text></g></g>
+<g transform="translate(532 460.1111111111111)" class="contact"><title>Pin J3.9 · GPIO40 · GNSS wake</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO40</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GNSS wake</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">9</text></g></g>
+<g transform="translate(532 494.3333333333333)" class="contact"><title>Pin J3.8 · GPIO41 · GNSS PPS</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO41</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GNSS PPS</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">8</text></g></g>
+<g transform="translate(532 528.5555555555555)" class="contact"><title>Pin J3.7 · GPIO42 · GNSS RST</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO42</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GNSS RST</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">7</text></g></g>
+<g transform="translate(532 562.7777777777778)" class="contact"><title>Pin J3.6 · GPIO45 · Strap</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#a13556"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO45</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Strap</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">6</text></g></g>
+<g transform="translate(532 597)" class="contact"><title>Pin J3.5 · GPIO46 · Strap</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#a13556"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO46</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Strap</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">5</text></g></g>
+<g transform="translate(532 631.2222222222222)" class="contact"><title>Pin J3.4 · GPIO37 · ADC ctrl</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO37</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">ADC ctrl</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">4</text></g></g>
+<g transform="translate(532 665.4444444444445)" class="contact"><title>Pin J3.3 · 3V3 · 3.3 V rail</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">3V3</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">3.3 V rail</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(532 699.6666666666666)" class="contact"><title>Pin J3.2 · 3V3 · 3.3 V rail</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">3V3</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">3.3 V rail</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(532 733.8888888888889)" class="contact"><title>Pin J3.1 · GND · Ground</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#374453"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GND</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Ground</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(812 152.11111111111111)" class="contact"><title>Pin J2.18 · GPIO19 · USB D−</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#1464be"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO19</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">USB D−</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">18</text></g></g>
+<g transform="translate(812 186.33333333333331)" class="contact"><title>Pin J2.17 · GPIO20 · USB D+</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#1464be"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO20</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">USB D+</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">17</text></g></g>
+<g transform="translate(812 220.55555555555554)" class="contact"><title>Pin J2.16 · GPIO21 · OLED RST</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO21</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">OLED RST</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">16</text></g></g>
+<g transform="translate(812 254.77777777777777)" class="contact"><title>Pin J2.15 · GPIO26 · Digital I/O</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#087552"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO26</text>
+<text x="75" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Digital I/O</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">15</text></g></g>
+<g transform="translate(812 289)" class="contact"><title>Pin J2.14 · GPIO48 · SCL</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#1464be"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO48</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">SCL</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">14</text></g></g>
+<g transform="translate(812 323.22222222222223)" class="contact"><title>Pin J2.13 · GPIO47 · SDA</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#1464be"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO47</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">SDA</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">13</text></g></g>
+<g transform="translate(812 357.44444444444446)" class="contact"><title>Pin J2.12 · GPIO33 · Digital I/O</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#087552"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO33</text>
+<text x="75" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Digital I/O</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">12</text></g></g>
+<g transform="translate(812 391.6666666666667)" class="contact"><title>Pin J2.11 · GPIO34 · GNSS rail</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO34</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GNSS rail</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">11</text></g></g>
+<g transform="translate(812 425.88888888888886)" class="contact"><title>Pin J2.10 · GPIO35 · LED</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#a13556"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO35</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">LED</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">10</text></g></g>
+<g transform="translate(812 460.1111111111111)" class="contact"><title>Pin J2.9 · GPIO36 · Vext</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO36</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Vext</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">9</text></g></g>
+<g transform="translate(812 494.3333333333333)" class="contact"><title>Pin J2.8 · GPIO0 · PRG</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#a13556"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO0</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">PRG</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">8</text></g></g>
+<g transform="translate(812 528.5555555555555)" class="contact"><title>Pin J2.7 · RST · Reset</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">RST</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Reset</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">7</text></g></g>
+<g transform="translate(812 562.7777777777778)" class="contact"><title>Pin J2.6 · GPIO43 · UART0 TX</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#7344bb"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO43</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">UART0 TX</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">6</text></g></g>
+<g transform="translate(812 597)" class="contact"><title>Pin J2.5 · GPIO44 · UART0 RX</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#7344bb"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO44</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">UART0 RX</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">5</text></g></g>
+<g transform="translate(812 631.2222222222222)" class="contact"><title>Pin J2.4 · VE · Vext</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">VE</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Vext</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">4</text></g></g>
+<g transform="translate(812 665.4444444444445)" class="contact"><title>Pin J2.3 · VE · Vext</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">VE</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Vext</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(812 699.6666666666666)" class="contact"><title>Pin J2.2 · 5V · 5 V rail</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">5V</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">5 V rail</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(812 733.8888888888889)" class="contact"><title>Pin J2.1 · GND · Ground</title><rect class="signal" x="-135" y="-15.61111111111111" width="270" height="31.22222222222222" rx="6" fill="#374453"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GND</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Ground</text>
+<path d="M-91 -9.991111111111111v19.982222222222223 M14 -9.991111111111111v19.982222222222223" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(467.25 56)" class="contact"><title>Pin A4 · GPIO15 · Digital I/O</title><rect class="signal" x="-65.75" y="-23" width="131.5" height="46" rx="6" fill="#087552"/>
+<g class="upright"><text x="0" y="-3" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GPIO15</text><text x="0" y="16" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">A4</text></g></g>
+<g transform="translate(603.75 56)" class="contact"><title>Pin A3 · GPIO16 · Digital I/O</title><rect class="signal" x="-65.75" y="-23" width="131.5" height="46" rx="6" fill="#087552"/>
+<g class="upright"><text x="0" y="-3" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GPIO16</text><text x="0" y="16" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">A3</text></g></g>
+<g transform="translate(740.25 56)" class="contact"><title>Pin A2 · GPIO17 · OLED SDA</title><rect class="signal" x="-65.75" y="-23" width="131.5" height="46" rx="6" fill="#1464be"/>
+<g class="upright"><text x="0" y="-3" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GPIO17</text><text x="0" y="16" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">A2</text></g></g>
+<g transform="translate(876.75 56)" class="contact"><title>Pin A1 · GPIO18 · OLED SCL</title><rect class="signal" x="-65.75" y="-23" width="131.5" height="46" rx="6" fill="#1464be"/>
+<g class="upright"><text x="0" y="-3" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">GPIO18</text><text x="0" y="16" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">A1</text></g></g></g>
+</svg>

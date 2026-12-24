@@ -416,20 +416,26 @@ function mountLibrary(catalogs) {
     return wiring.options[key];
   }
 
-  function wiringBadge(el,title,name,wiring) {
+  function diagramBadge(el,title,name,wiring,pinout) {
     const badge = document.createElement('a');
-    badge.className = 'open-wiring';
-    badge.href = title.href+'#wiring';
-    badge.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></svg>';
-    add(badge,'strong',wiring.count+' Wiring Diagrams');
+    badge.className = pinout ? 'open-pinout' : 'open-wiring';
+    badge.href = pinout ? pageURL(pinout.path) : title.href+'#wiring';
+    badge.innerHTML = pinout ?
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h1m3 0h1m3 0h1M7 14h1m3 0h1m3 0h1"/></svg>' :
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></svg>';
+    add(badge,'strong',pinout ? 'Pinout' : wiring.count+' Wiring Diagrams');
     add(badge,'span','→');
-    badge.title = 'Browse wiring diagrams for '+name;
+    badge.title = (pinout ? 'Explore pinout for ' : 'Browse wiring diagrams for ')+name;
     const panel = el.querySelector('.panel');
-    const overlay = add(panel,'img',null,'wiring-hover');
+    const overlay = add(panel,'img',null,pinout ? 'pinout-hover' : 'wiring-hover');
     overlay.alt = '';
     // Request just the hovered drawing. The canvas stays mounted with
     // the same camera, even when the thumbnail is focused by keyboard.
     function showDrawing() {
+      if (pinout) {
+        overlay.src = pageURL(pinout.diagram);
+        return;
+      }
       const sample = featuredDiagram(wiring);
       overlay.src = pageURL(sample.image);
       badge.title = 'Preview with '+sample.label+' · Browse all wiring diagrams';
@@ -455,8 +461,9 @@ function mountLibrary(catalogs) {
     el.querySelector('.specs').hidden = !item.spec;
     el.querySelector('.comment').textContent = item.wiring?.summary || item.description || '…';
     const extra = el.querySelector('.extra');
+    if (page?.pinout && !article) diagramBadge(el,title,name,null,page.pinout);
     if (item.wiring) {
-      if (page?.wiring && !article) wiringBadge(el,title,name,page.wiring);
+      if (page?.wiring && !article) diagramBadge(el,title,name,page.wiring);
       add(el.querySelector('.details'),'span',item.wiring.type,'interface-type');
       const description = document.createElement('p');
       description.textContent = item.description;

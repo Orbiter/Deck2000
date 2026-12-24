@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="SparkFun TB6612FNG pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>SparkFun TB6612FNG pinout</title>
+<desc>On the SparkFun v11 board, VM starts the power row and PWMA starts the control row. BO2 precedes BO1. Each of the three GND contacts is shown separately.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">SparkFun TB6612FNG</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">COMPONENT SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="10" y="93" width="260" height="260" rx="2" fill="#987450" stroke="none"/><rect x="10" y="90" width="260" height="260" rx="2" fill="#b1192b" stroke="#811224"/><g stroke="#cf3541" fill="none" stroke-linejoin="round">
+        <path stroke-width="10" d="M43 106H59L91 138H123 M43 204H69L78 195H95
+          M43 236H60L68 228H95 M43 269H56L80 245H95 M43 301H65L88 278H95"/>
+        <path stroke-width="3" d="M237 106H219L201 124V194L195 200H180 M237 139H221L208 152V201L201 208H180
+          M237 204H216L205 215V225L198 232H180 M237 236H213L201 249H180
+          M237 269H221L209 257H180 M237 301H219L206 288V274L197 265H180 M43 139H60L81 160H129V171"/>
+      </g><circle cx="182" cy="123" r="4" fill="#641621" stroke="#8c1c25" stroke-width="2"/><circle cx="182" cy="157" r="4" fill="#641621" stroke="#8c1c25" stroke-width="2"/><circle cx="75" cy="154" r="4" fill="#641621" stroke="#8c1c25" stroke-width="2"/><circle cx="87" cy="101" r="3" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="205" cy="318" r="3" fill="#efbc58" stroke="none" stroke-width="1"/><rect x="111" y="123" width="58" height="32" rx="1" fill="#c3ced4" stroke="none"/><rect x="118" y="121" width="44" height="36" rx="3" fill="#eda63f" stroke="#9b5619"/><rect x="121" y="123" width="6" height="32" rx="1" fill="#743826" stroke="none"/><text x="145" y="142.74" font-size="11" text-anchor="middle" fill="#5e3417">106</text><text x="103" y="144.1" font-size="15" text-anchor="middle" fill="#fff">+</text><rect x="114" y="167" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="118" y="167" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="146" y="167" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="150" y="167" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="85" y="188" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="189" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="188" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="189" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="196.32" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="197.32" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="196.32" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="197.32" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="204.64" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="205.64" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="204.64" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="205.64" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="212.96" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="213.96" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="212.96" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="213.96" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="221.28" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="222.28" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="221.28" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="222.28" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="229.6" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="230.6" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="229.6" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="230.6" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="237.92000000000002" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="238.92000000000002" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="237.92000000000002" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="238.92000000000002" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="246.24" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="247.24" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="246.24" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="247.24" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="254.56" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="255.56" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="254.56" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="255.56" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="262.88" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="263.88" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="262.88" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="263.88" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="271.2" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="272.2" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="271.2" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="272.2" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="85" y="279.52" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="88" y="280.52" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="175" y="279.52" width="20" height="5" rx="1" fill="#a4a8af" stroke="none"/><rect x="178" y="280.52" width="14" height="3" rx="1" fill="#f3f5f6" stroke="none"/><rect x="104" y="186" width="72" height="100" rx="4" fill="#202731" stroke="#131822"/><rect x="107" y="189" width="66" height="94" rx="3" fill="#30353d" stroke="none"/><circle cx="114" cy="197" r="4" fill="#141920" stroke="#545a63" stroke-width="1"/><text x="140" y="239.4" font-size="10" text-anchor="middle" fill="#fff">TB6612FNG</text><text x="140" y="305.76" font-size="14" text-anchor="middle" fill="#fff">MOTOR</text><text x="140" y="337.76" font-size="14" text-anchor="middle" fill="#fff">DRIVER</text><rect x="18.5" y="94.25" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="42.5" cy="106.25" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="57" y="109.65" font-size="10" text-anchor="start" fill="#fff">VM</text><rect x="18.5" y="126.75" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="42.5" cy="138.75" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="57" y="142.15" font-size="10" text-anchor="start" fill="#fff">VCC</text><rect x="18.5" y="159.25" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="42.5" cy="171.25" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="57" y="174.65" font-size="10" text-anchor="start" fill="#fff">GND</text><rect x="18.5" y="191.75" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="42.5" cy="203.75" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="57" y="207.15" font-size="10" text-anchor="start" fill="#fff">AO1</text><rect x="18.5" y="224.25" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="42.5" cy="236.25" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="57" y="239.65" font-size="10" text-anchor="start" fill="#fff">AO2</text><rect x="18.5" y="256.75" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="42.5" cy="268.75" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="57" y="272.15" font-size="10" text-anchor="start" fill="#fff">BO2</text><rect x="18.5" y="289.25" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="42.5" cy="301.25" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="57" y="304.65" font-size="10" text-anchor="start" fill="#fff">BO1</text><rect x="18.5" y="321.75" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="42.5" cy="333.75" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="57" y="337.15" font-size="10" text-anchor="start" fill="#fff">GND</text><rect x="225.5" y="94.25" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="237.5" cy="106.25" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="223" y="109.31" font-size="9" text-anchor="end" fill="#fff">PWMA</text><rect x="225.5" y="126.75" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="237.5" cy="138.75" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="223" y="141.81" font-size="9" text-anchor="end" fill="#fff">AIN2</text><rect x="225.5" y="159.25" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="237.5" cy="171.25" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="223" y="174.31" font-size="9" text-anchor="end" fill="#fff">AIN1</text><rect x="225.5" y="191.75" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="237.5" cy="203.75" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="223" y="206.81" font-size="9" text-anchor="end" fill="#fff">STBY</text><rect x="225.5" y="224.25" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="237.5" cy="236.25" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="223" y="239.31" font-size="9" text-anchor="end" fill="#fff">BIN1</text><rect x="225.5" y="256.75" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="237.5" cy="268.75" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="223" y="271.81" font-size="9" text-anchor="end" fill="#fff">BIN2</text><rect x="225.5" y="289.25" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="237.5" cy="301.25" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="223" y="304.31" font-size="9" text-anchor="end" fill="#fff">PWMB</text><rect x="225.5" y="321.75" width="36" height="24" rx="12" fill="#efbc58" stroke="none"/><circle cx="237.5" cy="333.75" r="7" fill="#142335" stroke="#ffe7a7" stroke-width="1"/><text x="223" y="336.81" font-size="9" text-anchor="end" fill="#fff">GND</text>
+<circle cx="42.5" cy="106.25" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 1 · VM · Motor rail</title></circle><circle cx="42.5" cy="138.75" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 2 · VCC · Logic rail</title></circle><circle cx="42.5" cy="171.25" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 3 · GND · Ground</title></circle><circle cx="42.5" cy="203.75" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 4 · AO1 · Motor A</title></circle><circle cx="42.5" cy="236.25" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 5 · AO2 · Motor A</title></circle><circle cx="42.5" cy="268.75" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 6 · BO2 · Motor B</title></circle><circle cx="42.5" cy="301.25" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 7 · BO1 · Motor B</title></circle><circle cx="42.5" cy="333.75" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 8 · GND · Ground</title></circle><circle cx="237.5" cy="106.25" r="5.6" fill="#896008" stroke="#fff" stroke-width="1.25"><title>Pin 9 · PWMA · Speed A</title></circle><circle cx="237.5" cy="138.75" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin 10 · AIN2 · Control A</title></circle><circle cx="237.5" cy="171.25" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin 11 · AIN1 · Control A</title></circle><circle cx="237.5" cy="203.75" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin 12 · STBY · Standby</title></circle><circle cx="237.5" cy="236.25" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin 13 · BIN1 · Control B</title></circle><circle cx="237.5" cy="268.75" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin 14 · BIN2 · Control B</title></circle><circle cx="237.5" cy="301.25" r="5.6" fill="#896008" stroke="#fff" stroke-width="1.25"><title>Pin 15 · PWMB · Speed B</title></circle><circle cx="237.5" cy="333.75" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 16 · GND · Ground</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">ROB-14451 v11</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">Separate VM and VCC rails</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(535 40)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Power and motors</text></g></g><rect x="615" y="70" width="46" height="676" rx="14" fill="#192c40"/><g transform="translate(809 40)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Logic inputs</text></g></g><rect x="683" y="70" width="46" height="676" rx="14" fill="#192c40"/><g transform="translate(638 112.25)" class="contact"><title>Pin 1 · VM · Motor rail</title><path d="M0 0 V0 H-137" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#b52d40"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">VM</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor rail</text>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(638 196.75)" class="contact"><title>Pin 2 · VCC · Logic rail</title><path d="M0 0 V0 H-137" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#b52d40"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">VCC</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Logic rail</text>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(638 281.25)" class="contact"><title>Pin 3 · GND · Ground</title><path d="M0 0 V0 H-137" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#374453"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">GND</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Ground</text>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(638 365.75)" class="contact"><title>Pin 4 · AO1 · Motor A</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">AO1</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor A</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text></g></g>
+<g transform="translate(638 450.25)" class="contact"><title>Pin 5 · AO2 · Motor A</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">AO2</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor A</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text></g></g>
+<g transform="translate(638 534.75)" class="contact"><title>Pin 6 · BO2 · Motor B</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">BO2</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor B</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text></g></g>
+<g transform="translate(638 619.25)" class="contact"><title>Pin 7 · BO1 · Motor B</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">BO1</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor B</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">7</text></g></g>
+<g transform="translate(638 703.75)" class="contact"><title>Pin 8 · GND · Ground</title><path d="M0 0 V0 H-137" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#374453"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">GND</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Ground</text>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">8</text></g></g>
+<g transform="translate(706 112.25)" class="contact"><title>Pin 9 · PWMA · Speed A</title><path d="M0 0 V0 H137" stroke="#896008" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#896008"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">PWMA</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Speed A</text>
+</g></g>
+<circle class="position" r="16" fill="#896008" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">9</text></g></g>
+<g transform="translate(706 196.75)" class="contact"><title>Pin 10 · AIN2 · Control A</title><path d="M0 0 V0 H137" stroke="#087552" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#087552"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">AIN2</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Control A</text>
+</g></g>
+<circle class="position" r="16" fill="#087552" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">10</text></g></g>
+<g transform="translate(706 281.25)" class="contact"><title>Pin 11 · AIN1 · Control A</title><path d="M0 0 V0 H137" stroke="#087552" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#087552"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">AIN1</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Control A</text>
+</g></g>
+<circle class="position" r="16" fill="#087552" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">11</text></g></g>
+<g transform="translate(706 365.75)" class="contact"><title>Pin 12 · STBY · Standby</title><path d="M0 0 V0 H137" stroke="#9b3365" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#9b3365"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">STBY</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Standby</text>
+</g></g>
+<circle class="position" r="16" fill="#9b3365" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">12</text></g></g>
+<g transform="translate(706 450.25)" class="contact"><title>Pin 13 · BIN1 · Control B</title><path d="M0 0 V0 H137" stroke="#087552" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#087552"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">BIN1</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Control B</text>
+</g></g>
+<circle class="position" r="16" fill="#087552" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">13</text></g></g>
+<g transform="translate(706 534.75)" class="contact"><title>Pin 14 · BIN2 · Control B</title><path d="M0 0 V0 H137" stroke="#087552" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#087552"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">BIN2</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Control B</text>
+</g></g>
+<circle class="position" r="16" fill="#087552" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">14</text></g></g>
+<g transform="translate(706 619.25)" class="contact"><title>Pin 15 · PWMB · Speed B</title><path d="M0 0 V0 H137" stroke="#896008" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#896008"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">PWMB</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Speed B</text>
+</g></g>
+<circle class="position" r="16" fill="#896008" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">15</text></g></g>
+<g transform="translate(706 703.75)" class="contact"><title>Pin 16 · GND · Ground</title><path d="M0 0 V0 H137" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#374453"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">GND</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Ground</text>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">16</text></g></g></g>
+</svg>

@@ -94,7 +94,7 @@ function createSchema({origin,home,docs,entries,breadcrumbs,sections,collections
     if (sources.length) article.citation = sources.map(([name,url])=>({'@type':'CreativeWork',name,url}));
   }
 
-  return function schema({path:dir,title,description,picture,crumbs=[],item,files,items,instructions,privacy}) {
+  return function schema({path:dir,title,description,picture,crumbs=[],item,files,items,instructions,privacy,pinout}) {
     const url = absolute(dir);
     const page = {'@context':context,'@type':items?'CollectionPage':'WebPage','@id':url+'#webpage',
       name:title,url,description,inLanguage:'en',isPartOf:dir===home ? site : ref(site['@id'])};
@@ -114,6 +114,16 @@ function createSchema({origin,home,docs,entries,breadcrumbs,sections,collections
       }
     }
     if (item) object(page,{item,files});
+    if (pinout) {
+      const {id,headline,diagram,tables,sources} = pinout;
+      const drawing = imageObject(absolute(diagram),headline,pinout.intro);
+      page.primaryImageOfPage = drawing;
+      page.mainEntity = {'@type':'TechArticle','@id':url+'#article',mainEntityOfPage:ref(page['@id']),
+        headline,description,inLanguage:'en',author:creator,learningResourceType:'Pinout',
+        about:[subject(id)],image:[drawing],citation:sources.map(([name,url])=>({'@type':'CreativeWork',name,url})),
+        hasPart:tables.map(({name,text},i)=>({'@type':'Table',name,
+          url:url+'#pin-table-'+(i+1),text}))};
+    }
     if (instructions) guide(page,instructions);
     if (items) page.mainEntity = {'@type':'ItemList',numberOfItems:items.length,
       itemListElement:items.map(({name,path},i)=>({'@type':'ListItem',position:i+1,name,url:absolute(path)}))};
@@ -155,6 +165,7 @@ function wiringParts(url,article,setup,pictures,{alternatives,component,blocks,t
 function imageObject(contentUrl,caption,description) {
   const media = {'.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
   const size = contentUrl.endsWith('.webp') ? {width:1200,height:1200} :
+    contentUrl.includes('/pinouts/diagrams/') ? {width:960,height:760} :
     contentUrl.includes('/wiring/diagrams/') ? {width:960,height:600} : {};
   return {'@type':'ImageObject',contentUrl,caption,description,...size,encodingFormat:media[path.extname(contentUrl)]};
 }

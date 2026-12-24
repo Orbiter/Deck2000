@@ -1,0 +1,107 @@
+/* The SVG is also the printable, standalone reference. */
+.reference:has(.pin-workbench) { max-width:1340px }
+.pin-tools, .pin-detail, .pin-viewport {
+  background:var(--surface); border:1px solid var(--border); border-radius:14px;
+}
+.pin-tools { padding:12px; margin:18px 0 12px; scroll-margin-top:12px }
+.pin-filters,.pin-actions,.pin-related { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.pin-actions { padding-top:10px; margin-top:10px; border-top:1px solid var(--line) }
+.pin-tools :is(button,input,select),.pin-related button,#pinout-search {
+  min-height:38px; min-width:38px; padding:6px 11px; border-radius:8px;
+  color:var(--ink); background:var(--page); border:1px solid var(--border); font:600 14px/1.3 system-ui,sans-serif;
+}
+.pin-tools input,#pinout-search { min-width:0; flex:1; font-weight:400; font-size:16px }
+.pin-filters button { gap:6px }
+.pin-banks { margin-top:8px }
+.socket-links { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 }
+.socket-map { scroll-margin-top:12px }
+.socket-map svg { display:block; height:auto; max-width:100% }
+.socket-map :is(svg a:hover,svg a:focus-visible) rect { stroke:#ffce24; stroke-width:3 }
+.socket-map tr:target { background:var(--badge); box-shadow:inset 4px 0 var(--yellow) }
+.socket-map td:nth-child(-n+2) { font-family:var(--mono) }
+@media screen {
+  .socket-map svg.ribbon { max-width:none }
+  .socket-map td,.socket-map th { padding:8px 5px }
+}
+.pin-filters button[style]::before { content:""; width:11px; height:11px; border-radius:50%; background:var(--signal); box-shadow:0 0 0 1px #fff8 }
+.pin-tools button:hover,.pin-related button:hover { border-color:var(--subtle) }
+.pin-tools button[aria-pressed=true] { border-color:var(--yellow); background:var(--yellow); color:#191c20 }
+.mobile-face { display:none }
+.pin-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(255px,25%); gap:12px; align-items:start }
+.pin-viewport { overflow:auto; max-height:min(85dvh,900px); min-width:0; background:#fafbfd }
+.pin-map { display:block; width:100%; height:auto; stroke:none; stroke-width:1; fill:none; overflow:hidden }
+.pin-layout:has(.pin-detail[hidden]) { display:block; max-width:960px }
+.pin-tools[hidden] + .pin-layout .pin-viewport { max-height:none }
+.pin-tools[hidden] + .pin-layout svg { min-width:800px }
+.pin-layout:has(.pin-detail:not([hidden])) [data-pin],.pin-map [data-port] { cursor:pointer }
+.pin-map [data-pin],.pin-map .signal,.pin-map .position,.pin-map [data-port] { transition:opacity .16s,fill .16s,stroke .16s,stroke-width .16s }
+.pin-map .dim { opacity:.24 }
+.pin-map .lit,.pin-map :focus-visible { opacity:1 }
+.pin-map .contact:is(.lit,.chosen,:focus-visible) :is(.signal,.position),
+.pin-map circle:is(.lit,.chosen), .pin-map [data-port]:is([aria-pressed=true],:hover,:focus-visible) { stroke:#ffce24; stroke-width:3 }
+.pin-map circle:is(.lit,.chosen) { stroke-width:2.6; fill:#191c20 }
+.pin-map :focus-visible { outline:2px solid #1857ae; outline-offset:1px }
+.pin-map .chosen .signal { stroke-width:4 }
+.pin-detail { padding:20px; position:sticky; top:14px; border-top:4px solid var(--yellow) }
+.pin-detail small { font:600 13px/1.4 var(--mono); color:var(--secondary) }
+.pin-detail h2 { margin:9px 0 }
+.pin-detail p { font-size:15px; margin:10px 0 }
+.pin-detail dl { display:grid; grid-template-columns:auto 1fr; gap:3px 14px; font:14px/1.5 var(--mono) }
+.pin-detail dd { margin:0 }
+.pin-detail dt { color:var(--secondary) }
+.pin-related strong { width:100%; font-size:14px }
+.pin-related button { padding:6px; min-width:34px; min-height:34px }
+.pin-detail .btn { margin-top:16px }
+#pin-table-1 tr:is(.chosen,:target) { box-shadow:inset 4px 0 var(--yellow); background:var(--badge) }
+#pin-table-1 td:nth-child(2),.alt-scroll td { font:14px/1.5 var(--mono) }
+.alt-scroll { overflow:auto }
+.alt-scroll td { white-space:nowrap }
+@media screen {
+  [data-layout="paired"] ~ #alternates .alt-scroll :is(th,td):first-child {
+    position:sticky; left:0; background:var(--surface); box-shadow:1px 0 var(--border)
+  }
+}
+.pin-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,410px),1fr)); gap:18px; margin:20px 0 }
+.pin-cards .still { overflow:hidden; background:var(--surface); color:inherit; display:block }
+.pin-cards .still img { height:auto; filter:none }
+.pin-cards strong,.pin-cards span { display:block; margin:12px 16px 0; font-size:18px }
+.pin-cards span { margin:4px 16px 16px; color:var(--secondary); font:14px var(--mono) }
+#pinout-search { width:min(440px,100%); background:var(--surface) }
+@media (max-width:1020px) {
+  .pin-layout { grid-template-columns:minmax(0,1fr) }
+  .pin-detail { position:static; padding:14px }
+  .pin-detail dl { grid-template-columns:repeat(2,auto 1fr); font-size:12px }
+  .pin-tools input { flex-basis:100% }
+}
+@media (max-width:680px) {
+  .mobile-face { display:inline-flex }
+  .pin-tools { padding:9px }
+  .pin-tools :is(button,select) { font-size:13px; padding:6px 9px }
+  .pin-filters,.pin-actions { gap:5px }
+  .pin-detail { max-height:37dvh; overflow:auto }
+  .pin-layout:has(.chosen,[data-port][aria-pressed=true]) .pin-detail { position:sticky; bottom:4px; top:auto; z-index:1; box-shadow:0 4px 18px #131c3026 }
+  .pin-detail h2 { font-size:19px; margin:4px 0 }
+  .pin-detail p { margin:6px 0; font-size:14px }
+  .pin-detail dl { gap:3px 6px }
+  #pin-table-1 thead { display:none }
+  #pin-table-1 tr { display:grid; grid-template-columns:68px 1fr 1fr; padding:8px; border-bottom:1px solid var(--border) }
+  #pin-table-1 td { border:0; padding:4px }
+  #pin-table-1 td:nth-child(n+4) { grid-column:2/-1; color:var(--secondary) }
+  #pin-table-1 td:nth-child(4)::before { content:attr(data-label) " · " }
+  [data-layout="single"] .mobile-face { display:none }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pin-map * { transition:none !important }
+}
+@media print {
+  :root { color-scheme:light; --surface:white; --page:white; --ink:black; --secondary:#333; --badge:#eee }
+  header,footer,.pin-tools,.pin-detail,.object-nav,.crumbs,.downloads,.socket-links { display:none !important }
+  .reference { padding:0 }
+  .pin-layout,.pin-viewport { display:block; max-height:none; overflow:visible; break-inside:avoid }
+  .pin-map { min-width:0 !important; width:100% !important }
+  .pin-map .dim { opacity:1 }
+  .reference tr { break-inside:avoid }
+  .alt-scroll { overflow:visible }
+  .alt-scroll :is(td,th) { font-size:8pt; padding:3px }
+  .alt-scroll:has(th:nth-child(11)) :is(td,th) { font-size:7pt; padding:2px; white-space:normal }
+}

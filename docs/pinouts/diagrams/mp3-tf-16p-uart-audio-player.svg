@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="MP3-TF-16P audio player pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>MP3-TF-16P audio player pinout</title>
+<desc>Face the microSD socket with the card opening at the bottom. Start at the square VCC pad. Count down the left edge from 1 to 8, then up the right edge from 9 to 16.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">MP3-TF-16P audio player</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">SOCKET SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="8" y="91" width="264" height="264" rx="10" fill="#14283b" stroke="none"/><rect x="8" y="88" width="264" height="264" rx="10" fill="#137555" stroke="#173143"/><rect x="12" y="92" width="256" height="256" rx="7" fill="none" stroke="#ffffff3b"/><text x="140" y="110.76" font-size="14" text-anchor="middle" fill="#fff">MP3-TF-16P</text><rect x="17" y="108" width="16" height="16" rx="1" fill="#efbc58" stroke="none"/><circle cx="25" cy="116" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="25" cy="116" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="37" y="119.74" font-size="11" text-anchor="start" fill="#fff">VCC</text><circle cx="25" cy="146" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="25" cy="146" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="37" y="149.74" font-size="11" text-anchor="start" fill="#fff">RX</text><circle cx="25" cy="176" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="25" cy="176" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="37" y="179.74" font-size="11" text-anchor="start" fill="#fff">TX</text><circle cx="25" cy="206" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="25" cy="206" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="37" y="209.74" font-size="11" text-anchor="start" fill="#fff">DAC_R</text><circle cx="25" cy="236" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="25" cy="236" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="37" y="239.74" font-size="11" text-anchor="start" fill="#fff">DAC_L</text><circle cx="25" cy="266" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="25" cy="266" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="37" y="269.74" font-size="11" text-anchor="start" fill="#fff">SPK1</text><circle cx="25" cy="296" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="25" cy="296" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="37" y="299.74" font-size="11" text-anchor="start" fill="#fff">GND</text><circle cx="25" cy="326" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="25" cy="326" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="37" y="329.74" font-size="11" text-anchor="start" fill="#fff">SPK2</text><circle cx="255" cy="116" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="255" cy="116" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="243" y="119.74" font-size="11" text-anchor="end" fill="#fff">BUSY</text><circle cx="255" cy="146" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="255" cy="146" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="243" y="149.74" font-size="11" text-anchor="end" fill="#fff">USB−</text><circle cx="255" cy="176" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="255" cy="176" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="243" y="179.74" font-size="11" text-anchor="end" fill="#fff">USB+</text><circle cx="255" cy="206" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="255" cy="206" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="243" y="209.74" font-size="11" text-anchor="end" fill="#fff">ADKEY2</text><circle cx="255" cy="236" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="255" cy="236" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="243" y="239.74" font-size="11" text-anchor="end" fill="#fff">ADKEY1</text><circle cx="255" cy="266" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="255" cy="266" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="243" y="269.74" font-size="11" text-anchor="end" fill="#fff">IO2</text><circle cx="255" cy="296" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="255" cy="296" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="243" y="299.74" font-size="11" text-anchor="end" fill="#fff">GND</text><circle cx="255" cy="326" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="255" cy="326" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="243" y="329.74" font-size="11" text-anchor="end" fill="#fff">IO1</text><rect x="97" y="126" width="6" height="16" rx="2" fill="#efbc58" stroke="none"/><rect x="108" y="126" width="6" height="16" rx="2" fill="#efbc58" stroke="none"/><rect x="119" y="126" width="6" height="16" rx="2" fill="#efbc58" stroke="none"/><rect x="130" y="126" width="6" height="16" rx="2" fill="#efbc58" stroke="none"/><rect x="141" y="126" width="6" height="16" rx="2" fill="#efbc58" stroke="none"/><rect x="152" y="126" width="6" height="16" rx="2" fill="#efbc58" stroke="none"/><rect x="163" y="126" width="6" height="16" rx="2" fill="#efbc58" stroke="none"/><rect x="174" y="126" width="6" height="16" rx="2" fill="#efbc58" stroke="none"/><rect x="82" y="137" width="113" height="193" rx="4" fill="#202731" stroke="none"/><rect x="82" y="135" width="113" height="181" rx="4" fill="#c3ced4" stroke="#20364e"/><rect x="87" y="140" width="103" height="170" rx="2" fill="#d8e1e6" stroke="none"/><rect x="94" y="151" width="8" height="13" rx="2" fill="#20364e" stroke="none"/><rect x="93" y="190" width="10" height="57" rx="3" fill="#202731" stroke="none"/><rect x="95" y="187" width="6" height="55" rx="2" fill="#c3ced4" stroke="none"/><rect x="94" y="285" width="8" height="13" rx="2" fill="#20364e" stroke="none"/><rect x="175" y="151" width="8" height="13" rx="2" fill="#20364e" stroke="none"/><rect x="174" y="190" width="10" height="57" rx="3" fill="#202731" stroke="none"/><rect x="176" y="187" width="6" height="55" rx="2" fill="#c3ced4" stroke="none"/><rect x="175" y="285" width="8" height="13" rx="2" fill="#20364e" stroke="none"/><text x="138" y="219.76" font-size="14" text-anchor="middle" fill="#20364e">microSD</text><rect x="91" y="317" width="95" height="10" rx="2" fill="#142335" stroke="none"/><text x="138" y="343.74" font-size="11" text-anchor="middle" fill="#fff">CARD SLOT</text><text x="140" y="388.76" font-size="14" text-anchor="middle" fill="#20364e">Socket side · pin 1 at top left</text>
+<circle cx="25" cy="116" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 1 · VCC · Supply</title></circle><circle cx="25" cy="146" r="5.6" fill="#7344bb" stroke="#fff" stroke-width="1.25"><title>Pin 2 · RX · Receive</title></circle><circle cx="25" cy="176" r="5.6" fill="#7344bb" stroke="#fff" stroke-width="1.25"><title>Pin 3 · TX · Transmit</title></circle><circle cx="25" cy="206" r="5.6" fill="#00716d" stroke="#fff" stroke-width="1.25"><title>Pin 4 · DAC_R · Right out</title></circle><circle cx="25" cy="236" r="5.6" fill="#00716d" stroke="#fff" stroke-width="1.25"><title>Pin 5 · DAC_L · Left out</title></circle><circle cx="25" cy="266" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 6 · SPK1 · Speaker</title></circle><circle cx="25" cy="296" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 7 · GND · Return</title></circle><circle cx="25" cy="326" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 8 · SPK2 · Speaker</title></circle><circle cx="255" cy="116" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin 16 · BUSY · Status</title></circle><circle cx="255" cy="146" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin 15 · USB− · D−</title></circle><circle cx="255" cy="176" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin 14 · USB+ · D+</title></circle><circle cx="255" cy="206" r="5.6" fill="#007086" stroke="#fff" stroke-width="1.25"><title>Pin 13 · ADKEY2 · Key bank 2</title></circle><circle cx="255" cy="236" r="5.6" fill="#007086" stroke="#fff" stroke-width="1.25"><title>Pin 12 · ADKEY1 · Key bank 1</title></circle><circle cx="255" cy="266" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin 11 · IO2 · Next</title></circle><circle cx="255" cy="296" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 10 · GND · Return</title></circle><circle cx="255" cy="326" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin 9 · IO1 · Previous</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">UART · 9600 baud</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">Stereo DAC · mono speaker</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(535 40)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Left · 1–8</text></g></g><rect x="615" y="70" width="46" height="676" rx="14" fill="#192c40"/><g transform="translate(809 40)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Right · 16–9</text></g></g><rect x="683" y="70" width="46" height="676" rx="14" fill="#192c40"/><g transform="translate(638 112.25)" class="contact"><title>Pin 1 · VCC · Supply</title><path d="M0 0 V0 H-137" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#b52d40"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">VCC</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Supply</text>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(638 196.75)" class="contact"><title>Pin 2 · RX · Receive</title><path d="M0 0 V0 H-137" stroke="#7344bb" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#7344bb"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">RX</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Receive</text>
+</g></g>
+<circle class="position" r="16" fill="#7344bb" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(638 281.25)" class="contact"><title>Pin 3 · TX · Transmit</title><path d="M0 0 V0 H-137" stroke="#7344bb" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#7344bb"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">TX</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Transmit</text>
+</g></g>
+<circle class="position" r="16" fill="#7344bb" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(638 365.75)" class="contact"><title>Pin 4 · DAC_R · Right out</title><path d="M0 0 V0 H-137" stroke="#00716d" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#00716d"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">DAC_R</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Right out</text>
+</g></g>
+<circle class="position" r="16" fill="#00716d" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text></g></g>
+<g transform="translate(638 450.25)" class="contact"><title>Pin 5 · DAC_L · Left out</title><path d="M0 0 V0 H-137" stroke="#00716d" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#00716d"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">DAC_L</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Left out</text>
+</g></g>
+<circle class="position" r="16" fill="#00716d" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text></g></g>
+<g transform="translate(638 534.75)" class="contact"><title>Pin 6 · SPK1 · Speaker</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">SPK1</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Speaker</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text></g></g>
+<g transform="translate(638 619.25)" class="contact"><title>Pin 7 · GND · Return</title><path d="M0 0 V0 H-137" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#374453"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">GND</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Return</text>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">7</text></g></g>
+<g transform="translate(638 703.75)" class="contact"><title>Pin 8 · SPK2 · Speaker</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">SPK2</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Speaker</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">8</text></g></g>
+<g transform="translate(706 112.25)" class="contact"><title>Pin 16 · BUSY · Status</title><path d="M0 0 V0 H137" stroke="#1464be" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#1464be"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">BUSY</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Status</text>
+</g></g>
+<circle class="position" r="16" fill="#1464be" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">16</text></g></g>
+<g transform="translate(706 196.75)" class="contact"><title>Pin 15 · USB− · D−</title><path d="M0 0 V0 H137" stroke="#1464be" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#1464be"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">USB−</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">D−</text>
+</g></g>
+<circle class="position" r="16" fill="#1464be" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">15</text></g></g>
+<g transform="translate(706 281.25)" class="contact"><title>Pin 14 · USB+ · D+</title><path d="M0 0 V0 H137" stroke="#1464be" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#1464be"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">USB+</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">D+</text>
+</g></g>
+<circle class="position" r="16" fill="#1464be" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">14</text></g></g>
+<g transform="translate(706 365.75)" class="contact"><title>Pin 13 · ADKEY2 · Key bank 2</title><path d="M0 0 V0 H137" stroke="#007086" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#007086"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">ADKEY2</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Key bank 2</text>
+</g></g>
+<circle class="position" r="16" fill="#007086" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">13</text></g></g>
+<g transform="translate(706 450.25)" class="contact"><title>Pin 12 · ADKEY1 · Key bank 1</title><path d="M0 0 V0 H137" stroke="#007086" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#007086"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">ADKEY1</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Key bank 1</text>
+</g></g>
+<circle class="position" r="16" fill="#007086" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">12</text></g></g>
+<g transform="translate(706 534.75)" class="contact"><title>Pin 11 · IO2 · Next</title><path d="M0 0 V0 H137" stroke="#9b3365" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#9b3365"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">IO2</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Next</text>
+</g></g>
+<circle class="position" r="16" fill="#9b3365" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">11</text></g></g>
+<g transform="translate(706 619.25)" class="contact"><title>Pin 10 · GND · Return</title><path d="M0 0 V0 H137" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#374453"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">GND</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Return</text>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">10</text></g></g>
+<g transform="translate(706 703.75)" class="contact"><title>Pin 9 · IO1 · Previous</title><path d="M0 0 V0 H137" stroke="#9b3365" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-38.25" width="190" height="76.5" rx="8" fill="#9b3365"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">IO1</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Previous</text>
+</g></g>
+<circle class="position" r="16" fill="#9b3365" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">9</text></g></g></g>
+</svg>

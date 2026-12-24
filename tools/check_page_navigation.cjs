@@ -76,6 +76,136 @@ async function checkFacets(page,key,total) {
   await page.setViewportSize({width:1360,height:850});
 }
 
+async function checkPinout(page,url,interactive) {
+  const slug='raspberry-pi-4-model-b';
+  const target=url('pinouts/'+slug+'.html');
+  await page.goto(url('electronics.html'));
+  const badge=page.locator('#list .open-pinout[href$="/'+slug+'.html"]');
+  if (interactive) {
+    await page.locator('#list article canvas').first().waitFor({state:'attached'});
+    const overlay=page.locator('#list article').filter({has:page.locator('.open-pinout[href$="/'+slug+'.html"]')}).locator('.pinout-hover');
+    assert.equal(await overlay.getAttribute('src'),null);
+    await badge.hover();
+    await overlay.evaluate(img=>img.decode());
+    assert.ok(await overlay.isVisible());
+  }
+  await badge.click();
+  await page.waitForURL(target);
+  assert.equal(await page.locator('#pin-table-1 tbody tr').count(),40);
+  assert.equal(await page.locator('#pin-table-2 tbody tr').count(),28);
+  assert.equal(await page.locator('.pin-map .contact').count(),40);
+  assert.equal(await page.locator('.pin-tools').isVisible(),interactive);
+  await page.locator('.socket-links a[href="#socket-camera"]').click();
+  await page.locator('#socket-camera svg a[href="#socket-camera-14"]').click();
+  assert.equal(page.url(),target+'#socket-camera-14');
+  assert.match(await page.locator('tr:target').innerText(),/SDA/);
+  await page.locator('#socket-camera a[href="#main-pinout"]').click();
+  if (interactive) {
+    await page.locator('#pwm').click();
+    assert.equal(await page.locator('.contact:not(.dim)').count(),4);
+    await page.locator('.contact[data-pin="12"]').click();
+    assert.equal(page.url(),target+'#pin-12');
+    await page.reload();
+    assert.match(await page.locator('.pin-readout').innerText(),/GPIO18/);
+    await page.locator('.pin-tools input').fill('BCM2');
+    assert.equal(await page.locator('.contact:not(.dim)').count(),1);
+    await page.locator('.pin-tools input').press('Enter');
+    assert.equal(page.url(),target+'#pin-3');
+    await page.locator('[data-action=rotate]').click();
+    await page.locator('[data-action=reset]').click();
+    assert.equal(page.url(),target);
+  }
+  await page.setViewportSize({width:375,height:812});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if (interactive) {
+    await page.locator('[data-action=face]').click();
+    await page.locator('[data-port=lan]').click();
+    assert.match(await page.locator('.pin-readout').innerText(),/Ethernet/);
+  }
+  await page.locator('.crumbs a[href$="pinouts.html"]').click();
+  const cards=page.locator('.pin-cards a');
+  assert.equal(await cards.count(),Object.keys(require('./pinouts.cjs')).length);
+  if (interactive) {
+    await page.locator('#pinout-search').fill('Pi 5');
+    assert.equal(await page.locator('.pin-cards a:visible').count(),1);
+    await page.locator('#pinout-search').fill('');
+  }
+  for (const [file,count,filter,visible,contact,hash] of [
+    ['raspberry-pi-2-model-b',40,'pwm',4,'12','pin-12'],
+    ['raspberry-pi-3-model-b',40,'pcm',4,'35','pin-35'],
+    ['raspberry-pi-5',40,'pwm',6,'8','pin-8'],
+    ['raspberry-pi-zero-2-w',40,'i2c',2,'3','pin-3'],
+    ['raspberry-pi-pico-2-rp2350',50,'debug',3,'SWD.3','pin-swd-3'],
+    ['arduino-a000005-nano-v3-atmega328p',36,'pwm',6,'ICSP.1','pin-icsp-1'],
+    ['heltec-wifi-lora-32-v4-esp32-s3-oled',40,'i2c',4,'J2.13','pin-j2-13'],
+    ['nodemcu-lolin-v3-esp8266',30,'reserved',6,'L3','pin-l3'],
+    ['d1-mini-c-esp8266-usb-c',16,'strap',3,'R3','pin-r3'],
+    ['d1mini-lite-esp8285',16,'adc',1,'R6','pin-r6'],
+    ['ai-thinker-esp-12e-esp8266-wifi-module',22,'reserved',6,'9','pin-9'],
+    ['espressif-esp32-s3-devkitc-1',44,'adc',20,'J3.10','pin-j3-10'],
+    ['adafruit-815-pca9685-16-channel-servo-driver',62,'pwm',16,'CH7.P','pin-ch7-p'],
+    ['joy-it-sen-us01-hc-sr04-ultrasonic-distance-sensor',4,'i2c',2,'3','pin-3'],
+    ['max7219-8x8-led-matrix',10,'serial',6,'8','pin-8'],
+    ['ads1115-16-bit-i2c-adc',10,'adc',4,'7','pin-7'],
+    ['adafruit-904-ina219-current-sensor',8,'sense',4,'7','pin-7'],
+    ['mt3608-adjustable-boost-converter',4,'ground',2,'2','pin-2'],
+    ['tp4056-usb-c-lithium-battery-charger-with-protection',6,'battery',2,'4','pin-4'],
+    ['seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue',4,'i2c',2,'1','pin-1'],
+    ['seeed-studio-101020031-grove-piezo-vibration-sensor',6,'nc',1,'J1.R','pin-j1-r'],
+    ['xy-mk-5v-type-433-mhz-rf-receiver',5,'output',2,'3','pin-3'],
+    ['fs1000a-433-mhz-rf-transmitter',4,'rf',1,'4','pin-4'],
+    ['hw-069-tm1637-4-digit-7-segment-display',4,'serial',2,'2','pin-2'],
+    ['hw-104-pam8403-stereo-audio-amplifier',9,'speaker',4,'1','pin-1'],
+    ['mp3-tf-16p-uart-audio-player',16,'usb',2,'14','pin-14'],
+    ['pololu-5133-n20-gear-motor-with-encoder',6,'encoder',2,'3','pin-3']
+  ]) {
+    await page.locator('.pin-cards a[href$="/'+file+'.html"]').click();
+    const address=url('pinouts/'+file+'.html');
+    await page.waitForURL(address);
+    assert.equal(await page.locator('#pin-table-1 tbody tr').count(),count);
+    assert.equal(await page.locator('.contact').count(),count);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),file);
+    if (interactive) {
+      await page.locator('#'+filter).click();
+      assert.equal(await page.locator('.contact:not(.dim)').count(),visible);
+      await page.locator('#all-pins').click();
+      await page.locator('.contact[data-pin="'+contact+'"] text').first().click();
+      assert.equal(page.url(),address+'#'+hash);
+      if (filter==='speaker') {
+        assert.deepEqual(await page.locator('.pin-related button').allTextContents(),['2']);
+        await page.locator('.pin-tools input').fill('R');
+        assert.deepEqual(await page.locator('.contact:not(.dim)').evaluateAll(nodes=>nodes.map(n=>n.dataset.pin)),['7']);
+      }
+      if (filter==='sense') {
+        await page.locator('#bank-2').click();
+        assert.deepEqual(await page.locator('.contact:not(.dim)').evaluateAll(nodes=>nodes.map(n=>n.dataset.pin)),['7','8']);
+        await page.reload();
+        assert.equal(await page.locator('#bank-2').getAttribute('aria-pressed'),'true');
+        await page.locator('.pin-tools input').fill('VIN-');
+        assert.deepEqual(await page.locator('.contact:not(.dim)').evaluateAll(nodes=>nodes.map(n=>n.dataset.pin)),['5','7']);
+        await page.locator('.pin-tools input').fill('VIN+');
+        assert.deepEqual(await page.locator('.contact:not(.dim)').evaluateAll(nodes=>nodes.map(n=>n.dataset.pin)),['6','8']);
+      }
+      if (file==='raspberry-pi-5') {
+        assert.match(await page.locator('.pin-readout').innerText(),/UART0_TX/);
+        await page.locator('#i2s').click();
+        assert.equal(await page.locator('.contact:not(.dim)').count(),10);
+      }
+      if (count===62) {
+        await page.locator('.channel-select').selectOption('7');
+        assert.equal(page.url(),address+'#channel-7');
+        await page.reload();
+        assert.equal(await page.locator('.contact:not(.dim)').count(),3);
+        assert.equal(await page.locator('.channel-select').inputValue(),'7');
+      }
+    }
+    await page.locator('.crumbs a[href$="pinouts.html"]').click();
+  }
+  await page.locator('.pin-cards a[href$="/'+slug+'.html"]').click();
+  await page.waitForURL(target);
+  await page.setViewportSize({width:1360,height:850});
+}
+
 async function check(browser,offline,javaScriptEnabled=true) {
   const page = await browser.newPage({javaScriptEnabled,viewport:{width:1360,height:850}});
   const errors = [];
@@ -136,6 +266,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
       assert.ok(fits,'Menu overflow at '+width+'px');
     }
   }
+  await checkPinout(page,url,javaScriptEnabled);
   await openHome('');
   const notice = page.locator('.library-sidebar > .site-credit a[href="impressum.html"]');
   assert.equal(await page.locator('.site-credit').innerText(),'Impressum');

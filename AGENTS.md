@@ -83,6 +83,7 @@
 | Parts | Compatible component or family, part function, distinguishing variant, nominal dimensions in mm | `sg90-servo-motor-mount-30x40x3-mm.html` |
 | Construction | Thread and length or profile size, hardware type, relevant variant or length | `m3x10-socket-head-cap-screw.html` |
 | Electronics | Verified maker, product number, board or chip, useful specification or interface, function | `adafruit-815-pca9685-16-channel-servo-driver.html` |
+| Pinouts | Reuse the complete Electronics overview slug | `raspberry-pi-4-model-b.html` |
 | Wiring | Controller board and variant, `to`, device, relevant bus, optional power source | `esp32-s3-devkitc-1-to-sg90-servo.html` |
 
 - Include only applicable fields. Verify the complete module against its
@@ -157,6 +158,7 @@ renamed. Keep suffixes out of object names and internal IDs.
 | Assembly editor | `<slug>-editor.html` | `models/cyberpi-editor.html` |
 | Build guide | `<slug>-build-guide.html` | `models/rat-01-modular-robot-rover-build-guide.html` |
 | Wiring collection | `<controller-or-family>-wiring-diagrams.html` | `wiring/arduino-nano-v3-wiring-diagrams.html` |
+| Pinout | `pinouts/<slug>.html` | `pinouts/raspberry-pi-4-model-b.html` |
 
 - Keep overviews unsuffixed. Avoid alternatives such as `-info`,
   `-3d-model` or `-edit`. Each page type has its own static file.
@@ -185,7 +187,6 @@ renamed. Keep suffixes out of object names and internal IDs.
 
 | Example library | Index | Example guide |
 | --- | --- | --- |
-| Pinouts | `pinouts.html` | `pinouts/raspberry-pi-4-model-b.html` |
 | Mounting | `mounting.html` | `mounting/sg90-micro-servo-motor.html` |
 | Troubleshooting | `troubleshooting.html` | `troubleshooting/arduino-nano-v3-upload-failed.html` |
 
@@ -233,6 +234,60 @@ renamed. Keep suffixes out of object names and internal IDs.
   sheet in the existing sitemap. Use `socialFields()` for sharing metadata
   with verified image dimensions, format and alt text. Wiring cards use a
   device render while the guide and JSON-LD retain the interactive SVGs.
+
+## Pinouts
+
+- Keep `pinouts.html` under Electronics in the interface. Link each published
+  pinout from the static and interactive cards, overview and 3D viewer.
+  Keep the main menu unchanged. Each pinout describes one component and
+  must work without a wiring partner, pairing state or runtime wiring code.
+- The first reference is the Raspberry Pi 4 Model B. The agreed rollout
+  covers categories A–C only (controllers, modules with established physical
+  pin data and the eight identified modules with illustrated contacts).
+  See the scope in [README.md](README.md#pinouts). Publish only reviewed boards.
+- Maintain physical contact definitions in `tools/pinouts.cjs`,
+  `tools/pinout_controllers.cjs`, `tools/pinout_breakouts.cjs`,
+  `tools/pinout_illustrated.cjs` and
+  `tools/pinout_modules.cjs`. Use connector-qualified IDs for independent
+  headers and keep channel numbers distinct from individual contacts. Verify
+  orientation, numbering, reserved pins, electrical limits and alternate
+  functions against documentation for the exact revision. Retain repeated
+  rails and unused contacts. Reuse component artwork at generation time.
+  Drawings for wiring examples can contain only a subset of the pins.
+- For Group B modules, match every `placement.pins` entry in catalog order
+  and record the component-side rotation relative to the model. Include
+  repeated pads, shunt terminals and chain outputs. Give extra contacts
+  stable positions after the recorded contacts. Check both axes and
+  polarity in `tools/check_pinouts.cjs`. Keep pinout-only artwork separate
+  from the wire anchors used in existing pairing diagrams.
+- For Group C, reuse the illustrated contacts in `docs/lib/wiring-art.js`.
+  Match each contact to an explicit anchor and check connector order,
+  coordinates, colors and polarity independently in `tools/check_pinouts.cjs`.
+  Preserve manufacturer numbering even when it runs backwards in the view.
+  Identify drawing-only positions and document conflicting markings.
+  Keep the approved list limited to groups A–C.
+- Add verified auxiliary sockets in `tools/pinout_connectors.cjs` to the
+  existing board page. Match each socket to its drawing landmark and keep
+  its contact IDs distinct from the main header. Check connector order
+  against the specific revision. Never infer socket order from a shared
+  signal name, chip datasheet or similar board. Keep unverified positions
+  unassigned. Generate the inline diagram, offline SVG and structured table
+  together. Test connector filters, fragment links and repeated contacts.
+- Include a pinout with each new controller or computer. Keep printed
+  labels, physical positions and software GPIO numbers separate. Include
+  additional debug headers and flash pads. Identify underside test points
+  by ID when their physical positions are not shown. Check contact IDs
+  and coordinates for collisions, including pins with numeric markings.
+- All five Raspberry Pi computers share the physical J8 map. Select the
+  function table for the specific GPIO controller. Pi 2, Pi 3 and Zero 2 W
+  use the earlier Broadcom layout, Pi 4 uses BCM2711 and Pi 5 uses RP1.
+  Check both header rows and board-specific port positions in the component
+  view. Distinguish bare pads from populated headers.
+- Generate the accessible diagram, downloadable SVG, reference tables and
+  TechArticle metadata from the same definitions. Keep the diagram and
+  tables available offline without scripts. Load viewer controls only on
+  pinout pages and request card previews only on hover or focus.
+  Extend `tools/check_pinouts.cjs` with independent manufacturer expectations.
 
 ## Electrical parts
 

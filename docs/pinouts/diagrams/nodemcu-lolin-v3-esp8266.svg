@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="NodeMCU LoLin V3 pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>NodeMCU LoLin V3 pinout</title>
+<desc>Wide LoLin V3 with an ESP-12F and CH340G, antenna above and Micro-B below. This revision has VU at L3. Some similar boards have a reserved pad there.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">NodeMCU LoLin V3</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">COMPONENT SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="26" y="10" width="228" height="416" rx="10" fill="#14283b" stroke="none"/><rect x="26" y="7" width="228" height="416" rx="10" fill="#202731" stroke="#173143"/><rect x="30" y="11" width="220" height="408" rx="7" fill="none" stroke="#ffffff3b"/><circle cx="46" cy="33" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="46" cy="397" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="234" cy="33" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="234" cy="397" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><rect x="81" y="11" width="118" height="169" rx="2" fill="#142837" stroke="none"/><path d="M90 52L90 18" stroke="#efbc58" stroke-width="3"/><path d="M90 18L100 18" stroke="#efbc58" stroke-width="3"/><path d="M100 18L100 40" stroke="#efbc58" stroke-width="3"/><path d="M100 40L110 40" stroke="#efbc58" stroke-width="3"/><path d="M110 52L110 18" stroke="#efbc58" stroke-width="3"/><path d="M110 18L120 18" stroke="#efbc58" stroke-width="3"/><path d="M120 18L120 40" stroke="#efbc58" stroke-width="3"/><path d="M120 40L130 40" stroke="#efbc58" stroke-width="3"/><path d="M130 52L130 18" stroke="#efbc58" stroke-width="3"/><path d="M130 18L140 18" stroke="#efbc58" stroke-width="3"/><path d="M140 18L140 40" stroke="#efbc58" stroke-width="3"/><path d="M140 40L150 40" stroke="#efbc58" stroke-width="3"/><path d="M150 52L150 18" stroke="#efbc58" stroke-width="3"/><path d="M150 18L160 18" stroke="#efbc58" stroke-width="3"/><path d="M160 18L160 40" stroke="#efbc58" stroke-width="3"/><path d="M160 40L170 40" stroke="#efbc58" stroke-width="3"/><path d="M170 52L170 18" stroke="#efbc58" stroke-width="3"/><path d="M170 18L180 18" stroke="#efbc58" stroke-width="3"/><path d="M180 18L180 40" stroke="#efbc58" stroke-width="3"/><path d="M180 40L190 40" stroke="#efbc58" stroke-width="3"/><rect x="78" y="68" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="194" y="68" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="78" y="82" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="194" y="82" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="78" y="96" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="194" y="96" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="78" y="110" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="194" y="110" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="78" y="124" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="194" y="124" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="78" y="138" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="194" y="138" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="78" y="152" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="194" y="152" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="78" y="166" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="194" y="166" width="8" height="7" rx="2" fill="#c3ced4" stroke="none"/><rect x="88" y="56" width="104" height="116" rx="5" fill="#c3ced4" stroke="none"/><text x="140" y="111.44" font-size="16" text-anchor="middle" fill="#20364e">ESP-12F</text><text x="140" y="131.42" font-size="13" text-anchor="middle" fill="#20364e">ESP8266</text><text x="140" y="202.76" font-size="14" text-anchor="middle" fill="#fff">LoLin V3</text><rect x="83" y="226.6875" width="65" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="83" y="236.0625" width="65" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="83" y="245.4375" width="65" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="83" y="254.8125" width="65" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="83" y="264.1875" width="65" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="83" y="273.5625" width="65" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="83" y="282.9375" width="65" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="83" y="292.3125" width="65" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="89" y="224" width="53" height="75" rx="3" fill="#202731" stroke="#101722"/><circle cx="95" cy="230" r="2.4" fill="#59616a" stroke="none" stroke-width="1"/><text x="115.5" y="265.24" font-size="11" text-anchor="middle" fill="#c7cdd5">CH340G</text><rect x="156" y="239.83333333333334" width="41" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="156" y="257.5" width="41" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="156" y="275.1666666666667" width="41" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="162" y="233" width="29" height="53" rx="3" fill="#202731" stroke="#101722"/><circle cx="168" cy="239" r="2.4" fill="#59616a" stroke="none" stroke-width="1"/><rect x="82" y="315" width="68" height="26" rx="13" fill="#c3ced4" stroke="none"/><rect x="167" y="308" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="171" y="308" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="167" y="323" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="171" y="323" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="167" y="338" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="171" y="338" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="67" y="378" width="34" height="32" rx="2" fill="#c3ced4" stroke="none"/><circle cx="84" cy="394" r="11" fill="#202731" stroke="none" stroke-width="1"/><text x="84" y="368.74" font-size="11" text-anchor="middle" fill="#fff">RST</text><rect x="179" y="378" width="34" height="32" rx="2" fill="#c3ced4" stroke="none"/><circle cx="196" cy="394" r="11" fill="#202731" stroke="none" stroke-width="1"/><text x="196" y="368.74" font-size="11" text-anchor="middle" fill="#fff">FLASH</text><rect x="113" y="387" width="54" height="44" rx="3" fill="#c3ced4" stroke="#596976"/><rect x="116" y="388" width="48" height="42" rx="1" fill="#e1e7eb" stroke="none"/><rect x="125.12" y="401.08" width="6" height="14.08" rx="1" fill="#75838d" stroke="none"/><rect x="148.88" y="401.08" width="6" height="14.08" rx="1" fill="#75838d" stroke="none"/><circle cx="38" cy="89" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="89" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="92.74" font-size="11" text-anchor="start" fill="#fff">A0</text><circle cx="38" cy="107" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="107" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="110.74" font-size="11" text-anchor="start" fill="#fff">G</text><circle cx="38" cy="125" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="125" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="128.74" font-size="11" text-anchor="start" fill="#fff">VU</text><circle cx="38" cy="143" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="143" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="146.74" font-size="11" text-anchor="start" fill="#fff">S3</text><circle cx="38" cy="161" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="161" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="164.74" font-size="11" text-anchor="start" fill="#fff">S2</text><circle cx="38" cy="179" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="179" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="182.74" font-size="11" text-anchor="start" fill="#fff">S1</text><circle cx="38" cy="197" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="197" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="200.74" font-size="11" text-anchor="start" fill="#fff">SC</text><circle cx="38" cy="215" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="215" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="218.74" font-size="11" text-anchor="start" fill="#fff">S0</text><circle cx="38" cy="233" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="233" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="236.74" font-size="11" text-anchor="start" fill="#fff">SK</text><circle cx="38" cy="251" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="251" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="254.74" font-size="11" text-anchor="start" fill="#fff">G</text><circle cx="38" cy="269" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="269" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="272.74" font-size="11" text-anchor="start" fill="#fff">3V</text><circle cx="38" cy="287" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="287" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="290.74" font-size="11" text-anchor="start" fill="#fff">EN</text><circle cx="38" cy="305" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="305" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="308.74" font-size="11" text-anchor="start" fill="#fff">RST</text><circle cx="38" cy="323" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="323" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="326.74" font-size="11" text-anchor="start" fill="#fff">G</text><circle cx="38" cy="341" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="38" cy="341" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="49" y="344.74" font-size="11" text-anchor="start" fill="#fff">VIN</text><circle cx="242" cy="89" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="89" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="92.74" font-size="11" text-anchor="end" fill="#fff">D0</text><circle cx="242" cy="107" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="107" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="110.74" font-size="11" text-anchor="end" fill="#fff">D1</text><circle cx="242" cy="125" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="125" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="128.74" font-size="11" text-anchor="end" fill="#fff">D2</text><circle cx="242" cy="143" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="143" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="146.74" font-size="11" text-anchor="end" fill="#fff">D3</text><circle cx="242" cy="161" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="161" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="164.74" font-size="11" text-anchor="end" fill="#fff">D4</text><circle cx="242" cy="179" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="179" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="182.74" font-size="11" text-anchor="end" fill="#fff">3V</text><circle cx="242" cy="197" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="197" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="200.74" font-size="11" text-anchor="end" fill="#fff">G</text><circle cx="242" cy="215" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="215" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="218.74" font-size="11" text-anchor="end" fill="#fff">D5</text><circle cx="242" cy="233" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="233" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="236.74" font-size="11" text-anchor="end" fill="#fff">D6</text><circle cx="242" cy="251" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="251" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="254.74" font-size="11" text-anchor="end" fill="#fff">D7</text><circle cx="242" cy="269" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="269" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="272.74" font-size="11" text-anchor="end" fill="#fff">D8</text><circle cx="242" cy="287" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="287" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="290.74" font-size="11" text-anchor="end" fill="#fff">RX</text><circle cx="242" cy="305" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="305" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="308.74" font-size="11" text-anchor="end" fill="#fff">TX</text><circle cx="242" cy="323" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="323" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="326.74" font-size="11" text-anchor="end" fill="#fff">G</text><circle cx="242" cy="341" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="242" cy="341" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="231" y="344.74" font-size="11" text-anchor="end" fill="#fff">3V</text>
+<circle cx="38" cy="89" r="5.6" fill="#007086" stroke="#fff" stroke-width="1.25"><title>Pin L1 · A0 · ADC0</title></circle><circle cx="38" cy="107" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin L2 · GND · Ground</title></circle><circle cx="38" cy="125" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin L3 · VU · USB 5 V</title></circle><circle cx="38" cy="143" r="5.6" fill="#6b6471" stroke="#fff" stroke-width="1.25"><title>Pin L4 · GPIO10 · S3</title></circle><circle cx="38" cy="161" r="5.6" fill="#6b6471" stroke="#fff" stroke-width="1.25"><title>Pin L5 · GPIO9 · S2</title></circle><circle cx="38" cy="179" r="5.6" fill="#6b6471" stroke="#fff" stroke-width="1.25"><title>Pin L6 · GPIO8 · S1</title></circle><circle cx="38" cy="197" r="5.6" fill="#6b6471" stroke="#fff" stroke-width="1.25"><title>Pin L7 · GPIO11 · SC</title></circle><circle cx="38" cy="215" r="5.6" fill="#6b6471" stroke="#fff" stroke-width="1.25"><title>Pin L8 · GPIO7 · S0</title></circle><circle cx="38" cy="233" r="5.6" fill="#6b6471" stroke="#fff" stroke-width="1.25"><title>Pin L9 · GPIO6 · SK</title></circle><circle cx="38" cy="251" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin L10 · GND · Ground</title></circle><circle cx="38" cy="269" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin L11 · 3V3 · 3.3 V rail</title></circle><circle cx="38" cy="287" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin L12 · EN · Enable</title></circle><circle cx="38" cy="305" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin L13 · RST · Reset</title></circle><circle cx="38" cy="323" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin L14 · GND · Ground</title></circle><circle cx="38" cy="341" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin L15 · VIN · 5 V input</title></circle><circle cx="242" cy="89" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin R1 · GPIO16 · Wake</title></circle><circle cx="242" cy="107" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin R2 · GPIO5 · SCL</title></circle><circle cx="242" cy="125" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin R3 · GPIO4 · SDA</title></circle><circle cx="242" cy="143" r="5.6" fill="#a13556" stroke="#fff" stroke-width="1.25"><title>Pin R4 · GPIO0 · Boot</title></circle><circle cx="242" cy="161" r="5.6" fill="#a13556" stroke="#fff" stroke-width="1.25"><title>Pin R5 · GPIO2 · Boot</title></circle><circle cx="242" cy="179" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin R6 · 3V3 · 3.3 V rail</title></circle><circle cx="242" cy="197" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin R7 · GND · Ground</title></circle><circle cx="242" cy="215" r="5.6" fill="#aa4b09" stroke="#fff" stroke-width="1.25"><title>Pin R8 · GPIO14 · SCLK</title></circle><circle cx="242" cy="233" r="5.6" fill="#aa4b09" stroke="#fff" stroke-width="1.25"><title>Pin R9 · GPIO12 · MISO</title></circle><circle cx="242" cy="251" r="5.6" fill="#aa4b09" stroke="#fff" stroke-width="1.25"><title>Pin R10 · GPIO13 · MOSI</title></circle><circle cx="242" cy="269" r="5.6" fill="#a13556" stroke="#fff" stroke-width="1.25"><title>Pin R11 · GPIO15 · Boot / CS</title></circle><circle cx="242" cy="287" r="5.6" fill="#7344bb" stroke="#fff" stroke-width="1.25"><title>Pin R12 · GPIO3 · RX</title></circle><circle cx="242" cy="305" r="5.6" fill="#7344bb" stroke="#fff" stroke-width="1.25"><title>Pin R13 · GPIO1 · TX</title></circle><circle cx="242" cy="323" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin R14 · GND · Ground</title></circle><circle cx="242" cy="341" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin R15 · 3V3 · 3.3 V rail</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">ESP-12F · ESP8266</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">Micro-B USB · CH340G</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(532 24)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#233347">L · A0 to VIN</text></g></g><g transform="translate(812 24)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#233347">R · D0 to 3V</text></g></g><g transform="translate(532 70.46666666666667)" class="contact"><title>Pin L1 · A0 · ADC0</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#007086"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">A0</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">ADC0</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L1</text></g></g>
+<g transform="translate(532 117.39999999999999)" class="contact"><title>Pin L2 · GND · Ground</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#374453"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GND</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Ground</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L2</text></g></g>
+<g transform="translate(532 164.33333333333331)" class="contact"><title>Pin L3 · VU · USB 5 V</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">VU</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">USB 5 V</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L3</text></g></g>
+<g transform="translate(532 211.26666666666665)" class="contact"><title>Pin L4 · GPIO10 · S3</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#6b6471"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO10</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">S3</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L4</text></g></g>
+<g transform="translate(532 258.2)" class="contact"><title>Pin L5 · GPIO9 · S2</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#6b6471"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO9</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">S2</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L5</text></g></g>
+<g transform="translate(532 305.1333333333333)" class="contact"><title>Pin L6 · GPIO8 · S1</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#6b6471"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO8</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">S1</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L6</text></g></g>
+<g transform="translate(532 352.06666666666666)" class="contact"><title>Pin L7 · GPIO11 · SC</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#6b6471"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO11</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">SC</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L7</text></g></g>
+<g transform="translate(532 399)" class="contact"><title>Pin L8 · GPIO7 · S0</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#6b6471"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO7</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">S0</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L8</text></g></g>
+<g transform="translate(532 445.9333333333333)" class="contact"><title>Pin L9 · GPIO6 · SK</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#6b6471"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO6</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">SK</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L9</text></g></g>
+<g transform="translate(532 492.8666666666666)" class="contact"><title>Pin L10 · GND · Ground</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#374453"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GND</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Ground</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L10</text></g></g>
+<g transform="translate(532 539.8)" class="contact"><title>Pin L11 · 3V3 · 3.3 V rail</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">3V3</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">3.3 V rail</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L11</text></g></g>
+<g transform="translate(532 586.7333333333333)" class="contact"><title>Pin L12 · EN · Enable</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">EN</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Enable</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L12</text></g></g>
+<g transform="translate(532 633.6666666666666)" class="contact"><title>Pin L13 · RST · Reset</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#9b3365"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">RST</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Reset</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L13</text></g></g>
+<g transform="translate(532 680.5999999999999)" class="contact"><title>Pin L14 · GND · Ground</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#374453"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GND</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Ground</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L14</text></g></g>
+<g transform="translate(532 727.5333333333333)" class="contact"><title>Pin L15 · VIN · 5 V input</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">VIN</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">5 V input</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">L15</text></g></g>
+<g transform="translate(812 70.46666666666667)" class="contact"><title>Pin R1 · GPIO16 · Wake</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#087552"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO16</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">D0 · Wake</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R1</text></g></g>
+<g transform="translate(812 117.39999999999999)" class="contact"><title>Pin R2 · GPIO5 · SCL</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#1464be"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO5</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">D1 · SCL</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R2</text></g></g>
+<g transform="translate(812 164.33333333333331)" class="contact"><title>Pin R3 · GPIO4 · SDA</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#1464be"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO4</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">D2 · SDA</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R3</text></g></g>
+<g transform="translate(812 211.26666666666665)" class="contact"><title>Pin R4 · GPIO0 · Boot</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#a13556"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO0</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">D3 · Boot</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R4</text></g></g>
+<g transform="translate(812 258.2)" class="contact"><title>Pin R5 · GPIO2 · Boot</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#a13556"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO2</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">D4 · Boot</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R5</text></g></g>
+<g transform="translate(812 305.1333333333333)" class="contact"><title>Pin R6 · 3V3 · 3.3 V rail</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">3V3</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">3.3 V rail</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R6</text></g></g>
+<g transform="translate(812 352.06666666666666)" class="contact"><title>Pin R7 · GND · Ground</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#374453"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GND</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Ground</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R7</text></g></g>
+<g transform="translate(812 399)" class="contact"><title>Pin R8 · GPIO14 · SCLK</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#aa4b09"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO14</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">D5 · SCLK</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R8</text></g></g>
+<g transform="translate(812 445.9333333333333)" class="contact"><title>Pin R9 · GPIO12 · MISO</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#aa4b09"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO12</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">D6 · MISO</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R9</text></g></g>
+<g transform="translate(812 492.8666666666666)" class="contact"><title>Pin R10 · GPIO13 · MOSI</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#aa4b09"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO13</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">D7 · MOSI</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R10</text></g></g>
+<g transform="translate(812 539.8)" class="contact"><title>Pin R11 · GPIO15 · Boot / CS</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#a13556"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO15</text>
+<text x="75" y="6" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">D8 · Boot / CS</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R11</text></g></g>
+<g transform="translate(812 586.7333333333333)" class="contact"><title>Pin R12 · GPIO3 · RX</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#7344bb"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO3</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">RX</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R12</text></g></g>
+<g transform="translate(812 633.6666666666666)" class="contact"><title>Pin R13 · GPIO1 · TX</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#7344bb"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GPIO1</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">TX</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R13</text></g></g>
+<g transform="translate(812 680.5999999999999)" class="contact"><title>Pin R14 · GND · Ground</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#374453"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">GND</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Ground</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R14</text></g></g>
+<g transform="translate(812 727.5333333333333)" class="contact"><title>Pin R15 · 3V3 · 3.3 V rail</title><rect class="signal" x="-135" y="-21.966666666666665" width="270" height="43.93333333333333" rx="6" fill="#b52d40"/>
+<g class="upright">
+<text x="-41" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">3V3</text>
+<text x="75" y="6" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">3.3 V rail</text>
+<path d="M-91 -14.058666666666666v28.11733333333333 M14 -14.058666666666666v28.11733333333333" stroke="#fff" opacity=".45"/>
+<text x="-113" y="6" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">R15</text></g></g></g>
+</svg>

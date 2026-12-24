@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="DRV8833 dual motor driver pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>DRV8833 dual motor driver pinout</title>
+<desc>The two six-pad rows face each other. EEP and ULT are abbreviated labels for the sleep input and fault output. VCC supplies the motor bridges on this breakout.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">DRV8833 dual motor driver</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">COMPONENT SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="13" y="88" width="254" height="270" rx="10" fill="#14283b" stroke="none"/><rect x="13" y="85" width="254" height="270" rx="10" fill="#dc3c42" stroke="#173143"/><rect x="17" y="89" width="246" height="262" rx="7" fill="none" stroke="#ffffff3b"/><circle cx="31" cy="119" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="31" cy="119" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="43" y="123.08" font-size="12" text-anchor="start" fill="#fff">EEP</text><circle cx="31" cy="159" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="31" cy="159" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="43" y="163.08" font-size="12" text-anchor="start" fill="#fff">OUT1</text><circle cx="31" cy="199" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="31" cy="199" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="43" y="203.08" font-size="12" text-anchor="start" fill="#fff">OUT2</text><circle cx="31" cy="239" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="31" cy="239" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="43" y="243.08" font-size="12" text-anchor="start" fill="#fff">OUT3</text><circle cx="31" cy="279" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="31" cy="279" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="43" y="283.08" font-size="12" text-anchor="start" fill="#fff">OUT4</text><circle cx="31" cy="319" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="31" cy="319" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="43" y="323.08" font-size="12" text-anchor="start" fill="#fff">ULT</text><circle cx="249" cy="119" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="249" cy="119" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="237" y="123.08" font-size="12" text-anchor="end" fill="#fff">IN4</text><circle cx="249" cy="159" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="249" cy="159" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="237" y="163.08" font-size="12" text-anchor="end" fill="#fff">IN3</text><circle cx="249" cy="199" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="249" cy="199" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="237" y="203.08" font-size="12" text-anchor="end" fill="#fff">GND</text><circle cx="249" cy="239" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="249" cy="239" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="237" y="243.08" font-size="12" text-anchor="end" fill="#fff">VCC</text><circle cx="249" cy="279" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="249" cy="279" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="237" y="283.08" font-size="12" text-anchor="end" fill="#fff">IN2</text><circle cx="249" cy="319" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="249" cy="319" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="237" y="323.08" font-size="12" text-anchor="end" fill="#fff">IN1</text><rect x="103" y="162.6875" width="74" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="103" y="176.0625" width="74" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="103" y="189.4375" width="74" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="103" y="202.8125" width="74" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="103" y="216.1875" width="74" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="103" y="229.5625" width="74" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="103" y="242.9375" width="74" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="103" y="256.3125" width="74" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="109" y="158" width="62" height="107" rx="3" fill="#202731" stroke="#101722"/><circle cx="115" cy="164" r="2.4" fill="#59616a" stroke="none" stroke-width="1"/><text x="140" y="215.24" font-size="11" text-anchor="middle" fill="#c7cdd5">8833</text><text x="140" y="115.44" font-size="16" text-anchor="middle" fill="#fff">DRV8833</text><rect x="133" y="284" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="137" y="284" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="133" y="300" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="137" y="300" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="133" y="316" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="137" y="316" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/>
+<circle cx="31" cy="119" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin 1 · EEP · Sleep</title></circle><circle cx="31" cy="159" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 2 · OUT1 · Motor A</title></circle><circle cx="31" cy="199" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 3 · OUT2 · Motor A</title></circle><circle cx="31" cy="239" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 4 · OUT3 · Motor B</title></circle><circle cx="31" cy="279" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 5 · OUT4 · Motor B</title></circle><circle cx="31" cy="319" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin 6 · ULT · Fault</title></circle><circle cx="249" cy="119" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin 7 · IN4 · Control B</title></circle><circle cx="249" cy="159" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin 8 · IN3 · Control B</title></circle><circle cx="249" cy="199" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 9 · GND · Ground</title></circle><circle cx="249" cy="239" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 10 · VCC · Motor rail</title></circle><circle cx="249" cy="279" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin 11 · IN2 · Control A</title></circle><circle cx="249" cy="319" r="5.6" fill="#087552" stroke="#fff" stroke-width="1.25"><title>Pin 12 · IN1 · Control A</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">Two H-bridges</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">EEP and ULT breakout</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(535 40)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Outputs and status</text></g></g><rect x="615" y="70" width="46" height="676" rx="14" fill="#192c40"/><g transform="translate(809 40)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Inputs and power</text></g></g><rect x="683" y="70" width="46" height="676" rx="14" fill="#192c40"/><g transform="translate(638 126.33333333333331)" class="contact"><title>Pin 1 · EEP · Sleep</title><path d="M0 0 V0 H-137" stroke="#9b3365" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#9b3365"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">EEP</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Sleep</text>
+</g></g>
+<circle class="position" r="16" fill="#9b3365" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(638 239)" class="contact"><title>Pin 2 · OUT1 · Motor A</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">OUT1</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor A</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(638 351.6666666666667)" class="contact"><title>Pin 3 · OUT2 · Motor A</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">OUT2</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor A</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(638 464.3333333333333)" class="contact"><title>Pin 4 · OUT3 · Motor B</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">OUT3</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor B</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text></g></g>
+<g transform="translate(638 577)" class="contact"><title>Pin 5 · OUT4 · Motor B</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">OUT4</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor B</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text></g></g>
+<g transform="translate(638 689.6666666666667)" class="contact"><title>Pin 6 · ULT · Fault</title><path d="M0 0 V0 H-137" stroke="#1464be" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#1464be"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">ULT</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Fault</text>
+</g></g>
+<circle class="position" r="16" fill="#1464be" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text></g></g>
+<g transform="translate(706 126.33333333333331)" class="contact"><title>Pin 7 · IN4 · Control B</title><path d="M0 0 V0 H137" stroke="#087552" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#087552"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">IN4</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Control B</text>
+</g></g>
+<circle class="position" r="16" fill="#087552" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">7</text></g></g>
+<g transform="translate(706 239)" class="contact"><title>Pin 8 · IN3 · Control B</title><path d="M0 0 V0 H137" stroke="#087552" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#087552"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">IN3</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Control B</text>
+</g></g>
+<circle class="position" r="16" fill="#087552" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">8</text></g></g>
+<g transform="translate(706 351.6666666666667)" class="contact"><title>Pin 9 · GND · Ground</title><path d="M0 0 V0 H137" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#374453"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">GND</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Ground</text>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">9</text></g></g>
+<g transform="translate(706 464.3333333333333)" class="contact"><title>Pin 10 · VCC · Motor rail</title><path d="M0 0 V0 H137" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#b52d40"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">VCC</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Motor rail</text>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">10</text></g></g>
+<g transform="translate(706 577)" class="contact"><title>Pin 11 · IN2 · Control A</title><path d="M0 0 V0 H137" stroke="#087552" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#087552"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">IN2</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Control A</text>
+</g></g>
+<circle class="position" r="16" fill="#087552" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">11</text></g></g>
+<g transform="translate(706 689.6666666666667)" class="contact"><title>Pin 12 · IN1 · Control A</title><path d="M0 0 V0 H137" stroke="#087552" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#087552"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">IN1</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Control A</text>
+</g></g>
+<circle class="position" r="16" fill="#087552" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">12</text></g></g></g>
+</svg>

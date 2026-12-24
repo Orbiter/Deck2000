@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="Joy-IT SBC-OLED01 SSD1306 pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>Joy-IT SBC-OLED01 SSD1306 pinout</title>
+<desc>With the screen facing you and the header above it, GND is first and VCC is second. Other small OLED boards can reverse these two pins.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">Joy-IT SBC-OLED01 SSD1306</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">COMPONENT SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="9" y="76" width="262" height="294" rx="10" fill="#14283b" stroke="none"/><rect x="9" y="73" width="262" height="294" rx="10" fill="#17386a" stroke="#173143"/><rect x="13" y="77" width="254" height="286" rx="7" fill="none" stroke="#ffffff3b"/><circle cx="25" cy="91" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="25" cy="349" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="255" cy="91" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="255" cy="349" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="71" cy="89" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="71" cy="89" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="71" y="111.74" font-size="11" text-anchor="middle" fill="#fff">GND</text><circle cx="117" cy="89" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="117" cy="89" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="117" y="111.74" font-size="11" text-anchor="middle" fill="#fff">VCC</text><circle cx="163" cy="89" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="163" cy="89" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="163" y="111.74" font-size="11" text-anchor="middle" fill="#fff">SCL</text><circle cx="209" cy="89" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="209" cy="89" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="209" y="111.74" font-size="11" text-anchor="middle" fill="#fff">SDA</text><rect x="17" y="130" width="246" height="177" rx="4" fill="#202731" stroke="none"/><rect x="23" y="146" width="234" height="137" rx="2" fill="#09162a" stroke="none"/><text x="140" y="215.84" font-size="26" text-anchor="middle" fill="#85efff">128 × 64</text><text x="140" y="247.1" font-size="15" text-anchor="middle" fill="#85efff">SSD1306</text><rect x="83" y="307" width="114" height="42" rx="2" fill="#ab5e16" stroke="none"/><rect x="88" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="95" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="102" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="109" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="116" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="123" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="130" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="137" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="144" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="151" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="158" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="165" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="172" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="179" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/><rect x="186" y="308" width="3" height="33" rx="2" fill="#efbc58" stroke="none"/>
+<circle cx="71" cy="89" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 1 · GND · Ground</title></circle><circle cx="117" cy="89" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 2 · VCC · 3.3 V in</title></circle><circle cx="163" cy="89" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin 3 · SCL · Clock</title></circle><circle cx="209" cy="89" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin 4 · SDA · Data</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">128 × 64 I²C OLED</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">Four-pin display</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(672 27)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">4-pin header</text></g></g><rect x="436" y="53" width="196" height="42" rx="9" fill="#192c40"/><g transform="translate(456 74)" class="contact"><title>Pin 1 · GND · Ground</title><path d="M0 0 V456 H347" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(347 456)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#374453"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">GND</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Ground</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(508 74)" class="contact"><title>Pin 2 · VCC · 3.3 V in</title><path d="M0 0 V336 H295" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(295 336)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#b52d40"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">VCC</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">3.3 V in</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(560 74)" class="contact"><title>Pin 3 · SCL · Clock</title><path d="M0 0 V216 H243" stroke="#1464be" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(243 216)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#1464be"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">SCL</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Clock</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#1464be" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(612 74)" class="contact"><title>Pin 4 · SDA · Data</title><path d="M0 0 V96 H191" stroke="#1464be" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(191 96)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#1464be"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">SDA</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Data</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#1464be" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text></g></g></g>
+</svg>

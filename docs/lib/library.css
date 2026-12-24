@@ -433,26 +433,32 @@ canvas:focus-visible { outline-offset:-4px }
   .expanded .info { padding:14px; gap:12px }
 }
 
-/* Wiring stays a separate link from the rotatable 3D tile. */
-.open-wiring {
+/* Each diagram stays a separate link from the rotatable 3D tile. */
+.open-wiring,.open-pinout {
   margin:10px 12px 0; padding:8px 10px; gap:7px; color:var(--ink);
   font-size:13px; border-radius:7px; border:1px solid var(--border); background:var(--page);
 }
-.open-wiring strong { font-weight:600 }
+:is(.open-wiring,.open-pinout) strong { font-weight:600 }
 .open-wiring svg { width:17px; height:17px; fill:var(--yellow); stroke:#72550c; stroke-width:1.2 }
-.open-wiring span { margin-left:auto; font-size:16px; line-height:1 }
-.open-wiring:is(:hover,:focus-visible) { border-color:var(--yellow); background:var(--yellow); color:#191c20 }
+:is(.open-wiring,.open-pinout) span { margin-left:auto; font-size:16px; line-height:1 }
+:is(.open-wiring,.open-pinout):is(:hover,:focus-visible) { border-color:var(--yellow); background:var(--yellow); color:#191c20 }
 .open-wiring:is(:hover,:focus-visible) svg { fill:currentColor; stroke:currentColor }
 .interface-type { font:12px var(--mono); color:var(--secondary) }
-.expanded .interface-type,#picker .interface-type,#picker .open-wiring { display:none }
-.wiring-hover { display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; background:#f8fafc }
-#list article:has(.open-wiring:focus-visible) .wiring-hover[src] { display:block }
+.expanded .interface-type,#picker .interface-type,#picker .open-wiring,#picker .open-pinout { display:none }
+.wiring-hover,.pinout-hover { display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; background:#f8fafc }
+#list article:has(.open-wiring:focus-visible) .wiring-hover[src],#list article:has(.open-pinout:focus-visible) .pinout-hover[src] { display:block }
 @media (hover:hover) {
-  #list article:has(.open-wiring:hover) .wiring-hover[src] { display:block }
+  #list article:has(.open-wiring:hover) .wiring-hover[src],#list article:has(.open-pinout:hover) .pinout-hover[src] { display:block }
 }
 @media (max-width:1160px) {
-  .open-wiring { margin-inline:7px; gap:4px; font-size:12px; padding-inline:6px }
+  .open-wiring,.open-pinout { margin-inline:7px; gap:4px; font-size:12px; padding-inline:6px }
 }
+.open-pinout svg { width:17px; height:17px; stroke-width:2 }
+.library-intro .pinout-index {
+  display:inline-flex; padding:3px 10px; border-radius:6px; background:var(--yellow);
+  color:#191c20; font-size:14px; font-weight:700; text-decoration:none;
+}
+.library-intro .pinout-index:hover { text-decoration:underline }
 #list article:has(.open-wiring) .comment { height:auto; overflow:visible }
 #list article:has(.open-wiring) .note { flex:1; align-items:flex-start }
 #list article:has(.open-wiring) .details { flex:none }

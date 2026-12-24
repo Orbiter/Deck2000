@@ -8,7 +8,7 @@ import re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 ORIGIN = "https://" + (DOCS / "CNAME").read_text().strip()
@@ -164,7 +164,8 @@ def check_social(page, data):
     assert tags["og:type"] == ("article" if article else "website"), url
     if article:
         assert tags["article:author"] == ORIGIN + "/impressum.html", url
-        assert tags["article:section"] == ("Wiring" if "/wiring/" in url else "Build guides"), url
+        section = "Pinouts" if "/pinouts/" in url else "Wiring" if "/wiring/" in url else "Build guides"
+        assert tags["article:section"] == section, url
     else:
         assert not any(key.startswith("article:") for key in tags), url
     image = tags["og:image"]
@@ -172,6 +173,9 @@ def check_social(page, data):
     if article and "/wiring/" in url:
         devices = data["mainEntity"]["about"][1:]
         assert image in {ORIGIN + "/previews/" + Path(d["url"]).stem + ".webp" for d in devices}, url
+    elif article and "/pinouts/" in url:
+        board = data["mainEntity"]["about"][0]
+        assert image == ORIGIN + "/previews/" + Path(board["url"]).stem + ".webp", url
     elif data["@type"] == "AboutPage":
         assert image == ORIGIN + "/apple-touch-icon.png", url
     else:
@@ -434,12 +438,38 @@ def check_site():
             assert listing["@type"] == "ItemList", url
             members = listing["itemListElement"]
             assert all(m["@type"] == "ListItem" and m["position"] == i for i, m in enumerate(members, 1)), url
-            assert len(members) == listing["numberOfItems"] >= 2, url
+            minimum = 1 if path.name == "pinouts.html" else 2
+            assert len(members) == listing["numberOfItems"] >= minimum, url
             targets = [item["url"] for item in members]
             assert len(set(targets)) == len(targets), url
             assert set(targets) <= {urljoin(url, link) for link in page.links}, url
             for target in targets:
                 memberships.setdefault(target, set()).add(data["@id"])
+        elif path.parent == DOCS / "pinouts":
+            article = data["mainEntity"]
+            assert article["@type"] == "TechArticle" and article["learningResourceType"] == "Pinout", url
+            assert article["author"]["@id"] == creator_id and page.section == "electronics", url
+            board, = article["about"]
+            references.add(board["@id"])
+            assert board["url"] == ORIGIN + "/electronics/" + path.name, url
+            assert board["url"] in {urljoin(url, link) for link in page.anchors}, url
+            sockets = [link for link in page.downloads if link.startswith("data:image/svg+xml;charset=utf-8,")]
+            assert len(page.pin_tables) == len(article["hasPart"]) == 2 + len(sockets), url
+            for link, rows in zip(sockets, page.pin_tables[2:]):
+                root = ET.fromstring(unquote(link.split(",", 1)[1]))
+                assert root.tag == "{http://www.w3.org/2000/svg}svg", url
+                assert not root.findall(".//{*}a") and not root.findall(".//{*}script"), url
+                labels = [node.text for node in root.findall(".//{*}text")]
+                assert labels[::2] == [str(i) for i in range(1, len(rows))], url
+                assert labels[1::2] == ["".join(row[1]) for row in rows[1:]], url
+            for i, table in enumerate(article["hasPart"]):
+                assert table["@type"] == "Table" and table["url"] == url + "#pin-table-" + str(i+1), url
+                assert table["text"] == "\n".join("\t".join("".join(c) for c in row) for row in page.pin_tables[i]), url
+            drawing, = article["image"]
+            assert drawing == data["primaryImageOfPage"], url
+            assert drawing["contentUrl"] == ORIGIN + "/pinouts/diagrams/" + path.stem + ".svg", url
+            assert drawing["contentUrl"] in sitemap[url], url
+            assert page.scripts["../lib/pinout-viewer.js"], url
         elif path.parent == DOCS / "wiring" or path.stem.endswith("-build-guide"):
             check_article(page, data)
             references.update(item["@id"] for item in data["mainEntity"]["about"])
@@ -522,6 +552,11 @@ def check_site():
         assert ORIGIN + "/wiring/diagrams/" + svg.name in indexed_images, svg
         root = ET.parse(svg).getroot()
         assert (root.get("width"), root.get("height")) == ("960", "600"), svg
+    for svg in (DOCS / "pinouts/diagrams").glob("*.svg"):
+        assert ORIGIN + "/pinouts/diagrams/" + svg.name in indexed_images, svg
+        root = ET.parse(svg).getroot()
+        assert root.get("viewBox") == "0 0 960 760", svg
+        drawings.append(svg)
     print(f"Verified {len(visited)-1} reachable pages, shared navigation, local links, metadata and {len(drawings)} SVG files.")
 
 
@@ -538,4 +573,5 @@ if __name__ == "__main__":
         for flags in ([], ["--objects"]):
             subprocess.run(["node", tools / "render_previews.cjs", *flags], check=True)
     subprocess.run(["node", tools / "generate_pages.cjs", *(["--check"] if args.check else [])], check=True)
+    subprocess.run(["node", tools / "check_pinouts.cjs"], check=True)
     check_site()

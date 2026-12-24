@@ -925,6 +925,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/adafruit-815-pca9685-16-channel-servo-driver.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/adafruit-815-pca9685-16-channel-servo-driver.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/adafruit-815-pca9685-16-channel-servo-driver.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-pca9685-6c498a79079d693b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-pca9685-171c46865543b81f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-pca9685-860dfb7edbb726c2.svg</image:loc></image:image>
@@ -945,6 +946,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/adafruit-904-ina219-current-sensor.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/adafruit-904-ina219-current-sensor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/adafruit-904-ina219-current-sensor.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ina219-3b406970d7b83335.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ina219-9857d2a9d418a7ea.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ina219-5600f8f731127900.svg</image:loc></image:image>
@@ -965,6 +967,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/ads1115-16-bit-i2c-adc.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/ads1115-16-bit-i2c-adc.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/ads1115-16-bit-i2c-adc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-44ea3dc84c88bacc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-c4bb1d4db5da556a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-22b164e53810987f.svg</image:loc></image:image>
@@ -985,6 +988,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/ai-thinker-esp-12e-esp8266-wifi-module.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/ai-thinker-esp-12e-esp8266-wifi-module.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/ai-thinker-esp-12e-esp8266-wifi-module.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-grove-16x2-lcd-3d6b09ad5659ff8b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ad797c7735cc0dfd.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ssd1306-625b65aa0f2a4820.svg</image:loc></image:image>
@@ -1035,6 +1039,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/arduino-a000005-nano-v3-atmega328p.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/arduino-a000005-nano-v3-atmega328p.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/arduino-a000005-nano-v3-atmega328p.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-grove-16x2-lcd-9a76adbcfc148914.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-eee77b8476d415c7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-ssd1306-776479fd46e83de1.svg</image:loc></image:image>
@@ -1096,6 +1101,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/as5600-12-bit-i2c-magnetic-angle-sensor.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/as5600-12-bit-i2c-magnetic-angle-sensor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/as5600-12-bit-i2c-magnetic-angle-sensor.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-as5600-75d8250c00f93b14.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-as5600-6fed3a10b85314cc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-as5600-cd3f3d02d4992bb8.svg</image:loc></image:image>
@@ -1116,6 +1122,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/d1-mini-c-esp8266-usb-c.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/d1-mini-c-esp8266-usb-c.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/d1-mini-c-esp8266-usb-c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-grove-16x2-lcd-04125a9bacdb7ff5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ssd1306-489b1245d7a1387c.svg</image:loc></image:image>
@@ -1177,6 +1184,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/d1mini-lite-esp8285.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/d1mini-lite-esp8285.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/d1mini-lite-esp8285.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-grove-16x2-lcd-326ce81d9072b1f5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ssd1306-0d47e3048b508a02.svg</image:loc></image:image>
@@ -1242,6 +1250,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/drv8833-dual-h-bridge-motor-driver.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/drv8833-dual-h-bridge-motor-driver.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/drv8833-dual-h-bridge-motor-driver.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-drv8833-41284e9995f511b8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-drv8833-730f7458c3ca0e09.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-drv8833-b60e528040b8abce.svg</image:loc></image:image>
@@ -1282,6 +1291,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/espressif-esp32-s3-devkitc-1.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/espressif-esp32-s3-devkitc-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/espressif-esp32-s3-devkitc-1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-grove-16x2-lcd-00beda7693344419.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ssd1306-76d7c6d5b7b37adf.svg</image:loc></image:image>
@@ -1363,6 +1373,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/fs1000a-433-mhz-rf-transmitter.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/fs1000a-433-mhz-rf-transmitter.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/fs1000a-433-mhz-rf-transmitter.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/5-v-dc-433-mhz-tx-99c97661e9af0f06.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/5-v-dc-433-mhz-tx-165064b2e8c28820.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/5-v-dc-433-mhz-tx-c825ce5912960d9f.svg</image:loc></image:image>
@@ -1373,6 +1384,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/gy-271-qmc5883l-3-axis-digital-compass.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/gy-271-qmc5883l-3-axis-digital-compass.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-271-qmc5883l-3-axis-digital-compass.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-gy-271-qmc5883l-8070a3d31573f5b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-gy-271-qmc5883l-0969dc03d2439393.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-gy-271-qmc5883l-b05b4ee4faab0c1f.svg</image:loc></image:image>
@@ -1393,6 +1405,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/gy-302-bh1750-i2c-ambient-light-sensor.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/gy-302-bh1750-i2c-ambient-light-sensor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-302-bh1750-i2c-ambient-light-sensor.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-bh1750-gy-302-26e3fdf7a53fc61d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-bh1750-gy-302-e3ec6a1ad4e322f9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-bh1750-gy-302-6bbf4a1ee99e02a8.svg</image:loc></image:image>
@@ -1413,6 +1426,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/gy-521-mpu6050-accelerometer-gyroscope.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/gy-521-mpu6050-accelerometer-gyroscope.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-521-mpu6050-accelerometer-gyroscope.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-gy-521-28d351145287b381.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-gy-521-991e18e58a08ee64.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-gy-521-db6de742c0022bb2.svg</image:loc></image:image>
@@ -1433,6 +1447,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/gy-68-bmp180-i2c-barometric-pressure-sensor.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/gy-68-bmp180-i2c-barometric-pressure-sensor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-68-bmp180-i2c-barometric-pressure-sensor.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-bmp180-gy-68-5e86b754c915dfde.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-bmp180-gy-68-a4e11a699048906a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-bmp180-gy-68-49a18f656272f705.svg</image:loc></image:image>
@@ -1473,6 +1488,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/heltec-wifi-lora-32-v4-esp32-s3-oled.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/heltec-wifi-lora-32-v4-esp32-s3-oled.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/heltec-wifi-lora-32-v4-esp32-s3-oled.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-grove-16x2-lcd-af0fee986192a9c6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ssd1306-66cca354de85f595.svg</image:loc></image:image>
@@ -1534,6 +1550,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/hw-069-tm1637-4-digit-7-segment-display.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/hw-069-tm1637-4-digit-7-segment-display.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/hw-069-tm1637-4-digit-7-segment-display.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/5-v-dc-hw-069-79d72cd0cb1a3fc8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-hw-069-461eca51674e6a77.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/5-v-dc-hw-069-b4b76e1681ebc9fb.svg</image:loc></image:image>
@@ -1544,6 +1561,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/hw-104-pam8403-stereo-audio-amplifier.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/hw-104-pam8403-stereo-audio-amplifier.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/hw-104-pam8403-stereo-audio-amplifier.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/4-2-v-dc-mp3-tf-16p-4951a21cede5fdf1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/4-2-v-dc-mp3-tf-16p-7dc9900579ec050c.svg</image:loc></image:image>
   </url>
@@ -1573,6 +1591,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/joy-it-sbc-oled01-ssd1306-i2c-oled-display.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/joy-it-sbc-oled01-ssd1306-i2c-oled-display.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/joy-it-sbc-oled01-ssd1306-i2c-oled-display.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ssd1306-7229ec3c6b925da6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ssd1306-36d83f83bbc47daa.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ssd1306-0f6dd50a30b0bf5f.svg</image:loc></image:image>
@@ -1593,6 +1612,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/joy-it-sen-us01-hc-sr04-ultrasonic-distance-sensor.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/joy-it-sen-us01-hc-sr04-ultrasonic-distance-sensor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/joy-it-sen-us01-hc-sr04-ultrasonic-distance-sensor.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-hc-sr04-1d1c8f9bf6e1532a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-hc-sr04-52221bd2e3de7171.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-hc-sr04-9b62671fb2fa85e4.svg</image:loc></image:image>
@@ -1633,6 +1653,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/l76k-uart-gnss-receiver.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/l76k-uart-gnss-receiver.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/l76k-uart-gnss-receiver.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-l76k-gnss-d2e23e4498503116.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-l76k-gnss-a85cc4f542d6b0f7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-l76k-gnss-f3d0e782e7ad63c0.svg</image:loc></image:image>
@@ -1653,6 +1674,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/l9110s-dual-h-bridge-motor-driver.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/l9110s-dual-h-bridge-motor-driver.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/l9110s-dual-h-bridge-motor-driver.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-74ahct125-135a8cdb62717937.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-74ahct125-d3205bf40578d0b0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-74ahct125-2f7c77acfa2ab4ee.svg</image:loc></image:image>
@@ -1682,6 +1704,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/lm2596s-adjustable-buck-converter.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/lm2596s-adjustable-buck-converter.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/lm2596s-adjustable-buck-converter.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/12-v-dc-lm2596s-445c298c496d8796.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/12-v-dc-lm2596s-9ec6d7e5bcdb0763.svg</image:loc></image:image>
   </url>
@@ -1711,6 +1734,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/max7219-8x8-led-matrix.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/max7219-8x8-led-matrix.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/max7219-8x8-led-matrix.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-eee77b8476d415c7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ad797c7735cc0dfd.svg</image:loc></image:image>
@@ -1746,6 +1770,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/mp3-tf-16p-uart-audio-player.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/mp3-tf-16p-uart-audio-player.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/mp3-tf-16p-uart-audio-player.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/4-2-v-dc-mp3-tf-16p-40abd5bd9f7bd807.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/4-2-v-dc-mp3-tf-16p-4951a21cede5fdf1.svg</image:loc></image:image>
   </url>
@@ -1755,6 +1780,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/mt3608-adjustable-boost-converter.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/mt3608-adjustable-boost-converter.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/mt3608-adjustable-boost-converter.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/3-7-v-dc-mt3608-b3591888bc7b604f.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/n20-dc-gear-motor-with-m4x55-mm-lead-screw-3d.html</loc>
@@ -1803,6 +1829,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/nodemcu-lolin-v3-esp8266.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/nodemcu-lolin-v3-esp8266.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/nodemcu-lolin-v3-esp8266.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-grove-16x2-lcd-123e95172a9d7ab3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ssd1306-196c076765621c68.svg</image:loc></image:image>
@@ -1904,6 +1931,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/pololu-2851-d24v50f5-5-v-buck-converter.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/pololu-2851-d24v50f5-5-v-buck-converter.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/pololu-2851-d24v50f5-5-v-buck-converter.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/v-dc-protected-pack-e83e59ad908f7cf9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/12-v-dc-d24v50f5-b265362ef81b87c1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/v-dc-protected-pack-16821f432f92f77f.svg</image:loc></image:image>
@@ -1915,6 +1943,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/pololu-5133-n20-gear-motor-with-encoder.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/pololu-5133-n20-gear-motor-with-encoder.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/pololu-5133-n20-gear-motor-with-encoder.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-drv8833-8ff39777f750d207.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-drv8833-9ac54fab64abe36d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-drv8833-78c4054cf90d98b9.svg</image:loc></image:image>
@@ -1935,6 +1964,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-2-model-b.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-2-model-b.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-2-model-b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-grove-16x2-lcd-5c4206b3f9fd3a37.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-pcb800168-5619c6916c009082.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
@@ -1995,6 +2025,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-3-model-b.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-3-model-b.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-3-model-b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-grove-16x2-lcd-1cc1890c454220bd.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-pcb800168-b3708164b09aae7f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
@@ -2055,6 +2086,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-4-model-b.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-4-model-b.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-4-model-b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-grove-16x2-lcd-be82da618b75a63f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-pcb800168-f436598d30f380f2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
@@ -2113,6 +2145,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-5.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-5.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-grove-16x2-lcd-8cde3d736b5772a1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-pcb800168-77d7db46aaec4567.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
@@ -2168,6 +2201,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-pico-2-rp2350.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-pico-2-rp2350.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-pico-2-rp2350.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-grove-16x2-lcd-c411de9a124a5811.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ssd1306-9248dd558087110d.svg</image:loc></image:image>
@@ -2251,6 +2285,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-zero-2-w.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-zero-2-w.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-zero-2-w.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-grove-16x2-lcd-3411159a4b6dbf78.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-pcb800168-25a1d31b0bba8ee5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/external-5-v-max7219-8x8-ca5c7087628579b6.svg</image:loc></image:image>
@@ -2329,6 +2364,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/seeed-studio-101020031-grove-piezo-vibration-sensor.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/seeed-studio-101020031-grove-piezo-vibration-sensor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/seeed-studio-101020031-grove-piezo-vibration-sensor.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-grove-piezo-6a7582602a4ffd68.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-grove-piezo-1240db56935cc4c5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-grove-piezo-693db576d26e8e5b.svg</image:loc></image:image>
@@ -2349,6 +2385,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-grove-16x2-lcd-5c4206b3f9fd3a37.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-grove-16x2-lcd-1cc1890c454220bd.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-grove-16x2-lcd-be82da618b75a63f.svg</image:loc></image:image>
@@ -2394,6 +2431,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/sparkfun-rob-14451-tb6612fng-dual-motor-driver.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/sparkfun-rob-14451-tb6612fng-dual-motor-driver.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/sparkfun-rob-14451-tb6612fng-dual-motor-driver.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-tb6612fng-322fbf007de9d37f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-tb6612fng-a7209c762bc81214.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-tb6612fng-df6dd9539b80ca12.svg</image:loc></image:image>
@@ -2414,6 +2452,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/tp4056-usb-c-lithium-battery-charger-with-protection.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/tp4056-usb-c-lithium-battery-charger-with-protection.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/tp4056-usb-c-lithium-battery-charger-with-protection.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/protected-1s-tp4056-2f865ede4d595e48.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/tt-dual-shaft-dc-gear-motor-3d.html</loc>
@@ -2451,6 +2490,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/vl53l0x-i2c-time-of-flight-distance-sensor.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/vl53l0x-i2c-time-of-flight-distance-sensor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/vl53l0x-i2c-time-of-flight-distance-sensor.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-vl53l0x-c9a3d73ac2d3ffba.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-vl53l0x-3885615a67128014.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-vl53l0x-01c49894b18db402.svg</image:loc></image:image>
@@ -2498,6 +2538,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/xy-mk-5v-type-433-mhz-rf-receiver.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/xy-mk-5v-type-433-mhz-rf-receiver.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/xy-mk-5v-type-433-mhz-rf-receiver.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/5-v-dc-433-mhz-rx-3cddc279cc639655.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/5-v-dc-433-mhz-rx-0a61311591612a47.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/5-v-dc-433-mhz-rx-81c61fc4f5063ae4.svg</image:loc></image:image>
@@ -2508,6 +2549,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/yl-83-mh-rd-rain-sensor.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/yl-83-mh-rd-rain-sensor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/yl-83-mh-rd-rain-sensor.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/mh-rd-plate-yl-38-lm393-ac9f30f284950e36.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/mh-rd-plate-yl-38-lm393-02532c3918d70a89.svg</image:loc></image:image>
   </url>
@@ -2517,6 +2559,7 @@
   </url>
   <url><loc>https://deck2000.org/electronics/zjy-ips130-v2-0-st7789-1-3-inch-240x240-spi-ips-display.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/zjy-ips130-v2-0-st7789-1-3-inch-240x240-spi-ips-display.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/zjy-ips130-v2-0-st7789-1-3-inch-240x240-spi-ips-display.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/3-3-v-dc-st7789-1-3-inch-ips-5648d144e3aee789.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/3-3-v-dc-st7789-1-3-inch-ips-b495018f3d504b6c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/3-3-v-dc-st7789-1-3-inch-ips-0c7edc10249753d3.svg</image:loc></image:image>
@@ -4051,6 +4094,180 @@
   </url>
   <url><loc>https://deck2000.org/parts/yl-83-rain-sensor-cradle-50x60x22-mm.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/yl-83-rain-sensor-cradle-50x60x22-mm.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-4-model-b.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-5.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-3-model-b.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-2-model-b.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-zero-2-w.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-pico-2-rp2350.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/arduino-a000005-nano-v3-atmega328p.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/heltec-wifi-lora-32-v4-esp32-s3-oled.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/nodemcu-lolin-v3-esp8266.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/d1-mini-c-esp8266-usb-c.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/d1mini-lite-esp8285.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/ai-thinker-esp-12e-esp8266-wifi-module.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/espressif-esp32-s3-devkitc-1.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/adafruit-815-pca9685-16-channel-servo-driver.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/joy-it-sen-us01-hc-sr04-ultrasonic-distance-sensor.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/max7219-8x8-led-matrix.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/joy-it-sbc-oled01-ssd1306-i2c-oled-display.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/zjy-ips130-v2-0-st7789-1-3-inch-240x240-spi-ips-display.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/ads1115-16-bit-i2c-adc.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/as5600-12-bit-i2c-magnetic-angle-sensor.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-302-bh1750-i2c-ambient-light-sensor.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-68-bmp180-i2c-barometric-pressure-sensor.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-271-qmc5883l-3-axis-digital-compass.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/adafruit-904-ina219-current-sensor.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/l76k-uart-gnss-receiver.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-521-mpu6050-accelerometer-gyroscope.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/yl-83-mh-rd-rain-sensor.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/vl53l0x-i2c-time-of-flight-distance-sensor.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/drv8833-dual-h-bridge-motor-driver.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/l9110s-dual-h-bridge-motor-driver.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/sparkfun-rob-14451-tb6612fng-dual-motor-driver.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/pololu-2851-d24v50f5-5-v-buck-converter.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/lm2596s-adjustable-buck-converter.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/mt3608-adjustable-boost-converter.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/tp4056-usb-c-lithium-battery-charger-with-protection.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/seeed-studio-101020031-grove-piezo-vibration-sensor.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/xy-mk-5v-type-433-mhz-rf-receiver.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/fs1000a-433-mhz-rf-transmitter.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/hw-069-tm1637-4-digit-7-segment-display.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/hw-104-pam8403-stereo-audio-amplifier.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/mp3-tf-16p-uart-audio-player.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/pololu-5133-n20-gear-motor-with-encoder.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/adafruit-815-pca9685-16-channel-servo-driver.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/adafruit-815-pca9685-16-channel-servo-driver.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/adafruit-904-ina219-current-sensor.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/adafruit-904-ina219-current-sensor.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/ads1115-16-bit-i2c-adc.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/ads1115-16-bit-i2c-adc.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/ai-thinker-esp-12e-esp8266-wifi-module.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/ai-thinker-esp-12e-esp8266-wifi-module.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/arduino-a000005-nano-v3-atmega328p.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/arduino-a000005-nano-v3-atmega328p.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/as5600-12-bit-i2c-magnetic-angle-sensor.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/as5600-12-bit-i2c-magnetic-angle-sensor.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/d1-mini-c-esp8266-usb-c.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/d1-mini-c-esp8266-usb-c.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/d1mini-lite-esp8285.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/d1mini-lite-esp8285.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/drv8833-dual-h-bridge-motor-driver.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/drv8833-dual-h-bridge-motor-driver.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/espressif-esp32-s3-devkitc-1.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/espressif-esp32-s3-devkitc-1.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/fs1000a-433-mhz-rf-transmitter.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/fs1000a-433-mhz-rf-transmitter.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/gy-271-qmc5883l-3-axis-digital-compass.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-271-qmc5883l-3-axis-digital-compass.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/gy-302-bh1750-i2c-ambient-light-sensor.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-302-bh1750-i2c-ambient-light-sensor.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/gy-521-mpu6050-accelerometer-gyroscope.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-521-mpu6050-accelerometer-gyroscope.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/gy-68-bmp180-i2c-barometric-pressure-sensor.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/gy-68-bmp180-i2c-barometric-pressure-sensor.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/heltec-wifi-lora-32-v4-esp32-s3-oled.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/heltec-wifi-lora-32-v4-esp32-s3-oled.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/hw-069-tm1637-4-digit-7-segment-display.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/hw-069-tm1637-4-digit-7-segment-display.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/hw-104-pam8403-stereo-audio-amplifier.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/hw-104-pam8403-stereo-audio-amplifier.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/joy-it-sbc-oled01-ssd1306-i2c-oled-display.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/joy-it-sbc-oled01-ssd1306-i2c-oled-display.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/joy-it-sen-us01-hc-sr04-ultrasonic-distance-sensor.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/joy-it-sen-us01-hc-sr04-ultrasonic-distance-sensor.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/l76k-uart-gnss-receiver.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/l76k-uart-gnss-receiver.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/l9110s-dual-h-bridge-motor-driver.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/l9110s-dual-h-bridge-motor-driver.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/lm2596s-adjustable-buck-converter.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/lm2596s-adjustable-buck-converter.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/max7219-8x8-led-matrix.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/max7219-8x8-led-matrix.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/mp3-tf-16p-uart-audio-player.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/mp3-tf-16p-uart-audio-player.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/mt3608-adjustable-boost-converter.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/mt3608-adjustable-boost-converter.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/nodemcu-lolin-v3-esp8266.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/nodemcu-lolin-v3-esp8266.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/pololu-2851-d24v50f5-5-v-buck-converter.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/pololu-2851-d24v50f5-5-v-buck-converter.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/pololu-5133-n20-gear-motor-with-encoder.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/pololu-5133-n20-gear-motor-with-encoder.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/raspberry-pi-2-model-b.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-2-model-b.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/raspberry-pi-3-model-b.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-3-model-b.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/raspberry-pi-4-model-b.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-4-model-b.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/raspberry-pi-5.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-5.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/raspberry-pi-pico-2-rp2350.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-pico-2-rp2350.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/raspberry-pi-zero-2-w.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/raspberry-pi-zero-2-w.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/seeed-studio-101020031-grove-piezo-vibration-sensor.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/seeed-studio-101020031-grove-piezo-vibration-sensor.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/sparkfun-rob-14451-tb6612fng-dual-motor-driver.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/sparkfun-rob-14451-tb6612fng-dual-motor-driver.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/tp4056-usb-c-lithium-battery-charger-with-protection.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/tp4056-usb-c-lithium-battery-charger-with-protection.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/vl53l0x-i2c-time-of-flight-distance-sensor.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/vl53l0x-i2c-time-of-flight-distance-sensor.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/xy-mk-5v-type-433-mhz-rf-receiver.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/xy-mk-5v-type-433-mhz-rf-receiver.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/yl-83-mh-rd-rain-sensor.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/yl-83-mh-rd-rain-sensor.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/pinouts/zjy-ips130-v2-0-st7789-1-3-inch-240x240-spi-ips-display.html</loc>
+    <image:image><image:loc>https://deck2000.org/pinouts/diagrams/zjy-ips130-v2-0-st7789-1-3-inch-240x240-spi-ips-display.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ssd1306-0f6dd50a30b0bf5f.svg</image:loc></image:image>

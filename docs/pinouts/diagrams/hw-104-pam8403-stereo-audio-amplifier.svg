@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="HW-104 PAM8403 amplifier pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>HW-104 PAM8403 amplifier pinout</title>
+<desc>Face the chip with OUT on the left. The four speaker pads are on that edge. Power enters at the top right, above the three audio inputs.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">HW-104 PAM8403 amplifier</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">COMPONENT SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="8" y="110" width="264" height="226" rx="10" fill="#14283b" stroke="none"/><rect x="8" y="107" width="264" height="226" rx="10" fill="#137555" stroke="#173143"/><rect x="12" y="111" width="256" height="218" rx="7" fill="none" stroke="#ffffff3b"/><rect x="14" y="114" width="20" height="20" rx="1" fill="#c3ced4" stroke="none"/><circle cx="24" cy="124" r="6" fill="#142335" stroke="none" stroke-width="1"/><text x="40" y="128.76" font-size="14" text-anchor="start" fill="#fff">R−</text><rect x="14" y="146" width="20" height="20" rx="1" fill="#c3ced4" stroke="none"/><circle cx="24" cy="156" r="6" fill="#142335" stroke="none" stroke-width="1"/><text x="40" y="160.76" font-size="14" text-anchor="start" fill="#fff">R+</text><rect x="14" y="274" width="20" height="20" rx="1" fill="#c3ced4" stroke="none"/><circle cx="24" cy="284" r="6" fill="#142335" stroke="none" stroke-width="1"/><text x="40" y="288.76" font-size="14" text-anchor="start" fill="#fff">L+</text><rect x="14" y="306" width="20" height="20" rx="1" fill="#c3ced4" stroke="none"/><circle cx="24" cy="316" r="6" fill="#142335" stroke="none" stroke-width="1"/><text x="40" y="320.76" font-size="14" text-anchor="start" fill="#fff">L−</text><rect x="246" y="114" width="20" height="20" rx="1" fill="#c3ced4" stroke="none"/><circle cx="256" cy="124" r="6" fill="#142335" stroke="none" stroke-width="1"/><text x="240" y="128.76" font-size="14" text-anchor="end" fill="#fff">5V−</text><rect x="246" y="146" width="20" height="20" rx="1" fill="#c3ced4" stroke="none"/><circle cx="256" cy="156" r="6" fill="#142335" stroke="none" stroke-width="1"/><text x="240" y="160.76" font-size="14" text-anchor="end" fill="#fff">5V+</text><rect x="246" y="242" width="20" height="20" rx="1" fill="#c3ced4" stroke="none"/><circle cx="256" cy="252" r="6" fill="#142335" stroke="none" stroke-width="1"/><text x="240" y="256.76" font-size="14" text-anchor="end" fill="#fff">R</text><rect x="246" y="274" width="20" height="20" rx="1" fill="#c3ced4" stroke="none"/><circle cx="256" cy="284" r="6" fill="#142335" stroke="none" stroke-width="1"/><text x="240" y="288.76" font-size="14" text-anchor="end" fill="#fff">G</text><rect x="246" y="306" width="20" height="20" rx="1" fill="#c3ced4" stroke="none"/><circle cx="256" cy="316" r="6" fill="#142335" stroke="none" stroke-width="1"/><text x="240" y="320.76" font-size="14" text-anchor="end" fill="#fff">L</text><text x="34" y="224.42" font-size="13" text-anchor="middle" fill="#fff">OUT</text><rect x="74" y="122" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="78" y="122" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="74" y="151" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="78" y="151" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="130" y="122" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="134" y="122" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="130" y="151" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="134" y="151" width="12" height="8" rx="1" fill="#202731" stroke="none"/><rect x="185" y="140" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="189" y="140" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="74" y="310" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="78" y="310" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="74" y="281" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="78" y="281" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="130" y="310" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="134" y="310" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="130" y="281" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="134" y="281" width="12" height="8" rx="1" fill="#202731" stroke="none"/><rect x="185" y="292" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="189" y="292" width="12" height="8" rx="1" fill="#c3a17c" stroke="none"/><rect x="74" y="182" width="6" height="76" rx="1" fill="#c3ced4" stroke="none"/><rect x="90" y="182" width="6" height="76" rx="1" fill="#c3ced4" stroke="none"/><rect x="106" y="182" width="6" height="76" rx="1" fill="#c3ced4" stroke="none"/><rect x="122" y="182" width="6" height="76" rx="1" fill="#c3ced4" stroke="none"/><rect x="138" y="182" width="6" height="76" rx="1" fill="#c3ced4" stroke="none"/><rect x="154" y="182" width="6" height="76" rx="1" fill="#c3ced4" stroke="none"/><rect x="170" y="182" width="6" height="76" rx="1" fill="#c3ced4" stroke="none"/><rect x="186" y="182" width="6" height="76" rx="1" fill="#c3ced4" stroke="none"/><rect x="68" y="195" width="130" height="50" rx="4" fill="#202731" stroke="none"/><circle cx="78" cy="236" r="3" fill="#59616a" stroke="none" stroke-width="1"/><text x="133" y="225.44" font-size="16" text-anchor="middle" fill="#c3ced4">PAM8403</text><g transform="translate(212 220) rotate(-90)"><text x="0" y="4.42" font-size="13" text-anchor="middle" fill="#fff">HW-104</text></g><circle cx="242" cy="220" r="6" fill="#c3ced4" stroke="none" stroke-width="1"/>
+<circle cx="24" cy="124" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 1 · R− · Right −</title></circle><circle cx="24" cy="156" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 2 · R+ · Right +</title></circle><circle cx="24" cy="284" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 3 · L+ · Left +</title></circle><circle cx="24" cy="316" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 4 · L− · Left −</title></circle><circle cx="256" cy="124" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 5 · 5V− · Supply −</title></circle><circle cx="256" cy="156" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 6 · 5V+ · Supply +</title></circle><circle cx="256" cy="252" r="5.6" fill="#00716d" stroke="#fff" stroke-width="1.25"><title>Pin 7 · R · Right in</title></circle><circle cx="256" cy="284" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 8 · G · Signal GND</title></circle><circle cx="256" cy="316" r="5.6" fill="#00716d" stroke="#fff" stroke-width="1.25"><title>Pin 9 · L · Left in</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">Stereo · 5 V</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">2 bridged speaker outputs</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(535 122)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Speakers</text></g></g><rect x="615" y="152" width="46" height="512" rx="14" fill="#192c40"/><g transform="translate(809 58)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Supply and input</text></g></g><rect x="683" y="88" width="46" height="640" rx="14" fill="#192c40"/><g transform="translate(638 216)" class="contact"><title>Pin 1 · R− · Right −</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">R−</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Right −</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(638 344)" class="contact"><title>Pin 2 · R+ · Right +</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">R+</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Right +</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(638 472)" class="contact"><title>Pin 3 · L+ · Left +</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">L+</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Left +</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(638 600)" class="contact"><title>Pin 4 · L− · Left −</title><path d="M0 0 V0 H-137" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(-137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#a94a08"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">L−</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Left −</text>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text></g></g>
+<g transform="translate(706 152)" class="contact"><title>Pin 5 · 5V− · Supply −</title><path d="M0 0 V0 H137" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#374453"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">5V−</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Supply −</text>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text></g></g>
+<g transform="translate(706 280)" class="contact"><title>Pin 6 · 5V+ · Supply +</title><path d="M0 0 V0 H137" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#b52d40"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">5V+</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Supply +</text>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text></g></g>
+<g transform="translate(706 408)" class="contact"><title>Pin 7 · R · Right in</title><path d="M0 0 V0 H137" stroke="#00716d" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#00716d"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">R</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Right in</text>
+</g></g>
+<circle class="position" r="16" fill="#00716d" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">7</text></g></g>
+<g transform="translate(706 536)" class="contact"><title>Pin 8 · G · Signal GND</title><path d="M0 0 V0 H137" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#374453"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">G</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Signal GND</text>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">8</text></g></g>
+<g transform="translate(706 664)" class="contact"><title>Pin 9 · L · Left in</title><path d="M0 0 V0 H137" stroke="#00716d" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(137 0)"><g class="upright">
+<rect class="signal" x="-95" y="-44" width="190" height="88" rx="8" fill="#00716d"/>
+<text x="0" y="-4" text-anchor="middle" font-size="22" font-weight="600" fill="#fff">L</text><text x="0" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Left in</text>
+</g></g>
+<circle class="position" r="16" fill="#00716d" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">9</text></g></g></g>
+</svg>

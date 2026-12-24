@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="Pololu 5133 N20 gearmotor pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>Pololu 5133 N20 gearmotor pinout</title>
+<desc>With the shaft to the right as drawn, the red M1 wire is at the top and the green encoder ground is at the bottom. The black wire is motor lead M2.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">Pololu 5133 N20 gearmotor</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">OUTPUT SHAFT TO THE RIGHT</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="31" y="165" width="121" height="110" rx="17" fill="#c3ced4" stroke="#20364e"/><rect x="139" y="161" width="87" height="118" rx="6" fill="#bb883e" stroke="#20364e"/><rect x="146" y="172" width="9" height="96" rx="2" fill="#74562c" stroke="none"/><rect x="166" y="172" width="9" height="96" rx="2" fill="#74562c" stroke="none"/><rect x="186" y="172" width="9" height="96" rx="2" fill="#74562c" stroke="none"/><rect x="206" y="172" width="9" height="96" rx="2" fill="#74562c" stroke="none"/><rect x="226" y="207" width="41" height="26" rx="3" fill="#c3ced4" stroke="#20364e"/><rect x="6" y="92" width="85" height="262" rx="10" fill="#14283b" stroke="none"/><rect x="6" y="89" width="85" height="262" rx="10" fill="#137555" stroke="#173143"/><rect x="10" y="93" width="77" height="254" rx="7" fill="none" stroke="#ffffff3b"/><circle cx="21" cy="120" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="21" cy="120" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="33" y="124.08" font-size="12" text-anchor="start" fill="#fff">M1</text><circle cx="21" cy="160" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="21" cy="160" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="33" y="164.08" font-size="12" text-anchor="start" fill="#fff">M2</text><circle cx="21" cy="200" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="21" cy="200" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="33" y="204.08" font-size="12" text-anchor="start" fill="#fff">VCC</text><circle cx="21" cy="240" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="21" cy="240" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="33" y="244.08" font-size="12" text-anchor="start" fill="#fff">A</text><circle cx="21" cy="280" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="21" cy="280" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="33" y="284.08" font-size="12" text-anchor="start" fill="#fff">B</text><circle cx="21" cy="320" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="21" cy="320" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="33" y="324.08" font-size="12" text-anchor="start" fill="#fff">GND</text><rect x="15" y="367" width="19" height="12" rx="3" fill="red" stroke="#20364e"/><text x="41" y="377.08" font-size="12" text-anchor="start" fill="#20364e">6 · M1 · red</text><rect x="15" y="391" width="19" height="12" rx="3" fill="black" stroke="#20364e"/><text x="41" y="401.08" font-size="12" text-anchor="start" fill="#20364e">5 · M2 · black</text><rect x="15" y="415" width="19" height="12" rx="3" fill="blue" stroke="#20364e"/><text x="41" y="425.08" font-size="12" text-anchor="start" fill="#20364e">4 · VCC · blue</text><rect x="151" y="367" width="19" height="12" rx="3" fill="yellow" stroke="#20364e"/><text x="177" y="377.08" font-size="12" text-anchor="start" fill="#20364e">3 · A · yellow</text><rect x="151" y="391" width="19" height="12" rx="3" fill="white" stroke="#20364e"/><text x="177" y="401.08" font-size="12" text-anchor="start" fill="#20364e">2 · B · white</text><rect x="151" y="415" width="19" height="12" rx="3" fill="green" stroke="#20364e"/><text x="177" y="425.08" font-size="12" text-anchor="start" fill="#20364e">1 · GND · green</text>
+<circle cx="21" cy="120" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 6 · M1 · Motor lead</title></circle><circle cx="21" cy="160" r="5.6" fill="#a94a08" stroke="#fff" stroke-width="1.25"><title>Pin 5 · M2 · Motor lead</title></circle><circle cx="21" cy="200" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 4 · VCC · Encoder in</title></circle><circle cx="21" cy="240" r="5.6" fill="#00716d" stroke="#fff" stroke-width="1.25"><title>Pin 3 · A · Channel A</title></circle><circle cx="21" cy="280" r="5.6" fill="#00716d" stroke="#fff" stroke-width="1.25"><title>Pin 2 · B · Channel B</title></circle><circle cx="21" cy="320" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 1 · GND · Return</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">6-pin side connector</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">6 V motor · 12 CPR encoder</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(672 40)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Side connector</text></g></g><rect x="440" y="70" width="46" height="676" rx="14" fill="#192c40"/><g transform="translate(463 126.33333333333331)" class="contact"><title>Pin 6 · M1 · Motor lead</title><path d="M0 0 V0 H247" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(247 0)"><g class="upright">
+<rect class="signal" x="-205" y="-44" width="410" height="88" rx="8" fill="#a94a08"/>
+<text x="-110.7" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">M1</text><text x="82" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Motor lead</text><path d="M-41 -25.52v51.04" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text></g></g>
+<g transform="translate(463 239)" class="contact"><title>Pin 5 · M2 · Motor lead</title><path d="M0 0 V0 H247" stroke="#a94a08" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(247 0)"><g class="upright">
+<rect class="signal" x="-205" y="-44" width="410" height="88" rx="8" fill="#a94a08"/>
+<text x="-110.7" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">M2</text><text x="82" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Motor lead</text><path d="M-41 -25.52v51.04" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#a94a08" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text></g></g>
+<g transform="translate(463 351.6666666666667)" class="contact"><title>Pin 4 · VCC · Encoder in</title><path d="M0 0 V0 H247" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(247 0)"><g class="upright">
+<rect class="signal" x="-205" y="-44" width="410" height="88" rx="8" fill="#b52d40"/>
+<text x="-110.7" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">VCC</text><text x="82" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Encoder in</text><path d="M-41 -25.52v51.04" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text></g></g>
+<g transform="translate(463 464.3333333333333)" class="contact"><title>Pin 3 · A · Channel A</title><path d="M0 0 V0 H247" stroke="#00716d" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(247 0)"><g class="upright">
+<rect class="signal" x="-205" y="-44" width="410" height="88" rx="8" fill="#00716d"/>
+<text x="-110.7" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">A</text><text x="82" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Channel A</text><path d="M-41 -25.52v51.04" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#00716d" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(463 577)" class="contact"><title>Pin 2 · B · Channel B</title><path d="M0 0 V0 H247" stroke="#00716d" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(247 0)"><g class="upright">
+<rect class="signal" x="-205" y="-44" width="410" height="88" rx="8" fill="#00716d"/>
+<text x="-110.7" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">B</text><text x="82" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Channel B</text><path d="M-41 -25.52v51.04" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#00716d" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(463 689.6666666666667)" class="contact"><title>Pin 1 · GND · Return</title><path d="M0 0 V0 H247" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(247 0)"><g class="upright">
+<rect class="signal" x="-205" y="-44" width="410" height="88" rx="8" fill="#374453"/>
+<text x="-110.7" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">GND</text><text x="82" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Return</text><path d="M-41 -25.52v51.04" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text></g></g></g>
+</svg>

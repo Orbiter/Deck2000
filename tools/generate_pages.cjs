@@ -9,6 +9,7 @@ const {publicName,slug} = require('./page_names.cjs');
 const {objectTitle,collectionTitle,wiringTitle} = require('./page_titles.cjs');
 const {collectionDescription,overviewDescription,viewerDescription,wiringDescription} = require('./page_descriptions.cjs');
 const {createSchema,buildInstructions,codeExample} = require('./page_schema.cjs');
+const {publishPinouts} = require('./pinout_pages.cjs');
 const {categories,wiringCategories} = require('./categories.cjs');
 const docs = path.join(__dirname,'../docs');
 const read = file => fs.readFileSync(path.join(docs,file),'utf8');
@@ -24,13 +25,18 @@ const identity = {
     Patreon:'https://www.patreon.com/orbiterlab'
   }
 };
-const {catalog,diagrams,THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath} = vm.runInNewContext([
+const {catalog,diagrams,boardFor,THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath} = vm.runInNewContext([
   ...['lib/three.min','lib/assembly','lib/mechanics','parts/catalog','components/catalog',
     'models/catalog','models/previews','lib/catalog','lib/wiring','lib/wiring-art',
     'lib/wiring-diagrams'].map(file=>read(file+'.js')),
   `({catalog:DeckCatalog.create({files:partCatalog,descriptions:partDescriptions,
     assemblies:modelCatalog,mechanics:mechanicsCatalog,variants:variantCatalog,
     references:helperCatalog,previews:modelPreviews,wiring:DeckWiring}),diagrams:WiringDiagrams,
+    boardFor:(id,spec)=>spec.layout==='channels' ? WiringArt.drawing(spec.name) :
+      id==='motor_n20_encoder' ? WiringArt.accessory('encoder',spec.name,true) :
+      spec.layout==='breakout' ? WiringArt.module(id.replace(/^(electronics|display)_/,''),spec.name,true) :
+      spec.layout==='single' ? WiringArt.module(id.replace(/^electronics_/,''),spec.name) :
+      WiringArt.controller({...DeckWiring.profile(id),pinout:true}),
     THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath:DeckCatalog.resourcePath})`
 ].join('\n'));
 
@@ -139,7 +145,7 @@ function socialFields(page,data) {
     'og:image':url,'og:image:secure_url':url,'og:image:type':type,
     'og:image:width':width,'og:image:height':height,'og:image:alt':alt,
     ...(article && {'article:author':origin+'/'+identity.path,
-      'article:section':page.instructions.wiring ? 'Wiring' : 'Build guides'}),
+      'article:section':page.pinout ? 'Pinouts' : page.instructions.wiring ? 'Wiring' : 'Build guides'}),
     'twitter:card':width>=600 ? 'summary_large_image' : 'summary',
     'twitter:site':handle,'twitter:creator':handle,'twitter:title':page.title,
     'twitter:description':page.description,'twitter:image':url,'twitter:image:alt':alt
@@ -175,6 +181,9 @@ function layout(page,key,content,cards) {
     '<main class="reference" '+(page.viewer || '')+'>{{content}}</main>\n'+
     (dir===identity.path ? '' : '<footer class="site-credit">'+credit(dir)+'</footer>\n')+
     '<script src="lib/reference.js"></script>\n</body>\n</html>\n';
+  if (page.pinout || dir==='pinouts.html') {
+    html = html.replace('</head>','<link rel="stylesheet" href="lib/pinout.css">\n<script defer src="lib/pinout-viewer.js"></script>\n</head>');
+  }
   html = html.replace('{{styles}}','<link rel="stylesheet" href="lib/'+(content?'reference':'editor')+'.css">')
     .replaceAll('{{current}}',current)
     .replaceAll(/(src|href)="(lib\/|models\/|components\/|parts\/|favicon|apple-touch)/g,'$1="'+base+'$2')
@@ -312,11 +321,13 @@ function grid(key) {
   const library = catalog[key], page = sections[key];
   const cards = library.entries.map(({id,description,assembly})=>{
     const {name,short,path,viewer,wiring} = entries[id];
+    const pinout = entries[id].pinout;
+    const pinBadge = pinout ? anchor(pinout.path,'Pinout',' class="open-pinout"') : '';
     const badge = wiring ? anchor(path+'#wiring',wiring.count+' wiring diagrams',' class="open-wiring"') : '';
     return `<article class="static-card"><a class="static-preview" href="${viewer}">
 <img loading="lazy" src="${image(id)}" alt="${escape(name)} 3D model" width="1200" height="1200"></a>
 <a class="static-title" href="${path}"><strong>${escape(key==='parts' ? name : short)}</strong></a>
-<span>${escape(cardSummary(assembly?.model.description || description))}</span>${badge}</article>`;
+<span>${escape(cardSummary(assembly?.model.description || description))}</span>${pinBadge}${badge}</article>`;
   }).join('\n');
   page.picture = image(library.entries[0].id);
   page.schema = schema({...page,items:library.entries.map(({id})=>entries[id])});
@@ -338,6 +349,7 @@ function navigation(id,dir) {
   const {path,viewer,editor} = entries[id];
   const count = connections.get(id)?.length;
   const tabs = [[path,'Overview'],[viewer,'3D Model']];
+  if (entries[id].pinout) tabs.push([entries[id].pinout.path,'Pinout']);
   if (count) tabs.push([path+'#wiring','Wiring Diagrams ('+count+')']);
   if (guides[id]) tabs.push([guideFile(id),'Build Guide']);
   if (editor) tabs.push([editor,'Edit Model']);
@@ -472,6 +484,10 @@ ${paragraphs(chunks.shift())}</div></div>`;
   if (model) content += group('Build resources',resources)+materialList(dir,bill);
   content += group('Related designs and components',[...related].map(other=>entryLink(dir,other)));
   content += group('Used in',[...(usage.get(id)||[])].map(other=>entryLink(dir,other)));
+  const pinout = entries[id].pinout;
+  if (pinout) content += `<section class="pinout-feature"><h2>Pinout</h2>
+<a class="still" href="${prefix(dir)+pinout.path}"><img src="${prefix(dir)+pinout.diagram}" alt="${escape(name)} pinout"></a>
+<p>${link(dir,pinout.path,'Explore the interactive pinout →')} · ${link(dir,'pinouts.html','All pinouts')}</p></section>`;
   if (wiring) {
     content += wiringChoices(item,dir);
     const reasons = unsupported.get(id);
@@ -809,6 +825,7 @@ for (const host of hosts) {
   }
 }
 for (const item of electronics) previewOptions(item);
+publishPinouts({entries,boardFor,article,navigation,output,image,escape,link,anchor});
 publishCollections();
 for (const data of pairPages.values()) wiringGuide(data);
 wiringIndex();
@@ -876,6 +893,8 @@ function sitemapEntry(dir) {
   // The interactive diagrams are inline SVGs. Give crawlers the same standalone
   // drawings that the guide offers for download, including all later steps.
   for (const picture of pairPages.get(dir)?.pictures || []) images.add(origin+'/'+picture.path);
+  for (const [,src] of output.get(dir).matchAll(/<a href="([^"]+\.svg)"[^>]*\bdownload\b/g))
+    images.add(new URL(src,url).href);
   if (images.size>1000) throw Error('Too many sitemap images for '+dir);
   const tags = [...images].map(src=>'    <image:image><image:loc>'+escape(src)+'</image:loc></image:image>');
   return ['  <url><loc>'+escape(url)+'</loc>',...tags,'  </url>'].join('\n');
@@ -905,6 +924,7 @@ function update(file,value) {
 for (const file of fs.readdirSync(docs,{recursive:true})) {
   if (output.has(file)) continue;
   if ((file.endsWith('.html') && read(file).includes(generated)) ||
+      (/^pinouts\/diagrams\/[a-z0-9-]+\.svg$/.test(file) && read(file).includes('class="pin-map"')) ||
       /^wiring\/diagrams\/[a-z0-9-]+-[a-f0-9]{16}\.svg$/.test(file)) update(file,null);
 }
 for (const [file,value] of output) update(file,value);

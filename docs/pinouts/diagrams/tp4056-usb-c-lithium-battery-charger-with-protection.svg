@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="TP4056 USB-C charger pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>TP4056 USB-C charger pinout</title>
+<desc>USB-C sits between the two input pads. At the opposite end, B− and B+ are the inner pair. The two outer pads are the load outputs on this protected variant.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">TP4056 USB-C charger</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">COMPONENT SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="38" y="65" width="204" height="316" rx="10" fill="#14283b" stroke="none"/><rect x="38" y="62" width="204" height="316" rx="10" fill="#135da4" stroke="#173143"/><rect x="42" y="66" width="196" height="308" rx="7" fill="none" stroke="#ffffff3b"/><rect x="113" y="49" width="54" height="34" rx="3" fill="#c3ced4" stroke="#596976"/><rect x="116" y="50" width="48" height="32" rx="1" fill="#e1e7eb" stroke="none"/><rect x="125.12" y="59.88" width="6" height="10.88" rx="1" fill="#75838d" stroke="none"/><rect x="148.88" y="59.88" width="6" height="10.88" rx="1" fill="#75838d" stroke="none"/><rect x="99" y="151.625" width="82" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="99" y="166.875" width="82" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="99" y="182.125" width="82" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="99" y="197.375" width="82" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="105" y="146" width="70" height="61" rx="3" fill="#202731" stroke="#101722"/><circle cx="111" cy="152" r="2.4" fill="#59616a" stroke="none" stroke-width="1"/><text x="140" y="180.24" font-size="11" text-anchor="middle" fill="#c7cdd5">4056</text><circle cx="65" cy="80" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="65" cy="80" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="65" y="100.4" font-size="10" text-anchor="middle" fill="#fff">IN−</text><circle cx="215" cy="80" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="215" cy="80" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="215" y="100.4" font-size="10" text-anchor="middle" fill="#fff">IN+</text><rect x="71" y="108" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="75" y="108" width="12" height="8" rx="1" fill="#fe5359" stroke="none"/><rect x="193" y="108" width="20" height="8" rx="1" fill="#c3ced4" stroke="none"/><rect x="197" y="108" width="12" height="8" rx="1" fill="#74df99" stroke="none"/><rect x="111" y="247.125" width="58" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="111" y="257.375" width="58" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="111" y="267.625" width="58" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="111" y="277.875" width="58" height="4" rx="1" fill="#c3ced4" stroke="none"/><rect x="117" y="244" width="46" height="41" rx="3" fill="#202731" stroke="#101722"/><circle cx="123" cy="250" r="2.4" fill="#59616a" stroke="none" stroke-width="1"/><circle cx="65" cy="356" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="65" cy="356" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="65" y="336.74" font-size="11" text-anchor="middle" fill="#fff">OUT−</text><circle cx="115" cy="356" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="115" cy="356" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="115" y="336.74" font-size="11" text-anchor="middle" fill="#fff">B−</text><circle cx="165" cy="356" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="165" cy="356" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="165" y="336.74" font-size="11" text-anchor="middle" fill="#fff">B+</text><circle cx="215" cy="356" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="215" cy="356" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="215" y="336.74" font-size="11" text-anchor="middle" fill="#fff">OUT+</text>
+<circle cx="65" cy="80" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 1 · IN− · Input −</title></circle><circle cx="215" cy="80" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 2 · IN+ · Input +</title></circle><circle cx="65" cy="356" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin 3 · OUT− · Load −</title></circle><circle cx="115" cy="356" r="5.6" fill="#784185" stroke="#fff" stroke-width="1.25"><title>Pin 4 · B− · Pack −</title></circle><circle cx="165" cy="356" r="5.6" fill="#784185" stroke="#fff" stroke-width="1.25"><title>Pin 5 · B+ · Pack +</title></circle><circle cx="215" cy="356" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin 6 · OUT+ · Load +</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">1S · six pads</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">Check protection circuitry</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(672 27)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Charge input</text></g></g><rect x="488" y="53" width="92" height="42" rx="9" fill="#192c40"/><g transform="translate(672 733)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">Pack and load</text></g></g><rect x="436" y="665" width="196" height="42" rx="9" fill="#192c40"/><g transform="translate(508 74)" class="contact"><title>Pin 1 · IN− · Input −</title><path d="M0 0 V168 H295" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(295 168)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#b52d40"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">IN−</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Input −</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(560 74)" class="contact"><title>Pin 2 · IN+ · Input +</title><path d="M0 0 V80 H243" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(243 80)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#b52d40"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">IN+</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Input +</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(456 686)" class="contact"><title>Pin 3 · OUT− · Load −</title><path d="M0 0 V-347.5 H347" stroke="#1464be" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(347 -347.5)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#1464be"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">OUT−</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Load −</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#1464be" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(508 686)" class="contact"><title>Pin 4 · B− · Pack −</title><path d="M0 0 V-258.5 H295" stroke="#784185" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(295 -258.5)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#784185"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">B−</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Pack −</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#784185" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text></g></g>
+<g transform="translate(560 686)" class="contact"><title>Pin 5 · B+ · Pack +</title><path d="M0 0 V-169.5 H243" stroke="#784185" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(243 -169.5)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#784185"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">B+</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Pack +</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#784185" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text></g></g>
+<g transform="translate(612 686)" class="contact"><title>Pin 6 · OUT+ · Load +</title><path d="M0 0 V-80.5 H191" stroke="#1464be" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(191 -80.5)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#1464be"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">OUT+</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Load +</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#1464be" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text></g></g></g>
+</svg>

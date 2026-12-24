@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="ST7789 1.3″ IPS display pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>ST7789 1.3″ IPS display pinout</title>
+<desc>ZJY-IPS130-V2.0 with seven pins above the screen. SCL and SDA carry SPI clock and data. Chip select is permanently active on this board.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">ST7789 1.3″ IPS display</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">COMPONENT SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="6" y="45" width="268" height="376" rx="10" fill="#14283b" stroke="none"/><rect x="6" y="42" width="268" height="376" rx="10" fill="#086089" stroke="#173143"/><rect x="10" y="46" width="260" height="368" rx="7" fill="none" stroke="#ffffff3b"/><circle cx="29" cy="66" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="29" cy="374" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="251" cy="66" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><circle cx="251" cy="374" r="10" fill="#f8fafc" stroke="#efbc58" stroke-width="3"/><rect x="48" y="50" width="16" height="16" rx="1" fill="#efbc58" stroke="none"/><circle cx="56" cy="58" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="56" cy="58" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="56" y="82.74" font-size="11" text-anchor="middle" fill="#fff">GND</text><circle cx="84" cy="58" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="84" cy="58" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="84" y="82.74" font-size="11" text-anchor="middle" fill="#fff">VCC</text><circle cx="112" cy="58" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="112" cy="58" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="112" y="82.74" font-size="11" text-anchor="middle" fill="#fff">SCL</text><circle cx="140" cy="58" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="140" cy="58" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="140" y="82.74" font-size="11" text-anchor="middle" fill="#fff">SDA</text><circle cx="168" cy="58" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="168" cy="58" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="168" y="82.74" font-size="11" text-anchor="middle" fill="#fff">RES</text><circle cx="196" cy="58" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="196" cy="58" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="196" y="82.74" font-size="11" text-anchor="middle" fill="#fff">DC</text><circle cx="224" cy="58" r="6" fill="#efbc58" stroke="none" stroke-width="1"/><circle cx="224" cy="58" r="3.4799999999999995" fill="#142335" stroke="none" stroke-width="1"/><text x="224" y="82.74" font-size="11" text-anchor="middle" fill="#fff">BLK</text><rect x="11" y="89" width="258" height="269" rx="4" fill="#c3ced4" stroke="none"/><rect x="14" y="92" width="252" height="263" rx="3" fill="#202731" stroke="none"/><rect x="26" y="102" width="76" height="228" rx="0" fill="#f32f4a" stroke="none"/><rect x="102" y="102" width="76" height="228" rx="0" fill="#19cc7a" stroke="none"/><rect x="178" y="102" width="76" height="228" rx="0" fill="#1973ef" stroke="none"/><text x="140" y="347.1" font-size="15" text-anchor="middle" fill="#fff">ST7789</text><text x="140" y="399.44" font-size="16" text-anchor="middle" fill="#fff">IPS 240 × 240</text>
+<circle cx="56" cy="58" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 1 · GND · Ground</title></circle><circle cx="84" cy="58" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 2 · VCC · 3.3 V in</title></circle><circle cx="112" cy="58" r="5.6" fill="#aa4b09" stroke="#fff" stroke-width="1.25"><title>Pin 3 · SCL · Clock</title></circle><circle cx="140" cy="58" r="5.6" fill="#aa4b09" stroke="#fff" stroke-width="1.25"><title>Pin 4 · SDA · Data in</title></circle><circle cx="168" cy="58" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin 5 · RES · Reset</title></circle><circle cx="196" cy="58" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin 6 · DC · Data select</title></circle><circle cx="224" cy="58" r="5.6" fill="#9b3365" stroke="#fff" stroke-width="1.25"><title>Pin 7 · BLK · Backlight</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">240 × 240 SPI</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">ZJY-IPS130-V2.0</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(672 27)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">7-pin header</text></g></g><rect x="401.5" y="53" width="265" height="42" rx="9" fill="#192c40"/><g transform="translate(421.5 74)" class="contact"><title>Pin 1 · GND · Ground</title><path d="M0 0 V635.8571428571429 H381.5" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(381.5 635.8571428571429)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#374453"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">GND</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Ground</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(459 74)" class="contact"><title>Pin 2 · VCC · 3.3 V in</title><path d="M0 0 V543.5714285714287 H344" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(344 543.5714285714287)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#b52d40"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">VCC</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">3.3 V in</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(496.5 74)" class="contact"><title>Pin 3 · SCL · Clock</title><path d="M0 0 V451.28571428571433 H306.5" stroke="#aa4b09" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(306.5 451.28571428571433)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#aa4b09"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">SCL</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Clock</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#aa4b09" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text></g></g>
+<g transform="translate(534 74)" class="contact"><title>Pin 4 · SDA · Data in</title><path d="M0 0 V359 H269" stroke="#aa4b09" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(269 359)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#aa4b09"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">SDA</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Data in</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#aa4b09" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text></g></g>
+<g transform="translate(571.5 74)" class="contact"><title>Pin 5 · RES · Reset</title><path d="M0 0 V266.7142857142857 H231.5" stroke="#9b3365" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(231.5 266.7142857142857)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#9b3365"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">RES</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Reset</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#9b3365" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text></g></g>
+<g transform="translate(609 74)" class="contact"><title>Pin 6 · DC · Data select</title><path d="M0 0 V174.42857142857144 H194" stroke="#9b3365" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(194 174.42857142857144)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#9b3365"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">DC</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Data select</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#9b3365" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text></g></g>
+<g transform="translate(646.5 74)" class="contact"><title>Pin 7 · BLK · Backlight</title><path d="M0 0 V82.14285714285714 H156.5" stroke="#9b3365" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(156.5 82.14285714285714)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#9b3365"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">BLK</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Backlight</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#9b3365" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">7</text></g></g></g>
+</svg>
