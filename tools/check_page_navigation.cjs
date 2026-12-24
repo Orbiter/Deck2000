@@ -106,6 +106,14 @@ async function check(browser,offline,javaScriptEnabled=true) {
     await page.waitForURL(url(key+'.html'));
     await current(key).waitFor();
     assert.equal(page.url(),url(key+'.html'));
+    // History navigation must leave the same sharing tags as a fresh visit.
+    const head = fs.readFileSync(path.join(docs,key+'.html'),'utf8').split('</head>')[0];
+    const [live,expected] = await page.evaluate(html=>{
+      const fields = doc=>[...doc.querySelectorAll('meta[property^="og:"],meta[name^="twitter:"]')]
+        .map(tag=>[tag.getAttribute('property') || tag.name,tag.content]);
+      return [fields(document),fields(new DOMParser().parseFromString(html,'text/html'))];
+    },head);
+    assert.deepEqual(live,expected,key+' social metadata');
   };
   async function openHome(entry) {
     await page.goto(url(entry));
@@ -123,6 +131,17 @@ async function check(browser,offline,javaScriptEnabled=true) {
     }
   }
   await openHome('');
+  const notice = page.locator('.library-intro a[href="impressum.html"]');
+  assert.ok(await notice.isVisible());
+  assert.equal(await menu.locator('header a[href$="impressum.html"]').count(),0);
+  await notice.click();
+  await page.waitForURL(url('impressum.html'));
+  assert.equal(await page.locator('h1').innerText(),'Impressum');
+  assert.match(await page.locator('#michael-christen').innerText(),/Michael Christen/);
+  const github = page.locator('main .github-link');
+  assert.equal(await github.getAttribute('href'),'https://github.com/Orbiter/Deck2000');
+  assert.ok((await github.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).includes(url('img/github.svg')));
+  await section('models');
   if (!javaScriptEnabled) {
     await page.locator('[data-intro=models] a[href="models/robot-rovers.html"]').click();
     await page.locator('.collection-card h2 a[href$="rat-01-modular-robot-rover.html"]').click();
@@ -351,6 +370,11 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.locator('.schematics svg:visible').waitFor();
   assert.match(await page.locator('table').first().innerText(),/D9/);
   assert.equal(page.url(),url('wiring/arduino-nano-v3-to-sg90-servo.html'));
+  await page.goto(url('wiring/arduino-nano-v3-to-sg90-servo.html#diagram-2'));
+  await page.locator('#diagram-2:visible').waitFor();
+  assert.equal(await page.locator('.sheet-tools select').inputValue(),'1');
+  await page.goto(url('wiring/arduino-nano-v3-to-sg90-servo.html#diagram-1'));
+  await page.locator('#diagram-1:visible').waitFor();
   await page.locator('.resources a[href$="arduino-a000005-nano-v3-atmega328p.html"]').click();
   await page.locator('#wiring a[href$="arduino-nano-v3-to-sg90-servo.html"]').click();
   assert.equal(page.url(),url('wiring/arduino-nano-v3-to-sg90-servo.html'));

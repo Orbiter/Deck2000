@@ -3,6 +3,7 @@
 // One header for the grids, detail pages, viewers, editors and wiring guides.
 // The generator also renders it once for browsers with scripting disabled.
 const DeckHeader = (() => {
+  const repository = 'https://github.com/Orbiter/Deck2000';
   const paths = {
     models:'models.html', parts:'parts.html', construction:'construction.html',
     electronics:'electronics.html', wiring:'wiring.html'
@@ -53,13 +54,13 @@ const DeckHeader = (() => {
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/></svg>
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
       </button>
-      <a class="github-link" href="https://github.com/Orbiter/Deck2000" target="_blank" rel="noopener" aria-label="Deck2000 on GitHub"><svg class="github" viewBox="0 0 24 24"><path d="M12 .4a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.24c-3.35.73-4.05-1.42-4.05-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.75.09-.73.09-.73 1.21.08 1.84 1.24 1.84 1.24 1.07 1.85 2.82 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.4 1.24-3.25-.12-.3-.54-1.53.12-3.2 0 0 1.01-.32 3.3 1.24a11.33 11.33 0 0 1 6 0c2.29-1.56 3.3-1.24 3.3-1.24.66 1.67.24 2.9.12 3.2a4.67 4.67 0 0 1 1.24 3.25c0 4.63-2.81 5.65-5.48 5.95.43.37.82 1.11.82 2.24v3.3c0 .32.22.69.83.57A12 12 0 0 0 12 .4Z"/></svg></a>
+      <a class="github-link" href="${repository}" target="_blank" rel="noopener" aria-label="Deck2000 on GitHub"></a>
     </div>
   </div>`;
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {paths,markup};
+    module.exports = {paths,markup,repository};
     return;
   }
 

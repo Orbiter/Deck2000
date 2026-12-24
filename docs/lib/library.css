@@ -60,7 +60,15 @@ header .wrap { display:grid; grid-template-columns:1fr auto 1fr; align-items:cen
 #theme[aria-pressed=false] .sun,#theme[aria-pressed=true] .moon { background:var(--yellow); color:#191c20 }
 .head-actions a { color:#eeeff1 }
 .head-actions a:hover { color:var(--yellow) }
-.head-actions svg.github { width:24px; height:24px; stroke:none; fill:currentColor }
+.github-link::before {
+  content:""; display:inline-block; width:24px; height:24px;
+  background:center / contain no-repeat url("../img/github.svg");
+}
+.head-actions .github-link::before,[data-theme="dark"] .github-link::before { filter:invert(1) }
+.head-actions .github-link:hover { opacity:.8 }
+.site-credit { color:var(--secondary); font-size:14px; margin-top:10px }
+.site-credit a { color:inherit; text-decoration:underline; text-underline-offset:3px }
+footer.site-credit { padding:18px 16px; border-top:1px solid var(--border); text-align:center }
 .tools { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px 18px; margin:26px 0 22px }
 .tools .filters { grid-area:1/2 }
 .library-intro { grid-column:1/-1; color:var(--secondary); line-height:1.5 }

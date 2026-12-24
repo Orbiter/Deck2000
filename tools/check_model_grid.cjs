@@ -5,9 +5,60 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
 
+// Exercise the real offline entry at phone width. Report local lab timings
+// without turning machine-specific time thresholds into correctness checks.
+async function checkMobile(browser) {
+  const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,
+    hasTouch:true,deviceScaleFactor:3,reducedMotion:'reduce'});
+  const requests = [], errors = [];
+  page.on('request',req=>requests.push(req.url()));
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(()=>{
+    window.gridMetrics = {layoutShift:0,longTasks:0};
+    for (const type of ['largest-contentful-paint','layout-shift','longtask']) {
+      if (!PerformanceObserver.supportedEntryTypes.includes(type)) continue;
+      new PerformanceObserver(list=>{
+        for (const entry of list.getEntries()) {
+          if (type==='largest-contentful-paint') window.gridMetrics.lcp = Math.round(entry.startTime);
+          if (type==='layout-shift' && !entry.hadRecentInput) window.gridMetrics.layoutShift += entry.value;
+          if (type==='longtask') window.gridMetrics.longTasks++;
+        }
+      }).observe({type,buffered:true});
+    }
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function(source,...args) {
+      const result = draw.call(this,source,...args);
+      if (source instanceof HTMLImageElement) this.canvas.dataset.still = 'true';
+      return result;
+    };
+  });
+  const root = pathToFileURL(path.resolve(__dirname,'../docs')+'/');
+  for (const key of ['models','parts','construction','electronics']) {
+    requests.length = 0;
+    await page.goto(new URL(key==='models'?'index.html':key+'.html',root).href);
+    await page.waitForURL(new URL(key+'.html',root).href);
+    const cards = page.locator('#list article:not([hidden])');
+    await cards.first().locator('canvas[data-still]').waitFor();
+    const stats = await page.evaluate(async ()=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return {...window.gridMetrics,firstPaint:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+        stills:document.querySelectorAll('#list canvas[data-still]').length};
+    });
+    console.log(key+' mobile startup',stats);
+    assert.ok(stats.stills < await cards.count(),key+' should skip distant previews');
+    assert.equal(await page.locator('#list .parts-list').count(),0);
+    await cards.last().scrollIntoViewIfNeeded();
+    await cards.last().locator('canvas[data-still]').waitFor();
+    assert.deepEqual(requests.filter(src=>/\/mesh-|\/models\/previews\.js|\/lib\/(editor|wiring|mounts)\.js/.test(src)),[]);
+    assert.deepEqual(errors,[]);
+  }
+  await page.close();
+}
+
 async function check() {
   const browser = await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
   try {
+    await checkMobile(browser);
     const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
     const errors = [], bundles = [];
     page.on('pageerror',e=>errors.push(e.message));

@@ -136,17 +136,7 @@ const DeckViewer = (() => {
       for (const mesh of meshes) mesh.userData.instanceId = instance.id;
       return {group, edges, meshes};
     }
-    // Thumbnail orientation only. Assembly instances keep the source axes.
-    const tolerance = .005;
-    if (preview.previewRotation) {
-      placeInstance(group,{id:'preview', rotation:preview.previewRotation, position:[0,0,0]});
-    } else if (size.z > Math.min(size.x,size.y) + tolerance) {
-      if (size.x + tolerance < size.y) group.rotation.y = Math.PI/2;
-      else group.rotation.x = -Math.PI/2;
-    }
-    const extent = new T.Box3().setFromObject(group).getSize(new T.Vector3());
-    const longY = extent.y + tolerance >= extent.x;
-    const initial = preview.initial || {angle:longY ? -.59 : -Math.PI/2-.59, elevation:.59, zoom:1};
+    const {extent,initial} = partPreviewPose(group,size,preview);
     return {group, extent, initial, material, edges, meshes, layered:preview.showFinish};
   }
 
@@ -165,7 +155,7 @@ const DeckViewer = (() => {
   function render(view) {
     const {canvas, model, state} = view;
     if (!model || !view.visible || !canvas.clientWidth || (model.image && !model.image.naturalWidth)) return;
-    const ratio = Math.min(2.5, Math.max(1.5, devicePixelRatio));
+    const ratio = Math.min(model.image ? 2 : 2.5, Math.max(1.5, devicePixelRatio));
     const w = Math.round(canvas.clientWidth*ratio), h = Math.round(canvas.clientHeight*ratio);
     const {extent, initial, group, material, edges} = model;
     const {angle, elevation, zoom} = state;
@@ -370,7 +360,6 @@ const DeckViewer = (() => {
     };
     canvas.onpointerdown = e => {
       if (view.session) return;
-      if (e.pointerType === 'mouse') activate(view);
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId,e);
     };
@@ -422,7 +411,7 @@ const DeckViewer = (() => {
   async function build(file, format, onComment) {
     if (!file.layers) {
       const data = format === 'obj' ? await file.blob.text() : await file.blob.arrayBuffer();
-      if (file.editable) onComment(file, data);
+      if (file.editable && !file.preview) onComment(file, data);
       const mesh = format === 'obj' ? new T.OBJLoader().parse(data) : new T.Mesh(new T.STLLoader().parse(data));
       return meshFor(mesh, format, undefined, file);
     }
@@ -431,7 +420,7 @@ const DeckViewer = (() => {
     const model = assemble(pieces);
     if (file.layers.length === 1 && file.layers[0].instance.fastener) {
       model.fastener = true;
-      model.initial.zoom = 1.28;
+      model.initial = componentPreviewPose(true);
     }
     if (file.json?.id === 'chick') {
       model.initial = {angle:-1.30,elevation:.12,zoom:1.16};
@@ -461,7 +450,7 @@ const DeckViewer = (() => {
     const model = {group, edges, meshes, layered:true};
     fit(model);
     const {extent} = model;
-    let initial = {angle:-1.2,elevation:1.05,zoom:1.12};
+    let initial = componentPreviewPose(false);
     if (pieces.length > 1) {
       // Shallow panels are most useful with their front face in view.
       if (extent.z < .24*Math.min(extent.x,extent.y)) {
@@ -682,9 +671,13 @@ const DeckViewer = (() => {
       const view = views.get(entry.target);
       view.visible = entry.isIntersecting;
       if (view.visible) load(view);
-      else view.canvas.width = view.canvas.height = 1;
+      else {
+        view.canvas.width = view.canvas.height = 1;
+        // Release decoded stills after scrolling past them. Keep live poses.
+        if (view.model?.image && !view.file.loading) view.model = null;
+      }
     }
-  },{rootMargin:'450px 0px'});
+  },{rootMargin:'220px 0px'});
 
   // Only preview nodes move. The draft, model JSON and cached source meshes
   // always use assembled placements. Take a fresh baseline on each mode change.
@@ -854,9 +847,11 @@ const DeckViewer = (() => {
   // camera when it becomes interactive, including inputs during the load.
   function showPreview(view,file) {
     if (view.model?.image) return redraw(view);
-    const {initial,extent,image:src} = file.preview;
+    const {initial,extent,image:src,rotation} = file.preview;
     const image = new Image();
+    image.decoding = 'async';
     const model = {initial,extent:new T.Vector3(...extent),group:new T.Group(),image};
+    if (rotation) model.group.quaternion.fromArray(rotation);
     view.model = model;
     view.state = {...initial};
     image.onload = () => { if (view.model === model) redraw(view); };
@@ -901,10 +896,10 @@ const DeckViewer = (() => {
     try {
       if (file.preview && !file.loading && !live && !view.session) {
         showPreview(view,file);
-        file.blob ??= await DeckCatalog.read(file);
-        if (view.file !== file) return;
-        view.download.disabled = false;
-        if (!panel.closest('.expanded')) return;
+        if (!panel.closest('.expanded')) {
+          view.download.disabled = false;
+          return;
+        }
       }
       file.loading ??= (async () => {
         file.blob ??= await DeckCatalog.read(file);
@@ -944,7 +939,19 @@ const DeckViewer = (() => {
     for (const button of [view.drive,view.walls]) {
       if (button) button.onclick = () => showMount(view,button.getAttribute('aria-pressed') === 'true' ? null : button);
     }
-    download.onclick = () => onDownload(view.file);
+    download.onclick = async () => {
+      const file = view.file;
+      download.disabled = true;
+      try {
+        file.blob ??= await DeckCatalog.read(file);
+        onDownload(file);
+      } catch (error) {
+        panel.querySelector('.warning').textContent = 'Could not download '+file.name+'.';
+        console.error(error);
+      } finally {
+        if (view.file === file) download.disabled = false;
+      }
+    };
     views.set(panel,view);
     resize.observe(panel);
     observer.observe(panel);

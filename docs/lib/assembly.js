@@ -10,6 +10,26 @@ function preparePart(mesh, instance) {
   return {group, size:box.getSize(new THREE.Vector3())};
 }
 
+// Shared by the live viewer and the static grid camera data. Rotate only
+// the preview, never the source axes used for dimensions and placement.
+function partPreviewPose(group,size,preview) {
+  const tolerance = .005;
+  if (preview.previewRotation) {
+    placeInstance(group,{id:'preview', rotation:preview.previewRotation, position:[0,0,0]});
+  } else if (size.z > Math.min(size.x,size.y) + tolerance) {
+    if (size.x + tolerance < size.y) group.rotation.y = Math.PI/2;
+    else group.rotation.x = -Math.PI/2;
+  }
+  const extent = new THREE.Box3().setFromObject(group).getSize(new THREE.Vector3());
+  const longY = extent.y + tolerance >= extent.x;
+  const initial = preview.initial || {angle:longY ? -.59 : -Math.PI/2-.59, elevation:.59, zoom:1};
+  return {extent,initial};
+}
+
+function componentPreviewPose(fastener) {
+  return {angle:-1.2,elevation:1.05,zoom:fastener ? 1.28 : 1.12};
+}
+
 function placeInstance(group, instance) {
   group.name = instance.id;
   group.position.fromArray(instance.position);

@@ -24,6 +24,7 @@
       <p data-intro="parts" hidden>Download individual parts designed by Deck2000. Use STL files for 3D printing and OBJ files for modeling.{{topics-parts}}</p>
       <p data-intro="construction" hidden>These 3D models represent hardware sold by third-party suppliers. Deck2000 does not sell the physical components.{{topics-construction}}</p>
       <p data-intro="electronics" hidden>These 3D models represent electronics sold by third-party suppliers. Deck2000 does not sell the physical components. Browse <a href="{{wiring}}">wiring diagrams</a>.{{topics-electronics}}</p>
+      <p class="site-credit">{{credit}}</p>
     </div>
     <div class="filters">
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search models…" aria-label="Search models"><kbd>/</kbd></label>
@@ -433,46 +434,37 @@
     </div>
   </article>
 </template>
-<script src="lib/pages.js"></script>
-<script src="lib/three.min.js"></script>
-<script src="lib/assembly.js"></script>
-<script src="lib/mechanics.js"></script>
-<script src="lib/mounts.js"></script>
-<script src="parts/catalog.js"></script>
-<script src="components/catalog.js"></script>
-<script src="models/catalog.js"></script>
-<script src="models/previews.js"></script>
-<script src="lib/wiring.js"></script>
-<script src="lib/catalog.js"></script>
-<script src="lib/navigation.js"></script>
-<script src="lib/handles.js"></script>
-<script src="lib/editor-controls.js"></script>
-<script src="models/rat01/motion.js"></script>
-<script src="models/chick/motion.js"></script>
-<script src="models/robot-stride/motion.js"></script>
-<script src="models/robot-duo/motion.js"></script>
-<script src="models/robot-twin-gripper/motion.js"></script>
-<script src="models/feetech-st3215/motion.js"></script>
-<script src="lib/viewer.js"></script>
-<script src="lib/mount-tools.js"></script>
-<script src="lib/joint-tools.js"></script>
-<script src="lib/load-test.js"></script>
-<script src="lib/lift-tools.js"></script>
-<script src="lib/layout.js"></script>
-<script src="lib/layout-tools.js"></script>
-<script src="lib/editor.js"></script>
-<script src="lib/library.js"></script>
+<script defer src="lib/pages.js"></script>
+<script defer src="lib/three.min.js"></script>
+<script defer src="lib/assembly.js"></script>
+<script defer src="lib/mechanics.js"></script>
+<script defer src="parts/catalog.js"></script>
+<script defer src="components/catalog.js"></script>
+<script defer src="models/catalog.js"></script>
+<script defer src="lib/catalog.js"></script>
+<script defer src="lib/navigation.js"></script>
+<script defer src="lib/editor-controls.js"></script>
+<script defer src="models/rat01/motion.js"></script>
+<script defer src="models/chick/motion.js"></script>
+<script defer src="models/robot-stride/motion.js"></script>
+<script defer src="models/robot-duo/motion.js"></script>
+<script defer src="models/robot-twin-gripper/motion.js"></script>
+<script defer src="models/feetech-st3215/motion.js"></script>
+<script defer src="lib/viewer.js"></script>
+<script defer src="lib/library.js"></script>
 <script>
-mountLibrary(DeckCatalog.create({
-  mechanics:typeof mechanicsCatalog === 'undefined' ? undefined : mechanicsCatalog,
-  files:typeof partCatalog === 'undefined' ? undefined : partCatalog,
-  descriptions:typeof partDescriptions === 'undefined' ? undefined : partDescriptions,
-  wiring:DeckWiring,
-  previews:typeof modelPreviews === 'undefined' ? undefined : modelPreviews,
-  assemblies:typeof modelCatalog === 'undefined' ? undefined : modelCatalog,
-  variants:typeof variantCatalog === 'undefined' ? undefined : variantCatalog,
-  references:typeof helperCatalog === 'undefined' ? undefined : helperCatalog
-}));
+document.addEventListener('DOMContentLoaded',()=>{
+  mountLibrary(DeckCatalog.create({
+    mechanics:typeof mechanicsCatalog === 'undefined' ? undefined : mechanicsCatalog,
+    files:typeof partCatalog === 'undefined' ? undefined : partCatalog,
+    descriptions:typeof partDescriptions === 'undefined' ? undefined : partDescriptions,
+    wiring:{profile:id=>DeckPages.entries[id]?.wiring},
+    previews:DeckPages.previews,
+    assemblies:typeof modelCatalog === 'undefined' ? undefined : modelCatalog,
+    variants:typeof variantCatalog === 'undefined' ? undefined : variantCatalog,
+    references:typeof helperCatalog === 'undefined' ? undefined : helperCatalog
+  }));
+},{once:true});
 </script>
 </body>
 </html>

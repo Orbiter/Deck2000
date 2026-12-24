@@ -245,6 +245,13 @@ function mountLibrary(catalogs) {
     '#9864ff':'Violet', '#d2ff17':'Lime', '#ff2951':'Pink', '#53617a':'Slate'
   };
 
+  function addPartsButton(el,bill) {
+    const open = add(el.querySelector('.model-actions'),'button',
+      'Parts list · '+bill.count+(bill.parts.some(row=>row.decor) ? ' total' : bill.count===1 ? ' part' : ' parts'),
+      'btn show-parts');
+    open.onclick = () => location.assign(el.querySelector('h2 .open').href+'#bill-of-materials');
+  }
+
   function addPartsList(el, bill) {
     const rows = new Map();
     const info = el.querySelector('.info');
@@ -317,11 +324,6 @@ function mountLibrary(catalogs) {
       heading.hidden = list.hidden = !count;
       heading.querySelector('span').textContent = count;
     }
-    const open = document.createElement('button');
-    open.className = 'btn show-parts';
-    open.textContent = 'Parts list · ' + total;
-    open.onclick = () => location.assign(el.querySelector('h2 .open').href+'#bill-of-materials');
-    info.querySelector('.model-actions').append(open);
     info.append(section);
     let current;
     return id => {
@@ -389,8 +391,9 @@ function mountLibrary(catalogs) {
       el.querySelector('.size').textContent = row.item.spec;
       el.querySelector('.comment').textContent = row.item.description;
       el.querySelector('.show-parts').remove();
-      el.querySelector('.parts-list').remove();
-      row.highlight = addPartsList(el,row.item.bill);
+      addPartsButton(el,row.item.bill);
+      el.querySelector('.parts-list')?.remove();
+      row.highlight = expanded === row ? addPartsList(el,row.item.bill) : null;
       view.select(file,'json');
     };
     row.blank = false;
@@ -529,11 +532,19 @@ function mountLibrary(catalogs) {
     copy.onclick = copyLink;
     panel.append(copy);
     const view = DeckViewer.create(panel, (file,text) => setupComment(el,file,text), download, animation);
+    // Part descriptions are the OBJ's first comment. Read the actual bytes
+    // only when the user saves, downloads or manipulates the geometry.
+    const obj = item.files.obj;
+    if (obj?.editable && obj.preview) {
+      const edit = el.querySelector('.edit');
+      edit.disabled = false;
+      edit.onclick = () => setupComment(el,obj,'# '+obj.comment,true);
+    }
     const row = {el, item, view};
     const insert = el.querySelector('.insert-item');
     insert.setAttribute('aria-label','Add ' + name);
     insert.onclick = () => picker.add(item);
-    if (item.bill) row.highlight = addPartsList(el, item.bill);
+    if (item.bill) addPartsButton(el,item.bill);
     if (item.blank) instrumentSelector(row);
     if (item.assembly) {
       const edit = el.querySelector('.edit-model');
@@ -597,10 +608,33 @@ function mountLibrary(catalogs) {
     return row;
   }
 
+  // Classic scripts can be loaded on demand even in a file:// checkout.
+  // Only a direct editor page or an editor bookmark needs these tools.
+  let editorReady;
+  function loadEditor() {
+    return editorReady ??= Promise.all(['mounts','handles','mount-tools','joint-tools','load-test',
+      'lift-tools','layout','layout-tools','editor'].map(name=>new Promise((resolve,reject)=>{
+      const script = document.createElement('script');
+      script.async = false;
+      script.src = pageURL('lib/'+name+'.js');
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Cannot load '+script.src));
+      document.head.append(script);
+    })));
+  }
+
   // Move the same card into the modal so its camera, drafts and loaded meshes
   // survive both directions. Keep a spacer in the grid to preserve scroll position.
   const spacer = document.createElement('div');
   function displayDetail(row, editing = false) {
+    if (editing && typeof DeckEditor === 'undefined') {
+      // Re-read the current URL in case the user navigated while loading.
+      loadEditor().then(article ? restoreArticle : restoreNavigation).catch(error=>{
+        console.error(error);
+        notify('Could not load the editor. Reload the page to try again.');
+      });
+      return;
+    }
     if (expanded === row && !!stopEditing === editing) return;
     if (expanded) {
       picker.close();
@@ -620,6 +654,7 @@ function mountLibrary(catalogs) {
     expanded = row;
     if (!row) return;
     const {el,item,view} = row;
+    if (item.bill) row.highlight ??= addPartsList(el,item.bill);
     // Keep even a partly visible card in place when opening from the grid.
     if (!el.classList.contains('click-to-expand')) el.scrollIntoView({block:'nearest'});
     spacer.style.height = el.offsetHeight + 'px';
@@ -718,9 +753,8 @@ function mountLibrary(catalogs) {
     const url = DeckPages.origin+'/'+page.path;
     $('link[rel=canonical]').href = url;
     $('meta[name=description]').content = page.description;
-    for (const [field,value] of Object.entries({url,title:page.title,description:page.description,
-      image:DeckPages.origin+'/'+page.picture})) {
-      $('meta[property="og:'+field+'"]').content = value;
+    for (const [field,value] of Object.entries(page.social)) {
+      $('meta[property="'+field+'"],meta[name="'+field+'"]').content = value;
     }
     $('script[type="application/ld+json"]').textContent = JSON.stringify(page.schema);
     $('#count').hidden = false;
@@ -985,7 +1019,7 @@ function mountLibrary(catalogs) {
     return new Blob([blob.slice(0,bom), line.prefix, value, separator, blob.slice(offset)], {type:'text/plain'});
   }
 
-  function setupComment(el, file, text) {
+  function setupComment(el, file, text, open=false) {
     const comment = el.querySelector('.comment'), edit = el.querySelector('.edit');
     const form = el.querySelector('form'), input = form.querySelector('input');
     const submit = form.querySelector('[type=submit]'), cancel = form.querySelector('.cancel');
@@ -1000,7 +1034,7 @@ function mountLibrary(catalogs) {
         input.select();
       }
     }
-    showEditor(false);
+    showEditor(open);
     edit.disabled = false;
     edit.onclick = () => showEditor(true);
     cancel.onclick = () => showEditor(false);
@@ -1015,6 +1049,7 @@ function mountLibrary(catalogs) {
           suggestedName:file.name,
           types:[{description:'Wavefront OBJ', accept:{'text/plain':['.obj']}}]
         });
+        file.blob ??= await DeckCatalog.read(file);
         const next = await updatedOBJ(file.blob, input.value);
         if (handle) {
           const current = await handle.getFile();

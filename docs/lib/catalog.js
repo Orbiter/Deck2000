@@ -99,6 +99,7 @@ const DeckCatalog = (() => {
         entries.set(id,entry);
       }
       const file = {name, encoded, editable:format === 'obj'};
+      if (file.editable) file.comment = descriptions[id];
       if (id.startsWith('decor_pip_')) {
         file.initial = {angle:-1.55,elevation:1.28,zoom:1.1};
       }
@@ -579,6 +580,16 @@ const DeckCatalog = (() => {
     }
     // Link each design once per assembly, even when printed multiple times.
     const builds = models(assemblies, files, variants, references, mechanics, helperAliases, previews);
+    for (const {id,files} of [...components,...equipment]) {
+      const preview = previews?.[id];
+      if (preview && preview.key === files.obj?.encoded.key) files.obj.preview = preview;
+    }
+    if (root && previews) {
+      for (const {files} of [...builds,...components,...equipment]) {
+        const file = files.json || files.obj;
+        if (file?.preview) file.preview = {...file.preview,image:new URL(file.preview.image,root).href};
+      }
+    }
     for (const model of builds) {
       const href = '#view=models&model=' + model.id;
       for (const {part:id} of model.bill.parts) {

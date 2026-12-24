@@ -111,7 +111,17 @@ function enableDiagrams(stage) {
       highlight(event.target);
     }
   };
-  show(0);
+  // A direct link to a later drawing must reveal it even after the
+  // interactive viewer has hidden every sheet except the current one.
+  function showLinkedSheet() {
+    const index = sheets.findIndex(sheet=>'#'+sheet.id===location.hash);
+    if (index<0) return false;
+    show(index);
+    stage.scrollIntoView();
+    return true;
+  }
+  if (!showLinkedSheet()) show(0);
+  window.addEventListener('hashchange',showLinkedSheet);
 }
 const schematics = document.querySelector('.schematics');
 if (schematics) enableDiagrams(schematics);

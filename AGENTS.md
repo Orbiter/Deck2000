@@ -163,6 +163,9 @@ renamed. Keep suffixes out of object names and internal IDs.
 - Reserve `-wiring-diagrams` for collections. Individual wiring guides
   use the pairing name alone, as in `wiring/esp32-s3-devkitc-1-to-sg90-servo.html`.
 - Document any new page type here before adding its suffix to the generator.
+- Generate the site-wide legal notice at `docs/impressum.html`. Link
+  “Impressum” from the library introduction and from other content pages,
+  outside the five main navigation sections. It has no object suffix.
 
 ### Future libraries
 
@@ -183,6 +186,51 @@ renamed. Keep suffixes out of object names and internal IDs.
 | Pinouts | `pinouts.html` | `pinouts/raspberry-pi-4-model-b.html` |
 | Mounting | `mounting.html` | `mounting/sg90-micro-servo-motor.html` |
 | Troubleshooting | `troubleshooting.html` | `troubleshooting/arduino-nano-v3-upload-failed.html` |
+
+## Documentation and generated pages
+
+- Apply these conventions to new libraries and page types as well as existing
+  pages. Update the relevant [README instructions](README.md#editing-the-generated-site),
+  examples and checks when changing page structure or contributor workflows.
+- Edit the catalogs, `tools/library.html`, `tools/guides/` or the shared
+  generator in `tools/generate_pages.cjs`. Generate the visible content,
+  internal links and annotations from the same data. Keep one descriptive
+  H1, meaningful section headings and ordinary links that work without
+  JavaScript. Keep the guide parser in sync with ordered steps and captions.
+- After changing page sources, run `python3 tools/generate_pages.py`, review
+  and include the generated files, then run `python3 tools/generate_pages.py --check`
+  and `node tools/check_page_navigation.cjs`. Extend the checks for new
+  layouts, metadata and link targets.
+
+### Search, structured data and sharing
+
+- Write a unique, complete description for each page in
+  `tools/page_descriptions.cjs` or the index generator. Describe the specific
+  object and what the reader can do there. Mention files, code and features
+  only when available. Keep titles and descriptions consistent across HTML,
+  JSON-LD, Open Graph and X cards, including after in-page navigation.
+- Use `docs/CNAME` for absolute public URLs. Keep canonical links, breadcrumbs,
+  collection membership and the sitemap consistent. Exclude the root refresh,
+  fallback menu and `noindex` editors from the sitemap. Allow large image
+  previews on indexable pages.
+- Extend `tools/page_schema.cjs` with Schema.org types that match visible
+  content. Reuse stable IDs across views. Keep the `WebSite` and Michael
+  Christen’s `Person` linked to the public identity in `impressum.html`.
+  Maintain author details and verified profiles in the generator’s `identity`.
+- Distinguish a hardware `Product` from its `3DModel`. Describe actual
+  downloads as `MediaObject` encodings with their URL, format and byte size.
+  Preserve third-party credits and license terms. Never infer a license from
+  a source link or invent offers, ratings or specifications.
+- Use `CollectionPage` and `ItemList` for grids and collections. Derive
+  `TechArticle`, `HowTo` and code examples from the published guides. Keep
+  wiring diagrams and setup steps in separately numbered sections. Match
+  diagram notes, pin tables, power instructions, troubleshooting and code
+  to the visible content and preserve direct links to each section.
+- Give images descriptive alt text. Keep `ImageObject` captions, descriptions
+  and `primaryImageOfPage` accurate. List each page’s images and every wiring
+  sheet in the existing sitemap. Use `socialFields()` for sharing metadata
+  with verified image dimensions, format and alt text. Wiring cards use a
+  device render while the guide and JSON-LD retain the interactive SVGs.
 
 ## Electrical parts
 
@@ -228,11 +276,11 @@ to use the page. Catalog generation is a maintenance task for contributors.
 
 - Keep libraries in `docs/lib/` and load them and the catalogs via relative
   paths that work over `file://`.
-- Include the generated `mesh-*.js` bundles alongside their catalogs. The
-  Models grid uses saved first views from `docs/models/previews.js`. New or
-  changed models fall back to live 3D until you refresh them with
-  `node tools/render_previews.cjs`. Run `node tools/check_model_grid.cjs` to
-  test the grid. These two maintenance tools use Chrome and `playwright-core`.
+- Include the generated `mesh-*.js` bundles alongside their catalogs. Refresh
+  assembly previews with `node tools/render_previews.cjs` and individual parts
+  and components with `node tools/render_previews.cjs --objects` before page
+  generation. Use `python3 tools/generate_pages.py --refresh-previews` for both.
+  Keep the live 3D fallback for missing or stale first views.
 - The generated `docs/index.html` forwards the site root to `models.html`
   with an immediate relative HTML refresh. Keep this entry out of the sitemap
   and point internal links and structured data directly to the canonical
@@ -244,3 +292,20 @@ to use the page. Catalog generation is a maintenance task for contributors.
   between all sections and the model editor, check that the parts grid appears without a
   prompt, switch between OBJ and STL, and edit a comment on a test copy.
   Testing over HTTP alone is insufficient.
+
+### Mobile loading and performance
+
+- Use `prioritizeImages()` to reserve image dimensions and decode asynchronously.
+  Load the first visible image eagerly with high priority and lazy-load later
+  images. Keep the individual 1200 × 1200 WebP previews in `docs/previews/`.
+- Defer grid scripts and request stills near the viewport. Page generation
+  reads `docs/models/previews.js` for camera settings and validation keys.
+  Keep the full preview bundle, wiring plans, meshes and editor tools out of
+  default grid startup. Load geometry on demand and build detailed parts
+  lists only when opened. Release off-screen stills while preserving live poses.
+- For loading changes, compare script counts and raw and gzip sizes from
+  `python3 tools/generate_pages.py --check` before and after. Run
+  `node tools/check_model_grid.cjs` with Chrome and `playwright-core` to check
+  mobile startup, scrolling and 3D interaction. Distinguish payload estimates
+  from observed browser timings and report any untested behavior. See
+  [Measuring loading performance](README.md#measuring-loading-performance).

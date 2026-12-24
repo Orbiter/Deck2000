@@ -1,6 +1,7 @@
 """Build the static HTML from the offline catalogs and check every local page."""
 
 import argparse
+import gzip
 import json
 import subprocess
 import re
@@ -18,16 +19,30 @@ class Page(HTMLParser):
         super().__init__()
         self.links = []
         self.anchors = set()
+        self.author_links = []
+        self.authors = []
         self.ids = set()
         self.canonicals = []
         self.refreshes = []
         self.section = None
         self.menu_links = []
         self.descriptions = []
+        self.robots = []
         self.noindex = False
         self.headings = 0
         self.titles = []
-        self.og_titles = []
+        self.social = {}
+        self.snippets = []
+        self.pin_tables = []
+        self.power = []
+        self.troubleshooting = []
+        self.code_heading = []
+        self.step_text = []
+        self.in_list = False
+        self.numbered_card = False
+        self.images = []
+        self.scripts = {}
+        self.downloads = []
         self.schema = []
         self.capture = None
         self.feed(path.read_text(encoding="utf-8"))
@@ -39,11 +54,18 @@ class Page(HTMLParser):
             self.section = info.get("data-section")
         if tag == "a" and "href" in info:
             self.anchors.add(info["href"])
+            if info.get("rel") == "author":
+                self.author_links.append(info["href"])
+            if "download" in info:
+                self.downloads.append(info["href"])
             if "data-view" in info:
                 self.menu_links.append(info["href"])
         if "id" in info:
             self.ids.add(info["id"])
+        if tag == "meta" and info.get("name") == "author":
+            self.authors.append(info["content"])
         if tag == "meta" and info.get("name") == "robots":
+            self.robots.append(info["content"])
             self.noindex = info["content"] == "noindex"
         if tag == "meta" and info.get("http-equiv", "").lower() == "refresh":
             self.refreshes.append(info["content"])
@@ -53,10 +75,42 @@ class Page(HTMLParser):
             self.capture = self.titles
         if tag == "script" and info.get("type") == "application/ld+json":
             self.capture = self.schema
+        if tag == "script" and "src" in info:
+            self.scripts[info["src"]] = "defer" in info
         if tag == "meta" and info.get("name") == "description":
             self.descriptions.append(info["content"])
-        if tag == "meta" and info.get("property") == "og:title":
-            self.og_titles.append(info["content"])
+        if tag == "meta":
+            field = info.get("property") or info.get("name", "")
+            if field.startswith(("og:", "article:", "twitter:")):
+                attribute = "name" if field.startswith("twitter:") else "property"
+                assert info.get(attribute) == field and field not in self.social, field
+                assert info["content"].strip(), field
+                self.social[field] = info["content"]
+        if tag == "pre":
+            self.snippets.append([])
+            self.capture = self.snippets[-1]
+        if tag == "ol":
+            self.in_list = True
+        if tag == "h3":
+            self.card_heading = []
+            self.capture = self.card_heading
+            if info.get("id") == "example-code":
+                self.code_heading = self.card_heading
+        if tag == "p" and info.get("id") == "power":
+            self.capture = self.power
+        if tag == "p" and "troubleshooting" in self.ids and not self.troubleshooting:
+            self.capture = self.troubleshooting
+        if tag == "table" and info.get("id", "").startswith("pin-table-"):
+            self.pin_tables.append([])
+        if tag == "tr" and self.pin_tables:
+            self.pin_tables[-1].append([])
+        if tag in ("th", "td") and self.pin_tables:
+            self.pin_tables[-1][-1].append([])
+            self.capture = self.pin_tables[-1][-1][-1]
+        if (tag == "li" and self.in_list) or (tag == "p" and self.numbered_card):
+            self.step_text.append([])
+            self.capture = self.step_text[-1]
+            self.numbered_card = False
         if tag == "meta" and info.get("property") == "og:image":
             self.links.append(info["content"])
         if tag == "link" and info.get("rel") == "canonical":
@@ -66,29 +120,235 @@ class Page(HTMLParser):
         if "src" in info:
             self.links.append(info["src"])
         if tag == "img":
-            assert "alt" in info, info["src"]
+            assert info["alt"].strip(), info["src"]
+            assert info["decoding"] == "async", info["src"]
+            assert int(info["width"]) > 0 and int(info["height"]) > 0, info["src"]
+            if self.images:
+                assert info["loading"] == "lazy" and info.get("fetchpriority") != "high", info["src"]
+            else:
+                assert info["loading"] == "eager" and info["fetchpriority"] == "high", info["src"]
+            if info["src"].endswith(".webp"):
+                assert info["width"] == info["height"] == "1200", info["src"]
+            self.images.append(info["src"])
 
     def handle_data(self, data):
         if self.capture is not None:
             self.capture.append(data)
 
     def handle_endtag(self, tag):
-        if tag in ("title", "script"):
+        if tag == "ol":
+            self.in_list = False
+        if tag == "h3":
+            self.numbered_card = bool(re.match(r"^\d{2}\s", "".join(self.card_heading)))
+        if tag in ("title", "script", "pre", "li", "p", "h3", "th", "td"):
             self.capture = None
 
 
+def raster_size(path):
+    with path.open("rb") as stream:
+        header = stream.read(30)
+    if path.suffix == ".png":
+        assert header[:8] == b"\x89PNG\r\n\x1a\n" and header[12:16] == b"IHDR", path
+        return int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")
+    # Transparent WebP previews use 24-bit canvas sizes minus one.
+    assert path.suffix == ".webp" and header[8:16] == b"WEBPVP8X", path
+    return int.from_bytes(header[24:27], "little") + 1, int.from_bytes(header[27:30], "little") + 1
+
+
+def check_social(page, data):
+    tags, url = page.social, data["url"]
+    assert tags["og:url"] == url and tags["og:site_name"] == "Deck2000", url
+    assert tags["og:locale"] == "en_US", url
+    assert tags["og:title"] == data["name"] and tags["og:description"] == data["description"], url
+    article = data["mainEntity"].get("@type") == "TechArticle"
+    assert tags["og:type"] == ("article" if article else "website"), url
+    if article:
+        assert tags["article:author"] == ORIGIN + "/impressum.html", url
+        assert tags["article:section"] == ("Wiring" if "/wiring/" in url else "Build guides"), url
+    else:
+        assert not any(key.startswith("article:") for key in tags), url
+    image = tags["og:image"]
+    assert image == tags["og:image:secure_url"] and image.startswith(ORIGIN + "/"), url
+    if article and "/wiring/" in url:
+        devices = data["mainEntity"]["about"][1:]
+        assert image in {ORIGIN + "/previews/" + Path(d["url"]).stem + ".webp" for d in devices}, url
+    elif data["@type"] == "AboutPage":
+        assert image == ORIGIN + "/apple-touch-icon.png", url
+    else:
+        assert image == data["primaryImageOfPage"]["contentUrl"], url
+    path = DOCS / urlsplit(image).path.lstrip("/")
+    assert tags["og:image:type"] == "image/" + path.suffix[1:], url
+    width, height = raster_size(path)
+    assert (int(tags["og:image:width"]), int(tags["og:image:height"])) == (width, height), url
+    assert tags["twitter:card"] == ("summary_large_image" if width >= 600 else "summary"), url
+    assert tags["twitter:site"] == tags["twitter:creator"] == "@orbiterlab", url
+    for field in ("title", "description", "image", "image:alt"):
+        assert tags["twitter:" + field] == tags["og:" + field], url
+
+
+def check_image(image):
+    src = image["contentUrl"]
+    media = {".webp": "image/webp", ".svg": "image/svg+xml", ".png": "image/png"}
+    assert image["@type"] == "ImageObject" and image["encodingFormat"] == media[Path(src).suffix], src
+    assert image["caption"].strip() and image["description"].strip(), src
+    if src.endswith(".webp"):
+        assert image["width"] == image["height"] == 1200, src
+    elif "/wiring/diagrams/" in src:
+        assert (image["width"], image["height"]) == (960, 600), src
+
+
+def check_wiring_parts(page, article, url):
+    def target(node, anchor):
+        assert node["url"] == url + "#" + anchor and anchor in page.ids, (url, anchor)
+
+    assert article["author"]["@id"] == ORIGIN + "/impressum.html#michael-christen", url
+    assert article["dependencies"] == "".join(page.power), url
+    parts = article["hasPart"]
+    procedure = parts[0]
+    target(procedure, "wiring-steps")
+    assert procedure["@type"] == "HowTo" and procedure["description"], url
+    assert procedure["tool"][0]["url"] == article["about"][0]["url"], url
+    assert all(t["@type"] == "HowToTool" and t["name"] for t in procedure["tool"]), url
+    diagrams, setup = procedure["step"]
+    target(setup, "setup")
+    for pos, section in enumerate((diagrams, setup), 1):
+        assert section["@type"] == "HowToSection" and section["position"] == pos, url
+        for i, step in enumerate(section["itemListElement"], 1):
+            assert step["@type"] == "HowToStep" and step["position"] == i, url
+            target(step, ("diagram-" if pos == 1 else "setup-step-") + str(i))
+    drawings = diagrams["itemListElement"]
+    assert len(drawings) == len(article["image"]), url
+    for step, image in zip(drawings, article["image"]):
+        assert step["image"] == image["contentUrl"], url
+        svg = ET.parse(DOCS / urlsplit(step["image"]).path.lstrip("/")).getroot()
+        assert step["name"] == svg.get("aria-label") == image["caption"], url
+        # The last two top-level SVG labels are the sheet note and common warning.
+        assert step["text"] == svg.findall("{*}text")[-2].text, url
+    assert [s["text"] for s in setup["itemListElement"]] == ["".join(t) for t in page.step_text], url
+    tables = [part for part in parts if part["@type"] == "Table"]
+    assert len(tables) == len(page.pin_tables) > 0, url
+    for i, (table, rows) in enumerate(zip(tables, page.pin_tables), 1):
+        target(table, f"pin-table-{i}")
+        assert table["text"] == "\n".join("\t".join("".join(c) for c in row) for row in rows), url
+    tips = [part for part in parts if part["@type"] == "WebPageElement"]
+    assert len(tips) == int(bool(page.troubleshooting)), url
+    if tips:
+        target(tips[0], "troubleshooting")
+        assert tips[0]["text"] == "".join(page.troubleshooting), url
+    examples = [part for part in parts if part["@type"] == "SoftwareSourceCode"]
+    assert len(examples) == len(page.snippets), url
+    if examples:
+        example, = examples
+        target(example, "example-code")
+        assert example["name"] == "".join(page.code_heading) and example["programmingLanguage"], url
+        assert example["text"] == "".join(page.snippets[0]), url
+        assert example["about"]["@id"] == article["about"][0]["@id"], url
+
+
+def check_article(page, data):
+    url = data["url"]
+    article = data["mainEntity"]
+    assert article["@type"] == "TechArticle" and article["mainEntityOfPage"]["@id"] == data["@id"], url
+    targets = {urljoin(url, link) for link in page.anchors}
+    for subject in article["about"]:
+        assert subject["url"] in targets, url
+    for source in article.get("citation", []):
+        assert source["url"] in targets, url
+    images = article["image"]
+    wiring = "/wiring/" in url
+    expected = [file for file in page.downloads if file.endswith(".svg")] if wiring else page.images
+    assert images[0] == data["primaryImageOfPage"], url
+    assert [image["contentUrl"] for image in images] == [urljoin(url, src) for src in expected], url
+    for image in images:
+        check_image(image)
+    if wiring:
+        check_wiring_parts(page, article, url)
+        return
+    steps, snippets, files = [], [], set()
+    for part in article["hasPart"]:
+        if part["@type"] == "SoftwareSourceCode":
+            if "url" in part:
+                files.add(part["url"])
+            else:
+                snippets.append(part["text"])
+            continue
+        assert part["@type"] == "HowTo" and part["name"] and part["step"], url
+        for i, step in enumerate(part["step"], 1):
+            assert step["@type"] == "HowToStep" and step["position"] == i, url
+            steps.append(step["text"])
+    assert steps and steps == [" ".join("".join(parts).split()) for parts in page.step_text], url
+    assert snippets == ["".join(lines) for lines in page.snippets], url
+    assert files == {link for link in targets if link.endswith((".ino", ".py"))}, url
+
+
+def check_object(page, data):
+    url = data["url"]
+    subject = data["about"]
+    physical = any(section in url for section in ("/construction/", "/electronics/"))
+    if physical:
+        assert subject["@type"] == "Product" and subject["@id"] == subject["url"] + "#product", url
+        assert subject["additionalProperty"]["@type"] == "PropertyValue", url
+        assert not {"offers", "review", "aggregateRating"}.intersection(subject), url
+        if "brand" in subject:
+            assert subject["brand"]["@type"] == "Brand" and subject["brand"]["name"] in subject["name"], url
+        model = subject["subjectOf"]
+        assert model["about"]["@id"] == subject["@id"], url
+        assert model["creditText"] and "creator" not in model, url
+        if url == subject["url"]:
+            notes = {urljoin(url, link) for link in page.anchors if link.endswith(".LICENSE.txt")}
+            assert notes == {model.get("license") or model.get("usageInfo")}, url
+    else:
+        model = subject
+        assert model["creator"]["name"] and model["license"] in page.links, url
+    assert model["@type"] == "3DModel" and model["@id"] == subject["url"] + "#model", url
+    assert data["mainEntity"]["@id"] == (subject if url == subject["url"] else model)["@id"], url
+    assert model["thumbnailUrl"] == model["image"] == data["image"], url
+    assert model["description"].strip() and model["inLanguage"] == data["inLanguage"], url
+    assert model["isAccessibleForFree"] is True, url
+    formats = {".obj": "model/obj", ".stl": "model/stl", ".json": "application/json"}
+    downloads = {urljoin(url, link) for link in page.downloads}
+    for media in model["encoding"]:
+        target = media["contentUrl"]
+        assert media["@type"] == "MediaObject" and target in downloads, url
+        file = DOCS / urlsplit(target).path.lstrip("/")
+        assert media["encodingFormat"] == formats[file.suffix], url
+        assert media["contentSize"] == f"{file.stat().st_size} bytes", url
+    expected = {".stl", ".obj"} if "/parts/" in url else {".obj"} if physical else {".json"}
+    assert {Path(m["contentUrl"]).suffix for m in model["encoding"]} == expected, url
+
+
+def read_sitemap():
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
+          "image": "http://www.google.com/schemas/sitemap-image/1.1"}
+    sitemap = {}
+    for entry in ET.parse(DOCS / "sitemap.xml").findall("sm:url", ns):
+        url = entry.findtext("sm:loc", namespaces=ns)
+        assert url and url not in sitemap, url
+        images = [i.findtext("image:loc", namespaces=ns) for i in entry.findall("image:image", ns)]
+        assert len(images) == len(set(images)) <= 1000, url
+        sitemap[url] = set(images)
+    return sitemap
+
+
 def check_site():
-    urls = [loc.text for loc in ET.parse(DOCS / "sitemap.xml").iterfind(".//{*}loc")]
-    assert len(set(urls)) == len(urls)
+    sitemap = read_sitemap()
+    urls = sitemap.keys()
     assert f"Sitemap: {ORIGIN}/sitemap.xml" in (DOCS / "robots.txt").read_text()
     pages = {}
+    subjects = {}
+    memberships = {}
+    references = set()
     titles = set()
     descriptions = set()
     home = ORIGIN + "/models.html"
+    impressum = ORIGIN + "/impressum.html"
+    creator_id = impressum + "#michael-christen"
     menu = ORIGIN + "/lib/menu.html"
+    assert ET.parse(DOCS / "img/github.svg").getroot().tag == "{http://www.w3.org/2000/svg}svg"
+    assert '../img/github.svg' in (DOCS / "lib/library.css").read_text()
     entry = Page(DOCS / "index.html")
     assert entry.refreshes == ["0; url=models.html"]
-    assert entry.canonicals == [home] and entry.links == ["models.html"]
+    assert entry.canonicals == [home] and entry.anchors == {"models.html"}
     assert home in urls and not entry.noindex
     for path in DOCS.rglob("*.html"):
         if path == DOCS / "index.html":
@@ -99,50 +359,132 @@ def check_site():
         assert not page.refreshes, url
         if url == menu:
             assert page.noindex and page.menu_links, url
+            assert impressum not in {urljoin(url, link) for link in page.anchors}
             assert all(urljoin(url, link) in urls for link in page.menu_links), url
             continue
+        assert page.authors == ["Michael Christen"], url
+        if url != impressum:
+            assert [urljoin(url, link) for link in page.author_links] == [impressum], url
         assert not page.menu_links, f"Keep the shared menu out of {url}"
         if not url.endswith("-build-guide.html"):
             assert page.section, url
             links = [urljoin(url, link) for link in page.links]
             assert links.count(ORIGIN + "/lib/site-header.js") == 1, url
-            assert menu + "#nav-" + page.section in links, url
+            target = menu if url == impressum else menu + "#nav-" + page.section
+            assert target in links, url
         assert page.canonicals == [url], url
         assert len(page.descriptions) == 1 and page.descriptions[0].strip(), url
-        assert page.descriptions[0] not in descriptions, url
-        descriptions.add(page.descriptions[0])
+        description = page.descriptions[0]
+        assert description not in descriptions, url
+        descriptions.add(description)
+        assert description == description.strip() and description.endswith((".", "!", "?")), url
+        assert not description.endswith("...") and "…" not in description, url
+        if path.parent == DOCS / "wiring" and "-to-" in path.stem:
+            assert ("example code" in description) == bool(page.snippets), url
         assert page.headings == 1, url
-        assert len(page.titles) == 1 and page.og_titles == page.titles, url
+        assert len(page.titles) == 1, url
         title = page.titles[0]
         assert title.strip() and title == title.strip() and title not in titles, (url, title)
         titles.add(title)
         data, *other = json.loads("".join(page.schema))
+        assert data["@context"] == "https://schema.org" and data["@id"] == url + "#webpage", url
+        assert data["isPartOf"]["@id"] == home + "#website", url
+        if url == home:
+            assert entry.social == page.social and entry.titles == page.titles, url
+            site = data["isPartOf"]
+            assert site["@type"] == "WebSite" and site["name"] == "Deck2000", url
+            assert site["creator"]["@id"] == creator_id and site["url"] == home, url
+            for role in ("author", "maintainer", "publisher"):
+                assert site[role] == {"@id": creator_id}, url
+        else:
+            assert len(other) == 1 and other[0]["@type"] == "BreadcrumbList", url
+            assert other[0]["@id"] == data["breadcrumb"]["@id"], url
         assert data["name"] == title, url
+        assert data["description"] == description, url
         for item in other:
             if item["@type"] == "BreadcrumbList":
                 trail = [crumb["item"] for crumb in item["itemListElement"]]
                 assert trail[0] == home and trail[-1] == url, url
                 assert len(trail) == len(set(trail)), url
         assert data["url"] == url, url
-        if data["@type"] == "CollectionPage":
+        check_social(page, data)
+        if url != impressum:
+            check_image(data["primaryImageOfPage"])
+            if data.get("mainEntity", {}).get("@type") != "TechArticle":
+                assert data["primaryImageOfPage"]["contentUrl"] == data["image"], url
+        assert page.robots == (["noindex"] if page.noindex else ["max-image-preview:large"]), url
+        if not page.noindex:
+            drawings = [link for link in page.downloads if link.endswith(".svg")]
+            expected_images = {urljoin(url, src) for src in page.images + drawings}
+            assert sitemap[url] == expected_images, (url, sitemap[url] ^ expected_images)
+        if url == impressum:
+            assert data["@type"] == "AboutPage" and not page.noindex
+            person = data["mainEntity"]
+            assert person["@type"] == "Person" and person["name"] == "Michael Christen"
+            assert person["@id"] == creator_id and person["url"] == impressum
+            assert person["sameAs"] and set(person["sameAs"]) <= page.anchors
+            assert "https://github.com/Orbiter/Deck2000" in page.anchors
+        elif path.parent == DOCS or data["@type"] == "CollectionPage":
+            assert data["@type"] == "CollectionPage", url
             listing = data["mainEntity"]
+            assert listing["@type"] == "ItemList", url
             members = listing["itemListElement"]
+            assert all(m["@type"] == "ListItem" and m["position"] == i for i, m in enumerate(members, 1)), url
             assert len(members) == listing["numberOfItems"] >= 2, url
             targets = [item["url"] for item in members]
             assert len(set(targets)) == len(targets), url
             assert set(targets) <= {urljoin(url, link) for link in page.links}, url
-        if "about" in data:
+            for target in targets:
+                memberships.setdefault(target, set()).add(data["@id"])
+        elif path.parent == DOCS / "wiring" or path.stem.endswith("-build-guide"):
+            check_article(page, data)
+            references.update(item["@id"] for item in data["mainEntity"]["about"])
+        else:
+            check_object(page, data)
             subject = data["about"]
+            if url == subject["url"]:
+                subjects[subject["@id"]] = subject
+            references.update(item["@id"] for item in data.get("mentions", []))
             assert subject["name"] and subject["url"] in urls, url
+            if path.parent == DOCS / "parts":
+                dimensions = subject["name"].rsplit(" · ", 1)[-1]
+                assert description.count(dimensions) == 1, url
             if "identifier" in subject:
                 assert subject["identifier"] in title, (url, title)
             assert data["image"].endswith("/" + Path(subject["url"]).stem + ".webp"), url
         assert page.noindex == url.endswith("-editor.html"), url
+    assert site["creator"] == person
+    scripts = pages[home].scripts
+    for grid in ("parts", "construction", "electronics"):
+        assert pages[ORIGIN + "/" + grid + ".html"].scripts == scripts, grid
+    assert not {"models/previews.js", "lib/wiring.js", "lib/editor.js", "lib/mounts.js"}.intersection(scripts)
+    assert all((deferred or src == "lib/site-header.js") and "/mesh-" not in src
+               for src, deferred in scripts.items())
+    # This measures the generated payload, independent of server compression
+    # and browser caches. Browser timings are collected by check_model_grid.
+    assets = [(DOCS / src).read_bytes() for src in scripts]
+    compressed = sum(len(gzip.compress(asset, compresslevel=6)) for asset in assets)
+    print(f"Grid startup: {len(assets)} external scripts, {sum(map(len, assets)):,} bytes "
+          f"({compressed:,} bytes with gzip).")
+    assert references <= subjects.keys(), references - subjects.keys()
+    for subject in subjects.values():
+        model = subject.get("subjectOf", subject)
+        if "creator" in model:
+            assert model["creator"]["@id"] == creator_id, subject["url"]
+        assert {group["@id"] for group in model["isPartOf"]} == memberships[subject["url"]], subject["url"]
+    for url, page in pages.items():
+        if url.endswith(("-3d.html", "-editor.html")):
+            subject = json.loads("".join(page.schema))[0]["about"]
+            assert subjects[subject["@id"]] == subject, url
     indexed = {url for url, page in pages.items() if not page.noindex}
     assert set(urls) == indexed, set(urls) ^ indexed
     expected = {Path(url).stem for url in pages if url.endswith("-3d.html")}
     previews = {path.stem + "-3d" for path in (DOCS / "previews").glob("*.webp")}
     assert previews == expected, previews ^ expected
+    indexed_images = set().union(*sitemap.values())
+    for preview in (DOCS / "previews").glob("*.webp"):
+        assert ORIGIN + "/previews/" + preview.name in indexed_images, preview
+        assert raster_size(preview) == (1200, 1200), preview
 
     visited = set()
     # Check the fallback's assets too, but require every content page to be
@@ -173,7 +515,9 @@ def check_site():
     assert visited == pages.keys(), pages.keys() - visited
     drawings = list((DOCS / "wiring/diagrams").glob("*.svg"))
     for svg in drawings:
-        ET.parse(svg)
+        assert ORIGIN + "/wiring/diagrams/" + svg.name in indexed_images, svg
+        root = ET.parse(svg).getroot()
+        assert (root.get("width"), root.get("height")) == ("960", "600"), svg
     print(f"Verified {len(visited)-1} reachable pages, shared navigation, local links, metadata and {len(drawings)} SVG files.")
 
 
