@@ -106,10 +106,10 @@ def mount():
 
 
 def generate():
-    helpers = DOCS/'helpers'
+    components = DOCS/'components'
     text, (_, _, cz) = export('SG90 9 g micro servo',servo(),COLORS)
-    (helpers/(SERVO+'.obj')).write_text(text,encoding='utf-8')
-    path = helpers/'library.json'
+    (components/(SERVO+'.obj')).write_text(text,encoding='utf-8')
+    path = components/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[SERVO] = dict(
         name='SG90 · 9 g micro servo', facetName='Servos, Motors & Drivers',

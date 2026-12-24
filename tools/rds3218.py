@@ -277,7 +277,7 @@ def generate():
         save_obj(DOCS/'parts'/(name+'.obj'),solid,description)
         save_stl(DOCS/'parts'/(name+'.stl'),solid,name)
 
-    folder = DOCS/'helpers'
+    folder = DOCS/'components'
     path = folder/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     magnet(folder,entries)

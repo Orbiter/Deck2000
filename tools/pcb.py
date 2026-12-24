@@ -3,7 +3,7 @@ from pathlib import Path
 
 from manifold3d import CrossSection, Manifold as Solid, OpType
 
-ROOT = Path(__file__).resolve().parents[1] / 'docs/helpers'
+ROOT = Path(__file__).resolve().parents[1] / 'docs/components'
 
 
 def box(x, y, z, w, d, h):

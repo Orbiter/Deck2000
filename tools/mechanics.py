@@ -88,7 +88,7 @@ def audit(data, docs, helpers):
             require(data['threads'][spec['thread']]['diameter'] < spec['pilotDiameter'] <=
                     spec['seatDiameter'] < spec['outerDiameter'] and spec['minDepth'] >= spec['length'], name)
         expected = mesh(spec, data['threads'][spec['thread']])
-        require((docs / 'helpers' / (name+'.obj')).read_text() == expected, f'{name} regenerate with tools/fasteners.py')
+        require((docs / 'components' / (name+'.obj')).read_text() == expected, f'{name} regenerate with tools/fasteners.py')
     for name, spec in data['profiles'].items():
         seat = spec['kind'] == 'insertSeat'
         dimensions = {'diameter','depth'}
@@ -115,7 +115,7 @@ def audit(data, docs, helpers):
     count = 0
     for name, groups in data['parts'].items():
         require(name not in helpers or not (docs/'parts'/(name+'.obj')).exists(), f'Ambiguous port owner {name}')
-        folder = 'helpers' if name in helpers else 'parts'
+        folder = 'components' if name in helpers else 'parts'
         lines = (docs/folder/(name+'.obj')).read_text().splitlines()
         vertices = [list(map(float, s.split()[1:4])) for s in lines if s.startswith('v ')]
         center = [(min(a)+max(a))/2 for a in zip(*vertices)]

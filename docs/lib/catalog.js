@@ -3,8 +3,11 @@
 // Translate the offline catalogs into one interface. The browser only needs
 // metadata, available downloads and an optional set of placed mesh layers.
 const DeckCatalog = (() => {
+  // Section pages share the same bundles, even after an in-page navigation.
+  const root = typeof document !== 'undefined' && document.currentScript ?
+    new URL('../',document.currentScript.src) : null;
   function dimensions(id) {
-    const suffix = id.match(/(?:_\d+(?:p\d+)?)+$/)?.[0];
+    const suffix = id.match(/(?:_\d+(?:p\d+)?){1,3}$/)?.[0];
     return suffix ? suffix.slice(1).split('_').map(n => Number(n.replace('p','.'))).join(' × ') + ' mm' : '';
   }
 
@@ -140,7 +143,7 @@ const DeckCatalog = (() => {
       links:[[item.primary ? 'Article ' + item.primary : 'Source',item.source],
         ...Object.entries(item.articles || {}).filter(([sku]) => sku !== item.primary)
           .map(([sku,url]) => ['Also in ' + sku,url]),
-        [item.license,'helpers/' + (item.licenseId || id) + '.LICENSE.txt']],
+        [item.license,'components/' + (item.licenseId || id) + '.LICENSE.txt']],
       files:{obj:helperFile(id,item)}
     }));
   }
@@ -283,7 +286,10 @@ const DeckCatalog = (() => {
 
   // Invalidate a still when an instance, finish, variant or generated fastener changes.
   function previewKey(layers) {
-    const data = JSON.stringify(layers.map(({instance,encoded})=>[instance,encoded?.key]));
+    // Trigonometric results for resolved fasteners vary near 90° between
+    // browsers and the static generator. Round only the cache key.
+    const data = JSON.stringify(layers.map(({instance,encoded})=>[instance,encoded?.key]),
+      (_,v) => typeof v === 'number' ? Math.round(v*1e5)/1e5 : v);
     let hash = 2166136261;
     for (let i=0;i<data.length;i++) hash = Math.imul(hash ^ data.charCodeAt(i),16777619);
     return (hash >>> 0).toString(16);
@@ -299,10 +305,10 @@ const DeckCatalog = (() => {
           instance.variant ? variants[id + '/' + instance.variant] : files[instance.part + '.obj']
       });
       const links = [['Model JSON','models/' + id + '/model.json']];
-      if (id === 'robot-duo') links.unshift(['Build guide & balance control','models/robot-duo/index.html']);
-      if (id === 'robot-stride') links.unshift(['Build guide & gait','models/robot-stride/index.html']);
-      if (id === 'chick') links.unshift(['Mechanism & build notes','models/chick/index.html'],
-        ['Power & wiring','models/chick/index.html#power']);
+      if (id === 'robot-duo') links.unshift(['Build guide & balance control','guide:robot-duo']);
+      if (id === 'robot-stride') links.unshift(['Build guide & gait','guide:robot-stride']);
+      if (id === 'chick') links.unshift(['Mechanism & build notes','guide:chick'],
+        ['Power & wiring','guide:chick#power']);
       if (id === 'deck9') links.unshift(['Rear view with cells','models/deck9/rear.png'],
         ['1:1 mounting template','models/deck9/mounting.svg']);
       if (id === 'deck9' && records['deck9-case'])
@@ -327,7 +333,7 @@ const DeckCatalog = (() => {
         cover = {label:'guard',travel:[0,116,0],parts:['guard']};
       if (rat) {
         const guide = ['rat01-sprint','rat01-mini'].includes(id) ? id : 'rat01';
-        const page = 'models/' + guide + '/index.html';
+        const page = 'guide:' + guide;
         links.unshift(['Build guide and full parts list',page],['Motor mounting',page+'#drive'],['Decor by color',page+'#decor']);
       }
       const resolved = model.mechanics && DeckMechanics.resolve(model,mechanics);
@@ -366,7 +372,7 @@ const DeckCatalog = (() => {
       // Keep the existing cover, parts picker and draft handling for each build.
       let lidar;
       if (rat && instances.some(i => i.id === 'front-lidar-tile')) {
-        links.unshift(['LiDAR installation and wiring','models/rat01/index.html#lidar']);
+        links.unshift(['LiDAR installation and wiring','guide:rat01#lidar']);
         lidar = {};
         for (const mode of ['front','rear','none']) {
           const omitted = ['front','rear'].filter(end => end !== mode);
@@ -553,12 +559,12 @@ const DeckCatalog = (() => {
     const rail = partById.get('rail_side_150_015_008');
     if (rail) {
       linkPair(rail,partById.get('plate_tt_070_150_02'),'TT motor plate','150 mm side rail');
-      rail.links.push(['Wall mounting guide','models/rat01/index.html#walls']);
+      rail.links.push(['Wall mounting guide','guide:rat01#walls']);
     }
     const wall = partById.get('plate_tt_070_150_02');
     if (wall) {
       linkPair(wall,partById.get('mount_tt_saddle_036_027_007'),'TT gearbox saddle');
-      wall.links.push(['Drive assembly guide','models/rat01/index.html#drive']);
+      wall.links.push(['Drive assembly guide','guide:rat01#drive']);
     }
     const edge = partById.get('connector_edge_050_030_013');
     if (edge) {
@@ -610,7 +616,7 @@ const DeckCatalog = (() => {
           if (script.meshes) resolve(script.meshes);
           else reject(new Error('Could not load '+src));
         };
-        script.src = src;
+        script.src = root ? new URL(src,root) : src;
         document.head.append(script);
       });
       bundles.set(src,promise);
@@ -682,5 +688,14 @@ const DeckCatalog = (() => {
     return file.fromOBJ ? variantSTL(await blob.text()) : blob;
   }
 
-  return {create, read, unpack, previewKey};
+  // The catalog refers to an assembly ID. The generated list supplies
+  // its published build-guide filename in both the static and live views.
+  function resourcePath(entries,target) {
+    return target.replace(/^guide:([^#]+)/,(_,id)=>{
+      const guide = entries[id]?.guide;
+      if (!guide) throw Error('Missing build guide for '+id);
+      return guide;
+    });
+  }
+  return {create, read, unpack, previewKey, resourcePath};
 })();

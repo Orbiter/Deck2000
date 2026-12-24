@@ -30,7 +30,7 @@ def check_carriers(asset, frame, sheet):
     for key,device,offset,depth in [(USB,'electronics_usb_a_2_wire',1.5,9.66),
                                     (SWITCH,'electronics_kcd1',0,4.01685)]:
         plate = mesh(key,'obj').rotate((0,0,90))
-        helper = solid(DOCS/'helpers'/(device+'.obj')).rotate((0,0,90))
+        helper = solid(DOCS/'components'/(device+'.obj')).rotate((0,0,90))
         parts = {'frame':frame,'inlay':sheet}
         for x in xs:
             for y in ys:
@@ -75,14 +75,14 @@ def seats():
 
 def pcb_carrier():
     """Populate the stock 80 × 150 frame independently of the shelf wall."""
-    refs = json.loads((DOCS/'helpers/library.json').read_text())
+    refs = json.loads((DOCS/'components/library.json').read_text())
     sheet = mesh(PCB,'stl')
     frame = mesh(LONG,'stl').translate((0,0,5-2.998-1.5))
     for key in sorted(PIS | {POWER}):
         placement = refs[key]['placement']
         option, = [m for m in placement['mounts'] if m['mount']==PCB]
         x,y,z = placement['seat']
-        board = solid(DOCS/'helpers'/(key+'.obj')).translate((-x,-y,-z))
+        board = solid(DOCS/'components'/(key+'.obj')).translate((-x,-y,-z))
         board = board.rotate(option['mountRotation']).translate(option['mountSeat'])
         parts = {'frame':frame,'inlay':sheet,key:board}
         for i,(u,v) in enumerate(placement['holes']):
@@ -110,7 +110,7 @@ def cyberpi4():
         if asset=='insert_m3_5p7':
             inserts.add(key)
         file = DOCS/'parts'/(asset+'.obj')
-        body = solid(file if file.exists() else DOCS/'helpers'/file.name)
+        body = solid(file if file.exists() else DOCS/'components'/file.name)
         objects[key] = body.rotate(b['rotation']).translate(b['position'])
     assert len(inserts)==8
     check_pairs(objects,inserts,layout_only=False)

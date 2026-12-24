@@ -2,7 +2,7 @@
 
 Run python3 tools/threaded_hardware.py after fasteners.py and aluminium_struts.py,
 then run python3 tools/update_models.py to bundle details for offline viewing.
-The original OBJs in docs/helpers remain the fit and collision geometry.
+The original OBJs in docs/components remain the fit and collision geometry.
 Thread lengths on axles and depths in blind nuts are illustrative. Requires
 manifold3d 4 and numpy. All lengths are in mm, along the original local Z.
 """
@@ -16,7 +16,7 @@ from manifold3d import Manifold, Mesh64, OpType
 from aluminium_struts import slot_nut_blank
 from fasteners import DOCS, thread_surface
 
-ROOT = DOCS / 'helpers'
+ROOT = DOCS / 'components'
 FAMILY = 'aluminium-struts_10x10_'
 PITCH = {1.6: 0.35, 2.5: 0.45, 3: 0.5}
 SIDES = 48

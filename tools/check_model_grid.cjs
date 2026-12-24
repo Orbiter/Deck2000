@@ -11,7 +11,14 @@ async function check() {
     const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
     const errors = [], bundles = [];
     page.on('pageerror',e=>errors.push(e.message));
-    page.on('request',req=>{ if (req.url().includes('/mesh-')) bundles.push(req.url()); });
+    // Separate documents have separate bundle caches.
+    page.on('request',req=>{
+      if (req.isNavigationRequest()) {
+        if (new Set(bundles).size!==bundles.length) errors.push('Duplicate bundle requests');
+        bundles.length=0;
+      }
+      if (req.url().includes('/mesh-')) bundles.push(req.url());
+    });
     await page.addInitScript(() => {
       // Watch the transition on the actual card canvas, independent of RAF timing.
       const ctx = CanvasRenderingContext2D.prototype, draw = ctx.drawImage;
@@ -21,8 +28,8 @@ async function check() {
         return result;
       };
     });
-    const url = pathToFileURL(path.resolve(__dirname,'../docs/index.html')).href;
-    await page.goto(url+'#view=models');
+    const url = pathToFileURL(path.resolve(__dirname,'../docs/models.html')).href;
+    await page.goto(url);
     assert.deepEqual(errors,[],'The model grid must initialize without script errors');
     const card = id=>page.locator('article').filter({has:page.locator('canvas[aria-label="'+id+'.json"]')});
     async function checkNavigationHelp(root,firstAction) {
@@ -69,13 +76,15 @@ async function check() {
       });
       await play.click();
       assert.equal(await play.getAttribute('aria-pressed'),'false');
-      await joint.locator('canvas').click();
+      await joint.locator('.expand').click();
+      await page.locator('.expanded .download:enabled').waitFor();
       await play.click();
       await joint.locator('.explode-toggle').click();
       assert.equal(await play.textContent(),label);
       await joint.locator('.explode-toggle[aria-pressed=true]').waitFor();
       await page.keyboard.press('Escape');
       await page.locator('.expanded').waitFor({state:'detached'});
+      await page.goto(url);
     }
 
     const lid = card('rat01').locator('.lid-toggle');
@@ -102,7 +111,7 @@ async function check() {
     await page.locator('.expanded canvas[aria-label="rat01-blank.json"][data-frame="live"]').waitFor();
     await lidar.getByRole('button',{name:'None'}).click();
     await page.locator('.expanded canvas[aria-label="rat01-blank-lidar-none.json"][data-frame="live"]').waitFor();
-    const tile = page.locator('.expanded .print-parts a[href*="mount_vl53l0x_040_020_03"]');
+    const tile = page.locator('.expanded .print-parts a[href*="vl53l0x-lidar-grille-tile"]');
     assert.equal(await tile.count(),0);
     assert(page.url().includes('panel=blank') && page.url().includes('lidar=none'));
     await lidar.getByRole('button',{name:'Both'}).click();
@@ -112,6 +121,7 @@ async function check() {
     await page.keyboard.press('Escape');
     await page.locator('.expanded').waitFor({state:'detached'});
 
+    await page.goto(url);
     const cube = card('cube');
     await cube.scrollIntoViewIfNeeded();
     await checkNavigationHelp(cube,'Rotate');
@@ -176,6 +186,7 @@ async function check() {
     assert.equal(await selected.count(),0);
     await page.keyboard.press('Escape');
     await page.locator('.expanded').waitFor({state:'detached'});
+    await page.goto(url);
     await card('cyberrack').locator('.wire').click();
     await card('cyberrack').locator('canvas[data-frame="live"]').waitFor();
     await card('deck9').locator('canvas').press('ArrowUp');
@@ -187,6 +198,8 @@ async function check() {
     await checkNavigationHelp(page.locator('.editing'),'Select');
     await page.waitForFunction(()=>document.querySelector('.editing .selection-size')?.textContent.includes('XYZ'));
     await page.evaluate(checkTransparency);
+    await page.goto(url+'#view=editor&model=chick');
+    await page.locator('.editing [data-action=download]:enabled').waitFor();
     await page.evaluate(checkCatalogSections);
     assert.equal(new Set(bundles).size,bundles.length,'Duplicate bundle requests');
     assert.deepEqual(errors,[]);
@@ -257,7 +270,7 @@ async function checkCatalogSections() {
   check(location.hash==='#view=construction' && find('#page-title').textContent==='Construction Library','Old Helpers link');
   check(!find('#format input') && !find('#types input[value=fan]'),'Construction filters and OBJ only');
   checkStrutFasteners('#types','#list');
-  find('.sections [data-view=electronics]').click();
+  location.hash = 'view=electronics';
   await until('.sections [data-view=electronics][aria-current]');
   checkOrigin('electronics',true);
   check(!find('#format input') && types('#types')===electronics,'Electronics filters and OBJ only');
@@ -265,36 +278,13 @@ async function checkCatalogSections() {
   find('#types input[value=fan]').click();
   check(find('#list article:not([hidden]) canvas').getAttribute('aria-label').startsWith('fan_'),'Fan grid');
   location.hash = 'view=helpers&type=power&helper=electronics_usb_a_2_wire';
-  await until('.expanded .wiring select');
+  await until('.expanded .open-wiring');
   check(location.hash.includes('view=electronics&type=connector'),'Old USB socket link');
-  check(find('.expanded .wiring a[href*="view=electronics"]'),'Controller link');
+  check(find('.expanded .open-wiring[href$=".html#wiring"]'),'Wiring guide selection');
   location.hash = 'view=electronics&type=audio&helper=electronics_mp3_tf_16p';
   await until('.expanded canvas[aria-label="electronics_mp3_tf_16p.obj"]');
   check(location.hash.includes('type=emitter') && find('#types input[value=emitter]:checked'),'Old Audio link selects Emitter');
-  check(find('.expanded .connection pre').textContent.includes('01/001.mp3'),'MP3 first test');
-  const controller = find('.expanded .wiring select');
-  controller.value = 'electronics_raspberry_pi_5';
-  controller.dispatchEvent(new Event('change'));
-  check(find('.expanded .connection pre').textContent.includes('/dev/ttyAMA0'),'Pi 5 UART example');
-  const next = find('.expanded [aria-label="Next wiring step"]');
-  for (const step of ['Player power','UART','Speaker']) {
-    check(find('.expanded .circuit:not([hidden]) svg').textContent.includes(step),'MP3 '+step);
-    if (!next.disabled) next.click();
-  }
-  controller.value = 'electronics_d1_mini_lite_esp8285';
-  controller.dispatchEvent(new Event('change'));
-  check(find('.expanded .connection pre').textContent.includes('player(D6, D5)'),'Lite serial example');
-  check(find('.expanded .supply').textContent.includes('Micro-USB'),'Lite USB supply');
-  controller.value = 'electronics_nodemcu_lolin_v3';
-  controller.dispatchEvent(new Event('change'));
-  check(find('.expanded .connection pre').textContent.includes('player(D6, D5)'),'LoLin V3 serial example');
-  controller.value = 'electronics_arduino_nano_v3';
-  controller.dispatchEvent(new Event('change'));
-  check(find('.expanded .connection pre').textContent.includes('player(8, 7)'),'Nano serial example');
-  find('.expanded .references a[href*="connect=electronics_mp3_tf_16p"]').click();
-  await until('.expanded canvas[aria-label="electronics_arduino_nano_v3.obj"]');
-  check(find('.expanded .wiring select').value==='electronics_mp3_tf_16p','Nano reverse wiring link');
-  check(find('.expanded .connection').textContent.includes('BSS138'),'Nano level converter');
+  check(find('.expanded .open-wiring[href$=".html#wiring"]'),'MP3 wiring guides');
   location.hash = 'view=parts';
   await until('.sections [data-view=parts][aria-current]');
   checkOrigin('parts',false);
@@ -326,7 +316,7 @@ async function checkCatalogSections() {
   location.hash = 'view=parts&type=custom&part=mount_sg90_pan_090_040_03';
   await until('.expanded canvas[aria-label="mount_sg90_pan_090_040_03.obj"]');
   check(find('#types input[value=mount]:checked'),'Old SG90 pan deck bookmark selects Mounts');
-  find('.sections [data-view=models]').click();
+  location.hash = 'view=models';
   await until('.sections [data-view=models][aria-current]');
   checkOrigin('models',false);
 }

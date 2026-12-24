@@ -187,7 +187,7 @@ def placement(center):
 
 
 def generate():
-    helpers = DOCS/'helpers'
+    components = DOCS/'components'
     plate, bracket, corner = mount(), angle_mount(), corner_mount()
     plain, encoded = motor(), motor(encoder=True)
     for groups in (plain, encoded):
@@ -197,8 +197,8 @@ def generate():
                     if (part ^ solid.translate((0, y, PLATE))).volume() > 1e-6:
                         raise ValueError('N20 intersects mount')
     text, center = export('N20 micro metal gearmotor', plain, COLORS)
-    (helpers/(MOTOR+'.obj')).write_text(text, encoding='utf-8')
-    path = helpers/'library.json'
+    (components/(MOTOR+'.obj')).write_text(text, encoding='utf-8')
+    path = components/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[MOTOR] = dict(
         name='N20 gearmotor · Without encoder', facetName='Servos, Motors & Drivers',
@@ -210,7 +210,7 @@ def generate():
         placement=dict(placement(center),mountModels=['rat01-mini']))
     colors = dict(COLORS, pcb='294b46', socket='faf0db', magnet='39383b', chip='191c22')
     text, center = export('N20 micro metal gearmotor with 12 CPR encoder', encoded, colors)
-    (helpers/(ENCODER+'.obj')).write_text(text, encoding='utf-8')
+    (components/(ENCODER+'.obj')).write_text(text, encoding='utf-8')
     entries[ENCODER] = dict(
         name='N20 gearmotor · With encoder', facetName='Servos, Motors & Drivers',
         spec='14 × 13.6 × 42 mm · Ø3 mm D-shaft', previewRotation=[-115, -29, -8],

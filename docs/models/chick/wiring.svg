@@ -63,6 +63,6 @@
       <text x="504" y="447">5 V VCC · 0x68</text><text x="732" y="447">3V3 pin 36 · 0x29</text>
     </g>
     <text class="note" x="425" y="497">All grounds connected. Check logic levels before connecting GPIO.</text>
-    <text class="note" x="425" y="520">Without warranty. Be careful and read the original documentation.</text>
+    <text class="note" x="425" y="520">Fuse branches. Verify total stall load and regulator cooling before power-up.</text>
   </g>
 </svg>

@@ -122,7 +122,7 @@ if __name__ == '__main__':
     folder = DOCS/'models'/MODEL
     folder.mkdir(exist_ok=True)
     (folder/'model.json').write_text(json.dumps(model(),ensure_ascii=False,indent=2)+'\n')
-    path = DOCS/'helpers/library.json'
+    path = DOCS/'components/library.json'
     entries = json.loads(path.read_text())
     for key in (SERVO,HORN):
         register(key,entries[key]['placement'])

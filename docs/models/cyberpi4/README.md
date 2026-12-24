@@ -39,4 +39,4 @@ IronPixel Labs LLC, https://communitycad.dev. Copyright 2026 IronPixel Labs LLC.
 Uploaded by Milo. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 The original simplified STEP model was triangulated in millimeters using
 occt-import-js. The OBJ retains the source axes. The viewer applies the
-orange display color. See the [original license](../../helpers/fan_120_120_25.LICENSE.txt).
+orange display color. See the [original license](../../components/fan_120_120_25.LICENSE.txt).

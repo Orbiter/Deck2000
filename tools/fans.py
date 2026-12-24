@@ -8,7 +8,7 @@ from manifold3d import CrossSection, Manifold as Solid, OpType
 from fan_frames import PITCHES
 from variant_mesh import DOCS, save_obj
 
-ROOT = DOCS / 'helpers'
+ROOT = DOCS / 'components'
 # Width, height, depth and mounting patterns in mm. One record per form factor.
 # The path identifies a representative dimensional reference, not a CAD source.
 SIZES = {

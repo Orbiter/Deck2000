@@ -113,7 +113,7 @@ def screw(key):
 
 
 def publish():
-    folder = DOCS/'helpers'
+    folder = DOCS/'components'
     path = folder/'library.json'
     entries = json.loads(path.read_text())
     for key,title,note,source in [

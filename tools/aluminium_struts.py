@@ -6,7 +6,7 @@ from pathlib import Path
 
 from manifold3d import CrossSection, Manifold as Solid
 
-ROOT = Path(__file__).resolve().parents[1] / 'docs/helpers'
+ROOT = Path(__file__).resolve().parents[1] / 'docs/components'
 FAMILY = 'aluminium-struts_10x10'
 STEEL, BLACK, CLEAR = '#8898ab', '#343e4a', '#b0bcca'
 DRAWING, NOMINAL, APPROX = 'Drawing', 'Nominal', 'Approximate'

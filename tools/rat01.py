@@ -189,7 +189,7 @@ def update_list(rover):
         rows.append(f'<tr><td>{qty}</td><td>{title}</td><td>{note}</td></tr>')
     if actual:
         raise ValueError(f'Missing BOM entries {actual}')
-    page = folder/'index.html'
+    page = DOCS.parent/'tools'/'guides'/(folder.name+'.html')
     text = page.read_text()
     table = text.index('<table aria-label="RAT-01 bill') if rover['id']=='rat01' else text.index('<table aria-label="')
     start = text.index('\n',table)

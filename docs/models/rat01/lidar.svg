@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="398" viewBox="0 0 960 398" role="img" aria-labelledby="title description">
   <title id="title">RAT-01 · Dual VL53L0X wiring</title>
-  <desc id="description">Both modules share 3V3, ground, GPIO9 for SCL and GPIO8 for SDA. GPIO10 controls front XSHUT and GPIO11 controls rear XSHUT. Both GPIO1 pins are unused.</desc>
+  <desc id="description">Both modules share 3V3, ground, GPIO9 for SCL and GPIO8 for SDA. GPIO10 controls front XSHUT and GPIO11 controls rear XSHUT. Both GPIO1 pins are unused. Pull XSHUT low or release it to high impedance. Never drive it high.</desc>
   <style>
     text {font:600 16px system-ui,sans-serif;fill:#edf3f9}
     .tag {font:700 14px monospace;letter-spacing:1px;fill:#afc4db}
@@ -54,5 +54,5 @@
     <circle cx="225" cy="90" r="6"/><circle cx="225" cy="128" r="6"/><circle cx="225" cy="166" r="6"/>
     <circle cx="225" cy="204" r="6"/><circle cx="225" cy="242" r="6"/><circle cx="225" cy="280" r="6"/>
   </g>
-  <text x="30" y="385" class="tag">MATCH PIN LABELS · BOTH BOARDS START AT 0x29 · ASSIGN ADDRESSES AFTER EACH RESET</text>
+  <text x="30" y="385" class="tag">POWER OFF TO WIRE · XSHUT LOW OR HIGH IMPEDANCE ONLY · REASSIGN 0x29 AFTER RESET</text>
 </svg>

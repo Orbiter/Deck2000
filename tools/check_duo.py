@@ -9,7 +9,7 @@ import numpy as np
 from manifold3d import Manifold, Mesh
 from pcb import cyl
 
-from check_robot_joints import check
+from check_robot_joints import check, instance_obj
 from duo import DOCS, MODEL, model
 
 # Capture real Three.js placements, including the ramp to full travel.
@@ -22,7 +22,7 @@ for (const path of ['lib/three.min','lib/assembly','lib/mounts','models/robot-du
 const {THREE,placeInstance,duoMotion,duoGait,DeckMounts}=vm.runInContext('({THREE,placeInstance,duoMotion,duoGait,DeckMounts})',context);
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const {instances}=read('models/robot-duo/model.json');
-const refs=read('helpers/library.json'), ports=read('parts/mechanics.json');
+const refs=read('components/library.json'), ports=read('parts/mechanics.json');
 const group=new THREE.Group();
 assert.equal(DeckMounts.analyze(instances,null,ports,refs).issues.length,0);
 for (const item of instances) {
@@ -86,8 +86,7 @@ console.log(JSON.stringify(result));
 
 
 def load(item):
-    key = 'part' if 'part' in item else 'helper'
-    rows = (DOCS/(key+'s')/(item[key]+'.obj')).read_text().splitlines()
+    rows = instance_obj(item).read_text().splitlines()
     points = np.array([s.split()[1:4] for s in rows if s.startswith('v ')],float)
     faces = np.array([s.split()[1:4] for s in rows if s.startswith('f ')],np.uint32)
     center = (points.max(0)+points.min(0))/2

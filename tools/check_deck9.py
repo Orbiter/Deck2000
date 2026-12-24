@@ -6,7 +6,7 @@ import numpy as np
 from manifold3d import CrossSection
 
 from check_rat01 import check_pairs, read_stl, solid
-from check_robot_joints import assembly, check
+from check_robot_joints import assembly, check, instance_obj
 from deck9_layout import PANELS, PIS, location, holes, OFFSET
 from pcb import box, cyl
 from inlays import PCB, POST
@@ -23,7 +23,7 @@ def check_case(parts):
         key = item['id']
         if key in parts:
             continue
-        hardware = solid(DOCS/'helpers'/(item['asset']+'.obj'))
+        hardware = solid(DOCS/'components'/(item['asset']+'.obj'))
         parts[key] = hardware.rotate(item['rotation']).translate(item['position'])
         if key.endswith('/insert'):
             inserts.add(key)
@@ -133,8 +133,7 @@ def compact_parts():
     folder = DOCS/'models/deck9-case'
     parts = {}
     for item in json.loads((folder/'model.json').read_text())['instances']:
-        kind = 'part' if 'part' in item else 'helper'
-        mesh = solid(DOCS/(kind+'s')/(item[kind]+'.obj'))
+        mesh = solid(instance_obj(item))
         parts[item['id']] = mesh.rotate(item['rotation']).translate(item['position'])
     for key in ('left-wall','right-wall'):
         assert parts[key].bounding_box()[2::3] == (-50,-10)
@@ -229,11 +228,11 @@ def verify(name):
         return
     # Preserve the original open frame's extra clearance for an offset plug.
     check({**parts, 'charge-plug': box(106,-38.25,-28,30,13,9)}, name+' offset plug')
-    refs = json.loads((DOCS/'helpers/library.json').read_text())
+    refs = json.loads((DOCS/'components/library.json').read_text())
     for key in sorted(PIS):
         board = refs[key]['placement']
         x,y,z = location(board)
-        pi = solid(DOCS/'helpers'/(key+'.obj'))
+        pi = solid(DOCS/'components'/(key+'.obj'))
         parts['pi'] = pi.rotate(board['mountRotation']).translate((x,y,z-5))
         check(parts,key,{'pi'})
     print(f'{name}: four Pi layouts, V8, two cells, eight screw stacks and plug access checked.')

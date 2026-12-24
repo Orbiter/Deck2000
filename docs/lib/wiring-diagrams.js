@@ -54,12 +54,12 @@ const WiringDiagrams = (() => {
     if(key.startsWith('fan_')){
       const fan=aux('fan','Fan · '+key.split('_').slice(1).map(Number).join('×'));
       sheet('Fan power',supply('Rated DC'),fan,pair('+','−'),'For fixed speed stop here. Pin numbers refer to a standard 4-wire PC fan.');
-      sheet('Optional PWM',host,buffer(),[link(h.a,2),g(h.g,7)],'Only for compatible 4-wire fans. Connect the fan supply negative to common ground.');
+      sheet('Optional PWM',host,buffer(),[link(h.a,2),g(h.g,7)],'Compatible fans only. Fit 10 kΩ from pin 2 to GND. Join fan and buffer grounds.');
       bufferPower();
       sheet('Fan signal',buffer(),fan,[link(3,'PWM')],'25 kHz PWM. Leave the tachometer disconnected.');
     } else if(key.startsWith('ws2812b_')){
       const matrix=board('matrix');
-      sheet('Panel power',supply('Fused 5 V'),matrix,pair('+5V','−'),'Verify polarity and feed ratings. Fit 1000 µF across the input, stripe to ground.');
+      sheet('Panel power',supply('Fused 5 V'),matrix,pair('+5V','−'),'Fuse each feed. Check connector current limits. Fit 1000 µF across the input, stripe to ground.');
       sheet('Data input',host,buffer(),[link(h.pi?'GPIO10 · pin 19':h.a,2),g(h.g,7)],
         'Add a 10 kΩ pull-down from pin 2 to ground. Use the same 5 V supply as the panel.');
       bufferPower();
@@ -69,12 +69,24 @@ const WiringDiagrams = (() => {
       powerUSB(aux('battery',device.name));
     } else if(key.startsWith('raspberry_pi_touch_')){
       sheet('Display',host,board('touch'),[v(h.five,'5V'),g(h.g,'GND'),cable('display','DSI')],
-        'Fit the J1 plug across pins 2, 4 and 6. Pin 4 stays empty. '+(h.display==='DSI'?'15-to-15':'22-to-15')+' pin ribbon.');
+        'Fit the J1 plug across pins 2, 4 and 6. Pin 4 stays empty. '+(h.display==='CAM/DISP1'?'15-to-22':'15-to-15')+' pin ribbon.');
     } else switch(key) {
-    case 'hw069_tm1637':
-      sheet('TM1637',host,board(),[link(h.a,'CLK','c'),link(h.b,'DIO'),v(h.nano?h.five:h.v,'VCC'),g(h.g,'GND')],
-        'Back view. Power VCC at '+(h.nano?'5':'3.3')+' V. CLK is the clock and DIO carries data in both directions.');
+    case 'hw069_tm1637':{
+      const display=board();
+      if(h.nano){
+        sheet('TM1637',host,display,[link(h.a,'CLK','c'),link(h.b,'DIO'),v(h.five,'VCC'),g(h.g,'GND')],
+          'Classic 5 V Nano only. Back view. CLK is the clock and DIO carries data in both directions.');
+      }else{
+        const converter=aux('level','BSS138 converter'),dc=supply('5 V DC');
+        sheet('Display power',dc,display,pair('VCC','GND'),'Keep 5 V signals off GPIO. A bidirectional converter is required.');
+        sheet('Converter power',dc,converter,pair('HV','GND'),'Use the same 5 V supply. Join all grounds. Use a converter with pull-ups on both sides.');
+        sheet('3.3 V signals',host,converter,[v(h.v,'LV'),g(h.g,'GND'),link(h.a,'LV1','c'),link(h.b,'LV2')],
+          'Verify 3.3 V at LV1 and LV2 before attaching GPIO. Leave channels 3 and 4 unused.');
+        sheet('5 V signals',converter,display,[link('HV1','CLK','c'),link('HV2','DIO')],
+          'Back view. Clock uses channel 1. Bidirectional data uses channel 2.');
+      }
       break;
+    }
     case 'mp3_tf_16p':case 'hw104_pam8403':{
       const player=board('mp3_tf_16p','MP3-TF-16P');
       sheet('Player power',supply('4.2 V DC'),player,pair(1,7),
@@ -235,7 +247,7 @@ const WiringDiagrams = (() => {
       sheet('Buttons',driver,aux('keys','Keypad'),[cable('Keys','Keys')],'Fit the matching keypad harness to connector 1.');
       sheet('Digitizer',touch,lcd,[cable('Tail','tail')],'Fit the narrow four-wire tail to the touch board.');
       sheet('Touch USB',host,touch,[cable('host','USB')],h.usbOTG?'Use the USB data port with an OTG adapter.':'Use a USB data cable for touch input.');
-      sheet('Power',usb('5 V · 2 A'),driver,[cable('usb','USB')],'Use the separate Micro-USB input 3. Leave the four-pin extension open.');break;
+      sheet('Power',usb('5 V · 2 A'),driver,[cable('usb','USB')],'Matched PCB800168 only. Verify the rated supply at Micro-USB input 3. Leave the extension open.');break;
     }
     case 'motor_feetech_st3215_c018':{
       const adapter=aux('stsBridge',plan.mode+' bus adapter');
@@ -245,8 +257,8 @@ const WiringDiagrams = (() => {
         'Use '+plan.logic+' host logic. '+(plan.baud===38400?'Set the servo to 38400 baud over USB first.':'Use 1 Mbps, 8N1.')+' Disconnect USB for UART mode.');
       sheet('Power',supply('12 V DC · ≥3 A'),adapter,pair('DC +','DC −'),
         'Check polarity with power off. Use a separate regulated supply for one C018.');
-      sheet('TTL bus',adapter,aux('stsServo',device.name),[g('bus0',1),v('bus1',2),link('bus2',3)],
-        'Match pin numbers on the keyed cable. Pin 3 carries half-duplex serial data. Leave the second port free.');
+      sheet('TTL bus',adapter,aux('stsServo',device.name),[cable('ST','ST')],
+        '12 V C018 only. Verify the matched ST harness against both manuals. Never use individual jumpers.');
       break;
     }
     case 'motor_rds3218':{
@@ -264,12 +276,12 @@ const WiringDiagrams = (() => {
       const driver=board('drv8833','DRV8833'), dual=key==='drv8833', enc=key==='motor_n20_encoder', tt=key==='motor_tt_dual_shaft';
       const motor=aux(dual?'dual':enc?'encoder':tt?'tt':key==='motor_n20_m4_55'?'screw':'motor',dual?'DC motors':device.name);
       sheet('Control',host,driver,[g(h.g,'GND'),link(h.a,'IN1'),link(h.b,'IN2','c'),
-        ...dual?[link(h.c,'IN3','a'),link(h.d,'IN4','b')]:[]],'Check the EEP pull-up on your board. Leave ULT open. Start with all inputs low.');
+        ...dual?[link(h.c,'IN3','a'),link(h.d,'IN4','b')]:[]],'Verify the EEP pull-up before use. Leave ULT open. Start with all inputs low.');
       sheet('Motor power',supply(dual?'Motor DC':tt?'3 V DC':'6 V DC'),driver,pair('VCC','GND'),'Match the motor voltage and stall current. Join the two supply grounds.');
       sheet('Outputs',driver,motor,[link('OUT1',enc?'M1':'A+',enc?'v':'s'),link('OUT2',enc?'M2':'A−',enc?'g':'c'),
         ...dual?[link('OUT3','B+','a'),link('OUT4','B−','b')]:[]],'Motor leads go only to bridge outputs. Stop before reversing.');
       if(enc)sheet('Encoder',host,motor,[link(h.v,'VCC','c'),link(h.g,'GND','s'),link(h.c,'A','yellow'),link(h.d,'B','white')],
-        'Pololu cable colors are in the labels. Green is ground. Black is a motor lead.');
+        'Pololu #5133 only. Pin 1 green is GND. Pin 4 blue is 3.3 V. Check the keyed connector on page 2.');
       break;
     }
     case 'tb6612fng':case 'motor_jgy370':{
@@ -357,8 +369,9 @@ const WiringDiagrams = (() => {
     }
     case '3s_18650_holder':case 'usb_c_pd_trigger_dip':case 'd24v50f5':{
       const buck=board('d24v50f5','D24V50F5');
-      if(plan.holder)sheet('Polarity check',aux('meter','V DC'),board('3s_18650_holder','3S 18650 holder'),pair('+','−'),
-        'Voltage check only on a protected assembly. Never feed a controller directly from these leads.');
+      if(plan.holder)sheet('Polarity check',aux('meter','V DC'),aux('protected-3s','Protected pack'),
+        [link('+','P+','v','Fuse'),g('−','P−')],
+        'Protected pack only. No loose cells or bare holder. Meter in DC volts, leads in V and COM.');
       const dip=key==='usb_c_pd_trigger_dip', trigger=dip && board();
       if(dip){
         sheet('PD input',usb('PD charger'),trigger,[cable('usb','usb')],
@@ -386,8 +399,8 @@ const WiringDiagrams = (() => {
         h.bare?'Use this verified 3.3 V output as the only supply rail in the following steps.':'Unplug USB. Feed only the verified 5 V output to the labeled power input.');break;
     case 'tp4056_usb_c':{
       const boost=aux('boost','5 V USB boost');
-      sheet('Battery',aux('pack','Protected 1S'),board(),pair('B+','B−'),'Verify pack protection, polarity and charge current. Keep the load disconnected.');
-      sheet('Charge only',usb(),board(),[cable('usb','usb')],'No load while charging. Disconnect the charger before the next step.');
+      sheet('Battery',aux('pack','Protected 1S'),board(),pair('B+','B−'),'Reference only. Verify protection and charge current. Do not connect a bare cell.');
+      sheet('Charge only',usb(),board(),[cable('usb','usb')],'Validated charging systems only. Physically disconnect boost and load. Never join B− and OUT−.');
       sheet('Discharge',boost,board(),[v('VIN+','OUT+'),g('VIN−','OUT−')],'Charger unplugged. Verify 5 V at the boost output before connecting USB.');
       powerUSB(boost);break;
     }
@@ -411,10 +424,12 @@ const WiringDiagrams = (() => {
 
   // Leave the inner row of a Pi header between the outer pins. Fan horizontal
   // headers out vertically first so no wire runs along a row of contacts.
-  function lead(p,side,y,peers,lane,cable){
+  function lead(p,side,y,peers,lane,board,cable){
     const x=(side===1?26:654)+p.x, start=80+p.y;
     const across=peers.filter(q=>q.y===p.y && q.x!==p.x && !q.inner && !p.inner);
-    const vertical=across.length>0 && !p.across && !p.bank;
+    // A single wire can still cross unused contacts in the same row.
+    const blocked=Object.values(board.pins).some(q=>q.y===p.y && (q.x-p.x)*side>0 && !q.inner && !p.inner);
+    const vertical=(across.length>0 || blocked) && !p.across && !p.bank;
     const u=x+(vertical?0:side*(p.bank?28:12));
     const offset=vertical ? (p.y>220?1:-1)*(17+across.filter(q=>(q.x-p.x)*side>0).length*12) : 0;
     const opposite=p.bank && (140-p.x)*side>0;
@@ -453,7 +468,7 @@ const WiringDiagrams = (() => {
     }
     const wires=order.map(({from,to,color,component},i)=>{
       const y=levels[i];
-      const a=lead(from,1,y,order.map(w=>w.from),lhs[i],color==='cable'), b=lead(to,-1,y,order.map(w=>w.to),rhs[i]);
+      const a=lead(from,1,y,order.map(w=>w.from),lhs[i],left,color==='cable'), b=lead(to,-1,y,order.map(w=>w.to),rhs[i],right);
       const path=`${a.path} H588 ${b.path}`;
       const part=component?`<rect x="440" y="${y-13}" width="80" height="26" rx="8" fill="#ffdc97" stroke="#985300"/>${text(480,y+5,component,15)}`:'';
       return trace(path,[a,b],color,from.label+' → '+to.label,
@@ -476,7 +491,7 @@ const WiringDiagrams = (() => {
       ${jumper}${wires}${junction}
       <path d="M32 538H928" stroke="#d7dee5"/>
       ${text(480,560,note,Math.min(18,1660/note.length),'#36485a')}
-      ${text(480,586,'Without warranty. Be careful and read the original documentation.',18,'#92400e')}</svg>`;
+      ${text(480,586,'Power off before wiring. Verify pin labels, polarity and ratings. Read the full guide before power-up.',15,'#92400e')}</svg>`;
   }
   return {build,render};
 })();

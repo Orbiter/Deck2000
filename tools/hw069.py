@@ -142,7 +142,7 @@ def generate():
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
         name=NAME, facet='emitter', facetName='Emitter',
-        spec='TM1637 · 0.36 in · red · 3.3–5 V · 42 × 24 mm PCB',
+        spec='TM1637 · 0.36 in · red · 5 V · 42 × 24 mm PCB',
         description='Four red seven-segment digits with a center colon and eight brightness levels. The right-angle header carries CLK, DIO, VCC and GND. The preview shows the 01:20 test pattern.',
         previewRotation=[22,3,14], source=SOURCE,
         credit='Deck2000 · Original procedural model based on the supplied photo and HW-069 specifications',

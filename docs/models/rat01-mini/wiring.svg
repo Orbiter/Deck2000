@@ -24,10 +24,11 @@ text{font:17px system-ui,sans-serif;fill:#edf3f7}
 <text x="30" y="39" class="head">RAT–01 MINI  /  4WD</text>
 <text x="1090" y="39" class="note r">Wire by pin name. All ground symbols connect together.</text>
 <rect x="30" y="92" width="260" height="102" rx="9" class="board"/>
-<text x="50" y="123" class="head">V3 · 18650</text>
+<text x="50" y="123" class="head">Protected V3</text>
 <text x="50" y="151" class="note">Regulated output</text>
 <text x="270" y="128" class="pin r">5V</text><text x="270" y="176" class="pin r">GND</text>
-<path d="M290 122h170M365 122V68H812V122H875" class="wire hot"/>
+<path d="M290 122h12m40 0h118M365 122V68H812V122H875" class="wire hot"/>
+<rect x="302" y="114" width="40" height="16" stroke="#ff597b" stroke-width="3" fill="none"/><text x="322" y="103" class="pin c">Fuse</text>
 <circle cx="365" cy="122" r="6" fill="#ff597b"/>
 <path d="M290 170h40" class="wire g"/><use href="#ground" x="330" y="170"/>
 <rect x="460" y="92" width="210" height="395" rx="10" class="board"/>
@@ -82,5 +83,5 @@ text{font:17px system-ui,sans-serif;fill:#edf3f7}
 <text x="30" y="555" class="note">100 µF from VM to GND</text><text x="30" y="580" class="note">100 nF across each motor</text>
 <path d="M30 616H1090" stroke="#47576b"/>
 <text x="560" y="648" class="c">Share the inputs. Keep each output pair on its own motor. Disconnect external power before USB.</text>
-<text x="560" y="676" class="note c">Without warranty. Be careful and read the original documentation.</text>
+<text x="560" y="676" class="note c">The switch cuts drive power only. Isolate both sources before wiring. See the guide for ratings.</text>
 </svg>

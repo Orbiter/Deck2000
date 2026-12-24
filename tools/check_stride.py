@@ -6,7 +6,7 @@ import subprocess
 import numpy as np
 from manifold3d import Manifold, Mesh
 
-from check_robot_joints import check
+from check_robot_joints import check, instance_obj
 from pcb import box, cyl
 from stride import DOCS, MODEL, model
 
@@ -20,7 +20,7 @@ for (const path of ['lib/three.min','lib/assembly','lib/mechanics','lib/mounts',
 const {THREE,placeInstance,strideMotion,DeckMounts,DeckMechanics}=vm.runInContext('({THREE,placeInstance,strideMotion,DeckMounts,DeckMechanics})',context);
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const model=read('models/robot-stride/model.json'), {instances}=model;
-const refs=read('helpers/library.json'), ports=read('parts/mechanics.json');
+const refs=read('components/library.json'), ports=read('parts/mechanics.json');
 const group=new THREE.Group();
 const {connections,issues,warnings}=DeckMechanics.resolve(model,ports);
 assert.equal(issues.length+warnings.length,0);
@@ -64,8 +64,7 @@ console.log(JSON.stringify(result));
 
 
 def load(item):
-    key = 'part' if 'part' in item else 'helper'
-    rows = (DOCS/(key+'s')/(item[key]+'.obj')).read_text().splitlines()
+    rows = instance_obj(item).read_text().splitlines()
     points = np.array([s.split()[1:4] for s in rows if s.startswith('v ')],float)
     faces = np.array([s.split()[1:4] for s in rows if s.startswith('f ')],np.uint32)
     center = (points.max(0)+points.min(0))/2

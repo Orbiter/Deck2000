@@ -8,6 +8,13 @@ from manifold3d import Manifold, Mesh
 from variant_mesh import DOCS
 
 
+def instance_obj(item):
+    """Resolve the base mesh using the model's part or helper ID."""
+    if 'part' in item:
+        return DOCS/'parts'/(item['part']+'.obj')
+    return DOCS/'components'/(item['helper']+'.obj')
+
+
 def assembly(name, include_screws=False):
     parts = {}
     path = DOCS/'models'/name/'model.json'
@@ -21,8 +28,7 @@ def assembly(name, include_screws=False):
             if body['id'].endswith('/screw'):
                 model['instances'].append(dict(body,helper=body['asset']))
     for item in model['instances']:
-        kind = 'part' if 'part' in item else 'helper'
-        lines = (DOCS/(kind+'s')/(item[kind]+'.obj')).read_text().splitlines()
+        lines = instance_obj(item).read_text().splitlines()
         points = np.array([s.split()[1:4] for s in lines if s.startswith('v ')],float)
         faces = np.array([s.split()[1:4] for s in lines if s.startswith('f ')],np.uint32)
         center = (points.max(0)+points.min(0))/2

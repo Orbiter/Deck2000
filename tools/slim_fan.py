@@ -34,5 +34,5 @@ def slim_fan():
 
 
 if __name__ == "__main__":
-    save_obj(DOCS / "helpers" / "fan_060_060_10.obj", slim_fan(),
+    save_obj(DOCS / "components" / "fan_060_060_10.obj", slim_fan(),
              "60 x 60 x 10 mm axial fan reference. 50 mm mounting pitch. Illustrative rotor.")

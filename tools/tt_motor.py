@@ -128,10 +128,10 @@ def saddle():
 
 
 def generate():
-    helpers = DOCS/'helpers'
+    components = DOCS/'components'
     text, (cx, cy, cz) = export('TT motor with dual output shaft', motor(), COLORS)
-    (helpers/(MOTOR+'.obj')).write_text(text, encoding='utf-8')
-    path = helpers/'library.json'
+    (components/(MOTOR+'.obj')).write_text(text, encoding='utf-8')
+    path = components/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
 
     def local(x, y, z):

@@ -233,8 +233,8 @@ def hop():
     coil = spring()
     shaft = cyl(0,0,41,3.5,4) + cyl(0,0,45,2,30) + cyl(0,0,75,1.23,5)
     shaft -= Solid.cylinder(2.5,1.65,quality=6).translate((0,0,40.5))
-    save_obj(DOCS/'helpers/spring_od9_025.obj',coil,'PIP · spring envelope, installed length 25 mm.')
-    save_obj(DOCS/'helpers/screw_shoulder_04_030.obj',shaft,'PIP · smooth 4 × 30 mm shoulder with M3 end.')
+    save_obj(DOCS/'components/spring_od9_025.obj',coil,'PIP · spring envelope, installed length 25 mm.')
+    save_obj(DOCS/'components/screw_shoulder_04_030.obj',shaft,'PIP · smooth 4 × 30 mm shoulder with M3 end.')
     foot = cyl(0,-6.5,0,9,9)
     for x in (-16,0,16):
         foot += Solid.batch_hull([cyl(0,-6.5,0,7,8),cyl(x,-37 if x else -43,0,5,12)])
@@ -456,7 +456,7 @@ def helmet():
     # A 12 mm M2.5 screw passes the front wall, spacer and PCB.
     bolt = cyl(0,0,-1.5,2.4,1.5) + cyl(0,0,0,1.25,12)
     bolt -= Solid.cylinder(1.15,1.15,quality=6).translate((0,0,-1.6))
-    save_obj(DOCS/'helpers/screw_m2p5_12_button.obj',bolt,'M2.5 × 12 button screw, simplified drive and thread.')
+    save_obj(DOCS/'components/screw_m2p5_12_button.obj',bolt,'M2.5 × 12 button screw, simplified drive and thread.')
     # Standoffs reach the front of the PCB, around the screen glass.
     for sign in SIGNS:
         for z in (128,170):

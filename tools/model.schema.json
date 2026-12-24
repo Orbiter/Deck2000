@@ -86,7 +86,7 @@
         },
         "helper": {
           "$ref": "#/$defs/id",
-          "description": "External reference object listed in docs/helpers/library.json."
+          "description": "External reference object listed in docs/components/library.json."
         },
         "variant": {
           "$ref": "#/$defs/id",

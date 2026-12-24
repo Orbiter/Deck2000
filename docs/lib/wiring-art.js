@@ -1289,7 +1289,7 @@ const WiringArt = (() => {
       board(28,142,225,156,pcb);
       pad('IN+',54,189);text(90,189,'IN+');
       pad('IN−',54,251);text(90,251,'IN−');
-      socket(151,184,96,72);pin('usb',201,220,'USB-A');break;
+      socket(151,184,96,72);pin('usb',201,220,'USB out');text(140,330,'Rated USB source',15,pcb);break;
     case 'lm2596':case 'mt3608':{
       const boost=id==='mt3608';
       board(5,137,270,166);
@@ -1400,7 +1400,7 @@ const WiringArt = (() => {
     }
     function pair(x,y) {
       contact('+',x,y,'+',red);contact('−',x,y+55,'−',black);
-      text(x+21,y,'+',18);text(x+21,y+55,'−',18);
+      text(x+21,y-14,'+',18);text(x+21,y+41,'−',18);
     }
     switch(type){
     case 'protected-3s':
@@ -1410,7 +1410,7 @@ const WiringArt = (() => {
       chip(62,202,68,60,5,'BMS');
       for(const [key,y,color] of [['P+',196,red],['P−',268,black]]) {
         contact(key,224,y,key,color);
-        text(198,y,key,16,white,'end');
+        text(205,y-15,key,16,white,'end');
       }
       text(140,322,'Check terminal labels',13);
       break;
@@ -1467,7 +1467,7 @@ const WiringArt = (() => {
         cap(102,y,black);chip(126,y-12,28,24,2);cap(178,y,black);
       }
       text(140,199,'BSS138',15);
-      text(140,228,'5 V ↔ 3.3 V',13);
+      for (const pin of Object.values(d.pins)) pin.across=-20;
       text(140,388,'Match the HV and LV labels',14,pcb);
       break;
     case 'speaker':case 'stereo-speaker':{
@@ -1491,8 +1491,14 @@ const WiringArt = (() => {
       box(51,119,178,73,'#c4d7cb',7,black);text(140,155,name,Math.min(21,258/name.length),black);
       if(type==='usb'){socket(89,247,102,49);pin('usb',140,271,'USB')}
       else {
-        pair(66,232);
-        if(type==='pack')for(const x of [126,160])box(x,210,29,100,'#409e9f',8);
+        if(type==='meter'){
+          contact('+',66,232,'V',red); contact('−',66,287,'COM',black);
+          text(81,215,'V',15,black); text(84,270,'COM',14,black);
+        } else pair(66,232);
+        if(type==='pack'){
+          box(129,210,58,100,'#409e9f',8);
+          text(158,260,'1S',21);
+        }
         else if(type==='load'){
           box(156,211,32,93,'#c4a676',8);
           for(let i=0;i<4;i++) box(156,222+i*19,32,7,['#854118',black,'#854118',gold][i]);
@@ -1588,7 +1594,7 @@ const WiringArt = (() => {
           header(['M1','M2','VCC','A','B','GND'],21,120,40);
           ['red','black','blue','yellow','white','green'].forEach((s,i)=>{
             const key=['M1','M2','VCC','A','B','GND'][i];
-            d.pins[key].label=(i+1)+' · '+s;
+            d.pins[key].label=(6-i)+' · '+s;
           });
         } else {
           const k=j?'B':'A';
@@ -1610,11 +1616,8 @@ const WiringArt = (() => {
       chip(111,187,45,46,5,'TTL');
       text(135,167,'ST BUS',13);
       box(207,160,40,96,white,4);
-      for (const [i,key] of ['GND','V+','DATA'].entries()) {
-        const y=238-i*30;
-        pad('bus'+i,227,y,key,8);
-        text(201,y,key,12,white,'end');
-      }
+      pin('ST',227,208,'ST port');
+      text(197,208,'ST',14,white,'end');
       box(30,272,60,91,blue,4);
       for(const [i,key] of ['DC +','DC −'].entries()){
         const y=296+i*42;
@@ -1627,7 +1630,7 @@ const WiringArt = (() => {
       text(140,405,'Adapter schematic',15,pcb);
       break;
     case 'stsServo':
-      // Rear face, idler above the sockets. Each keyed port reads D, V, G.
+      // Illustrate a keyed port, not the orientation of individual pins.
       text(140,20,'Rear · idler disc',15,pcb);
       box(44,40,192,350,black,16);
       box(49,45,182,339,'#343c46',13,hole);
@@ -1643,10 +1646,10 @@ const WiringArt = (() => {
         for(let i=0;i<3;i++){
           const px=x+18+i*22;
           dot(px,230,5,gold);
-          text(px,301,['D','V','G'][i],13);
-          if(x===58) pin(3-i,px,230,['3 TTL','2 Vcc','1 GND'][i]);
+          if(x===58 && i===1) pin('ST',px,230,'ST port');
         }
       }
+      text(140,292,'Matched ST cable only',15);
       box(78,319,124,57,black,5);
       box(92,328,96,39,'#30353a',4);
       dot(140,347,8,hole);

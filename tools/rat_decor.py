@@ -175,7 +175,7 @@ def print_sets(folder, model, counts):
         save_stl(destination/filename,plate,filename)
         swatch = color or f'linear-gradient(135deg,#{brand.BASE} 50%,#{brand.INK} 50%)'
         links.append(f'<a href="decor/{filename}" download style="--swatch:{swatch}">{name} · {len(packed)}×</a>')
-    page = folder/'index.html'
+    page = DOCS.parent/'tools'/'guides'/(folder.name+'.html')
     text = page.read_text()
     total = sum(counts.values())
     text = re.sub(r'\d+ glue-on pieces',f'{total} glue-on pieces',text)

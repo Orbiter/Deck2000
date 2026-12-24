@@ -27,4 +27,4 @@ No board, adapter or mounting hardware is included.
 A nominal 60 × 60 × 10 mm fan helper fills the left rear bay. The 10 mm
 thickness and outward airflow are assumptions. This is a layout example
 with no allowance for manufacturing tolerances. Check clearance and fan
-retention before fabrication. See the [fan notes](../../helpers/fan_060_060_10.LICENSE.txt).
+retention before fabrication. See the [fan notes](../../components/fan_060_060_10.LICENSE.txt).

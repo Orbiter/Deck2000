@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname,'../docs',file),'utf8');
 const {catalog, references, mounts, mechanics, models, DeckMechanics} = vm.runInNewContext([
-  read('parts/catalog.js'), read('helpers/catalog.js'), read('models/catalog.js'),
+  read('parts/catalog.js'), read('components/catalog.js'), read('models/catalog.js'),
   read('lib/three.min.js'), read('lib/assembly.js'), read('lib/mechanics.js'), read('lib/mounts.js'), read('lib/catalog.js'),
   '({catalog:DeckCatalog.create({files:partCatalog,references:helperCatalog,assemblies:modelCatalog,'+
     'variants:variantCatalog,mechanics:mechanicsCatalog}), references:helperCatalog,'+
@@ -248,7 +248,7 @@ for (const [model,points] of Object.entries(examples)) {
     const {issues} = mounts.analyze(moved,'drive-0',mechanics,references);
     assert.ok(issues.some(i=>i.id==='drive-0' && i.message.includes('Loose hardware')));
   }
-  const obj=read('helpers/'+helper+'.obj');
+  const obj=read('components/'+helper+'.obj');
   for (const name of [...helpers.get(helper).files.obj.discs,'counter_axis','socket']) {
     assert.ok(obj.includes('o '+name+'\n'),name);
   }

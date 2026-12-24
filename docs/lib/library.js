@@ -10,30 +10,33 @@ function mountLibrary(catalogs) {
   const electronicGroups = new Set(catalogs.electronics.entries.map(item => item.group));
   const picker = createPicker();
   const facets = new Map();
-  const defaultSection = $('.sections [aria-current="page"]').dataset.view;
-  let section, library, format, expanded, stopEditing, toastTimer, helperOrigin;
+  const root = new URL('../',document.querySelector('script[src$="lib/library.js"]').src);
+  const local = location.protocol === 'file:';
+  const article = $('main.reference')?.dataset;
+  const pageURL = path => new URL(path,root).href;
+  const entryURL = id => pageURL(DeckPages.entries[id].path);
+  const defaultSection = () => Object.keys(catalogs).find(key =>
+    location.pathname === new URL(DeckPages.sections[key].path,root).pathname) || 'models';
+  // Real files handle direct links, reloads and navigation from file://.
+  // On the web the four sibling grids can share the running viewer.
+  if (!local && !article) for (const link of document.querySelectorAll('.sections a')) {
+    if (!catalogs[link.dataset.view]) continue;
+    link.addEventListener('click',event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      if (location.href !== link.href) {
+        history.pushState(null,'',link.href);
+        restoreNavigation();
+      }
+    });
+  }
+  let section, library, format, expanded, stopEditing, toastTimer;
   let rows = [], editingSearch = false;
 
-  const themeButton = $('#theme');
-  function isDark() {
-    return document.documentElement.dataset.theme === 'dark';
-  }
-  function applyTheme(mode) {
-    document.documentElement.dataset.theme = mode;
-    themeButton.setAttribute('aria-pressed', isDark());
-    themeButton.title = isDark() ? 'Switch to light mode' : 'Switch to dark mode';
+  document.addEventListener('deck2000-theme',()=>{
     for (const row of rows) row.view.redraw();
     picker.redraw();
-  }
-  applyTheme(document.documentElement.dataset.theme);
-  themeButton.onclick = () => {
-    theme = isDark() ? 'light' : 'dark';
-    applyTheme(theme);
-    try { localStorage.setItem('deck2000.theme', theme); } catch { /* Keep this session's choice. */ }
-  };
-  systemTheme.onchange = () => {
-    if (!theme) applyTheme(systemTheme.matches ? 'dark' : 'light');
-  };
+  });
 
   function notify(message) {
     const toast = $('#toast');
@@ -85,13 +88,17 @@ function mountLibrary(catalogs) {
     }
   }
 
+  function searchText(value) {
+    return value.normalize('NFKC').toLowerCase().replace(/(\d)\s*[×x]\s*(?=\d)/g,'$1x').trim();
+  }
+
   function filterRows(rows,format,query,facets,all) {
-    const term = query.value.toLowerCase().trim();
+    const terms = searchText(query.value).split(/\s+/);
     const selected = [...facets.values()].filter(f => f.input.checked);
     const counts = new Map();
     let total = 0, visible = 0;
     for (const {item, el} of rows) {
-      const match = item.files[format] && item.search.includes(term);
+      const match = item.files[format] && terms.every(term=>item.search.includes(term));
       if (match) {
         total++;
         for (const group of item.groups) counts.set(group, (counts.get(group) || 0) + 1);
@@ -257,10 +264,8 @@ function mountLibrary(catalogs) {
       for (const id of instanceIds) rows.set(id,row);
       row.querySelector('.quantity').textContent = quantity + '×';
       const link = row.querySelector('a');
-      const entry = partsById.get(part);
-      const named = entry?.group === 'custom' || (['plate','mount','handle','strut'].includes(entry?.group) && entry.name !== part);
-      link.href = '#view=parts&format=stl' + (named ? '&type=' + entry.group : '') + '&part=' + part;
-      link.textContent = variant ? 'Base · ' + part : named ? entry.name : part;
+      link.href = entryURL(part);
+      link.textContent = (variant ? 'Base · ' : '') + (DeckPages.entries[part]?.name || part);
       if (variant) {
         const label = row.querySelector('strong');
         label.hidden = false;
@@ -303,8 +308,8 @@ function mountLibrary(catalogs) {
         amount.className = 'quantity';
         amount.textContent = quantity + '×';
         const link = document.createElement('a');
-        link.href = item.href;
-        link.textContent = name;
+        link.href = entryURL(item.id);
+        link.textContent = DeckPages.entries[item.id]?.short || name;
         row.append(amount, link);
         list.append(row);
       }
@@ -315,12 +320,7 @@ function mountLibrary(catalogs) {
     const open = document.createElement('button');
     open.className = 'btn show-parts';
     open.textContent = 'Parts list · ' + total;
-    open.onclick = () => {
-      el.querySelector('.expand').click();
-      const title = section.querySelector('h3');
-      title.focus({preventScroll:true});
-      title.scrollIntoView({block:'start'});
-    };
+    open.onclick = () => location.assign(el.querySelector('h2 .open').href+'#bill-of-materials');
     info.querySelector('.model-actions').append(open);
     info.append(section);
     let current;
@@ -333,212 +333,12 @@ function mountLibrary(catalogs) {
     };
   }
 
-  // Keep the 3D canvas mounted so switching views preserves the camera.
-  function showDrawings(el,pages,filename,startOpen,onMode) {
-    const panel=el.querySelector('.panel');
-    const stage=document.createElement('div');
-    stage.className='circuit';
-    const tabs=document.createElement('div');
-    tabs.className='circuit-tabs';
-    const button=(parent,label,action,title=label)=>{
-      const b=document.createElement('button');
-      b.textContent=label;
-      b.title=title;
-      b.setAttribute('aria-label',title);
-      b.onclick=action;
-      parent.append(b);
-      return b;
-    };
-    const mode=active=>{
-      stage.hidden=!active;
-      model.setAttribute('aria-pressed',!active);
-      diagram.setAttribute('aria-pressed',active);
-    };
-    const model=button(tabs,'3D',()=>{mode(false);onMode(false)},'Show 3D model');
-    const diagram=button(tabs,'Wiring',()=>{mode(true);onMode(true)},'Show wiring diagram');
-    const scroll=document.createElement('div');
-    scroll.className='circuit-scroll';
-    const drawings=pages.map((page,i)=>WiringDiagrams.render(page,i,pages.length));
-    const sheet=document.createElement('div');
-    sheet.className='circuit-sheet';
-    scroll.append(sheet);
-    stage.append(scroll);
-    const tools=document.createElement('div');
-    tools.className='circuit-tools';
-    const picker=document.createElement('select');
-    picker.setAttribute('aria-label','Wiring step');
-    pages.forEach(({label},i)=>picker.add(new Option((i+1)+' · '+label,i)));
-    let step=0,zoom=1;
-    function resize(){
-      sheet.style.width=zoom*100+'%';
-      scroll.scrollLeft=(scroll.scrollWidth-scroll.clientWidth)/2;
-      scroll.scrollTop=(scroll.scrollHeight-scroll.clientHeight)/2;
-      smaller.disabled=zoom===1;
-      larger.disabled=zoom>=4;
-    }
-    function selectStep(n) {
-      step=n;
-      picker.value=String(n);
-      sheet.innerHTML=drawings[n];
-      zoom=1;
-      resize();
-      prev.disabled=n===0;
-      next.disabled=n===pages.length-1;
-    }
-    const prev=button(tools,'‹',()=>selectStep(step-1),'Previous wiring step');
-    tools.append(picker);
-    picker.onchange=()=>selectStep(Number(picker.value));
-    const next=button(tools,'›',()=>selectStep(step+1),'Next wiring step');
-    if(pages.length===1) prev.hidden=picker.hidden=next.hidden=true;
-    const smaller=button(tools,'−',()=>{zoom-=.5;resize()},'Zoom out');
-    const larger=button(tools,'+',()=>{zoom+=.5;resize()},'Zoom in');
-    button(tools,'Fit',()=>{zoom=1;resize()},'Fit diagram');
-    const save=button(stage,'↓ SVG',()=>{
-      const doc=`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="${600*pages.length}">`+
-        drawings.map((svg,i)=>`<g transform="translate(0 ${i*600})">${svg}</g>`).join('')+'</svg>';
-      download({name:filename+'.svg',blob:new Blob([doc],{type:'image/svg+xml'})});
-    },'Download all wiring steps as SVG');
-    save.className='btn circuit-save';
-    function highlight(target) {
-      const trace=target.closest('.trace');
-      const old=sheet.querySelector('.selected');
-      old?.classList.remove('selected');
-      if(trace && trace!==old) trace.classList.add('selected');
-    }
-    sheet.onclick=e=>highlight(e.target);
-    sheet.onkeydown=e=>{
-      if(e.key==='Enter'||e.key===' '){e.preventDefault();highlight(e.target)}
-    };
-    stage.append(tools);
-    panel.append(tabs,stage);
-    mode(startOpen);
-    selectStep(0);
-  }
-
   function add(parent,tag,text,style) {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
     if (style) node.className = style;
     parent.append(node);
     return node;
-  }
-
-  // Build just the active diagram. Both ends of a connection use the same plan.
-  function showWiring(row, selected) {
-    const {el,item} = row;
-    const hostView = item.wiring.host;
-    let active=!!selected;
-    const choices = catalogs.electronics.entries.filter(entry =>
-      entry.wiring && !!entry.wiring.host !== !!hostView);
-    const section = document.createElement('section');
-    section.className = 'wiring';
-    const title = add(section,'h3','Wiring');
-    add(title,'span',item.wiring.type);
-    const label = add(section,'label',hostView ? 'Device' : 'Controller');
-    const select = add(label,'select');
-    const groups = new Map();
-    for (const entry of choices) {
-      const group = entry.facetName;
-      if (!groups.has(group)) {
-        const options = add(select,'optgroup');
-        options.label = group;
-        groups.set(group,options);
-      }
-      add(groups.get(group),'option',entry.name).value = entry.id;
-    }
-    let input = new URLSearchParams(location.hash.slice(1)).get('input');
-    const plan = add(section,'div',null,'connection');
-    plan.setAttribute('aria-live','polite');
-    function setMode(open) {
-      active=open;
-      const params = new URLSearchParams(location.hash.slice(1));
-      params.set('connect',select.value);
-      if (input) params.set('input',input);
-      else params.delete('input');
-      if(open) params.delete('preview');
-      else params.set('preview','3d');
-      history.replaceState(history.state,'','#'+params);
-    }
-    function render() {
-      const other = choices.find(entry=>entry.id===select.value);
-      const host = hostView ? item.wiring : other.wiring;
-      const device = hostView ? other.wiring : item.wiring;
-      const inputs = device.inputs;
-      if (!inputs || !Object.hasOwn(inputs,input)) input = inputs && Object.keys(inputs)[0];
-      const connection=device.connect(host,input);
-      const {blocks,steps,caution,reason,supply:powerInput,example,docs=[]} = connection;
-      el.querySelectorAll('.circuit,.circuit-tabs').forEach(node=>node.remove());
-      plan.replaceChildren();
-      if (hostView) add(plan,'p',device.summary);
-      if (reason) {
-        add(plan,'strong','No direct connection');
-        add(plan,'p',reason,'caution');
-      } else {
-        const id=hostView ? other.id : item.id;
-        if (inputs) {
-          const source = add(add(plan,'label','Power source'),'select');
-          for (const [key,name] of Object.entries(inputs)) add(source,'option',name).value=key;
-          source.value=input;
-          source.onchange=()=>{
-            input=source.value;
-            setMode(true);
-            render();
-            plan.querySelector('select').focus({preventScroll:true});
-          };
-        }
-        const pages=WiringDiagrams.build(id,host,device,connection);
-        showDrawings(el,pages,id+'-'+(hostView?item.id:other.id)+(input?'-'+input:''),active,setMode);
-        const open=add(plan,'button','View wiring diagram'+(pages.length>1?' · '+pages.length+' steps':''),'btn show-circuit');
-        open.onclick=()=>el.querySelector('.circuit-tabs button:last-child').click();
-        const supply = add(plan,'p',null,'supply');
-        add(supply,'strong',host.name+' power');
-        add(supply,'span',powerInput || host.supply+' via '+host.usb);
-        if (!hostView && host.pi) add(plan,'p',host.summary,'pin-note');
-        add(plan,'p','Disconnect power before wiring. '+(caution || 'These pin assignments are for one device at a time.'),caution?'caution':'pin-note');
-        for (const {left,right,rows} of blocks) {
-          const table = add(plan,'table',null,'diagram');
-          table.setAttribute('aria-label',left+' to '+right);
-          const header = table.createTHead().insertRow();
-          add(header,'th',left).scope = 'col';
-          add(header,'th',right).scope = 'col';
-          const body = table.createTBody();
-          for (const [from,to,kind] of rows) {
-            const tr = body.insertRow();
-            tr.className = kind;
-            const start = tr.insertCell();
-            add(start,'span',from);
-            add(start,'i').setAttribute('aria-hidden','true');
-            tr.insertCell().textContent = to;
-          }
-        }
-        add(plan,'h4','Setup & first test');
-        const list = add(plan,'ol');
-        for (const step of steps) add(list,'li',step);
-        if (example) {
-          add(plan,'h4',example.title);
-          add(plan,'pre',example.code);
-        }
-      }
-      const links = add(plan,'div',null,'references');
-      add(links,'a','View '+other.name).href = other.href+'&connect='+item.id+(input?'&input='+input:'');
-      for (const [text,url] of [...host.docs,...docs]) {
-        const link = add(links,'a',text);
-        link.href = url;
-        link.target = '_blank';
-        link.rel = 'noopener';
-      }
-    }
-    const initial = hostView ? 'electronics_mpu6050_gy521_compact' : item.wiring.preferred || 'electronics_raspberry_pi_4b';
-    if (!choices.length) return;
-    select.value = [selected,initial,choices[0].id].find(id=>choices.some(entry=>entry.id===id));
-    if(new URLSearchParams(location.hash.slice(1)).get('preview')==='3d') active=false;
-    select.onchange = () => {
-      if (hostView) input=null;
-      setMode(true);
-      render();
-    };
-    render();
-    el.querySelector('.extra').before(section);
   }
 
   function instrumentSelector(row) {
@@ -579,6 +379,8 @@ function mountLibrary(catalogs) {
       const build = item.lidar?.[mode] || item;
       const selected = blank ? build.blank : build;
       row.item = selected === item ? item : {...item,...selected};
+      const facts = el.querySelector('.mesh-facts');
+      if (facts) facts.hidden = selected !== item;
       const file = row.item.files.json;
       if (alternateURL) URL.revokeObjectURL(alternateURL);
       alternateURL = selected === item ? null :
@@ -604,26 +406,55 @@ function mountLibrary(catalogs) {
     'robot-twin-gripper':{label:'Grip',motion:twinGripperMotion,period:3200}
   };
 
+  function featuredDiagram(wiring) {
+    let choice;
+    try { choice = localStorage.getItem('deck2000.wiring.controller'); } catch { /* Optional preference. */ }
+    const key = Object.hasOwn(wiring.options,choice) ? choice : wiring.initial;
+    return wiring.options[key];
+  }
+
+  function wiringBadge(el,title,name,wiring) {
+    const badge = document.createElement('a');
+    badge.className = 'open-wiring';
+    badge.href = title.href+'#wiring';
+    badge.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></svg>';
+    add(badge,'strong',wiring.count+' Wiring Diagrams');
+    add(badge,'span','→');
+    badge.title = 'Browse wiring diagrams for '+name;
+    const panel = el.querySelector('.panel');
+    const overlay = add(panel,'img',null,'wiring-hover');
+    overlay.alt = '';
+    // Request just the hovered drawing. The canvas stays mounted with
+    // the same camera, even when the thumbnail is focused by keyboard.
+    function showDrawing() {
+      const sample = featuredDiagram(wiring);
+      overlay.src = pageURL(sample.image);
+      badge.title = 'Preview with '+sample.label+' · Browse all wiring diagrams';
+    }
+    badge.addEventListener('pointerenter',showDrawing);
+    badge.addEventListener('focus',showDrawing);
+    el.querySelector('.details').before(badge);
+  }
+
   function createCard(item, index) {
     const el = $('#row').content.firstElementChild.cloneNode(true);
-    el.querySelector('h2 button').textContent = item.name;
+    const title = el.querySelector('h2 .open');
+    const page = DeckPages.entries[item.id];
+    const name = page?.name || item.name;
+    // The grid already has a separate dimensions row.
+    title.textContent = page?.short || name;
+    if (page) {
+      item.search = searchText([item.search,name,page.short,page.number,page.aliases,item.spec].join(' '));
+      title.href = pageURL(page.path);
+      title.title = 'Open '+name+' details';
+    }
     el.querySelector('.size').textContent = item.spec;
     el.querySelector('.specs').hidden = !item.spec;
     el.querySelector('.comment').textContent = item.wiring?.summary || item.description || '…';
     const extra = el.querySelector('.extra');
     if (item.wiring) {
-      const button = document.createElement('button');
-      button.className = 'btn open-wiring';
-      button.textContent = 'Wiring';
-      const type = document.createElement('span');
-      type.textContent = item.wiring.type;
-      button.append(type);
-      button.onclick = () => {
-        el.querySelector('.expand').click();
-        el.querySelector('.show-circuit')?.click();
-        el.querySelector('.wiring select')?.focus({preventScroll:true});
-      };
-      extra.before(button);
+      if (page?.wiring && !article) wiringBadge(el,title,name,page.wiring);
+      add(el.querySelector('.details'),'span',item.wiring.type,'interface-type');
       const description = document.createElement('p');
       description.textContent = item.description;
       extra.append(description);
@@ -640,10 +471,13 @@ function mountLibrary(catalogs) {
     for (const [title, href] of item.links || []) {
       const link = document.createElement('a');
       link.textContent = title;
-      link.href = href;
       if (href.startsWith('#')) {
+        const params = new URLSearchParams(href.slice(1));
+        const other = params.get(catalogs[params.get('view')].param);
+        link.href = params.has('panel') ? pageURL(DeckPages.entries[other].viewer)+'#panel=blank' : entryURL(other);
         related.append(link);
       } else {
+        link.href = new URL(DeckCatalog.resourcePath(DeckPages.entries,href),root);
         link.target = '_blank';
         link.rel = 'noopener';
         links.append(link);
@@ -697,7 +531,7 @@ function mountLibrary(catalogs) {
     const view = DeckViewer.create(panel, (file,text) => setupComment(el,file,text), download, animation);
     const row = {el, item, view};
     const insert = el.querySelector('.insert-item');
-    insert.setAttribute('aria-label','Add ' + item.name);
+    insert.setAttribute('aria-label','Add ' + name);
     insert.onclick = () => picker.add(item);
     if (item.bill) row.highlight = addPartsList(el, item.bill);
     if (item.blank) instrumentSelector(row);
@@ -705,6 +539,7 @@ function mountLibrary(catalogs) {
       const edit = el.querySelector('.edit-model');
       el.querySelector('.model-actions').hidden = false;
       edit.onclick = () => {
+        if (page) return location.assign(pageURL(page.editor)+(article ? location.hash : ''));
         displayDetail(row,true);
         updateURL();
       };
@@ -713,11 +548,23 @@ function mountLibrary(catalogs) {
     expand.onclick = () => {
       if (picker.active()) return picker.preview(row);
       if (expanded) return closeDetail();
-      if (item.section) helperOrigin = {hash:location.hash, scroll:window.scrollY};
+      if (page) {
+        const target = new URL(page.viewer,root);
+        const state = new URLSearchParams();
+        if (panel.querySelector('.explode-toggle[aria-pressed=true]')) state.set('explode','1');
+        if (panel.querySelector('.lid-toggle[aria-pressed=true]')) state.set('lid','1');
+        if (format==='stl') state.set('format','stl');
+        target.hash = state.toString();
+        return location.assign(target);
+      }
       displayDetail(row);
       updateURL();
     };
-    el.querySelector('h2 button').onclick = () => expand.click();
+    title.onclick = event => {
+      if (!picker.active() && page) return;
+      event.preventDefault();
+      expand.click();
+    };
     if (item.section) {
       el.classList.add('helper-card');
       el.dataset.catalog = item.section;
@@ -725,7 +572,7 @@ function mountLibrary(catalogs) {
       label.textContent = 'Close';
       expand.append(label);
     }
-    if (item.assembly || item.section) {
+    if (page) {
       el.classList.add('click-to-expand');
       setExpandButton(el,false);
       // Wait for a deliberate drag before passing movement to the canvas.
@@ -753,14 +600,8 @@ function mountLibrary(catalogs) {
   // Move the same card into the modal so its camera, drafts and loaded meshes
   // survive both directions. Keep a spacer in the grid to preserve scroll position.
   const spacer = document.createElement('div');
-  function displayDetail(row, editing = false, connect) {
-    if (expanded === row && !!stopEditing === editing) {
-      if (row?.item.wiring) {
-        row.el.querySelector('.wiring')?.remove();
-        showWiring(row,connect);
-      }
-      return;
-    }
+  function displayDetail(row, editing = false) {
+    if (expanded === row && !!stopEditing === editing) return;
     if (expanded) {
       picker.close();
       const wasEditing = !!stopEditing;
@@ -771,27 +612,22 @@ function mountLibrary(catalogs) {
       const {el} = expanded;
       expanded.view.restoreAssembly();
       detail.close();
-      el.querySelectorAll('.circuit,.circuit-tabs').forEach(node=>node.remove());
-      el.querySelector('.wiring')?.remove();
       el.classList.remove('expanded');
       spacer.replaceWith(el);
       setExpandButton(el,false);
       el.querySelector(wasEditing ? '.edit-model' : '.expand').focus({preventScroll:true});
     }
     expanded = row;
-    if (!row) {
-      helperOrigin = null;
-      return;
-    }
+    if (!row) return;
     const {el,item,view} = row;
     // Keep even a partly visible card in place when opening from the grid.
     if (!el.classList.contains('click-to-expand')) el.scrollIntoView({block:'nearest'});
     spacer.style.height = el.offsetHeight + 'px';
     el.replaceWith(spacer);
     el.classList.add('expanded');
-    if (item.wiring) showWiring(row,connect);
+
     setExpandButton(el,true);
-    detail.setAttribute('aria-label',item.name);
+    detail.setAttribute('aria-label',DeckPages.entries[item.id]?.name || item.name);
     detail.append(el);
     detail.showModal();
     el.querySelector('.info').scrollTop = 0;
@@ -811,23 +647,20 @@ function mountLibrary(catalogs) {
     }
     const button = el.querySelector('.expand');
     const helper = open && el.classList.contains('helper-card');
-    button.title = helper ? 'Close and return to ' + catalogs[el.dataset.catalog].label : open ? 'Exit expanded view' : 'Expand view';
-    el.querySelector('h2 button').title = button.title;
+    button.title = open ? 'Exit expanded view' : 'Expand view';
+    if (helper) button.title = 'Close and return to ' + catalogs[el.dataset.catalog].label;
+    if (open && article) button.title = article.mode==='edit' ? 'Return to 3D model' : 'Return to overview';
     button.setAttribute('aria-label',button.title);
     button.querySelector('path').setAttribute('d',helper ? 'M6 6 18 18M6 18 18 6' : open ?
       'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5' : 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
   }
 
   function closeDetail() {
-    if (history.state?.expanded) return history.back();
-    // A related helper or controller link has its own hash without the grid filters.
-    if (helperOrigin) {
-      const {hash,scroll} = helperOrigin;
-      history.replaceState(null,'',hash);
-      restoreNavigation();
-      window.scrollTo(0,scroll);
-      return;
+    if (article) {
+      const entry = DeckPages.entries[article.item];
+      return location.assign(stopEditing ? pageURL(entry.viewer)+location.hash : pageURL(entry.path));
     }
+    if (history.state?.expanded) return history.back();
     displayDetail(null);
     updateURL(true);
   }
@@ -844,20 +677,28 @@ function mountLibrary(catalogs) {
       if (facet.input.checked) params.append('type',group);
     }
     if (query.value) params.set('q',query.value);
-    for (const link of document.querySelectorAll('[data-view]')) {
-      if (link.dataset.view === section) link.hash = params.toString();
-    }
     return params;
   }
 
   function updateURL(replace = false) {
+    if (article) {
+      const target = new URL(location.href);
+      const state = new URLSearchParams(target.hash.slice(1));
+      if (expanded?.blank) state.set('panel','blank');
+      else state.delete('panel');
+      if (expanded?.lidar && expanded.lidar!=='both') state.set('lidar',expanded.lidar);
+      else state.delete('lidar');
+      target.hash = state.toString();
+      history.replaceState(null,'',target);
+      return;
+    }
     const params = gridParams();
     if (expanded) params.set(library.param,expanded.item.id);
     if (expanded?.blank) params.set('panel','blank');
     if (expanded?.lidar && expanded.lidar !== 'both') params.set('lidar',expanded.lidar);
     if (stopEditing) params.set('edit','1');
     const url = new URL(location.href);
-    url.hash = params.toString();
+    url.hash = params.size === 1 && defaultSection()===section ? '' : params.toString();
     if (url.href === location.href) return;
     if (replace) history.replaceState(null,'',url);
     else history.pushState({expanded:!!expanded},'',url);
@@ -868,14 +709,20 @@ function mountLibrary(catalogs) {
     displayDetail(null);
     section = key;
     library = catalogs[key];
-    const title = library.noun + ' Library';
-    for (const link of document.querySelectorAll('.sections a')) {
-      if (link.dataset.view === key) link.setAttribute('aria-current','page');
-      else link.removeAttribute('aria-current');
-    }
+    const title = DeckPages.sections[key].heading || library.noun + ' Library';
+    DeckHeader.select(key);
     window.scrollTo(0,0);
     $('#page-title').textContent = title;
-    document.title = 'Deck2000 · ' + title;
+    const page = DeckPages.sections[key];
+    document.title = page.title;
+    const url = DeckPages.origin+'/'+page.path;
+    $('link[rel=canonical]').href = url;
+    $('meta[name=description]').content = page.description;
+    for (const [field,value] of Object.entries({url,title:page.title,description:page.description,
+      image:DeckPages.origin+'/'+page.picture})) {
+      $('meta[property="og:'+field+'"]').content = value;
+    }
+    $('script[type="application/ld+json"]').textContent = JSON.stringify(page.schema);
     $('#count').hidden = false;
     for (const intro of document.querySelectorAll('.library-intro [data-intro]')) {
       intro.hidden = intro.dataset.intro !== key;
@@ -891,6 +738,49 @@ function mountLibrary(catalogs) {
     buildFormats();
     buildFacets(rows,types,facets,list);
     $('#facet-toggle').setAttribute('aria-expanded','false');
+  }
+
+  // The filename determines the object and tool. Only optional controls
+  // (assembly variants, exploded view and file format) need saved state.
+  function restoreArticle() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    section = article.section;
+    library = catalogs[section];
+    if (!rows.length) {
+      const index = library.entries.findIndex(item=>item.id===article.item);
+      rows = [createCard(library.entries[index],index)];
+      const el = rows[0].el;
+      list.append(el);
+      const nav = $('.reference .object-nav').cloneNode(true);
+      // The model toolbar already has its own edit button.
+      nav.querySelector('a[href$="-editor.html"]')?.remove();
+      el.querySelector('.info').prepend(nav);
+      const facts = $('.reference .mesh-facts');
+      const sample = $('.reference .wiring-feature');
+      if (sample) {
+        const feature = sample.cloneNode(true);
+        const wiring = DeckPages.entries[article.item].wiring;
+        function updatePreview() {
+          const selected = featuredDiagram(wiring);
+          feature.querySelector('.wiring-sample').href = pageURL(selected.path);
+          feature.querySelector('img').src = pageURL(selected.image);
+          feature.querySelector('strong').textContent = selected.label;
+        }
+        updatePreview();
+        window.addEventListener('pageshow',updatePreview);
+        window.addEventListener('storage',updatePreview);
+        el.querySelector('.details').after(feature);
+        el.querySelector('.extra').before(facts.cloneNode(true));
+      } else if (facts) el.querySelector('.details').after(facts.cloneNode(true));
+    }
+    const row = rows[0];
+    const format = params.get('format');
+    showFiles(rows,library.formats.includes(format) ? format : library.formats[0]);
+    row.selectPlate?.(params.get('panel')==='blank',params.get('lidar') || 'both');
+    displayDetail(row,article.mode==='edit');
+    for (const option of ['explode','lid']) {
+      if (params.get(option)==='1') row.el.querySelector('.'+option+'-toggle[aria-pressed=false]')?.click();
+    }
   }
 
   function restoreNavigation() {
@@ -978,14 +868,13 @@ function mountLibrary(catalogs) {
         params = canonical;
       }
     }
-    showSection(Object.hasOwn(catalogs,key) ? key : defaultSection);
+    showSection(Object.hasOwn(catalogs,key) ? key : defaultSection());
     const groups = new Set(params.getAll('type'));
     for (const [group, facet] of facets) facet.input.checked = groups.has(group);
     query.value = params.get('q') || '';
     const next = params.get('format');
     selectFormat(library.formats.includes(next) ? next : library.formats[0]);
     filter();
-    gridParams();
     const id = [library.param,...library.aliases].map(key => params.get(key)).find(Boolean);
     const row = rows.find(row => row.item.id === id && !row.el.hidden) || null;
     if (row?.item.section && !expanded) row.el.scrollIntoView({block:'nearest'});
@@ -995,20 +884,25 @@ function mountLibrary(catalogs) {
       if (stopEditing && expanded === row && (row.blank !== blank || row.lidar !== mode)) displayDetail(null);
       row.selectPlate(blank,mode);
     }
-    displayDetail(row,!!row?.item.assembly && params.get('edit') === '1',params.get('connect'));
+    displayDetail(row,!!row?.item.assembly && params.get('edit') === '1');
     if (replacement) notify(replacement.message);
   }
 
   async function copyLink() {
     const link = new URL(location.href);
-    if (!link.hash) link.hash = 'view=' + defaultSection;
+    if (local && !article && !link.hash) link.hash = 'view=' + section;
     try {
       await navigator.clipboard.writeText(link.href);
-      notify(location.protocol === 'file:' ?
-        'Local link copied. On another computer, paste it into any library search box.' : 'Link copied.');
+      notify(local ? (article ? 'Local link copied.' :
+        'Local link copied. On another computer, paste it into any library search box.') : 'Link copied.');
     } catch {
       window.prompt('Copy this link',link.href);
     }
+  }
+  if (article) {
+    window.addEventListener('hashchange',restoreArticle);
+    restoreArticle();
+    return;
   }
   $('.filters .copy-link').onclick = copyLink;
 
@@ -1016,7 +910,7 @@ function mountLibrary(catalogs) {
   // never open a pasted file path or navigate to another site.
   query.onpaste = event => {
     const text = event.clipboardData.getData('text/plain').trim();
-    if (!/^(?:file:.*\/)?index\.html#/i.test(text)) return;
+    if (!/^(?:file:.*\/)?(?:index|models|parts|construction|electronics)\.html#/i.test(text)) return;
     const fragment = text.slice(text.indexOf('#') + 1);
     const params = new URLSearchParams(fragment);
     if (!['view','format','type','q',...Object.values(catalogs).map(c => c.param)].some(key => params.has(key))) return;
@@ -1149,4 +1043,7 @@ function mountLibrary(catalogs) {
 
   restoreNavigation();
   window.addEventListener('hashchange',restoreNavigation);
+  window.addEventListener('popstate',() => {
+    if (!location.hash) restoreNavigation();
+  });
 }

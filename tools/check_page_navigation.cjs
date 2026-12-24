@@ -1,0 +1,416 @@
+// Exercise file:// and flat HTML URLs without publishing or starting a server.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require('playwright-core');
+const {slug,publicName} = require('./page_names.cjs');
+const {categories,wiringCategories} = require('./categories.cjs');
+const docs = path.resolve(__dirname,'../docs');
+const site = 'https://deck2000.org/';
+const local = pathToFileURL(docs+'/').href;
+const nano = 'arduino-nano-v3';
+
+assert.equal(slug('0.96″ I²C · 128 × 64'),'0-96-inch-i2c-128x64');
+assert.equal(slug('M2.5 × 6 · 90°'),'m2-5x6-90-degree');
+for (const [id,expected] of [
+  ['electronics_raspberry_pi_4b','raspberry-pi-4-model-b'],
+  ['electronics_raspberry_pi_pico2','raspberry-pi-pico-2-rp2350'],
+  ['electronics_esp32_s3_devkitc_1','espressif-esp32-s3-devkitc-1'],
+  ['electronics_ads1115','ads1115-16-bit-i2c-adc'],
+  ['electronics_relay_5v_1ch','5-v-single-channel-relay-module'],
+  ['motor_n20_encoder','pololu-5133-n20-gear-motor-with-encoder'],
+  ['electronics_pca9685','adafruit-815-pca9685-16-channel-servo-driver'],
+  ['electronics_ina219','adafruit-904-ina219-current-sensor']
+]) assert.equal(publicName('electronics',{id}).slug,expected);
+
+async function checkCollections(page,url) {
+  const collections = categories.map(([key,label])=>key+'/'+slug(label)+'.html');
+  collections.push(...wiringCategories.map(([board])=>'wiring/'+slug(board)+'-wiring-diagrams.html'));
+  await page.setViewportSize({width:375,height:812});
+  for (const dir of collections) {
+    await page.goto(url(dir));
+    const wiring = dir.startsWith('wiring/');
+    const result = await page.evaluate(wiring=>{
+      const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)[0];
+      const paths = [...document.querySelectorAll(wiring ? '.diagram-card' : '.collection-card h2 a')];
+      return {
+        fits:document.documentElement.scrollWidth<=innerWidth,
+        listed:schema.mainEntity.itemListElement.map(item=>item.url),
+        links:paths.map(a=>a.href),
+        previews:[...document.querySelectorAll('.collection-card .still')].map(a=>a.href)
+      };
+    },wiring);
+    assert.ok(result.fits,dir);
+    assert.deepEqual(result.links,result.listed.map(link=>url(link.slice(site.length))),dir);
+    if (!wiring) assert.deepEqual(result.previews,result.links.map(path=>path.replace('.html','-3d.html')),dir);
+  }
+}
+
+async function check(browser,offline,javaScriptEnabled=true) {
+  const page = await browser.newPage({javaScriptEnabled,viewport:{width:1360,height:850}});
+  const errors = [];
+  page.setDefaultTimeout(12000);
+  page.on('pageerror',err=>{ console.error(err); errors.push(err.message); });
+  page.on('dialog',async dialog=>{errors.push(dialog.message()); await dialog.dismiss();});
+  page.on('filechooser',()=>errors.push('Unexpected file chooser'));
+  await page.addInitScript(()=>{delete window.showSaveFilePicker;});
+  // Resolve production URLs against the checkout. Never contact the live domain.
+  await page.route(/^https?:/,route=>{
+    const url = route.request().url();
+    if (offline || !url.startsWith(site)) {
+      errors.push(url);
+      return route.abort();
+    }
+    const pathname = new URL(url).pathname;
+    const file = path.join(docs,pathname,pathname.endsWith('/')?'index.html':'');
+    if (!fs.existsSync(file)) {
+      errors.push(file);
+      return route.fulfill({status:404});
+    }
+    return route.fulfill({path:file});
+  });
+  const url = file => offline ? local+(file || 'index.html') : site+file;
+  const sitemap = fs.readFileSync(path.join(docs,'sitemap.xml'),'utf8');
+  function staticLinks(key) {
+    const html = fs.readFileSync(path.join(docs,key+'.html'),'utf8');
+    return [...html.matchAll(/class="static-title" href="([^"]+)"/g)].map(match=>match[1]);
+  }
+  const menu = javaScriptEnabled ? page : page.frameLocator('.menu-frame');
+  const current = key=>menu.locator('.sections [data-view="'+key+'"]'+(javaScriptEnabled?'[aria-current]':':target'));
+  const section = async key=>{
+    await menu.locator('.sections [data-view="'+key+'"]').click();
+    await page.waitForURL(url(key+'.html'));
+    await current(key).waitFor();
+    assert.equal(page.url(),url(key+'.html'));
+  };
+  async function openHome(entry) {
+    await page.goto(url(entry));
+    await page.waitForURL(url('models.html'));
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site+'models.html');
+    assert.equal(await page.locator('meta[http-equiv=refresh]').count(),0);
+    await current('models').waitFor();
+    const destinations = await menu.locator('.sections a').evaluateAll(nodes=>nodes.map(a=>a.href));
+    assert.deepEqual(destinations,['models','parts','construction','electronics','wiring'].map(key=>url(key+'.html')));
+    for (const width of [375,941,1024,1360]) {
+      await page.setViewportSize({width,height:850});
+      const fits = await menu.locator('header').evaluate(el=>
+        el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight);
+      assert.ok(fits,'Menu overflow at '+width+'px');
+    }
+  }
+  await openHome('');
+  if (!javaScriptEnabled) {
+    await page.locator('[data-intro=models] a[href="models/robot-rovers.html"]').click();
+    await page.locator('.collection-card h2 a[href$="rat-01-modular-robot-rover.html"]').click();
+    await page.locator('.object-nav a[href$="rat-01-modular-robot-rover-build-guide.html"]').click();
+    assert.equal(page.url(),url('models/rat-01-modular-robot-rover-build-guide.html'));
+    await openHome('index.html');
+    await section('wiring');
+    await page.locator('#diagrams a[href$="raspberry-pi-4-to-ssd1306-oled-display-i2c.html"]').click();
+    await page.locator('.object-nav a[href$="-3d.html"]').click();
+    await page.locator('.wiring-feature img').evaluate(img=>img.decode());
+    await page.locator('.all-diagrams').click();
+    await page.locator('#wiring .diagram-card').first().waitFor({state:'attached'});
+    assert.equal(await page.locator('#wiring .diagram-card').count(),13);
+    await section('models');
+    await page.locator('.static-preview[href*="cyberpi-"]').click();
+    assert.equal(page.url(),url('models/cyberpi-3d.html'));
+    await page.locator('.mesh-facts').waitFor();
+    await page.goBack();
+    await page.locator('.static-title[href*="sg90-pan-and-tilt"]').click();
+    await page.locator('table a[download]').first().waitFor();
+    await page.locator('table a[href*="sg90-micro-servo-motor.html"]').click();
+    await page.locator('a[href*="wiring/arduino-nano-v3-"]').first().click();
+    assert.match(await page.locator('table').first().innerText(),/D9/);
+    await page.locator('ol li').first().waitFor();
+    await section('parts');
+    await page.locator('.static-title[href*="sg90-servo-motor-mount-"]').first().click();
+    await page.locator('[download]').first().waitFor({state:'attached'});
+    assert.equal(await page.locator('[download]').count(),2);
+    await checkCollections(page,url);
+    assert.deepEqual(errors,[]);
+    await page.close();
+    console.log((offline?'Offline':'Hosted')+' redirect, navigation, parts list, wiring and downloads OK without JavaScript.');
+    return;
+  }
+  await page.locator('#list article').first().waitFor();
+  await section('models');
+  for (const [key,id] of [['models','cyberpi4.json'],['parts','bezel_ssd1306_030_029_004.obj'],
+    ['construction','aluminium-struts_10x10_axle_30.obj'],['electronics','display_grove_lcd_16x2_white_blue.obj']]) {
+    if (key!=='models') await section(key);
+    const links = staticLinks(key);
+    const rendered = await page.locator('#list article h2 a').evaluateAll(nodes=>nodes.map(a=>a.href));
+    assert.deepEqual(rendered,links.map(url),key+' grid links differ from static HTML');
+    assert.equal(new Set(links).size,links.length);
+    for (const file of links) {
+      assert.ok(file.startsWith(key+'/') && file.endsWith('.html') && file.split('/').length===2,file);
+      assert.ok(fs.existsSync(path.join(docs,file)) && sitemap.includes('<loc>'+site+file+'</loc>'),file);
+    }
+    const canvas = page.locator('canvas[aria-label="'+id+'"]');
+    const card = page.locator('#list article').filter({has:canvas});
+    const href = await card.locator('h2 a').evaluate(a=>a.href);
+    if (key==='models') assert.equal(href,url('models/cyberpi.html'));
+    assert.match(href,new RegExp('/'+key+'/[a-z0-9-]+[.]html$'));
+    const viewer = href.replace('.html','-3d.html');
+    await canvas.click();
+    await page.waitForURL(viewer);
+    await page.locator('.expanded .download:enabled').waitFor();
+    assert.equal(await page.locator('.expanded canvas').getAttribute('aria-label'),id);
+    const viewerTitle = await page.title();
+    assert.match(viewerTitle,/3D Model/);
+    await page.reload();
+    assert.equal(page.url(),viewer);
+    assert.equal(await page.title(),viewerTitle);
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site+viewer.split('/').slice(-2).join('/'));
+    await page.locator('.expanded .download:enabled').waitFor();
+    await page.goBack();
+    await card.locator('h2 a').click();
+    assert.equal(page.url(),href);
+    assert.notEqual(await page.title(),viewerTitle);
+    await page.locator('.downloads .primary').click();
+    await page.locator('.expanded .download:enabled').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('.expanded').waitFor({state:'detached'});
+    assert.equal(page.url(),href);
+    await page.goto(url(key+'.html'));
+  }
+  // Keep the 3D tile, wiring badge and object title independent. Previewing
+  // a diagram must not replace the interactive model or change the URL.
+  const oled = 'electronics/joy-it-sbc-oled01-ssd1306-i2c-oled-display';
+  const display = page.locator('#list article').filter({has:page.locator('a.open[href$="joy-it-sbc-oled01-ssd1306-i2c-oled-display.html"]')});
+  const badge = display.locator('.open-wiring');
+  const overlay = display.locator('.wiring-hover');
+  const featured = page.locator('.expanded .wiring-feature');
+  const pi = 'raspberry-pi-4';
+  const oledGuide = key=>url('wiring/'+key+'-to-ssd1306-oled-display-i2c.html');
+  await section('construction');
+  await page.locator('#query').fill('M3x10 socket');
+  await page.locator('#list article:visible .open[href$="m3x10-socket-head-cap-screw.html"]').waitFor();
+  await page.locator('#query').fill('');
+  await section('electronics');
+  // Category terms are still searchable when omitted from a board's name.
+  await page.locator('#query').fill('ESP32-S3-DevKitC-1 development board');
+  await page.locator('#list article:visible .open[href$="espressif-esp32-s3-devkitc-1.html"]').waitFor();
+  await page.locator('#query').fill('Joy-IT SBC-OLED01 I2C');
+  assert.equal(await page.locator('#list article:visible').count(),1);
+  assert.equal(await display.locator('h2 a').innerText(),'SSD1306 0.96″ OLED Display');
+  await page.locator('#query').fill('');
+  await page.locator('[data-intro=electronics] a[href$="oled-displays.html"]').click();
+  await page.locator('.collection-card .still[href$="ssd1306-i2c-oled-display-3d.html"]').click();
+  await featured.waitFor();
+  assert.equal(page.url(),url(oled+'-3d.html'));
+  await page.keyboard.press('Escape');
+  await page.waitForURL(url(oled+'.html'));
+  await section('electronics');
+  assert.equal(await page.locator('#list .open-wiring').count(),await page.locator('#list article').count());
+  assert.match(await badge.innerText(),/13 Wiring Diagrams/);
+  await badge.hover();
+  await overlay.waitFor();
+  await overlay.evaluate(img=>img.decode());
+  assert.match(await overlay.getAttribute('src'),/pi-4-b-ssd1306/);
+  assert.equal(page.url(),url('electronics.html'));
+  await display.locator('canvas').hover();
+  await overlay.waitFor({state:'hidden'});
+  await display.locator('canvas').click();
+  await featured.waitFor();
+  assert.equal(page.url(),url(oled+'-3d.html'));
+  assert.equal(await featured.locator('.wiring-sample').evaluate(a=>a.href),oledGuide(pi));
+  await featured.locator('.all-diagrams').click();
+  assert.equal(page.url(),url(oled+'.html#wiring'));
+  await page.locator('#wiring .diagram-card').first().waitFor({state:'attached'});
+  assert.match(await page.title(),/^SSD1306 .*SBC-OLED01.*Wiring/);
+  assert.match(await page.locator('h1').innerText(),/^Joy-IT SBC-OLED01 SSD1306/);
+  assert.equal(await page.locator('#wiring .diagram-card').count(),13);
+  assert.equal(await page.locator('#wiring h3').count(),4);
+  await page.locator('.diagram-shortcuts a[href="#wiring-arduino"]').click();
+  await page.locator('#wiring-arduino .diagram-card img').click();
+  assert.equal(page.url(),oledGuide(nano));
+  await page.locator('.sections [data-view=wiring][aria-current]').waitFor();
+  assert.match(await page.title(),/Arduino Nano V3 to SSD1306 OLED .*I²C Wiring/);
+  await page.locator('.object-nav a[href$="-3d.html"]').click();
+  await featured.waitFor();
+  assert.equal(await featured.locator('.wiring-sample').evaluate(a=>a.href),oledGuide(nano));
+  await featured.locator('img').evaluate(img=>img.decode());
+  // An HDMI display cannot use the Nano. Its fallback must leave the
+  // visitor's controller choice intact for the next supported component.
+  await page.goto(url('electronics/pcb800168-9-inch-hdmi-touch-monitor-3d.html'));
+  await featured.waitFor();
+  assert.match(await featured.locator('.wiring-sample').evaluate(a=>a.href),/raspberry-pi-.*hdmi/);
+  await page.goto(url('electronics.html'));
+  await badge.hover();
+  await overlay.waitFor();
+  assert.match(await overlay.getAttribute('src'),/nano.*ssd1306/);
+  await badge.click();
+  assert.equal(page.url(),url(oled+'.html#wiring'));
+
+  await section('models');
+  await section('wiring');
+  const gallery = page.locator('#diagrams .diagram-card');
+  const visible = page.locator('#diagrams .diagram-card:not([hidden])');
+  const guides = fs.readdirSync(path.join(docs,'wiring')).filter(f=>f.includes('-to-') && f.endsWith('.html')).sort();
+  assert.deepEqual(await gallery.evaluateAll(cards=>cards.map(a=>a.href.split('/').pop()).sort()),guides);
+  const controllerFilter = page.locator('select[name=controller]');
+  for (const [label,file] of [
+    ['Arduino Nano V3','arduino-nano-v3-to-hc-sr04-ultrasonic-sensor.html'],
+    ['ESP32-S3-DevKitC-1','esp32-s3-devkitc-1-to-sg90-servo.html'],
+    ['D1 Mini ESP8266 USB-C','d1-mini-esp8266-usb-c-to-sg90-servo.html'],
+    ['Raspberry Pi 4','raspberry-pi-4-to-pololu-5133-n20-encoder.html']
+  ]) {
+    await controllerFilter.selectOption({label});
+    const files = await visible.evaluateAll(cards=>cards.map(a=>a.href.split('/').pop()));
+    assert.ok(files.includes(file),file);
+    assert.deepEqual(files.sort(),guides.filter(f=>f.startsWith(slug(label)+'-to-')),label);
+  }
+  await controllerFilter.selectOption('');
+  const search = page.locator('#diagram-filters input');
+  await search.fill('LM393 sound sensor module');
+  const soundGuides = guides.filter(f=>f.endsWith('-to-lm393-sound-sensor.html'));
+  assert.ok(soundGuides.length);
+  assert.deepEqual(await visible.evaluateAll(cards=>cards.map(a=>a.href.split('/').pop()).sort()),soundGuides);
+  await search.fill('ssd1306 i2c');
+  assert.equal(await visible.count(),13);
+  await page.locator('select[name=category]').selectOption('displays');
+  await page.locator('select[name=type]').selectOption('spi');
+  await page.locator('#no-diagrams').waitFor();
+  await page.locator('select[name=type]').selectOption('i2c');
+  await controllerFilter.selectOption(pi);
+  assert.equal(await visible.count(),1);
+  assert.equal(await visible.evaluate(a=>a.href),oledGuide(pi));
+  await page.reload();
+  assert.equal(await visible.count(),1);
+  await visible.click();
+  assert.equal(page.url(),oledGuide(pi));
+  await page.goBack();
+  assert.equal(await visible.count(),1);
+  await page.locator('#diagram-filters button').click();
+  assert.equal(await visible.count(),guides.length);
+  assert.equal(page.url(),url('wiring.html'));
+  await controllerFilter.selectOption('raspberry-pi-5');
+  await page.setViewportSize({width:375,height:812});
+  await page.goto(url(oled+'-3d.html'));
+  await featured.locator('.sample-heading span').click();
+  assert.equal(page.url(),oledGuide('raspberry-pi-5'));
+  await page.setViewportSize({width:1360,height:850});
+  await section('parts');
+  await page.locator('#format input[value=stl]').click();
+  const stl = page.locator('#list canvas[aria-label$=".stl"]').first();
+  await stl.waitFor();
+  const stlName = await stl.getAttribute('aria-label');
+  await stl.click();
+  await page.locator('.expanded .download:enabled').waitFor();
+  assert.equal(await page.locator('.expanded canvas').getAttribute('aria-label'),stlName);
+  await page.goBack();
+  await stl.waitFor();
+  await page.locator('#format input[value=obj]').click();
+  const first = page.locator('#list article').first();
+  const file = await first.locator('canvas').getAttribute('aria-label');
+  const source = fs.readFileSync(path.join(docs,'parts',file),'utf8');
+  await first.locator('.edit:enabled').click();
+  await first.locator('form input').fill('Test copy');
+  const saved = page.waitForEvent('download');
+  await first.locator('form [type=submit]').click();
+  const copy = fs.readFileSync(await (await saved).path(),'utf8');
+  assert.equal(copy,source.replace(/^#.*/,'# Test copy'));
+  assert.equal(fs.readFileSync(path.join(docs,'parts',file),'utf8'),source);
+  await section('construction');
+  await page.locator('#list article .download:enabled').first().waitFor();
+  await section('electronics');
+  await page.locator('#list article .download:enabled').first().waitFor();
+  await page.goBack();
+  await page.locator('[data-view=construction][aria-current]').waitFor();
+  await page.goForward();
+  await page.locator('[data-view=electronics][aria-current]').waitFor();
+  await page.locator('#list .open[href*="sg90-micro-servo-motor.html"]').click();
+  assert.equal(page.url(),url('electronics/sg90-micro-servo-motor.html'));
+  await page.locator('a[href*="wiring/arduino-nano-v3-"]').first().click();
+  await page.locator('.schematics svg:visible').waitFor();
+  assert.match(await page.locator('table').first().innerText(),/D9/);
+  assert.equal(page.url(),url('wiring/arduino-nano-v3-to-sg90-servo.html'));
+  await page.locator('.resources a[href$="arduino-a000005-nano-v3-atmega328p.html"]').click();
+  await page.locator('#wiring a[href$="arduino-nano-v3-to-sg90-servo.html"]').click();
+  assert.equal(page.url(),url('wiring/arduino-nano-v3-to-sg90-servo.html'));
+  const lcd = 'electronics/seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue';
+  await page.goto(url(lcd+'-3d.html'));
+  await page.locator('.expanded .object-nav a[href$="#wiring"]').click();
+  assert.equal(page.url(),url(lcd+'.html#wiring'));
+  await page.locator('#wiring a[href*="raspberry-pi-4-to-"]').click();
+  assert.equal(page.url(),url('wiring/raspberry-pi-4-to-grove-16x2-lcd-i2c.html'));
+  assert.equal(await page.locator('canvas').count(),0);
+  const trace = page.locator('.sheet:visible .trace').first();
+  await trace.press('Enter');
+  assert.equal(await trace.getAttribute('aria-pressed'),'true');
+  await page.locator('[aria-label="Zoom in"]').click();
+  assert.equal(await page.locator('.sheet:visible svg').evaluate(svg=>svg.style.width),'150%');
+  await page.locator('.switch-controller summary').click();
+  await page.locator('.switch-controller a[href*="arduino-nano-v3"]').click();
+  assert.equal(page.url(),url('wiring/arduino-nano-v3-to-grove-16x2-lcd-i2c.html'));
+  await page.goBack();
+  assert.equal(page.url(),url('wiring/raspberry-pi-4-to-grove-16x2-lcd-i2c.html'));
+
+  await page.goto(url('wiring/arduino-nano-v3-to-d24v50f5-12-v-bench-supply.html'));
+  await page.locator('.switch-controller summary').click();
+  await page.locator('.switch-controller a[href*="arduino-nano-v3-to-d24v50f5-protected-3s"]').click();
+  assert.equal(page.url(),url('wiring/arduino-nano-v3-to-d24v50f5-protected-3s-battery-pack.html'));
+  await page.goto(url('wiring/raspberry-pi-5-to-mp3-tf-16p-uart.html'));
+  assert.match(await page.locator('pre').textContent(),/01\/001.mp3/);
+  assert.match(await page.locator('pre').textContent(),/ttyAMA0/);
+  for (const step of ['Player power','UART','Speaker']) {
+    assert.ok((await page.locator('.sheet:visible svg').textContent()).includes(step),step);
+    const next = page.locator('[aria-label="Next wiring step"]');
+    if (await next.isEnabled()) await next.click();
+  }
+  const svgDownload = page.waitForEvent('download');
+  await page.locator('[aria-label="Download all wiring steps as SVG"]').click();
+  assert.match(fs.readFileSync(await (await svgDownload).path(),'utf8'),/height="1800"/);
+  for (const controller of ['d1-mini-lite-esp8285','nodemcu-lolin-v3-esp8266',nano]) {
+    await page.locator('.switch-controller summary').click();
+    await page.locator('.switch-controller a[href*="/'+controller+'-to-"]').click();
+    const isNano = controller===nano;
+    assert.ok((await page.locator('pre').textContent()).includes(isNano?'player(8, 7)':'player(D6, D5)'));
+    assert.ok((await page.locator('main').textContent()).includes(isNano?'BSS138':'Micro-USB'));
+  }
+  await page.goto(url('parts.html'));
+  await page.locator('#list .open[href*="sg90-servo-motor-mount-"]').first().click();
+  assert.equal(page.url(),url('parts/sg90-servo-motor-mount-30x40x3-mm.html'));
+  await page.locator('[download]').first().waitFor({state:'attached'});
+  assert.equal(await page.locator('[download]').count(),2);
+  await page.locator('.downloads .primary').click();
+  await page.locator('.expanded .edit:enabled').waitFor();
+  await page.goto(url('construction.html'));
+  await section('models');
+  await page.locator('#list .open[href*="120-mm-cube-frame.html"]').click();
+  await page.goBack();
+  await page.locator('#list article').first().waitFor();
+  assert.equal(page.url(),url('models.html'));
+  await page.goForward();
+  await page.locator('.object-nav a[href$="-editor.html"]').click();
+  await page.locator('.editing [data-action=download]:enabled').waitFor();
+  assert.equal(page.url(),url('models/120-mm-cube-frame-editor.html'));
+  await page.locator('.editing [data-action=done]').click();
+  await page.waitForURL(url('models/120-mm-cube-frame-3d.html'));
+  await page.locator('.expanded .mesh-facts').waitFor();
+  await page.setViewportSize({width:375,height:812});
+  for (const dir of ['models.html','models/rat-01-modular-robot-rover.html','parts/sg90-servo-motor-mount-30x40x3-mm.html',
+    'electronics/sg90-micro-servo-motor.html','wiring.html','wiring/arduino-nano-v3-to-sg90-servo.html',
+    'wiring/heltec-wifi-lora-32-v4-to-axial-fan.html']) {
+    await page.goto(url(dir));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),dir);
+    const before = await page.locator('html').getAttribute('data-theme');
+    await page.locator('#theme').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),before==='dark'?'light':'dark');
+  }
+  assert.deepEqual(errors,[]);
+  console.log((offline?'Offline':'Hosted')+' navigation, test OBJ download, wiring, editor and mobile layout OK.');
+  await page.close();
+}
+
+(async()=>{
+  const browser = await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+  try {
+    await check(browser,false,false);
+    await check(browser,true,false);
+    await check(browser,true);
+    await check(browser,false);
+  } finally { await browser.close(); }
+})().catch(err=>{console.error(err); process.exitCode=1;});

@@ -146,4 +146,4 @@ if __name__ == '__main__':
     data = json.loads((DOCS / 'parts/mechanics.json').read_text())
     for name, spec in data['hardware'].items():
         obj = mesh(spec, data['threads'][spec['thread']])
-        (DOCS / 'helpers' / (name + '.obj')).write_text(obj, encoding='utf-8')
+        (DOCS / 'components' / (name + '.obj')).write_text(obj, encoding='utf-8')

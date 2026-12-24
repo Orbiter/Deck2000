@@ -1,12 +1,13 @@
 // Check offline catalog coverage and diagram structure. Run with node tools/check_wiring.cjs.
 const assert = require('node:assert/strict');
+const checkElectrical = require('./check_electrical.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const docs = path.join(__dirname, '../docs');
 const read = name => fs.readFileSync(path.join(docs,name),'utf8');
 const diagrams = vm.runInNewContext([read('lib/wiring-art.js'),read('lib/wiring-diagrams.js'),'WiringDiagrams'].join('\n'));
-const references = JSON.parse(read('helpers/library.json'));
+const references = JSON.parse(read('components/library.json'));
 const catalog = vm.runInNewContext([
   read('lib/assembly.js'), read('parts/catalog.js'), read('lib/wiring.js'), read('lib/catalog.js'),
   'DeckCatalog.create({files:partCatalog, descriptions:partDescriptions, references, wiring:DeckWiring})'
@@ -81,17 +82,25 @@ assert.equal(lolin.wiring.type,'3.3 V GPIO');
 assert.equal(lolin.wiring.usb,'Micro-USB');
 assert.equal(lolin.wiring.sda,'D2 · GPIO4');
 assert.equal(lolin.wiring.scl,'D1 · GPIO5');
-let supported = 0, sheets = 0;
+const report = process.argv.includes('--report') ? [] : null;
+let supported = 0, sheets = 0, unsupported = 0;
 for (const {id,wiring} of devices) {
   const usesPlayer=id==='electronics_mp3_tf_16p' || id===ampId;
   let plans = 0;
-  for (const host of hosts) {
-    const key = id+' and '+host.id;
-    const plan = wiring.connect(host.wiring);
+  const inputs = wiring.inputs ? Object.keys(wiring.inputs) : [undefined];
+  for (const host of hosts) for (const input of inputs) {
+    const key = id+' and '+host.id+(input?' / '+input:'');
+    const plan = wiring.connect(host.wiring,input);
     const drawings = diagrams.build(id,host.wiring,wiring,plan);
     const pages = host===bare ? drawings.slice(0,-3) : drawings;
     assert.equal(pages.length > 0,!plan.reason,key);
+    checkElectrical(id,host,plan,pages,key);
     if (!plan.reason) assert.ok(pages.some(p=>[p.left,p.right].some(d=>d.name===host.wiring.name)),key);
+    if (id.startsWith('display_raspberry_pi_touch_') && !plan.reason) {
+      const expected=host.id==='electronics_raspberry_pi_5'?22:15;
+      assert.ok(pages[0].note.includes('15-to-'+expected+' pin'),key);
+      assert.ok(plan.steps[0].includes('15-to-'+expected),key);
+    }
     if(id==='electronics_ov5647_wide' && host.wiring.pi){
       const pins=['electronics_raspberry_pi_zero2w','electronics_raspberry_pi_5'].includes(host.id)?22:15;
       const ribbon='15-to-'+pins+' pin';
@@ -108,7 +117,7 @@ for (const {id,wiring} of devices) {
       const expected=[
         h.pi ? [['host','USB']] : [[h.tx,'RX'],[h.rx,'TX'],[h.g,'GND']],
         [['+','DC +'],['−','DC −']],
-        [['bus0',1],['bus1',2],['bus2',3]]
+        [['ST','ST']]
       ];
       pages.forEach(({left,right,paths},i)=>{
         assert.equal(paths.length,expected[i].length,key);
@@ -125,7 +134,7 @@ for (const {id,wiring} of devices) {
     }
     drawings.forEach((page,i)=>{
       const svg = diagrams.render(page,i,drawings.length);
-      assert.ok(svg.includes('Without warranty. Be careful and read the original documentation.'),key);
+      assert.ok(svg.includes('Power off before wiring. Verify pin labels, polarity and ratings.'),key);
       assert.doesNotMatch(svg,/NaN|undefined|Infinity|\[object Object\]/,key);
       assert.ok(page.paths.length && page.note,key);
       for (const {from,to} of page.paths) for (const pin of [from,to]) {
@@ -198,7 +207,7 @@ for (const {id,wiring} of devices) {
         assert.ok(plan.example.code.includes('Wire.begin(D2, D1)'),key);
       }
     }
-    if (id==='electronics_d24v50f5') {
+    if (id==='electronics_d24v50f5' && input==='holder') {
       const holder=devices.find(d=>d.id==='electronics_3s_18650_holder');
       assert.deepEqual(plan,holder.wiring.connect(host.wiring),key+' shared 3S plan');
       const bench=wiring.connect(host.wiring,'bench');
@@ -208,7 +217,7 @@ for (const {id,wiring} of devices) {
         assert.equal(benchPages[0].left.name,'12 V DC',key);
         assert.equal(benchPages[0].right.name,wiring.name,key);
         assert.equal(benchPages.length,pages.length-1,key);
-        assert.equal(pages[0].right.name,holder.wiring.name,key);
+        assert.equal(pages[0].right.name,'Protected pack',key);
         assert.equal(pages[1].right.name,wiring.name,key);
       }
     }
@@ -218,11 +227,11 @@ for (const {id,wiring} of devices) {
       if (!plan.reason) {
         const [check,protection,meter,load]=pages;
         assert.equal(check.left.name,'V DC',key);
-        assert.equal(check.right.name,wiring.name,key);
+        assert.equal(check.right.name,'Protected pack',key);
         assert.match(wiring.summary,/12\.6 V.*No BMS/,key);
-        for (const [pin,label] of [['+','Red +'],['−','Black −']]) {
+        for (const [pin,label] of [['+','P+'],['−','P−']]) {
           assert.ok(check.paths.some(w=>w.from===check.left.pins[pin] && w.to.label===label),key);
-          assert.ok(plan.blocks[0].rows.some(row=>row[0]===label),key);
+          assert.ok(plan.blocks[0].rows.some(row=>row[0]===(pin==='+'?'P+ via fuse':label)),key);
         }
         assert.ok(pages.slice(1).every(p=>p.left.name!==wiring.name && p.right.name!==wiring.name),key);
         assert.equal(protection.left.name,'3S BMS output',key);
@@ -510,17 +519,20 @@ for (const {id,wiring} of devices) {
       }
     }
     if (id==='electronics_hw069_tm1637') {
-      assert.equal(pages.length,1,key);
-      const {left,right,paths}=pages[0];
-      assert.equal(paths.length,4,key);
-      let y=0;
-      for (const [field,pad,color] of [['a','CLK','c'],['b','DIO','s'],[host===nano?'five':'v','VCC','v'],['g','GND','g']]) {
-        const pin=host.wiring[field];
-        assert.ok(right.pins[pad].y>y,key+' header order');
-        y=right.pins[pad].y;
-        assert.ok(paths.some(w=>w.from===left.pins[pin] && w.to===right.pins[pad] && w.color===color),key+' '+pad);
-        assert.ok(plan.blocks[0].rows.some(([a,b])=>a===pad && b===pin),key+' table '+pad);
-      }
+      const h=host.wiring;
+      assert.equal(pages.length,h.nano?1:4,key);
+      const connections=h.nano ? [[[h.a,'CLK'],[h.b,'DIO'],[h.five,'VCC'],[h.g,'GND']]] : [
+        [['+','VCC'],['−','GND']],[['+','HV'],['−','GND']],
+        [[h.v,'LV'],[h.g,'GND'],[h.a,'LV1'],[h.b,'LV2']],[['HV1','CLK'],['HV2','DIO']]];
+      pages.forEach(({left,right,paths},i)=>{
+        assert.equal(paths.length,connections[i].length,key);
+        for (const [a,b] of connections[i]) {
+          assert.ok(paths.some(w=>w.from===left.pins[a] && w.to===right.pins[b]),key+' '+a+' → '+b);
+          assert.ok(plan.blocks[i].rows.some(([x,y])=>h.nano ? x===b && y===a : x===a && y===b),key+' table '+b);
+        }
+      });
+      const {pins:header}=pages[0].right;
+      assert.ok(header.CLK.y<header.DIO.y && header.DIO.y<header.VCC.y && header.VCC.y<header.GND.y,key);
       const {code}=plan.example;
       const pins=host.wiring.pi?['DigitalOutputDevice(18,','GPIODevice(23)']:
         host.wiring.name==='Pico 2'?['Pin(6, Pin.OUT','Pin(7, Pin.IN']:
@@ -576,7 +588,15 @@ for (const {id,wiring} of devices) {
       assert.ok(plan.blocks.some(block=>block.rows.some(([,to])=>to.startsWith('DIN'))),key+' data input');
       assert.ok(plan.caution.includes((pixels*.06).toFixed(2)+' A'),key+' current estimate');
     }
+    if (report) report.push({
+      controller:host.id, device:id, input:input ?? null, drawings:drawings.length,
+      status:plan.reason?'unsupported':'reference', reason:plan.reason,
+      caution:plan.caution, supply:plan.reason?undefined:id.startsWith('electronics_header_')?
+        'Unpowered continuity test only':plan.supply || host.wiring.supply,
+      references:[...host.wiring.docs,...(plan.docs || [])].map(([,url])=>url)
+    });
     if (plan.reason) {
+      unsupported++;
       assert.ok(!plan.blocks && !plan.steps,key);
       continue;
     }
@@ -592,5 +612,6 @@ for (const {id,wiring} of devices) {
   assert.ok(plans,id+' has no supported controller');
   supported += plans;
 }
-console.log(hosts.length+' controllers, '+devices.length+' devices, '+supported+' wiring plans, '+sheets+' drawings, '+
-  (hosts.length*devices.length-supported)+' compatibility notices');
+if (report) console.log(JSON.stringify({supported,unsupported,sheets,combinations:report},null,2));
+else console.log(hosts.length+' controllers, '+devices.length+' devices, '+supported+' wiring plans, '+sheets+' drawings, '+
+  unsupported+' unsupported combinations');

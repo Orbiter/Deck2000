@@ -784,7 +784,7 @@ def check(name):
         if item['variant']:
             path = folder/'variants'/(item['variant']+'.obj')
         elif not path.exists():
-            path = DOCS/'helpers'/(asset+'.obj')
+            path = DOCS/'components'/(asset+'.obj')
         part = solid(path).rotate(item['rotation']).translate(item['position'])
         if (key == 'lid' or key.startswith(('lid-','shell')) or
                 (name == 'rat01-pack' and key.endswith('-wheel'))):
