@@ -47,6 +47,29 @@ async function checkCollections(page,url) {
   }
 }
 
+async function checkFacets(page,key,total) {
+  // Static cards can still be visible when the interactive library failed.
+  const facets = page.locator('#library > .facets');
+  const first = facets.locator('#types .facet').first();
+  await first.waitFor();
+  const bar = await facets.boundingBox(), grid = await page.locator('#list').boundingBox();
+  assert.ok(bar.x>=0 && bar.width>0 && bar.x+bar.width<=grid.x,key+' left sidebar');
+  const count = Number(await first.locator('small').innerText());
+  assert.ok(count>0 && count<total,key+' filter count');
+  await first.click();
+  assert.equal(await page.locator('#list article:visible').count(),count,key+' filtered grid');
+  await facets.locator('#all').click();
+  assert.equal(await page.locator('#list article:visible').count(),total,key+' reset filters');
+
+  await page.setViewportSize({width:375,height:812});
+  const toggle = facets.locator('#facet-toggle');
+  await toggle.click();
+  assert.ok(await first.isVisible(),key+' mobile filters');
+  await toggle.click();
+  assert.ok(await first.isHidden(),key+' mobile filters closed');
+  await page.setViewportSize({width:1360,height:850});
+}
+
 async function check(browser,offline,javaScriptEnabled=true) {
   const page = await browser.newPage({javaScriptEnabled,viewport:{width:1360,height:850}});
   const errors = [];
@@ -143,6 +166,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
     const rendered = await page.locator('#list article h2 a').evaluateAll(nodes=>nodes.map(a=>a.href));
     assert.deepEqual(rendered,links.map(url),key+' grid links differ from static HTML');
     assert.equal(new Set(links).size,links.length);
+    await checkFacets(page,key,links.length);
     for (const file of links) {
       assert.ok(file.startsWith(key+'/') && file.endsWith('.html') && file.split('/').length===2,file);
       assert.ok(fs.existsSync(path.join(docs,file)) && sitemap.includes('<loc>'+site+file+'</loc>'),file);
