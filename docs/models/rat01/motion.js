@@ -3,8 +3,8 @@
 // Animate the preview's local transforms only. Editor and downloads use the
 // fully seated assembly. The four screw covers stay attached to the walls.
 function ratPreviewMotion(model, file) {
-  const mini = file.json.id === 'rat01-mini';
-  const packed = file.json.id === 'rat01-pack';
+  const mini = (file.sourceId || file.json.id) === 'rat01-mini';
+  const packed = (file.sourceId || file.json.id) === 'rat01-pack';
   const roof = [], screws = [];
   file.layers.forEach(({instance},i) => {
     const id = instance.owner || instance.id;
@@ -61,7 +61,7 @@ function ratWallTravel({id,part,helper,position:[x,y]}) {
 
 // Both inspection modes use the original installed transforms at zero travel.
 function ratDrivePreview(file, model, assemble, fit, walls=false) {
-  const mini = file.json.id === 'rat01-mini';
+  const mini = (file.sourceId || file.json.id) === 'rat01-mini';
   const offsets = mini ? {
     'front-right-motor':0, 'front-right-mount':15,
     'front-right-foot-0':3, 'front-right-foot-20':3,

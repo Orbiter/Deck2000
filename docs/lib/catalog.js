@@ -296,14 +296,14 @@ const DeckCatalog = (() => {
     return (hash >>> 0).toString(16);
   }
 
-  function models(records, files, variants, references, mechanics, helperAliases, previews) {
+  function models(records, files, variants, references, mechanics, helperAliases, previews, sourceId) {
     return Object.values(records).map(model => {
       const {id, name, description = '', instances} = model;
       const layer = instance => ({
         instance:!instance.color && references[instance.helper]?.color ?
           {...instance,color:references[instance.helper].color} : instance,
         encoded:instance.helper ? references[instance.helper]?.obj :
-          instance.variant ? variants[id + '/' + instance.variant] : files[instance.part + '.obj']
+          instance.variant ? variants[(sourceId || id) + '/' + instance.variant] : files[instance.part + '.obj']
       });
       const links = [['Model JSON','models/' + id + '/model.json']];
       if (id === 'robot-duo') links.unshift(['Build guide & balance control','guide:robot-duo']);
@@ -708,5 +708,46 @@ const DeckCatalog = (() => {
       return guide;
     });
   }
-  return {create, read, unpack, previewKey, resourcePath};
+  function firstComponent(key,id) {
+    const instances = [{id,[key]:id,position:[0,0,0],rotation:[0,0,0]}];
+    const companion = key==='helper' && helperCatalog[id]?.placement?.companion;
+    if (companion) instances.push({id:companion.helper,helper:companion.helper,
+      position:companion.position,rotation:companion.rotation});
+    return {model:{version:1,units:'mm',instances}};
+  }
+
+  function validatePersonalModel({model,source,name}) {
+    if (model.version!==1 || model.units!=='mm' || model.name!==name ||
+        (model.description!==undefined && typeof model.description!=='string') ||
+        !Array.isArray(model.instances) || !model.instances.length ||
+        (model.mechanics && !DeckMechanics.validFormat(model.mechanics))) throw Error('Invalid assembly');
+    const ids = new Set();
+    for (const p of model.instances) {
+      const known = typeof p.helper==='string' ? !p.part && !p.variant && Object.hasOwn(helperCatalog,p.helper) :
+        !p.helper && typeof p.part==='string' && Object.hasOwn(partCatalog,p.part+'.obj') &&
+          (!p.variant || Object.hasOwn(variantCatalog,source+'/'+p.variant));
+      if (!known || typeof p.id!=='string' || !/^[a-z0-9][a-z0-9_-]*$/.test(p.id) || ids.has(p.id) ||
+          (p.color!=null && !/^#[0-9a-f]{6}$/i.test(p.color)) ||
+          ![p.position,p.rotation].every(v=>Array.isArray(v) && v.length===3 && v.every(Number.isFinite)))
+        throw Error('Invalid component '+p.id);
+      ids.add(p.id);
+    }
+  }
+
+  // Keep the original variant namespace and optional lid motion. Recompute
+  // the bill, resolved hardware and visible layers from the user's instances.
+  function personalModel(model,source) {
+    const [item] = models([model],partCatalog,variantCatalog,helperCatalog,mechanicsCatalog,
+      source?.assembly.helperAliases,null,source?.id);
+    item.links = [];
+    item.personal = true;
+    item.blank = item.lidar = null;
+    const cover = source?.files.json.cover;
+    if (cover?.rat || cover?.parts.some(id=>model.instances.some(p=>p.id===id)))
+      item.files.json.cover = cover;
+    item.files.json.sourceId = source?.id;
+    item.spec = model.instances.length+' component'+(model.instances.length===1?'':'s');
+    return item;
+  }
+  return {create, read, unpack, previewKey, resourcePath, personalModel, validatePersonalModel, firstComponent};
 })();

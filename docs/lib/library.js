@@ -1,6 +1,6 @@
 'use strict';
 
-function mountLibrary(catalogs) {
+function mountLibrary(catalogs, personal) {
   const $ = selector => document.querySelector(selector);
   const list = $('#list'), query = $('#query'), types = $('#types');
   const detail = $('#detail');
@@ -19,7 +19,7 @@ function mountLibrary(catalogs) {
     location.pathname === new URL(DeckPages.sections[key].path,root).pathname) || 'models';
   // Real files handle direct links, reloads and navigation from file://.
   // On the web the four sibling grids can share the running viewer.
-  if (!local && !article) for (const link of document.querySelectorAll('.sections a')) {
+  if (!local && !article && !personal) for (const link of document.querySelectorAll('.sections a')) {
     if (!catalogs[link.dataset.view]) continue;
     link.addEventListener('click',event => {
       if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
@@ -535,9 +535,11 @@ function mountLibrary(catalogs) {
       panel.append(slider);
     }
     panel.querySelector('.index').textContent = String(index+1).padStart(2,'0');
-    const copy = $('.filters .copy-link').cloneNode(true);
-    copy.onclick = copyLink;
-    panel.append(copy);
+    if (!personal) {
+      const copy = $('.filters .copy-link').cloneNode(true);
+      copy.onclick = copyLink;
+      panel.append(copy);
+    }
     const view = DeckViewer.create(panel, (file,text) => setupComment(el,file,text), download, animation);
     // Part descriptions are the OBJ's first comment. Read the actual bytes
     // only when the user saves, downloads or manipulates the geometry.
@@ -590,7 +592,7 @@ function mountLibrary(catalogs) {
       label.textContent = 'Close';
       expand.append(label);
     }
-    if (page) {
+    if (page || item.personal) {
       el.classList.add('click-to-expand');
       setExpandButton(el,false);
       // Wait for a deliberate drag before passing movement to the canvas.
@@ -698,6 +700,7 @@ function mountLibrary(catalogs) {
   }
 
   function closeDetail() {
+    if (personal) return expanded.item.assembly.persistence.leave();
     if (article) {
       const entry = DeckPages.entries[article.item];
       return location.assign(stopEditing ? pageURL(entry.viewer)+location.hash : pageURL(entry.path));
@@ -940,6 +943,31 @@ function mountLibrary(catalogs) {
       window.prompt('Copy this link',link.href);
     }
   }
+  if (personal) {
+    return personal({
+      catalog:catalogs.models.entries,
+      choose:picker.open,
+      card(item) {
+        const row = createCard(item,rows.length);
+        rows.push(row);
+        showFiles([row],'json');
+        const link = row.el.querySelector('h2 .open');
+        link.href = '?view='+item.id;
+        link.onclick = null;
+        row.el.querySelector('.expand').onclick = () => expanded ? closeDetail() : link.click();
+        row.el.querySelector('.edit-model').onclick = () => location.assign('?edit='+item.id);
+        row.el.querySelector('.show-parts').onclick = () => {
+          if (!expanded) return link.click();
+          row.el.querySelector('.parts-list').scrollIntoView({block:'nearest'});
+        };
+        row.open = async editing => {
+          if (editing) await loadEditor();
+          displayDetail(row,editing);
+        };
+        return row;
+      }
+    });
+  }
   if (article) {
     window.addEventListener('hashchange',restoreArticle);
     restoreArticle();
@@ -951,7 +979,7 @@ function mountLibrary(catalogs) {
   // never open a pasted file path or navigate to another site.
   query.onpaste = event => {
     const text = event.clipboardData.getData('text/plain').trim();
-    if (!/^(?:file:.*\/)?(?:index|models|parts|construction|electronics)\.html#/i.test(text)) return;
+    if (!/^(?:file:.*\/)?(?:index|deck2000_models|deck2000_parts|construction|electronics)\.html#/i.test(text)) return;
     const fragment = text.slice(text.indexOf('#') + 1);
     const params = new URLSearchParams(fragment);
     if (!['view','format','type','q',...Object.values(catalogs).map(c => c.param)].some(key => params.has(key))) return;

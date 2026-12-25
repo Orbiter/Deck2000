@@ -34,6 +34,8 @@
 .position+.edit-label { margin-top:6px }
 .edit-tools footer { border-top:1px solid var(--line); padding-top:16px }
 .edit-tools .primary { height:40px; width:100%; font-size:14px }
+.edit-tools footer [data-action=download] { margin-top:6px; width:100% }
+.edit-tools .save-state[data-error] { color:#bf4b33; font-weight:600 }
 .save-state { text-align:center; font-size:12px; color:var(--secondary); margin:9px 0 0 }
 @media(max-height:780px) {
   .edit-tools { padding:14px 18px }

@@ -1,0 +1,91 @@
+#code-studio .workspace-desk { grid-template-columns:clamp(240px,23vw,370px) minmax(0,1fr) }
+#studio-tree summary { list-style:none; gap:9px; padding-left:9px }
+#studio-tree summary::-webkit-details-marker { display:none }
+#studio-tree summary .studio-file-actions { margin-left:auto }
+#studio-tree .studio-filename { min-height:30px; gap:8px; padding-left:18px }
+#studio-tree :is(summary,.studio-filename) span,.studio-tab-label span,#studio-path {
+  min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+}
+.studio-file-actions { font-size:20px; font-weight:600; line-height:1 }
+@media (hover:hover) and (pointer:fine) {
+  #studio-tree :is(summary,[data-studio-file]):not(:hover,:focus-within) .studio-file-actions { opacity:0 }
+}
+
+#studio-workbench { grid-template-rows:var(--bar-height) minmax(0,1fr) auto }
+#studio-tabbar { padding:0; gap:0; align-items:stretch }
+#studio-toggle { display:none }
+#studio-tabs { display:flex; flex:1; min-width:0; overflow:auto hidden; scrollbar-width:thin }
+#studio-tabs:empty::before { content:"Editor"; align-self:center; padding:0 16px }
+.studio-tab {
+  display:flex; flex:none; align-items:center; max-width:clamp(145px,19vw,265px);
+  color:var(--secondary); border-right:1px solid var(--line);
+}
+.studio-tab[data-active] { color:var(--ink); background:var(--page); box-shadow:inset 0 -3px var(--yellow) }
+.studio-tab-label { gap:8px; min-width:0; height:100%; padding:0 6px 0 14px; font:500 13px var(--mono) }
+.studio-tab-close { flex:none; width:26px; height:26px; margin-right:6px; border-radius:6px; font:20px/1 system-ui }
+.studio-tab-close:hover,#studio-toggle:hover { background:var(--hover); color:var(--ink) }
+#studio-tabbar button:focus-visible { outline-offset:-3px }
+.studio-tab[data-dirty] .studio-tab-label::before,#studio-save-status::before {
+  content:""; flex:none; width:7px; height:7px; border-radius:50%; background:currentColor;
+}
+.studio-tab[data-dirty] .studio-tab-label::before { background:var(--literal) }
+#studio-save-group { display:flex; align-items:center; flex:none; gap:12px; padding:0 10px; border-left:1px solid var(--line) }
+#studio-save-status { display:flex; align-items:center; gap:6px; color:var(--string); font:600 12px var(--mono) }
+#studio-save-status[data-state=dirty] { color:var(--literal) }
+#studio-save-status[data-state=saving] { color:var(--secondary) }
+#studio-save-status[data-state=error],#studio-message[data-error] { color:var(--error) }
+#studio-workbench .btn { flex:none; height:33px; padding-inline:12px; font-size:13px }
+#studio-panel {
+  display:grid; min-width:0; min-height:0;
+  grid-template-rows:auto minmax(0,1fr); grid-template-columns:minmax(0,1fr);
+}
+#studio-filebar {
+  display:flex; align-items:center; gap:10px; padding:7px 10px 7px 15px;
+  border-bottom:1px solid var(--line); color:var(--secondary); font:13px var(--mono);
+}
+#studio-path { flex:1 }
+#studio-filebar #studio-save-copy { height:29px; padding-inline:9px; font:550 12px system-ui; color:var(--ink) }
+#studio-editor { min-height:0; min-width:0; position:relative }
+#studio-empty .save-hint { color:var(--muted); font-size:13px }
+#studio-notices:has(> :not([hidden])) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px 14px; max-height:22dvh; overflow:auto;
+  border-top:1px solid var(--line); color:var(--secondary); font-size:14px; line-height:1.5;
+}
+#studio-drafts { width:min(680px,calc(100vw - 28px)) }
+#studio-drafts p { margin-block:12px; color:var(--secondary) }
+#studio-drafts-path { font:13px/1.5 var(--mono) }
+#studio-draft-list pre {
+  overflow:auto; margin:16px 0 8px; padding:12px; background:var(--page);
+  border:1px solid var(--line); border-radius:8px; white-space:pre-wrap;
+}
+#studio-draft-list .btn { height:34px; font-size:13px }
+#studio-drafts form { margin-top:16px }
+#studio-context {
+  display:grid; position:fixed; z-index:30; min-width:160px; max-height:calc(100dvh - 8px); overflow:auto;
+  padding:5px; border-radius:10px; box-shadow:0 6px 30px #0003;
+}
+#studio-context button { justify-content:flex-start; border-radius:6px; padding:9px 12px; font-size:14px }
+#studio-context button:is(:hover,:focus-visible) { background:var(--hover) }
+
+@media (max-width:42rem) {
+  #code-studio .workspace-desk { grid-template-columns:minmax(0,1fr) }
+  #studio-toggle { display:flex; padding:0 10px; gap:5px; border-right:1px solid var(--line); font-size:13px }
+  #studio-toggle[aria-expanded=true] { box-shadow:inset 0 -3px var(--yellow); background:var(--page) }
+  #studio-explorer {
+    position:absolute; inset:var(--bar-height) auto 0 0; z-index:10;
+    width:min(290px,84vw); border-radius:0 0 12px 12px; box-shadow:6px 12px 24px #0002;
+    grid-template-rows:minmax(0,1fr);
+  }
+  #studio-files-title,#code-studio[data-explorer-open=false] #studio-explorer { display:none }
+  #studio-filebar { padding:7px; gap:6px }
+  #studio-filebar .file-mode { font-size:11px; padding-inline:5px }
+  .studio-tab-label { padding-left:8px }
+}
+@media (max-width:510px) {
+  #studio-save-group { gap:6px; padding:0 6px }
+  #studio-save-status { font-size:10px; gap:3px }
+  #studio-save-status::before { display:none }
+  #studio-workbench #studio-save { height:30px; padding-inline:8px }
+  #studio-toggle svg { display:none }
+  #studio-tabs .studio-tab { max-width:min(100%,170px) }
+}

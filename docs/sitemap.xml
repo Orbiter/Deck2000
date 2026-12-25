@@ -582,6 +582,214 @@
   <url><loc>https://deck2000.org/construction/ws2812b-8x8-led-matrix-clear-guard.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x8-led-matrix-clear-guard.webp</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/deck2000_models.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/pip-raspberry-pi-pico-2-hopping-chick-robot.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/duo-raspberry-pi-pico-2-biped-robot.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/stride-arduino-quadruped-walking-robot.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rat-01-mini-v2-esp32-s3-robot-rover.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rat-01-sprint-esp32-s3-scout-rover.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/cyberpi.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/cyberrack-modular-electronics-rack.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/deck-9-raspberry-pi-4-hdmi-touchscreen-frame.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/deck-9-raspberry-pi-4-cyberdeck-case.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/feetech-st-3215-c018-servo-joint.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ws2812b-16x16-rgb-led-matrix-frame.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x32-rgb-led-matrix-frame.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x8-rgb-led-matrix-frame.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rat-01-modular-robot-rover.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rat-01-robot-rover-travel-configuration.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rds3218-as5600-servo-joint.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rds3218-swing-jaw-robot-gripper.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-pan-and-tilt-ov5647-camera-mount.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/twin-sg90-servo-robot-gripper.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/120-mm-cube-frame.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/deck2000_parts.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/ssd1306-oled-display-bezel-30x29x4-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-10x150-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-30x150-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-60x150-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-80x150-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-100x150-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/perforated-rack-panel-60x150-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-upper-bill-31x20x11-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-sensor-and-electronics-housing-100x98x48-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-linear-cam-23x4x28-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-variable-pitch-cam-25x4x30-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-motor-deck-116x102x73-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-rear-cover-113x3x87-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-crest-30x43x24-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-rocker-foot-42x76x50-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-head-shell-114x86x88-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-lower-bill-and-linkage-27x57x7-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-foot-crosshead-82x12x17-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-reversible-wing-27x43x44-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-head-yoke-52x48x31-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/bottom-stacking-foot-36x36x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/top-stacking-socket-36x36x6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/corner-connector-29x29x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/corner-connector-30x30x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/reversible-edge-connector-50x30x13-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/120-degree-strut-joining-plate-25x52x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/60-degree-strut-joining-plate-36x40x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/parallel-link-10x62x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/connector-pad-25x10x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/connector-pad-50x10x13-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pcb-locating-post-m2-5x5-mm-6x6x7-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/deck2000-nameplate-60x8x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/deck2000-nameplate-80x10x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rat-01-01-numerals-27x16x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/decorative-grille-40x20x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/marker-tile-10x10x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/pip-nameplate-26x9x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rat-01-rat-lettering-46x16x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/trim-strip-30x10x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-a-80x120x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-a-80x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-a-120x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-a-220x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-b-220x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/c-frame-with-hole-pattern-a-80x120x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/c-frame-with-hole-pattern-a-80x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/c-frame-with-hole-pattern-a-120x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/reversible-inlay-frame-80x120x5-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-40x40x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-60x60x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-80x80x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-100x100x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-120x120x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-a-80x120x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-a-80x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-a-120x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-a-220x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-b-220x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-glide-80x13x18-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/round-robot-glide-30x22x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-handle-80x25x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-handle-100x25x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rack-handle-120x25x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/lift-bridge-40-mm-centers-20x84x32-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/3s-18650-battery-holder-mount-90x70x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/as5600-angle-sensor-arm-40x29x53-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/tilt-bearing-mount-46x40x20-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/deck-9-side-rail-40x160x19-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/deck-9-raspberry-pi-4-electronics-tray-192x145x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/drv8833-motor-driver-mount-30x40x5-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/esp32-2432s028r-display-mount-90x70x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/feetech-st-3215-servo-cradle-50x44x20-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/feetech-st-3215-servo-yoke-30x46x40-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/n20-leveling-jack-mount-30x30x64-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/jgy-370-gear-motor-mount-50x56x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/kcd1-101-rocker-switch-frame-30x40x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/l76k-gnss-mount-40x30x6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/6-mm-disc-magnet-follower-cap-20x20x5-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/mb-102-v3-removable-electronics-deck-100x94x21-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/n20-gear-motor-face-mount-30x30x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/n20-gear-motor-90-degree-mount-30x25x30-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/n20-gear-motor-reversible-corner-mount-43x40x23-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ov5647-camera-pan-bracket-for-sg90-40x40x22-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ov5647-camera-strut-mount-40x50x6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ov5647-camera-tilt-yoke-40x53x18-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/yl-83-rain-sensor-cradle-50x60x22-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rds3218-flat-servo-adapter-40x30x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rds3218-right-angle-servo-adapter-50x30x25-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rds3218-gripper-fixed-jaw-60x30x112-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/rds3218-gripper-moving-jaw-42x30x45-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-servo-motor-mount-30x40x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-reversible-gripper-finger-30x84x5-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-drive-crank-10x77x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/double-sided-sg90-servo-plate-40x40x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-roll-fork-20x34x42-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-two-row-four-bar-carrier-44x44x18-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-paired-four-bar-carrier-67x54x33-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-double-horn-lever-12x66x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-articulated-link-22x80x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-pan-tilt-platform-mount-90x40x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-robot-foot-44x64x28-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/sg90-pan-tilt-servo-mount-40x49x15-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/twin-sg90-servo-bracket-90x40x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ssd1306-oled-display-cradle-44x34x20-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/tb6612fng-motor-driver-mount-30x40x5-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/tt-gear-motor-side-mount-30x38x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/tt-gearbox-saddle-36x27x7-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/usb-type-a-mounting-plate-30x40x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/vl53l0x-sensor-mount-30x30x5-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/vl53l0x-lidar-grille-tile-40x20x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ws2812b-16x16-matrix-carrier-190x200x13-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x32-matrix-carrier-175x120x13-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x8-matrix-carrier-110x120x13-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/enclosure-panel-105x85x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/display-blanking-plate-36-mm-centers-44x34x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/captive-m3-latch-end-plate-50x80x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/captive-m3-latch-end-plate-60x80x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/plain-type-a-faceplate-80x10x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/plain-type-a-faceplate-80x10x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/cable-access-panel-40x60x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x20-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x30-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x40-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x50-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x60-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x70-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x80-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x100-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x20-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x30-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x40-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x50-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x60-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x70-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x80-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x100-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-120x100-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/reversible-shelf-wall-40x150x18-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/usb-and-ethernet-access-plate-40x80x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x10x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x10x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x50x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x70x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x150x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/plain-type-b-faceplate-80x10x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/plain-type-b-faceplate-80x20x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/vent-plate-20x30-mm-centers-30x40x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-c-vent-plate-40x60x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-c-vent-plate-40x70x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-c-vent-plate-40x80x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/type-c-vent-plate-40x110x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/vented-faceplate-with-end-rails-60x150x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/plain-inlay-plate-65x129x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/plain-inlay-plate-65x99x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/plain-inlay-plate-105x135x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/dual-mount-inlay-65x99x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/electronics-grid-inlay-65x99x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-pcb-inlay-65x129x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/six-mount-inlay-105x135x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/slotted-inlay-65x129x3-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/hc-sr04-sonar-inlay-65x99x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/triple-mount-inlay-65x129x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/hc-sr04-sonar-end-plate-80x50x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/kcd1-switch-end-plate-80x50x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/tt-motor-plate-reversible-70x150x2-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ventilation-grille-120x120x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/raised-m3-crossbar-40x10x18-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/solid-m3-rail-60x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/side-rail-150x15x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/captive-m3-screw-cover-20-mm-centers-30x10x5-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/double-groove-strut-a-200x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-60x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-80x10x8-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-80x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-100x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-120x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-200x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/side-strut-a-120x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/side-strut-a-150x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-strut-b-30x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-strut-b-60x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/front-strut-b-100x10x10-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/n20-wheel-chevron-tire-48x48x14-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/n20-d-shaft-wheel-38x38x14-mm.webp</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/electronics.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/pcb800168-9-inch-hdmi-touch-monitor.webp</image:loc></image:image>
@@ -1261,7 +1469,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1-channel-relay-c8105d0698c8d04c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-tp4056-566862b99fab2058.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-husb238-7fdcb3397d95c28f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-c9ea8d566f57d9ea.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-80964e6d7dd09eb8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-433-mhz-rx-70956f398d238fee.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-ads1115-599726281d7875b7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-as5600-709120aaf440087f.svg</image:loc></image:image>
@@ -1350,7 +1558,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1-channel-relay-1325456f0e090a13.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-tp4056-86fcb1a1c4593e09.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-husb238-994559b7cce3958f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-2ea9badd6d8ad18e.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-d46aa5903cb38377.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-433-mhz-rx-d840a676c7c43369.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-82f5e324e9944c55.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-as5600-f8ef30e3b542c8e0.svg</image:loc></image:image>
@@ -1418,7 +1626,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-1-channel-relay-3e24368ecef08d5e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-tp4056-2ae12df692530ef7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-husb238-c0b871170b57cf83.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-d24v50f5-c859d4226c324a37.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-d24v50f5-db0dd05b8a18b6f5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-433-mhz-rx-fcfe3f9d25bd7b13.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-7fdf3f6d23971e52.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-as5600-d4bf25404773a612.svg</image:loc></image:image>
@@ -1531,7 +1739,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1-channel-relay-9c5d1c4c1a395882.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-tp4056-390c45ba8c55d653.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-husb238-5aa3224459a98b5b.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-f2e1178063b67c9f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-ffd3aedb61bc0ec6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-433-mhz-rx-4fb685583dc09e3d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-cafa9e365d144d7d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-as5600-673f751c0c30c828.svg</image:loc></image:image>
@@ -1744,7 +1952,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1-channel-relay-79736563f031e4ea.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-tp4056-32edd7d586533cd7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-husb238-a0c0c18f81aa1967.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-884cdf197a091c0d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-d8f509f1677488ec.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-433-mhz-rx-b8ad9930505338c2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-45499284067effc2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-as5600-af7bb8b9973a2e77.svg</image:loc></image:image>
@@ -2184,7 +2392,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1-channel-relay-3f23383c911287f1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-tp4056-57207791cf081852.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-husb238-982a0851edf6c1ce.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-5b71ae504274bc14.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-8c84fe61532148f4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-433-mhz-rx-b7f48931f52ac85b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-ce98d8fc824c8d39.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-as5600-e51b9134ac83bcb1.svg</image:loc></image:image>
@@ -2355,7 +2563,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ina219-bc33b345c1a820d0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-1-channel-relay-15b961fc851ed1bf.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-husb238-a9b5e4fb79c77456.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-d24v50f5-5362a46fba658ff2.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-d24v50f5-40f62919eba1ccc0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-433-mhz-rx-5f0809128e50a69a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-44ea3dc84c88bacc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-as5600-75d8250c00f93b14.svg</image:loc></image:image>
@@ -2422,7 +2630,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ina219-f267af61ec489ee2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-1-channel-relay-706d7315de2a8b51.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-husb238-c1a9659f92a4f5ad.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-d24v50f5-712fb348c11b840f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-d24v50f5-ff15083c5939a7b3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-433-mhz-rx-ac01d3718a3aac46.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-c4bb1d4db5da556a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-as5600-6fed3a10b85314cc.svg</image:loc></image:image>
@@ -2487,7 +2695,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ina219-1d996b90c7b76958.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1-channel-relay-d01bc5241a128c59.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-husb238-a674deaf6c64f8a6.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-5b3aba1587912819.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-826683b3cda1556f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-433-mhz-rx-7177224d28aaefd3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-22b164e53810987f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-as5600-cd3f3d02d4992bb8.svg</image:loc></image:image>
@@ -2617,7 +2825,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1-channel-relay-165c5577f3f65711.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-tp4056-05eb9de7a824439b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-husb238-44f62749afa2002b.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-626837da3a0e6e57.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-14de88024596f3d3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-433-mhz-rx-a2cc4cf1e55bf53f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-13071b8e7bdca5b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-as5600-a4e84fa8087754e0.svg</image:loc></image:image>
@@ -2704,7 +2912,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ina219-14ca8429606518f3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-1-channel-relay-bac3573cf5ab24d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-husb238-56e96b503bb1a240.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-d24v50f5-ffa508e4667f0b39.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-d24v50f5-1eb4ff3e3306fec9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-433-mhz-rx-79eab43600d5caa0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-88962c68a0135820.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-as5600-57859f7bff08d120.svg</image:loc></image:image>
@@ -2942,21 +3150,21 @@
   </url>
   <url><loc>https://deck2000.org/electronics/usb-c-pd-100-w-dip-switch-trigger-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/usb-c-pd-100-w-dip-switch-trigger.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-626837da3a0e6e57.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-14de88024596f3d3.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/usb-c-pd-100-w-dip-switch-trigger.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/usb-c-pd-100-w-dip-switch-trigger.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-d24v50f5-5362a46fba658ff2.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-d24v50f5-712fb348c11b840f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-5b3aba1587912819.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-626837da3a0e6e57.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-d24v50f5-ffa508e4667f0b39.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-c9ea8d566f57d9ea.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-f2e1178063b67c9f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-884cdf197a091c0d.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-2ea9badd6d8ad18e.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-d24v50f5-c859d4226c324a37.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-5b71ae504274bc14.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-d24v50f5-40f62919eba1ccc0.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-d24v50f5-ff15083c5939a7b3.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-826683b3cda1556f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-14de88024596f3d3.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-d24v50f5-1eb4ff3e3306fec9.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-80964e6d7dd09eb8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-ffd3aedb61bc0ec6.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-d8f509f1677488ec.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-d46aa5903cb38377.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-d24v50f5-db0dd05b8a18b6f5.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-8c84fe61532148f4.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/vl53l0x-i2c-time-of-flight-distance-sensor-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/vl53l0x-i2c-time-of-flight-distance-sensor.webp</image:loc></image:image>
@@ -3103,28 +3311,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-st7789-1-3-inch-ips-b365b38a60392a17.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/impressum.html</loc>
-  </url>
-  <url><loc>https://deck2000.org/models.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/pip-raspberry-pi-pico-2-hopping-chick-robot.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/duo-raspberry-pi-pico-2-biped-robot.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/stride-arduino-quadruped-walking-robot.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rat-01-mini-v2-esp32-s3-robot-rover.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rat-01-sprint-esp32-s3-scout-rover.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/cyberpi.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/cyberrack-modular-electronics-rack.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/deck-9-raspberry-pi-4-hdmi-touchscreen-frame.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/deck-9-raspberry-pi-4-cyberdeck-case.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/feetech-st-3215-c018-servo-joint.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ws2812b-16x16-rgb-led-matrix-frame.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x32-rgb-led-matrix-frame.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x8-rgb-led-matrix-frame.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rat-01-modular-robot-rover.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rat-01-robot-rover-travel-configuration.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rds3218-as5600-servo-joint.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rds3218-swing-jaw-robot-gripper.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-pan-and-tilt-ov5647-camera-mount.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/twin-sg90-servo-robot-gripper.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/120-mm-cube-frame.webp</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/models/120-mm-cube-frame-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/120-mm-cube-frame.webp</image:loc></image:image>
@@ -3311,192 +3497,6 @@
   </url>
   <url><loc>https://deck2000.org/models/ws2812b-8x8-rgb-led-matrix-frame.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x8-rgb-led-matrix-frame.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://deck2000.org/parts.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/ssd1306-oled-display-bezel-30x29x4-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-10x150-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-30x150-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-60x150-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-80x150-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/slide-in-rack-panel-100x150-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/perforated-rack-panel-60x150-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-upper-bill-31x20x11-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-sensor-and-electronics-housing-100x98x48-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-linear-cam-23x4x28-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-variable-pitch-cam-25x4x30-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-motor-deck-116x102x73-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-rear-cover-113x3x87-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-crest-30x43x24-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-rocker-foot-42x76x50-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-head-shell-114x86x88-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-lower-bill-and-linkage-27x57x7-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-foot-crosshead-82x12x17-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-reversible-wing-27x43x44-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-head-yoke-52x48x31-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/bottom-stacking-foot-36x36x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/top-stacking-socket-36x36x6-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/corner-connector-29x29x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/corner-connector-30x30x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/reversible-edge-connector-50x30x13-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/120-degree-strut-joining-plate-25x52x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/60-degree-strut-joining-plate-36x40x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/parallel-link-10x62x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/connector-pad-25x10x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/connector-pad-50x10x13-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pcb-locating-post-m2-5x5-mm-6x6x7-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/deck2000-nameplate-60x8x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/deck2000-nameplate-80x10x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rat-01-01-numerals-27x16x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/decorative-grille-40x20x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/marker-tile-10x10x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/pip-nameplate-26x9x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rat-01-rat-lettering-46x16x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/trim-strip-30x10x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-a-80x120x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-a-80x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-a-120x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-a-220x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-b-220x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/c-frame-with-hole-pattern-a-80x120x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/c-frame-with-hole-pattern-a-80x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/c-frame-with-hole-pattern-a-120x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/reversible-inlay-frame-80x120x5-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-40x40x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-60x60x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-80x80x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-100x100x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/fan-mounting-frame-120x120x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-a-80x120x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-a-80x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-a-120x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-a-220x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-top-frame-b-220x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-glide-80x13x18-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/round-robot-glide-30x22x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-handle-80x25x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-handle-100x25x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rack-handle-120x25x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/lift-bridge-40-mm-centers-20x84x32-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/3s-18650-battery-holder-mount-90x70x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/as5600-angle-sensor-arm-40x29x53-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/tilt-bearing-mount-46x40x20-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/deck-9-side-rail-40x160x19-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/deck-9-raspberry-pi-4-electronics-tray-192x145x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/drv8833-motor-driver-mount-30x40x5-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/esp32-2432s028r-display-mount-90x70x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/feetech-st-3215-servo-cradle-50x44x20-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/feetech-st-3215-servo-yoke-30x46x40-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/n20-leveling-jack-mount-30x30x64-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/jgy-370-gear-motor-mount-50x56x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/kcd1-101-rocker-switch-frame-30x40x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/l76k-gnss-mount-40x30x6-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/6-mm-disc-magnet-follower-cap-20x20x5-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/mb-102-v3-removable-electronics-deck-100x94x21-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/n20-gear-motor-face-mount-30x30x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/n20-gear-motor-90-degree-mount-30x25x30-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/n20-gear-motor-reversible-corner-mount-43x40x23-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ov5647-camera-pan-bracket-for-sg90-40x40x22-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ov5647-camera-strut-mount-40x50x6-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ov5647-camera-tilt-yoke-40x53x18-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/yl-83-rain-sensor-cradle-50x60x22-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rds3218-flat-servo-adapter-40x30x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rds3218-right-angle-servo-adapter-50x30x25-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rds3218-gripper-fixed-jaw-60x30x112-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/rds3218-gripper-moving-jaw-42x30x45-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-servo-motor-mount-30x40x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-reversible-gripper-finger-30x84x5-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-drive-crank-10x77x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/double-sided-sg90-servo-plate-40x40x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-roll-fork-20x34x42-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-two-row-four-bar-carrier-44x44x18-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-paired-four-bar-carrier-67x54x33-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-double-horn-lever-12x66x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-articulated-link-22x80x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-pan-tilt-platform-mount-90x40x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-robot-foot-44x64x28-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/sg90-pan-tilt-servo-mount-40x49x15-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/twin-sg90-servo-bracket-90x40x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ssd1306-oled-display-cradle-44x34x20-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/tb6612fng-motor-driver-mount-30x40x5-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/tt-gear-motor-side-mount-30x38x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/tt-gearbox-saddle-36x27x7-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/usb-type-a-mounting-plate-30x40x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/vl53l0x-sensor-mount-30x30x5-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/vl53l0x-lidar-grille-tile-40x20x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ws2812b-16x16-matrix-carrier-190x200x13-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x32-matrix-carrier-175x120x13-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x8-matrix-carrier-110x120x13-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/enclosure-panel-105x85x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/display-blanking-plate-36-mm-centers-44x34x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/captive-m3-latch-end-plate-50x80x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/captive-m3-latch-end-plate-60x80x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/plain-type-a-faceplate-80x10x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/plain-type-a-faceplate-80x10x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/cable-access-panel-40x60x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x20-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x30-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x40-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x50-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x60-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x70-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x80-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-a-80x100-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x20-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x30-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x40-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x50-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x60-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x70-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x80-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-80x100-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-a-faceplate-with-rim-b-120x100-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/reversible-shelf-wall-40x150x18-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/usb-and-ethernet-access-plate-40x80x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x10x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x10x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x50x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x70x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/vented-type-a-faceplate-80x150x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/plain-type-b-faceplate-80x10x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/plain-type-b-faceplate-80x20x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/vent-plate-20x30-mm-centers-30x40x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-c-vent-plate-40x60x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-c-vent-plate-40x70x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-c-vent-plate-40x80x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/type-c-vent-plate-40x110x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/vented-faceplate-with-end-rails-60x150x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/plain-inlay-plate-65x129x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/plain-inlay-plate-65x99x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/plain-inlay-plate-105x135x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/dual-mount-inlay-65x99x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/electronics-grid-inlay-65x99x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-pcb-inlay-65x129x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/six-mount-inlay-105x135x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/slotted-inlay-65x129x3-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/hc-sr04-sonar-inlay-65x99x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/triple-mount-inlay-65x129x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/hc-sr04-sonar-end-plate-80x50x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/kcd1-switch-end-plate-80x50x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/tt-motor-plate-reversible-70x150x2-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/ventilation-grille-120x120x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/raised-m3-crossbar-40x10x18-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/solid-m3-rail-60x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/side-rail-150x15x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/captive-m3-screw-cover-20-mm-centers-30x10x5-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/double-groove-strut-a-200x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-60x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-80x10x8-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-80x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-100x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-120x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-strut-a-200x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/side-strut-a-120x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/side-strut-a-150x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-strut-b-30x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-strut-b-60x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/front-strut-b-100x10x10-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/n20-wheel-chevron-tire-48x48x14-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/n20-d-shaft-wheel-38x38x14-mm.webp</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/parts/120-degree-strut-joining-plate-25x52x3-mm-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/120-degree-strut-joining-plate-25x52x3-mm.webp</image:loc></image:image>
@@ -4858,7 +4858,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-tp4056-566862b99fab2058.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-usb-a-power-socket-a8de6917efc028b3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-husb238-7fdcb3397d95c28f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-c9ea8d566f57d9ea.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-80964e6d7dd09eb8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-vl53l0x-f90dadb730a1d735.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-axial-fan-53e907bd7457960a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-uart-bus-adapter-1fb3f96651dc3a9b.svg</image:loc></image:image>
@@ -4917,7 +4917,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-tp4056-86fcb1a1c4593e09.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-usb-a-power-socket-91e1729d4fd3f83d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-husb238-994559b7cce3958f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-2ea9badd6d8ad18e.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-d46aa5903cb38377.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-vl53l0x-ab7e658804bbb74e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-axial-fan-1fc11ccb009d7e7b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-uart-bus-adapter-d748db4b28d89a4c.svg</image:loc></image:image>
@@ -4977,7 +4977,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-tp4056-2ae12df692530ef7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-usb-a-power-socket-60c8e8a2c7d87f8d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-husb238-c0b871170b57cf83.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-d24v50f5-c859d4226c324a37.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-d24v50f5-db0dd05b8a18b6f5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-vl53l0x-ff0611b18c4dcb6c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-axial-fan-fc5d3991e20c6e65.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-uart-bus-adapter-5f8c92f588ad3970.svg</image:loc></image:image>
@@ -5085,7 +5085,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-tp4056-390c45ba8c55d653.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-usb-a-power-socket-ef52581748be631c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-husb238-5aa3224459a98b5b.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-f2e1178063b67c9f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-ffd3aedb61bc0ec6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-vl53l0x-a5eb858d5d23518c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-axial-fan-646c2daba1be8c5d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-uart-bus-adapter-b8b10767d1c6e58c.svg</image:loc></image:image>
@@ -5145,7 +5145,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-tp4056-32edd7d586533cd7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-usb-a-power-socket-de5df1ea8313e2c0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-husb238-a0c0c18f81aa1967.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-884cdf197a091c0d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-d8f509f1677488ec.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-vl53l0x-45ba59dfc36dbc04.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-axial-fan-3f18332218b227d1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-uart-bus-adapter-eff548c3bb7b829f.svg</image:loc></image:image>
@@ -5205,7 +5205,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-tp4056-57207791cf081852.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-usb-a-power-socket-0d807c9d32bd6c37.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-husb238-982a0851edf6c1ce.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-5b71ae504274bc14.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-8c84fe61532148f4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-vl53l0x-a47755d163586f83.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-axial-fan-c6dd0001087bacad.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-uart-bus-adapter-fc0ef2d4128d38d4.svg</image:loc></image:image>
@@ -5264,7 +5264,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-lm393-sound-sensor-6df5f1014031ff09.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-tb6612fng-06e22dba9497fe6d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-husb238-a9b5e4fb79c77456.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-d24v50f5-5362a46fba658ff2.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-d24v50f5-40f62919eba1ccc0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-vl53l0x-c9a3d73ac2d3ffba.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-axial-fan-ad833e61968982bf.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-usb-bus-adapter-7f29ff28033bc1f1.svg</image:loc></image:image>
@@ -5323,7 +5323,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-lm393-sound-sensor-412508d234b61bbc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-tb6612fng-c00b84162a111d2c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-husb238-c1a9659f92a4f5ad.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-d24v50f5-712fb348c11b840f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-d24v50f5-ff15083c5939a7b3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-vl53l0x-3885615a67128014.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-axial-fan-388f3b3c1ef6e34e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-usb-bus-adapter-25c5ec864d3b7455.svg</image:loc></image:image>
@@ -5379,7 +5379,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-lm393-sound-sensor-af143ef133d45aa3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-tb6612fng-61064a4a1c64c4ec.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-husb238-a674deaf6c64f8a6.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-5b3aba1587912819.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-826683b3cda1556f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-vl53l0x-01c49894b18db402.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-axial-fan-da1ead3562f225fb.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-usb-bus-adapter-2e6d2bad20a05061.svg</image:loc></image:image>
@@ -5492,7 +5492,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-tp4056-05eb9de7a824439b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-usb-a-power-socket-6ace05b4514518f5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-husb238-44f62749afa2002b.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-626837da3a0e6e57.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-14de88024596f3d3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-vl53l0x-9586fc7c9c1ebbf3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-axial-fan-73ead9a938b6e488.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-uart-bus-adapter-6be656268247a4c3.svg</image:loc></image:image>
@@ -5549,7 +5549,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-lm393-sound-sensor-83e4c575b4c2c5ba.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-tb6612fng-8e7281b57261294e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-husb238-56e96b503bb1a240.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-d24v50f5-ffa508e4667f0b39.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-d24v50f5-1eb4ff3e3306fec9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-vl53l0x-3e8f9e0a61c0075c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-axial-fan-bf75d79ae31aea67.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-usb-bus-adapter-1cf6117e7e143972.svg</image:loc></image:image>
@@ -5798,7 +5798,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-usb-a-power-socket-a8de6917efc028b3.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-c9ea8d566f57d9ea.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-80964e6d7dd09eb8.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-vl53l0x-f90dadb730a1d735.svg</image:loc></image:image>
@@ -5845,7 +5845,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1-channel-relay-c8105d0698c8d04c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-tp4056-566862b99fab2058.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-husb238-7fdcb3397d95c28f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-c9ea8d566f57d9ea.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-80964e6d7dd09eb8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-433-mhz-rx-70956f398d238fee.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-ads1115-599726281d7875b7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-as5600-709120aaf440087f.svg</image:loc></image:image>
@@ -6098,7 +6098,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-usb-a-power-socket-91e1729d4fd3f83d.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-2ea9badd6d8ad18e.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-d46aa5903cb38377.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-vl53l0x-ab7e658804bbb74e.svg</image:loc></image:image>
@@ -6334,7 +6334,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-usb-a-power-socket-60c8e8a2c7d87f8d.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-d24v50f5-c859d4226c324a37.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-d24v50f5-db0dd05b8a18b6f5.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-vl53l0x-ff0611b18c4dcb6c.svg</image:loc></image:image>
@@ -6824,7 +6824,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-usb-a-power-socket-ef52581748be631c.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-f2e1178063b67c9f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-ffd3aedb61bc0ec6.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-vl53l0x-a5eb858d5d23518c.svg</image:loc></image:image>
@@ -6878,7 +6878,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1-channel-relay-9c5d1c4c1a395882.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-tp4056-390c45ba8c55d653.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-husb238-5aa3224459a98b5b.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-f2e1178063b67c9f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-ffd3aedb61bc0ec6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-18650-v3-a43f4e34a8c577a0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-18650-v8-7d925d167fba9a14.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-18650-v9-0995e08f420b577a.svg</image:loc></image:image>
@@ -6890,7 +6890,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1-channel-relay-79736563f031e4ea.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-tp4056-32edd7d586533cd7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-husb238-a0c0c18f81aa1967.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-884cdf197a091c0d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-d8f509f1677488ec.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-433-mhz-rx-4fb685583dc09e3d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-cafa9e365d144d7d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-as5600-673f751c0c30c828.svg</image:loc></image:image>
@@ -7009,7 +7009,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1-channel-relay-1325456f0e090a13.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-tp4056-86fcb1a1c4593e09.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-husb238-994559b7cce3958f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-2ea9badd6d8ad18e.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-d46aa5903cb38377.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ina219-c2319464b59102a8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-lm2596s-c06d3b69a01231d7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-1-channel-relay-199e584279f54bc8.svg</image:loc></image:image>
@@ -7025,7 +7025,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1-channel-relay-3f23383c911287f1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-tp4056-57207791cf081852.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-husb238-982a0851edf6c1ce.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-5b71ae504274bc14.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-8c84fe61532148f4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-433-mhz-rx-d840a676c7c43369.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-82f5e324e9944c55.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-as5600-f8ef30e3b542c8e0.svg</image:loc></image:image>
@@ -7353,7 +7353,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-usb-a-power-socket-de5df1ea8313e2c0.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-884cdf197a091c0d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-d8f509f1677488ec.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-vl53l0x-45ba59dfc36dbc04.svg</image:loc></image:image>
@@ -7589,7 +7589,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-usb-a-power-socket-0d807c9d32bd6c37.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-5b71ae504274bc14.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-8c84fe61532148f4.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-vl53l0x-a47755d163586f83.svg</image:loc></image:image>
@@ -7826,7 +7826,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/drv8833-tt-motor-861f214705971bb4.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-d24v50f5-5362a46fba658ff2.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-d24v50f5-40f62919eba1ccc0.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-vl53l0x-c9a3d73ac2d3ffba.svg</image:loc></image:image>
@@ -8063,7 +8063,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/drv8833-tt-motor-861f214705971bb4.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-d24v50f5-712fb348c11b840f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-d24v50f5-ff15083c5939a7b3.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-vl53l0x-3885615a67128014.svg</image:loc></image:image>
@@ -8294,7 +8294,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/drv8833-tt-motor-861f214705971bb4.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-5b3aba1587912819.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-826683b3cda1556f.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-vl53l0x-01c49894b18db402.svg</image:loc></image:image>
@@ -8336,7 +8336,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ina219-1d996b90c7b76958.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1-channel-relay-d01bc5241a128c59.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-husb238-a674deaf6c64f8a6.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-5b3aba1587912819.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-826683b3cda1556f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-433-mhz-rx-7177224d28aaefd3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-22b164e53810987f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-as5600-cd3f3d02d4992bb8.svg</image:loc></image:image>
@@ -8867,7 +8867,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-usb-a-power-socket-6ace05b4514518f5.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-626837da3a0e6e57.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-14de88024596f3d3.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-vl53l0x-9586fc7c9c1ebbf3.svg</image:loc></image:image>
@@ -8912,7 +8912,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1-channel-relay-165c5577f3f65711.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-tp4056-05eb9de7a824439b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-husb238-44f62749afa2002b.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-626837da3a0e6e57.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-14de88024596f3d3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-433-mhz-rx-a2cc4cf1e55bf53f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-13071b8e7bdca5b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-as5600-a4e84fa8087754e0.svg</image:loc></image:image>
@@ -9160,7 +9160,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/drv8833-tt-motor-861f214705971bb4.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-usb-c-pd-trigger-dip-switch.html</loc>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-d24v50f5-ffa508e4667f0b39.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-d24v50f5-1eb4ff3e3306fec9.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-vl53l0x-distance-sensor-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-vl53l0x-3e8f9e0a61c0075c.svg</image:loc></image:image>

@@ -1,0 +1,848 @@
+{
+  "version": 1,
+  "id": "chick",
+  "scope": "assembly",
+  "instances": [
+    {
+      "id": "controller",
+      "definition": "electronics_raspberry_pi_pico2",
+      "modelInstance": "controller"
+    },
+    {
+      "id": "imu",
+      "definition": "electronics_mpu6050_gy521_compact",
+      "modelInstance": "imu"
+    },
+    {
+      "id": "range",
+      "definition": "electronics_vl53l0x",
+      "modelInstance": "range"
+    },
+    {
+      "id": "buck",
+      "definition": "electronics_d24v50f5",
+      "modelInstance": "buck"
+    },
+    {
+      "id": "bridge",
+      "definition": "electronics_drv8833",
+      "modelInstance": "bridge"
+    },
+    {
+      "id": "drive",
+      "definition": "motor_n20",
+      "modelInstance": "drive"
+    },
+    {
+      "id": "head-screen",
+      "definition": "electronics_esp32_2432s028r",
+      "modelInstance": "head-screen"
+    },
+    {
+      "id": "bench",
+      "definition": "power"
+    },
+    {
+      "id": "adapter",
+      "definition": "usb_source_5v"
+    },
+    {
+      "id": "input-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "controller-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "imu-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "bridge-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "adapter-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "servo-supply",
+      "definition": "power",
+      "parameters": {
+        "voltageV": 4.8
+      }
+    },
+    {
+      "id": "pan",
+      "definition": "motor_sg90",
+      "modelInstance": "pan"
+    },
+    {
+      "id": "neck-tilt",
+      "definition": "motor_sg90",
+      "modelInstance": "neck-tilt"
+    },
+    {
+      "id": "head-jaw",
+      "definition": "motor_sg90",
+      "modelInstance": "head-jaw"
+    }
+  ],
+  "links": [
+    {
+      "id": "w1",
+      "a": [
+        "controller",
+        "6"
+      ],
+      "b": [
+        "imu",
+        "4"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w2",
+      "a": [
+        "controller",
+        "6"
+      ],
+      "b": [
+        "range",
+        "4"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w3",
+      "a": [
+        "controller",
+        "7"
+      ],
+      "b": [
+        "imu",
+        "3"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w4",
+      "a": [
+        "controller",
+        "7"
+      ],
+      "b": [
+        "range",
+        "3"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w5",
+      "a": [
+        "bench",
+        "+"
+      ],
+      "b": [
+        "input-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w6",
+      "a": [
+        "input-fuse",
+        "2"
+      ],
+      "b": [
+        "buck",
+        "2"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w7",
+      "a": [
+        "bench",
+        "−"
+      ],
+      "b": [
+        "buck",
+        "3"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w8",
+      "a": [
+        "buck",
+        "4"
+      ],
+      "b": [
+        "controller",
+        "8"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w9",
+      "a": [
+        "buck",
+        "5"
+      ],
+      "b": [
+        "controller-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w10",
+      "a": [
+        "controller-fuse",
+        "2"
+      ],
+      "b": [
+        "controller",
+        "39"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w11",
+      "a": [
+        "buck",
+        "5"
+      ],
+      "b": [
+        "imu-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w12",
+      "a": [
+        "imu-fuse",
+        "2"
+      ],
+      "b": [
+        "imu",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w13",
+      "a": [
+        "buck",
+        "4"
+      ],
+      "b": [
+        "imu",
+        "2"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w14",
+      "a": [
+        "buck",
+        "5"
+      ],
+      "b": [
+        "bridge-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w15",
+      "a": [
+        "bridge-fuse",
+        "2"
+      ],
+      "b": [
+        "bridge",
+        "10"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w16",
+      "a": [
+        "buck",
+        "4"
+      ],
+      "b": [
+        "bridge",
+        "9"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w17",
+      "a": [
+        "buck",
+        "5"
+      ],
+      "b": [
+        "adapter-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w18",
+      "a": [
+        "adapter-fuse",
+        "2"
+      ],
+      "b": [
+        "adapter",
+        "IN+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w19",
+      "a": [
+        "buck",
+        "4"
+      ],
+      "b": [
+        "adapter",
+        "IN−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w20",
+      "a": [
+        "adapter",
+        "usb"
+      ],
+      "b": [
+        "head-screen",
+        "usb"
+      ],
+      "kind": "cable"
+    },
+    {
+      "id": "w21",
+      "a": [
+        "controller",
+        "8"
+      ],
+      "b": [
+        "imu",
+        "7"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w22",
+      "a": [
+        "controller",
+        "8"
+      ],
+      "b": [
+        "range",
+        "2"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w23",
+      "a": [
+        "controller",
+        "36"
+      ],
+      "b": [
+        "range",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w24",
+      "a": [
+        "controller",
+        "9"
+      ],
+      "b": [
+        "bridge",
+        "12"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w25",
+      "a": [
+        "controller",
+        "10"
+      ],
+      "b": [
+        "bridge",
+        "11"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w26",
+      "a": [
+        "controller",
+        "8"
+      ],
+      "b": [
+        "bridge",
+        "7"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w27",
+      "a": [
+        "controller",
+        "8"
+      ],
+      "b": [
+        "bridge",
+        "8"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w28",
+      "a": [
+        "bridge",
+        "2"
+      ],
+      "b": [
+        "drive",
+        "A+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w29",
+      "a": [
+        "bridge",
+        "3"
+      ],
+      "b": [
+        "drive",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w30",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "controller",
+        "8"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w31",
+      "a": [
+        "controller",
+        "14"
+      ],
+      "b": [
+        "pan",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w32",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "pan",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w33",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "pan",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w34",
+      "a": [
+        "controller",
+        "15"
+      ],
+      "b": [
+        "neck-tilt",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w35",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "neck-tilt",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w36",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "neck-tilt",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w37",
+      "a": [
+        "controller",
+        "16"
+      ],
+      "b": [
+        "head-jaw",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w38",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "head-jaw",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w39",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "head-jaw",
+        "GND"
+      ],
+      "kind": "wire"
+    }
+  ],
+  "states": [
+    "run"
+  ],
+  "buses": [
+    {
+      "kind": "i2c",
+      "peripheral": "I2C0",
+      "frequencyHz": 100000,
+      "lines": [
+        {
+          "role": "SDA",
+          "contacts": [
+            [
+              "controller",
+              "6"
+            ],
+            [
+              "imu",
+              "4"
+            ],
+            [
+              "range",
+              "4"
+            ]
+          ]
+        },
+        {
+          "role": "SCL",
+          "contacts": [
+            [
+              "controller",
+              "7"
+            ],
+            [
+              "imu",
+              "3"
+            ],
+            [
+              "range",
+              "3"
+            ]
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "instance": "imu",
+          "address7": 104
+        },
+        {
+          "instance": "range",
+          "address7": 41
+        }
+      ]
+    },
+    {
+      "kind": "gpio",
+      "lines": [
+        {
+          "role": "IN1",
+          "contacts": [
+            [
+              "controller",
+              "9"
+            ],
+            [
+              "bridge",
+              "12"
+            ]
+          ]
+        },
+        {
+          "role": "IN2",
+          "contacts": [
+            [
+              "controller",
+              "10"
+            ],
+            [
+              "bridge",
+              "11"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pwm",
+      "frequencyHz": 50,
+      "lines": [
+        {
+          "role": "pan",
+          "contacts": [
+            [
+              "controller",
+              "14"
+            ],
+            [
+              "pan",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "neck-tilt",
+          "contacts": [
+            [
+              "controller",
+              "15"
+            ],
+            [
+              "neck-tilt",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "head-jaw",
+          "contacts": [
+            [
+              "controller",
+              "16"
+            ],
+            [
+              "head-jaw",
+              "PWM"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "open": [
+    [
+      "imu",
+      "5"
+    ],
+    [
+      "imu",
+      "6"
+    ],
+    [
+      "imu",
+      "8"
+    ],
+    [
+      "range",
+      "5"
+    ],
+    [
+      "range",
+      "6"
+    ],
+    [
+      "bridge",
+      "4"
+    ],
+    [
+      "bridge",
+      "5"
+    ],
+    [
+      "buck",
+      "1"
+    ]
+  ],
+  "requirements": [
+    {
+      "kind": "join",
+      "a": [
+        "imu",
+        "7"
+      ],
+      "b": [
+        "controller",
+        "8"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "controller",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "controller",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "controller",
+        "36"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "pan",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "pan",
+        "GND"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "neck-tilt",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "neck-tilt",
+        "GND"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "head-jaw",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "head-jaw",
+        "GND"
+      ]
+    }
+  ],
+  "limitations": [
+    "Reference only. Verify revision, ratings, protection and operating conditions before use.",
+    "Connector internals, fuses, cable ratings and actuator loads require bench review. No firmware or dynamics are executed.",
+    "Verify the regulated GY-521 carrier and both I²C pull-up voltages.",
+    "Servo branch protection, peak currents, signal thresholds and mechanical limits are unverified.",
+    "The display runs independently. Check the regulator input and every protected branch. A fuse has two separate terminals in the graph."
+  ],
+  "model": "chick"
+}

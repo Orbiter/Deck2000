@@ -1,0 +1,109 @@
+/* Both local tools use the library page, controls and DeckHeader theme. */
+body:has(> .workspace) { min-height:100dvh; display:flex; flex-direction:column }
+.workspace,.workspace-shell { display:flex; flex:1; flex-direction:column; min-width:0 }
+.workspace .tools { margin-block:20px 18px }
+.workspace .filters { flex-wrap:wrap; gap:8px }
+.workspace .filters .btn svg { color:inherit }
+.workspace .library-intro { font-size:14px }
+.workspace + footer.site-credit { margin-top:16px; padding-block:12px }
+.workspace-desk {
+  --bar-height:50px;
+  position:relative; flex:1 0 360px; contain:size; min-width:0;
+  display:grid; grid-template-rows:minmax(0,1fr); gap:clamp(12px,1.35vw,24px);
+}
+.workspace-pane {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:var(--bar-height) minmax(0,1fr);
+  min-width:0; min-height:0; overflow:hidden;
+}
+.workspace-bar {
+  display:flex; align-items:center; gap:9px; padding:0 16px; border-bottom:1px solid var(--line);
+  font:650 15px/1.3 system-ui,sans-serif; letter-spacing:-.25px;
+}
+.workspace-bar svg { color:var(--secondary) }
+.workspace :is(pre,code) { font-family:var(--mono) }
+.workspace :is(pre,p) { overflow-wrap:anywhere }
+.workspace-empty {
+  display:flex; align-items:center; flex-direction:column; justify-content:safe center;
+  padding:clamp(18px,3vw,44px); text-align:center; gap:12px; overflow:auto;
+}
+.workspace-empty > svg {
+  padding:13px; width:58px; height:58px; border-radius:15px; background:var(--yellow);
+  color:#191c20; stroke-width:1.55; margin-bottom:5px;
+}
+.workspace-empty :is(h2,h3),.workspace dialog h2 {
+  margin:0; font:700 clamp(19px,1.65vw,24px)/1.2 system-ui,sans-serif; letter-spacing:-.65px;
+}
+.workspace-empty p { max-width:44ch; color:var(--secondary); font-size:14px; line-height:1.55 }
+.workspace-empty kbd { display:inline-block; width:auto; padding-inline:6px; background:var(--surface) }
+.workspace .file-mode {
+  flex:none; padding:5px 8px; border-radius:6px; background:var(--badge);
+  color:var(--secondary); font:600 12px/1.25 var(--mono);
+}
+
+/* Consistent rows for the nested file trees and folder menus. */
+.file-tree {
+  padding:9px; overflow:auto; scrollbar-gutter:stable; overscroll-behavior:contain;
+  font-size:14px; line-height:1.4;
+}
+.file-tree:focus-visible,#finder-preview-body:focus-visible { outline:2px solid #d49700; outline-offset:-2px }
+.file-tree ul { margin:0; padding:0; list-style:none }
+.file-tree ul ul { margin-left:14px; padding-left:5px; border-left:1px solid var(--line) }
+.file-tree p { padding:12px 10px; color:var(--muted); line-height:1.55 }
+.file-tree :is(li > div,summary) {
+  display:flex; align-items:center; gap:7px; min-height:38px; padding:3px 6px;
+  border-radius:7px; cursor:pointer;
+}
+.file-tree li[data-kind=folder] > div { cursor:default }
+.file-tree :is(li > div,summary):is(:hover,:focus-within) { background:var(--hover) }
+.file-tree li > div[data-selected] { background:var(--badge); box-shadow:inset 4px 0 var(--yellow) }
+.file-tree :is(summary,[data-kind=folder] [data-role=name]) { font-weight:600 }
+.file-tree button { min-width:0; outline-offset:-2px; border-radius:6px }
+.file-tree button:is([data-role=name],.studio-filename) {
+  flex:1; justify-content:flex-start; text-align:left; font-weight:450; line-height:1.4;
+}
+.file-tree :is(summary,[data-action=toggle])::before {
+  content:""; flex:none; width:6px; height:6px; border-right:1.5px solid currentColor;
+  border-bottom:1.5px solid currentColor; transform:rotate(-45deg); color:var(--secondary);
+}
+.file-tree details[open] > summary::before,
+.file-tree [data-action=toggle][aria-expanded=true]::before { transform:translateY(-2px) rotate(45deg) }
+.file-tree svg { pointer-events:none; color:var(--secondary) }
+.file-tree [data-icon=folder] { color:#775909; fill:var(--yellow); stroke-width:1.35 }
+.file-tree button:hover svg { color:var(--ink) }
+.file-tree .file-action { flex:none; width:30px; height:30px; color:var(--secondary) }
+.file-tree .file-action:hover { background:var(--surface); box-shadow:0 0 0 1px var(--border) inset }
+.file-tree .file-action svg { width:16px; height:16px }
+
+/* Syntax colors are shared by highlighted previews and both Ace editors. */
+.workspace {
+  --keyword:#7146ad; --symbol:#125da1; --string:#13714b; --literal:#994a07; --error:#b63824;
+}
+[data-theme=dark] .workspace {
+  --keyword:#cbbaff; --symbol:#8cc9ff; --string:#87dfb5; --literal:#ffca7b; --error:#ff998b;
+}
+.workspace [role=alert],.workspace [data-error=true],.workspace .file-action[data-action=delete]:hover svg,
+.workspace [data-command=delete],.workspace .discard-draft { color:var(--error) }
+.workspace dialog { width:min(440px,calc(100vw - 28px)); padding:clamp(14px,2.1vw,24px); overflow-wrap:anywhere }
+.workspace-actions { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:8px }
+@media (max-width:980px) {
+  .workspace .filters .btn { height:38px; padding-inline:10px; gap:6px; font-size:13px }
+  .workspace .tools { margin-block:16px }
+}
+@media (max-width:800px) {
+  .workspace .filters { grid-row:2; margin-top:0 }
+  .workspace .library-intro { font-size:13px }
+  .workspace-desk { --bar-height:44px }
+  .workspace-bar { padding-inline:12px }
+}
+@media (max-width:620px) {
+  .workspace .filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .workspace .filters .btn { padding-inline:4px }
+  .workspace .tools { gap:9px; margin-block:13px }
+  .workspace-empty { padding:16px; gap:8px }
+  .workspace-empty > svg { width:42px; height:42px; padding:9px; border-radius:11px }
+  .file-tree { padding:5px; scrollbar-gutter:auto }
+  .file-tree ul ul { margin-left:7px; padding-left:2px }
+}
+@media (pointer:coarse) {
+  .file-tree .file-action { width:34px; height:36px }
+}

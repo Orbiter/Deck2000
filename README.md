@@ -16,12 +16,12 @@ Open `docs/index.html` directly to use the library offline. Publish the contents
 of `docs/` on a static host. No application server, rewrites, package installation
 or build on the host are required.
 
-The site root and `index.html` immediately forward to `models.html` using
+The site root and `index.html` immediately forward to `deck2000_models.html` using
 a zero-second HTML refresh. The relative destination works offline with
 JavaScript disabled. The canonical link, navigation and sitemap point
-directly to `models.html`. The generator keeps the entry page separate
+directly to `deck2000_models.html`. The generator keeps the entry page separate
 so it can become a welcome page later.
-The other grids are `parts.html`, `construction.html` and `electronics.html`.
+The other grids are `deck2000_parts.html`, `construction.html` and `electronics.html`.
 Click a tile preview or its expand control to open the interactive 3D model.
 Click the title to read the overview. Each destination has a separate file.
 
@@ -34,6 +34,84 @@ Click the title to read the overview. Each destination has a separate file.
 | Controller collection | `wiring/arduino-nano-v3-wiring-diagrams.html` |
 | Wiring guide | `wiring/arduino-nano-v3-to-hc-sr04-ultrasonic-sensor.html` |
 | Assembly editor | `models/cyberpi-editor.html` |
+
+### My Designs
+
+The **My Designs** menu opens two personal galleries. Both start empty.
+Search by name or component, sort by name or last edit, and use the final
+tile to create a design. Each copy gets a new file, even if you keep its name.
+
+- **Models** (`user_models.html`) opens the existing 3D assembly editor.
+  Start with a part, a construction item or an electronic component, or
+  copy a published model or a saved assembly. In a published model's editor,
+  **Save to My Designs** copies the current draft, including edits and the
+  selected build variant. Open a personal preview to inspect the assembly
+  and parts list. Use **Edit model** to change it.
+- **Circuits** (`user_circuits.html`) starts with an MB-102 breadboard,
+  a published wiring or robot circuit, or a saved circuit. Search the
+  Electronics library, add parts and drag them into place. Select two
+  contacts on the drawing or by name in **Connections**. Select a wire
+  to change its color, remove it or route it through a free clip. Use
+  **Checks** to inspect nets and warnings. The editor displays logical
+  terminals and checks connectivity. It cannot verify physical fit,
+  establish electrical safety or simulate a running device.
+
+Changes save automatically in the [local file workspace](#local-file-workspace)
+under `/user_models/` and `/user_circuits/`. These files stay in the
+current browser profile and storage origin. A bookmark opens a design only
+where its file exists. If another tab changes the file, use **Save a copy**
+to preserve your version. Back up these folders before clearing browser data.
+The JSON download buttons export the model or circuit definition. To retain
+the canvas layout and original template information, back up the workspace files.
+
+The gallery and circuit editor templates live in `tools/workspace/`.
+Regenerate both pages with `python3 tools/generate_pages.py`. Keep personal
+files out of the public catalogs and sitemap. Run `node tools/check_designs.cjs`
+for catalog, clone and connectivity checks. Add `--browser` with Chrome
+and `playwright-core` installed to exercise offline editing and storage in
+an isolated profile. See [Circuit editing](CIRCUITS.md#personal-circuit-editing)
+for the document format.
+
+### Local file workspace
+
+Open `docs/explorer.html` or `docs/ide.html` directly. Both are unlinked,
+noindex tools. They share the `deck2000.vfs` IndexedDB database when opened
+in the same browser profile and storage origin. Browsers can restrict or
+isolate local file storage. A hosted copy and a local copy have separate
+storage. Clearing site data or ending a private browsing session can erase
+your files. Download a ZIP of the root folder to keep a backup.
+
+Explorer creates, previews, edits, moves and downloads files. Upload files
+stores a ZIP as a file. Extract ZIP expands it into a new folder. Code Studio
+opens multiple tabs and saves with Ctrl+S or Command+S. It restores drafts
+separately from saved content. Use Save a copy if another editor has changed
+the original. Both editors use UTF-8 text or hexadecimal bytes. Arduino
+sketches use C++ highlighting. These tools do not compile or run files.
+
+For a new consumer, load `lib/workspace/vfs.js` as a classic script with
+`data-vfs-workspace` and await `window.vfsReady`. Keep file paths absolute.
+Non-path keys hold UI state and stay out of listings and exports. For example,
+the following creates a file once and protects a later edit from stale writes.
+
+```js
+const storage = await window.vfsReady;
+await storage.mkdir("/Blink/");
+const path = "/Blink/Blink.ino";
+await storage.fileSystem.write(path, "void setup() {}\n", { exclusive: true });
+const original = await storage.fileSystem.readFile(path);
+await storage.fileSystem.write(path, "void setup() {}\nvoid loop() {}\n", { expectedFile: original });
+```
+
+Edit the content templates in `tools/workspace/explorer.html` and
+`tools/workspace/ide.html`, then regenerate with `python3 tools/generate_pages.py`.
+The generator supplies the shared Deck2000 header, theme controls and
+`lib/library.css`. Both tools use `lib/workspace/workspace.css` for their split
+panes and `lib/workspace/vfs-editor.css` for editor and preview colors.
+Keep both tools out of navigation, the catalog and the sitemap.
+Run `node tools/check_workspace.cjs --logic`
+for the standalone helper checks and `node tools/check_workspace.cjs` with
+Chrome and `playwright-core` for the offline browser workflow. See
+`docs/lib/workspace/NOTICE.txt` for sources and licenses.
 
 ### Pinouts
 
@@ -132,6 +210,14 @@ JavaScript. Enable JavaScript for the interactive viewer, wire highlighting,
 search filters, zoom and editing. The editor pages use `noindex` and stay out of the sitemap.
 Fragments are reserved for in-page links, filters and optional viewer settings.
 
+Expand **Explore circuit connections** on a wiring guide or robot build guide
+to inspect connected contacts, expected signals, operating states and limitations.
+Download the circuit and its component definitions for local use. See
+[Circuits in Deck2000](CIRCUITS.md) for the format, data sources and tests.
+The [original DUO experiment](concepts/circuits/duo.html) demonstrates how a
+jumper change affects both sensors. The inspector does not simulate firmware
+or certify electrical safety.
+
 ### Updating the published pages
 
 Construction and Electronics share the reference geometry, licenses and
@@ -176,14 +262,17 @@ and the first 3D interaction separately.
 
 ### Editing the generated site
 
-- Define controller pins, supported wiring variants and setup in
-  `docs/lib/wiring.js`. Keep physical contacts in `docs/lib/wiring-art.js`.
-  In `docs/lib/wiring-diagrams.js`, `circuit()` records all wire groups,
-  including power and preflight checks. `views()` builds controller-first
-  drawings with rail labels. Keep the matching pin tables and independent
-  expectations in `tools/check_electrical.cjs` and `tools/check_wiring.cjs`
-  in sync. Run `node tools/check_wiring.cjs --report` for the compatibility
-  list and review [bench limits](WIRING_REVIEW.md).
+- Define supported variants, controller choices and procedures in
+  `docs/lib/wiring.js`. Maintain physical identities and drawing mappings
+  in `tools/circuit_components.cjs`. Define connections in
+  `tools/circuit_recipes.cjs` and `tools/circuits.cjs`, and combined robot
+  circuits in `tools/robot_circuits.cjs`. The [circuit workflow](CIRCUITS.md)
+  generates tables, controller-first drawings, offline bundles and model
+  sidecars. Keep the artwork in `docs/lib/wiring-art.js` and the drawing
+  projections in `docs/lib/wiring-diagrams.js`. Extend the independent checks
+  in `tools/check_electrical.cjs`, `tools/check_wiring.cjs` and
+  `tools/check_circuits.cjs`. Run `node tools/check_wiring.cjs --report`
+  for the compatibility list and review [bench limits](WIRING_REVIEW.md).
 
 - Edit pin definitions in `tools/pinouts.cjs`, `tools/pinout_controllers.cjs`,
   `tools/pinout_breakouts.cjs`, `tools/pinout_illustrated.cjs`, `tools/pinout_connectors.cjs`

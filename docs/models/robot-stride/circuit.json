@@ -1,0 +1,715 @@
+{
+  "version": 1,
+  "id": "robot-stride",
+  "scope": "assembly",
+  "instances": [
+    {
+      "id": "nano",
+      "definition": "electronics_arduino_nano_v3"
+    },
+    {
+      "id": "usb",
+      "definition": "usb"
+    },
+    {
+      "id": "servo-supply",
+      "definition": "power",
+      "parameters": {
+        "voltageV": 4.8
+      }
+    },
+    {
+      "id": "front-left-hip",
+      "definition": "motor_sg90",
+      "modelInstance": "front-left-hip"
+    },
+    {
+      "id": "front-left-knee",
+      "definition": "motor_sg90",
+      "modelInstance": "front-left-knee"
+    },
+    {
+      "id": "front-right-hip",
+      "definition": "motor_sg90",
+      "modelInstance": "front-right-hip"
+    },
+    {
+      "id": "front-right-knee",
+      "definition": "motor_sg90",
+      "modelInstance": "front-right-knee"
+    },
+    {
+      "id": "rear-left-hip",
+      "definition": "motor_sg90",
+      "modelInstance": "rear-left-hip"
+    },
+    {
+      "id": "rear-left-knee",
+      "definition": "motor_sg90",
+      "modelInstance": "rear-left-knee"
+    },
+    {
+      "id": "rear-right-hip",
+      "definition": "motor_sg90",
+      "modelInstance": "rear-right-hip"
+    },
+    {
+      "id": "rear-right-knee",
+      "definition": "motor_sg90",
+      "modelInstance": "rear-right-knee"
+    }
+  ],
+  "links": [
+    {
+      "id": "w1",
+      "a": [
+        "usb",
+        "usb"
+      ],
+      "b": [
+        "nano",
+        "usb"
+      ],
+      "kind": "cable"
+    },
+    {
+      "id": "w2",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "nano",
+        "4"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w3",
+      "a": [
+        "nano",
+        "5"
+      ],
+      "b": [
+        "front-left-hip",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w4",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "front-left-hip",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w5",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "front-left-hip",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w6",
+      "a": [
+        "nano",
+        "6"
+      ],
+      "b": [
+        "front-left-knee",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w7",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "front-left-knee",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w8",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "front-left-knee",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w9",
+      "a": [
+        "nano",
+        "7"
+      ],
+      "b": [
+        "front-right-hip",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w10",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "front-right-hip",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w11",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "front-right-hip",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w12",
+      "a": [
+        "nano",
+        "8"
+      ],
+      "b": [
+        "front-right-knee",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w13",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "front-right-knee",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w14",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "front-right-knee",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w15",
+      "a": [
+        "nano",
+        "9"
+      ],
+      "b": [
+        "rear-left-hip",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w16",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "rear-left-hip",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w17",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "rear-left-hip",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w18",
+      "a": [
+        "nano",
+        "10"
+      ],
+      "b": [
+        "rear-left-knee",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w19",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "rear-left-knee",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w20",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "rear-left-knee",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w21",
+      "a": [
+        "nano",
+        "11"
+      ],
+      "b": [
+        "rear-right-hip",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w22",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "rear-right-hip",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w23",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "rear-right-hip",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w24",
+      "a": [
+        "nano",
+        "12"
+      ],
+      "b": [
+        "rear-right-knee",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w25",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "rear-right-knee",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w26",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "rear-right-knee",
+        "GND"
+      ],
+      "kind": "wire"
+    }
+  ],
+  "states": [
+    "run"
+  ],
+  "buses": [
+    {
+      "kind": "pwm",
+      "frequencyHz": 50,
+      "lines": [
+        {
+          "role": "front-left-hip",
+          "contacts": [
+            [
+              "nano",
+              "5"
+            ],
+            [
+              "front-left-hip",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "front-left-knee",
+          "contacts": [
+            [
+              "nano",
+              "6"
+            ],
+            [
+              "front-left-knee",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "front-right-hip",
+          "contacts": [
+            [
+              "nano",
+              "7"
+            ],
+            [
+              "front-right-hip",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "front-right-knee",
+          "contacts": [
+            [
+              "nano",
+              "8"
+            ],
+            [
+              "front-right-knee",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "rear-left-hip",
+          "contacts": [
+            [
+              "nano",
+              "9"
+            ],
+            [
+              "rear-left-hip",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "rear-left-knee",
+          "contacts": [
+            [
+              "nano",
+              "10"
+            ],
+            [
+              "rear-left-knee",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "rear-right-hip",
+          "contacts": [
+            [
+              "nano",
+              "11"
+            ],
+            [
+              "rear-right-hip",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "rear-right-knee",
+          "contacts": [
+            [
+              "nano",
+              "12"
+            ],
+            [
+              "rear-right-knee",
+              "PWM"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "open": [],
+  "requirements": [
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "nano",
+        "4"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "nano",
+        "4"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "nano",
+        "17"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "front-left-hip",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "front-left-hip",
+        "GND"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "front-left-knee",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "front-left-knee",
+        "GND"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "front-right-hip",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "front-right-hip",
+        "GND"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "front-right-knee",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "front-right-knee",
+        "GND"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "rear-left-hip",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "rear-left-hip",
+        "GND"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "rear-left-knee",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "rear-left-knee",
+        "GND"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "rear-right-hip",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "rear-right-hip",
+        "GND"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "rear-right-knee",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "rear-right-knee",
+        "GND"
+      ]
+    }
+  ],
+  "limitations": [
+    "Reference only. Verify revision, ratings, protection and operating conditions before use.",
+    "Connector internals, fuses, cable ratings and actuator loads require bench review. No firmware or dynamics are executed.",
+    "Servo branch protection, peak currents, signal thresholds and mechanical limits are unverified.",
+    "The external Nano is an example controller on the empty deck."
+  ],
+  "model": "robot-stride",
+  "program": {
+    "controller": "nano",
+    "file": "Stride/Stride.ino",
+    "environment": "arduino"
+  }
+}

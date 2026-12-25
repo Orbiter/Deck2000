@@ -1,0 +1,716 @@
+{
+  "version": 1,
+  "id": "rat01-sprint",
+  "scope": "assembly",
+  "instances": [
+    {
+      "id": "controller",
+      "definition": "electronics_esp32_s3_devkitc_1",
+      "modelInstance": "controller"
+    },
+    {
+      "id": "power",
+      "definition": "electronics_kcd1",
+      "modelInstance": "power"
+    },
+    {
+      "id": "sonar",
+      "definition": "electronics_hc_sr04",
+      "modelInstance": "sonar"
+    },
+    {
+      "id": "logic-5v",
+      "definition": "power",
+      "parameters": {
+        "voltageV": 5
+      }
+    },
+    {
+      "id": "drive-pack",
+      "definition": "power"
+    },
+    {
+      "id": "logic-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "echo-high",
+      "definition": "resistor",
+      "parameters": {
+        "resistanceOhm": 330,
+        "tolerancePercent": 1
+      }
+    },
+    {
+      "id": "echo-low",
+      "definition": "resistor",
+      "parameters": {
+        "resistanceOhm": 470,
+        "tolerancePercent": 1
+      }
+    },
+    {
+      "id": "drive-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "bridge",
+      "definition": "electronics_drv8833",
+      "modelInstance": "bridge"
+    },
+    {
+      "id": "bridge-bulk",
+      "definition": "polarized-capacitor",
+      "parameters": {
+        "capacitanceF": 0.0001,
+        "ratingV": 10
+      }
+    },
+    {
+      "id": "left-motor",
+      "definition": "motor_tt_dual_shaft",
+      "modelInstance": "left-motor"
+    },
+    {
+      "id": "left-motor-filter",
+      "definition": "capacitor",
+      "parameters": {
+        "capacitanceF": 1e-7
+      }
+    },
+    {
+      "id": "right-motor",
+      "definition": "motor_tt_dual_shaft",
+      "modelInstance": "right-motor"
+    },
+    {
+      "id": "right-motor-filter",
+      "definition": "capacitor",
+      "parameters": {
+        "capacitanceF": 1e-7
+      }
+    },
+    {
+      "id": "lid-display",
+      "definition": "display_ssd1306_096",
+      "modelInstance": "lid-display"
+    },
+    {
+      "id": "logic-supply",
+      "definition": "electronics_18650_battery_shield_v8",
+      "modelInstance": "logic-supply",
+      "disconnectedIn": [
+        "drive-off",
+        "drive-on"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "w1",
+      "a": [
+        "logic-5v",
+        "+"
+      ],
+      "b": [
+        "logic-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w2",
+      "a": [
+        "logic-fuse",
+        "2"
+      ],
+      "b": [
+        "controller",
+        "J1.21"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w3",
+      "a": [
+        "logic-5v",
+        "−"
+      ],
+      "b": [
+        "controller",
+        "J1.22"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w4",
+      "a": [
+        "controller",
+        "J1.21"
+      ],
+      "b": [
+        "sonar",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w5",
+      "a": [
+        "controller",
+        "J1.22"
+      ],
+      "b": [
+        "sonar",
+        "4"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w6",
+      "a": [
+        "controller",
+        "J1.8"
+      ],
+      "b": [
+        "sonar",
+        "2"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w7",
+      "a": [
+        "sonar",
+        "3"
+      ],
+      "b": [
+        "echo-high",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w8",
+      "a": [
+        "echo-high",
+        "2"
+      ],
+      "b": [
+        "controller",
+        "J1.9"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w9",
+      "a": [
+        "controller",
+        "J1.9"
+      ],
+      "b": [
+        "echo-low",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w10",
+      "a": [
+        "echo-low",
+        "2"
+      ],
+      "b": [
+        "controller",
+        "J1.22"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w11",
+      "a": [
+        "drive-pack",
+        "+"
+      ],
+      "b": [
+        "drive-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w12",
+      "a": [
+        "drive-fuse",
+        "2"
+      ],
+      "b": [
+        "power",
+        "tab0"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w13",
+      "a": [
+        "power",
+        "tab0"
+      ],
+      "b": [
+        "power",
+        "tab1"
+      ],
+      "kind": "switch",
+      "states": [
+        "drive-on"
+      ]
+    },
+    {
+      "id": "w14",
+      "a": [
+        "drive-pack",
+        "−"
+      ],
+      "b": [
+        "controller",
+        "J1.22"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w15",
+      "a": [
+        "power",
+        "tab1"
+      ],
+      "b": [
+        "bridge",
+        "10"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w16",
+      "a": [
+        "drive-pack",
+        "−"
+      ],
+      "b": [
+        "bridge",
+        "9"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w17",
+      "a": [
+        "bridge",
+        "10"
+      ],
+      "b": [
+        "bridge-bulk",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w18",
+      "a": [
+        "bridge-bulk",
+        "−"
+      ],
+      "b": [
+        "bridge",
+        "9"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w19",
+      "a": [
+        "controller",
+        "J1.4"
+      ],
+      "b": [
+        "bridge",
+        "12"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w20",
+      "a": [
+        "controller",
+        "J1.5"
+      ],
+      "b": [
+        "bridge",
+        "11"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w21",
+      "a": [
+        "controller",
+        "J1.6"
+      ],
+      "b": [
+        "bridge",
+        "8"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w22",
+      "a": [
+        "controller",
+        "J1.7"
+      ],
+      "b": [
+        "bridge",
+        "7"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w23",
+      "a": [
+        "bridge",
+        "2"
+      ],
+      "b": [
+        "left-motor",
+        "A+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w24",
+      "a": [
+        "bridge",
+        "3"
+      ],
+      "b": [
+        "left-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w25",
+      "a": [
+        "left-motor",
+        "A+"
+      ],
+      "b": [
+        "left-motor-filter",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w26",
+      "a": [
+        "left-motor-filter",
+        "2"
+      ],
+      "b": [
+        "left-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w27",
+      "a": [
+        "bridge",
+        "4"
+      ],
+      "b": [
+        "right-motor",
+        "A+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w28",
+      "a": [
+        "bridge",
+        "5"
+      ],
+      "b": [
+        "right-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w29",
+      "a": [
+        "right-motor",
+        "A+"
+      ],
+      "b": [
+        "right-motor-filter",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w30",
+      "a": [
+        "right-motor-filter",
+        "2"
+      ],
+      "b": [
+        "right-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w31",
+      "a": [
+        "controller",
+        "J1.1"
+      ],
+      "b": [
+        "lid-display",
+        "2"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w32",
+      "a": [
+        "controller",
+        "J1.22"
+      ],
+      "b": [
+        "lid-display",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w33",
+      "a": [
+        "controller",
+        "J1.12"
+      ],
+      "b": [
+        "lid-display",
+        "4"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w34",
+      "a": [
+        "controller",
+        "J1.15"
+      ],
+      "b": [
+        "lid-display",
+        "3"
+      ],
+      "kind": "wire"
+    }
+  ],
+  "states": [
+    "drive-off",
+    "drive-on"
+  ],
+  "buses": [
+    {
+      "kind": "gpio",
+      "lines": [
+        {
+          "role": "IN1",
+          "contacts": [
+            [
+              "controller",
+              "J1.4"
+            ],
+            [
+              "bridge",
+              "12"
+            ]
+          ]
+        },
+        {
+          "role": "IN2",
+          "contacts": [
+            [
+              "controller",
+              "J1.5"
+            ],
+            [
+              "bridge",
+              "11"
+            ]
+          ]
+        },
+        {
+          "role": "IN3",
+          "contacts": [
+            [
+              "controller",
+              "J1.6"
+            ],
+            [
+              "bridge",
+              "8"
+            ]
+          ]
+        },
+        {
+          "role": "IN4",
+          "contacts": [
+            [
+              "controller",
+              "J1.7"
+            ],
+            [
+              "bridge",
+              "7"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pulse",
+      "lines": [
+        {
+          "role": "TRIG",
+          "contacts": [
+            [
+              "controller",
+              "J1.8"
+            ],
+            [
+              "sonar",
+              "2"
+            ]
+          ]
+        },
+        {
+          "role": "ECHO",
+          "contacts": [
+            [
+              "controller",
+              "J1.9"
+            ],
+            [
+              "echo-high",
+              "2"
+            ],
+            [
+              "echo-low",
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "i2c",
+      "lines": [
+        {
+          "role": "SDA",
+          "contacts": [
+            [
+              "controller",
+              "J1.12"
+            ],
+            [
+              "lid-display",
+              "4"
+            ]
+          ]
+        },
+        {
+          "role": "SCL",
+          "contacts": [
+            [
+              "controller",
+              "J1.15"
+            ],
+            [
+              "lid-display",
+              "3"
+            ]
+          ]
+        }
+      ],
+      "targets": []
+    }
+  ],
+  "open": [],
+  "requirements": [
+    {
+      "kind": "separate",
+      "a": [
+        "sonar",
+        "3"
+      ],
+      "b": [
+        "controller",
+        "J1.9"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "power",
+        "tab1"
+      ],
+      "b": [
+        "controller",
+        "J1.21"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "bridge",
+        "10"
+      ],
+      "b": [
+        "bridge-bulk",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "bridge",
+        "9"
+      ],
+      "b": [
+        "bridge-bulk",
+        "−"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "bridge",
+        "10"
+      ],
+      "b": [
+        "bridge",
+        "9"
+      ]
+    }
+  ],
+  "limitations": [
+    "Reference only. Verify revision, ratings, protection and operating conditions before use.",
+    "Connector internals, fuses, cable ratings and actuator loads require bench review. No firmware or dynamics are executed.",
+    "Optional OLED fitted. Scan for its address. Logic supply denotes the verified output. Pack voltage, fuse ratings, motor polarity and stall margins need review.",
+    "Use the separate regulated 5 V option. The shield stays disconnected. Motor windings must match the drive pack. Breadboard routing is unspecified."
+  ],
+  "model": "rat01-sprint"
+}

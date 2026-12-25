@@ -1,0 +1,21 @@
+/* Shared by wiring references and the self-contained model guides. */
+.circuit-panel {
+  margin: 28px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--border, #45556b);
+  border-left: 4px solid var(--yellow, #ffcb28);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.circuit-panel summary { cursor: pointer; font-weight: 650; padding: 5px 0 }
+.circuit-panel details { border-top: 1px solid var(--border, #45556b); padding: 6px 0 }
+.circuit-panel li { margin: .35em 0; font: 14px/1.55 ui-monospace, monospace }
+.circuit-panel ul { padding-inline-start: 1.4em }
+.circuit-panel select, .circuit-panel button {
+  max-width: 100%; padding: 8px; margin: 6px 6px 6px 0;
+  border: 1px solid var(--border, #617892); border-radius: 6px;
+  background: var(--stage, #172439); color: inherit; font: inherit; cursor: pointer;
+}
+.circuit-panel button:hover { border-color: currentColor }
+.circuit-panel label { font-weight: 600 }
+.circuit-panel [role="status"] { color: inherit; font-weight: 600 }

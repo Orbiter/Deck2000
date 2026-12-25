@@ -1,0 +1,22 @@
+Deck2000 local workspace
+
+Adapted from the sister project susi_builder_web at revision 2dbe715.
+
+The IndexedDB library in vfs.js is by Michael Peter Christen and is offered
+under LGPL 2.1 or later. See its source header and lgpl21.txt. The Deck2000
+copy keeps local files, directories, transactions and folder archives. It
+uses a separate database and notifies other open instances of file changes.
+
+The Explorer and Code Studio interfaces are adapted from the MIT-licensed
+SUSI Builder sources. See LICENSE.txt. These include app_build_explorer.html,
+js/studio-page.js, the Code Studio, editor, tree, state and script loading
+helpers, and the original Explorer and editor layouts. The current content
+templates in tools/workspace/ use the Deck2000 page generator, shared CSS
+and theme switch. Deck2000 supplies its own icons, local settings records,
+Arduino mode selection and hexadecimal editing.
+
+Local third-party distributions from the same project
+
+Ace 1.45.2          vendor/ace-1.45.2/LICENSE.txt
+Highlight.js 11.9.0 vendor/highlight-LICENSE.txt
+zip.js 2.25.0       vendor/zip-LICENSE.txt

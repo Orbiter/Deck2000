@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deck2000 circuit v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version","id","scope","instances","links","states","buses","open","requirements","limitations"],
+  "properties": {
+    "version": {"const": 1},
+    "id": {"$ref":"#/$defs/id"},
+    "model": {"$ref":"#/$defs/id"},
+    "program": {
+      "type":"object","additionalProperties":false,"required":["controller","file","environment"],
+      "properties":{
+        "controller":{"$ref":"#/$defs/id"},
+        "file":{"type":"string","pattern":"^([a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+[.](py|ino)$"},
+        "environment":{"enum":["micropython","arduino"]}
+      }
+    },
+    "scope": {"enum":["reference","assembly","continuity"]},
+    "pairing": {
+      "type":"object","additionalProperties":false,"required":["controller","device"],
+      "properties":{
+        "controller":{"$ref":"#/$defs/id"},"device":{"$ref":"#/$defs/id"},"option":{"$ref":"#/$defs/id"}
+      }
+    },
+    "instances": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/instance"}},
+    "links": {"type":"array","items":{"$ref":"#/$defs/link"}},
+    "states": {"$ref":"#/$defs/states"},
+    "buses": {"type":"array","items":{"$ref":"#/$defs/bus"}},
+    "open": {"type":"array","items":{"$ref":"#/$defs/end"}},
+    "requirements": {"type":"array","items":{"$ref":"#/$defs/requirement"}},
+    "limitations": {"type":"array","items":{"type":"string","minLength":1}}
+  },
+  "$defs": {
+    "id": {"type":"string","pattern":"^[a-zA-Z0-9_-]+$"},
+    "states": {"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
+    "end": {
+      "type":"array","minItems":2,"maxItems":2,
+      "prefixItems":[{"$ref":"#/$defs/id"},{"type":"string","minLength":1}]
+    },
+    "positive": {"type":"number","exclusiveMinimum":0},
+    "instance": {
+      "type":"object","additionalProperties":false,"required":["id","definition"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"definition":{"$ref":"#/$defs/id"},
+        "disconnectedIn":{"$ref":"#/$defs/states"},
+        "modelInstance":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1},
+        "parameters":{
+          "type":"object","additionalProperties":false,
+          "properties":{
+            "minimumA":{"$ref":"#/$defs/positive"},"outputV":{"$ref":"#/$defs/positive"},
+            "voltageV":{"$ref":"#/$defs/positive"},"resistanceOhm":{"$ref":"#/$defs/positive"},
+            "capacitanceF":{"$ref":"#/$defs/positive"},"tolerancePercent":{"$ref":"#/$defs/positive"},
+            "ratingV":{"$ref":"#/$defs/positive"},"powerW":{"$ref":"#/$defs/positive"},
+            "lengthMm":{"$ref":"#/$defs/positive"}
+          }
+        }
+      }
+    },
+    "link": {
+      "type":"object","additionalProperties":false,"required":["id","kind","a","b"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"kind":{"enum":["wire","seat","jumper","rail","cable","switch"]},
+        "a":{"$ref":"#/$defs/end"},"b":{"$ref":"#/$defs/end"},"through":{"$ref":"#/$defs/end"},
+        "states":{"$ref":"#/$defs/states"}
+      }
+    },
+    "requirement":{
+      "type":"object","additionalProperties":false,"required":["kind","a","b"],
+      "properties":{
+        "kind":{"enum":["join","separate"]},"a":{"$ref":"#/$defs/end"},"b":{"$ref":"#/$defs/end"},
+        "states":{"$ref":"#/$defs/states"}
+      }
+    },
+    "bus":{
+      "type":"object","additionalProperties":false,"required":["kind","lines"],
+      "properties":{
+        "states":{"$ref":"#/$defs/states"},"kind":{"$ref":"#/$defs/id"},"frequencyHz":{"$ref":"#/$defs/positive"},
+        "baud":{"$ref":"#/$defs/positive"},"peripheral":{"$ref":"#/$defs/id"},
+        "lines":{"type":"array","minItems":1,"items":{
+          "type":"object","additionalProperties":false,"required":["role","contacts"],
+          "properties":{"role":{"type":"string","minLength":1},"contacts":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/end"}}}
+        }},
+        "targets":{"type":"array","items":{
+          "type":"object","additionalProperties":false,"required":["instance","address7"],
+          "properties":{"instance":{"$ref":"#/$defs/id"},"address7":{"type":"integer","minimum":0,"maximum":127}}
+        }}
+      }
+    }
+  }
+}

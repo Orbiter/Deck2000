@@ -66,7 +66,7 @@ function explodedOffsets(model,file) {
     // Keep the display above its recessed mounting tray.
     if (instance.id === 'monitor' && instance.helper?.startsWith('display_hdmi_'))
       offset.z += span*.23;
-    if (file.json.id.startsWith('matrix-')) {
+    if ((file.sourceId || file.json.id).startsWith('matrix-')) {
       if (instance.id === 'guard') offset.z += span*.23;
       if (instance.id === 'matrix') offset.z -= span*.12;
     }

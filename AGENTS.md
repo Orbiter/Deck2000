@@ -40,8 +40,12 @@
 - Keep nominal dimensions from the part filename. Use millimeters, X right,
   Y rearward and Z up. Apply instance placements with `preparePart` from
   `docs/lib/assembly.js`. Keep preview rotations out of model data.
-- Keep the interface in English. Use Models, Parts, Construction, Electronics
-  and Wiring in the main navigation.
+- Keep the interface in English. Keep the Models and Parts links under
+  Deck2000 Designs, followed by My Designs (Models and Circuits), Third-party
+  Components (Construction and Electronics) and Guides (Wiring).
+  Generate the noindex galleries at `user_models.html` and `user_circuits.html`.
+  Their matching VFS folders contain personal files. Keep the debugging
+  pages `explorer.html` and `ide.html` unlinked.
   Open the editor from model cards and model details.
 - Maintain the main menu, section paths, icons, brand and theme switch in
   `docs/lib/site-header.js`. Keep shared styling in `docs/lib/library.css`.
@@ -110,7 +114,8 @@
   Include a device number when it identifies a specific variant, as in
   `raspberry-pi-4-to-pololu-5133-n20-encoder.html`. Include the actual
   interface once and distinguish power options.
-- Keep flat `<section>.html` grids and `<section>/<slug>.html` overviews.
+- Use `deck2000_models.html` and `deck2000_parts.html` for the two Deck2000 grids.
+  Keep the other flat `<section>.html` grids and `<section>/<slug>.html` overviews.
   Use lowercase ASCII and single hyphens. Normalize `I²C` to `i2c`,
   `30 × 40 × 3 mm` to `30x40x3-mm`, `M2.5` to `m2-5` and `90°` to
   `90-degree`. Preview tiles open 3D, titles open overviews and wiring
@@ -338,7 +343,7 @@ to use the page. Catalog generation is a maintenance task for contributors.
   and components with `node tools/render_previews.cjs --objects` before page
   generation. Use `python3 tools/generate_pages.py --refresh-previews` for both.
   Keep the live 3D fallback for missing or stale first views.
-- The generated `docs/index.html` forwards the site root to `models.html`
+- The generated `docs/index.html` forwards the site root to `deck2000_models.html`
   with an immediate relative HTML refresh. Keep this entry out of the sitemap
   and point internal links and structured data directly to the canonical
   destination. This is separate from the rule against migrating object URLs.

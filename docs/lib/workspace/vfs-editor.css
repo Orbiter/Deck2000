@@ -1,0 +1,44 @@
+/* The explorer dialog and the studio use the same local Ace theme. */
+#vfs-editor {
+  width:min(1120px,calc(100vw - 28px)); height:min(850px,90dvh);
+  max-width:none; padding:clamp(12px,1.8vw,22px);
+}
+#vfs-editor[open] {
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto; gap:14px;
+}
+#vfs-editor-header {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:5px 12px;
+}
+#vfs-editor-path { grid-column:1/-1; color:var(--secondary); font:13px/1.5 var(--mono) }
+#vfs-editor-status { flex:1 1 190px; color:var(--secondary); font-size:13px }
+#vfs-editor-status:empty { display:none }
+#vfs-editor-input { min-width:0; border:1px solid var(--border); border-radius:8px }
+#vfs-editor-input.ace_focus { border-color:var(--subtle) }
+
+.workspace .ace_editor.ace-deck { min-height:0; background:var(--surface); color:var(--ink) }
+.ace-deck .ace_gutter { border-right:1px solid var(--line); background:var(--page); color:var(--muted) }
+.ace-deck .ace_gutter-active-line { background:var(--badge); color:var(--ink) }
+.ace-deck .ace_cursor { color:var(--ink) }
+.ace-deck .ace_marker-layer .ace_active-line { background:var(--page) }
+.ace-deck .ace_marker-layer .ace_selection { background:color-mix(in srgb,var(--yellow) 35%,transparent) }
+.ace-deck .ace_marker-layer :is(.ace_bracket,.ace_selected-word) { border:1px solid var(--subtle) }
+.ace-deck .ace_fold { background:var(--secondary); color:var(--surface) }
+.ace-deck .ace_invisible { color:var(--subtle) }
+.ace-deck .ace_invalid { color:var(--error); text-decoration:underline wavy }
+.ace-deck .ace_comment { font-style:italic }
+.ace-deck :is(.ace_comment,.ace_punctuation),.hljs :is(.hljs-comment,.hljs-quote) { color:var(--muted) }
+.ace-deck :is(.ace_keyword,.ace_storage,.ace_markup.ace_heading,.ace_meta.ace_tag),
+.hljs :is(.hljs-keyword,.hljs-tag,.hljs-name) { color:var(--keyword) }
+.ace-deck :is(.ace_support,.ace_entity,.ace_variable.ace_language),
+.hljs :is(.hljs-title,.hljs-type) { color:var(--symbol) }
+.ace-deck .ace_string,.hljs :is(.hljs-string,.hljs-attr) { color:var(--string) }
+.ace-deck :is(.ace_constant,.ace_string.ace_regexp),.hljs :is(.hljs-literal,.hljs-number) { color:var(--literal) }
+
+.workspace .ace-deck .ace_search {
+  width:340px; max-width:100%; background:var(--surface); color:var(--secondary); border-color:var(--border);
+}
+.ace-deck :is(.ace_search_form,.ace_replace_form) { display:flex }
+.workspace .ace-deck .ace_search_field { width:0; min-width:0; flex:1; background:var(--page); color:var(--ink) }
+.workspace .ace-deck .ace_searchbtn { border-color:var(--border); background:var(--surface); color:var(--ink) }
+.workspace .ace-deck .ace_searchbtn:hover { background:var(--hover) }

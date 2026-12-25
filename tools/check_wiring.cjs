@@ -1,5 +1,6 @@
 // Check offline catalog coverage and diagram structure. Run with node tools/check_wiring.cjs.
 const assert = require('node:assert/strict');
+const {compile}=require('./circuits.cjs');
 const checkElectrical = require('./check_electrical.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -100,7 +101,9 @@ for (const {id,wiring} of devices) {
       assert.equal(plan.driver,driver,key);
       assert.equal(!!plan.chain,input==='chain',key);
     }
-    const drawings = diagrams.circuit(id,host.wiring,wiring,plan);
+    const compiled = plan.reason ? null : compile(id,host.wiring,wiring,plan,input);
+    const drawings = compiled ? diagrams.project(host.wiring,compiled.sheets) : [];
+    if(compiled) plan.blocks=compiled.blocks;
     const published = diagrams.views(host.wiring,plan,drawings);
     const pages = host===bare ? drawings.slice(0,-3) : drawings;
     assert.equal(pages.length > 0,!plan.reason,key);
@@ -245,11 +248,13 @@ for (const {id,wiring} of devices) {
     }
     if (id==='electronics_d24v50f5' && input==='holder') {
       const holder=devices.find(d=>d.id==='electronics_3s_18650_holder');
-      assert.deepEqual(plan,holder.wiring.connect(host.wiring),key+' shared 3S plan');
+      const shared=holder.wiring.connect(host.wiring);
+      if(!shared.reason) shared.blocks=compile(holder.id,host.wiring,holder.wiring,shared).blocks;
+      assert.deepEqual(plan,shared,key+' shared 3S plan');
       const bench=wiring.connect(host.wiring,'bench');
       assert.equal(bench.reason,plan.reason,key);
       if (!bench.reason) {
-        const benchPages=diagrams.circuit(id,host.wiring,wiring,bench);
+        const benchPages=diagrams.project(host.wiring,compile(id,host.wiring,wiring,bench,'bench').sheets);
         assert.equal(benchPages[0].left.name,'12 V DC',key);
         assert.equal(benchPages[0].right.name,wiring.name,key);
         assert.equal(benchPages.length,pages.length-1,key);
@@ -379,7 +384,7 @@ for (const {id,wiring} of devices) {
         assert.ok(paths.every(w=>w.to!==right.pins.VCC),key+' no controller VCC');
         assert.ok(supply.paths.some(w=>w.from===supply.left.pins['−'] && w.to===right.pins.GND),key+' common ground');
       }
-      assert.ok(plan.blocks[0].rows.some(([a,b])=>a==='VCC' && b===(h.five || 'External 5 V')),key+' supply table');
+      assert.ok(plan.blocks.some(block=>block.rows.some(([a,b])=>a==='VCC' && b===(h.five || 'External 5 V'))),key+' supply table');
       const input=h.pi?'DigitalInputDevice(18, pull_up=False)':h.name==='Pico 2'?'Pin(6, Pin.IN)':'sensorPin = '+h.pixelPin+';';
       assert.ok(plan.example.code.includes(input) && plan.example.code.includes('Motion'),key+' example');
       assert.ok(plan.steps.some(s=>s.includes('60 seconds')),key+' stabilization');
@@ -521,7 +526,7 @@ for (const {id,wiring} of devices) {
         assert.ok(page.paths.some(w=>w.from===page.left.pins[src] && w.to===page.right.pins[pad]),key+' '+pad);
       }
       assert.ok(diagrams.render(first,0,pages.length).includes('GND → AD0'),key);
-      assert.ok(plan.blocks[0].rows.some(([a,b])=>a==='AD0' && b==='GND'),key);
+      assert.ok(plan.blocks.at(-1).rows.some(([a,b])=>a.endsWith('AD0 · 7') && b.endsWith('GND · 2')),key);
       for (const token of ['0x68','0x6B','0x1B','0x43','131']) assert.ok(plan.example.code.includes(token),key);
     }
     if (id===angleId) {

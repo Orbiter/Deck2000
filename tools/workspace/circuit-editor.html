@@ -1,0 +1,68 @@
+<div id="bench" hidden>
+  <div class="bench-bar">
+    <button class="btn" id="circuit-done">← My circuits</button>
+    <div class="bench-name"><h2></h2><small id="save-circuit" role="status">Saved in this browser</small></div>
+    <div class="bench-buttons">
+      <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+      <button class="btn" id="copy-circuit">Save a copy</button>
+      <button class="btn" id="download-circuit">Circuit JSON</button>
+    </div>
+  </div>
+  <div class="bench-layout">
+    <div class="board-pane">
+      <div class="board-tools">
+        <button class="btn primary" id="add-component">+ Add electronics</button>
+        <label id="state-label">State <select id="state"></select></label>
+        <button class="btn" id="arrange">Arrange</button>
+        <div class="zoom-buttons">
+          <button class="btn" id="zoom-out" aria-label="Zoom out">−</button>
+          <button class="btn" id="fit">Fit</button>
+          <button class="btn" id="zoom-in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="board-surface">
+        <svg id="circuit-board" tabindex="0" role="group" aria-label="Circuit canvas. Use the Connections panel to wire contacts by name."></svg>
+        <div id="board-hint" aria-live="polite"></div>
+      </div>
+      <div class="board-footer"><span id="counts"></span><span>Drag to move or pan · Scroll to zoom</span></div>
+    </div>
+    <aside class="inspector" aria-label="Circuit tools">
+      <div class="design-tabs" role="group" aria-label="Circuit panels">
+        <button class="btn" data-tab="components">Parts</button>
+        <button class="btn" data-tab="wires">Connections</button>
+        <button class="btn" data-tab="checks">Checks</button>
+      </div>
+      <div id="inspect-body">
+        <div id="components">
+          <label class="component-search">Electronics library<input type="search" id="find-parts" placeholder="Search parts and controllers…"></label>
+          <select id="part-group" aria-label="Filter electronics"></select>
+          <div id="electronics"></div>
+          <div id="component-detail"></div>
+          <h3>On the canvas</h3>
+          <div id="placed"></div>
+        </div>
+        <div id="wires" hidden>
+          <h3>Connect two contacts</h3>
+          <p>Click endpoints on the drawing or choose them below. Moving a part keeps its connections. Select a wire to route it through a breadboard clip.</p>
+          <label>Component<select id="from-part"></select></label>
+          <label>Contact<select id="from-pin"></select></label>
+          <button id="pick-pin" class="btn">Select contact</button>
+          <div id="net"></div>
+          <label>Link type<select id="wire-kind"><option value="auto">Automatic wire or cable</option><option value="seat">Seat a pin in a socket</option><option value="rail">Confirmed rail span</option></select></label>
+          <label id="scope-label">Apply to<select id="wire-scope"><option value="all">All states</option><option value="one">Current state only</option></select></label>
+          <div id="wire-colors" role="group" aria-label="Wire color"></div>
+          <div id="link-detail"></div>
+          <h3>Connections in this state</h3>
+          <input type="search" id="wire-filter" placeholder="Filter by pin or component…" aria-label="Filter connections">
+          <div id="links"></div>
+        </div>
+        <div id="checks" hidden></div>
+      </div>
+    </aside>
+  </div>
+  <div class="bench-note">
+    <span>Layout only. Parts show logical terminals. Each five-hole clip is joined. Rail markings do not imply continuity. Verify ratings, polarity and connections before applying power.</span>
+    <a id="source-guide" hidden>Original guide ↗</a>
+  </div>
+</div>

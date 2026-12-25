@@ -5,6 +5,7 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {publicName} = require('./page_names.cjs');
 const {chromium} = require('playwright-core');
+const {paths:menuPaths} = require('../docs/lib/site-header.js');
 const docs = path.join(__dirname,'..','docs');
 
 async function generate() {
@@ -14,7 +15,7 @@ async function generate() {
     page.on('pageerror',error=>console.error(error));
     // Keep the grid filtered out. Render one normal card at a time with the
     // same lights, edges, pose and camera as the interactive preview.
-    await page.goto(pathToFileURL(path.join(docs,'models.html')).href+'#view=models&q=__capture__');
+    await page.goto(pathToFileURL(path.join(docs,menuPaths.models)).href+'#view=models&q=__capture__');
     const objects = process.argv.includes('--objects');
     const {previews,grid} = await page.evaluate(async objects => {
       const library = DeckCatalog.create({files:partCatalog, references:helperCatalog,

@@ -1,13 +1,6 @@
 'use strict';
 
-// One connection plan per pair, shared by the device and controller views.
-// Each row is a wire (or a labeled cable). Group headings identify its ends.
 const DeckWiring = (() => {
-  const block = (left, right, ...rows) => ({left, right, rows});
-  const wire = (a,b) => [a,b,'signal'];
-  const power = (a,b) => [a,b,'power'];
-  const ground = (a,b) => [a,b,'ground'];
-  const clock = (a,b) => [a,b,'clock'];
   const unsupported = reason => ({reason});
   const piDocs = 'https://www.raspberrypi.com/documentation/';
   const piPower = ['Pi power supplies',piDocs+'computers/getting-started.html'];
@@ -118,11 +111,6 @@ const DeckWiring = (() => {
     const regulator = plan.regulator;
     return {...plan,supply:h.supply,
       caution:'VCC is the shared regulated 3.3 V input. Never apply 5 V to the module. '+(plan.caution || ''),
-      blocks:[...plan.blocks,
-        block(h.name,'Same supply',power(h.v,'3.3 V'),ground(h.g,'GND'),
-          ...['RST','EN','GPIO0','GPIO2'].map(pin=>power(pin,'3.3 V via 10 kΩ')),
-          ground('GPIO15','GND via 10 kΩ')),
-        block(h.name,'3.3 V UART',wire('TXD','RX'),wire('RXD','TX'),ground(h.g,'GND'))],
       steps:[
         'Prepare the ESP-12E carrier first. Fit one 10 kΩ resistor per pull shown, plus 10 µF and 100 nF in parallel across VCC and GND close to the module. Check the rail under load before connecting VCC.',
         ...(regulator ? plan.steps : []),
@@ -137,14 +125,6 @@ const DeckWiring = (() => {
   const powerController=h=>h.bare ? 'Power the ESP-12E from regulated 3.3 V' : 'Power the controller over USB';
   const needsRegulator=()=>unsupported('The ESP-12E has no USB port or onboard regulator. Do not connect 5 V to VCC. Add a regulated 3.3 V supply rated for at least 500 mA plus peripherals.');
 
-  // Only for low-current 5 V breakouts.
-  function sensorPower(h) {
-    return [power('VCC',h.five || 'External 5 V'),ground('GND',h.five ? h.g : h.g+' and supply −')];
-  }
-
-  function bus(h,voltage='VCC') {
-    return [power(voltage,h.v),ground('GND',h.g),wire('SDA',h.sda),clock('SCL',h.scl)];
-  }
   const i2c = 'Use pull-ups to 3.3 V only. Account for all parallel pull-ups, including the controller’s. Check the breakout for built-in resistors before adding any. Use 7-bit addresses.';
   const devices = {};
   for (const n of [8,20]) {
@@ -153,7 +133,6 @@ const DeckWiring = (() => {
       summary:'Each pin passes straight through. Adjacent pins are independent. DUO uses two 20-pin strips for the Pico 2 and one 8-pin strip for the GY-521.',
       connect:h=>h.bare ? unsupported('Test the loose strip with a meter. The bare ESP-12E has castellated pads and needs a breakout for jumper leads.') : ({
         caution:'Unpowered continuity test only. Disconnect USB, batteries and all other supplies. Use an empty strip before soldering.',
-        blocks:[block(h.name,'Header',ground(h.g,'Pin 1'))],
         steps:[
           'With the board disconnected, clip a jumper from the indicated ground to the long end of pin 1. Use a breakout lead if needed.',
           'Check continuity between board ground and the short end of pin 1. The meter should beep only on pin 1. Move the jumper to test each remaining pin separately.',
@@ -168,11 +147,6 @@ const DeckWiring = (() => {
     summary:'400 solderless contacts. Each of the 30 rows connects A–E together and F–J separately. The four side rails run lengthwise. Drive a red LED from one digital output through a series resistor.',
     connect:h=>({
       caution:'Leave both positive rails disconnected. Use one GPIO output and GND. Keep the 1 kΩ resistor in series with the LED. Route motor and LED panel power off the breadboard.',
-      blocks:[
-        block(h.name,'MB-102',wire(h.a,'A1'),ground(h.g,'Left blue −')),
-        block('Jumper from','To hole',ground('Left blue −','A6')),
-        block('Component','Holes',wire('1 kΩ resistor','B1 to B5'),wire('Red LED · long leg','C5'),wire('Short leg · flat side','C6'))
-      ],
       steps:[
         'Start with the board empty and row 1 at the top. In continuity mode, check that A1 connects to E1. F1 and A2 should each be isolated from A1.',
         'Check each left rail for continuity between the two holes you plan to use. Red and blue must be isolated. The right pair stays unused.',
@@ -225,7 +199,6 @@ void loop() {
     summary:'Passive infrared motion detector. The lens divides the field of view into zones. A warm object moving across them raises OUT. The two trimmers set sensitivity and how long OUT stays HIGH.',
     connect:h=>({
       caution:'Use regulated 5 V on VCC. The listed board accepts 4.5–20 V and specifies less than 50 µA supply current. OUT is a 0/3.3 V logic signal. Connect it only to an input. Never apply the supply voltage to GPIO.',
-      blocks:[block('HC-SR501',h.name+(h.five?'':' / supply'),...sensorPower(h),wire('OUT',h.a))],
       steps:[
         'View the rear of the board with the two orange trimmers at the top. Check the bottom header against the markings on your revision. The illustrated order is VCC, OUT, GND from left to right.',
         'Set the jumper to H for repeat triggering. Turn the left trimmer (T) toward minimum delay and set the right one (S) near midrange. Keep the white lens clear of obstructions and direct sunlight.',
@@ -245,7 +218,6 @@ void loop() {
     connect:h=>({
       caution:'Use '+(h.nano?'5 V on the classic Nano.':'3.3 V for VCC and GPIO. Keep 5 V off the input.')+
         ' DHM gives no maximum module current. Power it from a supply rail with sufficient capacity. Use OUT only as a logic signal.',
-      blocks:[block('LM393 sound sensor',h.name,wire('OUT',h.a),ground('GND',h.g),power('VCC',h.nano?h.five:h.v))],
       steps:[
         'With power off, face the component side toward you and the microphone up. Check the three pins from left to right against the markings. They should read OUT, GND, VCC.',
         'Connect OUT to '+h.a+' as a digital input. '+powerController(h)+' and check that the power LED lights. Leave the microphone opening clear.',
@@ -263,8 +235,6 @@ void loop() {
     connect:h=>({
       caution:'Use '+(h.nano?'5 V with the classic Nano.':'3.3 V for both the board and GPIO. Keep 5 V off the input.')+
         ' Power the board from the supply rail. Seeed does not specify a module current limit in the guide. Connect only the conditioned OUT signal to GPIO. The raw film can generate high voltage when bent.',
-      blocks:[block('J2 · Grove cable',h.name,wire('OUT · yellow',h.a),
-        power('VCC · red',h.nano?h.five:h.v),ground('GND · black',h.g))],
       steps:[
         'Plug the two-contact LDT0-028 element into J1. Secure the board and leave the flexible end free to vibrate. Keep the R6 screw accessible.',
         'Use a keyed Grove-to-jumper cable on J2. Leave the white NC lead disconnected. Match the other three leads to the board labels.',
@@ -342,7 +312,6 @@ void loop() {
     summary:'The RDS3218 joint requires a DIAMETRICALLY magnetized Ø6 × 2.5 mm neodymium disc. An axial magnet will not work. This contactless encoder reads 4096 positions per turn and also supports analog or PWM output.',
     connect:h=>({
       caution:'Use regulated 3.3 V for this white V371 board with the 0 Ω link R1 fitted. Verify the link on your revision. Keep the sensor and its pull-ups off the servo supply. Allow up to 6.5 mA for the chip in normal mode plus pull-up current.',
-      blocks:[block('AS5600',h.name,...bus(h),ground('DIR',h.g))],
       steps:[
         'Solder leads to both pad rows. Ground DIR for clockwise increase. Leave OUT and GPO (the PGO programming pin) open for this read-only test. '+i2c,
         'Center a diametrically magnetized disc over the chip. Start with a 1 mm gap and rotate the magnet by hand before attaching it to the joint.',
@@ -421,9 +390,6 @@ void loop() {
     summary:'Analog-to-digital converter with programmable gain. Read four single-ended inputs or two differential pairs, one conversion at a time at up to 860 samples per second.',
     connect:h=>({
       caution:'The chip accepts a 2–5.5 V supply and typically draws 150 µA while converting, plus board and pull-up current. Use 3.3 V for VDD and the module side of I²C. Keep every analog input between GND and VDD even with the ±4.096 V range selected.',
-      blocks:[block('ADS1115',h.name,...bus(h,'VDD')),
-        block('ADS1115','Test divider',power('VDD','3.3 V'),ground('GND','GND'),
-          ground('ADDR','GND'),wire('A0','Midpoint'))],
       steps:[
         'Solder wires or a 2.54 mm header to the pads. Connect ADDR to GND for address 0x48. Leave ALRT and A1–A3 open. '+i2c,
         'Connect two 10 kΩ resistors in series between VDD and GND. Connect their midpoint to A0. Use the same supply and ground as the module.',
@@ -495,7 +461,6 @@ void loop() {
     summary:'Digital ambient light sensor. The BH1750FVI measures illuminance in lux through the window on top of the GY-302 board.',
     connect:h=>({
       caution:'Use 3.3 V for VCC and I²C. Keep 5 V off SDA, SCL and ADDR. At 100 lx the chip draws 120 µA typical and 190 µA maximum under datasheet conditions. The regulator and pull-ups draw additional current.',
-      blocks:[block('GY-302',h.name,...bus(h))],
       steps:[
         'Solder the five-pin header or wire directly to the pads. Keep the optical window clear. '+i2c,
         'Leave ADDR open on this module for 0x23. To use a second GY-302, connect its ADDR to 3.3 V with power off and use 0x5C for that board.',
@@ -600,7 +565,6 @@ while True:
     summary:'The QMC5883L measures the magnetic field along three axes. The example displays X, Y and Z in microtesla and the uncalibrated field angle from +X toward +Y.',
     connect:h=>({
       caution:'The module accepts 3.3–5 V at VCC. Use 3.3 V here to keep its I²C pull-ups at a safe level. Keep 5 V off the sensor data lines. QST lists 2.6 mA peak chip current. Allow additional current for the regulator and pull-ups.',
-      blocks:[block('GY-271',h.name,...bus(h))],
       steps:[
         'With the components facing you and the pads on the left, wire the top four pads. Leave DRDY open. The example polls register 0x06. '+i2c,
         h.bus+' Expect 0x0D. If the scanner shows 0x1E instead, check the chip version before running this QMC5883L example.'+(h.pi?' Install python3-smbus2.':''),
@@ -689,7 +653,6 @@ while True:
     summary:'Barometric pressure from 300 to 1100 hPa and temperature in °C. The pressure port is the small hole in the metal cap.',
     connect:h=>({
       caution:'Use this wiring only if your module supports direct power at the 3.3 pad. Leave VCC disconnected. Never feed both pads or apply 5 V to 3.3, SDA or SCL. The BMP180 draws up to 1 mA during conversion, plus board and bus current.',
-      blocks:[block('GY-68',h.name,...bus(h,'3.3'))],
       steps:[
         'With the metal cap facing you and the pads at the top, the rightmost pad is 3.3. Connect it to regulated 3.3 V. This revision has pull-ups to the same rail. Keep the pressure port clear and shield it from direct airflow.',
         h.bus+' Expect 0x77. Register 0xD0 should read 0x55. The address is fixed, so use a separate bus or multiplexer for another device at 0x77.',
@@ -709,11 +672,6 @@ while True:
     summary:'Measures DC current, bus voltage and power in the positive supply lead. The Adafruit #904 has a 0.1 Ω shunt, a 0–26 V bus range and a maximum measurement range of ±3.2 A. Use 3.3 V for logic.',
     connect:h=>({
       caution:'VIN+ and VIN− are the two ends of the shunt. Both go in the positive lead. Connecting VIN− to supply ground would short the supply. Keep the load voltage off VCC and GPIO.',
-      blocks:[
-        block('INA219 logic',h.name,...bus(h)),
-        block('Load circuit','Connect to',power('Supply +','VIN+ on INA219'),power('VIN− on INA219','Load +'),
-          ground('Supply −','Load −'),ground('Supply −','INA219 GND'))
-      ],
       steps:[
         'Use the four logic pads or one STEMMA QT cable. For the load, use the screw terminals. With the header row at the bottom, VIN+ is on the right and VIN− on the left.',
         'For a first test, use a current-limited 5 V DC supply and a 100 Ω resistor rated at least 0.5 W as the load. Leave the load supply off while setting up I²C.',
@@ -794,8 +752,6 @@ void loop() {
     summary:'MPU-6050 six-axis IMU with a three-axis accelerometer (±2 to ±16 g) and gyroscope (±250 to ±2000 °/s). This hookup assumes a GY-521 with an onboard 3.3 V regulator.',
     connect:h=>({
       caution:'Confirm that your module accepts 5 V at VCC. Never apply 5 V to the chip or data pins. With only power and ground connected, verify that SDA and SCL idle at 3.3 V. Switch off before wiring data. The chip typically draws 3.8 mA with both sensors on and the DMP off. Allow extra current for the regulator and LED.',
-      blocks:[block('GY-521',h.name,...sensorPower(h),
-        wire('SDA',h.sda),clock('SCL',h.scl),ground('AD0','GND'))],
       steps:['Face the components toward you with VCC at the top left. Tie AD0 to ground for 0x68. A 3.3 V logic high selects 0x69. Leave XDA, XCL and INT open for polling.',
         h.bus+' Look for 0x68.'+(h.pi?' Install python3-smbus2.':''),
         'Run the example to wake the chip and select ±250 °/s. Hold the board still. All three angular rates should settle near zero, with some offset.',
@@ -811,7 +767,6 @@ void loop() {
     summary:'Measures distance by timing reflected infrared light. The six-pin V2 carrier includes a regulator and I²C level shifting. Use 3.3 V at VIN.',
     connect:h=>({
       caution:'Use a carrier rated for 3.3 V at VIN and on I²C. Leave GPIO1 and XSHUT open for one sensor. For multiple sensors verify onboard XSHUT pull-ups and use open-drain control. Pull low or release to high impedance with internal pull-ups off. Never drive XSHUT high.',
-      blocks:[block('VL53L0X',h.name,...bus(h,'VIN'))],
       steps:['Leave GPIO1 and XSHUT open for one sensor. Keep the optical windows clear and remove the shipping film. '+i2c,
         h.bus,'Expect 0x29. Initialize a VL53L0X driver and read millimeters while moving a flat target. Multiple sensors start at the same address. Enable them one at a time with XSHUT and assign separate addresses after each reset.'],
       docs:[['Sensor datasheet','https://www.st.com/resource/en/datasheet/vl53l0x.pdf'],['Example carrier and XSHUT limits','https://www.pololu.com/product/2490']]
@@ -882,8 +837,6 @@ void loop() {}`};
         caution:'Use '+i2cVoltage+' V for VCC and the I²C pull-ups with this controller. Seeed rates the module at 200 mA at 5 V. Check the available rail current with the backlight on. Never power the LCD from a GPIO pin.'+
           (h.nano ? ' Use the 5V pin. The Nano’s 3V3 output is limited to 50 mA.' :
             ' Keep 5 V off SDA and SCL. If the available rail current is unknown or insufficient, use a separate regulated 3.3 V supply with common ground and disconnect the controller’s VCC lead.'),
-        blocks:[block('Grove cable',h.name,ground('GND · black',h.g),power('VCC · red',vcc),
-          wire('SDA · white',h.sda),clock('SCL · yellow',h.scl))],
         steps:[
           'Use a keyed Grove-to-jumper cable on J1. Connect the leads by signal name. Leave room below the display for the cable.',
           'Newer boards include pull-ups. If neither the display nor the host bus has them, fit one 10 kΩ resistor from SDA to VCC and another from SCL to VCC.',
@@ -964,21 +917,6 @@ void loop() {}`};
       return {
         chain,
         caution:'Use a separate regulated 5 V supply rated for at least '+(chain?'1 A for two modules':'500 mA for one module')+'. The driver typically draws 330 mA with all segments on at 40 mA per segment. Actual current depends on the fitted resistor and brightness. '+powerController(h)+' and join grounds. Never feed 5 V back into the controller. Leave the last DOUT disconnected.',
-        blocks:[
-          block('External 5 V','Matrix input',power('Supply +','VCC'),ground('Supply −','GND')),
-          ...(h.nano ? [
-            block(h.name,'Matrix input',wire(h.a,'DIN'),wire(h.b,'CS'),clock(h.c,'CLK'),ground(h.g,'GND'))
-          ] : [
-            block('Same 5 V supply','74AHCT125 · DIP-14',power('Supply +','14 · VCC'),ground('Supply −','7 · GND'),
-              ground('Supply −','1, 4, 10 · OE'),power('Supply +','13 · 4OE'),ground('Supply −','12 · 4A')),
-            block(h.name,'74AHCT125 inputs',wire(h.a,'2 · 1A'),wire(h.b,'5 · 2A'),clock(h.c,'9 · 3A'),ground(h.g,'7 · GND')),
-            block('74AHCT125 outputs','Matrix input',wire('3 · 1Y','DIN'),wire('6 · 2Y','CS'),clock('8 · 3Y','CLK'))
-          ]),
-          ...(chain ? [
-            block('Matrix 1 · output','Matrix 2 · input',wire('DOUT','DIN'),wire('CS','CS'),clock('CLK','CLK')),
-            block('Same external 5 V','Matrix 2 · input',power('Supply +','VCC'),ground('Supply −','GND'))
-          ]:[])
-        ],
         steps:[
           ...(chain?['Wire the controller interface to the first DIN row. Connect only DOUT, CS and CLK from its output row to DIN, CS and CLK on the second module. Feed both modules in parallel from the same fused 5 V supply with separate returns. Leave the first output power pads open. Verify pad order by label.']:[]),
           'Use the header marked DIN. The opposite row is for chaining another display. Check for 10 µF and 100 nF across VCC and GND near each driver. Add them if missing, with the electrolytic negative lead at GND.',
@@ -1060,20 +998,8 @@ command(0x29)  # display on${h.pi?'\ninput("Press Enter to release GPIO")':''}`}
     summary:'240 × 240 color LCD. The seven-pin board keeps chip select active. Reserve the SPI lines for this display. SCL is clock and SDA is MOSI.',
     connect(h) {
       const pins=h.pi?['GPIO11 · pin 23','GPIO10 · pin 19',h.c,h.d]:[h.a,h.b,h.c,h.d];
-      const signals=([clk,data,res,dc])=>[clock(clk,'SCL'),wire(data,'SDA'),wire(res,'RES'),wire(dc,'DC')];
-      const blocks=[block('Regulated 3.3 V','ST7789',power('+','VCC'),ground('−','GND'))];
-      if (h.nano) {
-        blocks.push(
-          block('Same 3.3 V supply','74LVC125A',power('+','14 · VCC'),ground('−','7 · GND'),
-            ground('−','1, 4, 10, 13 · OE')),
-          block(h.name,'74LVC125A',clock(h.a,'2 · 1A'),wire(h.b,'5 · 2A'),wire(h.c,'9 · 3A'),
-            wire(h.d,'12 · 4A'),ground(h.g,'7 · GND')),
-          block('74LVC125A','ST7789',...signals(['3 · 1Y','6 · 2Y','8 · 3Y','11 · 4Y'])));
-      } else {
-        blocks.push(block(h.name,'ST7789',...signals(pins),ground(h.g,'GND')));
-      }
       return {
-        pins,blocks,
+        pins,
         caution:'Use 3.3 V for power and signals. Never feed 5 V to the panel. Allow at least 100 mA of supply capacity for this test and check actual current with the backlight on. The exact module maximum is unspecified.'+
           (h.nano?' The Nano’s 3V3 output is limited to 50 mA. Use the external supply and shift all four outputs.':''),
         steps:[
@@ -1098,7 +1024,6 @@ command(0x29)  # display on${h.pi?'\ninput("Press Enter to release GPIO")':''}`}
     name:'SSD1306', type:'I²C · 3.3 V',
     summary:'Monochrome 128 × 64 OLED for status text and graphics. The SBC-OLED01 accepts 3.3–5 V power and uses 3.3 V logic.',
     connect:h=>({
-      blocks:[block('OLED',h.name,...bus(h))],
       steps:['Match the labels. Some four-pin OLEDs swap VCC and GND. '+i2c,h.bus,
         'Use the detected address, usually 0x3C or 0x3D. Select SSD1306 and 128 × 64 in the driver. Clear the buffer, draw text and send the buffer to the display.'],
       docs:[['SSD1306 setup','https://learn.adafruit.com/monochrome-oled-breakouts/circuitpython-usage']]
@@ -1110,9 +1035,6 @@ command(0x29)  # display on${h.pi?'\ninput("Press Enter to release GPIO")':''}`}
     connect:h=>({
       caution:h.nano ? 'The classic Nano accepts the 5 V ECHO pulse directly. Configure D10 as an input. Do not use this wiring on a 3.3 V board.' :
         'Use only a 5 V module accepting 3.3 V TRIG. Build the voltage divider before connecting ECHO. Direct 5 V can damage the controller. The two resistors meet at the input pin.',
-      blocks:[block('HC-SR04',h.name+(h.five?'':' / supply'),...sensorPower(h),
-        wire('TRIG',h.a),wire(h.nano?'ECHO':'ECHO → 330 Ω → junction',h.b)),
-        ...h.nano?[]:[block('Divider junction','Return',ground(h.b,'470 Ω → '+h.g))]],
       steps:[h.nano ? 'Set D9 to OUTPUT and hold it LOW. Set D10 to INPUT and use pulseIn(10, HIGH, 30000UL) after each trigger.' :
         'Use 1% resistors. With the GPIO input disconnected, check the divider with a 5 V test level at its top and no sensor attached. Expect about 2.94 V at the junction. Power down before connecting ECHO and the input. Configure TRIG as an output initially low and the junction as an input.',
         'Drive TRIG high for 10 µs, then low. Time the high pulse on ECHO with a 30 ms timeout. Wait at least 60 ms between measurements.',
@@ -1129,13 +1051,6 @@ command(0x29)  # display on${h.pi?'\ninput("Press Enter to release GPIO")':''}`}
       summary:count+' individually addressable RGB LEDs. At 60 mA per pixel, full white could draw '+amps+' A. This is a planning estimate. Check your panel and limit brightness.',
       connect:h=>({
         caution:'Use a separate current-limited 5 V DC supply. Never feed the matrix through the controller or a breadboard. Fuse each supply branch for its wire and connector rating. Use multiple rated feeds from the same supply for high currents. Do not assume one pigtail can carry '+amps+' A.',
-        blocks:[
-          block('External 5 V',name,power('Fused +5 V','+5 V · power pair'),ground('Supply −','GND · power pair')),
-          block('Common supply','74AHCT125',power('+5 V','14 · VCC'),ground('Supply −','7 · GND'),
-            ground('Supply −','1 · 1OE'),power('+5 V','4, 10, 13 · OE'),ground('Supply −','5, 9, 12 · inputs')),
-          block(h.name,'Buffer / ground',ground(h.g,'Supply −'),wire(h.pi?'GPIO10 · pin 19':h.a,'2 · 1A')),
-          block('Buffer output','Matrix input',wire('3 · 1Y → 330 Ω','DIN · data in'),ground('Common GND','GND · input'))
-        ],
         steps:[
           'With power off, find DIN by the arrow pointing into the panel. Check +5 V and GND by label. Use only verified, fused power injection points rated for the load. Insulate unused power leads and leave DOUT open.',
           'Use a 14-pin 74AHCT125 '+(h.nano?'as a 5 V data buffer.':'to raise the 3.3 V data signal to 5 V.')+' Leave outputs 6, 8 and 11 open. Place 100 nF between pins 14 and 7, a 10 kΩ pull-down from pin 2 to ground and the 330 Ω resistor close to DIN.',
@@ -1180,13 +1095,6 @@ void loop() {}`
       if (!h.pi) return unsupported(h.name+' has no native HDMI output for this kit. Use a Raspberry Pi computer or PC with HDMI and a USB host port. The 50-pin ribbon requires the matched LCD driver.');
       return {
         caution:'Check that the driver is marked PCB800168 and matched to the panel. Use its Micro-USB input for power. Leave the 4-pin power extension unused. Keep the LCD and touch ribbons off GPIO and DSI.',
-        blocks:[
-          block('PCB800168','LCD kit',wire('6 · 50-pin TTL','Wide LCD ribbon'),
-            power('5 · Backlight','Matching LED plug'),wire('1 · Buttons','Keypad harness')),
-          block('PCB800168','Source',power('3 · Micro-USB','Separate 5 V / 2 A'),wire('2 · HDMI IN',h.name+' · '+h.hdmi)),
-          block('Touch controller','Connect to',wire('4-wire input','Narrow touch tail'),
-            wire('USB lead',h.usbOTG?'USB via OTG adapter':h.name+' · USB-A'))
-        ],
         steps:[
           'Check the options in your order. For an LCD-only kit, omit the touch connections. Match the wide ribbon contacts to the open latch and close it squarely. Use the supplied backlight and button plugs only where they match.',
           'Connect the thin touch tail through the supplied extension to the separate USB touch board. Check connector markings before insertion. The LCD board’s Micro-USB socket carries power.',
@@ -1208,8 +1116,6 @@ void loop() {}`
         const mini = h.display === 'CAM/DISP1';
         return {
           caution:'Disconnect the Pi supply and any other sources. Use a display ribbon, never a camera ribbon. Verify red on physical pin 2 and black on pin 6 before power-up.',
-          blocks:[block('Display',h.name,wire('DSI · 15 pins',h.display+(mini?' · 22 pins':' · 15 pins')),
-            power('J1 · red','5 V · pin 2'),ground('J1 · black','GND · pin 6'))],
           steps:['Use the supplied '+(mini?'15-to-22':'15-to-15')+' pin display ribbon. Lift each latch gently. At the panel, face the contacts away from the back of the display. At the Pi, face them toward the Ethernet and USB-A ports. Seat squarely and close both latches.',
             'Attach the small power plug to J1. The other plug spans pins 2, 4 and 6 with its empty middle over pin 4.',
             'Boot current Raspberry Pi OS. Check that the desktop appears and tapping moves the pointer. Set rotation in the screen configuration if needed.'],
@@ -1226,7 +1132,6 @@ void loop() {}`
       const mini = h.cameraPins === 22;
       return {
         caution:'Unplug power before opening either latch. Use a camera ribbon, never a display ribbon. Verify connector orientation against the camera and Pi documentation.',
-        blocks:[block('Camera',h.name,wire('CSI · 15 pins',h.camera+' · '+h.cameraPins+' pins'))],
         steps:['Use a '+(mini?'15-to-22':'15-to-15')+' pin camera ribbon. Open both latches. Align the exposed contacts with the connector contacts. On the Pi the contacts face away from the latch.',
           'Seat both ends straight, close the latches and leave a loose bend for camera movement. No separate power wire is needed.',
           'Boot Raspberry Pi OS and run rpicam-hello --list-cameras. Look for ov5647. Test with rpicam-still -o test.jpg. If undetected, check the cable with power off and check the vendor’s overlay instructions.'],
@@ -1239,8 +1144,6 @@ void loop() {}`
     summary:'The onboard ESP32 drives the 240 × 320 TFT and resistive touch panel. To use it as a second screen, run firmware on it that draws incoming data.',
     connect:h=>({
       caution:'Check the CN1 labels. If GPIO22 is marked NC, this hookup requires a different revision. '+(h.bare?'Power the TFT over USB and the ESP-12E from regulated 3.3 V.':'Keep both boards on their own USB power.')+' Leave the CN1 power pin open.',
-      blocks:[block('ESP32 TFT',h.name,ground('CN1 · GND',h.g),wire('CN1 · GPIO27',h.sda),clock('CN1 · GPIO22',h.scl)),
-        block('Power','Supply',power('TFT USB','5 V USB'))],
       steps:['First upload a working display demo for your board over USB. GPIO21 drives the backlight on the reference board.',
         'For this example, configure the display ESP32 as an I²C target at 0x42 using SDA 27 and SCL 22. Buffer incoming bytes in onReceive and draw them as text in the main loop. '+i2c,
         h.bus,'Check for 0x42, then send the bytes for “Hello” in one write. This custom protocol requires firmware on both ends.'],
@@ -1255,16 +1158,11 @@ void loop() {}`
     ['Lead colors and timing','https://kitsguru.com/products/rds3218-180-degree-servo-motor']];
   function servoDriver(h,servo,pair=false) {
     const joint=servo==='RDS3218';
-    const channel=i=>block('Channel '+i,pair?servo+' '+(i+1):servo,
-      wire('PWM','Orange · signal'),power('V+','Red · power'),ground('GND','Brown · GND'));
     return {
       driver:'electronics_pca9685',pair,
       caution:servoCaution+' Use only a servo documented to accept 3.3 V pulses. '+(joint?
         'Use a separate 5 V, 3 A supply. Verify stall current and all connector ratings.':
         'Use a separate regulated 4.8 V servo supply.'),
-      blocks:[block('PCA9685',h.name,...bus(h)),
-        block('Terminal block','Servo supply',power('V+',joint?'5 V for RDS3218':'4.8 V for SG90'),ground('GND','Supply −')),
-        channel(0),...(pair?[channel(1)]:[])],
       steps:[
         joint?'Use the 180° version with the orange signal wire. Remove the U-bracket. Match the red wire to the middle V+ row and brown to the ground edge.':
           'Remove the horn and check the plug order. Brown goes to the ground edge, red to the middle V+ row and orange to PWM.',
@@ -1288,7 +1186,6 @@ void loop() {}`
     variants:{pca:'Pair via PCA9685'},
     connect:(h,variant)=>variant==='pca'?servoDriver(h,'SG90',true):({
       caution:servoCaution,
-      blocks:[block('SG90',h.name+' / supply',power('Red · power','4.8 V supply'),ground('Brown · GND',h.g+' and supply −'),wire('Orange · signal',h.a))],
       steps:[h.nano ? 'Verify the lead colors and 5 V signal rating. Use the Arduino Servo library on D9.' :
         'Check wire colors and confirm the servo accepts a 3.3 V signal. Use a 3.3-to-5 V logic buffer if required.',
         'Remove the horn for the first test. Keep the signal low until the servo is powered. Apply a 50 Hz pulse train at 1.5 ms high. Try 1.4 and 1.6 ms. Stop if it binds or buzzes.',
@@ -1307,12 +1204,6 @@ void loop() {}`
       return {
         caution:'12 V C018 only. Check the exact model suffix. Use a matched, keyed Feetech ST cable and TTL adapter with automatic direction control. Never infer plug orientation from a schematic or substitute jumpers. A PWM servo port, PCA9685 or direct UART cannot drive this bus. Use a separate current-limited, fused 12 V supply and a power path rated for at least 3 A for one servo. Keep 12 V off the controller and breadboard.',
         mode, logic:h.pi ? null : logic, baud:soft ? 38400 : 1000000,
-        blocks:[
-          h.pi ? block(h.name,'Bus adapter',wire(h.usbOTG?'USB data via OTG':'USB host','USB data')) :
-            block(h.name,'Adapter · '+logic+' UART',wire(h.tx,'RX'),wire(h.rx,'TX'),ground(h.g,'GND')),
-          block('12 V DC · ≥3 A','Adapter input',power('+','DC +'),ground('−','DC −')),
-          block('Adapter ST port','Servo · 5264-3P',wire('Keyed ST cable','Matching ST port'))
-        ],
         steps:[
           'Start with one unloaded C018 and both discs removed. Verify adapter DC polarity, logic voltage, isolation from USB power and the full cable pinout against both manuals with power off. Confirm GND to GND, V+ to Vcc and DATA to TTL by continuity. If any pin is uncertain, stop. Use the factory harness and leave the other socket empty.',
           ...(soft ? ['First use the adapter in USB mode on a computer. Power the servo at 12 V, find it at the factory 1 Mbps and save 38400 baud in its settings. Reconnect at 38400 to verify, then power down and unplug USB.'] : []),
@@ -1334,8 +1225,6 @@ void loop() {}`
     variants:{pca:'via PCA9685'},
     connect:(h,variant)=>variant==='pca'?servoDriver(h,'RDS3218'):({
       caution:servoCaution+' Use a dedicated 5 V, 3 A supply for one reference servo. Keep motor current out of the breadboard.',
-      blocks:[block('RDS3218',h.name+' / supply',
-        wire('Orange · PWM',h.a),power('Red · power','External 5 V +'),ground('Brown · GND',h.g+' and supply −'))],
       steps:[
         'Check the 3-pin JR plug (2.54 mm). The diagram shows the 180° version with brown ground, red power and orange PWM. The 270° reference version uses black ground, red power and white PWM. Verify your lead before connecting it.',
         h.nano ? 'Verify the input accepts a 5 V signal. Use the Arduino Servo library on D9.' :
@@ -1353,18 +1242,7 @@ void loop() {}`
   const encoderCheck='With everything unplugged, identify pin 1 on the Pololu side-connector drawing (page 2). The back-connector version faces a different way. Verify the cable end to end. Green is encoder ground (1), blue is encoder power (4), and only black (5) and red (6) go to the motor bridge. Set A and B as inputs without pull-ups. Turn the shaft by hand if it turns freely and check the counts before applying motor power.';
   const encoderDocs=[n20Docs,['Pololu #5133','https://www.pololu.com/product/5133']];
   const sharedMotorPin=h=>h.d+' is also SDA. This example reserves it for the motor circuit. Disconnect other I²C devices first.';
-  function encoderPins(h) {
-    return block('Encoder',h.name,power('4 · blue VCC',h.v),ground('1 · green GND',h.g),
-      wire('3 · yellow A',h.c),wire('2 · white B',h.d));
-  }
   function drive(h, motor, voltage, encoder=false, dual=false) {
-    const blocks = [
-      block('DRV8833',h.name+' / supply',power('VCC · VM',voltage),ground('GND',h.g+' and supply −'),
-        wire('IN1',h.a),wire('IN2',h.b),...(dual?[wire('IN3',h.c),wire('IN4',h.d)]:[])),
-      block('DRV8833',motor,wire('OUT1',encoder?'6 · red M1':'Motor A +'),wire('OUT2',encoder?'5 · black M2':'Motor A −'),
-        ...(dual?[wire('OUT3','Motor B +'),wire('OUT4','Motor B −')]:[]))
-    ];
-    if (encoder) blocks.push(encoderPins(h));
     const steps = [
       'Use the DRV8833 breakout shown in Electronics. Check EEP (nSLEEP). Leave it open only with a documented pull-up. If the board requires an external logic high, follow its schematic. Never tie an unknown pull-up to the controller supply. Leave ULT (fault) open.',
       'Lift the wheels. Start with all inputs low. Apply motor power. Pulse IN1 with IN2 low for forward. Set both low to coast. Stop before swapping the inputs for reverse.'+
@@ -1372,7 +1250,7 @@ void loop() {}`
     ];
     if (encoder) steps.unshift(encoderCheck);
     if ((dual || encoder) && h.d===h.sda) steps.push(sharedMotorPin(h));
-    return {blocks,steps,docs:encoder?[driverDocs,...encoderDocs]:[driverDocs],
+    return {steps,docs:encoder?[driverDocs,...encoderDocs]:[driverDocs],
       caution:(encoder?'Pololu #5133 only. Pin 1 is encoder GND, pin 4 is 3.3 V here and pins 5 and 6 are motor leads. Verify the keyed connector before powering either circuit. ':'')+
         'Use a separate current-limited motor supply within 2.7–10.8 V at VM. Check winding voltage and stall current against the supply and the breakout’s thermal and current limits. Never connect motor leads to GPIO.'};
   }
@@ -1386,16 +1264,6 @@ void loop() {}`
     summary:'Controls speed and direction on two brushed DC motors. Each motor has its own L9110S chip and two control inputs. Both channels share one supply.',
     connect:h=>({
       caution:'Check the exact chips and each motor’s stall current. SunFounder lists 2.5–12 V and 800 mA per channel. UMW specifies 2.2–6.5 V and a maximum of 200 mA at 5 V. Use a separate current-limited 5 V supply. Stop if the part marking or stall current is unknown. Use only small 5 V motors within the verified limits.',
-      blocks:[
-        block('External 5 V','Connect to',power('Supply +','L9110S VCC'),power('Supply +','74AHCT125 · 14'),
-          ground('Supply −','L9110S GND'),ground('Supply −',h.g),ground('Supply −','74AHCT125 · 7'),
-          ground('Supply −','OE · 1, 4, 10, 13')),
-        block(h.name,'74AHCT125 inputs',wire(h.a,'1A · pin 2'),wire(h.b,'2A · pin 5'),
-          wire(h.c,'3A · pin 9'),wire(h.d,'4A · pin 12')),
-        block('74AHCT125 outputs','L9110S header',wire('1Y · pin 3','A-1A'),wire('2Y · pin 6','A-1B'),
-          wire('3Y · pin 8','B-1A'),wire('4Y · pin 11','B-1B')),
-        block('Screw terminals','Motor leads',wire('A · left pair','Both wires of A'),wire('B · right pair','Both wires of B'))
-      ],
       steps:[
         'Face the wire openings toward you. Read the rear header from left to right as A-1B, A-1A, VCC, GND, B-1B, B-1A. Check the printed labels on your board.',
         'Use a 14-pin 74AHCT125 '+(h.nano?'as a 5 V signal buffer.':'to raise 3.3 V GPIO signals to 5 V.')+' The UMW chip needs at least 3.5 V for HIGH at 5 V. Fit 100 nF between pins 14 and 7 and a separate 10 kΩ pull-down from each buffer input to ground.',
@@ -1447,15 +1315,6 @@ void loop() {}`
       driver:motor?'electronics_tb6612fng':null,
       caution:(encoder?'Pololu #5133 only. Estimated stall current is 0.67 A. Use 3.3 V for the encoder and disable internal pull-ups on A and B. ':'')+
         'Use a separate current-limited '+voltage+' motor supply with a suitable fuse and local bypass capacitors. Do not connect any motor with unknown stall current. Check the combined thermal limit and keep VM below 13.5 V including braking transients. With PWM held high, limit each channel to 1 A or the lower board limit, including stall. Match the winding to '+voltage+'. The 3.2 A rating is for a single 10 ms pulse. Keep VM off VCC and GPIO.',
-      blocks:[
-        block(h.name,'TB6612FNG',power(logic,'VCC'),power(logic,'STBY'),ground(h.g,'GND'),
-          wire(h.a,'AIN1'),wire(h.b,'AIN2'),power(logic,'PWMA'),
-          ...(dual?[wire(h.c,'BIN1'),wire(h.d,'BIN2'),power(logic,'PWMB')]:[])),
-        block(voltage+' DC supply','TB6612FNG',power('Supply +','VM'),ground('Supply −','GND')),
-        block('TB6612FNG',dual?'DC motors':motor || 'JGY-370',wire('AO1',encoder?'6 · red M1':'Motor A +'),wire('AO2',encoder?'5 · black M2':'Motor A −'),
-          ...(dual?[wire('BO1','Motor B +'),wire('BO2','Motor B −')]:[])),
-        ...(encoder?[encoderPins(h)]:[])
-      ],
       steps:[
         ...(encoder?[encoderCheck]:[]),
         ...((dual || encoder) && h.d===h.sda?[sharedMotorPin(h)]:[]),
@@ -1502,10 +1361,6 @@ void loop() {}`
       externalVcc:h.nano,
       caution:'Use a regulated 3.3 V supply and 3.3 V UART. Never apply 5 V to VCC or RX. Quectel specifies at least 100 mA of supply capacity for the receiver. Allow extra for the breakout.'+
         (h.nano?' Use a separate 3.3 V supply for the GNSS board. Join grounds and keep its positive rail separate from Nano 3V3.':' Check the available rail current before connecting.'),
-      blocks:[
-        ...(h.nano?[block('3.3 V DC','L76K GNSS',power('+','VCC'),ground('−','GND'))]:[]),
-        block(h.name,'L76K GNSS',...(h.nano?[]:[power(h.v,'VCC')]),ground(h.g,'GND'),wire(h.tx,'RX'),wire(h.rx,'TX'))
-      ],
       steps:[
         'With the patch facing you and the pads at the bottom, check for VCC, GND, TX and RX from left to right. Follow your board’s markings if they differ. Cross TX and RX. Leave the eight-pin socket unused.',
         uartSetup(h),
@@ -1522,8 +1377,6 @@ void loop() {}`
     connect:h=>({
       caution:(h.nano?'Use the classic Nano’s 5 V rail.':'Use a 3.3 V rated module on the 3.3 V rail. A 5 V supply can pull DO above the GPIO limit.')+
         ' Only the plate should get wet. Keep the comparator and both connectors sheltered.',
-      blocks:[block('MH-RD plate','YL-38 probe input',wire('A','+'),wire('B','−')),
-        block(h.name,'YL-38 · LM393',power(h.nano?h.five:h.v,'VCC'),ground(h.g,'GND'),wire(h.a,'DO'))],
       steps:[
         'Connect the two plate contacts to + and − on the two-pin header. A and B are diagram labels. Either lead can go to either input. Use the four-pin header for power and signals.',
         'Check the printed pin order on your board. Connect VCC to '+(h.nano?h.five:h.v)+', GND to '+h.g+' and DO to '+h.a+'. Leave AO open for this test.',
@@ -1547,7 +1400,6 @@ void loop() {}`
     summary:'Two-terminal, non-illuminated rocker that stays in position. Press I to close the contact or O to open it. Your controller can read the switch to enable a feature or request shutdown.',
     connect:h=>({
       caution:'This example reads a '+(h.nano?'5':'3.3')+' V input. It leaves controller power on. Keep both tabs isolated from other circuits. Daier lists 6 A at 250 V AC and 10 A at 125 V AC. Check for an explicit DC rating before switching a DC load.',
-      blocks:[block('KCD1-101',h.name,wire('Either tab',h.a),ground('Other tab',h.g))],
       steps:[
         'Use the two plain 4.8 mm tabs. Before wiring, test continuity across them with a meter. Expect continuity at I and an open circuit at O. The tabs are interchangeable.',
         'Start at O. Configure '+h.a+' as an input with its internal pull-up enabled. Never set it as an output. The pull-up supplies the signal, so no power wire is needed.',
@@ -1652,12 +1504,6 @@ send(0x88)  # display on, minimum brightness`};
     name:'HW-069', type:'TM1637 · CLK / DIO',
     summary:'Four red 0.36-inch digits with a center colon. The TM1637 uses its own two-wire protocol with a clock and bidirectional data. It has no I²C address.',
     connect:h=>({
-      blocks:h.nano ? [block('HW-069',h.name,clock('CLK',h.a),wire('DIO',h.b),
-        power('VCC',h.five),ground('GND',h.g))] : [
-        block('Regulated 5 V','HW-069',power('+','VCC'),ground('−','GND')),
-        block('Same 5 V supply','BSS138 converter',power('+','HV'),ground('−','GND')),
-        block(h.name,'BSS138 converter',power(h.v,'LV'),ground(h.g,'GND'),clock(h.a,'LV1'),wire(h.b,'LV2')),
-        block('BSS138 converter','HW-069',clock('HV1','CLK'),wire('HV2','DIO'))],
       caution:(h.nano?'Use the classic Nano’s 5 V rail.':'Use a separate regulated 5 V supply and a bidirectional BSS138 converter with pull-ups on both sides. Never connect 5 V CLK or DIO directly to 3.3 V GPIO.')+
         ' A comparable module draws about 30 mA at 5 V. Current varies with brightness and lit segments. Check the rail budget before increasing brightness. Never power the display from GPIO.',
       steps:[
@@ -1703,20 +1549,11 @@ send(0x88)  # display on, minimum brightness`};
   function playerPlan(h,stereo) {
     const setup = uartSetup(h);
     const caution='Give the player its own regulated 3.2–5.0 V supply. Its 20 mA standby rating excludes playback peaks. Use only a module with documented 3.3 V UART levels. Check the idle TX voltage before connecting the controller. Never connect a 5 V output to a 3.3 V input. ';
-    const blocks=[
-      block('Player supply','MP3-TF-16P',power('Regulated 4.2 V +','VCC · 1'),ground('Supply −','GND · 7')),
-      block(h.name,'MP3-TF-16P',wire(h.tx,'RX · 2'),wire(h.rx,'TX · 3'),ground(h.g,'GND · 7'))
-    ];
     const steps=['Copy a quiet '+(stereo?'left/right stereo test track':'MP3')+' to /01/001.mp3 on a FAT32 microSD card up to 32 GB. Insert it with power off.',
       'Face the metal socket up with the card opening towards you. VCC is at the top left. Join the grounds and cross TX to RX.',setup];
     const docs=[['MP3-TF-16P datasheet','https://make.net.za/wp-content/datasheets/MP3-TF-16P.pdf'],
       ...(h.pi ? [['UART setup',piDocs+'computers/configuration.html#configure-uarts']] : [])];
     if (stereo) {
-      blocks.push(
-        block('HW-104','Amplifier supply',power('5V+','Regulated 5 V +'),ground('5V−','Supply −')),
-        block('HW-104','MP3-TF-16P',wire('R','DAC_R · 4'),ground('G','GND · 7'),wire('L','DAC_L · 5')),
-        block('Left speaker · 4 Ω · 3 W','HW-104',wire('+','L+'),wire('−','L−')),
-        block('Right speaker · 4 Ω · 3 W','HW-104',wire('+','R+'),wire('−','R−')));
       steps.push(
         'With the HW-104 chip facing up and OUT on the left, check the top right pads. The upper pad is supply − and the next is +5 V. Use a dedicated regulated 5 V supply rated for 2 A. Keep the positive rails separate.',
         'Run short leads from DAC_R, GND and DAC_L to R, G and L. Leave SPK1 and SPK2 open. Connect each 4 Ω or 8 Ω speaker (at least 3 W) to its own + and − pair.',
@@ -1725,14 +1562,13 @@ send(0x88)  # display on, minimum brightness`};
         ['PAM8403 ratings','https://www.diodes.com/part/view/PAM8403'],
         ['Speaker wiring','https://www.ktechnics.com/products/pam8403-power-audio-amplifier-board']);
     } else {
-      blocks.push(block('4 Ω speaker · 3 W','MP3-TF-16P',wire('Terminal A','SPK1'),wire('Terminal B','SPK2')));
       steps.push(
         'Use the two speaker pads on either side of GND on the left. Pages 3 and 4 reverse their names. Leave DAC_L and DAC_R open.',
         'Power both boards. The module may start at full volume. Wait for card detection, then run the example once at 9600 baud, 8N1. It sets volume to 5 of 30 and plays the file once.',
         'If silent, check the card path, supply voltage during playback and TX/RX direction. Retry after startup. For an external stereo amplifier use the DAC outputs and GND instead of the speaker pair.');
       docs.push(['Speaker load','https://make.net.za/product/mp3-player-module-mp3-tf-16p/']);
     }
-    return {blocks,steps,docs,example:playerTest(h),caution:caution+(stereo ?
+    return {steps,docs,example:playerTest(h),caution:caution+(stereo ?
       'Never join the speaker negatives or ground any speaker terminal. Both outputs are bridged. Keep GPIO and speaker-level signals off the analog inputs. The 3 W rating assumes 5 V, 4 Ω and 10% THD.' :
       'Keep both speaker terminals isolated from ground.')};
   }
@@ -1747,10 +1583,6 @@ send(0x88)  # display on, minimum brightness`};
       return {
         supply:'5 V through the panel socket',
         caution:'This is a passive outlet. Use a protected, current-limited 5 V source. Check the socket, leads and cable ratings against peak load current. No current limit is specified for the pictured socket. Never connect raw battery voltage or a second USB supply.',
-        blocks:[
-          block('Regulated supply','Socket leads',power('+5 V','Red · VBUS'),ground('Ground','Black · GND')),
-          block('Panel socket',h.name,power('USB-A plug',h.usb==='USB-to-UART' ? 'Micro-B · USB-to-UART' : h.usb))
-        ],
         steps:[
           'With power off, use a USB-A breakout and a continuity meter to confirm red goes to VBUS and black to GND. Check for shorts. Leave D+ and D− disconnected.',
           'Insulate the wire joints and secure the cable. Power the empty socket. Measure VBUS against GND on the breakout and confirm about +5 V before connecting the controller.',
@@ -1765,12 +1597,6 @@ send(0x88)  # display on, minimum brightness`};
     summary:'Requests 5, 9, 12, 15, 18 or 20 V from a USB-C Power Delivery charger. The screw terminals supply the negotiated voltage. Use the switches alone or monitor the supply over I²C.',
     connect:h=>({
       caution:'With all switches OFF, Adafruit #5991 requests the highest available voltage, up to 20 V. Power the controller separately. Never connect the output terminals to GPIO or the controller’s power rails.',
-      blocks:[
-        block('PD charger','HUSB238',power('USB-C cable','USB-C input')),
-        block('Screw terminals','DC voltmeter',power('+ · left','Red · V'),ground('− · right','Black · COM')),
-        block('STEMMA QT',h.name,ground('GND · black',h.g),power('VIN · red',h.v),
-          wire('SDA · blue',h.sda),clock('SCL · yellow',h.scl))
-      ],
       steps:[
         'Unplug the charger and disconnect the load before any voltage change. With USB-C at the top, move only the 5 V switch toward ON. Leave D+, D− and the OFF pads open.',
         'Set the meter to DC volts. Use V and COM with the polarity in the pin table. Plug in the PD charger. Check for about +5 V. Repeat this check after any switch, charger or cable change.',
@@ -1793,26 +1619,10 @@ send(0x88)  # display on, minimum brightness`};
     return h => {
       if (h.bare) return needsRegulator();
       if (h.pi && h.amps === 5) return unsupported('The 5 V regulator output cannot negotiate USB PD with the Pi or guarantee a 5 A margin. Use the recommended Pi 5 supply.');
-      const buck = 'D24V50F5';
-      const source = three ? 'Fused 3S BMS output' : dip ? 'PD terminal · 9 V' : '12 V bench supply';
-      const blocks = [
-        block(source,buck,power(three?'P+':'OUT+','VIN'),ground(three?'P−':'OUT−','GND · input')),
-        block(buck,'DC meter',power('VOUT','V · red'),ground('GND · output','COM'))
-      ];
-      if (dip) blocks.unshift(
-        block('PD charger','Trigger',power('USB-C cable','USB-C input')),
-        block('Trigger terminal','DC meter',power('OUT+','V · red'),ground('OUT−','COM')));
-      if (h.pi) {
-        blocks.push(block(buck,'Rated 5 V USB source adapter',power('VOUT','IN+'),ground('GND · output','IN−')),
-          block('USB adapter',h.name,power('5 V cable',h.usb)));
-      } else {
-        blocks.push(block(buck,h.name,power('VOUT',h.dcInput),ground('GND · output',h.g)));
-      }
       return {
         supply:'Regulated 5 V via '+(h.pi?h.usb:h.dcInput),
         caution:(three?'Use only a professionally assembled protected 3S Li-ion pack with per-cell protection, a fuse close to P+ and a disconnect. Never connect the pack directly to a controller. ':dip?'Never feed the raw PD output to the controller. Use current limiting and a correctly rated inline fuse on OUT+. Switch codes and terminal positions vary. Follow the markings on your board. Unplug USB-C before changing settings or wiring. ':'')+
           'Leave EN disconnected. It is pulled toward VIN. Keep raw voltage off the GPIO. Disconnect USB, batteries and other power sources before wiring. Limit current and fuse each branch to protect the weakest wire, connector or component.',
-        blocks,
         steps:[
           ...(dip?[
             'Start with the charger unplugged and the terminal unloaded. Select 9 V using the chart for your exact board. Check that the charger offers 9 V at enough current for the load and conversion losses.',
@@ -1839,8 +1649,6 @@ send(0x88)  # display on, minimum brightness`};
       const plan = fiveVoltPath('3s')(h);
       if (plan.reason) return plan;
       plan.caution = 'Stop if you have the bare holder. Do not install cells. Never connect the two leads directly to a controller or charger. A 3S BMS needs access to each cell. The two leads alone cannot provide this. The holder has no published current rating. '+plan.caution;
-      plan.blocks.unshift(block('Protected pack · fused output','DC meter',
-        power('P+ via fuse','V · red'),ground('P−','COM')));
       plan.steps.unshift(
         'Leave the bare holder empty and disconnected throughout. Do not use loose or salvaged cells. Use only the protected pack’s rated output connector.',
         'Only on an approved, protected assembly, check the unloaded output in DC volts. Use V and COM, never the current range. Expect a positive reading up to 12.6 V for three 4.2 V maximum cells.',
@@ -1954,24 +1762,15 @@ void loop() {
       summary:tx?'FS1000A transmitter from the 433 MHz pair. A HIGH on DATA turns on the carrier. Use the paired receiver on a second controller.':
         'Receiver from the 433 MHz pair. The layout matches the XY-MK-5V type. Both middle pins carry the same raw data. Start this side before the FS1000A transmitter.',
       connect:h=>{
-        const blocks=[block('External 5 V DC',name,power('Supply +','VCC'),ground('Supply −','GND'))];
         let logic;
         if (h.nano) {
-          blocks.push(block(h.name,name,wire(h.a,'DATA'),ground(h.g,'GND')));
           logic='Use the classic 5 V Nano. Configure '+h.a+' as '+(tx?'an output with a 10 kΩ pull-down to ground.':'an input. Leave the second DATA pin open.');
         } else if (tx) {
-          blocks.push(block(h.name,'74AHCT125 · DIP-14',wire(h.a,'2 · 1A'),ground(h.g,'7 · GND')),
-            block('Same 5 V supply','74AHCT125 · DIP-14',power('Supply +','14 · VCC'),ground('Supply −','1 and 7'),
-              power('Supply +','4, 10 and 13'),ground('Supply −','5, 9 and 12')),
-            block('74AHCT125',name,wire('3 · 1Y','DATA')));
           logic='Use a 5 V 74AHCT125 to raise the 3.3 V output. Add a 10 kΩ pull-down from pin 2 to ground and 100 nF between 14 and 7. Leave 6, 8 and 11 open.';
         } else {
-          blocks.push(block(h.name,'SN74LVC1G17 · DBV',power(h.v,'5 · VCC'),ground(h.g,'3 · GND'),wire(h.a,'4 · Y')),
-            block(name,'SN74LVC1G17 · DBV',wire('DATA','2 · A'),ground('GND','3 · GND')));
           logic='Keep 5 V off GPIO. Use the 5 V tolerant input of a 3.3 V SN74LVC1G17 on a DBV adapter. Fit 100 nF between 5 and 3. Leave pin 1 and the duplicate DATA open.';
         }
         return {
-          blocks,
           caution:(tx?'The transmitter accepts 3.5–12 V. Use only 5 V in this test. Allow at least 40 mA for the transmitter. Transmit only where local rules permit this frequency, power and duty cycle.':
             'The receiver needs 5 V and draws about 4 mA at idle on the reference design. Verify the actual pin labels before applying power.')+
             ' '+powerController(h)+'. At each end, join the local grounds and keep the two positive supplies separate.',
@@ -2031,12 +1830,6 @@ void loop() {}`};
     summary:'The VCC, GND and IN pins control a single changeover relay. One LED indicates power and the other follows the relay. The three screw terminals are separate switch contacts.',
     connect:h=>({
       caution:'Unloaded test only. Leave all three screw terminals empty. Never connect mains. The module may switch at startup or remain energized at LOW. The supplier lists 15–18 mA control current. Use the driver shown to keep that current off the GPIO.',
-      blocks:[
-        block(h.name,'TC4420 · DIP-8',wire(h.a,'2 · INPUT'),ground(h.g,'4 · GND')),
-        block('External 5 V DC','TC4420 · DIP-8',power('Supply +','1 and 8 · VDD'),ground('Supply −','4 and 5 · GND')),
-        block('Same 5 V supply','Relay header',power('Supply +','VCC'),ground('Supply −','GND')),
-        block('TC4420 · DIP-8','Relay header',wire('6 and 7 · OUTPUT','IN'))
-      ],
       steps:[
         'Use the non-inverting TC4420 with the notch up. Pin 1 is at the top left. Join pins 1 and 8, 4 and 5, and 6 and 7 in pairs. Leave pin 3 open.',
         'Fit 10 kΩ from pin 2 to pin 4 and a 1 µF ceramic capacitor from pin 1 to pin 4 close to the driver. The resistor holds IN low when the controller pin floats.',
@@ -2065,8 +1858,6 @@ void loop() {}`};
       return {
         regulator:true, supply:target+' V via '+h.dcInput,
         caution:(h.bare?'':'Leave USB unplugged. ')+'Measure the output before connecting the controller. Never feed 5 V into a 3.3 V rail or GPIO pin.',
-        blocks:[block('DC source',name,power(source+' +',input+'+'),ground('Supply −',input+'−')),
-          block(name,h.name,power('OUT+ · '+target+' V',h.dcInput),ground('OUT−',h.g))],
         steps:[
           'Check the pad labels on your board. Wire only the input pair to a current-limited '+source+' DC supply. The input and output share ground.',
           'Set a multimeter to DC volts. Connect black to OUT− and red to OUT+. Turn on the source. '+adjustment+' Adjust slowly to +'+Number(target).toFixed(2)+' V. Some trimmers need several full turns.',
@@ -2096,7 +1887,6 @@ void loop() {}`};
         if (h.amps>amps) return unsupported('The '+version+' rating falls short of the recommended '+h.supply+' supply for '+h.name+'. Use a suitable dedicated adapter or select a smaller controller.');
         return {
           caution:batterySafety,
-          blocks:[block(version,h.name,power('USB-A · 5 V',h.usb))],
           steps:['Do not install cells in a loose shield. This output test requires a complete protected unit with documented output limits. Disconnect the charger and any other controller power. The charging socket is an input.',
             'Check continuous output and cable ratings, connector current limits and the required USB current advertisement. Measure 5 V under a dummy load matching peak demand including peripherals. '+(h.pi?'Allow at least '+h.amps+' A. ':'')+'If uncertain use the controller’s normal USB adapter.',
             'Use a single USB cable from the output to the controller power port. Enable the output and check for a stable boot. Test for automatic shutoff at light loads. Shut down before disconnecting.'],
@@ -2114,9 +1904,6 @@ void loop() {}`};
       return {
         supply:'Verified regulated 5 V USB boost only, with charger disconnected',
         caution:'Reference only. Do not energize an unidentified charger or connect loose cells. '+batterySafety+' The TP4056 has no load sharing. Disconnect the entire load, including the boost converter, during charging.',
-        blocks:[block('TP4056','Charge only',power('USB-C IN','5 V USB'),power('B+','1S pack +'),ground('B−','1S pack −')),
-          block('Charger unplugged','5 V USB boost',power('OUT+','VIN +'),ground('OUT−','VIN −')),
-          block('Boost output',h.name,power('5 V USB',h.usb))],
         steps:['Require the schematic for the exact protected board, a matched 4.2 V termination, single-cell Li-ion pack and documented temperature protection. Verify the programmed charge current, wiring, fuse and thermal limits against the pack specification. If any are unknown, use a certified power bank instead.',
           'Charging and discharging are mutually exclusive. Keep B− and OUT− separate. Joining them through a shared USB ground or test equipment can bypass protection. Follow the validated system’s charge procedure only. Unplug USB-C before connecting the boost.',
           'Use a boost with undervoltage cutoff and a USB output rated for the controller’s peak load. Check the pack discharge current at minimum voltage including conversion loss. Measure 5 V under a test load before plugging in the board. Disconnect before recharging.'],
@@ -2130,10 +1917,6 @@ void loop() {}`};
     summary:'Frame size alone does not specify voltage, current or connector. Use the rating on the fan label. Two wires carry power, a third can report speed and a fourth can control speed.',
     connect:h=>({
       caution:'Use a current-limited supply matched to the fan’s rated voltage and startup current. Secure the fan and guard the blades. Keep fan power and the tachometer off GPIO. Confirm connector numbering first.',
-      blocks:[block('Fan','Fan supply',power('Positive','Rated DC +'),ground('Negative','Supply −')),
-        block('4-wire PWM','74AHCT125 · DIP-14',power('Regulated 5 V','14 · VCC'),
-          ground(h.g+' and supply −','7 · GND and 1 · OE'),
-          wire(h.a,'2 · 1A'),wire('Fan pin 4 · PWM','3 · 1Y'))],
       steps:['Use only a four-wire fan with documented 5 V push-pull PWM compatibility. On the specified connector, pin 1 is ground and pin 2 is rated fan power. Leave pin 3 (tach) open. Pin 4 takes the buffered PWM signal. Leave two- and three-wire fans disconnected.',
         'For a Noctua-compatible 4-wire fan only, add the non-inverting buffer shown. Join the 5 V supply negative to common ground. Fit 100 nF between 14 and 7. Fit a 10 kΩ pull-down from pin 2 to ground. Tie unused enables (4, 10, 13) high and unused data inputs (5, 9, 12) low. Leave outputs 6, 8 and 11 open.',
         'Generate 25 kHz PWM on the indicated GPIO. Start at 100% duty, confirm airflow, then reduce to 60%. Verify timing and polarity before attachment. If PWM is unstable, stop.'],
@@ -2145,43 +1928,29 @@ void loop() {}`};
   // in the two signal paths. The diagram uses the same channel assignments.
   function nanoBus(h,plan,uart) {
     const channels = uart ? [h.tx,h.rx] : [h.sda,h.scl];
-    const converter = 'BSS138 converter';
-    const blocks = plan.blocks.flatMap(group=>{
-      const atLeft = group.left===h.name;
-      const hostPin = row=>row[atLeft?0:1];
-      if (!group.rows.some(row=>hostPin(row)===channels[0])) return [group];
-      const direct = group.rows.filter(row=>!channels.includes(hostPin(row)));
-      const signals = channels.map(pin=>group.rows.find(row=>hostPin(row)===pin));
-      return [
-        block(group.left,group.right,...direct),
-        block(h.name,converter,power(h.five,'HV'),power(h.v,'LV'),ground(h.g,'GND')),
-        block(h.name,converter,...signals.map((row,i)=>[hostPin(row),'HV'+(i+1),row[2]])),
-        block(converter,atLeft?group.right:group.left,...signals.map((row,i)=>['LV'+(i+1),row[atLeft?1:0],row[2]]))
-      ];
-    });
     const warning = 'The classic Nano uses 5 V logic. Route both signals through the bidirectional converter. Power the Nano by USB. '+
       (plan.externalVcc?'Use Nano 3V3 only for the converter LV reference.':'Keep the total Nano 3V3 load below 50 mA including peaks and pull-ups. If uncertain, stop. For a load wired to 3V3 use a separate regulated 3.3 V source for that load and LV instead, with common ground and the Nano 3V3 pin disconnected.');
     const setup = 'Use a four-channel BSS138 board. With USB power only at the Nano, use 5V for HV, 3V3 for LV and common GND. Verify the low-side pull-ups are powered at 3.3 V before attaching signals. Leave channels 3 and 4 open. '+
       (uart?'Send D7 through channel 1 to RX. Return TX through channel 2 to D8.':
         'Use channel 1 for SDA and 2 for SCL. Check the pull-ups on each side, including those on the converter. The low side must idle at 3.3 V.');
-    return {...plan,channels,blocks,caution:[warning,plan.caution].filter(Boolean).join(' '),
+    return {...plan,channels,caution:[warning,plan.caution].filter(Boolean).join(' '),
       steps:[setup,...plan.steps],docs:[['Level converter','https://www.sparkfun.com/products/12009'],...(plan.docs || [])]};
   }
 
   function profile(id) {
-    if (hosts[id]) return {...hosts[id],host:true,type:hosts[id].nano?'5 V GPIO':'3.3 V GPIO'};
+    if (hosts[id]) return {...hosts[id],id,host:true,type:hosts[id].nano?'5 V GPIO':'3.3 V GPIO'};
     const device = id.startsWith('fan_') ? fan : devices[id];
     if (!device) return;
     const options=device.inputs?Object.keys(device.inputs):[undefined,...Object.keys(device.variants || {})];
     return {...device,options,connect:(h,input)=>{
       const plan = device.connect(h,input);
       if (h.bare && !plan.reason) return esp12Setup(h,plan);
-      if (h.lolin && !plan.reason && plan.blocks.some(b=>b.rows.some(row=>row.includes(h.five)))) {
+      if (h.lolin && !plan.reason && ['electronics_hc_sr04','electronics_hc_sr501','electronics_mpu6050_gy521_compact'].includes(id)) {
         plan.steps.unshift('Check the third pad down on the left with the antenna at the top. With USB power and no sensor attached, verify about 5 V between VU and G. Unplug USB before wiring. If the pad is reserved or unpowered, use a separate regulated 5 V supply for the sensor with a common ground. Never feed power into VU.');
       }
       if (!h.nano || plan.reason || plan.i2cVoltage===5) return plan;
       if (id==='electronics_mp3_tf_16p' || id==='electronics_hw104_pam8403' || id==='electronics_l76k_gnss') return nanoBus(h,plan,true);
-      if (plan.blocks.some(b=>b.rows.some(([a,b])=>a===h.sda || b===h.sda))) return nanoBus(h,plan,false);
+      if (plan.driver==='electronics_pca9685' || device.type.includes('I²C')) return nanoBus(h,plan,false);
       return plan;
     }};
   }

@@ -1,0 +1,141 @@
+/* Personal galleries use the catalog's grid, preview panels, type and theme. */
+.design-page { min-height:calc(100dvh - 166px) }
+.design-page :is(input,select) { max-width:100%; min-width:0 }
+.design-page .filters { flex-wrap:wrap }
+.design-page .search { flex:1; min-width:140px }
+.design-page #query { min-width:0 }
+.design-page #list { grid-template-columns:repeat(auto-fill,minmax(min(100%,302px),1fr)) }
+.design-page .preview { height:clamp(210px,17vw,310px) }
+.design-page .expanded .preview { height:100% }
+.add-design {
+  display:flex; flex-direction:column; gap:9px; white-space:normal; padding:24px;
+  min-height:clamp(245px,20vw,355px); background:var(--surface);
+  color:var(--ink); border:2px dashed var(--border); border-radius:12px;
+}
+.add-design span { display:grid; place-items:center; width:54px; aspect-ratio:1; background:var(--yellow);
+  color:#202327; font:400 36px/1 var(--mono); border-radius:14px; margin-bottom:8px }
+.add-design:hover { border-color:#d6a80b; background:var(--glow) }
+.add-design strong { font-size:19px; letter-spacing:-.4px }
+.add-design small,.circuit-parts,.design-actions time { color:var(--muted); line-height:1.55 }
+.design-actions,.design-bar,.bench-buttons,.bench-bar,.board-tools,.board-footer,.bench-note,.zoom-buttons {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap
+}
+.design-actions { border-top:1px solid var(--line); padding:10px 12px; gap:6px; justify-content:flex-end }
+.design-actions time { margin-right:auto; font-size:12px }
+.design-actions .btn { font-size:12px; padding:0 7px; height:30px }
+.expanded .design-actions { display:none }
+.delete-design:hover,.design-problem,#design-error,[data-error] { color:#b63824 }
+[data-theme=dark] :is(.delete-design:hover,.design-problem,#design-error,[data-error]) { color:#ff998b }
+#design-error { padding:12px; margin-bottom:14px; overflow-wrap:anywhere; background:var(--surface); border-radius:8px }
+.circuit-preview { display:block; width:100%; height:clamp(210px,17vw,300px); border-bottom:1px solid var(--line) }
+.circuit-preview svg,#circuit-board { width:100%; height:100%; stroke:none; fill:none; font-family:var(--mono) }
+.circuit-preview svg { pointer-events:none; transition:transform .2s ease }
+.circuit-preview:hover svg { transform:scale(1.05) }
+.circuit-parts { font-size:13px; margin-bottom:7px; flex:1; overflow-wrap:anywhere }
+
+/* One chooser for a first component, a public template or a saved design. */
+#new-design { width:min(780px,95vw); max-height:94dvh; border:1px solid var(--border); background:var(--surface);
+  box-shadow:0 16px 70px #0004; color:var(--ink); border-radius:16px; padding:clamp(14px,2.4vw,27px) }
+#new-design::backdrop { background:#0b141db0 }
+#new-design form { display:grid; gap:15px; grid-template-columns:minmax(0,1fr) }
+.design-bar,.board-footer,.bench-note { justify-content:space-between }
+.design-bar h2 { font:700 23px/1.2 system-ui; letter-spacing:-.8px }
+#new-design label,.inspector label,#state-label { display:grid; gap:6px; font-size:13px; color:var(--secondary); font-weight:600 }
+:is(#new-design,#bench) :is(input,select) {
+  display:block; width:100%; height:38px; border:1px solid var(--border); border-radius:7px;
+  padding:0 10px; background:var(--surface); color:var(--ink); font-size:14px; font-weight:450;
+}
+.design-tabs { padding:4px; background:var(--page); display:flex; gap:4px; border-radius:10px }
+.design-tabs .btn { flex:1; min-width:0; border:1px solid transparent; height:auto; min-height:36px;
+  white-space:normal; font-size:13px; line-height:1.25; padding:5px 8px; background:none; box-shadow:none }
+.design-tabs .btn[aria-pressed=true] { border-color:var(--border); background:var(--surface); box-shadow:0 2px 3px #1623340a }
+.start-description,.source-selection { font-size:14px; color:var(--secondary); line-height:1.5 }
+.source-selection { flex:1; min-width:0; overflow-wrap:anywhere }
+.source-filters { display:flex; gap:10px }
+#new-design .source-filters select { max-width:46% }
+.sources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-height:38dvh;
+  overflow:auto; padding:3px; overscroll-behavior:contain }
+.design-source,.add-part,.wire-entry { text-align:left; justify-content:start; white-space:normal;
+  overflow-wrap:anywhere; min-width:0; border-radius:8px; padding:9px }
+.design-source { border:1px solid var(--line) }
+.design-source:hover,.wire-entry:hover,.add-part:hover,.swatch:hover { background:var(--hover) }
+.design-source[aria-pressed=true] { border-color:#d2a105; box-shadow:0 0 0 1px #d2a105 inset; background:var(--hover) }
+.design-source img,.add-part img { flex:none; object-fit:contain; border-radius:6px; background:var(--stage) }
+.design-source span { display:grid; gap:5px; font-size:13px }
+.design-source small { color:var(--muted) }
+
+/* Circuit canvas and contact inspector */
+#bench { margin-block:15px }
+.bench-bar { margin-bottom:12px }
+.bench-name { flex:1; min-width:150px; padding-left:6px }
+.bench-name h2 { font:700 clamp(18px,1.65vw,24px)/1.3 system-ui; letter-spacing:-.6px }
+.bench-name small:not([data-error]) { color:var(--muted) }
+#bench .btn { font-size:13px; min-height:34px; height:auto; padding:7px 11px }
+.bench-layout { height:clamp(555px,calc(100dvh - 235px),1250px); display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(315px,25vw,390px); gap:12px }
+.board-pane,.inspector { display:grid; min-width:0; min-height:0; border:1px solid var(--border);
+  background:var(--surface); border-radius:13px; overflow:hidden; grid-template-rows:auto minmax(0,1fr) auto }
+.board-tools { padding:10px; border-bottom:1px solid var(--line) }
+#state-label { display:flex; align-items:center; max-width:230px }
+#state-label select { width:auto; height:34px }
+.zoom-buttons { margin-left:auto; gap:4px }
+.zoom-buttons .btn { min-width:34px }
+.board-surface { position:relative; min-height:0; isolation:isolate; overflow:hidden; background:radial-gradient(var(--border) 1px,transparent 1.3px) center / 20px 20px var(--stage) }
+#circuit-board { position:absolute; inset:0; touch-action:none; cursor:grab; user-select:none }
+#circuit-board:active { cursor:grabbing }
+#circuit-board text,.circuit-preview text { stroke:none; font-weight:600 }
+.part-body { cursor:move }
+.contact,.patch-wire { cursor:pointer }
+.patch-wire { fill:none; stroke-linecap:round }
+.patch-wire:hover path:first-child { stroke:#ffcf24; stroke-width:9px }
+.contact:hover .terminal { fill:#ffcf24; stroke:#8a6500; stroke-width:3px }
+#board-hint { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); pointer-events:none;
+  padding:8px 13px; border:1px solid var(--border); border-radius:9px; background:var(--overlay);
+  width:max-content; max-width:94%; text-align:center; font-size:13px; overflow-wrap:anywhere }
+.board-footer,.bench-note { color:var(--secondary); font-size:12px; line-height:1.55 }
+.board-footer { padding:8px 13px; border-top:1px solid var(--line); font-family:var(--mono) }
+.bench-note { margin:12px 0 16px }
+#bench a { text-decoration:underline; color:inherit }
+.inspector { grid-template-rows:auto minmax(0,1fr) }
+.inspector .design-tabs { margin:10px }
+#bench .design-tabs .btn { padding:5px; font-size:12px }
+#inspect-body { overflow:auto; padding:4px 14px 18px; position:relative; scrollbar-gutter:stable }
+.inspector :is(p,label),#bench #part-group { margin:0 0 10px }
+.inspector p,.inspector strong,.inspector a { font-size:13px; line-height:1.5; overflow-wrap:anywhere }
+.inspector p:not(.design-problem) { color:var(--secondary) }
+.inspector h3 { font-size:15px; margin:14px 0 8px; overflow-wrap:anywhere }
+.inspector h3:first-child { margin-top:3px }
+#electronics { height:clamp(195px,31vh,400px); overflow:auto; border:1px solid var(--line); border-radius:9px; margin-bottom:14px }
+#electronics p { padding:12px }
+.add-part,.wire-entry { width:100%; font-size:13px; line-height:1.4; border-radius:4px; border-bottom:1px solid var(--line) }
+.add-part strong { margin-left:auto; font-size:19px; color:var(--secondary) }
+.add-part span { flex:1 }
+#component-detail,#net:not(:empty),#link-detail:not(:empty) { padding:11px; border-radius:8px; background:var(--page); margin-block:12px; overflow-wrap:anywhere }
+#link-detail .btn { margin:2px 6px 6px 0 }
+#component-detail form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-block:10px }
+#component-detail form :is(label:first-child, .bench-buttons) { grid-column:1/-1 }
+.wire-entry { font:12px/1.5 var(--mono); border-left:4px solid transparent; margin-top:4px }
+.wire-entry[aria-pressed=true] { background:var(--badge) }
+#wire-colors { display:flex; gap:11px; justify-content:center; margin:16px 0 }
+.swatch { height:23px; width:23px; border-radius:50%; border:1px solid #ffffff99 }
+.swatch[aria-pressed=true] { outline:2px solid var(--ink); outline-offset:2px }
+@media (max-width:900px) {
+  .bench-layout { grid-template-columns:minmax(0,1fr); height:auto }
+  .board-pane { height:clamp(390px,63dvh,680px) }
+  .inspector { max-height:68dvh }
+  .bench-buttons { gap:5px }
+  .board-footer span+span { display:none }
+}
+@media (max-width:560px) {
+  .sources { grid-template-columns:minmax(0,1fr) }
+  .design-page .filters { gap:6px }
+  #sort-designs { width:130px; font-size:12px; padding:0 5px }
+  .design-tabs .btn { font-size:12px; padding:4px }
+  .source-filters { flex-wrap:wrap }
+  #new-design .source-filters select { max-width:100% }
+  #bench .btn { padding:6px 8px; font-size:12px }
+  .board-tools { gap:6px; padding:8px }
+  .zoom-buttons { gap:2px }
+  #board-hint { font-size:11px; padding:6px 8px }
+  .bench-bar { gap:10px }
+}

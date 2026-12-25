@@ -1,0 +1,70 @@
+<div class="workspace-shell" id="code-studio" data-explorer-open="true">
+  <div class="tools">
+    <div class="heading"><h1 id="studio-title">Code Studio</h1><span id="count" hidden></span></div>
+    <div class="filters" role="group" aria-label="File actions">
+      <button class="btn primary" type="button" id="studio-new-file" title="Create a file in /">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New file
+      </button>
+      <button class="btn" type="button" id="studio-new-folder" title="Create a folder in /">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l3 3h8v12H3Z M12 11v6m-3-3h6"/></svg>New folder
+      </button>
+    </div>
+    <p class="library-intro">Drafts are kept in this browser. Use Save to update the file in your workspace.</p>
+  </div>
+  <noscript>Enable JavaScript and browser storage to use this workspace.</noscript>
+  <div class="workspace-desk">
+    <aside class="surface workspace-pane" id="studio-explorer" aria-labelledby="studio-files-title">
+      <h2 class="workspace-bar" id="studio-files-title">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l3 3h8v12H3zM3 10h18"/></svg>Files
+      </h2>
+      <div id="studio-tree-scroll" class="file-tree" role="region" aria-label="Files and folders" tabindex="0" aria-haspopup="menu">
+        <p id="studio-tree-empty">Loading files…</p>
+        <ul id="studio-tree" aria-label="Workspace files"></ul>
+      </div>
+    </aside>
+    <section class="surface workspace-pane" id="studio-workbench" aria-label="Editor">
+      <div id="studio-tabbar" class="workspace-bar">
+        <button id="studio-toggle" type="button" aria-expanded="true" aria-controls="studio-explorer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/></svg>Files
+        </button>
+        <div id="studio-tabs" role="tablist" aria-label="Open files"></div>
+        <div id="studio-save-group" hidden>
+          <span id="studio-save-status" role="status"></span>
+          <button type="button" class="btn primary" id="studio-save" aria-label="Save file" title="Save (Ctrl+S / Command+S)" aria-keyshortcuts="Control+S Meta+S">Save</button>
+        </div>
+      </div>
+      <div id="studio-panel" role="tabpanel" hidden>
+        <div id="studio-filebar">
+          <span id="studio-path"></span>
+          <span class="file-mode" id="studio-language"></span>
+          <button class="btn" id="studio-save-copy" type="button">Save a copy</button>
+        </div>
+        <div id="studio-editor"></div>
+      </div>
+      <div class="panel workspace-empty" id="studio-empty">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+        <h2>Open a file or start a sketch</h2>
+        <p>Select a file in the tree or create a new <code>.ino</code> file. Use the folder menu to create files inside a folder.</p>
+        <p class="save-hint">Save with <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>S</kbd></p>
+      </div>
+      <div id="studio-notices">
+        <p id="studio-message" data-vfs-open-status role="status" hidden></p>
+        <button class="btn" type="button" id="studio-review-drafts" aria-haspopup="dialog" hidden>Review other drafts</button>
+      </div>
+    </section>
+  </div>
+</div>
+<dialog class="library-dialog" id="studio-drafts" aria-labelledby="studio-drafts-title">
+  <h2 id="studio-drafts-title">Other drafts</h2>
+  <p id="studio-drafts-path"></p>
+  <p>Copy any text you want to keep into the editor. Discarding a draft removes that recovery copy from this workspace.</p>
+  <div id="studio-draft-list"></div>
+  <form method="dialog" class="workspace-actions"><button class="btn primary" autofocus>Back to editor</button></form>
+</dialog>
+<div id="studio-context" class="surface" role="menu" aria-label="File actions" hidden>
+  <button type="button" role="menuitem" data-command="new-file" hidden>New file</button>
+  <button type="button" role="menuitem" data-command="new-folder" hidden>New folder</button>
+  <button type="button" role="menuitem" data-command="download">Download</button>
+  <button type="button" role="menuitem" data-command="rename">Rename</button>
+  <button type="button" role="menuitem" data-command="delete">Delete</button>
+</div>

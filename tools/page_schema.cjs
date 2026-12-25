@@ -94,7 +94,7 @@ function createSchema({origin,home,docs,entries,breadcrumbs,sections,collections
     if (sources.length) article.citation = sources.map(([name,url])=>({'@type':'CreativeWork',name,url}));
   }
 
-  return function schema({path:dir,title,description,picture,crumbs=[],item,files,items,instructions,privacy,pinout}) {
+  return function schema({path:dir,title,description,picture,crumbs=[],item,files,items,instructions,privacy,pinout,webApp}) {
     const url = absolute(dir);
     const page = {'@context':context,'@type':items?'CollectionPage':'WebPage','@id':url+'#webpage',
       name:title,url,description,inLanguage:'en',isPartOf:dir===home ? site : ref(site['@id'])};
@@ -113,6 +113,8 @@ function createSchema({origin,home,docs,entries,breadcrumbs,sections,collections
         page.primaryImageOfPage = imageObject(page.image,name+' in 3D','Angled view of the '+view+'.');
       }
     }
+    if (webApp) page.mainEntity = {'@type':'WebApplication','@id':url+'#app',name:title,
+      applicationCategory:'DesignApplication',browserRequirements:'JavaScript and IndexedDB',url,description};
     if (item) object(page,{item,files});
     if (pinout) {
       const {id,headline,diagram,tables,sources} = pinout;

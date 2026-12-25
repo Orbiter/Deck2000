@@ -2,6 +2,21 @@
 
 const DeckEditor = (() => {
   const sessions = new Map();
+  const lib = typeof document!=='undefined' && document.currentScript?.src;
+  let storage;
+  async function modelStorage() {
+    for (const file of ['workspace/vfs.js','design-store.js']) {
+      if (file==='workspace/vfs.js' ? typeof VirtualFileSystem!=='undefined' : typeof DeckDesignStore!=='undefined') continue;
+      await new Promise((resolve,reject)=>{
+        const script = document.createElement('script');
+        script.src = new URL(file,lib);
+        script.onload = resolve;
+        script.onerror = () => reject(Error('Could not load local storage.'));
+        document.head.append(script);
+      });
+    }
+    return DeckDesignStore.open(await VirtualFileSystem.open(),'models',DeckCatalog.validatePersonalModel);
+  }
 
   // Update auto-generated names in the parsed draft while preserving custom IDs.
   function migrateHelpers(saved, assembly) {
@@ -101,7 +116,8 @@ const DeckEditor = (() => {
     const key = 'deck2000.draft.v1.' + draftId + revision;
     let data = structuredClone(source);
     let status = 'Original · edits stay in this browser';
-    try {
+    if (assembly.persistence) status = 'Saved in this browser';
+    else try {
       const saved = JSON.parse(localStorage.getItem(key));
       if (canRestore(saved,assembly)) {
         data.instances = saved.instances;
@@ -116,6 +132,10 @@ const DeckEditor = (() => {
     let current = {data, selection:[data.instances[0].id]};
     const undo = [], redo = [];
     function save() {
+      if (assembly.persistence) {
+        assembly.persistence.save(current.data);
+        return;
+      }
       try {
         localStorage.setItem(key,JSON.stringify(current.data));
         status = 'Draft saved in this browser';
@@ -140,7 +160,7 @@ const DeckEditor = (() => {
 
     const session = {
       get data() { return current.data; },
-      get status() { return status; },
+      get status() { return assembly.persistence?.status || status; },
       get selection() { return current.selection; },
       get selected() { return current.data.instances.find(item => item.id === current.selection.at(-1)); },
       get rotation() { return current.selection.length>1 ? [0,0,0] : this.selected?.rotation; },
@@ -373,6 +393,33 @@ const DeckEditor = (() => {
     el.classList.add('editing');
     el.append(ui);
     find('h2').textContent = item.name;
+    const state = find('.save-state');
+    const copy = document.createElement('button');
+    copy.className = 'btn primary';
+    copy.textContent = assembly.persistence ? 'Save a copy' : 'Save to My Designs';
+    button('download').before(copy);
+    button('download').classList.remove('primary');
+    if (assembly.persistence) {
+      button('reset').title = 'Restore the version opened at the start of this edit';
+      button('reset').textContent = 'Revert edits';
+      assembly.persistence.statusNode = state;
+    }
+    copy.onclick = async () => {
+      const name = window.prompt('Name the new model',draft.data.name+' copy');
+      if (!name) return;
+      copy.disabled = true;
+      try {
+        let entry;
+        if (assembly.persistence) entry = await assembly.persistence.copy(name);
+        else {
+          storage ??= modelStorage().catch(error=>{ storage = null; throw error; });
+          entry = await (await storage).create(name,{source:assembly.model.id,model:draft.data});
+        }
+        location.assign(new URL('../user_models.html?edit='+entry.data.id,lib));
+      } catch (error) {
+        state.textContent = 'Copy failed · '+error.message;
+      } finally { copy.disabled = false; }
+    };
 
     let activeId;
     function refresh() {

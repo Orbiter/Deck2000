@@ -1,0 +1,1956 @@
+{
+  "version": 1,
+  "id": "robot-duo",
+  "scope": "assembly",
+  "instances": [
+    {
+      "id": "pico",
+      "definition": "electronics_raspberry_pi_pico2",
+      "modelInstance": "pico"
+    },
+    {
+      "id": "imu",
+      "definition": "electronics_mpu6050_gy521_compact",
+      "modelInstance": "imu"
+    },
+    {
+      "id": "range",
+      "definition": "electronics_vl53l0x",
+      "modelInstance": "range"
+    },
+    {
+      "id": "usb",
+      "definition": "usb"
+    },
+    {
+      "id": "breadboard",
+      "definition": "electronics_mb102_breadboard",
+      "modelInstance": "breadboard"
+    },
+    {
+      "id": "pico-front",
+      "definition": "electronics_header_1x20",
+      "modelInstance": "pico-front"
+    },
+    {
+      "id": "pico-rear",
+      "definition": "electronics_header_1x20",
+      "modelInstance": "pico-rear"
+    },
+    {
+      "id": "imu-header",
+      "definition": "electronics_header_1x8",
+      "modelInstance": "imu-header"
+    },
+    {
+      "id": "servo-supply",
+      "definition": "power",
+      "parameters": {
+        "voltageV": 4.8
+      }
+    },
+    {
+      "id": "servo-main-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "left-upper-motor",
+      "definition": "motor_sg90",
+      "modelInstance": "left-upper-motor"
+    },
+    {
+      "id": "left-upper-motor-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "left-lower-motor",
+      "definition": "motor_sg90",
+      "modelInstance": "left-lower-motor"
+    },
+    {
+      "id": "left-lower-motor-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "left-roll",
+      "definition": "motor_sg90",
+      "modelInstance": "left-roll"
+    },
+    {
+      "id": "left-roll-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "right-upper-motor",
+      "definition": "motor_sg90",
+      "modelInstance": "right-upper-motor"
+    },
+    {
+      "id": "right-upper-motor-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "right-lower-motor",
+      "definition": "motor_sg90",
+      "modelInstance": "right-lower-motor"
+    },
+    {
+      "id": "right-lower-motor-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "right-roll",
+      "definition": "motor_sg90",
+      "modelInstance": "right-roll"
+    },
+    {
+      "id": "right-roll-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "battery",
+      "definition": "electronics_18650_battery_shield_v3",
+      "modelInstance": "battery",
+      "disconnectedIn": [
+        "run"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "w1",
+      "a": [
+        "usb",
+        "usb"
+      ],
+      "b": [
+        "pico",
+        "usb"
+      ],
+      "kind": "cable"
+    },
+    {
+      "id": "w2",
+      "a": [
+        "pico",
+        "1"
+      ],
+      "b": [
+        "breadboard",
+        "C1"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "1"
+      ]
+    },
+    {
+      "id": "w3",
+      "a": [
+        "pico",
+        "40"
+      ],
+      "b": [
+        "breadboard",
+        "H1"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "1"
+      ]
+    },
+    {
+      "id": "w4",
+      "a": [
+        "pico",
+        "2"
+      ],
+      "b": [
+        "breadboard",
+        "C2"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "2"
+      ]
+    },
+    {
+      "id": "w5",
+      "a": [
+        "pico",
+        "39"
+      ],
+      "b": [
+        "breadboard",
+        "H2"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "2"
+      ]
+    },
+    {
+      "id": "w6",
+      "a": [
+        "pico",
+        "3"
+      ],
+      "b": [
+        "breadboard",
+        "C3"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "3"
+      ]
+    },
+    {
+      "id": "w7",
+      "a": [
+        "pico",
+        "38"
+      ],
+      "b": [
+        "breadboard",
+        "H3"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "3"
+      ]
+    },
+    {
+      "id": "w8",
+      "a": [
+        "pico",
+        "4"
+      ],
+      "b": [
+        "breadboard",
+        "C4"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "4"
+      ]
+    },
+    {
+      "id": "w9",
+      "a": [
+        "pico",
+        "37"
+      ],
+      "b": [
+        "breadboard",
+        "H4"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "4"
+      ]
+    },
+    {
+      "id": "w10",
+      "a": [
+        "pico",
+        "5"
+      ],
+      "b": [
+        "breadboard",
+        "C5"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "5"
+      ]
+    },
+    {
+      "id": "w11",
+      "a": [
+        "pico",
+        "36"
+      ],
+      "b": [
+        "breadboard",
+        "H5"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "5"
+      ]
+    },
+    {
+      "id": "w12",
+      "a": [
+        "pico",
+        "6"
+      ],
+      "b": [
+        "breadboard",
+        "C6"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "6"
+      ]
+    },
+    {
+      "id": "w13",
+      "a": [
+        "pico",
+        "35"
+      ],
+      "b": [
+        "breadboard",
+        "H6"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "6"
+      ]
+    },
+    {
+      "id": "w14",
+      "a": [
+        "pico",
+        "7"
+      ],
+      "b": [
+        "breadboard",
+        "C7"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "7"
+      ]
+    },
+    {
+      "id": "w15",
+      "a": [
+        "pico",
+        "34"
+      ],
+      "b": [
+        "breadboard",
+        "H7"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "7"
+      ]
+    },
+    {
+      "id": "w16",
+      "a": [
+        "pico",
+        "8"
+      ],
+      "b": [
+        "breadboard",
+        "C8"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "8"
+      ]
+    },
+    {
+      "id": "w17",
+      "a": [
+        "pico",
+        "33"
+      ],
+      "b": [
+        "breadboard",
+        "H8"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "8"
+      ]
+    },
+    {
+      "id": "w18",
+      "a": [
+        "pico",
+        "9"
+      ],
+      "b": [
+        "breadboard",
+        "C9"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "9"
+      ]
+    },
+    {
+      "id": "w19",
+      "a": [
+        "pico",
+        "32"
+      ],
+      "b": [
+        "breadboard",
+        "H9"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "9"
+      ]
+    },
+    {
+      "id": "w20",
+      "a": [
+        "pico",
+        "10"
+      ],
+      "b": [
+        "breadboard",
+        "C10"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "10"
+      ]
+    },
+    {
+      "id": "w21",
+      "a": [
+        "pico",
+        "31"
+      ],
+      "b": [
+        "breadboard",
+        "H10"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "10"
+      ]
+    },
+    {
+      "id": "w22",
+      "a": [
+        "pico",
+        "11"
+      ],
+      "b": [
+        "breadboard",
+        "C11"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "11"
+      ]
+    },
+    {
+      "id": "w23",
+      "a": [
+        "pico",
+        "30"
+      ],
+      "b": [
+        "breadboard",
+        "H11"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "11"
+      ]
+    },
+    {
+      "id": "w24",
+      "a": [
+        "pico",
+        "12"
+      ],
+      "b": [
+        "breadboard",
+        "C12"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "12"
+      ]
+    },
+    {
+      "id": "w25",
+      "a": [
+        "pico",
+        "29"
+      ],
+      "b": [
+        "breadboard",
+        "H12"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "12"
+      ]
+    },
+    {
+      "id": "w26",
+      "a": [
+        "pico",
+        "13"
+      ],
+      "b": [
+        "breadboard",
+        "C13"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "13"
+      ]
+    },
+    {
+      "id": "w27",
+      "a": [
+        "pico",
+        "28"
+      ],
+      "b": [
+        "breadboard",
+        "H13"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "13"
+      ]
+    },
+    {
+      "id": "w28",
+      "a": [
+        "pico",
+        "14"
+      ],
+      "b": [
+        "breadboard",
+        "C14"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "14"
+      ]
+    },
+    {
+      "id": "w29",
+      "a": [
+        "pico",
+        "27"
+      ],
+      "b": [
+        "breadboard",
+        "H14"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "14"
+      ]
+    },
+    {
+      "id": "w30",
+      "a": [
+        "pico",
+        "15"
+      ],
+      "b": [
+        "breadboard",
+        "C15"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "15"
+      ]
+    },
+    {
+      "id": "w31",
+      "a": [
+        "pico",
+        "26"
+      ],
+      "b": [
+        "breadboard",
+        "H15"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "15"
+      ]
+    },
+    {
+      "id": "w32",
+      "a": [
+        "pico",
+        "16"
+      ],
+      "b": [
+        "breadboard",
+        "C16"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "16"
+      ]
+    },
+    {
+      "id": "w33",
+      "a": [
+        "pico",
+        "25"
+      ],
+      "b": [
+        "breadboard",
+        "H16"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "16"
+      ]
+    },
+    {
+      "id": "w34",
+      "a": [
+        "pico",
+        "17"
+      ],
+      "b": [
+        "breadboard",
+        "C17"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "17"
+      ]
+    },
+    {
+      "id": "w35",
+      "a": [
+        "pico",
+        "24"
+      ],
+      "b": [
+        "breadboard",
+        "H17"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "17"
+      ]
+    },
+    {
+      "id": "w36",
+      "a": [
+        "pico",
+        "18"
+      ],
+      "b": [
+        "breadboard",
+        "C18"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "18"
+      ]
+    },
+    {
+      "id": "w37",
+      "a": [
+        "pico",
+        "23"
+      ],
+      "b": [
+        "breadboard",
+        "H18"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "18"
+      ]
+    },
+    {
+      "id": "w38",
+      "a": [
+        "pico",
+        "19"
+      ],
+      "b": [
+        "breadboard",
+        "C19"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "19"
+      ]
+    },
+    {
+      "id": "w39",
+      "a": [
+        "pico",
+        "22"
+      ],
+      "b": [
+        "breadboard",
+        "H19"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "19"
+      ]
+    },
+    {
+      "id": "w40",
+      "a": [
+        "pico",
+        "20"
+      ],
+      "b": [
+        "breadboard",
+        "C20"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-front",
+        "20"
+      ]
+    },
+    {
+      "id": "w41",
+      "a": [
+        "pico",
+        "21"
+      ],
+      "b": [
+        "breadboard",
+        "H20"
+      ],
+      "kind": "seat",
+      "through": [
+        "pico-rear",
+        "20"
+      ]
+    },
+    {
+      "id": "w42",
+      "a": [
+        "imu",
+        "8"
+      ],
+      "b": [
+        "breadboard",
+        "F22"
+      ],
+      "kind": "seat",
+      "through": [
+        "imu-header",
+        "1"
+      ]
+    },
+    {
+      "id": "w43",
+      "a": [
+        "imu",
+        "7"
+      ],
+      "b": [
+        "breadboard",
+        "F23"
+      ],
+      "kind": "seat",
+      "through": [
+        "imu-header",
+        "2"
+      ]
+    },
+    {
+      "id": "w44",
+      "a": [
+        "imu",
+        "6"
+      ],
+      "b": [
+        "breadboard",
+        "F24"
+      ],
+      "kind": "seat",
+      "through": [
+        "imu-header",
+        "3"
+      ]
+    },
+    {
+      "id": "w45",
+      "a": [
+        "imu",
+        "5"
+      ],
+      "b": [
+        "breadboard",
+        "F25"
+      ],
+      "kind": "seat",
+      "through": [
+        "imu-header",
+        "4"
+      ]
+    },
+    {
+      "id": "w46",
+      "a": [
+        "imu",
+        "4"
+      ],
+      "b": [
+        "breadboard",
+        "F26"
+      ],
+      "kind": "seat",
+      "through": [
+        "imu-header",
+        "5"
+      ]
+    },
+    {
+      "id": "w47",
+      "a": [
+        "imu",
+        "3"
+      ],
+      "b": [
+        "breadboard",
+        "F27"
+      ],
+      "kind": "seat",
+      "through": [
+        "imu-header",
+        "6"
+      ]
+    },
+    {
+      "id": "w48",
+      "a": [
+        "imu",
+        "2"
+      ],
+      "b": [
+        "breadboard",
+        "F28"
+      ],
+      "kind": "seat",
+      "through": [
+        "imu-header",
+        "7"
+      ]
+    },
+    {
+      "id": "w49",
+      "a": [
+        "imu",
+        "1"
+      ],
+      "b": [
+        "breadboard",
+        "F29"
+      ],
+      "kind": "seat",
+      "through": [
+        "imu-header",
+        "8"
+      ]
+    },
+    {
+      "id": "w50",
+      "a": [
+        "breadboard",
+        "A6"
+      ],
+      "b": [
+        "breadboard",
+        "J26"
+      ],
+      "kind": "jumper"
+    },
+    {
+      "id": "w51",
+      "a": [
+        "breadboard",
+        "A7"
+      ],
+      "b": [
+        "breadboard",
+        "J27"
+      ],
+      "kind": "jumper"
+    },
+    {
+      "id": "w52",
+      "a": [
+        "breadboard",
+        "J1"
+      ],
+      "b": [
+        "breadboard",
+        "J29"
+      ],
+      "kind": "jumper"
+    },
+    {
+      "id": "w53",
+      "a": [
+        "breadboard",
+        "A8"
+      ],
+      "b": [
+        "breadboard",
+        "L-1"
+      ],
+      "kind": "jumper"
+    },
+    {
+      "id": "w54",
+      "a": [
+        "breadboard",
+        "J28"
+      ],
+      "b": [
+        "breadboard",
+        "L-2"
+      ],
+      "kind": "jumper"
+    },
+    {
+      "id": "w55",
+      "a": [
+        "breadboard",
+        "J23"
+      ],
+      "b": [
+        "breadboard",
+        "L-3"
+      ],
+      "kind": "jumper"
+    },
+    {
+      "id": "w56",
+      "a": [
+        "breadboard",
+        "J5"
+      ],
+      "b": [
+        "breadboard",
+        "L+1"
+      ],
+      "kind": "jumper"
+    },
+    {
+      "id": "w57",
+      "a": [
+        "breadboard",
+        "L-1"
+      ],
+      "b": [
+        "breadboard",
+        "L-2"
+      ],
+      "kind": "rail"
+    },
+    {
+      "id": "w58",
+      "a": [
+        "breadboard",
+        "L-2"
+      ],
+      "b": [
+        "breadboard",
+        "L-3"
+      ],
+      "kind": "rail"
+    },
+    {
+      "id": "w59",
+      "a": [
+        "breadboard",
+        "L-3"
+      ],
+      "b": [
+        "breadboard",
+        "L-4"
+      ],
+      "kind": "rail"
+    },
+    {
+      "id": "w60",
+      "a": [
+        "breadboard",
+        "L+1"
+      ],
+      "b": [
+        "breadboard",
+        "L+2"
+      ],
+      "kind": "rail"
+    },
+    {
+      "id": "w61",
+      "a": [
+        "breadboard",
+        "L+2"
+      ],
+      "b": [
+        "range",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w62",
+      "a": [
+        "breadboard",
+        "L-4"
+      ],
+      "b": [
+        "range",
+        "2"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w63",
+      "a": [
+        "breadboard",
+        "I27"
+      ],
+      "b": [
+        "range",
+        "3"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w64",
+      "a": [
+        "breadboard",
+        "I26"
+      ],
+      "b": [
+        "range",
+        "4"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w65",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "breadboard",
+        "B8"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w66",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "servo-main-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w67",
+      "a": [
+        "breadboard",
+        "A9"
+      ],
+      "b": [
+        "left-upper-motor",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w68",
+      "a": [
+        "servo-main-fuse",
+        "2"
+      ],
+      "b": [
+        "left-upper-motor-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w69",
+      "a": [
+        "left-upper-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "left-upper-motor",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w70",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "left-upper-motor",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w71",
+      "a": [
+        "breadboard",
+        "A10"
+      ],
+      "b": [
+        "left-lower-motor",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w72",
+      "a": [
+        "servo-main-fuse",
+        "2"
+      ],
+      "b": [
+        "left-lower-motor-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w73",
+      "a": [
+        "left-lower-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "left-lower-motor",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w74",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "left-lower-motor",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w75",
+      "a": [
+        "breadboard",
+        "A11"
+      ],
+      "b": [
+        "left-roll",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w76",
+      "a": [
+        "servo-main-fuse",
+        "2"
+      ],
+      "b": [
+        "left-roll-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w77",
+      "a": [
+        "left-roll-fuse",
+        "2"
+      ],
+      "b": [
+        "left-roll",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w78",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "left-roll",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w79",
+      "a": [
+        "breadboard",
+        "A12"
+      ],
+      "b": [
+        "right-upper-motor",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w80",
+      "a": [
+        "servo-main-fuse",
+        "2"
+      ],
+      "b": [
+        "right-upper-motor-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w81",
+      "a": [
+        "right-upper-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "right-upper-motor",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w82",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "right-upper-motor",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w83",
+      "a": [
+        "breadboard",
+        "A14"
+      ],
+      "b": [
+        "right-lower-motor",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w84",
+      "a": [
+        "servo-main-fuse",
+        "2"
+      ],
+      "b": [
+        "right-lower-motor-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w85",
+      "a": [
+        "right-lower-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "right-lower-motor",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w86",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "right-lower-motor",
+        "GND"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w87",
+      "a": [
+        "breadboard",
+        "A15"
+      ],
+      "b": [
+        "right-roll",
+        "PWM"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w88",
+      "a": [
+        "servo-main-fuse",
+        "2"
+      ],
+      "b": [
+        "right-roll-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w89",
+      "a": [
+        "right-roll-fuse",
+        "2"
+      ],
+      "b": [
+        "right-roll",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w90",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "right-roll",
+        "GND"
+      ],
+      "kind": "wire"
+    }
+  ],
+  "states": [
+    "run"
+  ],
+  "buses": [
+    {
+      "kind": "i2c",
+      "peripheral": "I2C0",
+      "frequencyHz": 100000,
+      "lines": [
+        {
+          "role": "SDA",
+          "contacts": [
+            [
+              "pico",
+              "6"
+            ],
+            [
+              "imu",
+              "4"
+            ],
+            [
+              "range",
+              "4"
+            ]
+          ]
+        },
+        {
+          "role": "SCL",
+          "contacts": [
+            [
+              "pico",
+              "7"
+            ],
+            [
+              "imu",
+              "3"
+            ],
+            [
+              "range",
+              "3"
+            ]
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "instance": "imu",
+          "address7": 104
+        },
+        {
+          "instance": "range",
+          "address7": 41
+        }
+      ]
+    },
+    {
+      "kind": "pwm",
+      "frequencyHz": 50,
+      "lines": [
+        {
+          "role": "left-upper-motor",
+          "contacts": [
+            [
+              "pico",
+              "9"
+            ],
+            [
+              "left-upper-motor",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "left-lower-motor",
+          "contacts": [
+            [
+              "pico",
+              "10"
+            ],
+            [
+              "left-lower-motor",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "left-roll",
+          "contacts": [
+            [
+              "pico",
+              "11"
+            ],
+            [
+              "left-roll",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "right-upper-motor",
+          "contacts": [
+            [
+              "pico",
+              "12"
+            ],
+            [
+              "right-upper-motor",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "right-lower-motor",
+          "contacts": [
+            [
+              "pico",
+              "14"
+            ],
+            [
+              "right-lower-motor",
+              "PWM"
+            ]
+          ]
+        },
+        {
+          "role": "right-roll",
+          "contacts": [
+            [
+              "pico",
+              "15"
+            ],
+            [
+              "right-roll",
+              "PWM"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "open": [
+    [
+      "imu",
+      "5"
+    ],
+    [
+      "imu",
+      "6"
+    ],
+    [
+      "imu",
+      "8"
+    ],
+    [
+      "range",
+      "5"
+    ],
+    [
+      "range",
+      "6"
+    ]
+  ],
+  "requirements": [
+    {
+      "kind": "join",
+      "a": [
+        "imu",
+        "7"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "imu",
+        "1"
+      ],
+      "b": [
+        "pico",
+        "40"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "imu",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "range",
+        "1"
+      ],
+      "b": [
+        "pico",
+        "36"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "range",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "pico",
+        "36"
+      ],
+      "b": [
+        "pico",
+        "40"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "pico",
+        "36"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "pico",
+        "40"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "servo-supply",
+        "+"
+      ],
+      "b": [
+        "pico",
+        "36"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "left-upper-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "left-upper-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "36"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "left-upper-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "left-upper-motor",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "left-upper-motor",
+        "GND"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "left-lower-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "left-lower-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "36"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "left-lower-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "left-lower-motor",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "left-lower-motor",
+        "GND"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "left-roll-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "left-roll-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "36"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "left-roll-fuse",
+        "2"
+      ],
+      "b": [
+        "left-roll",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "left-roll",
+        "GND"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "right-upper-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "right-upper-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "36"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "right-upper-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "right-upper-motor",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "right-upper-motor",
+        "GND"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "right-lower-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "right-lower-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "36"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "right-lower-motor-fuse",
+        "2"
+      ],
+      "b": [
+        "right-lower-motor",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "right-lower-motor",
+        "GND"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "right-roll-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "8"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "right-roll-fuse",
+        "2"
+      ],
+      "b": [
+        "pico",
+        "36"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "right-roll-fuse",
+        "2"
+      ],
+      "b": [
+        "right-roll",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "servo-supply",
+        "−"
+      ],
+      "b": [
+        "right-roll",
+        "GND"
+      ]
+    }
+  ],
+  "limitations": [
+    "Reference only. Verify revision, ratings, protection and operating conditions before use.",
+    "Connector internals, fuses, cable ratings and actuator loads require bench review. No firmware or dynamics are executed.",
+    "Verify the regulated GY-521 carrier and both I²C pull-up voltages.",
+    "The reference lead uses B8 on the ground clip. Servo return leads go to the supply. Main and branch fuses represent separate terminals. Their ratings and continuity require review.",
+    "Servo branch protection, peak currents, signal thresholds and mechanical limits are unverified.",
+    "USB test configuration. The V3 holder is disconnected. Example left rail holes require a continuity check. The range sensor shares I²C but the walking loop uses only the IMU."
+  ],
+  "model": "robot-duo",
+  "program": {
+    "controller": "pico",
+    "file": "duo.py",
+    "environment": "micropython"
+  }
+}

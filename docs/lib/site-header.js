@@ -5,7 +5,8 @@
 const DeckHeader = (() => {
   const repository = 'https://github.com/Orbiter/Deck2000';
   const paths = {
-    models:'models.html', parts:'parts.html', construction:'construction.html',
+    models:'deck2000_models.html', parts:'deck2000_parts.html',
+    user_models:'user_models.html', user_circuits:'user_circuits.html', construction:'construction.html',
     electronics:'electronics.html', wiring:'wiring.html'
   };
 
@@ -31,6 +32,15 @@ const DeckHeader = (() => {
         </a>
         <a ${link("parts")}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>Parts
+        </a>
+      </div>
+      <div class="section-group" role="group" aria-labelledby="personal-label">
+        <span id="personal-label">My Designs</span>
+        <a ${link("user_models")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5ZM3 7v10l9 5V12m9-5v5M15 20l5-5 2 2-5 5h-2Z"/></svg>Models
+        </a>
+        <a ${link("user_circuits")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="7" cy="8" r="1.5"/><circle cx="17" cy="16" r="1.5"/><path d="M7 10v6h4l2-8h4v6"/></svg>Circuits
         </a>
       </div>
       <div class="section-group" role="group" aria-labelledby="components-label">

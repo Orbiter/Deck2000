@@ -149,12 +149,12 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
     circuit(1,[h.a,'AIN1'],[h.b,'AIN2'],...dual?[[h.c,'BIN1'],[h.d,'BIN2']]:[]);
     power(2,'VM','PGND');
     assert.equal(pages[2].left.name,six?'6 V DC':'12 V DC',key);
-    assert.equal(plan.blocks[1].left,pages[2].left.name+' supply',key);
+    assert.equal(plan.blocks[2].left,pages[2].left.name+' supply',key);
     circuit(3,['AO1',enc?'M1':'A+'],['AO2',enc?'M2':'A−'],...dual?[['BO1','B+'],['BO2','B−']]:[]);
     if(enc) {
       circuit(4,[h.v,'VCC'],[h.g,'GND'],[h.c,'A'],[h.d,'B']);
-      row(2,'AO1','6 · red M1'); row(2,'AO2','5 · black M2');
-      row(3,'3 · yellow A',h.c); row(3,'2 · white B',h.d);
+      row(3,'AO1','6 · red M1'); row(3,'AO2','5 · black M2');
+      row(4,'3 · yellow A',h.c); row(4,'2 · white B',h.d);
     }
     return;
   }
@@ -177,8 +177,8 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
           assert.equal(pin.label,label,key+' '+terminal);
           assert.equal(pin.y,320-40*j,key+' '+terminal);
         }
-        if (j<4) row(2,label+' '+terminal,other);
-        else row(1,other,label+' '+terminal);
+        if (j<4) row(3,label+' '+terminal,other);
+        else row(2,other,label+' '+terminal);
       }
     }
   }
@@ -191,8 +191,9 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
       const divider=pages.at(-2).left;
       assert.equal(divider.pins.ECHO.label,'330 Ω',key);
       assert.equal(divider.pins.GND.label,'470 Ω',key);
-      row(0,'ECHO → 330 Ω → junction',h.b);
-      row(1,h.b,'470 Ω → '+h.g);
+      row(pages.length-2,'330 Ω · high end','ECHO');
+      row(pages.length-2,'470 Ω · low end','GND');
+      row(pages.length-1,h.b,'Junction');
       assert.match(plan.steps.join(' '),/1% resistors/,key);
       const high=470*1.01, low=330*0.99;
       assert.ok(5.25*high/(high+low)<3.3,key);
@@ -264,7 +265,8 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
       circuit(1,['P+','VIN','Fuse'],['P−','GND in']);
     } else {
       if (dip) { circuit(0,['usb','usb']); power(1,'+','−'); }
-      power(dip?2:0,'VIN','GND in');
+      if (dip) circuit(2,['+','VIN','Fuse'],['−','GND in']);
+      else power(0,'VIN','GND in');
     }
     const meter=plan.holder?2:dip?3:1;
     power(meter,'VOUT','GND out');

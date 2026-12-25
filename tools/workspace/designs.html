@@ -1,0 +1,28 @@
+<div id="gallery" data-kind="{{kind}}">
+  <div class="tools">
+    <div class="heading"><h1 id="page-title">{{heading}}</h1><span id="count" aria-live="polite"></span></div>
+    <div class="filters">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" placeholder="Search my {{kind}}…" aria-label="Search my {{kind}}"></label>
+      <select id="sort-designs" aria-label="Sort designs"><option value="recent">Recently edited</option><option value="name">Name A–Z</option></select>
+    </div>
+    <p class="library-intro">{{intro}} Your {{kind}} are saved in this browser.</p>
+  </div>
+  <noscript>Enable JavaScript and browser storage to open your designs.</noscript>
+  <p id="design-error" role="alert" hidden></p>
+  <section id="list" aria-label="My {{kind}}"></section>
+</div>
+<dialog id="new-design" aria-labelledby="create-heading">
+  <form>
+    <div class="design-bar"><h2 id="create-heading"></h2><button type="button" class="btn" data-cancel>Cancel</button></div>
+    <label>Name<input name="title" maxlength="120" required autofocus autocomplete="off"></label>
+    <div class="design-tabs" role="group" aria-label="Starting point"></div>
+    <p class="start-description"></p>
+    <div class="source-filters">
+      <input type="search" placeholder="Find a starting point…" aria-label="Search starting points">
+      <select aria-label="Controller"></select>
+    </div>
+    <div class="sources"></div>
+    <p class="design-problem" role="alert" hidden></p>
+    <div class="design-bar"><span class="source-selection"></span><button class="btn primary" type="submit">Create</button></div>
+  </form>
+</dialog>

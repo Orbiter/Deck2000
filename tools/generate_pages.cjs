@@ -108,7 +108,7 @@ function prioritizeImages(file,html) {
 }
 
 function register(file,html) {
-  if (urls.has(file) || !/^(?:[a-z]+\/)?[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(file))
+  if (urls.has(file) || !/^(?:(?:[a-z]+\/)?[a-z0-9]+(?:-[a-z0-9]+)*|deck2000_models|deck2000_parts|user_models|user_circuits)\.html$/.test(file))
     throw Error('Duplicate or malformed URL '+file);
   urls.add(file);
   if (fs.existsSync(path.join(docs,file)) && !read(file).includes(generated))
@@ -178,13 +178,17 @@ function layout(page,key,content,cards) {
   const current = dir===menuPaths.wiring || dir.startsWith('wiring/') ? 'wiring' : key;
   let html = template.replace('#nav-{{current}}',menuPaths[current] ? '#nav-'+current : '');
   if (content) html = html.slice(0,html.indexOf('<main'))+
-    '<main class="reference" '+(page.viewer || '')+'>{{content}}</main>\n'+
+    (page.webApp ? '<main class="wrap '+page.webApp.className+'">' : '<main class="reference" '+(page.viewer || '')+'>')+
+    '{{content}}</main>\n'+
     (dir===identity.path ? '' : '<footer class="site-credit">'+credit(dir)+'</footer>\n')+
-    '<script src="lib/reference.js"></script>\n</body>\n</html>\n';
+    (page.webApp ? '' : '<script src="lib/reference.js"></script>\n')+'</body>\n</html>\n';
+  if (content && content.includes('class="circuit-panel"'))
+    html = html.replace('</head>','<link rel="stylesheet" href="lib/circuit.css">\n</head>');
   if (page.pinout || dir==='pinouts.html') {
     html = html.replace('</head>','<link rel="stylesheet" href="lib/pinout.css">\n<script defer src="lib/pinout-viewer.js"></script>\n</head>');
   }
-  html = html.replace('{{styles}}','<link rel="stylesheet" href="lib/'+(content?'reference':'editor')+'.css">')
+  const styles = page.webApp?.styles || [content?'reference':'editor'];
+  html = html.replace('{{styles}}',styles.map(name=>'<link rel="stylesheet" href="lib/'+name+'.css">').join('\n'))
     .replaceAll('{{current}}',current)
     .replaceAll(/(src|href)="(lib\/|models\/|components\/|parts\/|favicon|apple-touch)/g,'$1="'+base+'$2')
     .replace('{{metadata}}',()=>metadata(page));
@@ -510,6 +514,8 @@ const hosts = electronics.filter(item=>item.wiring.host);
 const devices = electronics.filter(item=>!item.wiring.host);
 const connections = new Map(electronics.map(item=>[item.id,[]]));
 const unsupported = new Map(electronics.map(item=>[item.id,[]]));
+const circuits = require('./circuits.cjs');
+const circuitPages = require('./circuit_pages.cjs')(output);
 const pairPages = new Map();
 const drawingPaths = new Map();
 function drawing(svg,label) {
@@ -525,10 +531,13 @@ function pair(host,device,input) {
   const h = host.wiring, d = device.wiring;
   const plan = d.connect(h,input);
   if (plan.reason) {
+    circuitPages.excluded.push({controller:host.id,device:device.id,option:input??null,reason:plan.reason});
     unsupported.get(device.id).push([host.id,plan.reason]);
     unsupported.get(host.id).push([device.id,plan.reason]);
     return;
   }
+  const compiled=circuits.compile(device.id,h,d,plan,input);
+  plan.blocks=compiled.blocks;
   // A loose holder is never a power source. Both references lead to the
   // same protected-pack guide, including its regulator source selector.
   const primary = plan.holder ? devices.find(item=>item.id==='electronics_d24v50f5') : device;
@@ -541,7 +550,8 @@ function pair(host,device,input) {
     !('-'+slug(component)+'-').includes('-'+slug(type)+'-');
   const name = controller+' to '+component+source+(addBus ? ' ('+type+')' : '');
   const dir = 'wiring/'+slug(name)+'.html';
-  const sheets = diagrams.build(device.id,h,d,plan);
+  const circuitId=circuitPages.register(compiled.doc,dir,entries[device.id].name);
+  const sheets = diagrams.views(h,plan,diagrams.project(h,compiled.sheets));
   const pictures = sheets.map((sheet,i,all)=>({
     path:drawing(diagrams.render(sheet,i,all.length),sheet.left.name+' '+sheet.right.name),
     label:sheet.label+' · '+sheet.left.name+' to '+sheet.right.name,note:sheet.note
@@ -556,11 +566,12 @@ function pair(host,device,input) {
     if (JSON.stringify([plan,pictures,primary.wiring.summary])!==JSON.stringify([previous.plan,previous.pictures,previous.device.wiring.summary]))
       throw Error('Distinct wiring plans share '+dir);
     previous.devices.push(device.id);
+    previous.circuitIds.push(circuitId);
     return;
   }
   const category = device.facetName || device.group;
   connections.get(host.id).push({path:dir,label:component+source,family:category});
-  pairPages.set(dir,{host,device:primary,devices:[device.id],input,plan,pictures,name,dir,
+  pairPages.set(dir,{circuitIds:[circuitId],host,device:primary,devices:[device.id],input,plan,pictures,name,dir,
     controller,component:component+source,category,type,bus:addBus ? type : ''});
 }
 
@@ -723,6 +734,7 @@ ${checks}
 <p id="power"><strong>${escape(h.name)} power</strong> · ${escape(power)}</p>
 ${passive?'':'<p>'+escape(h.summary)+'</p>'}
 <section><h2>Pin connections</h2>${tables}</section>
+${circuitPages.panel(guide.circuitIds)}
 <section id="setup"><h2>${setup}</h2><ol>${steps.map((step,i)=>'<li id="setup-step-'+(i+1)+'">'+escape(step)+'</li>').join('\n')}</ol>
 ${plan.example?'<h3 id="example-code">'+escape(plan.example.title)+'</h3><pre><code>'+escape(plan.example.code)+'</code></pre>':''}</section>
 ${troubleshooting?'<section id="troubleshooting"><h2>Troubleshooting</h2><p>'+escape(troubleshooting)+'</p></section>':''}
@@ -806,7 +818,9 @@ function buildGuides() {
       .replace('<nav>',()=>'<nav>'+link(file,path,'Model details')+' ')
       .replace('</html>',()=>'<footer>'+credit(file)+'</footer>\n</html>');
     page.instructions = buildInstructions(id,name,html,origin+'/'+file);
-    register(file,html.replace('{{metadata}}',()=>metadata(page)));
+    const panel = circuitPages.model(id,file,name);
+    register(file,html.replace('{{metadata}}',()=>metadata(page)+'\n<link rel="stylesheet" href="../lib/circuit.css">')
+      .replace('<footer>',()=>panel+'<footer>'));
     items.push({name,path:file});
     cards.push(`<section><h2>${link(dir,file,name)}</h2><p>${escape(description)}</p>
 ${link(dir,file,'Build guide',' class="btn primary"')} ${link(dir,path,'Parts list and 3D model',' class="btn"')}</section>`);
@@ -832,6 +846,25 @@ publishCollections();
 for (const data of pairPages.values()) wiringGuide(data);
 wiringIndex();
 buildGuides();
+circuitPages.write();
+// Render the standard header without an active menu item. These tools have
+// no incoming links, public catalog entries, sharing images or sitemap URLs.
+for (const [file,tool,name,description] of [
+  ['explorer.html','explorer','File explorer','Manage, preview and back up the files saved in this browser.'],
+  ['ide.html','code-studio','Code Studio','Edit local files and Arduino sketches in the browser and recover saved drafts.']
+]) {
+  const title = name+' | Deck2000';
+  const page = {path:file,title,description,noindex:true,
+    social:{'og:type':'website','og:site_name':'Deck2000','og:title':title,'og:description':description,
+      'og:url':origin+'/'+file,'twitter:card':'summary','twitter:title':title,'twitter:description':description},
+    webApp:{className:'workspace',styles:['workspace/workspace','workspace/vfs-editor','workspace/'+tool]}};
+  const scripts = ['script-loader','vfs','vfs-browser','vfs-editor',
+    ...(tool==='code-studio'?['studio-workspace','studio-state']:[]),tool];
+  const content = read('../tools/workspace/'+file)+scripts.map(script=>
+    '<script defer src="lib/workspace/'+script+'.js"'+(script==='vfs'?' data-vfs-workspace':'')+'></script>').join('\n');
+  const html = layout(page,'',content);
+  output.set(file,html.replace('<!doctype html>', '<!doctype html>\n'+generated).replace('<html lang="en">',htmlRoot));
+}
 impressum();
 for (const [key,library] of Object.entries(catalog)) {
   grid(key);
@@ -878,10 +911,33 @@ ${socialTags(sections.models.social)}
 // every article. The bundle is loaded only for inspection and editing.
 const copyButton = template.match(/<button class="btn copy-link"[\s\S]*?<\/button>/)[0];
 const viewerTemplate = template.slice(template.indexOf('<div id="toast"'));
-const controls = '<div hidden><div id="list"></div><div class="filters">'+copyButton+'</div></div>'+
-  viewerTemplate.slice(0,viewerTemplate.indexOf('<script defer src='));
+const viewerControls = viewerTemplate.slice(0,viewerTemplate.indexOf('<script defer src='));
+const controls = '<div hidden><div id="list"></div><div class="filters">'+copyButton+'</div></div>'+viewerControls;
 const scripts = [...viewerTemplate.matchAll(/<script defer src="([^"]+)"/g)].map(match=>match[1]);
-const start = template.match(/mountLibrary\(DeckCatalog\.create\([\s\S]*?\}\)\);/)[0];
+const [start,createCatalog] = template.match(/mountLibrary\((DeckCatalog\.create\([\s\S]*?\}\))\);/);
+// Personal designs have two stable, offline entry points. No user data goes
+// into the published catalog, structured data or sitemap.
+for (const kind of ['models','circuits']) {
+  const key = 'user_'+kind, models = kind==='models';
+  const page = {path:menuPaths[key],noindex:true,title:models?'My Models | Deck2000':'My Circuits | Deck2000',
+    webApp:{className:'design-page',styles:models?['editor','designs']:['designs']},
+    picture:image(models?'cube':'electronics_mb102_breadboard'),
+    description:models?'Create and edit personal 3D assemblies from Deck2000 parts and models in this browser.':
+      'Build personal breadboard circuits with Deck2000 electronics and editable copies of wiring diagrams in this browser.'};
+  const main = read('../tools/workspace/designs.html').replaceAll('{{kind}}',kind)
+    .replace('{{heading}}',models?'My models':'My circuits')
+    .replace('{{intro}}',models?'Start with a component or make a copy of an assembly.':
+      'Start with a breadboard or make a copy of a wiring diagram.');
+  const includes = ['lib/workspace/vfs.js','lib/design-store.js','lib/designs.js',
+    ...(models?scripts:['lib/pages.js','lib/circuit.js','circuits/catalog.js','lib/board.js','lib/board-view.js','lib/circuit-designer.js'])];
+  const boot = models ? 'mountLibrary('+createCatalog+',DeckDesigns.models);' : 'DeckDesigns.circuits();';
+  const body = main + (models ? viewerControls : read('../tools/workspace/circuit-editor.html')) +
+    includes.map(file=>'<script defer src="'+file+'"'+(file.endsWith('/vfs.js')?' data-vfs-workspace':'')+'></script>').join('\n')+
+    '\n<script>document.addEventListener("DOMContentLoaded",()=>{'+boot+'},{once:true});</script>';
+  const html = layout(page,key,body);
+  editors.add(page.path);
+  register(page.path,html);
+}
 output.set('lib/interactive.js','// Generated by tools/generate_pages.cjs\n'+
   'loadViewer('+JSON.stringify(controls)+','+JSON.stringify(scripts)+',()=>{\n'+start+'});\n');
 
@@ -925,7 +981,8 @@ function update(file,value) {
 // Only remove pages bearing our marker and generated diagram assets.
 for (const file of fs.readdirSync(docs,{recursive:true})) {
   if (output.has(file)) continue;
-  if ((file.endsWith('.html') && read(file).includes(generated)) ||
+  if ((/^circuits\/[a-z0-9_-]+\.js$/.test(file) && read(file).startsWith('// Generated circuit data.')) ||
+      (file.endsWith('.html') && read(file).includes(generated)) ||
       (/^pinouts\/diagrams\/[a-z0-9-]+\.svg$/.test(file) && read(file).includes('class="pin-map"')) ||
       /^wiring\/diagrams\/[a-z0-9-]+-[a-f0-9]{16}\.svg$/.test(file)) update(file,null);
 }

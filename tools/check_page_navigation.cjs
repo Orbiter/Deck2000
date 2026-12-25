@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
+const {paths:menuPaths} = require('../docs/lib/site-header.js');
 const {slug,publicName} = require('./page_names.cjs');
 const {categories,wiringCategories} = require('./categories.cjs');
 const docs = path.resolve(__dirname,'../docs');
@@ -232,18 +233,18 @@ async function check(browser,offline,javaScriptEnabled=true) {
   const url = file => offline ? local+(file || 'index.html') : site+file;
   const sitemap = fs.readFileSync(path.join(docs,'sitemap.xml'),'utf8');
   function staticLinks(key) {
-    const html = fs.readFileSync(path.join(docs,key+'.html'),'utf8');
+    const html = fs.readFileSync(path.join(docs,menuPaths[key]),'utf8');
     return [...html.matchAll(/class="static-title" href="([^"]+)"/g)].map(match=>match[1]);
   }
   const menu = javaScriptEnabled ? page : page.frameLocator('.menu-frame');
   const current = key=>menu.locator('.sections [data-view="'+key+'"]'+(javaScriptEnabled?'[aria-current]':':target'));
   const section = async key=>{
     await menu.locator('.sections [data-view="'+key+'"]').click();
-    await page.waitForURL(url(key+'.html'));
+    await page.waitForURL(url(menuPaths[key]));
     await current(key).waitFor();
-    assert.equal(page.url(),url(key+'.html'));
+    assert.equal(page.url(),url(menuPaths[key]));
     // History navigation must leave the same sharing tags as a fresh visit.
-    const head = fs.readFileSync(path.join(docs,key+'.html'),'utf8').split('</head>')[0];
+    const head = fs.readFileSync(path.join(docs,menuPaths[key]),'utf8').split('</head>')[0];
     const [live,expected] = await page.evaluate(html=>{
       const fields = doc=>[...doc.querySelectorAll('meta[property^="og:"],meta[name^="twitter:"]')]
         .map(tag=>[tag.getAttribute('property') || tag.name,tag.content]);
@@ -253,12 +254,12 @@ async function check(browser,offline,javaScriptEnabled=true) {
   };
   async function openHome(entry) {
     await page.goto(url(entry));
-    await page.waitForURL(url('models.html'));
-    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site+'models.html');
+    await page.waitForURL(url('deck2000_models.html'));
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site+'deck2000_models.html');
     assert.equal(await page.locator('meta[http-equiv=refresh]').count(),0);
     await current('models').waitFor();
     const destinations = await menu.locator('.sections a').evaluateAll(nodes=>nodes.map(a=>a.href));
-    assert.deepEqual(destinations,['models','parts','construction','electronics','wiring'].map(key=>url(key+'.html')));
+    assert.deepEqual(destinations,['deck2000_models','deck2000_parts','user_models','user_circuits','construction','electronics','wiring'].map(name=>url(name+'.html')));
     for (const width of [375,941,1024,1360]) {
       await page.setViewportSize({width,height:850});
       const fits = await menu.locator('header').evaluate(el=>
@@ -268,6 +269,12 @@ async function check(browser,offline,javaScriptEnabled=true) {
   }
   await checkPinout(page,url,javaScriptEnabled);
   await openHome('');
+  for (const kind of ['user_models','user_circuits']) {
+    await section(kind);
+    if (javaScriptEnabled) await page.locator('#add-design').waitFor();
+    else await page.locator('.design-page noscript').waitFor({state:'attached'});
+  }
+  await section('models');
   const notice = page.locator('.library-sidebar > .site-credit a[href="impressum.html"]');
   assert.equal(await page.locator('.site-credit').innerText(),'Impressum');
   assert.ok(await notice.isVisible());
@@ -359,7 +366,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
     await page.keyboard.press('Escape');
     await page.locator('.expanded').waitFor({state:'detached'});
     assert.equal(page.url(),href);
-    await page.goto(url(key+'.html'));
+    await page.goto(url(menuPaths[key]));
   }
   // Keep the 3D tile, wiring badge and object title independent. Previewing
   // a diagram must not replace the interactive model or change the URL.
@@ -467,6 +474,13 @@ async function check(browser,offline,javaScriptEnabled=true) {
   assert.equal(await visible.count(),1);
   await visible.click();
   assert.equal(page.url(),oledGuide(pi));
+  const inspector = page.locator('.circuit-panel');
+  assert.equal(await page.locator('script[src*="circuits/"]').count(),0);
+  await inspector.locator(':scope > summary').click();
+  await inspector.getByText('Download circuit JSON').waitFor();
+  assert.match(await inspector.innerText(),/connected nets/);
+  assert.match(await inspector.textContent(),/SDA/);
+  assert.equal(await page.locator('script[src*="circuits/"]').count(),2);
   await page.goBack();
   assert.equal(await visible.count(),1);
   await page.locator('#diagram-filters button').click();
@@ -577,7 +591,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
     assert.ok((await page.locator('pre').textContent()).includes(isNano?'player(8, 7)':'player(D6, D5)'));
     assert.ok((await page.locator('main').textContent()).includes(isNano?'BSS138':'Micro-USB'));
   }
-  await page.goto(url('parts.html'));
+  await page.goto(url('deck2000_parts.html'));
   await page.locator('#list .open[href*="sg90-servo-motor-mount-"]').first().click();
   assert.equal(page.url(),url('parts/sg90-servo-motor-mount-30x40x3-mm.html'));
   await page.locator('[download]').first().waitFor({state:'attached'});
@@ -589,7 +603,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.locator('#list .open[href*="120-mm-cube-frame.html"]').click();
   await page.goBack();
   await page.locator('#list article').first().waitFor();
-  assert.equal(page.url(),url('models.html'));
+  assert.equal(page.url(),url('deck2000_models.html'));
   await page.goForward();
   await page.locator('.object-nav a[href$="-editor.html"]').click();
   await page.locator('.editing [data-action=download]:enabled').waitFor();
@@ -598,7 +612,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.waitForURL(url('models/120-mm-cube-frame-3d.html'));
   await page.locator('.expanded .mesh-facts').waitFor();
   await page.setViewportSize({width:375,height:812});
-  for (const dir of ['models.html','models/rat-01-modular-robot-rover.html','parts/sg90-servo-motor-mount-30x40x3-mm.html',
+  for (const dir of ['deck2000_models.html','models/rat-01-modular-robot-rover.html','parts/sg90-servo-motor-mount-30x40x3-mm.html',
     'electronics/sg90-micro-servo-motor.html','wiring.html','wiring/arduino-nano-v3-to-sg90-servo.html',
     'wiring/heltec-wifi-lora-32-v4-to-axial-fan.html']) {
     await page.goto(url(dir));

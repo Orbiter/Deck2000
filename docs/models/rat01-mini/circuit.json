@@ -1,0 +1,994 @@
+{
+  "version": 1,
+  "id": "rat01-mini",
+  "scope": "assembly",
+  "instances": [
+    {
+      "id": "controller",
+      "definition": "electronics_esp32_s3_devkitc_1",
+      "modelInstance": "controller"
+    },
+    {
+      "id": "drive-switch",
+      "definition": "electronics_kcd1",
+      "modelInstance": "drive-switch"
+    },
+    {
+      "id": "sonar",
+      "definition": "electronics_hc_sr04",
+      "modelInstance": "sonar"
+    },
+    {
+      "id": "logic-5v",
+      "definition": "power",
+      "parameters": {
+        "voltageV": 5
+      }
+    },
+    {
+      "id": "drive-pack",
+      "definition": "power"
+    },
+    {
+      "id": "logic-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "echo-high",
+      "definition": "resistor",
+      "parameters": {
+        "resistanceOhm": 330,
+        "tolerancePercent": 1
+      }
+    },
+    {
+      "id": "echo-low",
+      "definition": "resistor",
+      "parameters": {
+        "resistanceOhm": 470,
+        "tolerancePercent": 1
+      }
+    },
+    {
+      "id": "drive-fuse",
+      "definition": "fuse"
+    },
+    {
+      "id": "front-driver",
+      "definition": "electronics_drv8833",
+      "modelInstance": "front-driver"
+    },
+    {
+      "id": "front-driver-bulk",
+      "definition": "polarized-capacitor",
+      "parameters": {
+        "capacitanceF": 0.0001,
+        "ratingV": 10
+      }
+    },
+    {
+      "id": "front-left-motor",
+      "definition": "motor_n20",
+      "modelInstance": "front-left-motor"
+    },
+    {
+      "id": "front-left-motor-filter",
+      "definition": "capacitor",
+      "parameters": {
+        "capacitanceF": 1e-7
+      }
+    },
+    {
+      "id": "front-right-motor",
+      "definition": "motor_n20",
+      "modelInstance": "front-right-motor"
+    },
+    {
+      "id": "front-right-motor-filter",
+      "definition": "capacitor",
+      "parameters": {
+        "capacitanceF": 1e-7
+      }
+    },
+    {
+      "id": "rear-driver",
+      "definition": "electronics_drv8833",
+      "modelInstance": "rear-driver"
+    },
+    {
+      "id": "rear-driver-bulk",
+      "definition": "polarized-capacitor",
+      "parameters": {
+        "capacitanceF": 0.0001,
+        "ratingV": 10
+      }
+    },
+    {
+      "id": "rear-left-motor",
+      "definition": "motor_n20",
+      "modelInstance": "rear-left-motor"
+    },
+    {
+      "id": "rear-left-motor-filter",
+      "definition": "capacitor",
+      "parameters": {
+        "capacitanceF": 1e-7
+      }
+    },
+    {
+      "id": "rear-right-motor",
+      "definition": "motor_n20",
+      "modelInstance": "rear-right-motor"
+    },
+    {
+      "id": "rear-right-motor-filter",
+      "definition": "capacitor",
+      "parameters": {
+        "capacitanceF": 1e-7
+      }
+    },
+    {
+      "id": "shell-display",
+      "definition": "display_ssd1306_096",
+      "modelInstance": "shell-display"
+    },
+    {
+      "id": "logic-supply",
+      "definition": "electronics_18650_battery_shield_v3",
+      "modelInstance": "logic-supply",
+      "disconnectedIn": [
+        "drive-off",
+        "drive-on"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "w1",
+      "a": [
+        "logic-5v",
+        "+"
+      ],
+      "b": [
+        "logic-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w2",
+      "a": [
+        "logic-fuse",
+        "2"
+      ],
+      "b": [
+        "controller",
+        "J1.21"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w3",
+      "a": [
+        "logic-5v",
+        "−"
+      ],
+      "b": [
+        "controller",
+        "J1.22"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w4",
+      "a": [
+        "controller",
+        "J1.21"
+      ],
+      "b": [
+        "sonar",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w5",
+      "a": [
+        "controller",
+        "J1.22"
+      ],
+      "b": [
+        "sonar",
+        "4"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w6",
+      "a": [
+        "controller",
+        "J1.8"
+      ],
+      "b": [
+        "sonar",
+        "2"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w7",
+      "a": [
+        "sonar",
+        "3"
+      ],
+      "b": [
+        "echo-high",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w8",
+      "a": [
+        "echo-high",
+        "2"
+      ],
+      "b": [
+        "controller",
+        "J1.9"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w9",
+      "a": [
+        "controller",
+        "J1.9"
+      ],
+      "b": [
+        "echo-low",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w10",
+      "a": [
+        "echo-low",
+        "2"
+      ],
+      "b": [
+        "controller",
+        "J1.22"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w11",
+      "a": [
+        "drive-pack",
+        "+"
+      ],
+      "b": [
+        "drive-fuse",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w12",
+      "a": [
+        "drive-fuse",
+        "2"
+      ],
+      "b": [
+        "drive-switch",
+        "tab0"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w13",
+      "a": [
+        "drive-switch",
+        "tab0"
+      ],
+      "b": [
+        "drive-switch",
+        "tab1"
+      ],
+      "kind": "switch",
+      "states": [
+        "drive-on"
+      ]
+    },
+    {
+      "id": "w14",
+      "a": [
+        "drive-pack",
+        "−"
+      ],
+      "b": [
+        "controller",
+        "J1.22"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w15",
+      "a": [
+        "drive-switch",
+        "tab1"
+      ],
+      "b": [
+        "front-driver",
+        "10"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w16",
+      "a": [
+        "drive-pack",
+        "−"
+      ],
+      "b": [
+        "front-driver",
+        "9"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w17",
+      "a": [
+        "front-driver",
+        "10"
+      ],
+      "b": [
+        "front-driver-bulk",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w18",
+      "a": [
+        "front-driver-bulk",
+        "−"
+      ],
+      "b": [
+        "front-driver",
+        "9"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w19",
+      "a": [
+        "controller",
+        "J1.4"
+      ],
+      "b": [
+        "front-driver",
+        "12"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w20",
+      "a": [
+        "controller",
+        "J1.5"
+      ],
+      "b": [
+        "front-driver",
+        "11"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w21",
+      "a": [
+        "controller",
+        "J1.6"
+      ],
+      "b": [
+        "front-driver",
+        "8"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w22",
+      "a": [
+        "controller",
+        "J1.7"
+      ],
+      "b": [
+        "front-driver",
+        "7"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w23",
+      "a": [
+        "front-driver",
+        "2"
+      ],
+      "b": [
+        "front-left-motor",
+        "A+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w24",
+      "a": [
+        "front-driver",
+        "3"
+      ],
+      "b": [
+        "front-left-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w25",
+      "a": [
+        "front-left-motor",
+        "A+"
+      ],
+      "b": [
+        "front-left-motor-filter",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w26",
+      "a": [
+        "front-left-motor-filter",
+        "2"
+      ],
+      "b": [
+        "front-left-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w27",
+      "a": [
+        "front-driver",
+        "4"
+      ],
+      "b": [
+        "front-right-motor",
+        "A+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w28",
+      "a": [
+        "front-driver",
+        "5"
+      ],
+      "b": [
+        "front-right-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w29",
+      "a": [
+        "front-right-motor",
+        "A+"
+      ],
+      "b": [
+        "front-right-motor-filter",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w30",
+      "a": [
+        "front-right-motor-filter",
+        "2"
+      ],
+      "b": [
+        "front-right-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w31",
+      "a": [
+        "drive-switch",
+        "tab1"
+      ],
+      "b": [
+        "rear-driver",
+        "10"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w32",
+      "a": [
+        "drive-pack",
+        "−"
+      ],
+      "b": [
+        "rear-driver",
+        "9"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w33",
+      "a": [
+        "rear-driver",
+        "10"
+      ],
+      "b": [
+        "rear-driver-bulk",
+        "+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w34",
+      "a": [
+        "rear-driver-bulk",
+        "−"
+      ],
+      "b": [
+        "rear-driver",
+        "9"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w35",
+      "a": [
+        "controller",
+        "J1.4"
+      ],
+      "b": [
+        "rear-driver",
+        "12"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w36",
+      "a": [
+        "controller",
+        "J1.5"
+      ],
+      "b": [
+        "rear-driver",
+        "11"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w37",
+      "a": [
+        "controller",
+        "J1.6"
+      ],
+      "b": [
+        "rear-driver",
+        "8"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w38",
+      "a": [
+        "controller",
+        "J1.7"
+      ],
+      "b": [
+        "rear-driver",
+        "7"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w39",
+      "a": [
+        "rear-driver",
+        "2"
+      ],
+      "b": [
+        "rear-left-motor",
+        "A+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w40",
+      "a": [
+        "rear-driver",
+        "3"
+      ],
+      "b": [
+        "rear-left-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w41",
+      "a": [
+        "rear-left-motor",
+        "A+"
+      ],
+      "b": [
+        "rear-left-motor-filter",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w42",
+      "a": [
+        "rear-left-motor-filter",
+        "2"
+      ],
+      "b": [
+        "rear-left-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w43",
+      "a": [
+        "rear-driver",
+        "4"
+      ],
+      "b": [
+        "rear-right-motor",
+        "A+"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w44",
+      "a": [
+        "rear-driver",
+        "5"
+      ],
+      "b": [
+        "rear-right-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w45",
+      "a": [
+        "rear-right-motor",
+        "A+"
+      ],
+      "b": [
+        "rear-right-motor-filter",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w46",
+      "a": [
+        "rear-right-motor-filter",
+        "2"
+      ],
+      "b": [
+        "rear-right-motor",
+        "A−"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w47",
+      "a": [
+        "controller",
+        "J1.1"
+      ],
+      "b": [
+        "shell-display",
+        "2"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w48",
+      "a": [
+        "controller",
+        "J1.22"
+      ],
+      "b": [
+        "shell-display",
+        "1"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w49",
+      "a": [
+        "controller",
+        "J1.12"
+      ],
+      "b": [
+        "shell-display",
+        "4"
+      ],
+      "kind": "wire"
+    },
+    {
+      "id": "w50",
+      "a": [
+        "controller",
+        "J1.15"
+      ],
+      "b": [
+        "shell-display",
+        "3"
+      ],
+      "kind": "wire"
+    }
+  ],
+  "states": [
+    "drive-off",
+    "drive-on"
+  ],
+  "buses": [
+    {
+      "kind": "gpio",
+      "lines": [
+        {
+          "role": "IN1",
+          "contacts": [
+            [
+              "controller",
+              "J1.4"
+            ],
+            [
+              "front-driver",
+              "12"
+            ],
+            [
+              "rear-driver",
+              "12"
+            ]
+          ]
+        },
+        {
+          "role": "IN2",
+          "contacts": [
+            [
+              "controller",
+              "J1.5"
+            ],
+            [
+              "front-driver",
+              "11"
+            ],
+            [
+              "rear-driver",
+              "11"
+            ]
+          ]
+        },
+        {
+          "role": "IN3",
+          "contacts": [
+            [
+              "controller",
+              "J1.6"
+            ],
+            [
+              "front-driver",
+              "8"
+            ],
+            [
+              "rear-driver",
+              "8"
+            ]
+          ]
+        },
+        {
+          "role": "IN4",
+          "contacts": [
+            [
+              "controller",
+              "J1.7"
+            ],
+            [
+              "front-driver",
+              "7"
+            ],
+            [
+              "rear-driver",
+              "7"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pulse",
+      "lines": [
+        {
+          "role": "TRIG",
+          "contacts": [
+            [
+              "controller",
+              "J1.8"
+            ],
+            [
+              "sonar",
+              "2"
+            ]
+          ]
+        },
+        {
+          "role": "ECHO",
+          "contacts": [
+            [
+              "controller",
+              "J1.9"
+            ],
+            [
+              "echo-high",
+              "2"
+            ],
+            [
+              "echo-low",
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "i2c",
+      "lines": [
+        {
+          "role": "SDA",
+          "contacts": [
+            [
+              "controller",
+              "J1.12"
+            ],
+            [
+              "shell-display",
+              "4"
+            ]
+          ]
+        },
+        {
+          "role": "SCL",
+          "contacts": [
+            [
+              "controller",
+              "J1.15"
+            ],
+            [
+              "shell-display",
+              "3"
+            ]
+          ]
+        }
+      ],
+      "targets": []
+    }
+  ],
+  "open": [],
+  "requirements": [
+    {
+      "kind": "separate",
+      "a": [
+        "sonar",
+        "3"
+      ],
+      "b": [
+        "controller",
+        "J1.9"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "drive-switch",
+        "tab1"
+      ],
+      "b": [
+        "controller",
+        "J1.21"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "front-driver",
+        "10"
+      ],
+      "b": [
+        "front-driver-bulk",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "front-driver",
+        "9"
+      ],
+      "b": [
+        "front-driver-bulk",
+        "−"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "front-driver",
+        "10"
+      ],
+      "b": [
+        "front-driver",
+        "9"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "rear-driver",
+        "10"
+      ],
+      "b": [
+        "rear-driver-bulk",
+        "+"
+      ]
+    },
+    {
+      "kind": "join",
+      "a": [
+        "rear-driver",
+        "9"
+      ],
+      "b": [
+        "rear-driver-bulk",
+        "−"
+      ]
+    },
+    {
+      "kind": "separate",
+      "a": [
+        "rear-driver",
+        "10"
+      ],
+      "b": [
+        "rear-driver",
+        "9"
+      ]
+    }
+  ],
+  "limitations": [
+    "Reference only. Verify revision, ratings, protection and operating conditions before use.",
+    "Connector internals, fuses, cable ratings and actuator loads require bench review. No firmware or dynamics are executed.",
+    "Optional OLED fitted. Scan for its address. Logic supply denotes the verified output. Pack voltage, fuse ratings, motor polarity and stall margins need review.",
+    "Use the separate regulated 5 V option. The shield stays disconnected. Motor windings must match the drive pack. Breadboard routing is unspecified."
+  ],
+  "model": "rat01-mini"
+}

@@ -352,27 +352,46 @@ def check_site():
     references = set()
     titles = set()
     descriptions = set()
-    home = ORIGIN + "/models.html"
+    home = ORIGIN + "/deck2000_models.html"
     impressum = ORIGIN + "/impressum.html"
     creator_id = impressum + "#michael-christen"
     menu = ORIGIN + "/lib/menu.html"
     assert ET.parse(DOCS / "img/github.svg").getroot().tag == "{http://www.w3.org/2000/svg}svg"
     assert '../img/github.svg' in (DOCS / "lib/library.css").read_text()
     entry = Page(DOCS / "index.html")
-    assert entry.refreshes == ["0; url=models.html"]
-    assert entry.canonicals == [home] and entry.anchors == {"models.html"}
+    assert entry.refreshes == ["0; url=deck2000_models.html"]
+    assert entry.canonicals == [home] and entry.anchors == {"deck2000_models.html"}
     assert home in urls and not entry.noindex
+    workspace = {DOCS / name for name in ("explorer.html", "ide.html")}
+    personal = {ORIGIN + "/user_" + kind + ".html" for kind in ("models", "circuits")}
+    for path in workspace:
+        page = Page(path)
+        url = ORIGIN + "/" + path.name
+        assert page.noindex and page.headings == 1 and not page.refreshes and url not in urls, path
+        assert page.canonicals == [url] and page.authors == ["Michael Christen"], path
+        assert page.anchors == {"impressum.html"} and not page.menu_links and not page.section, path
+        assert page.social["og:title"] == page.social["twitter:title"] == page.titles[0], path
+        assert json.loads("".join(page.schema))[0]["mainEntity"]["@type"] == "WebApplication", path
+        assert {"lib/library.css", "lib/menu.html", "lib/workspace/workspace.css"} <= set(page.links), path
+        assert page.scripts["lib/site-header.js"] is False and page.scripts["lib/workspace/vfs.js"], path
+        assert all(defer for src, defer in page.scripts.items() if src != "lib/site-header.js"), path
+        for link in page.links:
+            if link.startswith("https://github.com/Orbiter/Deck2000/blob/main/LICENSE"):
+                continue
+            assert (DOCS / link).is_file() and (DOCS / link) not in workspace, (path, link)
     for path in DOCS.rglob("*.html"):
-        if path == DOCS / "index.html":
+        if path == DOCS / "index.html" or path in workspace:
             continue
         url = ORIGIN + "/" + path.relative_to(DOCS).as_posix()
-        assert re.fullmatch(r"/(?:[a-z]+/)?[a-z0-9]+(?:-[a-z0-9]+)*\.html", urlsplit(url).path), url
+        assert url in personal or url in (home, ORIGIN + "/deck2000_parts.html") or re.fullmatch(
+            r"/(?:[a-z]+/)?[a-z0-9]+(?:-[a-z0-9]+)*\.html", urlsplit(url).path), url
         page = pages[url] = Page(path)
         assert not page.refreshes, url
         if url == menu:
             assert page.noindex and page.menu_links, url
             assert impressum not in {urljoin(url, link) for link in page.anchors}
-            assert all(urljoin(url, link) in urls for link in page.menu_links), url
+            destinations = {urljoin(url, link) for link in page.menu_links}
+            assert personal <= destinations <= set(urls) | personal, url
             continue
         assert page.authors == ["Michael Christen"], url
         if url != impressum:
@@ -440,6 +459,16 @@ def check_site():
             assert person["@id"] == creator_id and person["url"] == impressum
             assert person["sameAs"] and set(person["sameAs"]) <= page.anchors
             assert "https://github.com/Orbiter/Deck2000" in page.anchors
+        elif url in personal:
+            assert data["@type"] == "WebPage" and page.section == path.stem
+            assert data["mainEntity"]["@type"] == "WebApplication" and data["mainEntity"]["url"] == url
+            assert {"gallery", "list", "new-design", "sort-designs"} <= page.ids, url
+            assert all(page.scripts["lib/" + script + ".js"] for script in ("workspace/vfs", "design-store", "designs")), url
+            if page.section == "user_models":
+                assert {"picker", "edit-tools", "detail", "row"} <= page.ids and page.scripts["lib/library.js"], url
+            else:
+                assert {"bench", "circuit-board", "electronics", "checks", "links"} <= page.ids, url
+                assert page.scripts["circuits/catalog.js"] and page.scripts["lib/circuit-designer.js"], url
         elif path.parent == DOCS or data["@type"] == "CollectionPage":
             assert data["@type"] == "CollectionPage", url
             listing = data["mainEntity"]
@@ -494,10 +523,10 @@ def check_site():
             if "identifier" in subject:
                 assert subject["identifier"] in title, (url, title)
             assert data["image"].endswith("/" + Path(subject["url"]).stem + ".webp"), url
-        assert page.noindex == url.endswith("-editor.html"), url
+        assert page.noindex == (url in personal or url.endswith("-editor.html")), url
     assert site["creator"] == person
     scripts = pages[home].scripts
-    for grid in ("parts", "construction", "electronics"):
+    for grid in ("deck2000_parts", "construction", "electronics"):
         assert pages[ORIGIN + "/" + grid + ".html"].scripts == scripts, grid
     assert not {"models/previews.js", "lib/wiring.js", "lib/editor.js", "lib/mounts.js"}.intersection(scripts)
     assert all((deferred or src == "lib/site-header.js") and "/mesh-" not in src
@@ -529,7 +558,8 @@ def check_site():
         assert raster_size(preview) == (1200, 1200), preview
 
     visited = set()
-    # Check the fallback's assets too, but require every content page to be
+    # Check the fallback menu and its two private galleries separately.
+    # Require every public content page to be
     # reachable from Models via plain anchors without scripts or frames.
     queue = [home, menu]
     errors = set()
@@ -544,9 +574,10 @@ def check_site():
             target = urlsplit(urljoin(url, link))
             assert target.path not in ("", "/", "/index.html"), (url, link)
             dest = ORIGIN + target.path
+            assert DOCS / target.path.lstrip("/") not in workspace, (url, link)
             if dest in pages:
                 assert not re.search(r"(^3d|^edit|connect=)", target.fragment), (url, link)
-                if url != menu and link in pages[url].anchors:
+                if (url != menu or dest in personal) and link in pages[url].anchors:
                     queue.append(dest)
                 if (target.fragment and "=" not in target.fragment
                         and target.fragment not in pages[dest].ids):
@@ -596,5 +627,6 @@ if __name__ == "__main__":
         for flags in ([], ["--objects"]):
             subprocess.run(["node", tools / "render_previews.cjs", *flags], check=True)
     subprocess.run(["node", tools / "generate_pages.cjs", *(["--check"] if args.check else [])], check=True)
+    subprocess.run(["node", tools / "check_circuits.cjs"], check=True)
     subprocess.run(["node", tools / "check_pinouts.cjs"], check=True)
     check_site()

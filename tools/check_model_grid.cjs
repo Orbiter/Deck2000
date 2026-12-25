@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
+const {paths:menuPaths} = require('../docs/lib/site-header.js');
 
 // Exercise the real offline entry at phone width. Report local lab timings
 // without turning machine-specific time thresholds into correctness checks.
@@ -35,8 +36,8 @@ async function checkMobile(browser) {
   const root = pathToFileURL(path.resolve(__dirname,'../docs')+'/');
   for (const key of ['models','parts','construction','electronics']) {
     requests.length = 0;
-    await page.goto(new URL(key==='models'?'index.html':key+'.html',root).href);
-    await page.waitForURL(new URL(key+'.html',root).href);
+    await page.goto(new URL(key==='models'?'index.html':menuPaths[key],root).href);
+    await page.waitForURL(new URL(menuPaths[key],root).href);
     const cards = page.locator('#list article:not([hidden])');
     await cards.first().locator('canvas[data-still]').waitFor();
     const stats = await page.evaluate(async ()=>{
@@ -79,7 +80,7 @@ async function check() {
         return result;
       };
     });
-    const url = pathToFileURL(path.resolve(__dirname,'../docs/models.html')).href;
+    const url = pathToFileURL(path.resolve(__dirname,'../docs',menuPaths.models)).href;
     await page.goto(url);
     assert.deepEqual(errors,[],'The model grid must initialize without script errors');
     const card = id=>page.locator('article').filter({has:page.locator('canvas[aria-label="'+id+'.json"]')});
