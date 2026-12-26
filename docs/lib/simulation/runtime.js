@@ -28,7 +28,7 @@ function DeckClock() {
   return {after,advance,get us(){return us;},get now(){return us/1000;}};
 }
 
-// An SG90 observes completed pulses, including pulses produced with
+// A PWM servo observes completed pulses, including pulses produced with
 // digitalWrite. Motion is determined independently by the received pulses.
 function DeckPulse(input,receive) {
   let rise=null,previous=null;
@@ -64,7 +64,7 @@ function DeckDeviceBus(spec,clock,network,pose,world,dc,meter) {
   for (const {id,address} of spec.imus) {
     const rates=[0,0,0];
     const chip=DeckMPU6050(us=>{
-      const sample=dc?.hopper?.imu(rates,us) || pose?.sample(id,us,rates) || {accel:[0,0,1],gyro:rates.slice()};
+      const sample=dc?.hopper?.imu(rates,us) || pose?.sample(id,us,rates) || {accel:[0,0,spec.terrain?spec.terrain.gravity/981:1],gyro:rates.slice()};
       if (spec.dc?.rover) dc.inertial(sample,us,pose?.mount(id,us));
       return sample;
     });
@@ -138,6 +138,13 @@ function DeckDeviceBus(spec,clock,network,pose,world,dc,meter) {
   return {transfer,history,sensors,oled,shutdown,reset,displays};
 }
 
+// Console input is an explicit event. Keep the payload small and text
+// only, with an optional line ending. No hardware ports are opened.
+function DeckSerialInput(value) {
+  return typeof value==='string' && value.length>0 && value.length<=64 &&
+    /^[\x20-\x7e]*(?:\r\n?|\n)?$/.test(value);
+}
+
 async function DeckComponentRun(spec,image,processor,meter) {
   const clock=DeckClock(),network=DeckNetwork(spec,null,null,meter);
   const pulses=spec.servos.map((s,i)=>DeckPulse(s,(width,us)=>pose.receive(i,width,us)));
@@ -155,9 +162,12 @@ async function DeckComponentRun(spec,image,processor,meter) {
   dc?.scene(world);
   const signals=world?DeckSignalSensors(spec,world,clock,network):null;
   const bus=DeckDeviceBus(spec,clock,network,pose,world,dc,meter);
+  const instruments=DeckInstruments(spec,clock,network,bus,pulses,meter);
   const io=spec.io||{};
   const visual=DeckVisualDevices(spec,clock,network,meter);
   const comm=DeckCommunication(spec,clock,network,dc,meter);
+  const consoleRx=dc?.rx||[];
+  let dropped=0;
   const actions=[],serial=[],modes=new Map(),motors=new Map();
   let complete=true,buffer='',finished=false;
   const motion=spec.pirs.map(p=>{
@@ -194,7 +204,14 @@ async function DeckComponentRun(spec,image,processor,meter) {
   function trigger(value) {
     const pir=motion.find(p=>p.id===value?.id);
     const imu=[...bus.sensors.values()].find(p=>p.id===value?.id);
-    if (value?.io) comm.change(value.io);
+    if (value?.serial!==undefined) {
+      if (spec.python || Object.keys(value).length!==1 || !DeckSerialInput(value.serial))
+        throw Error('Invalid serial input.');
+      for (const ch of value.serial) {
+        if (consoleRx.length<64) consoleRx.push(ch.charCodeAt(0));
+        else dropped++;
+      }
+    } else if (value?.io) comm.change(value.io);
     else if (dc && value?.dc) dc.change(value.dc);
     else if (world && value?.world) {world.change(value.world);signals.update();}
     else if (pir && value.motion===true) pir.trigger();
@@ -205,14 +222,16 @@ async function DeckComponentRun(spec,image,processor,meter) {
     else complete=false;
   }
   const esp=spec.mode==='esp32';
+  const software=spec.softwarePWM?DeckSoftPWM(clock,configure,drive,modes,motors):null;
   const ledc=esp?DeckLEDC(clock,configure,drive,release,motors):null;
   function configure(pin,mode) {
-    const bias=esp && (mode===5 || mode===9);
+    const bias=(esp || software || spec.python || spec.mode==='nano') && (mode===5 || mode===9);
     const biasVoltage=mode===5?spec.logic:0;
     if (bias) mode=0;
     if (!Number.isInteger(pin) || !(pin in spec.gpio) || ![0,1,2].includes(mode))
       throw Error('Unsupported GPIO or mode at '+pin+'.');
     if (spec.i2c && [spec.i2c.sda,spec.i2c.scl].includes(pin)) throw Error('GPIO '+pin+' is on the I²C bus.');
+    if (spec.sts && [spec.sts.rx,spec.sts.tx].includes(pin)) throw Error('Reserved ST adapter pin.');
     if (comm.reserved(pin) || visual.reserved(pin,mode)) throw Error('GPIO '+pin+' is reserved for its peripheral.');
     if (motors.has(pin)) throw Error('GPIO '+pin+' already has PWM attached.');
     if (esp && mode===2 && motors.size>=8) throw Error('All eight simulated ESP32-S3 PWM channels are in use.');
@@ -224,7 +243,8 @@ async function DeckComponentRun(spec,image,processor,meter) {
       dc?.cancel(pin);dc?.edge(pin,false);
       network.driveNet(spec.gpio[pin],null,clock.now);
     }
-    if (esp) network.pull(spec.gpio[pin],bias?biasVoltage:null,clock.now);
+    software?.cancel(pin);
+    if (esp || software || spec.python || spec.mode==='nano') network.pull(spec.gpio[pin],bias?biasVoltage:null,clock.now);
     if (bus.shutdown.has(pin)) {
       if (bias) throw Error('Release XSHUT with a floating INPUT.');
       if (mode===2) throw Error('Do not attach PWM to XSHUT.');
@@ -238,6 +258,7 @@ async function DeckComponentRun(spec,image,processor,meter) {
     dc?.cancel(pin);dc?.edge(pin,high);
     network.driveNet(spec.gpio[pin],high?spec.logic:0,clock.now);
     signals?.edge(pin,high);
+    instruments.edge(pin,!!high);
     comm.edge(pin,high);
     visual.edge(pin,high);
     for (const pulse of pulses) if (pulse.state.pin===pin) pulse.edge(high,clock.us);
@@ -285,13 +306,27 @@ async function DeckComponentRun(spec,image,processor,meter) {
     };
     return {duration:Math.ceil(((bytes.length+count+1)*9+2)*1e6/hz)};
   }
+  const barometer=DeckBMP085(clock,bus,()=>hz);
   const api={
-    log,ledc,
+    log,ledc,software,
+    barometer(method,mode) {
+      if (!hz) throw Error('Start the I²C bus first.');
+      const task=barometer(method,mode);
+      finish=task.result;
+      return {duration:task.duration};
+    },
     device(key,...args) {
-      if (key.startsWith('UART.')) return comm.uart(key.slice(5),args);
+      if (key.startsWith('UART.')) return (spec.sts?instruments:comm).uart(key.slice(5),args);
       return visual.command(key,args);
     },
     pinMode(pin,mode) {
+      if (software) {
+        if (mode===2 && pin===16 || mode===4 && pin!==16)
+          throw Error('Use INPUT_PULLDOWN_16 only on GPIO16 and INPUT_PULLUP on other supported pins.');
+        if (![0,1,2,4].includes(mode)) throw Error('Unsupported ESP8266 pin mode.');
+        mode=mode===2?5:mode===4?9:mode;
+      }
+      if (spec.mode==='nano' && mode===2) mode=5;
       if (esp && mode===2) throw Error('Use INPUT, INPUT_PULLUP, INPUT_PULLDOWN or OUTPUT.');
       configure(pin,mode);
     },
@@ -299,12 +334,18 @@ async function DeckComponentRun(spec,image,processor,meter) {
     pulseIn(pin,level,timeout=1000000) {
       const rf=io.rx?.data.pin===pin;
       if ((!rf && !signals) || modes.get(pin)!==0) throw Error('Configure ECHO or the receiver as an input.');
-      const {duration,value}=rf?comm.pulse(level,timeout):signals.pulse(pin,level,timeout,spec.mode==='pico');
-      if (spec.mode==='pico') return {duration,value};
+      const {duration,value}=rf?comm.pulse(level,timeout):signals.pulse(pin,level,timeout,spec.python);
+      if (spec.python) return {duration,value};
       finish=()=>value;
       return {duration};
     },
     analogWrite(pin,duty) {
+      if (pin===spec.fan?.pin) {
+        if (!Number.isInteger(duty)) throw Error('Use integer PWM duty.');
+        if (modes.get(pin)!==1) configure(pin,1);
+        return instruments.fanCommand(pin,25000,duty/255);
+      }
+      if (software) return software.write(pin,duty);
       if (esp) return ledc.analogWrite(pin,duty);
       if (!spec.dc?.inputs.includes(pin) || ![3,5,6,9,10,11].includes(pin) ||
           !Number.isInteger(duty) || duty<0 || duty>255)
@@ -313,6 +354,11 @@ async function DeckComponentRun(spec,image,processor,meter) {
       dc.pwm(pin,pin===5 || pin===6?980:490,duty/255);
     },
     motorPWM(pin,hz,value,init) {
+      if (pin===spec.fan?.pin) {
+        if (init) configure(pin,1);
+        if (!Number.isInteger(value) || modes.get(pin)!==1) throw Error('Check fan PWM output.');
+        return instruments.fanCommand(pin,hz,value/65535);
+      }
       if (!spec.dc?.inputs.includes(pin) || !Number.isInteger(value) || value<0 || value>65535)
         throw Error('Use duty_u16 from 0 to 65535 on a motor input.');
       if (init) {
@@ -339,14 +385,15 @@ async function DeckComponentRun(spec,image,processor,meter) {
     },
     write(pin,value) {
       if (modes.get(pin)!==1) throw Error('Configure GPIO '+pin+' as OUTPUT before writing.');
+      software?.cancel(pin);
       drive(pin,value);
     },
-    serialBegin(){},serialAvailable:()=>dc?.rx.length||0,serialRead:()=>dc?.rx.shift()??-1,
+    serialBegin(){},serialAvailable:()=>consoleRx.length,serialRead:()=>consoleRx.shift()??-1,serialPeek:()=>consoleRx[0]??-1,
     serialByte(byte) {
       if (byte===10) {log(buffer);buffer='';}
       else if (byte!==13 && buffer.length<2048) buffer+=String.fromCharCode(byte);
     },
-    wireBegin:esp?(sda=spec.wireDefaults?.[0],scl=spec.wireDefaults?.[1],rate)=>{
+    wireBegin:esp || software?(sda=spec.wireDefaults?.[0],scl=spec.wireDefaults?.[1],rate)=>{
       const pair=spec.i2c;
       if (!pair || sda!==pair.sda || scl!==pair.scl)
         throw Error(pair?'Use Wire.begin('+pair.sda+', '+pair.scl+') for this circuit.':'No simulated I²C devices connected.');
@@ -354,15 +401,15 @@ async function DeckComponentRun(spec,image,processor,meter) {
       return 1;
     }:begin,
     wireClock(rate) {
-      if (esp && !hz) throw Error('Start the I²C bus first.');
+      if ((esp || software) && !hz) throw Error('Start the I²C bus first.');
       begin(rate);
       return 1;
     },
     wireAddress(a){address=a;tx=[];},
     wireWrite(v){if (tx.length>=32) throw Error('Wire buffer full.');tx.push(v);},
-    wireEnd:()=>transfer(address,tx,0),wireRequest:(a,n)=>transfer(a,[],n),wireRead:()=>rx.shift()??-1
+    wireEnd:()=>transfer(address,tx,0),wireRequest:(a,n)=>transfer(a,[],n),wireRead:()=>rx.shift()??-1,wireAvailable:()=>rx.length
   };
-  if (esp || spec.mode==='nano') {
+  if (esp || software || spec.mode==='nano') {
     const resume=DeckSketch(image.custom?image:DeckCompile(spec.source,spec.mode),api);
     function step() {
       const response=finish?.();
@@ -374,16 +421,16 @@ async function DeckComponentRun(spec,image,processor,meter) {
     await DeckPicoProgram(spec,image,clock,api,bus,()=>{finished=true;});
   }
   function snapshot() {
-    return {...network.snapshot(),now:clock.now,complete,servos:[],...pose?.snapshot(),
+    return {...network.snapshot(),now:clock.now,complete,queued:consoleRx.length,dropped,servos:[],...pose?.snapshot(),
       serial:buffer?serial.concat({ms:clock.now,text:buffer}):serial.slice(),
       mobile:dc?.mobile(),environment:world?.snapshot(clock.us),drivetrain:dc?.snapshot(),
       rates:Object.fromEntries([...bus.sensors].filter(([,s])=>s.rates).map(([a,s])=>[a,s.rates.slice()])),
       displays:bus.displays.map(({id,chip})=>({id,...chip.snapshot()})),
-      visual:visual.snapshot(),comm:comm.snapshot(),
+      instruments:instruments.snapshot(),visual:visual.snapshot(),comm:comm.snapshot(),
       oled:bus.oled?.snapshot(),transactions:bus.history.slice()};
   }
   async function advance(ms) { await clock.advance(ms); pose?.advanceTo(clock.us); }
-  return {snapshot,advance,actions,trigger,get now(){return clock.now;},get finished(){return finished;}};
+  return {snapshot,advance,actions,trigger,refreshSupply:network.refreshSupply,get now(){return clock.now;},get finished(){return finished;}};
 }
 
 // Share the offline MicroPython port and PWM/I²C shims with the DUO bench.
@@ -458,7 +505,12 @@ async function DeckPicoProgram(spec,image,clock,api,bus,done) {
   await mp.runPython(image.adapter);
   await mp.runPython([
     'class GPIO:', '    IN = 0','    OUT = 1',
-    '    def __init__(self, number, mode=None):','        self.number = number',
+    '    PULL_UP = 5','    PULL_DOWN = 9',
+    '    def __init__(self, number, mode=None, pull=None):','        self.number = number',
+    '        if pull is not None:',
+    '            if mode != GPIO.IN or pull not in (GPIO.PULL_UP, GPIO.PULL_DOWN):',
+    '                raise ValueError("Use a supported pull on a GPIO input")',
+    '            mode = pull',
     '        if mode is not None:','            _deck.configure(number, mode)',
     '    def value(self, level=None):','        if level is None:','            return _deck.readPin(self.number)',
     '        _deck.writePin(self.number, level)','VirtualMachine.Pin = GPIO',
@@ -470,7 +522,7 @@ async function DeckPicoProgram(spec,image,clock,api,bus,done) {
     '    width = _deck.timePulse(pin.number, level, timeout_us)',
     '    native_time.sleep_ms(1)','    return width',
     'VirtualMachine.time_pulse_us = time_pulse_us',
-    DeckPicoInterfaces(),
+    DeckPicoInterfaces(spec.mode==='pi'),
     'class ComponentPWM(VirtualMachine.PWM):',
     '    def __init__(self, pin, freq, duty_ns=None, duty_u16=None):',
     '        if duty_ns is not None and duty_u16 is not None:',

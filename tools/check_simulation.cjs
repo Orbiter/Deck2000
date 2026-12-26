@@ -10,7 +10,7 @@ const context = vm.createContext({structuredClone,TextEncoder,TextDecoder,crypto
 for (const name of ['lib/circuit','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement','circuits/electronics_hc_sr501',
   'circuits/electronics_mb102_breadboard','circuits/display_max7219_8x8',
   'circuits/robots','circuits/electronics_mpu6050_gy521_compact',
-  'lib/simulation/sketch','lib/simulation/source','lib/simulation/environment','lib/simulation/sensors','lib/simulation/sensor-programs','lib/simulation/mobile','lib/simulation/dc-plan','lib/simulation/dc-programs','lib/simulation/drivetrain','lib/simulation/components','lib/simulation/servos','lib/simulation/mechanism','lib/simulation/esp32','lib/simulation/interface-plan','lib/simulation/peripherals','lib/simulation/interface-programs','lib/simulation/behaviors','lib/simulation/controller','lib/simulation/mpu6050',
+  'lib/simulation/sketch','lib/simulation/source','lib/simulation/environment','lib/simulation/sensors','lib/simulation/sensor-programs','lib/simulation/mobile','lib/simulation/dc-plan','lib/simulation/dc-programs','lib/simulation/drivetrain','lib/simulation/components','lib/simulation/servos','lib/simulation/mechanism','lib/simulation/esp32','lib/simulation/esp8266','lib/simulation/instruments','lib/simulation/fixtures','lib/simulation/interface-plan','lib/simulation/peripherals','lib/simulation/interface-programs','lib/simulation/behaviors','lib/simulation/controller','lib/simulation/mpu6050',
   'lib/simulation/nano-program','lib/simulation/avr','lib/simulation/breadboard','lib/simulation/network','lib/simulation/power','lib/simulation/recording','lib/simulation/engine']) {
   const file = path.join(__dirname,'../docs',name+'.js');
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
@@ -278,7 +278,7 @@ function api(p) {
 }
 const walk=plan(stride());
 assert.equal(walk.support.controller,'Classic Nano V3');
-assert.equal(walk.support.accuracy,'Estimated SG90 dynamics · fixed 4.8 V');
+assert.equal(walk.support.accuracy,'Estimated SG90 dynamics · 4.8 V reference');
 assert.equal(walk.support.connectivity,'Resolved');
 assert.equal(walk.support.program,'STRIDE');
 assert.equal(walk.index.get('nano/12'),walk.index.get('rear-right-knee/PWM'));

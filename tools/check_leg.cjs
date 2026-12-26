@@ -211,6 +211,12 @@ async function robot() {
   assert.ok(point('imu').distanceTo(installed)>10);
   visual.pose(pose,false,o);
   close(point('imu').distanceTo(installed),0);
+  const hip=point('hips');
+  visual.pose(pose,false,o,true);
+  close(point('imu').distanceTo(installed),54);
+  close(point('hips').distanceTo(hip),0);
+  visual.pose(pose,false,o);
+  close(point('imu').distanceTo(installed),0);
   for (const [i,side] of ['left','right'].entries()) {
     const horn=point(side+'-roll-horn');
     const home=f.groups.find(g=>g.id===side+'-foot').members.find(m=>m.instance.id===side+'-roll-horn');

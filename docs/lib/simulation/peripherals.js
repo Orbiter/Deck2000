@@ -388,7 +388,7 @@ function DeckCommunication(spec,clock,network,dc,meter) {
     const next=pulses.find(p=>p.start>clock.us);
     const end=next && next.start+next.width-clock.us;
     waitingUntil=clock.us+(next && end<=timeout?end:timeout);
-    return next && end<=timeout?{duration:end,value:next.width}:{duration:timeout,value:spec.mode==='pico'?-2:0};
+    return next && end<=timeout?{duration:end,value:next.width}:{duration:timeout,value:spec.python?-2:0};
   }
   function change(v) {
     if (!DeckPeripheralInput(v,instances)) throw Error('Invalid communication input.');
@@ -399,7 +399,7 @@ function DeckCommunication(spec,clock,network,dc,meter) {
     snapshot:()=>({uart:u,tx:sent,rx:received,busy:busy>clock.us})};
 }
 
-function DeckPicoInterfaces() {
+function DeckPicoInterfaces(pi=false) {
   return `class MultiI2C(VirtualMachine.I2C):
     def writeto(self, address, data):
         data = bytes(data)
@@ -410,6 +410,9 @@ VirtualMachine.I2C = MultiI2C
 
 class UART:
     def __init__(self, port, baudrate=9600, tx=None, rx=None):
+        if tx is None and rx is None and port == 0:
+            _deck.peripheral("UART.begin", baudrate, 8, -1, -1)
+            return
         if port != ((tx.number >> 2) & 1):
             raise ValueError("Check Pico UART index")
         _deck.peripheral("UART.begin", baudrate, 8, rx.number, tx.number)
@@ -428,8 +431,8 @@ VirtualMachine.UART = UART
 
 class SPI:
     def __init__(self, port, baudrate, polarity, phase, sck, mosi, miso=None):
-        if port != ((sck.number >> 3) & 1) or sck.number % 4 != 2 or mosi.number != sck.number+1 or polarity != 1 or phase != 1:
-            raise ValueError("Use a Pico SPI clock/data pair and mode 3")
+        if ${pi?'port != 0 or sck.number != 11 or mosi.number != 10':'port != ((sck.number >> 3) & 1) or sck.number % 4 != 2 or mosi.number != sck.number+1'} or polarity != 1 or phase != 1:
+            raise ValueError("Check SPI pin assignments and mode 3")
         _deck.peripheral("SPI.begin", baudrate, sck.number, mosi.number)
     def write(self, data):
         sleep_us(_deck.spi(bytes(data).hex()))

@@ -378,7 +378,7 @@ def check_site():
         assert all(defer for src, defer in page.scripts.items() if src != "lib/site-header.js"), path
         if path.name == "ide.html":
             assert {"studio-circuit", "studio-program", "studio-assign", "studio-verify", "studio-compile",
-                    "studio-run", "studio-build", "circuit-board", "sim-serial", "sim-robot",
+                    "studio-run", "studio-build", "circuit-board", "sim-serial", "sim-serial-input", "sim-serial-send", "sim-robot",
                     "sim-preview", "sim-study", "sim-study-body", "sim-imu-progress", "sim-mobile", "sim-clear-mobile", "sim-model-scene", "sim-inputs"} <= page.ids, path
             assert all(page.scripts[f"lib/{name}.js"] for name in ("breadboard-parts", "placement", "board-view")), path
             assert page.scripts["lib/workspace/studio-simulation.js"] and "lib/designs.css" in page.links, path
@@ -475,7 +475,7 @@ def check_site():
                 assert {"picker", "edit-tools", "detail", "row"} <= page.ids and page.scripts["lib/library.js"], url
             else:
                 assert {"bench", "circuit-board", "electronics", "checks", "links", "show-clips",
-                        "simulate", "sim-run", "sim-trigger", "sim-serial", "sim-break",
+                        "simulate", "sim-run", "sim-trigger", "sim-serial", "sim-serial-input", "sim-serial-send", "sim-break",
                         "sim-study", "sim-study-body", "sim-imu-progress", "sim-mobile", "sim-clear-mobile", "sim-power", "sim-power-total", "sim-power-body", "sim-power-warning", "sim-clear-power",
                         "sim-probe", "sim-displays", "sim-leads", "sim-save", "sim-restore",
                         "sim-components", "sim-bindings", "sim-apply-joint", "sim-model-scene", "sim-inputs",
@@ -655,9 +655,14 @@ if __name__ == "__main__":
     subprocess.run(["node", tools / "check_sensors.cjs"], check=True)
     subprocess.run(["node", tools / "check_drivetrain.cjs"], check=True)
     subprocess.run(["node", tools / "check_esp32.cjs"], check=True)
+    subprocess.run(["node", tools / "check_esp8266.cjs"], check=True)
+    subprocess.run(["node", tools / "check_coverage.cjs"], check=True)
     subprocess.run(["node", tools / "check_interfaces.cjs"], check=True)
     subprocess.run(["node", tools / "check_power.cjs"], check=True)
+    subprocess.run(["node", tools / "check_feedback.cjs"], check=True)
     subprocess.run(["node", tools / "check_mobile.cjs"], check=True)
+    subprocess.run(["node", tools / "check_personal_robots.cjs"], check=True)
+    subprocess.run(["node", tools / "check_world.cjs"], check=True)
     subprocess.run(["node", tools / "check_study.cjs"], check=True)
     # Keep site verification read-only, including the tracked tools cache.
     sys.dont_write_bytecode = True

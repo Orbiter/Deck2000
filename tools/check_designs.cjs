@@ -373,6 +373,27 @@ async function browserChecks() {
     }
     await click('#circuit-done');
     await find('#add-design').waitFor();
+    for (const [group,device] of [['Raspberry Pi 4B','electronics_ads1115'],
+        ['Raspberry Pi 4B · Connection tests','display_raspberry_pi_touch_2_5inch']]) {
+      await find('#try-board').selectOption(group);
+      await find('#try-breadboard').selectOption('electronics_raspberry_pi_4b--'+device);
+      await create();
+      await click('#sim-step');
+      if (device==='electronics_ads1115') {
+        await waitForText('#sim-instrument-values','13200 counts');
+        await waitForText('#sim-serial','A0 V');
+      } else {
+        await waitForText('#sim-instrument-values','DSI');
+        assert.ok(await find('#sim-files').isHidden());
+        await find('#sim-pattern').press('ArrowRight');
+        await waitForText('#sim-instrument-values','55%, 50%');
+      }
+      await click('#sim-stop');
+      await waitForText('#sim-state','Stopped');
+      await click('#circuit-done');
+      await find('#add-design').waitFor();
+    }
+    await find('#try-board').selectOption('');
     for (const type of ['electronics_mb102_breadboard','display_max7219_8x8','display_max7219_8x8--chain']) {
       await find('#try-breadboard').selectOption('electronics_arduino_nano_v3--'+type);
       await create();
@@ -437,6 +458,20 @@ async function browserChecks() {
     await click('#sim-stop');
     await waitForText('#sim-state','Stopped');
     await click('#circuit-done');
+    await find('#try-breadboard').selectOption('simulation-servo-sag');
+    await create();
+    await find('#sim-power-feed').selectOption('power');
+    await click('#sim-power-body details summary');
+    assert.equal(await find('#sim-power-feedback').isChecked(),true);
+    await find('#sim-power-cutoffV').fill('4');
+    await click('#sim-power-apply');
+    await click('#sim-run');
+    await waitForText('#sim-state','Power stop');
+    await waitForText('#sim-power-warning','Undervoltage');
+    await waitForText('#sim-power-minimum','3.897 V');
+    await click('#sim-replay');
+    await waitForText('#sim-power-warning','Undervoltage');
+    await click('#circuit-done');
     await find('#try-breadboard').selectOption('simulation-lux-raspberry_pi_pico2');
     await create();
     await click('#sim-run');
@@ -467,6 +502,20 @@ async function browserChecks() {
     await click('#sim-restore');
     await waitForText('#sim-state','Stopped');
     await waitForText('#sim-serial','Received 0x1234');
+    await click('#circuit-done');
+    await find('#try-breadboard').selectOption('simulation-serial-servo');
+    await create();
+    await waitForText('#sim-title','D1 Mini');
+    await click('#sim-run');
+    await waitForText('#sim-serial','Send L, C or R');
+    await find('#sim-serial-input').fill('R');
+    await click('#sim-serial-send');
+    await waitForText('#sim-serial','Command (us) 1750');
+    await find('#sim-serial-input').fill('L');
+    await find('#sim-serial-input').press('Enter');
+    await waitForText('#sim-serial','Command (us) 1250');
+    await click('#sim-stop');
+    await waitForText('#sim-state','Stopped');
     await click('#circuit-done');
     await find('#try-breadboard').selectOption('simulation-rover-mini');
     await create();
@@ -505,6 +554,17 @@ async function browserChecks() {
     await click('#sim-restore');
     await waitForText('#sim-state','Stopped');
     await waitForText('#sim-world-readings strong','160 mm');
+    await click('#sim-reset');
+    await click('#sim-terrain > summary');
+    await find('#sim-terrain-layout').selectOption('course');
+    await find('#sim-world-objects [data-object="1"]').waitFor();
+    assert.equal(await find('#sim-world-objects g').count(),3);
+    await find('#sim-terrain-x').fill('45');
+    await find('#sim-terrain-x').press('Tab');
+    await click('#circuit-done');
+    await find('#list .circuit-preview').first().click();
+    await click('#sim-terrain > summary');
+    assert.equal(await find('#sim-terrain-x').inputValue(),'45');
     await click('#circuit-done');
     await find('#try-breadboard').selectOption('simulation-pan-tilt');
     await create();
@@ -764,6 +824,24 @@ async function browserChecks() {
     await instances.first().waitFor({state:'attached'});
     assert.equal(await instances.count(),count+1);
     await click('.edit-tools [data-action=done]');
+    await click('#add-design');
+    await click('#new-design .design-tabs button:nth-child(2)');
+    await click('.sources [data-source=robot-pan-tilt]');
+    await create();
+    await instances.first().waitFor({state:'attached'});
+    await click('.edit-tools [data-action=done]');
+    await page.getByRole('button',{name:'Simulate',exact:true}).first().click();
+    await find('#new-design[open]').waitFor();
+    await create();
+    await click('#sim-assembly > summary');
+    await waitForText('#sim-model-balance','Center of mass');
+    await find('#sim-child').selectOption('deck');
+    await find('#sim-min').fill('-5');
+    await find('#sim-max').fill('6');
+    await click('#sim-apply-joint');
+    await click('#circuit-done');
+    await find('#add-design').waitFor();
+    await page.goto(url('user_models'));
     await click('#add-design');
     await click('#new-design [type=submit]');
     await find('#picker .insert-item').first().click();

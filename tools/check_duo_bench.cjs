@@ -9,7 +9,7 @@ const reference=require('./simulation/duo-reference.json');
 const lib=vm.createContext({structuredClone});
 require('./simulation/build_duo.cjs').check();
 for (const name of ['lib/circuit','lib/board','circuits/catalog','circuits/robots',
-  ...['source','environment','sensors','sensor-programs','mobile','dc-plan','dc-programs','drivetrain','components','servos','mechanism','esp32','power','interface-plan','peripherals','interface-programs','behaviors','duo-plan','duo-program','duo','duo-leg','leg','robot','vendor/micropython','mpu6050','engine','recording'].map(s=>'lib/simulation/'+s)]) {
+  ...['source','environment','sensors','sensor-programs','mobile','dc-plan','dc-programs','drivetrain','components','servos','mechanism','esp32','esp8266','instruments','fixtures','power','interface-plan','peripherals','interface-programs','behaviors','duo-plan','duo-program','duo','duo-leg','leg','robot','vendor/micropython','mpu6050','engine','recording'].map(s=>'lib/simulation/'+s)]) {
   const file=path.resolve(__dirname,'../docs',name+'.js');
   vm.runInContext(fs.readFileSync(file,'utf8'),lib,{filename:file});
 }
@@ -44,7 +44,7 @@ function context() {
   c.self=c;
   return c;
 }
-const runtime=vm.runInContext('[DeckWorldFields,DeckWorldValid,DeckEnvironment,DeckI2CInstrument,DeckLoadMicroPython,DeckDuo,DeckMPU6050,DeckActuator,DeckServoSystem,DeckDrive,DeckLeg,DeckRobotIMU,DeckRobot].map(f=>f.toString()).join("\\n")',lib);
+const runtime=vm.runInContext('[DeckTerrain,DeckWorldVector,DeckWorldFields,DeckWorldValid,DeckEnvironment,DeckI2CInstrument,DeckLoadMicroPython,DeckDuo,DeckMPU6050,DeckActuator,DeckServoSystem,DeckDrive,DeckLeg,DeckRobotIMU,DeckRobot].map(f=>f.toString()).join("\\n")',lib);
 const compiled=new vm.Script(runtime);
 async function start(p=normal,image=S.program('duo')) {
   assert.ok(!p.problem,p.problem);

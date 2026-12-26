@@ -102,6 +102,8 @@ const DeckBoard = (() => {
     const touches = l=>[l.a,l.b,l.through].some(end=>end?.[0]===id);
     for (const l of doc.links.filter(touches)) eraseLink(data,l.id);
     doc.instances = doc.instances.filter(p=>p.id!==id);
+    const assembly=data.layout.simulation?.assembly;
+    if (assembly?.bindings) assembly.bindings=assembly.bindings.filter(b=>b.device!==id);
     doc.open = doc.open.filter(ref=>ref[0]!==id);
     doc.requirements = doc.requirements.filter(l=>!touches(l));
     for (const bus of doc.buses) {

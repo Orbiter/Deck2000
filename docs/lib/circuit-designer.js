@@ -13,12 +13,15 @@ const DeckCircuitDesigner = (() => {
     return results;
   };
   const count = (items,label)=>items.length+' '+label+(items.length===1?'':'s');
-  const info = ({circuit:c})=>count(c.instances,'component')+' · '+count(c.links.filter(l=>l.kind!=='seat'),'connection');
+  const info = ({circuit:c,layout})=>(layout?.simulation?.assembly?.name?layout.simulation.assembly.name+' · ':'')+
+    count(c.instances,'component')+' · '+count(c.links.filter(l=>l.kind!=='seat'),'connection');
   const suffix = {chain:'Chained modules',holder:'Battery holder',bench:'Bench supply',pca:'PCA9685',tb:'TB6612FNG'};
   const templates = new Map();
   const example = 'electronics_arduino_nano_v3--electronics_hc_sr501';
   const panTilt={id:'simulation-pan-tilt',name:'Pan and tilt · two SG90s',image:'robot-pan-tilt',
     group:'Simulation examples',info:'Nano V3 · camera head with two adjustable joints'};
+  const sag={...panTilt,id:'simulation-servo-sag',name:'Pan and tilt · supply sag',
+    info:'Two SG90s share a resistive supply. Compare the voltage and joint motion.'};
   const gripper={id:'simulation-twin-gripper',name:'Twin gripper · two SG90s',image:'robot-twin-gripper',
     group:'Simulation examples',info:'Nano V3 · independent mirrored jaws'};
   const examples = [
@@ -40,6 +43,12 @@ const DeckCircuitDesigner = (() => {
   for (const [i,id] of nativeRovers.entries())
     examples.push({id,label:'ESP32-S3 · '+['RAT-01 with twin LiDAR','RAT-01 Mini · four wheels','RAT-01 Sprint · two wheels'][i]});
   const espBoards=[['ESP32-S3-DevKitC-1','esp32_s3_devkitc_1'],['Heltec V4.2','heltec_wifi_lora_32_v4']];
+  espBoards.push(['D1 Mini USB-C','d1_mini_esp8266_usb_c'],['D1 Mini Lite','d1_mini_lite_esp8285'],
+    ['NodeMCU LoLin V3','nodemcu_lolin_v3'],['ESP-12E','esp12e_esp8266']);
+  const serialBase='electronics_d1_mini_esp8266_usb_c--motor_sg90';
+  const serialServo={id:'simulation-serial-servo',name:'D1 Mini · serial servo control',image:'motor_sg90',
+    group:'Simulation examples',info:'Send L, C or R and watch the SG90 move.',bundle:lib.entries[serialBase].bundle};
+  examples.unshift({id:serialServo.id,label:serialServo.name});
   for (const [name,board] of espBoards) for (const [label,device] of [
     ['Grounded switch','electronics_kcd1'],['Blink','electronics_mb102_breadboard'],['Sweep an SG90','motor_sg90'],['Motion','electronics_hc_sr501'],
     ['Gyroscope','electronics_mpu6050_gy521_compact'],['OLED bar','display_ssd1306_096'],
@@ -63,7 +72,7 @@ const DeckCircuitDesigner = (() => {
   const budgetBase='electronics_raspberry_pi_pico2--display_ws2812b_8x8';
   const budget={id:'simulation-power-pixels',name:'Pico 2 · RGB power budget',image:'display_ws2812b_8x8',
     group:'Simulation examples',info:'Vary brightness and watch the 5 V panel supply.',bundle:lib.entries[budgetBase].bundle};
-  examples.unshift({id:budget.id,label:budget.name});
+  examples.unshift({id:budget.id,label:budget.name},{id:sag.id,label:sag.name});
   const meters=boards.map(([name,board])=>{
     const base='electronics_'+board+'--electronics_bh1750_gy302';
     return {id:'simulation-lux-'+board,name:name+' · Light meter with LCD',base,image:'display_grove_lcd_16x2_white_blue',
@@ -103,6 +112,36 @@ const DeckCircuitDesigner = (() => {
   ]) for (const [name,board] of boards)
     examples.push({label:name+' · '+label,id:'electronics_'+board+'--'+device});
 
+  // The catalog is the inventory. Keep the curated labels above, and
+  // include every other pairing, including supply variants and bench tests.
+  boards.push(...[['2B','2b'],['3B','3b'],['4B','4b'],['5','5'],['Zero 2 W','zero2w']]
+    .map(([name,id])=>['Raspberry Pi '+name,'raspberry_pi_'+id]));
+  const guideCandidates=new Set([example,...examples.map(e=>e.id)]);
+  const connectionTests=new Set([
+    'electronics_header_1x20','electronics_header_1x8','electronics_usb_a_2_wire','electronics_3s_18650_holder',
+    'electronics_18650_battery_shield_v3','electronics_18650_battery_shield_v8','electronics_18650_battery_shield_v9',
+    'electronics_lm2596','electronics_mt3608','electronics_d24v50f5','electronics_tp4056_usb_c','electronics_usb_c_pd_trigger_dip',
+    'electronics_ov5647_wide','display_hdmi_9inch_pcb800168','display_hdmi_9inch_pcb800168_compact',
+    'display_raspberry_pi_touch_2_5inch','display_raspberry_pi_touch_2_7inch'
+  ]);
+  for (const id of Object.keys(lib.entries)) {
+    if (!id.includes('--') || guideCandidates.has(id)) continue;
+    const [host,device,variant]=id.split('--'),fixture=connectionTests.has(device);
+    const name=boards.find(([,key])=>host==='electronics_'+key)?.[0]||title(host);
+    examples.push({id,fixture,label:name+' · '+title(device)+(variant?' · '+suffix[variant]:'')});
+  }
+  // Keep the guided scenes together, followed by one section per board.
+  function exampleGroups(items=examples) {
+    const groups=new Map();
+    for (const item of items) {
+      const board=boards.find(([,id])=>item.id.startsWith('electronics_'+id+'--') || item.id==='simulation-lux-'+id);
+      const group=board?board[0]+(item.fixture?' · Connection tests':''):'Experiments and robots';
+      if (!groups.has(group)) groups.set(group,[]);
+      groups.get(group).push(item);
+    }
+    return groups;
+  }
+
   const dependencies=new Map();
   function load(src) {
     if (!dependencies.has(src)) dependencies.set(src,new Promise((resolve,reject)=>{
@@ -115,12 +154,22 @@ const DeckCircuitDesigner = (() => {
     }));
     return dependencies.get(src);
   }
+  // Only new catalog examples can use their published sketch directly.
+  // Personal rewiring must keep its own pin choices and source assignment.
+  async function guideSketch(id) {
+    if (!id.includes('--') || !guideCandidates.has(id)) return;
+    const [board,device,option]=id.split('--');
+    if (board==='electronics_raspberry_pi_pico2') return;
+    await load('lib/wiring');
+    const sketch=DeckWiring.profile(device).connect(DeckWiring.profile(board),option).example;
+    if (sketch?.title.includes('Arduino')) return sketch.code;
+  }
   function loadModels() {
     return Promise.all(['lib/three.min','lib/assembly','lib/catalog','lib/mechanics',
       'parts/catalog','components/catalog','models/catalog'].map(load));
   }
   function loadSimulator() {
-    return Promise.all(['nano-program','avr','breadboard','network','power','power-view','esp32','interface-plan','peripherals','interface-programs','interface-view','behaviors','duo-leg','servos','leg','robot','leg-view','duo-plan','duo-program','duo','mpu6050','controller','environment','sensors','sensor-programs','mobile','mobile-view','dc-plan','dc-programs','drivetrain','dc-view','components','shapes','runtime','mechanism','mechanism-view','servo-view','environment-view','engine','recording','study','study-view','sketch','source','panel'].map(name=>load('lib/simulation/'+name)));
+    return Promise.all(['nano-program','avr','breadboard','network','power','power-view','esp32','esp8266','instruments','fixtures','interface-plan','peripherals','interface-programs','interface-view','behaviors','duo-leg','servos','leg','robot','leg-view','duo-plan','duo-program','duo','mpu6050','controller','environment','sensors','sensor-programs','mobile','mobile-view','dc-plan','dc-programs','drivetrain','dc-view','components','shapes','runtime','mechanism','mechanism-view','servo-view','environment-view','engine','recording','study','study-view','sketch','source','panel'].map(name=>load('lib/simulation/'+name)));
   }
 
   function sources() {
@@ -130,10 +179,10 @@ const DeckCircuitDesigner = (() => {
       const name = device ? group+' → '+title(device) : item.label;
       return {id,name:name+(variant?' · '+(suffix[variant] || variant):''),image:device || host,group,
         info:device?item.label:'Assembly connections',bundle:item.bundle};
-    }).concat(panTilt,gripper,scenes,rovers,meters,budget);
+    }).concat(panTilt,gripper,scenes,rovers,meters,budget,sag,serialServo);
   }
   async function clone(pick) {
-    const pair=[panTilt,gripper].find(p=>p.id===pick.id);
+    const pair=[panTilt,gripper,sag].find(p=>p.id===pick.id);
     if (pair) {
       await Promise.all([loadSimulator(),loadModels()]);
       const data=B.create(lib);
@@ -153,6 +202,9 @@ const DeckCircuitDesigner = (() => {
       }
       data.layout.simulation={components:true,assembly:DeckMechanism.capture(
         modelCatalog[pair.image],pair.image,data.circuit.instances,DeckPages.entries)};
+      if (pair===sag) data.layout.simulation.power={sources:[
+        {id:power,feedback:true,resistanceOhm:2,limitMa:500}
+      ]};
       return P.prepare(data);
     }
     if (!templates.has(pick.bundle)) templates.set(pick.bundle,new Promise((resolve,reject)=>{
@@ -165,9 +217,13 @@ const DeckCircuitDesigner = (() => {
     await templates.get(pick.bundle);
     const scene=scenes.find(s=>s.id===pick.id),rover=rovers.find(s=>s.id===pick.id);
     const meter=meters.find(s=>s.id===pick.id);
-    const doc = DeckCircuitDocuments.get(pick.id===budget.id?budgetBase:scene?.template||rover?.template||meter?.base||pick.id);
+    const doc = DeckCircuitDocuments.get(pick.id===serialServo.id?serialBase:pick.id===budget.id?budgetBase:scene?.template||rover?.template||meter?.base||pick.id);
     if (!doc) throw Error('Missing circuit template.');
     const data=B.create(lib,doc);
+    if (pick.id===serialServo.id) {
+      data.source=serialServo.id;
+      data.layout.simulation={components:true,serialServo:true};
+    }
     if (pick.id===budget.id) {
       data.source=budget.id;
       const supply=doc.instances.find(p=>p.definition==='power');
@@ -222,6 +278,32 @@ const DeckCircuitDesigner = (() => {
     return P.prepare(data);
   }
 
+  // Starting from My Models creates a new circuit. Never mutate the
+  // chosen wiring template, personal circuit, or the user's source model.
+  async function project(template,record) {
+    await Promise.all([loadSimulator(),loadModels()]);
+    const data=structuredClone(template),parts=data.circuit.instances;
+    const {model,source,updated}=record;
+    const next=DeckMechanism.capture(model,source||model.id,parts,DeckPages.entries);
+    next.updated=updated;
+    const settings=data.layout.simulation;
+    const previous=settings?.assembly;
+    const assembly=previous?.model===model.id?DeckMechanism.refresh(previous,next,parts):next;
+    data.layout.simulation=DeckMechanism.link(settings,assembly,parts);
+    return data;
+  }
+  async function copyProgram(vfs,previous,data) {
+    // Open only the previous circuit's assigned file, with matching
+    // controller and profile. Unassigned examples regenerate from the nets.
+    const plan=DeckSimulation.plan(data.circuit,lib,data.circuit.states[0],false,data.layout.simulation);
+    if (!plan.controller || plan.problem) throw Error('Resolve the circuit checks and select a controller program.');
+    const from=DeckSources.open(vfs,previous,plan);
+    const path=await from.read();
+    if (!path) return;
+    const target=DeckSources.open(vfs,data.id,plan);
+    if (await target.read()) throw Error('This project already has a source assignment.');
+    return target.copy(await from.source(path));
+  }
   function adapter({add,button,list,edit,save}) {
     // A thumbnail contains hundreds of sockets. Keep only the ones near
     // the viewport in the DOM, including after filtering or reordering.
@@ -762,11 +844,11 @@ const DeckCircuitDesigner = (() => {
       persistence.statusNode=$('#save-circuit');
       $('.bench-name h2').textContent=data.name;
       bench.hidden=false;
-      tab(data.source===example || examples.some(e=>e.id===data.source)?'simulate':'components');
+      tab(data.layout.simulation?.assembly || data.source===example || examples.some(e=>e.id===data.source)?'simulate':'components');
       showLibrary(); render(); fit();
       new ResizeObserver(showCamera).observe(svg);
     }
-    return {validate:check,sources,clone,info,card,open,example,examples,
+    return {validate:check,sources,clone,info,card,open,example,examples,exampleGroups,project,copyProgram,
       search:data=>data.circuit.instances.map(p=>title(p.definition)+' '+(p.label||'')).join(' '),
       blank:create=>create(()=>{
         const data=B.create(lib);
@@ -774,5 +856,5 @@ const DeckCircuitDesigner = (() => {
         return P.prepare(data);
       })};
   }
-  return {adapter,check,clone,sources,examples,example,loadSimulator,loadModels,load,title};
+  return {adapter,check,clone,project,copyProgram,sources,examples,example,exampleGroups,guideSketch,loadSimulator,loadModels,load,title};
 })();

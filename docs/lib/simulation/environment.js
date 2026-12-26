@@ -20,6 +20,7 @@ function DeckWorldFields() {
     field:['Horizontal field','µT',0,250,35],
     angle:['Magnet offset','°',0,359,0],
     magnet:['Magnet present','',0,1,1],
+    agc:['Simulated AS5600 gain','counts',0,128,64],
     wet:['Plate wetness','%',0,100,0],
     noise:['Sound level','%',0,100,0],
     shake:['Vibration','%',0,100,0],
@@ -34,8 +35,17 @@ function DeckWorldValid(values) {
 }
 function DeckWorldPlan(plan,options) {
   const r=plan.routing;
-  if (!r || !r.sensors?.length) return plan;
+  if (!r || plan.problem) return plan;
+  const mobile=r.dc?.rover || r.pip || plan.mode==='stride' && options.assembly;
+  const spatial=mobile || r.mechanism || r.sensors?.some(s=>['range','sonar','pir'].includes(s.kind));
+  if (options.terrain!==undefined && !DeckTerrainValid(options.terrain))
+    return {problem:'Invalid physical world. Reset the scene and check dimensions, grip and ramp slopes.'};
+  if (!r.sensors?.length && !spatial) return plan;
+  r.sensors??=[];
+  r.spatial=!!spatial;
+  if (options.terrain && spatial) r.terrain=plan.options.terrain=options.terrain;
   const fields=DeckWorldFields(),config=options.environment;
+  if (!r.sensors.some(d=>d.kind==='angle')) delete fields.agc;
   const values=Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f[4]]));
   const followers=options.followers??[];
   if (config!==undefined && !DeckWorldValid(config) || !Array.isArray(followers) ||
@@ -44,6 +54,10 @@ function DeckWorldPlan(plan,options) {
       new Set(followers.map(s=>s.id)).size!==followers.length)
     return {problem:'Invalid environment settings. Reset the scene to use the default values.'};
   r.environment=plan.options.environment=Object.assign(values,config);
+  if (r.dc?.rover && !r.sensors.some(s=>['range','sonar','pir'].includes(s.kind))) {
+    // A sensorless drivetrain must never collide with an invisible target.
+    values.width=values.wall=0;
+  }
   r.followers=plan.options.followers=(r.pip?[]:followers).filter(link=>
     r.sensors.some(s=>s.id===link.id) && (r.servos.some(p=>p.id===link.servo) ||
       r.dc?.channels.some(c=>c.key===link.motor)));
@@ -54,7 +68,7 @@ function DeckWorldPlan(plan,options) {
 // One physical scene for every sensor in the circuit. Model coordinates
 // use X right, Y rear, Z up. An unmounted instrument looks toward -Y.
 function DeckEnvironment(spec,frame,dc) {
-  const body=dc?.body;
+  const body=dc?.body,terrain=spec.terrain?DeckTerrain(spec.terrain):null;
   const state={...spec.environment},rad=Math.PI/180;
   const recent=new Map(),types=new Map(spec.sensors.map(s=>[s.id,s.kind]));
   const sources=new Map(spec.followers.map(link=>[link.id,link]));
@@ -83,11 +97,10 @@ function DeckEnvironment(spec,frame,dc) {
   function pose(id,us) {
     const local=localPose(id,us);
     if (!spec.dc?.rover) return local;
-    const yaw=body?.yaw||0,c=Math.cos(yaw),s=Math.sin(yaw);
-    const rotate=([x,y,z])=>[c*x-s*y,s*x+c*y,z];
+    const rotate=v=>DeckWorldVector(v,body||{});
     const [x,y,z]=local.origin;
     const origin=rotate([x,y-spec.dc.cfg.offset,z]);
-    origin[0]+=body?.x||0;origin[1]+=body?.y||0;
+    origin[0]+=body?.x||0;origin[1]+=body?.y||0;origin[2]+=body?.z||0;
     return {...local,origin,basis:local.basis.map(rotate),dir:rotate(local.dir)};
   }
   const center=us=>state.side+state.sweep*Math.sin(us*Math.PI/2000000);
@@ -116,6 +129,8 @@ function DeckEnvironment(spec,frame,dc) {
       }
       if (near<=far && near<distance) {distance=near;hit='Target';}
     }
+    const solid=terrain?.ray(origin,dir,Math.min(distance,max));
+    if (solid && solid.mm<distance) {distance=solid.mm;hit=solid.label;}
     if (distance>max) hit='None';
     else if (distance<20) hit='Too close';
     const end=origin.map((v,i)=>v+dir[i]*Math.min(max,distance));
@@ -135,5 +150,138 @@ function DeckEnvironment(spec,frame,dc) {
       id,kind,...recent.get(id),...(range(kind)?{beam:ray(id,us)}:{})
     }))};
   }
-  return {state,report,change,pose,ray,measure,center,snapshot};
+  return {state,report,change,pose,ray,measure,center,snapshot,terrain};
+}
+
+// World coordinates use assembly millimeters, with -Y forward. The same
+// bounded data drives sensing, contact, previews and saved experiments.
+function DeckTerrainValid(value) {
+  const valid=(n,a,b)=>Number.isInteger(n) && n>=a && n<=b;
+  if (!value || value.version!==1 || !valid(value.grip,0,150) ||
+      !valid(value.gravity,100,2000) || !Array.isArray(value.objects) || value.objects.length>24 ||
+      Object.keys(value).some(k=>!['version','grip','gravity','objects'].includes(k))) return false;
+  const ids=new Set();
+  for (const o of value.objects) {
+    if (!o || !valid(o.id,1,999) || ids.has(o.id) || !['block','ramp','patch'].includes(o.kind) ||
+        !valid(o.x,-4000,4000) || !valid(o.y,-4000,4000) || !valid(o.yaw,-180,180) ||
+        !valid(o.width,10,4000) || !valid(o.depth,10,4000) || !valid(o.grip,0,150) ||
+        !(o.kind==='patch'?o.height===0:valid(o.height,1,o.kind==='ramp'?Math.floor(o.depth/4):1200)) ||
+        Object.keys(o).some(k=>!['id','kind','x','y','yaw','width','depth','height','grip'].includes(k))) return false;
+    ids.add(o.id);
+  }
+  return true;
+}
+
+// Convex solids described by outward unit normals and plane distances.
+// Ramps have two equal slopes meeting at a ridge across the local X axis.
+function DeckTerrain(data) {
+  const floor={id:0,label:'Floor',height:0,normal:[0,0,1],grip:data.grip/100};
+  const objects=data.objects.map(o=>{
+    const a=o.yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+    const w=o.width/2,d=o.depth/2,h=o.height;
+    const label=({block:'Block',ramp:'Ramp',patch:'Grip'})[o.kind]+' '+o.id;
+    const grade=o.kind==='ramp'?h/d:0,k=1/Math.hypot(1,grade);
+    const top=side=>[-s*side*grade*k,c*side*grade*k,k,h*k];
+    const planes=[[c,s,0,w],[-c,-s,0,w],[-s,c,0,d],[s,-c,0,d],top(1)];
+    if (grade) planes.push(top(-1));
+    return {...o,c,s,w,d,h,grade,label,planes};
+  });
+  const solids=objects.filter(o=>o.height);
+  function ray(origin,dir,max) {
+    let hit=null;
+    for (const o of solids) {
+      const x=origin[0]-o.x,y=origin[1]-o.y,z=origin[2];
+      let near=0,far=max;
+      for (const [a,b,c,h] of o.planes) {
+        const d=h-a*x-b*y-c*z,v=a*dir[0]+b*dir[1]+c*dir[2];
+        if (Math.abs(v)<1e-10) {if (d<0) {far=-1;break;}}
+        else if (v>0) far=Math.min(far,d/v);
+        else near=Math.max(near,d/v);
+        if (near>far) break;
+      }
+      if (near<=far && z+near*dir[2]>=0 && (!hit || near<hit.mm))
+        hit={mm:near,label:o.label};
+    }
+    return hit;
+  }
+  function surface(x,y,ignoreBlocks=false) {
+    let best=floor;
+    for (const o of objects) {
+      if (ignoreBlocks && o.kind==='block') continue;
+      const dx=x-o.x,dy=y-o.y,v=o.c*dy-o.s*dx;
+      if (Math.abs(v)>o.d || Math.abs(o.c*dx+o.s*dy)>o.w) continue;
+      const height=o.h-o.grade*Math.abs(v);
+      if (height<best.height || height===0 && best.height>0) continue;
+      best={id:o.id,label:o.label,height,grip:o.grip/100,
+        normal:o.planes[o.grade && v<0?5:4],kind:o.kind};
+    }
+    return best;
+  }
+  // Point contact at the nearest exterior face. At steps this gives
+  // a lateral reaction rather than teleporting the foot onto the top.
+  function contact(x,y,z) {
+    const ground=surface(x,y);
+    if (z>=ground.height) return null;
+    let normal=ground.normal,depth=(ground.height-z)*normal[2];
+    if (ground.height>0 && z>=0) {
+      const o=solids.find(o=>o.id===ground.id);
+      for (let i=0;i<4;i++) {
+        const n=o.planes[i],d=n[3]-n[0]*(x-o.x)-n[1]*(y-o.y);
+        if (d<depth) {normal=n;depth=d;}
+      }
+    }
+    return {normal,depth,grip:ground.grip,label:ground.label};
+  }
+  // Oriented rectangular footprint against vertical-sided blocks.
+  // Signed penetration on the two local axes of each rectangle.
+  function overlap(x,y,c,s,half,span,z=0) {
+    let value=-Infinity,hit='';
+    for (const o of solids) {
+      if (o.kind!=='block' || o.h<=z) continue;
+      const dx=x-o.x,dy=y-o.y;
+      const u=Math.abs(o.c*c+o.s*s),v=Math.abs(o.s*c-o.c*s);
+      const depth=Math.min(o.w+half*u+span*v-Math.abs(o.c*dx+o.s*dy),
+        o.d+half*v+span*u-Math.abs(o.c*dy-o.s*dx),
+        half+o.w*u+o.d*v-Math.abs(c*dx+s*dy),
+        span+o.w*v+o.d*u-Math.abs(c*dy-s*dx));
+      if (depth>value) {value=depth;hit=o.label;}
+    }
+    return {value,hit};
+  }
+  return {surface,contact,ray,overlap};
+}
+
+// Rotate a body-local vector into the terrain-following chassis frame.
+// Roll about Y, pitch about X, then yaw about Z.
+function DeckWorldVector([x,y,z],body) {
+  const {pitch=0,roll=0,yaw=0}=body;
+  const a=Math.cos(pitch),b=Math.sin(pitch),c=Math.cos(roll),s=Math.sin(roll);
+  const u=c*x+s*z,w=c*z-s*x,v=a*y-b*w;
+  const C=Math.cos(yaw),S=Math.sin(yaw);
+  return [C*u-S*v,S*u+C*v,b*y+a*w];
+}
+
+
+// Reject invalid starting overlaps before integrating a large artificial
+// impulse. The walking solvers can settle onto small shims at release.
+function DeckTerrainStart(spec,data) {
+  const field=DeckTerrain(data);
+  if (spec.dc?.rover && spec.mobile?.enabled!==false) {
+    const {offset,track,length}=spec.dc.cfg;
+    const start=field.overlap(0,-offset,1,0,track/2+10,length/2);
+    if (start.value>0) return start.hit+' overlaps the starting chassis. Move it away from the robot.';
+  }
+  if (spec.leg?.side==='robot' || spec.mobile?.kind==='stride' && spec.mobile.enabled) {
+    const points=spec.leg?.side==='robot'?spec.fixture.ankles.flatMap(([x,y])=>
+      [-19,19].flatMap(a=>[-27,27].map(b=>[x+a,y+b]))):spec.mobile.legs.map(l=>[l.x,l.end*32]);
+    for (const [x,y] of points) {
+      const surface=field.surface(x,y);
+      if (surface.height>5) return surface.label+' starts inside a foot. Leave at most 5 mm under a foot at release.';
+    }
+    const blocked=field.overlap(0,0,1,0,55,55,35);
+    if (blocked.value>0) return blocked.hit+' overlaps the starting body. Move it clear.';
+  }
+  if (spec.pip && spec.mobile?.enabled && field.overlap(0,0,1,0,35,32).value>0)
+    return 'Move blocks clear of the starting foot.';
+  return '';
 }

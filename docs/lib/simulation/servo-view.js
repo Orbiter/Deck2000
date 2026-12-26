@@ -21,7 +21,7 @@ function DeckServoPanel(el,add,change) {
     ['Response',['centerUs','gain','minDeg','maxDeg','speedDps','torqueMNm','delayMs','deadbandUs','backlashDeg','rotor']],
     ['Wear',['lossPct','playDeg','friction'],'Try lower torque, extra backlash or friction. Wear stays fixed during a run.'],
     ['Additional load',['payloadG','armMm','loadMNm'],'The tip mass lifts on a separate horizontal arm at neutral. Applied torque is signed and constant.'],
-    ['Current estimate',['idleMa','freeMa','stallMa'],'Enter reference currents here. With three zeros, the Power panel uses its shared SG90 trial values.']
+    ['Current estimate',['idleMa','freeMa','stallMa'],'Enter reference currents here. With three zeros, SG90 uses trial values and RDS3218 current stays unknown.']
   ]) {
     const group=add(el('drive-fields'),'fieldset');
     add(group,'legend','',label);

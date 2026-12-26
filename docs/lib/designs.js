@@ -32,7 +32,7 @@ const DeckDesigns = (() => {
       (e.message || String(e))+' Reload to read the current files.');
   }
 
-  function creation(adapter, original, example) {
+  function creation(adapter, original, example, robot) {
     const box = $('#new-design'), form = box.querySelector('form');
     const find = s=>form.querySelector(s);
     const tabs = find('.design-tabs'), filters = find('.source-filters'), choices = find('.sources');
@@ -47,6 +47,7 @@ const DeckDesigns = (() => {
       [model?'Deck2000 models':'Wiring diagrams',library,'Choose a design to copy. The published original stays unchanged.'],
       [model?'My models':'My circuits',own,'Start from a saved design. Each copy keeps its own changes.']
     ];
+    if (robot) sets[2][2]='Copy the wiring and any compatible assigned program. Recordings and calibration trials stay with the original circuit.';
     let selected,mode,limit,lastName;
     function select(option) {
       selected = option;
@@ -108,7 +109,12 @@ const DeckDesigns = (() => {
       form.inert = true;
       message(problem,'');
       try {
-        const entry = await store.create(name.value,await template());
+        const data=await template();
+        const entry = await store.create(name.value,robot?await adapter.project(data,robot):data);
+        if (robot && mode===2) {
+          try {await adapter.copyProgram(await window.vfsReady,data.id,entry.data);}
+          catch (e) {alert('Circuit saved without the program. '+e.message);}
+        }
         edit(entry.data.id);
       } catch (e) { message(problem,e.message); }
       finally { form.inert = writing = false; }
@@ -122,7 +128,7 @@ const DeckDesigns = (() => {
     };
     find('[data-cancel]').onclick = ()=>box.close();
     box.oncancel = event=>{ if (writing) event.preventDefault(); };
-    find('#create-heading').textContent = 'Add a '+noun;
+    find('#create-heading').textContent = robot?'Simulate '+robot.name:'Add a '+noun;
     name.value = '';
     message(problem,'');
     tabs.replaceChildren();
@@ -137,16 +143,37 @@ const DeckDesigns = (() => {
       render();
       select(option);
     }
+    if (robot) {
+      name.value=(robot.name+' · simulation').slice(0,120);
+      lastName=null;
+      find('.start-description').textContent=robot.model.instances.some(p=>p.helper==='electronics_l9110s')?
+        'Choose or build a circuit with matching L9110S drivers. Verify the motor assignments before running.':
+        'Choose wiring for this model. Verify device assignments before running.';
+    }
     name.select();
   }
 
   function gallery(adapter,errors) {
     if (adapter.example) {
+      const filter=add($('.filters'),'select'),groups=adapter.exampleGroups();
+      filter.id='try-board';
+      filter.setAttribute('aria-label','Filter simulation examples by board or test');
+      filter.add(new Option('All simulation examples',''));
+      for (const [name,items] of groups) filter.add(new Option(name+' ('+items.length+')',name));
       const demo = add($('.filters'),'select');
       demo.id = 'try-breadboard';
       demo.setAttribute('aria-label','Try a simulation example');
-      demo.add(new Option('Try a simulation…',''));
-      for (const {label,id} of adapter.examples) demo.add(new Option(label,id));
+      function examples() {
+        demo.replaceChildren(new Option('Try a simulation…',''));
+        for (const [name,items] of groups) {
+          if (filter.value && name!==filter.value) continue;
+          const group=add(demo,'optgroup');
+          group.label=name;
+          for (const {label,id} of items) group.append(new Option(label,id));
+        }
+      }
+      filter.onchange=examples;
+      examples();
       demo.onchange = ()=>{
         if (demo.value) creation(adapter,null,demo.value);
         demo.value = '';
@@ -160,6 +187,7 @@ const DeckDesigns = (() => {
       const stamp = new Date(data.updated);
       const time = add(actions,'time',stamp.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}));
       time.title = stamp.toLocaleString();
+      if (model) button(actions,'Simulate',()=>location.assign('user_circuits.html?model='+data.id),'btn primary');
       button(actions,'Clone',()=>creation(adapter,data));
       button(actions,'Rename',async()=>{
         const name = prompt('Rename '+noun,data.name);
@@ -256,6 +284,15 @@ const DeckDesigns = (() => {
         const result = await store.list();
         entries = result.entries;
         gallery(adapter,result.errors);
+        if (!model && params.has('model')) {
+          await DeckCircuitDesigner.loadModels();
+          const models=DeckDesignStore.open(storage,'models',DeckCatalog.validatePersonalModel);
+          const {data}=await models.read(params.get('model'));
+          const alternate=data.model.instances.some(p=>p.helper==='electronics_l9110s');
+          const example=!alternate && adapter.sources().find(o=>o.id===data.source || o.image===data.source && o.group==='Simulation examples');
+          creation(adapter,null,example?.id,data);
+          history.replaceState(null,'',galleryURL);
+        }
       }
       window.addEventListener('pageshow',event=>{ if (event.persisted) location.reload(); });
     } catch (e) {

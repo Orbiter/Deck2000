@@ -7,6 +7,8 @@ vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},h
 load('lib/circuit-designer');
 const designer=vm.runInContext('DeckCircuitDesigner',context);
 const esp='electronics_esp32_s3_devkitc_1',hel='electronics_heltec_wifi_lora_32_v4';
+const esp8266=['electronics_d1_mini_esp8266_usb_c','electronics_d1_mini_lite_esp8285',
+  'electronics_nodemcu_lolin_v3','electronics_esp12e_esp8266'];
 const lcd='display_grove_lcd_16x2_white_blue',tft='display_st7789_130',oled='display_ssd1306_096';
 const cyd='electronics_esp32_2432s028r',digits='electronics_hw069_tm1637',matrix='display_max7219_8x8';
 const tx='electronics_433mhz_transmitter',rx='electronics_433mhz_receiver',gnss='electronics_l76k_gnss';
@@ -128,10 +130,11 @@ async function guidePrograms() {
   load('lib/wiring');
   const W=vm.runInContext('DeckWiring',context);
   let count=0;
-  for (const board of [nano,esp,hel]) for (const id of devices) {
+  for (const board of [nano,esp,hel,...esp8266]) for (const id of devices) {
     const [device,option]=id.split('--');
     const ex=W.profile(device).connect(W.profile(board),option).example;
     if (!ex?.title.includes('Arduino')) continue;
+    assert.equal(await designer.guideSketch(board+'--'+id),ex.code);
     const p=plan(template(board,id),{components:true});
     const program=await src.build(p.mode,'/guide.ino',ex.code);
     const w=await worker(p,program);
@@ -147,7 +150,7 @@ async function guidePrograms() {
     if ([player,stereo].includes(id)) assert.equal(f.comm.uart.track,'01/001.mp3');
     count++;
   }
-  assert.equal(count,33);
+  assert.equal(count,73);
   console.log('Ran '+count+' unchanged Arduino examples from the wiring guides.');
 }
 async function faults() {
@@ -185,7 +188,7 @@ async function faults() {
   console.log('Verified edited programs, replay, rejected wiring, UART, SPI, radio timing, player checksums and I²C NACKs.');
 }
 (async()=>{
-  for (const board of [nano,pico,esp,hel]) await check(board);
+  for (const board of [nano,pico,esp,hel,...esp8266]) await check(board);
   await guidePrograms();
   await faults();
 })().catch(e=>{console.error(e);process.exitCode=1;});

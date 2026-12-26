@@ -6,7 +6,7 @@
 function DeckSensorPrograms(r,preamble,init,loop) {
   const sensors=r.sensors.filter(s=>s.kind!=='pir');
   if (!sensors.length) return;
-  const pico=r.mode==='pico',has=kind=>sensors.some(d=>d.kind===kind);
+  const pico=r.python,has=kind=>sensors.some(d=>d.kind===kind);
   const a=kind=>'0x'+sensors.find(d=>d.kind===kind).address.toString(16);
   const pause=has('light')?180:has('compass')?110:has('range')?40:0;
   if (pico) {

@@ -329,8 +329,8 @@ function DeckStudyPanel(el,add,shape,api) {
         if (r.reason) {add(row,'p','',r.reason);lines.push(r.reason);continue;}
         const numbers=r.label+' · RMSE '+fmt(before.rmse)+' → '+fmt(r.rmse)+' '+r.unit+
           ' · Bias '+fmt(r.bias)+' · Max |error| '+fmt(r.max)+' · Limit ±'+fmt(r.tolerance);
-        add(row,'p','',numbers);lines.push(numbers,t.feed+' · '+t.volts+' V observed · '+r.voltage+' V modeled');
-        if (r.voltage!==t.volts) note(t.name+' supply differs from the model ('+t.volts+' vs '+r.voltage+' V).');
+        add(row,'p','',numbers);lines.push(numbers,t.feed+' · '+t.volts+' V observed · '+r.voltage+' V nominal');
+        if (r.voltage!==t.volts) note(t.name+' supply differs from nominal ('+t.volts+' vs '+r.voltage+' V).');
         if (!before.reason) plot(row,t,before.values,r.values);
         const csv=['ms,measured,current,fitted,error',...t.points.map(([ms,v],j)=>
           [ms,v,before.values?.[j]??'',r.values[j],r.values[j]-v].join(','))].join('\n');

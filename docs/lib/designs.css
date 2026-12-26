@@ -168,13 +168,18 @@
 #simulate #sim-tip { margin:9px 0; font-size:12px }
 #simulate pre { margin:4px 0 12px; font:12px/1.6 var(--mono); overflow:auto;
   padding:10px; max-height:190px; background:var(--stage); color:var(--ink); border-radius:8px }
+#simulate .sim-serial-row { display:flex; gap:5px; align-items:center; flex-wrap:wrap }
+#simulate .sim-serial-row input { flex:1 1 88px; min-width:64px; width:0 }
+#simulate .sim-serial-row select { width:auto; max-width:100px }
+#simulate #sim-serial-status { font:11px/1.5 var(--mono); color:var(--secondary) }
 #simulate #sim-serial { min-height:66px; max-height:130px; white-space:pre-wrap }
 #simulate details { margin-bottom:10px }
 #simulate summary { cursor:pointer; font-size:13px; font-weight:600 }
 #bench .inspector .design-tabs .btn { flex:1 1 auto; padding:4px 2px }
 
 /* Live breadboard instruments */
-#try-breadboard { background:var(--yellow); color:#191c20; border-color:#efbf15 }
+#try-board { width: min(100%, 220px) }
+#try-breadboard { width:min(100%, 280px); background:var(--yellow); color:#191c20; border-color:#efbf15 }
 #simulate .sim-scope button { background:none; color:inherit; font:inherit; text-align:left;
   padding:0; max-width:76%; white-space:normal; overflow-wrap:anywhere; text-decoration:underline dotted; text-underline-offset:3px }
 #simulate .sim-scope svg { max-height:44px }
@@ -470,3 +475,46 @@
 #sim-study .study-legend { background:#142334; border-radius:0 0 7px 7px; display:flex; flex-wrap:wrap; justify-content:space-evenly; padding:5px; font:11px var(--mono); color:#acb8cc }
 #sim-study .study-legend span:nth-child(2) { color:#53dfcb }
 #sim-study .study-legend span:nth-child(3) { color:#ffcb67 }
+
+/* Personal simulation project and orthographic joint editor. */
+#sim-assembly summary,#sim-model-balance,#sim-linked { overflow-wrap:anywhere }
+#sim-model-balance,.sim-rig-map { margin:10px 0; background:var(--stage); border:1px solid var(--line); border-radius:10px }
+#sim-model-balance { padding:10px; font-size:12px }
+#sim-model-balance b { float:right; color:var(--ink); font:600 14px var(--mono) }
+#sim-model-balance small { display:block; font-size:12px; color:var(--muted); margin:4px 0 8px }
+#sim-model-balance .sim-vector { font:11px/1.6 var(--mono); margin:3px 0 8px; overflow-wrap:anywhere }
+#sim-assembly #sim-follow-model { width:16px; height:16px; flex:none; margin:0 }
+#sim-assembly #sim-scrub { display:block; width:100%; margin-top:5px }
+#sim-views .btn { flex:1; font-size:12px }
+#sim-views [aria-pressed=true] { border-color:#d6a80b; box-shadow:inset 0 0 0 1px #d6a80b }
+.sim-rig-map svg { width:100%; display:block; cursor:crosshair }
+.sim-rig-map svg :not(.body) { pointer-events:none }
+.sim-rig-map .grid { stroke:var(--line); stroke-width:.65 }
+.sim-rig-map .link { stroke:#8797a9 }
+.sim-rig-map .body { fill:#5788c7; stroke:var(--stage); cursor:pointer }
+.sim-rig-map .body.device { fill:#149b91 }
+.sim-rig-map .body.selected,.sim-rig-map .body:hover { fill:var(--yellow); stroke:var(--ink); stroke-width:1.75 }
+.sim-rig-map .active,.sim-rig-map .ghost { fill:none; stroke:#d39712; stroke-width:2 }
+.sim-rig-map .axis { fill:none; stroke:#e67732; stroke-width:2; stroke-dasharray:4 2 }
+.sim-rig-map .center { stroke:var(--ink); stroke-width:2.4 }
+.sim-rig-map text { fill:var(--ink); font:11px var(--mono) }
+
+/* Overhead scene, accessible numeric editing and live contact readout. */
+#sim-terrain { margin:8px 0 12px }
+#sim-terrain-fields { margin:0; border:0; padding:4px 0; min-width:0 }
+#sim-terrain-fields label { display:grid; gap:4px; min-width:0; font-size:12px; margin:6px 0 }
+#sim-terrain-fields :is(input,select) { width:100%; min-width:0; box-sizing:border-box; font-size:13px }
+#sim-terrain .sim-buttons { flex-wrap:wrap; margin:6px 0 }
+#sim-terrain .btn { flex:1 1 auto; font-size:12px }
+#sim-terrain-error:empty { display:none }
+#sim-terrain-error { font-weight:600 }
+#sim-ground-state { font:600 12px/1.5 var(--mono); overflow-wrap:anywhere }
+#sim-world-objects g { cursor:grab }
+#sim-world-objects g:active { cursor:grabbing }
+#sim-world-objects text { paint-order:stroke; stroke:#142333; stroke-width:2px }
+#sim-world-robot,#sim-world-rays,#sim-world-scale,#sim-world-grid { pointer-events:none }
+
+#sim-instrument-values { margin-block:8px; white-space:pre-line; overflow-wrap:anywhere; font:12px/1.65 var(--mono) }
+#sim-pattern { width:100%; max-width:360px; height:auto; border-radius:6px; margin-top:6px }
+#sim-pattern[tabindex] { cursor:crosshair }
+#sim-polarity { font-size:12px }

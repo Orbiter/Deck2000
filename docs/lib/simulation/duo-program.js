@@ -1727,5 +1727,5 @@ const DeckDuoProgram = {
       0
     ]
   ],
-  "inputs": "ded51a5c2ceccea289b1a36f02959176d2a558cb667a8018fe5366433a5a7947"
+  "inputs": "1f4ff42811f8e7debb714635c4f78bf315f2c7acaf9765ddfa664105b2691da0"
 };

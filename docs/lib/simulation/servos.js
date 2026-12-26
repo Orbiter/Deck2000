@@ -6,7 +6,7 @@ const DeckServoSettings=(()=>{
   const fields={
     centerUs:['Neutral (µs)',1300,1700,1500],gain:['Signed µs/°',-20,20,1000/90],
     minDeg:['Lower stop (°)',-90,0,-90],maxDeg:['Upper stop (°)',0,90,90],
-    speedDps:['Free speed (°/s)',90,750,460],torqueMNm:['Stall torque (mN·m)',10,200,110],
+    speedDps:['Free speed (°/s)',90,750,460],torqueMNm:['Stall torque (mN·m)',10,3000,110],
     delayMs:['Delay (ms)',0,150,20],deadbandUs:['Deadband (µs)',0,40,3],
     backlashDeg:['Backlash (°)',0,10,.6],friction:['Drag (mN·m)',0,50,0],
     lossPct:['Torque loss (%)',0,90,0],playDeg:['Extra play (°)',0,15,0],
@@ -39,30 +39,22 @@ const DeckServoSettings=(()=>{
     if (!r?.servos?.length || r.leg) return plan;
     try {
       if (plan.mode==='stride' && options.assembly) {
-        r.mechanism=DeckMechanism.compile(options.assembly,parts);
+        r.mechanism=DeckMechanism.prepare(options.assembly,parts);
         plan.options.assembly=options.assembly;
       }
       const overrides=options.drives??[];
       if (!Array.isArray(overrides) || new Set(overrides.map(s=>s?.id)).size!==overrides.length)
         throw Error('Duplicate or invalid servo settings.');
       overrides.forEach(validate);
-      r.drives=r.servos.map(({id})=>overrides.find(s=>s.id===id)||defaults(id,plan.mode));
+      r.drives=r.servos.map(({id,rds})=>overrides.find(s=>s.id===id)||
+        {...defaults(id,plan.mode),...(rds?{torqueMNm:2108,speedDps:300,rotor:300}:{})});
       if (r.pip) for (const [i,id] of r.pip.axes.entries()) {
         const d=r.drives.find(d=>d.id===id);
         if (!overrides.includes(d)) Object.assign(d,{gain:10,minDeg:[-25,-12,0][i],maxDeg:[25,12,14][i]});
       }
-      if (r.mechanism) {
-        plan.options.inertiaRevision=DeckServoInertiaRevision;
-        r.mechanism.bodies=r.mechanism.bodies.map(b=>{
-          const shape=b.variant?null:DeckServoShapes[b.part||b.helper];
-          const nominal=Object.hasOwn(DeckServoNominal,b.helper)?DeckServoNominal[b.helper]:null;
-          const mass=b.mass || (nominal?{grams:nominal,status:'estimated'}:null);
-          return {...b,shape,mass};
-        });
-      }
       plan.options.drives=r.drives;
       plan.options.driveVersion=1;
-      plan.support.accuracy='Estimated SG90 dynamics · fixed 4.8 V';
+      plan.support.accuracy=r.servos.some(s=>s.rds)?'Estimated 180° RDS3218 dynamics · 5 V trial':'Estimated SG90 dynamics · 4.8 V reference';
       return plan;
     } catch (e) {return {mode:plan.mode,support:{...plan.support,connectivity:'Blocked'},problem:e.message};}
   }
@@ -74,8 +66,9 @@ const DeckServoSettings=(()=>{
 function DeckActuator(cfg) {
   const rad=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const lo=cfg.minDeg*rad,hi=cfg.maxDeg*rad;
-  const speed=cfg.speedDps*rad;
-  const stall=cfg.torqueMNm*.001*(1-(cfg.lossPct||0)/100);
+  const ratedSpeed=cfg.speedDps*rad;
+  const ratedStall=cfg.torqueMNm*.001*(1-(cfg.lossPct||0)/100);
+  let speed=ratedSpeed,stall=ratedStall;
   const half=(cfg.backlashDeg+(cfg.playDeg||0))*rad/2;
   const queue=[];
   let pulse=null,command=null,goal=null,clipped=false,expires=Infinity;
@@ -93,7 +86,9 @@ function DeckActuator(cfg) {
     clipped=false;
     expires=Infinity;
   }
-  function latch(us,angle) {
+  function latch(us,angle,supply=1) {
+    speed=ratedSpeed*supply;
+    stall=ratedStall*supply;
     if (us>=expires) release();
     while (queue.length && queue[0].at<=us) {
       const {width}=queue.shift();
@@ -117,7 +112,7 @@ function DeckActuator(cfg) {
     actuator.slope=actuator.saturated?(Math.abs(rate)<speed && demand*rate>=0?stall/speed:0):damping;
     return torque;
   }
-  const actuator={receive,latch,release,effort,speed,stall,lo,hi,saturated:false,slope:0,
+  const actuator={receive,latch,release,effort,get speed(){return speed;},get stall(){return stall;},lo,hi,saturated:false,slope:0,
     get command(){return command;},get pulse(){return pulse;},get goal(){return goal;},
     get clipped(){return clipped;},get waiting(){return !!queue.length;}};
   return actuator;
@@ -131,12 +126,18 @@ function DeckServoSystem(spec,inputs,stepUs=500,dc,meter) {
   // A fixed assembly can still carry a tilted sensor with no actuators.
   const drives=spec.drives||[];
   if (drives.length!==n) throw Error('Missing shaft calibration.');
+  function actuator(cfg) {
+    const limits=spec.mechanism?.limits?.find(l=>l.id===cfg.id)?.degrees;
+    return DeckActuator(limits?{...cfg,minDeg:Math.max(limits[0],cfg.minDeg),
+      maxDeg:Math.min(limits[1],cfg.maxDeg)}:cfg);
+  }
   const channels=drives.map(cfg=>({
-    cfg,motor:DeckActuator(cfg),seen:false,peak:0,stallMs:0,blockedMs:0,turns:0,work:0,
+    cfg,motor:actuator(cfg),seen:false,peak:0,stallMs:0,blockedMs:0,turns:0,work:0,
     direction:0,reversals:0,current:null,status:'Waiting',torque:0,gravity:0,limited:false,trace:[]
   }));
-  const tree=spec.mechanism?DeckKinematics(spec.mechanism,inputs,dc):null;
-  const floor=spec.mobile?.kind==='stride' && spec.mobile.enabled?DeckStrideFloor(spec.mobile):null;
+  const g=spec.terrain && spec.mode!=='duo'?spec.terrain.gravity/100:9.81;
+  const tree=spec.mechanism?DeckKinematics(spec.mechanism,inputs,dc,g):null;
+  const floor=spec.mobile?.kind==='stride' && spec.mobile.enabled?DeckStrideFloor(spec.mobile,spec.terrain):null;
   const zeros=()=>Array(n).fill(0);
   const q=zeros(),v=zeros(),acc=zeros(),M=Array.from({length:n},zeros),rhs=zeros();
   const gravity=zeros(),efforts=zeros();
@@ -191,10 +192,11 @@ function DeckServoSystem(spec,inputs,stepUs=500,dc,meter) {
     floor?.step(q,v,rhs,dt);
     for (const [i,c] of channels.entries()) {
       const {motor,cfg}=c;
-      motor.latch(time,q[i]);
+      const supply=meter?.ratio(cfg.id)??1;
+      motor.latch(time,q[i],supply);
       if (motor.command!==null) c.seen=true;
       const mass=cfg.payloadG*.001,arm=cfg.armMm*.001;
-      const weight=-9.81*mass*arm*Math.cos(q[i]);
+      const weight=-g*mass*arm*Math.cos(q[i]);
       gravity[i]+=weight;
       const torque=efforts[i]=motor.effort(q[i],v[i],.004);
       const slip=Math.tanh(v[i]/.15),drag=cfg.friction*.001;
@@ -226,9 +228,9 @@ function DeckServoSystem(spec,inputs,stepUs=500,dc,meter) {
         c.blockedMs>=100?'Stalled':fixed[i]?'At stop':motor.clipped?'Clipped':motor.saturated?'Torque limit':
         Math.abs(v[i])>rad?'Moving':'Holding';
       meter?.servo(cfg.id,(time+stepUs)/1000,motor,torque,v[i]);
-      c.current=cfg.stallMa && motor.command!==null?cfg.idleMa+
+      c.current=cfg.stallMa && motor.command!==null?cfg.idleMa+(meter?.ratio(cfg.id)??1)*(
         (cfg.stallMa-cfg.idleMa)*Math.abs(torque)/motor.stall+
-        (cfg.freeMa-cfg.idleMa)*Math.min(Math.abs(v[i])/motor.speed,1-Math.abs(torque)/motor.stall):null;
+        (cfg.freeMa-cfg.idleMa)*Math.min(Math.abs(v[i])/motor.speed,1-Math.abs(torque)/motor.stall)):null;
       if ((time+stepUs)%10000===0) {
         c.trace.push([motor.command===null?null:motor.command/rad,q[i]/rad,torque*1000]);
         if (c.trace.length>150) c.trace.shift();

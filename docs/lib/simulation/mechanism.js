@@ -23,6 +23,12 @@ const DeckMechanism=(()=>{
     const assembly={version:1,name:model.name,model:model.id,source,bodies,bindings:[],joints:[]};
     if (file.cover && (file.cover.rat || bodies.some(b=>file.cover.parts.includes(b.id)))) assembly.cover=file.cover;
     for (const b of bodies) if (b.owner) assembly.joints.push({child:b.id,parent:b.owner,kind:'fixed'});
+    // Personal copies keep the original rig where the same bodies still
+    // exist. The copy's ID and placements always remain its own.
+    if (source!==model.id && Object.hasOwn(modelCatalog,source)) {
+      const template=capture(modelCatalog[source],source,[],pages);
+      return refresh(template,assembly,parts);
+    }
     // A reference linkage expressed in exactly the same data as user joints.
     if (model.id==='robot-pan-tilt') {
       const tilted=new Set(['tilt-horn','pivot','pivot-nut','camera']);
@@ -83,6 +89,45 @@ const DeckMechanism=(()=>{
     assembly.bindings=associate(assembly,parts);
     return assembly;
   }
+  function refresh(previous,next,parts) {
+    const old=new Map(previous.bodies.map(b=>[b.id,b]));
+    const retained=new Map();
+    for (const b of next.bodies) {
+      const was=old.get(b.id);
+      if (!was || b.part!==was.part || b.helper!==was.helper || b.variant!==was.variant) continue;
+      retained.set(b.id,b);
+      if (was.override) {
+        b.mass=was.mass && {...was.mass};
+        b.override=true;
+      }
+    }
+    // New bodies inherit applicable presets. Explicit user joints win for
+    // retained bodies. A removed parent or drive cannot be reused by name.
+    const joints=new Map(next.joints.map(j=>[j.child,j]));
+    for (const j of previous.joints) {
+      const child=retained.get(j.child);
+      if (!child || child.owner) continue;
+      if (j.parent && !retained.has(j.parent) || j.driver && !retained.has(j.driver)) {
+        joints.delete(j.child);
+        continue;
+      }
+      const updated={...j};
+      if (j.kind!=='fixed') {
+        // Pivots are in neutral assembly axes. Translate the axis with
+        // its motor, retaining the manually placed offset from that body.
+        const before=old.get(j.driver),after=retained.get(j.driver);
+        updated.pivot=j.pivot.map((v,i)=>v+(after.position[i]-before.position[i]));
+      }
+      joints.set(j.child,updated);
+    }
+    const bindings=previous.bindings.filter(({body,device})=>parts.some(p=>p.id===device &&
+      (body===null || retained.get(body)?.helper===p.definition)));
+    const result={...next,joints:[...joints.values()],bindings};
+    result.bindings=associate(result,parts);
+    compile(result,parts);
+    return result;
+  }
+
   function associate({bodies,bindings},parts) {
     const linked=[],taken=new Set(),used=new Set();
     function bind(p,b) {
@@ -123,14 +168,27 @@ const DeckMechanism=(()=>{
       ids.set(b.id,b);
     }
     const bindings=associate(assembly,parts);
+    const stops=new Map();
     const links=new Map();
     for (const j of joints) {
       if (!ids.has(j.child) || links.has(j.child) || j.parent && !ids.has(j.parent))
         throw Error('Each body needs one valid parent or a fixed base.');
       if (j.kind!=='fixed' && (!['prismatic','revolute'].includes(j.kind) ||
-          !['motor_sg90','motor_n20','motor_n20_encoder','motor_n20_m4_55','motor_tt_dual_shaft','motor_jgy370'].includes(ids.get(j.driver)?.helper) || !['X','Y','Z'].includes(j.axis) ||
+          !['motor_sg90','motor_rds3218','motor_n20','motor_n20_encoder','motor_n20_m4_55','motor_tt_dual_shaft','motor_jgy370'].includes(ids.get(j.driver)?.helper) || !['X','Y','Z'].includes(j.axis) ||
           !vector(j.pivot) || !Number.isFinite(j.travel) || !j.travel || Math.abs(j.travel)>10000))
         throw Error('Check joint type, axis, pivot, travel and actuator body.');
+      if (j.limits!==undefined) {
+        const bounds=j.limits;
+        if (j.kind==='fixed' || !Array.isArray(bounds) || bounds.length!==2 ||
+            !bounds.every(n=>Number.isFinite(n) && Math.abs(n)<=10000) ||
+            bounds[0]>0 || bounds[1]<0 || bounds[0]>=bounds[1])
+          throw Error('Joint stops must include the neutral position with lower < upper.');
+        const degrees=bounds.map(v=>v*90/j.travel);
+        const [min,max]=stops.get(j.driver)||[-Infinity,Infinity];
+        const interval=[Math.max(min,Math.min(...degrees)),Math.min(max,Math.max(...degrees))];
+        if (interval[0]>=interval[1]) throw Error('Conflicting stops on '+j.driver+'.');
+        stops.set(j.driver,interval);
+      }
       links.set(j.child,j);
     }
     const sorted=[],visiting=new Set(),seen=new Set();
@@ -145,14 +203,84 @@ const DeckMechanism=(()=>{
       visiting.delete(id);
     }
     for (const id of ids.keys()) visit(id);
-    return {bodies,bindings,joints:sorted};
+    // Intersect all joint stops on the same physical output shaft.
+    const limits=bindings.filter(b=>stops.has(b.body)).map(b=>({id:b.device,degrees:stops.get(b.body)}));
+    return {bodies,bindings,joints:sorted,limits};
   }
-  return {capture,compile,associate};
+  // Columns of Rz Ry Rx, the fixed-axis convention used by placeInstance.
+  function axes(rotation) {
+    const [x,y,z]=rotation.map(v=>v*Math.PI/180);
+    const [a,b,c]=[x,y,z].map(Math.cos),[d,e,f]=[x,y,z].map(Math.sin);
+    return [[b*c,b*f,-e],[c*e*d-a*f,f*e*d+a*c,b*d],[c*e*a+f*d,f*e*a-c*d,b*a]];
+  }
+  function physical(b) {
+    const key=b.part||b.helper;
+    const shape=b.variant?null:DeckServoShapes[key];
+    const nominal=Object.hasOwn(DeckServoNominal,key)?DeckServoNominal[key]:null;
+    const mass=b.mass || (!b.override && nominal?{grams:nominal,status:'estimated'}:null);
+    return {...b,shape,mass};
+  }
+  // Aggregate in assembly coordinates using the parallel axis theorem.
+  // Never count an unknown body as a measured zero or invent its inertia.
+  function properties(bodies) {
+    const pairs=[[0,0],[1,1],[2,2],[0,1],[0,2],[1,2]];
+    const unknown=[],approximate=[],members=[];
+    let massKg=0;
+    for (const b of bodies) {
+      if (!b.mass) {unknown.push(b.id);continue;}
+      if (!b.shape) approximate.push(b.id);
+      const R=axes(b.rotation),m=b.mass.grams/1000;
+      const p=b.position.map((v,i)=>R.reduce((s,col,k)=>s+col[i]*(b.shape?.[k]||0),v));
+      members.push({R,m,p,shape:b.shape});
+      massKg+=m;
+    }
+    const centerMm=massKg?[0,1,2].map(i=>members.reduce((s,t)=>s+t.m*t.p[i],0)/massKg):null;
+    const inertiaKgM2=massKg?pairs.map(([i,j])=>members.reduce((sum,{R,m,p,shape})=>{
+      const d=p.map((v,k)=>v-centerMm[k]);
+      const term=(i===j?d.reduce((s,v)=>s+v*v,0):0)-d[i]*d[j];
+      const local=shape?pairs.reduce((s,[u,v],k)=>s+shape[k+3]*
+        (R[u][i]*R[v][j]+(u===v?0:R[v][i]*R[u][j])),0):0;
+      return sum+m*(local+term)*1e-6;
+    },0)):null;
+    return {massKg,centerMm,inertiaKgM2,unknown,approximate};
+  }
+  function prepare(assembly,parts) {
+    const rig=compile(assembly,parts);
+    rig.bodies=rig.bodies.map(physical);
+    rig.properties=properties(rig.bodies);
+    return rig;
+  }
+  // The circuit remains the project root. Program assignments and trials
+  // are already keyed by its stable design ID, independent of model names.
+  function link(settings,assembly,parts) {
+    const next={...settings};
+    const old=settings?.assembly;
+    if (old?.source!==assembly?.source) {
+      delete next.mobile;
+      delete next.duo;
+    }
+    if (!assembly) {
+      delete next.assembly;
+      delete next.followModel;
+      next.components=!['robot-duo','robot-stride'].includes(old?.source);
+      return next;
+    }
+    compile(assembly,parts);
+    const count=id=>parts.filter(p=>p.definition===id).length;
+    const duo=assembly.source==='robot-duo' && count('electronics_raspberry_pi_pico2')===1 && count('motor_sg90')===6;
+    const stride=assembly.source==='robot-stride' && count('electronics_arduino_nano_v3')===1 && count('motor_sg90')===8;
+    next.assembly=assembly;
+    next.components=!(duo || stride);
+    if (duo && !next.duo) next.duo={cycles:1,scale:.25,leg:DeckRobotSettings.defaults()};
+    if (old?.model!==assembly.model) next.followModel=!!assembly.updated;
+    return next;
+  }
+  return {capture,compile,associate,refresh,axes,prepare,properties,link};
 })();
 
 // World-space joint kinematics and rigid body dynamics. Neutral placements
 // are in mm. Jacobians, gravity, moments and accelerations use SI units.
-function DeckKinematics({bodies,bindings,joints},servos,dc) {
+function DeckKinematics({bodies,bindings,joints},servos,dc,g=9.81) {
   const rad=Math.PI/180,unit=[[1,0,0],[0,1,0],[0,0,1]],zero=[0,0,0];
   const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]);
   const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
@@ -239,7 +367,7 @@ function DeckKinematics({bodies,bindings,joints},servos,dc) {
       // Jᵀ m J and Jᵀ I J include every moving ancestor. Repeated indices
       // represent several parts driven by one shaft and sum into one row.
       for (const {i,u,w} of columns) {
-        const weight=-9.81*mass*u[2];
+        const weight=-g*mass*u[2];
         rhs[i]+=weight-mass*dot(bias,u)-dot(w,torque);
         gravity[i]+=weight;
         for (const col of columns) M[i][col.i]+=mass*dot(u,col.u)+dot(w,col.moment);
@@ -261,7 +389,7 @@ function DeckKinematics({bodies,bindings,joints},servos,dc) {
     const p=s?solve(s.q,s.v,s.acc)[index]:base;
     const node=nodes[index],axes=node.axes.map(axis=>rotate(p.basis,axis));
     const force=acceleration(p,add(p.offset,rotate(p.basis,node.b.position)));
-    force[2]+=9.81;
+    force[2]+=g;
     return {gyro:axes.map((axis,i)=>dot(axis,p.rate)/rad+rates[i]),accel:axes.map(axis=>dot(axis,force)/9.81)};
   }
   function snapshot(q,v) {

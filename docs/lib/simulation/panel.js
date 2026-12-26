@@ -39,15 +39,20 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       if (plan===current && !worker) await start(false,timeline);
     }
   });
-  const components=()=>['nano','esp32','pico'].includes(plan.mode);
-  const python=()=>['pico','duo'].includes(plan.mode);
+  const components=()=>DeckBehaviors.component(plan.mode);
+  const python=()=>DeckBehaviors.python(plan.mode);
   const motion = ()=>plan.mode==='motion';
   const stride = ()=>plan.mode==='stride';
   const duo = ()=>plan.mode==='duo';
-  const rig=DeckLegPanel(leg=>{
-    options={...plan.options,leg};
-    rewire();
-  });
+  function setDuo(leg,cycles=plan.options.cycles,scale=plan.options.scale) {
+    if (changeSettings && settings?.assembly?.source==='robot-duo') {
+      changeSettings({...settings,duo:{cycles,scale,...(leg?{leg}:{})}});
+    } else {
+      options={...plan.options,leg,cycles,scale};
+      rewire();
+    }
+  }
+  const rig=DeckLegPanel(leg=>setDuo(leg));
   const attitude=['roll','pitch','roll-rate'];
   let loading=false;
   const needsRuntime=()=>python() && typeof DeckLoadMicroPython==='undefined';
@@ -101,7 +106,10 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     if (motion()) {
       if (net===plan.routing.outputNet) return sample.out?3.3:0;
       if (net===plan.routing.inputNet) return null;
-      return plan.rails[net] ?? null;
+      const power=plan.routing.power;
+      const i=power.owners[net]??power.main;
+      const feed=sample.power?.feeds[i];
+      return feed && plan.rails[net]>0?plan.rails[net]*feed.volts/power.sources[i].v:plan.rails[net]??null;
     }
     return sample.voltage[net]??null;
   }
@@ -304,7 +312,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     el('attitude').hidden=!count || sample.invalid;
     text(el('attitude-value'),'Roll '+roll+'° · Pitch '+pitch+'°\nRate '+rate+'°/s');
     text(el('reason'),sample?.failure || '');
-    text(el('guidance'),sample?.phase==='Outputs attached'?'Check the cleanup path in your program. PWM was still configured at the final simulated instant.':
+    text(el('guidance'),sample?.power?.trip?'The supply test ended the run. Outputs show the final command.':sample?.phase==='Outputs attached'?'Check the cleanup path in your program. PWM was still configured at the final simulated instant.':
       robot?(sample?.released?'All drives are off. Passive motion continues for 1.2 s.':
       reference?'Recorded commands drive the pins. The IMU is observed without correcting the gait.':
       'The controller reads the mounted sensor. Compare its apparent tilt with the actual body angles.'):
@@ -322,6 +330,39 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     box.replaceChildren();
     inputs=[];
     addresses=[];
+    const r=plan.routing;
+    el('instruments').hidden=!(r.instruments || r.fan || r.relay || r.sts || r.connectionTest);
+    text(el('instrument-title'),r.connectionTest?.title || 'Device readings');
+    el('polarity').hidden=!r.relay || !changeSettings;
+    el('active-low').checked=!!r.relay?.activeLow;
+    el('active-low').onchange=()=>changeSettings({...settings,activeLow:el('active-low').checked});
+    const pattern=el('pattern'),media=r.connectionTest?.media;
+    pattern.hidden=!media;
+    pattern.onclick=null;pattern.removeAttribute('tabindex');
+    pattern.setAttribute('aria-label','Synthetic '+(media||'')+' pattern');
+    pattern.onkeydown=null;
+    if (media && media!=='CSI') {
+      pattern.tabIndex=0;
+      pattern.setAttribute('aria-label','Touch test. Click or move with arrow keys.');
+      const touch=values=>{
+        if (!el('trigger').disabled) send('trigger',{touch:values.map(x=>Math.max(0,Math.min(100,Math.round(x))))});
+      };
+      pattern.onclick=e=>{
+        const rect=pattern.getBoundingClientRect();
+        touch([(e.clientX-rect.left)*100/rect.width,(e.clientY-rect.top)*100/rect.height]);
+      };
+      pattern.onkeydown=e=>{
+        const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+        if (!delta) return;
+        e.preventDefault();
+        touch((sample?.media?.touch||[50,50]).map((v,i)=>v+5*delta[i]));
+      };
+    }
+    text(el('instrument-note'),media?(media==='CSI'?'Synthetic frames only.':'Click the pattern or use the arrow keys to test touch.') :
+      r.fan?'12 V trial · average PWM voltage and relative speed. No airflow or tachometer model.':
+      r.relay?'Unloaded contacts. Check the real input polarity separately.':
+      r.sts?'Single virtual servo · position counts only. No torque model.':
+      r.connectionTest?plan.support.accuracy:'Virtual registers · ideal test loads and bus levels.');
     box.hidden=!components();
     if (!components()) return;
     for (const {id,pin} of plan.routing.pirs) {
@@ -351,6 +392,28 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     box.hidden=!inputs.length;
   }
   function instruments(disabled,replay) {
+    if (!el('instruments').hidden) {
+      el('active-low').disabled=!!worker;
+      const readings=Object.entries(sample?.instruments||{});
+      text(el('instrument-values'),readings.map(([id,value])=>id+' · '+value).join('\n') ||
+        (sample?'Waiting for device activity':'Run or step to see readings'));
+      const canvas=el('pattern');
+      if (!canvas.hidden) {
+        const c=canvas.getContext('2d'),frame=sample?.media;
+        c.fillStyle='#192330';c.fillRect(0,0,320,160);
+        if (frame) {
+          ['#eee','#edc641','#29cdd5','#35b875','#d753b2','#eb5959','#415fc9','#202430'].forEach((color,i)=>{
+            c.fillStyle=color;c.fillRect(i*40,0,40,130);
+          });
+          c.fillStyle='white';c.fillRect(frame.frame%320,0,2,130);
+          c.font='14px monospace';c.fillText(plan.routing.connectionTest.media+' · TEST   '+frame.frame,10,150);
+          if (frame.touch) {
+            c.beginPath();c.arc(frame.touch[0]*3.2,frame.touch[1]*1.6,8,0,2*Math.PI);
+            c.lineWidth=5;c.strokeStyle='#121923';c.stroke();c.lineWidth=2;c.strokeStyle='white';c.stroke();
+          }
+        }
+      }
+    }
     interfaces.draw(sample,disabled,replay);
     power.draw(sample,!!worker);
     mobile.draw(sample,!!worker);
@@ -376,14 +439,15 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
         m.row.setAttribute('aria-pressed',String(m.id+'/PWM'===probeId));
         const pin=s?.pin??Object.keys(plan.routing.gpio).find(k=>plan.routing.gpio[k]===plan.routing.servos[i].input);
         const width=sample?.released && s?.command==null?null:s?.width;
-        const name=plan.routing.labels?.[pin] || (python()?'GP':'D')+pin;
+        const channel=plan.routing.servos[i].channel;
+        const name=channel!=null?'PCA9685 CH'+channel:plan.routing.labels?.[pin] || (python()?'GP':'D')+pin;
         const target=s?.angle!=null && width?' µs · '+s.angle.toFixed(1)+'°':'';
-        text(m.value,pin==null?'Open':name+' · '+(width||(sample?.released?'Off':'—'))+target);
+        text(m.value,pin==null && channel==null?'Open':name+' · '+(width?Math.round(width):sample?.released?'Off':'—')+target);
         m.row.style.setProperty('--pulse',width?Math.max(0,Math.min(100,components()?(width-500)/20:(width-1250)/5))+'%':'0%');
       }
       const input=sample?.servos.find(p=>p.id+'/PWM'===probeId);
-      text(el('period'),input?.period?input.count+' pulses · last interval '+input.period+' µs · range '+input.min+'–'+input.max+' µs':
-        input?.pin===null?'No controller output reaches this input.':'Select a servo to inspect its pulse timing.');
+      text(el('period'),input?.period?input.count+' pulses · last interval '+Math.round(input.period)+' µs · range '+Math.round(input.min)+'–'+Math.round(input.max)+' µs':
+        input?.pin===null && input.channel==null?'No controller output reaches this input.':'Select a servo to inspect its pulse timing.');
     } else if (imu()) {
       el('still').disabled=disabled || !!sample?.halted;
       for (const [i,name] of axes.entries()) {
@@ -409,7 +473,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     const active=!!worker, paused=active && sample?.paused, playing=active && !paused;
     const replay=active && sample?.replaying;
     const floating=motion() && plan.routing.inputNet!==plan.routing.outputNet;
-    text(el('state'),paused?'Paused':replay?'Replaying':active?'Running':sample?'Stopped':'Idle');
+    text(el('state'),sample?.power?.trip?'Power stop':paused?'Paused':replay?'Replaying':active?'Running':sample?'Stopped':'Idle');
     text(el('clock'),time(sample?.now||0));
     text(el('run'),playing?'Pause':paused?'Resume':'Run');
     el('run').disabled=needsRuntime();
@@ -448,6 +512,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     else if (plan.routing.io?.uart) tip='The example sets volume at 3 s and requests track 01/001.mp3 at 3.3 s. Playback is silent.';
     else if (plan.routing.io?.lcd && plan.routing.sensors.some(d=>d.kind==='light')) tip='Change Illuminance to update the LCD. Open I²C transactions to compare sensor reads with display writes.';
     else if (plan.routing.io?.cyd) tip='This virtual companion assumes custom I²C text firmware at address 0x42.';
+    else if (plan.routing.connectionTest) tip='Connection test only. Change the wiring or circuit state and run again.';
     else if (components()) tip='Probe a contact to follow its voltage. Program delays leave devices and joints running.';
     else if (motion()) tip=active?'Trigger motion after Ready. Each rising edge prints one message.':'Run the sketch, then trigger motion.';
     else if (duo()) tip='Choose a fault below and run again to test shutdown. Only the test wiring changes.';
@@ -462,12 +527,21 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     else tip=plan.options.drive?'Run, then switch the test lead between 5 V, ground and disconnected.':'Probe a terminal to measure its voltage relative to the DC return.';
     if (plan.program && !floating && motion()) tip='Trigger motion to drive the sensor output high for one second.';
     if (plan.program && stride()) tip='Send 1, 4 or x to the sketch and watch pulse widths in µs.';
+    if (plan.routing.serialServo && !plan.program) tip='Run and send L, C or R in the Serial monitor. Compare the command with the simulated shaft angle.';
     if (sample?.warning) tip=sample.warning;
     if (plan.issues?.length) tip+=' · Wiring checks · '+plan.issues.join(', ');
     if (sample?.complete===false) tip+=' Input limit reached. This run cannot be saved or replayed.';
     if (components() && sample?.transactions?.at(-1)?.ack===false)
       tip='No response at I²C address 0x'+sample.transactions.at(-1).address.toString(16)+'.';
+    if (sample?.power?.trip) tip=sample.power.trip.message+'. Adjust the supply or load and start a new run.';
     text(el('tip'),tip);
+    const input=components() && !python();
+    el('serial-controls').hidden=!input;
+    if (input) {
+      for (const id of ['serial-input','serial-ending','serial-send']) el(id).disabled=!active || !!replay || !sample;
+      text(el('serial-status'),(sample?.queued||0)+' / 64 bytes queued'+(sample?.dropped?' · '+sample.dropped+' dropped':'')+
+        (replay?' · Replay':!active?' · Run to send':''));
+    }
     if (!el('console').hidden) {
       const log=el('serial');
       const output=sample?.serial.map(line=>time(line.ms)+'  '+line.text).join('\n') ||
@@ -476,6 +550,25 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     }
   }
 
+  function sendSerial() {
+    if (el('serial-send').disabled) return;
+    const field=el('serial-input');
+    const serial=field.value+({none:'',lf:'\n',cr:'\r',both:'\r\n'})[el('serial-ending').value];
+    if (!DeckSerialInput(serial)) {
+      field.setCustomValidity('Enter printable ASCII text or select a line ending.');
+      field.reportValidity();
+      return;
+    }
+    field.setCustomValidity('');
+    send('trigger',{serial});
+    field.value='';
+    field.focus();
+  }
+  el('serial-send').onclick=sendSerial;
+  el('serial-input').oninput=e=>e.target.setCustomValidity('');
+  el('serial-input').onkeydown=e=>{
+    if (e.key==='Enter' && !e.isComposing) {e.preventDefault();sendSerial();}
+  };
   let epoch=0, watchdog, binding, assignment, storageId, fetching;
   function terminate() {
     epoch++;
@@ -496,7 +589,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     const info=plan.support;
     if (info) {
       text(el('program-name'),program?.path||(studio?'Active editor tab':info.program)||'Unavailable');
-      text(el('runtime-name'),(program || studio) && !python() && plan.mode!=='esp32'?'Arduino subset · simulation bytecode':info.runtime||'Unavailable');
+      text(el('runtime-name'),(program || studio) && !python() && !components()?'Arduino subset · simulation bytecode':info.runtime||'Unavailable');
     }
     history();
   }
@@ -573,7 +666,8 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     if (doc && doc.id!==circuit.id) {options={};probeId=undefined;}
     if (JSON.stringify(settings)!==JSON.stringify(config)) {
       // Editing a target on DUO shouldn't drop the selected leg or robot.
-      const sameRig=JSON.stringify(settings?.duo)===JSON.stringify(config?.duo);
+      const sameRig=JSON.stringify(settings?.duo)===JSON.stringify(config?.duo) &&
+        settings?.assembly?.model===config?.assembly?.model;
       options=sameRig && plan?.mode==='duo' && plan.options && doc?.id===circuit.id && !config?.components?
         {leg:plan.options.leg,cycles:plan.options.cycles,scale:plan.options.scale}:{};
     }
@@ -583,6 +677,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     const next=JSON.stringify([doc,state,settings]);
     if (next!==signature) {
       signature=next;
+      el('serial-input').value='';
       fault.checked=false;
       rewire();
       if (!studio && storageId!==doc.id) loadSaved();
@@ -612,7 +707,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       for (const [heading,value] of [
         ['State',info.state+' · catalog v'+info.catalog],['Connections',info.connectivity||'Unchecked'],
         ['Controller',info.controller],['GPIO · header',info.pins],
-        ['Sketch API',plan.mode==='esp32'?'GPIO, ADC1, LEDC, Serial, Serial1, Wire and ESP32Servo subsets':''],
+        ['Sketch API',plan.routing?.softwarePWM?'GPIO, software PWM, Serial, SoftwareSerial, Wire and Servo subsets':plan.mode==='esp32'?'GPIO, ADC1, LEDC, Serial, Serial1, Wire and ESP32Servo subsets':''],
         ['Peripherals',info.interfaces],['I²C',info.bus],['Program',info.program||'Unavailable'],['Runtime',info.runtime||'Unavailable'],
         ['Devices',info.devices.join(', ')||'None'],['Unsupported',info.missing.join(', ')],
         ['Hardware accuracy',info.accuracy]
@@ -629,9 +724,9 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       reset();
       return;
     }
-    const titles={esp32:plan.support?.controller+' · Components',nano:'Nano V3 · Components',pico:'Pico 2 · Components',motion:'Nano V3 · HC-SR501',blink:'Nano V3 · Blink D9',matrix:'Nano V3 · MAX7219',chain:'Nano V3 · Two MAX7219s',
+    const titles={nano:'Nano V3 · Components',pico:'Pico 2 · Components',motion:'Nano V3 · HC-SR501',blink:'Nano V3 · Blink D9',matrix:'Nano V3 · MAX7219',chain:'Nano V3 · Two MAX7219s',
       bench:'Breadboard · DC test',stride:'STRIDE · Nano V3',imu:'Nano V3 · GY-521',duo:'DUO · Pico 2 virtual bench'};
-    text(el('title'),titles[plan.mode]);
+    text(el('title'),plan.routing.connectionTest?.title||titles[plan.mode]||plan.support.controller+' · Components');
     text(el('step'),matrix()?'Step 10 µs':'Step 10 ms');
     el('console').hidden=!(motion() || stride() || imu() || duo() || components());
     text(el('console-title'),duo()?'Bench log':'Serial monitor');
@@ -655,8 +750,8 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       row.onclick=()=>probe(id+'/PWM');
       return {id,row,value:add(row,'strong','')};
     });
-    el('fault').hidden=plan.mode==='bench' || components();
-    el('sketch').hidden=!!studio || plan.mode==='bench';
+    el('fault').hidden=!!plan.routing.connectionTest || plan.mode==='bench' || components();
+    el('sketch').hidden=!!plan.routing.connectionTest || !!studio || plan.mode==='bench';
     el('leads').hidden=!plan.options?.drive;
     text(el('code'),DeckSimulation.program(plan.mode,plan.routing)?.source || '');
     el('failure').hidden=!plan.faults;
@@ -667,17 +762,20 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     }
     text(el('fault-label'),duo()?'Inject a DUO fault':stride()?'Disconnect a servo input':imu()?'Inject a bus fault':
       'Simulate a broken '+(motion()?'OUT':matrix()?'clock':'D9')+' lead');
-    text(el('assumptions'),(plan.mode==='esp32'?'Arduino-ESP32 API subset. Use GPIO numbers. No CPU, RTOS, onboard radio or networking simulation. ':'')
+    text(el('assumptions'),plan.routing.connectionTest?plan.support.accuracy+'. Simulation cannot establish hardware safety.':(plan.mode==='pi'?
+      'BCM GPIO via a simulation-only MicroPython machine API. No Linux, OS drivers or native Pi timing. ':plan.routing.softwarePWM?
+      'Arduino-ESP8266 3.x API subset. '+(plan.mode==='esp12e'?'Use GPIO numbers. Startup wiring checked. ':'Use GPIO numbers or D0–D2 and D5–D7. ')+
+      'No CPU, Wi-Fi, flash or boot timing simulation. ':plan.mode==='esp32'?'Arduino-ESP32 API subset. Use GPIO numbers. No CPU, RTOS, onboard radio or networking simulation. ':'')
       +(plan.routing.io?'Peripheral API models. No RF propagation, audio or high-speed bus waveforms. ':'')
-      +(plan.routing.mobile?.enabled?'Estimated motion with ideal supplies. No thermal protection, supply droop or self-collisions.':
-      plan.routing.dc?'Ideal rails and bridges. Estimated inertia and grip. No collisions, thermal protection or battery sag.':
-      components()?'Ideal rails and bus transactions. Linked models use a fixed base, estimated inertia and gravity. No collision response.':
+      +(plan.routing.mobile?.enabled?'Estimated motion. No thermal protection or self-collisions.':
+      plan.routing.dc?'Ideal bridges. Estimated inertia and grip. No thermal protection.':
+      components()?'Ideal bus transactions. Linked models use a fixed base, estimated inertia and gravity. No collision response.':
       motion()?'USB power and a stabilized sensor. One-second motion pulse.':
-      duo()?'MicroPython API simulation. USB powers the Pico, the holder is disconnected and the separate servo supply is 4.8 V. Explicit rail links and intact fuses are assumed. Chip timing and current limits are unmodeled.':
+      duo()?'MicroPython API simulation. USB powers the Pico, the holder is disconnected and the separate servo supply is nominally 4.8 V. Explicit rail links and intact fuses are assumed. Chip timing and current limits are unmodeled.':
       stride()?'Arduino API model with a 20 ms frame. The gait runs on a fixed chassis. No foot contact, balance or forward motion.':
       imu()?'Arduino API model with synthetic angular rates, ideal bus levels and approximate timing.':
-      matrix()?'Ideal 5 V supply and digital lines.':
-      'Ideal DC sources. LEDs use a 2 V forward drop and 10 Ω slope resistance. Current estimates omit supply and pin limits.')+' Simulation cannot establish hardware safety.');
+      matrix()?'Nominal 5 V supply and digital lines.':
+      'LEDs use a 2 V forward drop and 10 Ω slope resistance. Current estimates omit pin limits.')+' Use Power to set supply feedback. Simulation cannot establish hardware safety.');
     const sockets=doc.instances.filter(DeckBoard.socket).map(p=>p.id+'/');
     const contacts=[...plan.index.keys()];
     unknown.clear();
@@ -826,8 +924,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     fault.onchange();
   };
   el('cycles').onchange=el('scale').onchange=()=>{
-    options={...plan.options,cycles:Number(el('cycles').value),scale:Number(el('scale').value)};
-    rewire();
+    setDuo(plan.options.leg,Number(el('cycles').value),Number(el('scale').value));
   };
   function updateAttitude() {
     const values=attitude.map(name=>Number(el(name).value));
@@ -858,6 +955,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
   function sameMechanics(snapshot) {
     const o=snapshot.options;
     return JSON.stringify(o?.assembly)===JSON.stringify(settings?.assembly) &&
+      o?.activeLow===plan.options?.activeLow &&
       o?.inertiaRevision===plan.options?.inertiaRevision &&
       (o?.powerVersion===undefined || o.powerVersion===plan.options?.powerVersion) &&
       JSON.stringify(o?.power)===JSON.stringify(plan.options?.power) &&
@@ -867,9 +965,11 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       o?.dcVersion===plan.options?.dcVersion && o?.stopAtRange===plan.options?.stopAtRange &&
       JSON.stringify(o?.drivetrain)===JSON.stringify(plan.options?.drivetrain) &&
       o?.worldVersion===plan.options?.worldVersion &&
+      JSON.stringify(o?.terrain)===JSON.stringify(plan.options?.terrain) &&
       JSON.stringify(o?.environment)===JSON.stringify(plan.options?.environment) &&
       JSON.stringify(o?.followers)===JSON.stringify(plan.options?.followers) &&
       o?.guard===plan.options?.guard && o?.obstacle===plan.options?.obstacle &&
+      o?.serialServo===plan.options?.serialServo &&
       (snapshot.mode==='duo' && o?.leg || o?.driveVersion===plan.options?.driveVersion &&
         JSON.stringify(o?.drives)===JSON.stringify(plan.options?.drives));
   }

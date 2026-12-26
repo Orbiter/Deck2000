@@ -53,6 +53,7 @@
       <select id="studio-circuit" disabled><option>Loading circuits…</option></select>
       <button class="btn" type="button" id="studio-refresh" title="Reload circuits and assignments" disabled>Refresh</button>
       <button class="btn" type="button" id="studio-program" disabled>Create copy</button>
+      <button class="btn" type="button" id="studio-guide" disabled hidden>Create with guide sketch</button>
       <button class="btn" type="button" id="studio-assign" disabled>Save and assign</button>
       <button class="btn" type="button" id="studio-verify" disabled>Verify</button>
       <button class="btn" type="button" id="studio-compile" disabled>Compile</button>
@@ -110,6 +111,7 @@
         <div class="leg-toolbar">
           <strong id="leg-title"></strong>
           <button class="btn" id="leg-reset" hidden>Reset view</button>
+          <button class="btn" id="leg-deck" hidden aria-pressed="false">Open deck</button>
           <button class="btn" id="leg-explode" hidden>Explode</button>
           <button class="btn" id="leg-wire">Wiring</button>
         </div>
@@ -163,17 +165,33 @@
             <summary id="sim-assembly-title">Components &amp; mechanical model</summary>
             <label class="sim-fault"><input type="checkbox" id="sim-components">Use component simulation</label>
             <div id="sim-model-settings">
-              <p>Connect circuit devices to a copy of a model. Reselect the model to load its latest placements and reset the joints.</p>
+              <p>Choose an assembly for this circuit. The controller runs the program selected below.</p>
               <label>Mechanical model<select id="sim-model"></select></label>
               <div class="sim-buttons">
                 <button class="btn" id="sim-link-model">Load model</button>
+                <button class="btn" id="sim-sync-model">Update model</button>
                 <button class="btn" id="sim-detach">Detach</button>
               </div>
             </div>
-            <div id="sim-bindings"></div>
+            <div id="sim-linked" hidden>
+              <a class="btn" id="sim-edit-model" target="_blank" rel="noopener">Edit in My Models ↗</a>
+              <label class="sim-fault"><input type="checkbox" id="sim-follow-model">Follow saved model edits</label>
+              <p id="sim-revision" role="status"></p>
+            </div>
+            <div id="sim-model-balance" hidden></div>
+            <details id="sim-mapping" hidden><summary id="sim-mapping-title">Device assignments</summary>
+              <div id="sim-bindings"></div>
+            </details>
             <div id="sim-joints" hidden>
               <h3>Joint editor</h3>
-              <label>Moving body<select id="sim-child"></select></label>
+              <label>Body<select id="sim-child"></select></label>
+              <div id="sim-rig-map" class="sim-rig-map"></div>
+              <div class="sim-buttons" id="sim-views">
+                <button class="btn" data-plane="XY" aria-pressed="true">Top</button>
+                <button class="btn" data-plane="XZ" aria-pressed="false">Front</button>
+                <button class="btn" data-plane="YZ" aria-pressed="false">Side</button>
+              </div>
+              <p id="sim-joint-map-note">Choose a body in the drawing. The cross shows the center of mass.</p>
               <div class="sim-pair">
                 <label>Parent<select id="sim-parent"></select></label>
                 <label>Joint<select id="sim-joint-kind">
@@ -196,13 +214,24 @@
                     <label>Z<input type="number" step="any" id="sim-pivot-z"></label>
                   </div>
                 </div>
-                <p>Travel is the displacement for +90° of shaft rotation. Use a negative value to reverse direction.</p>
+                <p>Travel at +90° of shaft rotation. Negative travel reverses direction.</p>
+                <div class="sim-pair">
+                  <label><span id="sim-min-unit">Lower stop (°)</span><input id="sim-min" type="number" step="any" max="0" placeholder="Optional"></label>
+                  <label><span id="sim-max-unit">Upper stop (°)</span><input id="sim-max" type="number" step="any" min="0" placeholder="Optional"></label>
+                </div>
+                <p>Leave both stops empty for shaft limits only. Joint stops apply to every joint on the same shaft.</p>
+                <label>Preview displacement <output id="sim-scrub-label"></output>
+                  <input type="range" id="sim-scrub" min="-90" max="90" value="0" step="any">
+                </label>
               </div>
               <div class="sim-pair">
                 <label>Body mass (g)<input type="number" step="any" min="0" placeholder="Unknown" id="sim-body-mass"></label>
                 <label>Mass source<select id="sim-mass-source"><option value="estimated">Estimated</option><option value="measured">Measured</option></select></label>
               </div>
-              <button class="btn" id="sim-apply-joint">Apply joint and mass</button>
+              <div class="sim-buttons">
+                <button class="btn primary" id="sim-apply-joint">Apply joint and mass</button>
+                <button class="btn" id="sim-revert-joint">Reset draft</button>
+              </div>
             </div>
             <p id="sim-model-error" role="alert"></p>
           </details>
@@ -297,15 +326,23 @@
             <section class="sim-instrument" id="sim-environment" hidden>
               <div class="sim-line"><h3>Environment</h3><span id="sim-world-state"></span></div>
               <div id="sim-map" hidden>
-                <svg id="sim-world-map" viewBox="0 0 320 178" role="img" aria-label="Overhead view of sensor beams, target and back wall">
+                <svg id="sim-world-map" viewBox="0 0 320 178" role="img" aria-label="Physical world, robot, obstacles and sensor beams from above">
                   <path id="sim-world-grid" fill="none" stroke="#334559"/>
+                  <g id="sim-world-objects"></g>
                   <path id="sim-world-wall" stroke="#a8bac9" stroke-width="3"/>
                   <rect id="sim-world-target" rx="3" fill="#ffca55" stroke="#ffdf94"/>
+                  <g id="sim-world-robot"></g>
                   <g id="sim-world-rays"></g>
                   <text x="10" y="16" fill="#ccdeee" font-size="10">Front ↑</text>
                   <text id="sim-world-scale" x="310" y="168" text-anchor="end" fill="#ccdeee" font-size="10"></text>
                 </svg>
-                <p id="sim-map-note">Drag the yellow target or use the controls. Lines show the current aim. Sensor readings update on their own clocks.</p>
+                <p id="sim-ground-state"></p>
+                <p id="sim-map-note"></p>
+                <details id="sim-terrain">
+                  <summary id="sim-terrain-title">Physical world</summary>
+                  <fieldset id="sim-terrain-fields"></fieldset>
+                  <p id="sim-terrain-error" role="alert"></p>
+                </details>
               </div>
               <div id="sim-world-readings"></div>
               <div id="sim-world-controls"></div>
@@ -442,7 +479,7 @@
                   </div>
                   <p id="sim-drive-error" role="alert"></p>
                 </details>
-                <p>Estimated dynamics at 4.8 V. No heat, supply sag or service life prediction.</p>
+                <p>Servo estimates use a 4.8 V reference. Power can simulate voltage drop. Heat and service life are unmodeled.</p>
               </div>
             </div>
             <div id="sim-imu" class="sim-instrument" hidden>
@@ -479,9 +516,29 @@
               <p id="sim-saved" role="status"></p>
               <button class="btn" id="sim-restore" hidden>Replay saved run</button>
             </div>
+            <section id="sim-instruments" class="sim-instrument" hidden>
+              <h3 id="sim-instrument-title">Device readings</h3>
+              <div id="sim-instrument-values"></div>
+              <label id="sim-polarity" hidden><input type="checkbox" id="sim-active-low"> Assume active-low relay input</label>
+              <canvas id="sim-pattern" width="320" height="160" hidden aria-label="Synthetic link test"></canvas>
+              <p id="sim-instrument-note"></p>
+            </section>
             <div id="sim-console">
               <div class="sim-line"><h3 id="sim-console-title">Serial monitor</h3><span id="sim-console-port">115200 baud</span></div>
               <pre id="sim-serial" role="log" aria-label="Serial output" tabindex="0"></pre>
+              <div id="sim-serial-controls" hidden>
+                <div class="sim-serial-row">
+                  <input id="sim-serial-input" aria-label="Serial input" placeholder="Send text" autocomplete="off" maxlength="62">
+                  <select id="sim-serial-ending" aria-label="Serial line ending">
+                    <option value="none">No ending</option>
+                    <option value="lf">LF</option>
+                    <option value="cr">CR</option>
+                    <option value="both">CR + LF</option>
+                  </select>
+                  <button type="button" class="btn" id="sim-serial-send">Send</button>
+                </div>
+                <span id="sim-serial-status" role="status"></span>
+              </div>
             </div>
             <details id="sim-sketch">
               <summary>Program source · read only</summary>

@@ -17,7 +17,7 @@ function DeckOLEDProgram(r,header,init,loop) {
 // Generated examples run through the same calls, waits and errors as edits.
 function DeckInterfacePrograms(r,header,init,loop) {
   const {lcd,cyd,digits,pixels,tft,uart,rx,tx}=r.io||{};
-  const py=r.mode==='pico',nano=r.mode==='nano';
+  const py=r.python,software=r.mode==='nano' || r.softwarePWM;
   const light=r.sensors.find(s=>s.kind==='light');
   const begin=(...lines)=>init.push(...lines.map(s=>(py?'    ':'')+s));
   const run=(...lines)=>loop.push(...lines.map(s=>(py?'        ':'')+s));
@@ -88,7 +88,7 @@ function DeckInterfacePrograms(r,header,init,loop) {
     const {clk,data,reset,dc}=tft;
     if (py) {
       header.push('from machine import SPI');
-      begin('spi = SPI('+((clk.pin>>3)&1)+', baudrate=4000000, polarity=1, phase=1, sck=Pin('+clk.pin+'), mosi=Pin('+data.pin+'))',
+      begin('spi = SPI('+(r.mode==='pi'?0:(clk.pin>>3)&1)+', baudrate=4000000, polarity=1, phase=1, sck=Pin('+clk.pin+'), mosi=Pin('+data.pin+'))',
         'reset = Pin('+reset.pin+', Pin.OUT)','dc = Pin('+dc.pin+', Pin.OUT)',
         'def command(op, payload):','    dc.value(0)','    spi.write(bytes([op]))','    dc.value(1)',
         '    if payload:','        spi.write(bytes(payload))',
@@ -105,11 +105,11 @@ function DeckInterfacePrograms(r,header,init,loop) {
     }
   }
   if (uart) {
-    const serial=nano?'port':'Serial1';
+    const serial=software?'port':'Serial1';
     if (py) {
       header.push('from machine import UART');
       begin('port = UART('+uart.port+', 9600, tx=Pin('+uart.tx.pin+'), rx=Pin('+uart.rx.pin+'))');
-    } else if (nano) {
+    } else if (software) {
       header.push('#include <SoftwareSerial.h>','SoftwareSerial port('+uart.rx.pin+', '+uart.tx.pin+');');
       begin('port.begin(9600);');
     } else begin('Serial1.begin(9600, SERIAL_8N1, '+uart.rx.pin+', '+uart.tx.pin+');');

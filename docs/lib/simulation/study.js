@@ -107,6 +107,11 @@ const DeckStudy=(()=>{
         metric('speed','Forward speed','mm/s',['drivetrain','body','speed'],1000);
         metric('heading','Heading','°',['drivetrain','body','yaw'],180/Math.PI);
         metric('distance','Path length','mm',['drivetrain','body','distance']);
+        if (r.terrain) {
+          metric('rise','Axle height','mm',['drivetrain','body','z']);
+          metric('grade','Uphill angle','°',['drivetrain','body','pitch'],-180/Math.PI);
+          metric('crossSlope','Cross slope','°',['drivetrain','body','roll'],180/Math.PI);
+        }
       }
       r.dc.cfg.motors.forEach((m,i)=>{
         group(m.key+'/',m.key+' · ',DeckDCSettings.fields,m,o=>o.drivetrain.motors[i],m.side==='bench'?['diameter']:[]);
@@ -125,6 +130,15 @@ const DeckStudy=(()=>{
       metric('watts','Mean power','mW',['power','avg']);
     }
     sources.forEach((s,i)=>{
+      if (complete[i] && s.feedback) {
+        const prefix='feed/'+s.id+'/';
+        metric(prefix+'volts',s.label+' · terminal voltage','V',['power','feeds',i,'volts']);
+        metric(prefix+'minV',s.label+' · minimum voltage','V',['power','feeds',i,'minV']);
+        parameter(prefix+'resistanceOhm',s.label+' · series resistance (Ω)',s.resistanceOhm??0,
+          [0,DeckPowerSettings.sourceFields.resistanceOhm[1]],(o,v)=>{
+            o.power.sources.find(row=>row.id===s.id).resistanceOhm=v;
+          });
+      }
       if (complete[i]) for (const [k,label,unit] of [['avg','mean current','mA'],['ma','current','mA'],
         ['peak','peak current','mA'],['mwh','energy','mWh']])
         metric('feed/'+s.id+'/'+k,s.label+' · '+label,unit,['power','feeds',i,k]);
@@ -180,10 +194,12 @@ const DeckStudy=(()=>{
     return t;
   }
   function matches(a,b) {
-    return a.mode===b.mode && a.state===b.state && a.controller===b.controller &&
+    const feedback=o=>(o.power?.sources||[]).filter(s=>s.feedback).map(s=>s.id).sort();
+    return same(feedback(a.options),feedback(b.options)) && a.mode===b.mode && a.state===b.state && a.controller===b.controller &&
       same(a.circuit,b.circuit) && same(a.program,b.program) &&
       a.options.leg?.side===b.options.leg?.side && a.options.leg?.playback===b.options.leg?.playback &&
-      a.options.assembly?.model===b.options.assembly?.model &&
+      same(a.options.assembly,b.options.assembly) && same(a.options.terrain,b.options.terrain) &&
+      same(a.options.environment,b.options.environment) && same(a.options.followers,b.options.followers) &&
       a.options.mobile?.enabled===b.options.mobile?.enabled && a.options.inertiaRevision===b.options.inertiaRevision;
   }
   function validate(book,id) {

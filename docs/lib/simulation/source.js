@@ -3,8 +3,8 @@
 // Source assignments are personal, keyed by stable design and controller IDs.
 // The manifest contains a VFS path, never runnable code or compiled state.
 const DeckSources = (() => {
-  const extension=mode=>['duo','pico'].includes(mode)?'.py':'.ino';
-  const names={esp32:'ESP32',nano:'Circuit',pico:'circuit',blink:'Blink',motion:'Motion',matrix:'Matrix',chain:'Chain',stride:'STRIDE',imu:'Gyro',duo:'duo'};
+  const extension=mode=>DeckBehaviors.python(mode)?'.py':'.ino';
+  const names={pi:'bench',esp8266:'ESP8266',esp12e:'ESP12E',esp32:'ESP32',nano:'Circuit',pico:'circuit',blink:'Blink',motion:'Motion',matrix:'Matrix',chain:'Chain',stride:'STRIDE',imu:'Gyro',duo:'duo'};
   function valid(path,mode) {
     return typeof path==='string' && path.startsWith('/') && path.toLowerCase().endsWith(extension(mode)) &&
       !/[\\\x00-\x1f\x7f]|\/\/|\/\.{1,2}(?:\/|$)/.test(path);
@@ -48,12 +48,12 @@ const DeckSources = (() => {
       }
       return path;
     }
-    async function copy() {
+    async function copy(text=DeckSimulation.program(mode,routing).source) {
       if (!loaded) throw Error('Refresh the source assignment first.');
       await vfs.mkdir(dir);
       for (let n=1;n<=1000;n++) {
         const path=dir+names[mode]+(n===1?'':'-'+n)+extension(mode);
-        try { await fs.write(path,DeckSimulation.program(mode,routing).source,{exclusive:true}); }
+        try { await fs.write(path,text,{exclusive:true}); }
         catch (e) { if (e.code==='EEXIST') continue; throw e; }
         return assign(path);
       }
@@ -89,15 +89,15 @@ const DeckSources = (() => {
       const imports=code.match(/^\s*from (\w+) import ([\w, ]+)\s*$/);
       if (imports && Object.hasOwn(allowed,imports[1]) &&
           imports[2].split(',').every(n=>allowed[imports[1]].split(' ').includes(n.trim()))) continue;
-      if (/\b(import|from)\b|\b_\w|\w@|["'\\;]|[^\x20-\x7e\t]/.test(code)) fail('Unsupported syntax or import in the '+(pico?'Pico':'DUO')+' profile.');
+      if (/\b(import|from)\b|\b_\w|\w@|["'\\;]|[^\x20-\x7e\t]/.test(code)) fail('Unsupported syntax or import in the '+(pico?'component':'DUO')+' profile.');
       for (const word of code.match(/[a-zA-Z_]\w*/g)||[]) if (forbidden.has(word)) fail(word+' is unavailable on the bench.');
       for (const [,method] of code.matchAll(/\.\s*([a-zA-Z_]\w*)/g))
-        if (!(pico && ['IN','OUT','value','writeto','readfrom','duty_u16','write','read','any','numbers','number','brightness','fill','encode'].includes(method)) && !['append','extend','deinit','duty_ns','readfrom_mem','writeto_mem'].includes(method)) fail('Unsupported attribute '+method);
+        if (!(pico && ['IN','OUT','PULL_UP','PULL_DOWN','value','writeto','readfrom','duty_u16','write','read','any','numbers','number','brightness','fill','encode'].includes(method)) && !['append','extend','deinit','duty_ns','readfrom_mem','writeto_mem'].includes(method)) fail('Unsupported attribute '+method);
       if (!/^\s/.test(code) && !/^def \w+\([^()]*\):\s*$|^[A-Z][A-Z_0-9]*\s*=\s*(?:acos\()?[-+.,0-9xabcdefABCDEF() *\/]+$/.test(code))
         fail('Place controller logic inside a function.');
       if (pico?/^def run\(\):/.test(code):/^def run\(cycles(?:\s*=\s*\d+)?,\s*scale(?:\s*=\s*[.\d]+)?\):/.test(code)) entry=true;
     }
-    if (!entry) throw Error(pico?'Expected def run() in the Pico program.':'Expected def run(cycles, scale) in the DUO program.');
+    if (!entry) throw Error(pico?'Expected def run() in the component program.':'Expected def run(cycles, scale) in the DUO program.');
   }
   let loading;
   function runtime() {
@@ -138,7 +138,7 @@ const DeckSources = (() => {
     source=source.replace(/\r\n?/g,'\n');
     if (source.includes('\0') || new TextEncoder().encode(source).length>65536) throw Error('Use UTF-8 text up to 64 KiB.');
     const original=DeckSimulation.program(mode), python=extension(mode)==='.py';
-    if (python) {checkDuo(source,mode==='pico');await verifyPython(source);}
+    if (python) {checkDuo(source,mode!=='duo');await verifyPython(source);}
     const compiled=python?{}:DeckCompile(source,mode);
     const inputs=await revision(mode,path,source);
     return {id:mode,clockHz:original.clockHz,...(python?original:compiled),source,path,inputs,custom:true};

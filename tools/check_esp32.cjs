@@ -23,7 +23,7 @@ async function pairings(board) {
   const ready=all.filter(k=>!plan(P.prepare(B.create(D,T.get(k))).circuit).problem);
   assert.equal(all.length,76);
   assert.ok(all.includes(board+'--electronics_ams1117'));
-  assert.equal(ready.length,40);
+  assert.equal(ready.length,all.length);
   assert.deepEqual(Array.from(examples,e=>e.id).sort(),ready.sort());
   for (const {id} of examples) {
     const data=await designer.clone(designer.sources().find(e=>e.id===id));
@@ -31,6 +31,7 @@ async function pairings(board) {
     for (const name of data.circuit.states) {
       const p=state(data.circuit,name),r=p.routing;
       assert.ok(!p.problem,id+' · '+p.problem);
+      if (p.mode==='fixture') {assert.ok((await worker(p)).frame.complete);continue;}
       assert.equal(p.mode,'esp32');
       assert.equal(r.logic,3.3);
       assert.equal(r.contacts[4],board===dev?'J1.4':'J3.15');
@@ -59,7 +60,7 @@ async function pairings(board) {
         assert.equal(f.voltage[r.gpio[5]],3.3);
         assert.equal(f.voltage[r.panels[0].cs],5);
       }
-      if (r.servos.length) assert.equal(f.servos[0].width,1750);
+      if (r.servos.length && !r.pca && !r.servos[0].rds) assert.equal(f.servos[0].width,1750);
       if (r.dc) {
         assert.ok(f.drivetrain.motors.every(m=>m.rpm>0));
         assert.ok(r.source.includes('ledcAttach(4, 1000, 8)'));
@@ -70,7 +71,7 @@ async function pairings(board) {
       if (id.endsWith('hc_sr04')) assert.match(f.serial[0].text,/GPIO5 cm 50/);
     }
   }
-  console.log(board+' · ran all 40 editor examples with compiled sketches and all switch states.');
+  console.log(board+' · ran all '+ready.length+' editor examples with compiled sketches and all switch states.');
 }
 
 async function programs() {

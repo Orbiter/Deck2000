@@ -66,7 +66,7 @@ function DeckControlSettings(r,options,settings) {
     nod:['Head tilt (°)',-12,12,12,1],
     duration:['Drive duration (ms)',0,5000,1500,20]
   }:r.dc.rover && r.dc.stopAtRange && r.sensors.some(s=>s.kind==='sonar')?
-    {forward:r.mode==='pico'?['Forward PWM (16-bit)',0,65534,42000,1]:['Forward PWM (8-bit)',0,254,165,1]}:{};
+    {forward:r.python?['Forward PWM (16-bit)',0,65534,42000,1]:['Forward PWM (8-bit)',0,254,165,1]}:{};
   const values={};
   for (const [k,[,lo,hi,initial,step]] of Object.entries(fields)) {
     const v=options.tuning?.[k]??initial;
@@ -177,7 +177,7 @@ function DeckDCPlan({find,check,net,names,occupied,claim,signal,trace,rails,exte
   }
   const knownMass=options.assembly?.bodies?.reduce((sum,b)=>sum+(b.mass?.grams||0),0)||0;
   check(Number.isFinite(knownMass),'Check body masses in the mechanical model.');
-  r.dc={channels,cfg,rover,supply:r.supply,knownMass,steering:rover && settings.stopAtRange===true && r.mode!=='pico',inputs,encoders,pullup,implicit:!!implicit.size,stopAtRange:!!settings.stopAtRange};
+  r.dc={channels,cfg,rover,supply:r.supply,knownMass,steering:rover && settings.stopAtRange===true && !r.python,inputs,encoders,pullup,implicit:!!implicit.size,stopAtRange:!!settings.stopAtRange};
 }
 
 // A personal experiment uses the selected assembly's running gear. Keep

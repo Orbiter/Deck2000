@@ -12,25 +12,59 @@ function DeckDCInput(cfg,value) {
 // each piece of the PWM cycle separately, even across a controller sleep.
 function DeckDrivetrain(spec,clock,network,meter) {
   const {channels,cfg,rover,inputs,encoders}=spec.dc;
-  const hopper=spec.pip && spec.mobile.enabled?DeckHopper(spec.mobile):null;
+  const hopper=spec.pip && spec.mobile.enabled?DeckHopper(spec.mobile,spec.terrain):null;
   const tau=Math.PI*2,mass=(cfg.mass+spec.dc.knownMass)/1000,half=cfg.track/2000;
-  const inertia=mass*((2*half)**2+(cfg.length/1000)**2)/12;
+  const rectangle=((2*half)**2+(cfg.length/1000)**2)/12;
+  const inertia=spec.dc.yawInertia==null?mass*rectangle:cfg.mass/1000*rectangle+spec.dc.yawInertia;
   const wheels=cfg.motors.filter(m=>m.side!=='bench').length;
-  const ground=mass*9.81/Math.max(1,wheels);
+  const g=spec.terrain?spec.terrain.gravity/100:9.81;
+  const ground=mass*g/Math.max(1,wheels);
+  const terrain=rover && spec.terrain?DeckTerrain(spec.terrain):null;
   const state={grip:cfg.grip,lift:false,lock:null},rx=[];
   if (spec.dc.steering) state.steer='F';
   const body={x:0,y:0,yaw:0,speed:0,rate:0,distance:0,accel:0};
   let contact;
+  // Resolve the ground plane at the tire patches. The longitudinal
+  // component of gravity resists climbing and assists the descent.
+  function groundPose(b) {
+    const c=Math.cos(b.yaw),s=Math.sin(b.yaw);
+    let left=0,right=0,nLeft=0,slope=0,yz=0,yy=0;
+    for (const u of units) if (u.arm) {
+      const x=-u.arm*1000,y=u.axle;
+      const floor=terrain.surface(b.x+c*x-s*y,b.y+s*x+c*y,true);
+      const n=floor.normal;
+      const grade=(n[1]*c-n[0]*s)/n[2];
+      slope+=grade;
+      if (x<0) {left+=floor.height;nLeft++;}
+      else right+=floor.height;
+      yz+=y*floor.height;
+      yy+=y*y;
+      u.floor=floor;
+      u.grade=grade;
+    }
+    // Fit a plane to the support heights. A single axle has no forward
+    // baseline, so only that case needs the local longitudinal tangent.
+    left/=nLeft;
+    right/=wheels-nLeft;
+    b.z=(left+right)/2;
+    b.pitch=Math.atan(yy?yz/yy:-slope/wheels);
+    b.roll=Math.atan((left-right)/(half*2000));
+  }
   const trail=[[0,0]],scope=[],commands=new Map(),pins=new Map();
   const units=channels.map((ch,i)=>{
     const m=cfg.motors[i],J=m.inertia*1e-7,r=m.diameter/2000;
     const arm=!rover?0:m.side==='left'?half:m.side==='right'?-half:0;
     const sign=m.reverse?-1:1;
-    return {ch,m,J,r,arm,sign,w:0,theta:0,count:0,mode:'Coast',u:0,amps:0,torque:0,
+    const side=cfg.motors.filter(motor=>motor.side===m.side);
+    const axle=side.length<2?0:(side.indexOf(m)/(side.length-1)-.5)*cfg.length*.58;
+    const bounds=spec.mechanism?.limits?.find(b=>b.id===m.key)?.degrees;
+    const stops=bounds?.map(n=>n*sign*Math.PI/180).sort((a,b)=>a-b);
+    return {ch,m,J,r,arm,axle,sign,stops,w:0,theta:0,count:0,mode:'Coast',u:0,amps:0,torque:0,
       effort:0,peak:0,slip:0,stalled:0,sumI:0,sumT:0,sumU:0,braking:0,powered:0,
       // Limit contact stiffness for very light wheels on a heavy chassis.
       stiffness:Math.min(35,1200/(r*r/J+wheels*(1/mass+arm*arm/inertia)))};
   });
+  if (terrain) groundPose(body);
   const put=(n,v)=>{if ((network.voltage[n]??null)!==v) network.driveNet(n,v,clock.now);};
   const high=k=>k.fixed??!!pins.get(k.pin);
   const phase=[0,2,3,1];
@@ -74,6 +108,11 @@ function DeckDrivetrain(spec,clock,network,meter) {
     const ax=now.speed*now.rate-alpha*y-x*now.rate**2;
     const ay=-a+alpha*x-y*now.rate**2;
     const basis=mount?.basis||[[1,0,0],[0,1,0],[0,0,1]];
+    if (terrain) {
+      // The sensor already includes vertical gravity in chassis axes.
+      const down=basis.map(axis=>DeckWorldVector(axis,now)[2]);
+      basis.forEach((axis,i)=>{sample.accel[i]+=(down[i]*g-axis[2]*g)/9.81;});
+    }
     basis.forEach(([u,v,w],i)=>{
       sample.accel[i]+=(ax*u+ay*v)/9.81;
       sample.gyro[i]+=w*now.rate*360/tau;
@@ -91,20 +130,24 @@ function DeckDrivetrain(spec,clock,network,meter) {
       const brake=c.mode==='Brake',ratio=c.w/(m.rpm*tau/60);
       // Quasi-static winding current with speed-dependent back EMF.
       // An open bridge carries no current. Short braking retains back EMF.
-      const current=c.u || brake?m.stall*c.u-(m.stall-m.free)*ratio:0;
+      const id='@motor/'+ch.key;
+      const applied=c.u*(meter?.ratio(id)??1);
+      const current=c.u || brake?m.stall*applied-(m.stall-m.free)*ratio:0;
       // Bridge input power is Vm * u * Iw. Short braking circulates
       // winding current locally. This model never credits returned energy.
-      meter?.set('@motor/'+ch.key,start,Math.max(0,c.u*current));
+      meter?.set(id,start,Math.max(0,c.u*current),c.u?m.stall/ch.v:0);
       const torque=m.torque*(current-m.free*ratio)/m.stall;
       let reaction=0,load=m.load*.001;
       if (arm && !state.lift) {
         const slip=c.w*r*sign-body.speed-arm*body.rate;
-        const limit=ground*state.grip;
+        const normal=ground*(c.floor?.normal[2]??1);
+        const limit=normal*state.grip*(c.floor?.grip??1);
         const f=Math.max(-limit,Math.min(limit,c.stiffness*slip));
         reaction=f*r*sign;
-        force+=f;moment+=f*arm;
+        const drive=f-normal*(c.grade||0);
+        force+=drive;moment+=drive*arm;
         c.slip+=Math.abs(slip)*dt*1000;
-        load+=ground*cfg.rolling*r;
+        load+=normal*cfg.rolling*r;
       }
       if (hopper) load+=hopper.resistance();
       const w=c.w+dt*(torque*.001-reaction)/J;
@@ -113,9 +156,13 @@ function DeckDrivetrain(spec,clock,network,meter) {
       // A forward-only cam cannot rewind through its release edge.
       if (hopper && c.w*sign<0) c.w=0;
       c.theta+=(prev+c.w)*dt/2;
+      if (c.stops && (c.theta<c.stops[0] || c.theta>c.stops[1])) {
+        c.theta=Math.max(c.stops[0],Math.min(c.theta,c.stops[1]));
+        c.w=0;
+      }
       hopper?.step(c,dt);
       if (ch.encoder.length) encoder(c,Math.trunc(c.theta/tau*12*29.86));
-      c.sumI+=Math.abs(current)*dt;c.sumT+=torque*dt;c.sumU+=c.u*dt;
+      c.sumI+=Math.abs(current)*dt;c.sumT+=torque*dt;c.sumU+=applied*dt;
       c.peak=Math.max(c.peak,Math.abs(current));
       if (c.u) c.powered+=dt;
       if (brake) c.braking+=dt;
@@ -128,15 +175,16 @@ function DeckDrivetrain(spec,clock,network,meter) {
     body.rate=(body.rate+dt*moment/inertia)/(1+dt*(wheels>2?4:.5));
     const yaw=body.yaw+body.rate*dt/2,travel=body.speed*dt*1000;
     const next={x:body.x+Math.sin(yaw)*travel,y:body.y-Math.cos(yaw)*travel,yaw:body.yaw+body.rate*dt};
+    if (terrain) groundPose(next);
     if (!contact || contact.move(body,next,t,dt)) {
       Object.assign(body,next);
       body.distance+=Math.abs(travel);
-    }
+    } else if (terrain) groundPose(body);
   }
   function tick() {
     advance();
     hopper?.record(t);
-    if (history) history[t/100%history.length]={tick:t/100,speed:body.speed,rate:body.rate};
+    if (history) history[t/100%history.length]={tick:t/100,speed:body.speed,rate:body.rate,pitch:body.pitch,roll:body.roll};
     if (t-lastScope>=20000) {
       const dt=(t-lastScope)/1e6;
       for (const c of units) {
@@ -193,6 +241,7 @@ function DeckDrivetrain(spec,clock,network,meter) {
   function snapshot() {
     return {body:{...body},state:{...state},scope:scope.slice(),trail:trail.slice(),
       motors:units.map(c=>({key:c.m.key,status:c.stalled>=100?'Stalled':c.status||c.mode,
+        ...(c.floor?{surface:c.floor.label,grip:c.floor.grip*state.grip}:{}),
         rpm:c.w*60/tau,turns:c.theta/tau,mm:c.ch.def==='motor_n20_m4_55'?c.theta*.7/tau:null,
         effort:c.effort,current:c.amps,peak:c.peak,torque:c.torque,slip:c.slip,
         count:c.ch.encoder.length?c.count:null,stallMs:c.stalled}))};

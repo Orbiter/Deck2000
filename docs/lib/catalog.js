@@ -321,6 +321,12 @@ const DeckCatalog = (() => {
     }
   }
 
+  function duoCover(instances) {
+    return {label:'deck',travel:[0,0,54],withdraw:16,
+      parts:['expansion','breadboard','pico','pico-front','pico-rear','imu','imu-header','battery','range',
+        ...instances.filter(i=>i.helper==='screw_m2p5_06_small').map(i=>i.id)]};
+  }
+
   function models(records, files, variants, references, mechanics, helperAliases, previews, sourceId) {
     return Object.values(records).map(model => {
       const {id, name, description = '', instances} = model;
@@ -348,9 +354,7 @@ const DeckCatalog = (() => {
       let cover;
       if (rat) cover = {label:'lid',rat:true};
       else if (id === 'robot-stride') cover = {label:'deck',travel:[0,0,40],parts:['deck']};
-      else if (id === 'robot-duo') cover = {label:'deck',travel:[0,0,54],withdraw:16,
-        parts:['expansion','breadboard','pico','pico-front','pico-rear','imu','imu-header','battery','range',
-          ...instances.filter(i=>i.helper==='screw_m2p5_06_small').map(i=>i.id)]};
+      else if (id === 'robot-duo') cover = duoCover(instances);
       else if (id === 'deck9-case') cover = {label:'lid',travel:[0,80,100],
         parts:['left','right','upper','lower','tray','monitor','nameplate']};
       else if (id === 'chick') cover = {label:'cover',travel:[0,90,0],angle:.95,
@@ -802,5 +806,5 @@ const DeckCatalog = (() => {
     item.spec = model.instances.length+' component'+(model.instances.length===1?'':'s');
     return item;
   }
-  return {create, read, unpack, previewKey, resourcePath, modelOptions, personalModel, validatePersonalModel, firstComponent};
+  return {create, read, unpack, previewKey, resourcePath, modelOptions, personalModel, validatePersonalModel, firstComponent, duoCover};
 })();

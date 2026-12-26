@@ -252,6 +252,22 @@ async function checkPages() {
     await ide.click('#studio-run');
     await ide.waitForFunction(()=>document.querySelector('#sim-displays .sim-face')?.textContent.includes('FROM STUDIO'));
     await ide.click('#sim-stop');
+    await ide.selectOption('#studio-circuit','electronics_nodemcu_lolin_v3--electronics_bmp180_gy68');
+    await ide.click('#studio-guide');
+    await ide.waitForFunction(()=>ace.edit('studio-editor').getValue().includes('Adafruit_BMP085 sensor'));
+    await ide.click('#studio-run');
+    await ide.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('1013.00 hPa'));
+    await ide.selectOption('#studio-circuit','simulation-serial-servo');
+    await ide.click('#studio-program');
+    await ide.waitForFunction(()=>ace.edit('studio-editor').getValue().includes('write(135)'));
+    await ide.evaluate(()=>{
+      const editor=ace.edit('studio-editor');
+      editor.setValue(editor.getValue().replace('write(135)','write(120)'),-1);
+    });
+    await ide.click('#studio-run');
+    await ide.fill('#sim-serial-input','R');
+    await ide.click('#sim-serial-send');
+    await ide.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('Command (us) 1667'));
     await ide.selectOption('#studio-circuit','robot-duo');
     await ide.click('#studio-program');
     await ide.waitForFunction(()=>document.querySelector('#studio-path').textContent.endsWith('/duo.py'));

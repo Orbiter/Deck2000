@@ -10,7 +10,7 @@ function load(name) {
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
 for (const name of ['lib/pages','lib/three.min','lib/assembly','lib/mechanics','lib/catalog','parts/catalog','components/catalog','models/catalog','lib/circuit','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement',
-  ...['nano-program','avr','breadboard','network','esp32','power','interface-plan','peripherals','interface-programs','behaviors','environment','sensors','sensor-programs','mobile','dc-plan','dc-programs','drivetrain','components','shapes','servos','runtime','mechanism','duo-leg','leg','robot','duo-plan','duo-program',
+  ...['nano-program','avr','breadboard','network','esp32','esp8266','instruments','fixtures','power','interface-plan','peripherals','interface-programs','behaviors','environment','sensors','sensor-programs','mobile','dc-plan','dc-programs','drivetrain','components','shapes','servos','runtime','mechanism','duo-leg','leg','robot','duo-plan','duo-program','duo',
     'vendor/micropython','mpu6050','controller','engine','recording','sketch','source'].map(s=>'lib/simulation/'+s)]) load(name);
 const {S,B,D,T,P,M,R,src,models,pages}=vm.runInContext('({S:DeckSimulation,B:DeckBoard,D:DeckCircuitCatalog,'+
   'T:DeckCircuitDocuments,P:DeckPlacement,M:DeckMechanism,R:DeckRecording,src:DeckSources,models:modelCatalog,pages:DeckPages.entries})',context);
@@ -289,24 +289,9 @@ void loop() { delay(100); }`);
   assert.equal(removed.layout.simulation.drives.length,0);
   assert.equal(assembly.bindings.length,2);
   console.log(Object.keys(models).length+' model definitions · mass provenance, binding, fixed, revolute and prismatic joints.');
-  // Catch planner exceptions and accidental expansion to incompatible boards
-  // across every published topology, including inactive-state components.
-  const allowed=new Set(['chick','robot-duo','robot-stride',nano+'--display_max7219_8x8',nano+'--display_max7219_8x8--chain']);
-  const esp32=['electronics_esp32_s3_devkitc_1','electronics_heltec_wifi_lora_32_v4'];
-  for (const board of esp32) for (const device of ['display_max7219_8x8','display_max7219_8x8--chain','display_ssd1306_096','electronics_kcd1'])
-    allowed.add(board+'--'+device);
-  for (const id of ['rat01','rat01-mini','rat01-sprint']) allowed.add(id);
-  for (const board of [nano,pico,...esp32]) for (const device of ['electronics_hc_sr501','electronics_mb102_breadboard',imu,'motor_sg90',
-    'display_max7219_8x8','display_max7219_8x8--chain','display_ssd1306_096','display_st7789_130',
-    'display_grove_lcd_16x2_white_blue','display_ws2812b_8x8','display_ws2812b_16x16','display_ws2812b_8x32',
-    'electronics_hw069_tm1637','electronics_esp32_2432s028r','electronics_l76k_gnss',
-    'electronics_mp3_tf_16p','electronics_hw104_pam8403','electronics_433mhz_receiver','electronics_433mhz_transmitter',
-    'electronics_vl53l0x','electronics_as5600','electronics_bh1750_gy302','electronics_bmp180_gy68',
-    'electronics_gy271_qmc5883l','electronics_sound_lm393','electronics_grove_piezo_vibration',
-    'electronics_rain_sensor_yl83','electronics_hc_sr04','electronics_drv8833','electronics_tb6612fng','electronics_l9110s',
-    'motor_jgy370','motor_tt_dual_shaft','motor_n20','motor_n20_encoder','motor_n20_m4_55',
-    'motor_n20--tb','motor_n20_encoder--tb','motor_n20_m4_55--tb'])
-    allowed.add(board+'--'+device);
+  // Check every state after breadboard placement, including measurement
+  // states where the controller must be disconnected.
+  let fixtures=0;
   const supported=new Set();
   let states=0;
   for (const [id,original] of T) {
@@ -314,8 +299,14 @@ void loop() { delay(100); }`);
     for (const state of circuit.states) {
       const result=S.plan(circuit,D,state);
       states++;
-      if (result.problem) continue;
-      assert.ok(result.routing && result.controller,id+' · '+state);
+      assert.ok(!result.problem,id+' · '+state+' · '+result.problem);
+      assert.ok(result.routing && result.traces.length,id+' · '+state);
+      if (result.mode==='fixture') {
+        assert.ok(!result.controller && result.routing.connectionTest.title);
+        fixtures++;
+        continue;
+      }
+      assert.ok(result.controller,id+' · '+state);
       const {sources,loads}=result.routing.power;
       assert.ok(sources.length && sources.every(s=>Number.isFinite(s.v) && s.v>0),id);
       assert.equal(new Set(loads.map(l=>l.id)).size,loads.length,id);
@@ -324,8 +315,8 @@ void loop() { delay(100); }`);
       supported.add(id);
     }
   }
-  assert.deepEqual(supported,allowed);
-  console.log(T.size+' templates · '+states+' states · '+supported.size+' executable circuit templates.');
+  assert.equal(fixtures,259);
+  console.log(T.size+' templates · '+states+' states · '+supported.size+' programmable templates · '+fixtures+' connection tests.');
 }
 module.exports={context,load,S,D,T,R,P,B,src,template,plan,worker,nano,pico};
 if (require.main===module) check().catch(e=>{console.error(e);process.exitCode=1;});

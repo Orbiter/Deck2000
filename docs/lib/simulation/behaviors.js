@@ -5,9 +5,31 @@
 const DeckBehaviors = (() => {
   const nano='electronics_arduino_nano_v3', imu='electronics_mpu6050_gy521_compact';
   const pico='electronics_raspberry_pi_pico2';
+  const component=mode=>['nano','pico','esp32','esp8266','esp12e','pi'].includes(mode);
+  const python=mode=>['pi','pico','duo'].includes(mode);
   const revisions = new Map([
     [1,new Map([
+      ...Object.entries({'2b':'2 Model B','3b':'3 Model B','4b':'4 Model B','5':'5','zero2w':'Zero 2 W'})
+        .map(([id,label])=>['electronics_raspberry_pi_'+id,'pi','Raspberry Pi '+label]),
       ...Object.entries(DeckESP32).map(([id,b])=>[id,'esp32',b.label]),
+      ...Object.entries(DeckESP8266).map(([id,b])=>[id,b.bare?'esp12e':'esp8266',b.label]),
+      ['electronics_ads1115','adc','ADS1115 · A0'],
+      ['adc-divider','dividerADC','A0 divider'],
+      ['electronics_ina219','shunt','INA219 · 0.1 Ω'],
+      ['electronics_ams1117','ldo','AMS1117 · 3.3 V'],
+      ['load','load','Test resistance'],
+      ['electronics_pca9685','pca','PCA9685 · 16 PWM channels'],
+      ['motor_rds3218','rds','RDS3218 · 180° trial'],
+      ['motor_feetech_st3215_c018','sts','STS3215 C018 · serial'],
+      ['stsBridge','stsBridge','ST adapter'],
+      ['electronics_usb_c_pd_trigger','pd','HUSB238 · fixed contract'],
+      ['electronics_relay_5v_1ch','relay','Unloaded relay'],
+      ['tc4420','tc4420','TC4420'],
+      ...['040_040_10','040_040_20','060_060_10','060_060_15','060_060_25','080_080_25',
+        '092_092_14','092_092_25','120_120_15','120_120_25','140_140_25','140_150_25','200_200_30']
+        .map(size=>['fan_'+size,'fan','4-wire PWM fan']),
+      ...DeckFixtures.entries,
+      ['esp-uart','console','ESP-12E serial console'],
       [pico,'pico','Raspberry Pi Pico 2','duo'],
       ['electronics_vl53l0x','range','VL53L0X ranging','duo'],
       ['electronics_hc_sr04','sonar','HC-SR04 echo'],
@@ -28,7 +50,7 @@ const DeckBehaviors = (() => {
       ['electronics_d24v50f5','buck','D24V50F5 · ideal conversion'],
       ['usb_source_5v','adapter','USB source adapter'],
       ['usb','usb','USB power','motion','blink','matrix','chain','stride','imu','duo'],
-      ['power','dc','Ideal supply','bench','matrix','chain','stride','duo'],
+      ['power','dc','DC supply','bench','matrix','chain','stride','duo'],
       ['resistor','resistor','Resistor','bench','blink','matrix','chain'],
       ['led','led','LED','bench','blink'],
       ['electronics_hc_sr501','pir','PIR','motion'],
@@ -76,13 +98,15 @@ const DeckBehaviors = (() => {
     if (!registry) return {problem:'No simulation models for catalog version '+library.version+'.'};
     const parts=doc.instances.filter(p=>!p.disconnectedIn?.includes(state));
     const find=definition=>parts.filter(p=>p.definition===definition);
+    if (DeckFixtures.matches(doc,parts,registry)) return DeckFixtures.plan(doc,library,state,options,registry);
     const servos=find('motor_sg90'), sensor=find(imu)[0];
     const screens=find('display_max7219_8x8').length;
     const hosts=find(nano).length+find(pico).length;
     const compose=()=>DeckComponents.plan(doc,library,state,options,registry);
-    if (parts.some(p=>registry.get(p.definition)?.kind==='esp32')) return compose();
-    const strideAssembly=options.assembly?.model==='robot-stride' && servos.length===8 && find(nano).length===1;
-    if (hosts && (options.components || options.assembly && !strideAssembly)) return compose();
+    if (parts.some(p=>['esp32','esp8266','esp12e','pi'].includes(registry.get(p.definition)?.kind))) return compose();
+    const duoAssembly=options.assembly?.source==='robot-duo' && find(pico).length===1;
+    const strideAssembly=options.assembly?.source==='robot-stride' && servos.length===8 && find(nano).length===1;
+    if (hosts && (options.components || options.assembly && !strideAssembly && !duoAssembly)) return compose();
     const mode=find(pico).length && servos.length?'duo':sensor?'imu':servos.length?'stride':find('electronics_hc_sr501').length?'motion':
       screens?(screens===1?'matrix':'chain'):find(nano).length?'blink':'bench';
     const dedicated=options.leg || fault || mode==='duo' && find('electronics_vl53l0x').length && servos.length===6;
@@ -222,5 +246,5 @@ const DeckBehaviors = (() => {
     }
     return {mode,controller:host.id,supported,index,group,routing,traces,issues,faults,options:{failure:choice}};
   }
-  return {plan,device:(version,id)=>revisions.get(version)?.get(id)};
+  return {plan,component,python,device:(version,id)=>revisions.get(version)?.get(id)};
 })();

@@ -56,7 +56,9 @@ function DeckRobotIMU(r,omega,alpha,specific) {
 // Floating base with six independent linkage coordinates. All force and
 // inertia calculations are in the rotating hip frame, in SI units. The
 // unknown base acceleration is inertial acceleration expressed in that frame.
-function DeckRobot(fixture,settings,stepUs=200,meter) {
+function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
+  const terrain=terrainData?DeckTerrain(terrainData):null;
+  const surfaces=new Set();
   if (![100,200,250].includes(stepUs)) throw Error('Invalid robot step.');
   const dt=stepUs/1e6, rad=Math.PI/180, drive=DeckDrive(fixture,settings,meter);
   const {gravity,friction}=settings;
@@ -188,14 +190,23 @@ function DeckRobot(fixture,settings,stepUs=200,meter) {
   }
   function contact(b,v) {
     locate(b);
-    const up=R[2], depth=-pos[2]-dot(up,point);
+    let up=R[2],depth=-pos[2]-dot(up,point),grip=1;
+    if (terrain) {
+      const p=scale(plus(pos,world(point)),1000);
+      const surface=terrain.contact(...p);
+      if (!surface) return;
+      up=body(surface.normal);
+      depth=surface.depth*.001;
+      grip=surface.grip;
+      surfaces.add(surface.label);
+    }
     if (depth<=0) return;
     const vel=plus(v,plus(cross(omega,point),relative));
     const vz=dot(up,vel), speed=sub(vel,scale(up,vz));
     const load=Math.max(0,1400*depth-3.5*vz);
     if (!load) return;
     const vt=Math.sqrt(dot(speed,speed));
-    const drag=friction*load/Math.hypot(.025,vt);
+    const drag=grip*friction*load/Math.hypot(.025,vt);
     addForce(sub(scale(up,load),scale(speed,drag)));
     // Implicit tangential damping keeps light feet stable on impact.
     for (let a=0;a<count;a++) {
@@ -263,6 +274,7 @@ function DeckRobot(fixture,settings,stepUs=200,meter) {
     const down=scale(R[2],-gravity), v=body(velocity);
     M.fill(0); rhs.fill(0);
     for (const b of bodies) dynamics(b,down);
+    surfaces.clear();
     normal.fill(0); slipRate.fill(0); chassis=0;
     for (const b of footPoints) contact(b,v);
     for (const b of shell) contact(b,v);
@@ -344,11 +356,12 @@ function DeckRobot(fixture,settings,stepUs=200,meter) {
       position:scale(pos,1000),quaternion:quat.slice(),shifts:shifts.map(v=>scale(v,1000)),
       attitude:attitude(),peakRoll,peakPitch,slip:slip.slice(),normal:normal.slice(),chassis,
       supportN,supportMoment,push,fallen,force,massG,peakForce,peakError,stopped,
+      ...(terrain?{surfaces:[...surfaces]}:{}),
       history:withHistory?timeSeries.slice():undefined};
   }
   kinematics();
-  function rangePose(position) {
-    return {origin:scale(plus(pos,world(local(position))),1000),dir:world([0,-1,0])};
+  function rangePose(position,dir=[0,-1,0]) {
+    return {origin:scale(plus(pos,world(local(position))),1000),dir:world(dir)};
   }
   return {receive:drive.receive,advanceTo,snapshot,rangePose,
     start(ms){time=ms*1000; unlock=time+100000;},
@@ -356,6 +369,14 @@ function DeckRobot(fixture,settings,stepUs=200,meter) {
     shove(n){if (time>=unlock) {manual=n; pushUntil=time+120000;}},
     sensor(us) {
       if (time!==null && time>us) throw Error('IMU read precedes physics sample.');
-      return {accel:reading.accel.slice(),gyro:reading.gyro.slice()};
+      // Undo the reference GY-521 axes, rotate into the actual mounting,
+      // then apply the same sensor convention expected by the program.
+      function mounted(v) {
+        if (!fixture.imuAxes) return v.slice();
+        const body=[v[1],-v[0],v[2]];
+        const [x,y,z]=fixture.imuAxes.map(axis=>dot(axis,body));
+        return [-y,x,z];
+      }
+      return {accel:mounted(reading.accel),gyro:mounted(reading.gyro)};
     }};
 }

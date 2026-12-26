@@ -16,7 +16,7 @@ function DeckDrive(fixture,settings,meter) {
   }
   function latch(time,q) {
     for (let i=0;i<motors.length;i++) {
-      motors[i].latch(time,q[i]);
+      motors[i].latch(time,q[i],meter?.ratio(fixture.motors[i]));
       command[i]=motors[i].command;
       pulse[i]=motors[i].pulse;
     }

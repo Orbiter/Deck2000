@@ -12,9 +12,9 @@ function DeckMobilePanel(el,add,change) {
     if (!cfg) return;
     const {kind,enabled}=cfg;
     const [title,option,note]={
-      pip:['PIP · Hopper','Load the cam and springs','Timed drive has no index feedback. The range sensor sees the scene. Flight assumes a clear, level landing. The independent face is static.'],
-      stride:['STRIDE · Foot contact','Walk on a level floor','Each toe shows load and cumulative slip. Beyond the tilt or drop limit the chassis freezes.'],
-      rover:['RAT · Chassis','Solid target and wall','Planar contact stops the chassis. The wheels can keep slipping. A moving target cannot push the rover.']
+      pip:['PIP · Hopper','Load the cam and springs','Timed drive has no index feedback. The range sensor sees the scene. Landing uses the surface under the foot. The independent face is static.'],
+      stride:['STRIDE · Foot contact','Enable walking contact','Each toe shows load and cumulative slip. Beyond the tilt or drop limit the chassis freezes.'],
+      rover:['Differential drive','Solid obstacles, target and wall','Planar contact stops the chassis. The wheels can keep slipping. A moving target cannot push the rover.']
     }[kind];
     const head=add(box,'div','sim-line');
     add(head,'h3','',title);

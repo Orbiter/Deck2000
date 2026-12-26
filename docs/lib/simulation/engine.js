@@ -10,8 +10,38 @@ const DeckSimulation = (() => {
       .filter(k=>!Object.hasOwn(options,k)).map(k=>[k,options.duo[k]]))};
     const result=DeckBehaviors.plan(doc,library,state??doc.states[0],fault,options,standardPlan);
     const plan=result.routing?.servos?.length?DeckServoSettings.configure(result,options,doc.instances):result;
-    const scene=plan.routing?.sensors?.length?DeckWorldPlan(plan,options):plan;
-    return DeckPowerPlan(doc,library,state??doc.states[0],DeckMobilePlan(scene,options),options);
+    if (plan.mode==='fixture') return plan;
+    const rig=plan.routing?.mechanism;
+    if (rig) {
+      plan.options.inertiaRevision=DeckServoInertiaRevision;
+      for (const {id,degrees} of rig.limits) {
+        const motor=plan.routing.drives?.find(m=>m.id===id);
+        if (motor && Math.max(motor.minDeg,degrees[0])>=Math.min(motor.maxDeg,degrees[1]))
+          return {mode:plan.mode,problem:'Joint stops conflict with the shaft limits on '+id+'.'};
+      }
+      const dc=plan.routing.dc;
+      if (dc && options.assembly.model?.startsWith('design-')) {
+        const drivers=['electronics_drv8833','electronics_tb6612fng','electronics_l9110s'];
+        const mounted=rig.bodies.filter(b=>drivers.includes(b.helper));
+        const wired=doc.instances.filter(p=>drivers.includes(p.definition) && !p.disconnectedIn?.includes(state??doc.states[0]));
+        if (mounted.length && wired.some(p=>!rig.bindings.some(b=>b.device===p.id && b.body)))
+          return {mode:plan.mode,problem:'Match each wired motor driver to the installed driver type and assign its body.'};
+        const {massKg,centerMm,inertiaKgM2}=rig.properties;
+        dc.knownMass=massKg*1000;
+        // The extra chassis load stays centered at the drive axle. The
+        // assembly tensor is about its own center, so shift it to that axle.
+        if (centerMm) dc.yawInertia=inertiaKgM2[2]+massKg*1e-6*
+          (centerMm[0]**2+(centerMm[1]-dc.cfg.offset)**2);
+      }
+    }
+    const scene=plan.routing?.sensors?.length || plan.routing?.dc?.rover || rig || options.terrain?
+      DeckWorldPlan(plan,options):plan;
+    const mobile=DeckMobilePlan(scene,options);
+    if (mobile.routing?.terrain && !mobile.problem) {
+      const issue=DeckTerrainStart(mobile.routing,mobile.routing.terrain);
+      if (issue) return {mode:mobile.mode,problem:issue+' Undo the change or reset the scene.'};
+    }
+    return DeckPowerPlan(doc,library,state??doc.states[0],mobile,options);
   }
   function standardPlan(doc,library,state,fault,options,mode) {
     if (mode!=='motion') return DeckBreadboardPlan(doc,library,state,fault,options,mode);
@@ -131,17 +161,30 @@ const DeckSimulation = (() => {
       postMessage({...run.snapshot(done),power:meter?.snapshot(run.now),paused,done,replaying:!!replay,
         actions:done ? run.actions : undefined});
     }
+    // Close the supply loop on a virtual grid common to play, step,
+    // replay and calibration. The short matrix demo uses 10 µs ticks.
+    async function advanceTo(to) {
+      if (!meter?.feedback) return run.advance(to-run.now);
+      const quantum=matrix ? .01 : 1;
+      while (run.now<to && !meter.trip && !run.finished) {
+        const before=run.now;
+        const end=Math.min(to,Math.round((before+quantum)*1e6)/1e6);
+        await run.advance(end-before);
+        if (run.now<=before) break;
+        if (meter.tick(run.now)) run.refreshSupply?.(run.now);
+      }
+    }
     async function seek(to) {
       while (cursor<replay.actions.length) {
         const item=replay.actions[cursor];
         const event=typeof item==='number'?item:item.ms;
         if (event>to) break;
         cursor++;
-        await run.advance(event-run.now);
-        if (run.now<event) return;
+        await advanceTo(event);
+        if (meter?.trip || run.now<event) return;
         run.trigger(item.value);
       }
-      await run.advance(to-run.now);
+      await advanceTo(to);
     }
     // Same controller, solver clock and event order as Replay, without
     // waiting for animation frames or posting whole scenes for each point.
@@ -152,6 +195,7 @@ const DeckSimulation = (() => {
         do {
           const start=run.now;
           await seek(Math.min(to,start+20));
+          if (meter?.trip) throw Error(meter.trip.message);
           if (run.now<to && (run.finished || run.now<=start)) throw Error('Program ended before the observation.');
           if (run.now<to) meter?.snapshot(run.now);
         } while (run.now<to);
@@ -177,8 +221,8 @@ const DeckSimulation = (() => {
         const to = Math.min(Math.round((run.now+step)*1e6)/1e6,replay.now);
         await seek(to);
         if (run.finished || to===replay.now) { clearInterval(timer); update(true); return; }
-      } else await run.advance(step);
-      if (run.finished || (matrix && run.now>=.5)) { clearInterval(timer); update(true); return; }
+      } else await advanceTo(Math.round((run.now+step)*1e6)/1e6);
+      if (meter?.trip || run.finished || (matrix && run.now>=.5)) { clearInterval(timer); update(true); return; }
       update();
     }
     function play() {
@@ -193,6 +237,7 @@ const DeckSimulation = (() => {
       },20);
     }
     onmessage = ({data})=>guard(async()=>{
+      if (meter?.trip && data.type!=='start') return;
       switch (data.type) {
         case 'displayed': pending = false; break;
         case 'start':
@@ -217,21 +262,23 @@ const DeckSimulation = (() => {
     });
   }
   function program(mode,routing) {
-    if (['nano','pico','esp32'].includes(mode)) return {id:mode,inputs:'components-v4-'+mode,
+    if (DeckBehaviors.component(mode)) return {id:mode,inputs:'components-v4-'+mode,
       clockHz:mode==='nano'?16000000:undefined,source:routing?.source,
-      adapter:mode==='pico'?DeckDuoProgram.adapter:undefined};
+      adapter:DeckBehaviors.python(mode)?DeckDuoProgram.adapter:undefined};
     if (mode==='duo' && routing?.guard)
       return {...DeckDuoProgram,source:DeckDuoProgram.guardSource,inputs:DeckDuoProgram.inputs+'-guard'};
     return mode==='duo'?DeckDuoProgram:DeckNanoPrograms[mode];
   }
   function workerSource(mode='motion',custom=false) {
+    if (mode==='fixture') return '('+worker+')('+DeckFixtureRun+',null,null);';
     const image=program(mode);
     const dynamics=[DeckStrideFloor,DeckActuator,DeckServoSystem,DeckKinematics];
-    if (['nano','pico','esp32','duo'].includes(mode)) dynamics.push(DeckWorldFields,DeckWorldValid,DeckEnvironment,DeckI2CInstrument);
-    if (['nano','pico','esp32'].includes(mode)) {
-      const library=[DeckPower,DeckHopper,DeckRoverContact,DeckClock,DeckNetwork,DeckTextDisplay,DeckOLED,DeckVisualDevices,DeckCommunication,DeckPeripheralInput,DeckPulse,DeckMPU6050,DeckDeviceBus,DeckSignalSensors,DeckDCInput,DeckDrivetrain,...dynamics,
-        ...(mode==='pico'?[DeckLoadMicroPython,DeckPicoProgram,DeckPicoInterfaces]:[DeckCompile,DeckSketch]),
-        ...(mode==='esp32'?[DeckLEDC]:[])];
+    if (DeckBehaviors.component(mode) || ['duo','stride'].includes(mode)) dynamics.push(DeckTerrain,DeckWorldVector);
+    if (DeckBehaviors.component(mode) || mode==='duo') dynamics.push(DeckWorldFields,DeckWorldValid,DeckEnvironment,DeckPressureCurve,DeckI2CInstrument);
+    if (DeckBehaviors.component(mode)) {
+      const library=[DeckPower,DeckHopper,DeckRoverContact,DeckClock,DeckSerialInput,DeckBMP085,DeckInstruments,DeckNetwork,DeckTextDisplay,DeckOLED,DeckVisualDevices,DeckCommunication,DeckPeripheralInput,DeckPulse,DeckMPU6050,DeckDeviceBus,DeckSignalSensors,DeckDCInput,DeckDrivetrain,...dynamics,
+        ...(DeckBehaviors.python(mode)?[DeckLoadMicroPython,DeckPicoProgram,DeckPicoInterfaces]:[DeckCompile,DeckSketch]),
+        ...(mode==='esp32'?[DeckLEDC]:['esp8266','esp12e'].includes(mode)?[DeckSoftPWM]:[])];
       return library.map(String).join('\n')+'\n('+worker+')('+DeckComponentRun+',null,'+JSON.stringify(image)+');';
     }
     const api=image?.runtime==='arduino-api';

@@ -3,7 +3,7 @@
 // Editable sketches exercise the resolved pins. The driver dynamics have
 // no access to this program's sequence, cycle counters or obstacle rule.
 function DeckDCPrograms(r,header,init,loop) {
-  const {channels,encoders,stopAtRange,rover}=r.dc,pico=r.mode==='pico',esp=r.mode==='esp32';
+  const {channels,encoders,stopAtRange,rover}=r.dc,pico=r.python,esp=r.mode==='esp32';
   const forward=r.control.values.forward??(pico?42000:165);
   const lines=new Set(),powerPins=new Set();
   for (const {a,b,gate,enable} of channels) {
@@ -16,7 +16,7 @@ function DeckDCPrograms(r,header,init,loop) {
   const obstacle=echo?(pico?'width <= 0 or width < 1450':'width'+echo.pin+' == 0 || width'+echo.pin+' < 1450'):
     (pico?'mm < 250 or mm == 65535':mm+' < 250 || '+mm+' == 65535');
   const duty=(pin,value)=>pico?'        out'+pin+'.duty_u16('+value+')':
-    esp?'ledcWrite('+pin+', '+value+');':[3,5,6,9,10,11].includes(pin)?'analogWrite('+pin+', '+value+');':'digitalWrite('+pin+', '+value+' > 0);';
+    esp?'ledcWrite('+pin+', '+value+');':r.softwarePWM || [3,5,6,9,10,11].includes(pin)?'analogWrite('+pin+', '+value+');':'digitalWrite('+pin+', '+value+' > 0);';
   if (pico) {
     init.push('    # Simulated motor bench. Keep both inputs low during startup.');
     for (const pin of lines) init.push('    out'+pin+' = PWM(Pin('+pin+'), freq=1000, duty_u16=0)');

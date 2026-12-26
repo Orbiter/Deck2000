@@ -63,7 +63,7 @@ tile to create a design. Each copy gets a new file, even if you keep its name.
   Jumpers stay put when you move or lift a component. External equipment
   connects by leads or cables. Select a wire to change its color, remove it
   or route it through a spare clip. **Checks** lists nets and warnings.
-  **Simulate** runs the supported breadboard, Nano and Pico 2 tests below.
+  **Simulate** runs breadboard tests and programs on [13 controller profiles](CIRCUITS.md#catalog-coverage).
   Try **Blink an LED** and move the LED away from the resistor's strip, then
   undo the move. Placement assumes suitable headers and approximate outlines.
   The editor cannot establish mechanical fit or electrical safety.
@@ -130,9 +130,29 @@ revision is restored. No simulation starts automatically.
 
 All executable examples use the [power monitor](CIRCUITS.md#electrical-power-consumption).
 An incomplete feed shows a subtotal. Enter missing loads before estimating
-runtime. Capacity and series resistance are optional scenarios. The simulator
-keeps ideal voltages even when a budget is exceeded or the estimated capacity
-runs out. **These estimates cannot establish hardware safety.**
+runtime. Supplies stay ideal by default. **These estimates cannot establish
+hardware safety.**
+
+### Try supply feedback
+
+1. In [My Designs → Circuits](docs/user_circuits.html), choose **Try a simulation…**
+   → **Pan and tilt · supply sag** and **Create copy**. This experiment uses
+   a fictional 2 Ω series resistance on the shared 4.8 V servo supply.
+2. Open **Power**, select **power** and press **Run**. The Nano commands
+   both joints every half second. Compare the voltage dips during reversals
+   with the shaft traces. Select **Controller USB** to see the independent
+   5 V feed. Stop the run before editing.
+3. Under **Supply and load settings**, clear **Enable supply feedback**
+   and **Apply settings**. Step through the first 60 ms. Repeat with feedback
+   enabled. The commands match, but the shafts move more slowly under load.
+4. With feedback enabled, set **Stop below (V)** to **4** and apply. The
+   first movement ends the test at 23 ms. **Replay** repeats the stop.
+   The 4 V value is a test condition chosen for this example.
+
+You can enable [supply feedback](CIRCUITS.md#electrical-feedback) on any
+fully specified feed. A current budget warns. A separate stop threshold
+or exhausted capacity ends the whole simulation when feedback is enabled.
+Calibration can compare voltage traces and fit series resistance.
 
 ### Try the DUO virtual bench
 
@@ -191,7 +211,7 @@ settings**. Changes belong to the personal circuit.
 | Example | What to try |
 | --- | --- |
 | **PIP · Hopping chick** | Press **Run** and watch cam lift, spring energy, flight height and forward travel. Check how much compression remains when the motor stops. Move the target to 100 mm before another run to test the range stop. In Code Studio change `NOD = 12` to `NOD = -12` and compare travel with the original scene. |
-| **STRIDE · 8 servos** | Press **Run**, let all four toes settle and send **4**. Watch the load shift between feet. Repeat with **Foot friction** set to zero and compare slip and forward travel. Disable **Walk on a level floor** for a supported test. |
+| **STRIDE · 8 servos** | Press **Run**, let all four toes settle and send **4**. Watch the load shift between feet. Repeat with **Foot friction** set to zero and compare slip and forward travel. Disable **Enable walking contact** for a supported test. |
 | **ESP32-S3 · RAT-01**, **Mini** and **Sprint** | Choose **drive-on** and follow the [steering experiment](#try-an-esp32-s3-simulation). Set the target to 185 mm away and 10 mm high with a wall at 1,350 mm. The beam sees the wall while the chassis hits the low target. Watch **Blocked** and wheel slip. |
 | **DUO virtual bench** | Use [the complete DUO simulation](CIRCUITS.md#complete-duo-robot-simulation) to compare supported and free-standing motion with sensor feedback. |
 
@@ -299,11 +319,43 @@ describes the data needed to check the estimates.
    A saved program keeps the pins and addresses you wrote.
 5. In **Components & mechanical model**, choose a catalog or personal
    assembly and press **Load model**. Check any ambiguous assignments.
-   Use **Model assignments & joints** to choose a moving body, parent,
-   joint type, servo body, axis and travel. To include a camera or other
-   payload, enter the body's mass in grams and select **Measured** or
-   **Estimated**. **Apply joint and mass** saves this copy. Loading a model
-   again replaces the body settings and joints.
+   The circuit stores the model snapshot, assignments and joint edits.
+
+### Simulate a personal robot
+
+1. Open [My Designs → Models](docs/user_models.html). Save an assembly and
+   select **Simulate** on its card. For a first test, copy **Pan and tilt**
+   or **DUO**. Choose the suggested wiring where available, select **My
+   circuits** to copy existing wiring and a compatible assigned program,
+   or start with an empty breadboard. This creates a separate project in
+   [My Designs → Circuits](docs/user_circuits.html).
+2. In **Simulate**, expand **Robot**. Review the measured, estimated and
+   missing masses, neutral center of mass and inertia. Check **Assigned
+   devices**. Match circuit motors and sensors to individual bodies. Selecting
+   an occupied body swaps the assignments. Unassigned motors cannot drive a
+   joint. Resolve wiring warnings before testing.
+3. In **Joint editor** select a body on the drawing or by name. Use **Fixed**
+   to attach a payload to a moving parent. For **Rotational** or **Linear**,
+   choose the parent, actuator, axis and signed travel per 90° of shaft rotation.
+   For a hinge, click in two views to set all three pivot coordinates.
+   Enter both optional stops around zero, then scrub **Preview displacement**.
+   Add a body weight in grams with its provenance. **Apply joint and mass**
+   saves the edit to the circuit. **Reset draft** discards the preview.
+4. Choose a supported program and press **Run**. For a new motorized chassis
+   set the left and right drives and wheel geometry in the drivetrain controls.
+   Arbitrary assemblies support joint trees and differential drives. Floor
+   contact for walking and hopping uses the supported robot geometries.
+   DUO rebuilds its masses and sensor mounts from the model while retaining
+   the original four-bar leg geometry. Attach extra loads with fixed parents.
+5. Use **Edit in My Models** to change placements or add parts. With **Follow
+   saved model edits** enabled, return to the circuit to refresh the snapshot.
+   Otherwise use **Update model**. Compatible joints, bindings and individual
+   mass overrides survive a refresh. Review pivots after rotating a motor.
+   A deleted source leaves the saved snapshot usable. Disable following to
+   keep a particular revision for comparison.
+
+Simulation results are estimates. Check the missing masses and verify
+hardware and clearance independently before building.
 
 ### Compare servo loads
 
@@ -335,7 +387,7 @@ and select **Pico 2 · Light meter with LCD**. Choose **Create copy** and **Run*
 2. Stop and save the run. Replay it to reproduce the change. To edit the
    program choose **Controller program → Copy generated program**, open the
    assigned file in Code Studio and replace `DECK2000` with your own text.
-3. Try another example on Nano V3, Pico 2, ESP32-S3-DevKitC-1 or Heltec V4.2.
+3. Try another example on any of the 13 controllers in the menu.
    The same instruments work in Code Studio.
 
 | Example | What to try |
@@ -348,9 +400,53 @@ and select **Pico 2 · Light meter with LCD**. Choose **Create copy** and **Run*
 | Stereo player commands | After 3.3 virtual seconds check the volume, requested track and command bytes. The monitor is silent. |
 
 The [device models and supported APIs](CIRCUITS.md#displays-and-communication-devices)
-cover 60 wiring examples and four light meters. The radio uses a virtual
+cover 120 wiring examples and eight light meters. The radio uses a virtual
 test peer. It sends nothing over the air. Simulation cannot verify the
 safety of a physical circuit.
+
+### Try the component tests
+
+Open [My Designs → Circuits](docs/user_circuits.html). Filter **All simulation examples**
+by board or test, select **Try a simulation…** and create a personal copy. Choose **Run** or **Step** in the simulator.
+
+- **Raspberry Pi 4B · ADS1115 16-bit ADC** reads the two-resistor divider.
+  Compare **Device readings** with the serial output. The first conversion
+  takes about 8 virtual milliseconds and should read 1.65 V.
+- **Raspberry Pi 4B · SG90 Micro Servo Motor · PCA9685** drives two
+  servos in opposite directions. Select a shaft to inspect its pulse width.
+- Under **Raspberry Pi 4B · Connection tests**, choose the 5″ Touch Display 2.
+  Click the color bars or use the arrow keys to move the touch marker.
+  Stop and replay to check the same input at the same virtual time.
+- Under **Nano V3 · Connection tests**, choose the LM2596. Compare the
+  output meter state with the controller supply path in the run state.
+  These tests use nominal values and cannot verify real equipment.
+
+See [catalog coverage](CIRCUITS.md#catalog-coverage) for the model limits.
+Run `node tools/check_coverage.cjs --full` after changing device support
+to exercise every catalog state in the offline worker.
+
+### Try serial control on a D1 Mini
+
+1. Open [My Designs → Circuits](docs/user_circuits.html), choose **Try a simulation…**
+   → **D1 Mini · serial servo control**, select **Create copy** and press **Run**.
+2. In **Serial monitor**, send `L`, `C` and `R` one at a time. Compare the
+   commanded widths of 1250, 1500 and 1750 µs with the simulated shaft angle.
+   Stop, save and replay the run to repeat the commands at the same times.
+3. Choose **Controller program → Copy generated program**. In Code Studio,
+   open the assigned `.ino`, change `write(135)` to `write(120)` and run the
+   draft. Send `R` again. The reported width should be about 1667 µs.
+4. For a sensor test, choose **NodeMCU LoLin V3 · BMP180 weather**.
+   Change temperature or air pressure and compare the serial readings
+   with the selected conditions and the I²C transactions. In Code Studio,
+   choose the same example under **New · NodeMCU LoLin V3** and select
+   **Create with guide sketch** to try its original Arduino program.
+
+[Four ESP8266 and ESP8285 profiles](CIRCUITS.md#esp8266-and-esp8285-controllers)
+each run 63 programmable wiring examples. The bare ESP-12E profile checks its
+external supply, startup resistors, bypass capacitors and serial adapter.
+The controller's own current stays unknown until you supply a value under
+**Supply and load settings**. The simulator runs a subset of Arduino calls
+offline and never contacts physical hardware.
 
 ### Try an ESP32-S3 simulation
 
@@ -371,7 +467,7 @@ and select **ESP32-S3 · RAT-01 with twin LiDAR**. Choose **Create copy**.
 
 For a smaller test, choose **ESP32-S3-DevKitC-1 · OLED bar** or
 **Heltec V4.2 · OLED bar**. Inspect the GPIO numbers in **Simulation
-support** and compare the two `Wire.begin` calls. Each board has 40 executable wiring
+support** and compare the two `Wire.begin` calls. Each board has 63 programmable wiring
 examples. The [ESP32-S3 adapter](CIRCUITS.md#esp32-s3-controllers) runs
 an Arduino API subset offline. Generated sketches are simulation exercises.
 They omit physical startup, protection and calibration requirements.
@@ -406,7 +502,7 @@ the sketch or Python source.
 The Nano and Pico experiments use simplified circuits with RAT-01 geometry.
 The [ESP32-S3 examples](#try-an-esp32-s3-simulation) use the original
 assembly circuits. The [drivetrain model](CIRCUITS.md#dc-motors-and-drivetrains)
-uses estimates and ideal motor supplies. Its results cannot establish safe
+uses estimates and defaults to ideal motor supplies. Its results cannot establish safe
 currents, stopping distances or hardware settings.
 
 ### Try the sensor simulations
@@ -430,7 +526,7 @@ Press **Run** and use **Environment** to change what the program senses.
 - **Pico 2 · Warm target motion** uses the PIR input. Enable **Warm target**
   and adjust **Sideways sweep** to move it in and out of view.
 
-The menu also has individual Nano, Pico and ESP32-S3 examples for light, air
+The menu also has individual examples across the 13 boards for light, air
 temperature and pressure, magnetic field, shaft angle, rain, sound and
 vibration. Open **Controller program** to inspect the code. Edit the
 starting conditions while idle. **Save run** preserves timed changes for
@@ -438,9 +534,38 @@ replay. After stopping, **Use as starting scene** makes the final settings
 the starting point for the next run.
 
 These [sensor models](CIRCUITS.md#sensors-and-environment) are simplified
-experiments. The RAT chassis can also stop against the target and wall
-when solid obstacles are enabled. The other sensor examples use the
-objects for sensing only. No example establishes a safe stopping distance.
+experiments. No example establishes a safe stopping distance.
+
+### Build a physical world
+
+1. In [My Designs → Circuits](docs/user_circuits.html), create an **ESP32-S3
+   · RAT-01 Sprint** simulation and select **drive-on**. Open **Simulate →
+   Environment → Physical world**. Choose **Ramp crossing**, then **Run**.
+   Watch the chassis rise, the sensor beam tilt and the robot approach the
+   block. The starter can brake before physical contact.
+2. **Stop** and **Reset** the run, then try **Split grip**. One side starts
+   on a blue low-grip patch. Compare heading and slip under the same program.
+   **Obstacle course** places angled blocks. **Small steps** is intended
+   for STRIDE. Use **Clear floor** to build a course from scratch.
+3. Add a block, ramp or grip zone. Drag its number on the map or select it
+   by name and set its center, dimensions, rotation and grip. X points right
+   and positive forward is −Y. A ramp has two slopes with a ridge midway
+   along its depth. Grip scales the tire or foot friction setting. Gravity
+   is in m/s². DUO uses gravity from its mechanical settings.
+4. To try the effect of a sensor alone, choose **Pico 2 · Distance-controlled
+   servo**. Add a block 300 mm forward, 200 mm deep and 180 mm high. The
+   front face is 200 mm away. Run and watch the servo. Lower the block to
+   5 mm and run again to let the beam pass over it.
+5. The circuit saves the layout. **Copy from My Circuits…** copies a saved
+   world and its environment values independently of the source robot.
+   Geometry stays fixed during a run. Move the yellow target live and use
+   **Save run** to repeat the timed inputs. Selecting a layout replaces the
+   objects and clears the target and wall. **Undo** restores the last edit.
+
+The [physical world](CIRCUITS.md#physical-world) uses simplified contact
+shapes. Rovers, complete DUO, STRIDE and PIP interact with different parts
+of the scene. Fixed arms can aim sensors at objects. They do not collide
+with or pick them up.
 
 ### Try the controller and device simulations
 
@@ -455,7 +580,7 @@ In [My Designs → Circuits](docs/user_circuits.html), select an example in
   others continue receiving pulses. New copies include eight moving
   joints and four ground contacts. For an older copy, load the STRIDE
   model from **Components & mechanical model** if needed, then enable
-  **Walk on a level floor** under **Robot settings**.
+  **Enable walking contact** under **Robot settings**.
 - **GY-521 gyroscope** runs the [Nano wiring example](docs/wiring/arduino-nano-v3-to-mpu6050-gyroscope-i2c.html).
   Move the X, Y and Z sliders and compare the I²C read with the signed
   rates in the serial monitor. **Still** returns all inputs to zero.
@@ -511,7 +636,9 @@ Faults affect only the test. Stop and save a run to replay the same inputs.
    Use **Live IMU feedback** for the complete robot.
 
 The [offline compiler and runtime](CIRCUITS.md#editable-controller-programs)
-support composed Nano V3, Pico 2 and ESP32-S3 circuits and the bundled examples.
+support the bundled examples and composed circuits using the Nano V3,
+Pico 2, ESP32-S3, ESP8266, ESP8285 and five Raspberry Pi computers.
+The Pi profiles use a virtual MicroPython board with BCM pin numbers.
 Arduino edits use a single-file C++
 subset and produce simulation bytecode. Full Arduino C++, arbitrary libraries,
 board uploads and firmware export are outside this workflow. Pico 2 uses the

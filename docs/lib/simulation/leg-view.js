@@ -116,7 +116,7 @@ function DeckLegPanel(change) {
       side.value=settings.side;
       floor.checked=settings.floor;
     }
-    $('sim-rig-note').textContent='Estimates at a fixed 4.8 V. '+(robot?'The stand releases at 1.25 s. Body motion drives the IMU. ':
+    $('sim-rig-note').textContent='Servo reference at 4.8 V. '+(robot?'The stand releases at 1.25 s. Body motion drives the IMU. ':
       'The hip stays fixed and the IMU uses your inputs. ')+'Changing settings clears the current run.';
     fields.forEach(f=>f.update());
     initial=(robot?DeckRobot:DeckLeg)(plan.routing.fixture,settings).snapshot();
@@ -124,7 +124,7 @@ function DeckLegPanel(change) {
     open=plan.routing.fixture.motors.map(id=>!outputs.includes(plan.routing.servos.find(s=>s.id===id).input));
     $('sim-leg-mass').textContent=initial.massG.toFixed(1)+' g moving · '+settings.payloadG+(robot?' g of deck load included':' g of ankle load included');
     $('leg-title').textContent=robot?'DUO · '+(settings.support==='free'?'Free-standing':'Spring support'):'DUO · '+(settings.side==='left'?'Left':'Right')+' leg · Fixed hip';
-    scene.configure(plan.routing.fixture,settings);
+    scene.configure(plan.routing.fixture,settings,robot?plan.routing.terrain:null);
   }
   function plot() {
     const i=Math.max(0,$('leg-trace').selectedIndex);
@@ -284,7 +284,13 @@ async function DeckLegAssembly(fixture) {
   const T=THREE;
   const group=new T.Group(), layers=[], meshes=new Map();
   const axis=[new T.Vector3(1,0,0),new T.Vector3(1,0,0),new T.Vector3(0,1,0)];
-  for (const g of fixture.groups) for (const {instance,encoded} of g.members) {
+  if (fixture.personal) await DeckCircuitDesigner.loadModels();
+  for (const g of fixture.groups) for (const member of g.members) {
+    const {instance}=member;
+    // Resolve only the offline catalog, never a URL from a personal file.
+    const encoded=fixture.personal?(instance.helper?helperCatalog[instance.helper]?.obj:
+      partCatalog[instance.part+'.obj']):member.encoded;
+    if (!encoded) throw Error('Missing DUO geometry for '+instance.id+'.');
     const key=encoded.src+'/'+encoded.key;
     if (!meshes.has(key)) {
       const obj=new T.OBJLoader().parse(await (await DeckCatalog.unpack(encoded)).text());
@@ -305,7 +311,9 @@ async function DeckLegAssembly(fixture) {
     marker.traverse(m=>{if (m.isMesh) m.material=new T.MeshStandardMaterial({color:'#ffbd25',side:T.DoubleSide});});
     group.add(marker);
   }
-  function pose(s,exploded,settings) {
+  const cover=DeckCatalog.duoCover(layers.map(l=>l.instance));
+  const lift=new T.Vector3(...cover.travel);
+  function pose(s,exploded,settings,opened=false) {
     if (s.robot) {
       group.quaternion.fromArray(s.quaternion);
       group.position.fromArray(s.position).sub(new T.Vector3().fromArray(fixture.hips).applyQuaternion(group.quaternion));
@@ -323,6 +331,13 @@ async function DeckLegAssembly(fixture) {
       }
       p.add(shifts[g.stages]);
       if (exploded) p.add(offsets[i]);
+      else if (opened) {
+        const {id,owner}=layers[i].instance;
+        if (cover.parts.includes(owner||id)) {
+          if (id.endsWith('/screw')) p.add(new T.Vector3(0,0,-cover.withdraw).applyQuaternion(orientation));
+          else p.add(lift);
+        }
+      }
     });
   }
   return {group,pose};
@@ -330,22 +345,23 @@ async function DeckLegAssembly(fixture) {
 
 function DeckLegScene($) {
   const box=$('leg-scene'), svg=$('leg-projection'), caption=$('leg-caption');
-  const explode=$('leg-explode'), reset=$('leg-reset');
+  const explode=$('leg-explode'), reset=$('leg-reset'),deck=$('leg-deck');
   let fixture,settings,projection,current,libraries,model,renderer,scene,camera,grid;
-  let azimuth,elevation,zoom,exploded=false,drag,width,height;
-  const assemblies=new Map();
+  let azimuth,elevation,zoom,exploded=false,opened=false,drag,width,height;
+  const assemblies=new WeakMap();
+  let terrain,terrainGroup;
   const library=src=>DeckCircuitDesigner.load('lib/'+src);
   function home() { azimuth=fixture.side==='robot'?1.1:.56; elevation=.16; zoom=1; }
   function redraw() {
     if (!model || !current || $('leg-stage').hidden) return;
     const w=box.clientWidth, h=box.clientHeight;
     if (!w || !h) return;
-    model.pose(current,exploded,settings);
+    model.pose(current,exploded,settings,opened);
     const sign=fixture.side==='left'?-1:1, robot=current.robot;
     const center=robot?new THREE.Vector3(0,0,106).applyQuaternion(model.group.quaternion).add(model.group.position):
       new THREE.Vector3(sign*20,-7,85);
     const {x,y,z}=center;
-    const scale=Math.min(w/(exploded?470:robot?316:205),h/(exploded?555:robot?285:249))*zoom;
+    const scale=Math.min(w/(exploded?470:robot?316:205),h/(exploded?555:opened?400:robot?285:249))*zoom;
     camera.left=-(camera.right=w/(2*scale));
     camera.bottom=-(camera.top=h/(2*scale));
     camera.updateProjectionMatrix();
@@ -403,13 +419,18 @@ function DeckLegScene($) {
     new ResizeObserver(redraw).observe(box);
   }
   reset.onclick=()=>{home(); redraw();};
-  explode.onclick=()=>{
-    exploded=!exploded;
+  function inspect(explodeView,openView) {
+    exploded=explodeView;
+    opened=openView;
+    deck.textContent=opened?'Close deck':'Open deck';
+    deck.setAttribute('aria-pressed',String(opened));
     explode.textContent=exploded?'Assemble':'Explode';
     explode.setAttribute('aria-pressed',String(exploded));
     zoom=1;
     redraw();
   };
+  explode.onclick=()=>inspect(!exploded,false);
+  deck.onclick=()=>inspect(false,!opened);
   async function load(f) {
     if (!window.WebGL2RenderingContext) return;
     try {
@@ -421,10 +442,15 @@ function DeckLegScene($) {
       if (!renderer) setup();
       model=next;
       scene.add(model.group);
+      if (terrain) {
+        terrainGroup=DeckTerrainMesh(terrain);
+        scene.add(terrainGroup);
+      }
       renderer.domElement.hidden=false;
       redraw();
       svg.style.display='none';
       explode.hidden=reset.hidden=false;
+      deck.hidden=f.side!=='robot';
       caption.textContent='Drag to rotate · Scroll to zoom';
     } catch (error) {
       if (fixture!==f) return;
@@ -434,17 +460,30 @@ function DeckLegScene($) {
       caption.textContent='Schematic · 3D unavailable';
     }
   }
-  function configure(f,o) {
+  function configure(f,o,world) {
     settings=o;
     projection=(f.side==='robot'?DeckRobotProjection:DeckLegProjection)(svg,f,settings);
-    if (fixture===f) return;
-    if (model) scene.remove(model.group);
+    if (fixture===f && terrain===world) return;
+    terrain=world;
+    if (terrainGroup) {
+      scene.remove(terrainGroup);
+      terrainGroup.traverse(m=>{if (m.isMesh) {m.geometry.dispose();m.material.dispose();}});
+      terrainGroup=null;
+    }
+    if (model) {
+      scene.remove(model.group);
+      if (fixture.personal) {
+        assemblies.delete(fixture);
+        model.group.traverse(m=>{if (m.isMesh) {m.geometry.dispose();m.material.dispose();}});
+      }
+    }
     if (renderer) renderer.domElement.hidden=true;
     model=current=null;
     fixture=f;
     home();
     svg.style.display='';
-    explode.hidden=reset.hidden=true;
+    inspect(false,false);
+    deck.hidden=explode.hidden=reset.hidden=true;
     caption.textContent=f.side==='robot'?'DUO · Schematic':'Side / front';
     load(f);
   }

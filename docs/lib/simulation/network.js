@@ -83,6 +83,7 @@ function DeckNetwork(spec,image,processor,meter) {
       fixed[drive] = level?5:0;
     }
     if (gpio[9]!=null && outputs[9]!=null) fixed[gpio[9]] = outputs[9]?5:0;
+    if (meter?.feedback) for (const n of Object.keys(fixed)) fixed[n]=meter.voltage(n,fixed[n]);
     const revision = JSON.stringify(fixed);
     if (revision===previousDC) return;
     previousDC = revision;
@@ -90,7 +91,7 @@ function DeckNetwork(spec,image,processor,meter) {
       throw Error(p.id+' has no series resistor. Check its current-limiting path.');
     const values = solve(fixed);
     meter?.dc(t,fixed,values,bias.size?resistors.concat([...bias.values()]):resistors,leds);
-    if (mode==='esp32') for (const [pin,n] of Object.entries(gpio)) {
+    if (mode==='esp32' || mode==='pi' || spec.softwarePWM) for (const [pin,n] of Object.entries(gpio)) {
       if (values[n]>spec.logic+1e-6 || values[n]<-1e-6)
         throw Error('GPIO'+pin+' is outside the simulated 0–3.3 V range. Check supplies and level conversion.');
     }
@@ -121,7 +122,7 @@ function DeckNetwork(spec,image,processor,meter) {
       if (value===null) delete driven[n];
       else driven[n]=value?5:0;
     }
-    record(n,value===null?null:value?5:0,t);
+    record(n,value===null?null:value?meter?.voltage(n,5)??5:0,t);
   }
   function updateMatrix(t) {
     for (const panel of displays) {
@@ -176,6 +177,13 @@ function DeckNetwork(spec,image,processor,meter) {
     }
     dc(t);
   }
+  function refreshSupply(t) {
+    if (!matrix || spec.logic) return dc(t);
+    // Standalone MAX7219 runs use the AVR pin decoder, without a DC solve.
+    for (const n of Object.keys(voltage)) if (voltage[n]>0)
+      record(+n,meter.voltage(n,rails[n]??5),t);
+    meter.dc(t,voltage,voltage,spec.matrixPulls||[],[]);
+  }
   if (spec.logic) {
     dc(0);
     function pull(n,v,t) {
@@ -188,7 +196,7 @@ function DeckNetwork(spec,image,processor,meter) {
       previousDC=undefined;
       dc(t);
     }
-    return {driveNet,snapshot,voltage,pull};
+    return {driveNet,snapshot,voltage,pull,refreshSupply};
   }
   function transmit(cycle,byte) {
     if (byte===10) {
@@ -214,5 +222,5 @@ function DeckNetwork(spec,image,processor,meter) {
     const screens = displays.map(({id,enabled,frames,rows})=>({id,enabled,frames,rows:enabled?[...rows]:Array(8).fill(0)}));
     return {now,complete,edges:edges.slice(),voltage:{...voltage},readings,warning,level,screens,pulses,loads,serial:buffer && image?.custom?serial.concat({ms:now,text:buffer}):serial.slice()};
   }
-  return {advance,trigger,snapshot,actions,get now(){return now;}};
+  return {advance,trigger,snapshot,actions,refreshSupply,get now(){return now;}};
 }

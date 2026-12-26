@@ -31,6 +31,11 @@ function DeckPowerPanel(el,add,shape,change) {
   const live=row(values,'Current now','now'),avg=row(values,'Average','avg'),max=row(values,'Peak current','max');
   const used=row(values,'Charge used','used'),wh=row(values,'Energy','energy');
   const sourcePower=row(values,'Source power','watts');
+  const terminal=row(values,'Terminal voltage','volts'),minimum=row(values,'Minimum voltage','minimum');
+  const rail=add(root,'div','power-plot'),railKey=add(rail,'span');
+  const graph=shape(rail,'svg',{viewBox:'0 0 300 48','aria-label':'Terminal voltage, 20 ms minima over the last 3 seconds'});
+  const cutoff=shape(graph,'path',{stroke:'#ffa35c','stroke-dasharray':'4 3',fill:'none'});
+  const trace=shape(graph,'path',{stroke:'#72caff','stroke-width':2,fill:'none','stroke-linejoin':'round'});
   const gauge=add(root,'div','power-gauge'),bar=add(gauge,'div');
   gauge.setAttribute('aria-hidden','true');
   const budget=add(root,'p','power-budget'),life=add(root,'p','power-life');
@@ -46,12 +51,20 @@ function DeckPowerPanel(el,add,shape,change) {
     inputs.push(input);
     return input;
   }
+  const feedback=add(add(setup,'label','sim-fault','Enable supply feedback'),'input');
+  feedback.type='checkbox';
+  feedback.id='sim-power-feedback';
   const limits=Object.entries(DeckPowerSettings.sourceFields).map(([k,[name,max]])=>{
     const f=field(feedFields,name,k);
     f.max=max;f.placeholder='Unset';
     return [k,f];
   });
-  add(setup,'p','','Use capacity at the selected voltage. The voltage drop estimate does not change circuit behavior.');
+  function toggle() {
+    for (const [k,f] of limits) if (k==='cutoffV' || k==='stopMa') f.parentElement.hidden=!feedback.checked;
+  }
+  feedback.onchange=toggle;
+  add(setup,'p','','Feedback applies voltage drop to this feed. Enter usable capacity at this voltage. The budget only warns.');
+  add(setup,'p','','With feedback on, crossing a test threshold, voltage collapse or empty capacity ends the whole run. Leave thresholds blank to omit them.');
   const deviceLabel=add(setup,'label','','Load reference');
   const device=add(deviceLabel,'select');
   device.id='sim-power-device';
@@ -70,7 +83,7 @@ function DeckPowerPanel(el,add,shape,change) {
   error.setAttribute('role','alert');
   add(root,'p','power-foot',change?'Stop to edit. Applying saves the source and selected reference to this circuit and resets the run.':
     'Edit power settings in My Circuits.');
-  add(root,'p','power-foot','Estimates at ideal voltages. Board conversion is lossless. Peaks exclude transients. No protection or thermal model. A budget cannot certify safety.');
+  add(root,'p','power-foot','Estimated loads. Conversion is lossless except for the AMS1117 test. No inrush, heating or hardware protection model. Test thresholds cannot certify safety.');
   let spec,doc,settings,rows,selected,reference,sample,running;
   const source=()=>spec.sources[selected];
   const cfg=()=>settings?.power||{};
@@ -84,7 +97,7 @@ function DeckPowerPanel(el,add,shape,change) {
     full.value=String(shared?s.freeMa:reference?.fullMa??'');
     stall.value=String(s.stallMa);
     base.placeholder='Unknown';full.placeholder='Unknown';
-    baseName.textContent=shared?'Idle (mA)':reference?.activity?'Idle (mA)':'Draw (mA)';
+    baseName.textContent=shared?'Idle (mA)':reference?.kind==='ldo'?'Quiescent (mA)':reference?.activity?'Idle (mA)':'Draw (mA)';
     fullName.textContent=shared?'Moving (mA)':'Active (mA)';
     full.parentElement.hidden=!shared && !reference?.activity;
     stall.parentElement.hidden=!shared;
@@ -97,6 +110,8 @@ function DeckPowerPanel(el,add,shape,change) {
     selected=Math.max(0,spec.sources.findIndex(s=>s.id===select.value));
     const s=source();
     for (const [k,f] of limits) f.value=String(s[k]??'');
+    feedback.checked=!!s.feedback;
+    toggle();
     const old=device.value;
     device.replaceChildren();
     table.replaceChildren();
@@ -106,9 +121,9 @@ function DeckPowerPanel(el,add,shape,change) {
       const row=add(table,'div','power-load');
       const info=add(row,'div');
       add(info,'b','',l.label);
-      add(info,'small','',l.v+' V · '+(l.off?'Drive off':l.origin));
+      const volts=add(info,'small');
       const numbers=add(row,'div');
-      rows.push({i,l,row,ma:add(numbers,'b'),wh:add(numbers,'small')});
+      rows.push({i,l,row,volts,ma:add(numbers,'b'),wh:add(numbers,'small')});
       if (l.editable) device.add(new Option(l.id+' · '+l.label,l.id));
       if (l.kind==='servo') servo=true;
     }
@@ -133,6 +148,13 @@ function DeckPowerPanel(el,add,shape,change) {
     try {
       if (!clear && inputs.some(f=>!f.parentElement.hidden && f.validity?.badInput)) throw Error('Enter a number.');
       const raw=Object.fromEntries(limits.filter(([,f])=>String(f.value).trim()).map(([k,f])=>[k,number(f)]));
+      if (feedback.checked) {
+        raw.feedback=true;
+        if (!clear && raw.cutoffV>source().v) throw Error('Stop voltage must be at most '+source().v+' V.');
+      } else {
+        delete raw.stopMa;
+        delete raw.cutoffV;
+      }
       set('sources',source().id,!clear && Object.keys(raw).length?raw:null);
       if (device.value==='@servo') {
         if (clear) delete power.servo;
@@ -164,11 +186,12 @@ function DeckPowerPanel(el,add,shape,change) {
     warning.hidden=true;
     el('clear-power').hidden=!(change && plan.problem && options?.power!==undefined);
     if (!spec) return;
-    if (plan.routing.pixelSweep) box.open=true;
+    const enabled=spec.sources.find(s=>s.feedback);
+    if (plan.routing.pixelSweep || enabled) box.open=true;
     const previous=select.value;
     select.replaceChildren();
     for (const s of spec.sources) select.add(new Option(s.label+(s.label.includes(s.v+' V')?'':' · '+s.v+' V')+(s.switchOpen?' · drive off':''),s.id));
-    select.value=spec.sources.find(s=>s.id===previous)?.id||spec.sources[0].id;
+    select.value=spec.sources.find(s=>s.id===previous)?.id||enabled?.id||spec.sources[0].id;
     actions.hidden=!change;
     sample=null;running=false;
     choose();
@@ -187,6 +210,9 @@ function DeckPowerPanel(el,add,shape,change) {
     const missing=spec.loads.filter(l=>l.baseMa==null && !l.off).length;
     label(el('power-total'),(missing?'Subtotal · ':p?'Estimate · ':'')+(p?watts(p.mw)+' · '+energy(p.mwh):'Consumption & budgets'));
     const alerts=[];
+    if (p?.trip) alerts.push(p.trip.message);
+    for (const feed of spec.sources) if (feed.suspended)
+      alerts.push(feed.label+' · feedback paused until all load currents are known');
     p?.feeds.forEach((v,i)=>{
       const feed=spec.sources[i];
       if (v.overMs>0) alerts.push(feed.label+' exceeded '+current(feed.limitMa)+' · peak '+current(v.peak));
@@ -194,7 +220,7 @@ function DeckPowerPanel(el,add,shape,change) {
     });
     warning.hidden=!alerts.length;
     label(warning,alerts.join(' · '));
-    for (const field of [...inputs,measured,apply,reset]) field.disabled=!change || active;
+    for (const field of [...inputs,feedback,measured,apply,reset]) field.disabled=!change || active;
     if (!box.open) return;
     label(average,watts(p?.avg));label(peak,watts(p?.peak));
     const history=p?.history||[],scale=Math.max(.001,...history);
@@ -207,16 +233,29 @@ function DeckPowerPanel(el,add,shape,change) {
     label(live,current(f?.ma));label(avg,current(f?.avg));label(max,current(f?.peak));
     label(used,f?fixed(f.mah,6)+' mAh':'—');label(wh,energy(f?.mwh));
     label(sourcePower,watts(f?.mw));
+    const applied=s.feedback && !s.suspended;
+    label(terminal,f?fixed(f.volts,3)+' V':s.v+' V nominal');
+    minimum.parentElement.hidden=!applied;
+    label(minimum,f?.minV!=null?fixed(f.minV,3)+' V':'—');
+    rail.hidden=!applied;
+    if (applied) {
+      const data=f?.trace||[],bottom=Math.max(0,Math.min(s.v*.95,s.cutoffV??s.v,...data)-.02);
+      const y=v=>fixed(2+44*(s.v-v)/(s.v-bottom));
+      label(railKey,'20 ms minima · '+fixed(bottom,3)+'–'+s.v+' V'+(s.cutoffV?' · stop below '+s.cutoffV+' V':''));
+      cutoff.setAttribute('d',s.cutoffV?'M0 '+y(s.cutoffV)+'H300':'');
+      trace.setAttribute('d',data.map((v,i)=>(i?'L':'M')+(300-2*(data.length-i))+' '+y(v)+'h2').join(''));
+    }
     const ratio=f && s.limitMa?f.ma/s.limitMa:null;
     gauge.hidden=ratio==null;
     bar.style.width=ratio==null?'0%':Math.min(100,ratio*100)+'%';
     gauge.dataset.over=String(ratio>1);
     label(budget,[s.limitMa?(ratio==null?'Budget ':fixed(ratio*100,1)+'% of ')+current(s.limitMa):'',f?.overMs?'over for '+fixed(f.overMs,3)+' ms':'',
-      f?.minV!=null?'min '+fixed(f.minV,3)+' V with drop':''].filter(Boolean).join(' · '));
+      applied?'Feedback on':f?.minV!=null?'Advisory min '+fixed(f.minV,3)+' V':'Ideal voltage'].filter(Boolean).join(' · '));
     label(life,!s.capacityMah?'':!f || unknown?'Capacity '+s.capacityMah+' mAh'+(unknown?' · incomplete load data':''):
       fixed(f.remaining,4)+' mAh left'+(f.hours!=null?' · '+time(f.hours)+' at run average':''));
-    for (const {i,l,row,ma,wh} of rows) {
+    for (const {i,l,row,volts,ma,wh} of rows) {
       const v=p?.loads[i];
+      label(volts,l.off?'Drive off':fixed(v?.volts??l.v,3)+' V · '+l.origin);
       row.hidden=l.kind==='network' && !v?.peak && !v?.ma;
       label(ma,v?.ma===null?'Unknown':current(v?.ma));
       label(wh,v?.mw!=null?watts(v.mw)+' · '+energy(v.mwh):'—');

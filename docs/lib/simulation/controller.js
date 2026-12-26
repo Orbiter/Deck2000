@@ -176,7 +176,7 @@ function DeckController(spec,image,makeSensor,meter) {
         return incoming.length;
       });
     },
-    wireRead:()=>incoming.shift()??-1
+    wireRead:()=>incoming.shift()??-1,wireAvailable:()=>incoming.length
   };
   const env=stride?api:Object.fromEntries(Object.entries(api).map(([name,fn])=>[name,(...args)=>{
     if (cursor<history.length) return history[cursor++];
@@ -253,5 +253,8 @@ function DeckController(spec,image,makeSensor,meter) {
     return stride?{...common,...shafts.snapshot(),frame:frame/20000}:
       {...common,gyro:gyro.slice(),transactions:transactions.slice(),reads,halted,sampled:device.sampled};
   }
-  return {advance,trigger,snapshot,actions,get now(){return us/1000;}};
+  function refreshSupply() {
+    for (const [n,v] of Object.entries(spec.rails)) edge(+n,us,meter.voltage(n,v));
+  }
+  return {advance,trigger,snapshot,actions,refreshSupply,get now(){return us/1000;}};
 }

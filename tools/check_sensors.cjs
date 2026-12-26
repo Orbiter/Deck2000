@@ -119,7 +119,53 @@ function registerChecks() {
   assert.deepEqual(read(30,2),[2,188]);
   assert.equal(events.length,0);
 }
+// Run the actual Arduino examples from the wiring guides in the
+// editable component profile. Test values differ from the default scene.
+async function guidePrograms() {
+  load('lib/wiring');
+  const W=vm.runInContext('DeckWiring',context);
+  const boards=[nano,'electronics_esp32_s3_devkitc_1','electronics_heltec_wifi_lora_32_v4',
+    'electronics_d1_mini_esp8266_usb_c','electronics_d1_mini_lite_esp8285',
+    'electronics_nodemcu_lolin_v3','electronics_esp12e_esp8266'];
+  const expected={
+    as5600:/90\.00 deg  AGC 64/,bh1750_gy302:/500\.00 lx/,bmp180_gy68:/-10\.00 C   700\.00 hPa/,
+    gy271_qmc5883l:/XYZ uT  0\.00  35\.00  -20\.00  XY deg  90\.00/,
+    mpu6050_gy521_compact:/X Y Z.*0\.00 0\.00 0\.00/,
+    hc_sr501:/Ready/,rain_sensor_yl83:/Ready/,sound_lm393:/Ready/,grove_piezo_vibration:/Ready/
+  };
+  let count=0;
+  for (const board of boards) for (const [part,output] of Object.entries(expected)) {
+    const id='electronics_'+part;
+    const ex=W.profile(id).connect(W.profile(board)).example;
+    assert.ok(ex.title.includes('Arduino'));
+    assert.equal(await CD.guideSketch(board+'--'+id),ex.code);
+    const p=plan(template(board,id),{components:true,environment:{temperature:-10,pressure:700,north:90,angle:90}});
+    const run=await worker(p,await src.build(p.mode,'/guide.ino',ex.code));
+    const f=await until(run,550);
+    assert.match(log(f),output,board+' · '+id+' · '+log(f));
+    assert.ok(f.transactions.every(t=>t.ack));
+    if (part==='as5600') {
+      await edit(run,{angle:180,agc:92});
+      assert.match(log(await until(run,760)),/180.00 deg  AGC 92/);
+    }
+    if (part==='bmp180_gy68') {
+      assert.ok(f.serial[0].ms>=36 && f.transactions.some(t=>t.bytes[0]===244 && t.bytes[1]===244));
+      await edit(run,{temperature:20,pressure:1013});
+      assert.match(log(await until(run,1150)),/20\.00 C   1013\.00 hPa/);
+    }
+    count++;
+  }
+  const q=plan(template(boards[3],'electronics_bh1750_gy302'));
+  const missing=await src.build(q.mode,'/missing.ino','#include <Adafruit_BMP085.h>\nAdafruit_BMP085 bmp;'+
+    'void setup(){Wire.begin();Serial.println(bmp.begin(BMP085_STANDARD));} void loop(){delay(10);}');
+  const absent=await until(await worker(q,missing),20);
+  assert.equal(absent.serial[0].text,'0');
+  assert.equal(absent.transactions.at(-1).ack,false);
+  console.log('Verified '+count+' unchanged Arduino sensor sketches, compensated pressure, conversion timing and missing sensor.');
+}
+
 async function check() {
+  await guidePrograms();
   registerChecks();
   await checkTemplates(nano);
   await checkTemplates(pico);

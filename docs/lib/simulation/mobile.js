@@ -116,12 +116,12 @@ function DeckMobileValid(o) {
 function DeckMobilePlan(plan,options) {
   const r=plan.routing;
   if (!r || plan.problem) return plan;
-  const assembly=options.assembly,model=assembly?.model;
+  const assembly=options.assembly,model=assembly?.source;
   const kind=r.pip?'pip':plan.mode==='stride' && model==='robot-stride'?'stride':
-    r.dc?.rover && ['rat01','rat01-mini','rat01-sprint'].includes(model)?'rover':null;
+    r.dc?.rover && (assembly || r.terrain)?'rover':null;
   if (!kind) return plan;
   try {
-    const cfg=options.mobile??DeckMobileDefaults(kind,kind==='pip');
+    const cfg=options.mobile??DeckMobileDefaults(kind,kind==='pip' || kind==='rover' && !!r.terrain);
     if (!DeckMobileValid(cfg) || cfg.kind!==kind) throw Error('Invalid robot conditions. Reset robot settings.');
     const {bodies,bindings,joints}=r.mechanism||{bodies:[],bindings:[],joints:[]};
     const sum=list=>list.reduce((g,b)=>g+(b.mass?.grams||0),0);
@@ -193,10 +193,11 @@ function DeckMobilePlan(plan,options) {
 
 // PIP. The gear shaft supplies the spring work. One cam revolution can
 // release at most once. Shaft angle is never inferred from elapsed time.
-function DeckHopper(cfg) {
+function DeckHopper(cfg,terrainData) {
+  const terrain=terrainData?DeckTerrain(terrainData):null;
   // Retain the MPU sample interval even when a sketch reads slowly.
   const history=new Array(2600);
-  const rad=Math.PI/180,tau=2*Math.PI,g=9810,mass=cfg.grams*.001;
+  const rad=Math.PI/180,tau=2*Math.PI,g=terrain?terrainData.gravity*10:9810,mass=cfg.grams*.001;
   const fraction=cfg.headGrams/cfg.grams;
   // Upper envelope of the one-degree cam profile in tools/chick.py,
   // interpolated between stations. Spring work is in N mm (mJ).
@@ -211,6 +212,12 @@ function DeckHopper(cfg) {
   const state={kind:'pip',distance:0,velocity:0,lean:0,rate:0,flight:0,peak:0,hops:0,cycles:0,
     lift:0,load:0,work:0,phase:3.5,status:'At rest',pan:0,nod:0,jaw:0,accel:1};
   const s=state;
+  let base=0;
+  if (terrain) {
+    const floor=terrain.surface(0,0);
+    s.flight=base=floor.height;
+    s.surface=floor.label;
+  }
   let time=0,release=-1,air=-1,launch=0,lastImpact=-1,wind=0;
   function joints(q) {
     [s.pan,s.nod,s.jaw]=cfg.axes.map(i=>q[i]);
@@ -255,15 +262,21 @@ function DeckHopper(cfg) {
     }
     if (air>=0) {
       const t=time-air;
-      s.flight=launch*t-g*t*t/2+.90*s.lift*Math.cos(s.lean);
-      s.distance+=s.velocity*dt;
-      s.peak=Math.max(s.peak,s.flight);
-      if (s.flight<=0 && t>0) {
-        s.flight=s.velocity=0;air=-1;lastImpact=time;
+      s.flight=base+launch*t-g*t*t/2+.90*s.lift*Math.cos(s.lean);
+      const next=s.distance+s.velocity*dt;
+      if (terrain && terrain.overlap(0,-next,1,0,35,32,s.flight).value>0) s.velocity=0;
+      else s.distance=next;
+      const floor=terrain?.surface(0,-s.distance);
+      s.peak=Math.max(s.peak,s.flight-base);
+      if (s.flight<=(floor?.height||0) && t>0) {
+        s.flight=base=floor?.height||0;
+        if (terrain) s.surface=floor.label;
+        s.velocity=0;air=-1;lastImpact=time;
       }
     }
     s.accel=air>=0?0:release>=0?1+Math.PI**2*9.9/(4*g*.024**2)*Math.cos((time-release)/.024*Math.PI/2):
       lastImpact>=0 && time-lastImpact<.012?1+launch/(g*.012):1;
+    if (terrain) s.accel*=g/9810;
     s.status=air>=0?'Airborne':release>=0?'Spring release':Math.abs(shaft.w)<.01?'At rest':'Winding';
   }
   function mount(p) {
@@ -294,8 +307,9 @@ function DeckHopper(cfg) {
 // STRIDE: a floating chassis with compliant unilateral toe contacts.
 // Coordinates are SI, X to the right, Y rearward. Small tilt about X/Y
 // and full yaw. Reaction forces act on the body AND on both leg motors.
-function DeckStrideFloor(cfg) {
-  const mass=cfg.grams*.001,g=9.81,stiffness=cfg.stiffness*1000;
+function DeckStrideFloor(cfg,terrainData) {
+  const terrain=terrainData?DeckTerrain(terrainData):null;
+  const mass=cfg.grams*.001,g=terrain?terrainData.gravity/100:9.81,stiffness=cfg.stiffness*1000;
   const ix=mass*.00145,iy=mass*.00165,iz=mass*.0023;
   const legs=cfg.legs.map(l=>({...l,tx:0,ty:0,normal:0,slip:0}));
   let x=0,y=0,z=0,vx=0,vy=0,vz=0,a=0,b=0,yaw=0,wa=0,wb=0,w=0;
@@ -316,16 +330,30 @@ function DeckStrideFloor(cfg) {
       const X=l.x*.001,Y=h[1]*.001+uy+ly,Z=uz+lz;
       const dy=-uz*v[i]-lz*(v[i]+v[j]),dz=uy*v[i]+ly*(v[i]+v[j]);
       const rx=X+b*Z,ry=Y-a*Z;
-      const gap=.074+z+Z+a*Y-b*X;
+      let gap=.074+z+Z+a*Y-b*X;
       const vertical=vz+dz+wa*Y+a*dy-wb*X;
+      let ux=c*vx+s*vy+wb*Z+b*dz-w*ry;
+      let uy0=-s*vx+c*vy+dy-wa*Z-a*dz+w*rx;
+      let nx=0,ny=0,nz=1,grip=1;
+      if (terrain) {
+        const Xw=1000*(x+c*rx-s*ry),Yw=1000*(y+s*rx+c*ry);
+        const surface=terrain.contact(Xw,Yw,gap*1000);
+        l.surface=surface?.label;
+        if (surface) {
+          gap=-surface.depth*.001;
+          const [u,v,w]=surface.normal;
+          nx=c*u+s*v;ny=c*v-s*u;nz=w;
+          grip=surface.grip;
+        } else gap-=terrain.surface(Xw,Yw).height*.001;
+      }
+      const closing=vertical*nz+ux*nx+uy0*ny;
       l.gap=gap*1000;
-      const normal=l.normal=gap<0?Math.max(0,-stiffness*gap-4*vertical):0;
+      const normal=l.normal=gap<0?Math.max(0,-stiffness*gap-4*closing):0;
       if (!normal) {l.tx=l.ty=0;continue;}
       // Tangential tread deformation sticks up to the friction circle.
-      const ux=c*vx+s*vy+wb*Z+b*dz-w*ry;
-      const uy0=-s*vx+c*vy+dy-wa*Z-a*dz+w*rx;
+      ux-=nx*closing;uy0-=ny*closing;
       l.tx+=ux*dt;l.ty+=uy0*dt;
-      const limit=cfg.grip*normal,kt=320;
+      const limit=cfg.grip*grip*normal,kt=320;
       const length=Math.hypot(l.tx,l.ty);
       if (length*kt>limit) {
         const scale=limit/(length*kt);
@@ -334,10 +362,11 @@ function DeckStrideFloor(cfg) {
       }
       const fx=-kt*l.tx-2*ux,fy=-kt*l.ty-2*uy0;
       const scale=Math.min(1,limit/Math.max(1e-10,Math.hypot(fx,fy)));
-      const tx=fx*scale,ty=fy*scale;
-      Fx+=c*tx-s*ty;Fy+=s*tx+c*ty;Fz+=normal;
-      Mx+=ry*normal-Z*ty;My+=Z*tx-rx*normal;Mz+=rx*ty-ry*tx;
-      const verticalForce=normal+b*tx-a*ty,across=ty+a*normal;
+      const along=scale*(fx*nx+fy*ny);
+      const tx=fx*scale+nx*(normal-along),ty=fy*scale+ny*(normal-along),tz=nz*(normal-along);
+      Fx+=c*tx-s*ty;Fy+=s*tx+c*ty;Fz+=tz;
+      Mx+=ry*tz-Z*ty;My+=Z*tx-rx*tz;Mz+=rx*ty-ry*tx;
+      const verticalForce=tz+b*tx-a*ty,across=ty+a*tz;
       rhs[i]+=verticalForce*(uy+ly)-across*(uz+lz);
       rhs[j]+=verticalForce*ly-across*lz;
     }
@@ -354,7 +383,7 @@ function DeckStrideFloor(cfg) {
     }
   }
   function snapshot() {
-    const feet=legs.map(l=>({id:l.name,gap:l.gap??0,force:l.normal,slip:l.slip*1000}));
+    const feet=legs.map(l=>({id:l.name,gap:l.gap??0,force:l.normal,slip:l.slip*1000,...(terrain?{surface:l.surface}:{})}));
     const contacts=feet.filter(f=>f.force>0).length;
     return {kind:'stride',x:x*1000,y:y*1000,z:z*1000,distance:-y*1000,travel:travel*1000,
       pitch:a,roll:b,yaw,feet,contacts,failed,status:failed?'Support lost · chassis limit':
@@ -376,15 +405,24 @@ function DeckRoverContact(spec,world) {
     const ax=Math.abs(c),ay=Math.abs(s);
     const reach=half*ay+span*ax;
     const back=wall?reach-wall-y:-Infinity;
-    if (!width || !height) return {value:back,hit:'Wall'};
+    const solid=world.terrain?.overlap(x,y,c,s,half,span,b.z);
+    const closest=solid && solid.value>back?solid:{value:back,hit:'Wall'};
+    if (!width || !height) return closest;
     const dx=x-world.center(us),dy=y+distance+60;
     const box=Math.min(width/2+half*ax+span*ay-Math.abs(dx),60+reach-Math.abs(dy),
       half+ax*width/2+ay*60-Math.abs(c*dx+s*dy),
       span+ay*width/2+ax*60-Math.abs(c*dy-s*dx));
-    return box>back?{value:box,hit:'Target'}:{value:back,hit:'Wall'};
+    return box>closest.value?{value:box,hit:'Target'}:closest;
   }
   let hit='',blocked=0;
   function move(body,next,us,dt) {
+    // A drive can roll over the ridge but cannot climb its vertical sides.
+    if (Math.abs((next.z||0)-(body.z||0))>3) {
+      body.speed=body.rate=0;
+      hit='Ramp edge';
+      blocked+=dt;
+      return false;
+    }
     const proposed=depth(next,us);
     if (proposed.value>0 && proposed.value>=depth(body,us).value) {
       body.speed=body.rate=0;
@@ -395,6 +433,6 @@ function DeckRoverContact(spec,world) {
     hit='';
     return true;
   }
-  return {move,snapshot:body=>({kind:'rover',x:body.x,y:body.y,yaw:body.yaw,offset,
+  return {move,snapshot:body=>({kind:'rover',x:body.x,y:body.y,yaw:body.yaw,z:body.z,pitch:body.pitch,roll:body.roll,offset,
     distance:body.distance,blocked,hit,status:hit?'Contact · '+hit:'Clear'})};
 }

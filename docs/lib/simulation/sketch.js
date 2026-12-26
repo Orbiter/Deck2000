@@ -3,24 +3,29 @@
 // Single-file Arduino C++ subset. Compile to data, never JavaScript. No
 // access to browser globals, dynamic property lookup or executable strings.
 function DeckCompile(source,mode) {
-  const esp=mode==='esp32';
+  const esp=mode==='esp32',wifi=mode==='esp8266' || mode==='esp12e',wide=esp || wifi;
   const tokens=[], instructions=[], functions=new Map(), calls=[], scopes=[new Map()];
   const keywords=new Set('void bool byte char int long short unsigned signed uint8_t uint16_t int16_t int32_t uint32_t float double Servo'.split(' '));
   const constants=new Map(Object.entries({LOW:0,HIGH:1,true:1,false:0,INPUT:0,OUTPUT:1,MSBFIRST:1,LSBFIRST:0,PI:Math.PI,DEC:10,HEX:16,OCT:8,BIN:2}));
+  if (mode==='nano') constants.set('INPUT_PULLUP',2);
   if (mode==='nano') for (let i=0;i<6;i++) constants.set('A'+i,i+14);
   const builtins=new Map(Object.entries({
     pinMode:2,digitalWrite:2,analogWrite:2,digitalRead:1,pulseIn:[2,3],shiftOut:4,delay:1,delayMicroseconds:1,millis:0,micros:0,
     'Serial.begin':1,'Serial.print':[1,2],'Serial.println':[0,2],'Serial.available':0,'Serial.read':0,
     'Wire.begin':0,'Wire.setClock':1,'Wire.beginTransmission':1,'Wire.write':1,
-    'Wire.endTransmission':[0,1],'Wire.requestFrom':2,'Wire.read':0,
+    'Wire.endTransmission':[0,1],'Wire.requestFrom':2,'Wire.read':0,'Wire.available':0,
     'Servo.attach':2,'Servo.detach':1,'Servo.writeMicroseconds':2,'Servo.write':2,
+    map:5,lowByte:1,highByte:1,bitRead:2,radians:1,degrees:1,
     min:2,max:2,constrain:3,abs:1,sin:1,cos:1,round:1,floor:1,ceil:1,acos:1,atan2:2,sqrt:1,F:1
   }));
   // One resolved device of each class. Constructors bind an explicit
   // hardware endpoint and method calls are compiled against this small API.
-  const classes=new Set(),objects=new Map(),headers=['Arduino',esp?'ESP32Servo':'Servo','Wire'];
-  if (esp || mode==='nano') {
+  const classes=new Set(),objects=new Map(),headers=['Arduino','math',esp?'ESP32Servo':'Servo','Wire'];
+  if (wide || mode==='nano') {
+    for (const [i,name] of ['ULTRALOWPOWER','STANDARD','HIGHRES','ULTRAHIGHRES'].entries())
+      constants.set('BMP085_'+name,i);
     const methods={
+      Adafruit_BMP085:{new:0,begin:[0,1],readTemperature:0,readPressure:0,readRawTemperature:0,readRawPressure:0},
       TM1637Display:{new:2,setBrightness:[1,2],clear:0,showNumberDec:[1,4],showNumberDecEx:[1,5]},
       Adafruit_ST7789:{new:5,init:3,fillRect:5,fillScreen:1,drawPixel:3},
       Adafruit_NeoPixel:{new:[2,3],begin:0,clear:0,setBrightness:1,setPixelColor:[2,4],Color:3,numPixels:0,show:0},
@@ -29,7 +34,7 @@ function DeckCompile(source,mode) {
     if (esp) objects.set('Serial1','UART');
     else methods.UART.new=2;
     for (const [type,list] of Object.entries(methods)) {
-      if (list.new) {
+      if ('new' in list) {
         const name=type==='UART'?'SoftwareSerial':type;
         keywords.add(name);classes.add(name);headers.push(name);
       }
@@ -37,10 +42,21 @@ function DeckCompile(source,mode) {
     }
     headers.push('Adafruit_GFX','SPI');
     builtins.set('Serial.write',1);
+    builtins.set('Serial.peek',0);
     builtins.set('Wire.write',[1,2]);
     for (const [key,n] of Object.entries({SERIAL_8N1:8,SPI_MODE3:3,NEO_GRB:0x52,NEO_KHZ800:0,
         ST77XX_BLACK:0,ST77XX_WHITE:65535,ST77XX_RED:63488,ST77XX_GREEN:2016,ST77XX_BLUE:31,
         ST77XX_CYAN:2047,ST77XX_MAGENTA:63519,ST77XX_YELLOW:65504})) constants.set(key,n);
+  }
+  if (wifi) {
+    constants.set('INPUT_PULLUP',2);
+    constants.set('INPUT_PULLDOWN_16',4);
+    constants.set('SDA',4);constants.set('SCL',5);
+    if (mode==='esp8266') [16,5,4,0,2,14,12,13,15].forEach((pin,i)=>constants.set('D'+i,pin));
+    builtins.set('Wire.begin',[0,2]);
+    for (const key of ['analogWriteRange','analogWriteFreq','analogWriteResolution']) builtins.set(key,1);
+    builtins.set('Servo.attach',[2,4]);
+    for (const key of ['Servo.read','Servo.readMicroseconds','Servo.attached']) builtins.set(key,1);
   }
   if (esp) {
     constants.set('INPUT_PULLUP',5);
@@ -59,12 +75,16 @@ function DeckCompile(source,mode) {
     const value=lexer.exec(source)?.[0], t={line,col,value};
     if (!value) fail(t,'Unexpected character '+source[pos]);
     if (value.startsWith('#')) {
-      const define=value.match(/^#\s*define\s+(\w+)\s+(0x[\da-f]+|\d+)(?:\s*\/\/.*)?\s*$/i);
-      if (define) constants.set(define[1],Number(define[2]));
+      const define=value.match(/^#\s*define\s+(\w+)\s+(0x[\da-f]+|\d+|[a-z_]\w*)(?:\s*\/\/.*)?\s*$/i);
+      if (define) {
+        const n=constants.get(define[2])??Number(define[2]);
+        if (!Number.isFinite(n)) fail(t,'Define a number or use an existing constant.');
+        constants.set(define[1],n);
+      }
       else {
         const header=value.match(/^#\s*include\s*[<"](\w+)\.h[>"]\s*(?:\/\/.*)?$/)?.[1];
         if (!headers.includes(header))
-          fail(t,'Supported headers are '+headers.map(h=>h+'.h').join(', ')+'. Only numeric defines are available.');
+          fail(t,'Supported headers are '+headers.map(h=>h+'.h').join(', ')+'. Use numeric defines or constant aliases.');
       }
     } else if (!/^\s|^\/\/|^\/\*/.test(value)) tokens.push(t);
     const lines=value.split('\n');
@@ -108,7 +128,7 @@ function DeckCompile(source,mode) {
     if (!keywords.has(t.value)) fail(t,'Expected an Arduino type');
     if (['signed','unsigned'].includes(t.value)) {
       const base=['int','char','long','short'].includes(peek().value)?take().value:'int';
-      return t.value==='signed'?base:base==='long' || esp && base==='int'?'uint32_t':base==='char'?'byte':'uint16_t';
+      return t.value==='signed'?base:base==='long' || wide && base==='int'?'uint32_t':base==='char'?'byte':'uint16_t';
     }
     return t.value;
   }
@@ -130,21 +150,23 @@ function DeckCompile(source,mode) {
     take(')');
     if (builtins.has(key)) {
       const arity=builtins.get(key), [min,max]=Array.isArray(arity)?arity:[arity,arity];
-      if (types.length<min || types.length>max || key==='Wire.begin' && types.length===1) fail(t,'Wrong argument count for '+key);
+      if (types.length<min || types.length>max || key==='Wire.begin' && types.length===1 || key==='Servo.attach' && types.length===3) fail(t,'Wrong argument count for '+key);
       if (['UART.write','Wire.write'].includes(key) && types.length===2 && types[0]!=='bytes')
         fail(t,'Use write(byte) or write(byteArray, count).');
       if (key==='Adafruit_NeoPixel.setPixelColor' && types.length===3) fail(t,'Use packed RGB or three color components.');
       if (types.some((type,i)=>type==='string' && (i!==0 || !['F','Serial.print','Serial.println','Wire.write'].includes(key))))
         fail(t,'Unexpected string in '+key);
-      if (!esp && mode!=='nano' && (key==='analogWrite' || key==='pulseIn' || key.startsWith('Wire.') && mode!=='imu' || key.startsWith('Servo.') && mode!=='stride' ||
+      if (!wide && mode!=='nano' && (key==='analogWrite' || key==='pulseIn' || key.startsWith('Wire.') && mode!=='imu' || key.startsWith('Servo.') && mode!=='stride' ||
           key==='digitalRead' && mode!=='motion' ||
           ['pinMode','digitalWrite','shiftOut'].includes(key) && ['imu','stride'].includes(mode)))
         fail(t,key+' is unavailable on the selected circuit.');
       const pin=starts[1]===starts[0]+1 && instructions[starts[0]][0]==='push'?instructions[starts[0]][1]:null;
-      if (!esp && mode!=='nano' && ['pinMode','digitalWrite'].includes(key) && typeof pin==='number' && !(['matrix','chain'].includes(mode)?[9,10,3]:[9]).includes(pin))
+      if (!wide && mode!=='nano' && ['pinMode','digitalWrite'].includes(key) && typeof pin==='number' && !(['matrix','chain'].includes(mode)?[9,10,3]:[9]).includes(pin))
         fail(t,'D'+pin+' is outside this circuit profile.');
       emit('api',{key,types},t);
-      if (['cos','sin','acos','atan2','sqrt'].includes(key)) return 'float';
+      if (key==='Adafruit_BMP085.readTemperature') return 'float';
+      if (key==='map' || key==='Adafruit_BMP085.readPressure' || key==='Adafruit_BMP085.readRawPressure') return 'long';
+      if (['cos','sin','acos','atan2','sqrt','radians','degrees'].includes(key)) return 'float';
       if (['min','max','constrain','abs','F'].includes(key)) return types[0];
       return ['millis','micros','pulseIn'].includes(key)?'uint32_t':'int';
     }
@@ -170,7 +192,7 @@ function DeckCompile(source,mode) {
       return 'char';
     }
     if (s==='(') {
-      if (keywords.has(peek().value)) {
+      if (keywords.has(peek().value) && tokens[idx+1]?.value!=='(') {
         const type=typeName();take(')');primary();emit('cast',type,t);return type;
       }
       const type=expr();take(')');return type;
@@ -260,7 +282,7 @@ function DeckCompile(source,mode) {
         if (fn || objects.has(t.value) || [...objects.values()].includes(kind))
           fail(t,'Declare one global '+type+' instance.');
         objects.set(t.value,kind);
-        call(t,kind+'.new');emit('pop');
+        if (kind!=='Adafruit_BMP085') {call(t,kind+'.new');emit('pop');}
         take(';');return;
       }
       if (!fn && eat('(')) {
@@ -300,7 +322,7 @@ function DeckCompile(source,mode) {
       if (infer && !count) fail(t,'An unsized array needs an initializer.');
       if (infer) v.size=size=count;
       if (type==='Servo') {
-        if (!['stride','nano','esp32'].includes(mode)||init) fail(t,'Declare a Servo object without an initializer on a supported circuit.');
+        if (!wide && !['stride','nano'].includes(mode) || init) fail(t,'Declare a Servo object without an initializer on a supported circuit.');
         v.first=servo;servo+=size||1;
       }
       emit('init',[v,count],t);
@@ -358,7 +380,7 @@ function DeckCompile(source,mode) {
   emit('call','setup');emit('pop');
   const loop=instructions.length;
   emit('beginLoop');emit('call','loop');emit('pop');emit('idle');emit('jump',loop);
-  return {runtime:'deck-ino',intBits:esp?32:16,instructions,functions:Object.fromEntries(functions)};
+  return {runtime:'deck-ino',intBits:wide?32:16,esp8266:wifi,instructions,functions:Object.fromEntries(functions)};
 }
 
 // A delay suspends the complete stack, including calls inside setup().
@@ -418,9 +440,22 @@ function DeckSketch(image,api) {
       }
       return b;
     }
+    if (key.startsWith('Adafruit_BMP085.')) return api.barometer(key.split('.')[1],a);
     if (/^(Adafruit_ST7789|Adafruit_NeoPixel|TM1637Display|UART)\./.test(key))
       return api.device(key,...args);
     switch (key) {
+      case 'map': {
+        const [x,lo,hi,start,end]=args.map(n=>n|0);
+        if (lo===hi) throw Error('map requires a nonzero input range.');
+        return (Math.trunc(Math.imul(x-lo,end-start)/(hi-lo))+start)|0;
+      }
+      case 'lowByte':return a&255;
+      case 'highByte':return a>>>8&255;
+      case 'bitRead':
+        if (!Number.isInteger(b) || b<0 || b>=32) throw Error('Choose a bit from 0 to 31.');
+        return a>>>b&1;
+      case 'radians':return a*Math.PI/180;
+      case 'degrees':return a*180/Math.PI;
       case 'constrain':return Math.max(b,Math.min(c,a));
       case 'F':return a;
       case 'millis':return Math.floor(us/1000)>>>0;
@@ -435,6 +470,8 @@ function DeckSketch(image,api) {
       case 'ledcAttach':case 'ledcWrite':case 'ledcRead':case 'ledcReadFreq':case 'ledcDetach':
         return api.ledc[key](...args);
       case 'analogRead':case 'analogReadMilliVolts':return api.adc(a,key==='analogRead');
+      case 'analogWriteRange':case 'analogWriteFreq':case 'analogWriteResolution':
+        return api.software[key](a);
       case 'analogWrite':return api.analogWrite(a,b);
       case 'digitalRead':return +api.read(a);
       case 'pulseIn':return api.pulseIn(a,b,c);
@@ -444,6 +481,7 @@ function DeckSketch(image,api) {
         return api.serialBegin(a);
       case 'Serial.write':api.serialByte(a&255);return 1;
       case 'Serial.available':return api.serialAvailable();
+      case 'Serial.peek':return api.serialPeek();
       case 'Serial.read':return api.serialRead();
       case 'Serial.print':case 'Serial.println': {
         let out=a===undefined?'':String(a);
@@ -454,12 +492,30 @@ function DeckSketch(image,api) {
         for (const ch of out) api.serialByte(ch.charCodeAt(0));
         return out.length;
       }
-      case 'Servo.attach':
+      case 'Servo.attach': {
         if (servos[a]!=null) throw Error('This Servo is already attached.');
-        api.servoAttach(b);servos[a]=b;return 1;
-      case 'Servo.detach':api.servoDetach(servos[a]);delete servos[a];return 0;
-      case 'Servo.write':case 'Servo.writeMicroseconds':
-        return api.servoWrite(servos[a],key==='Servo.write'?Math.round(544+Math.max(0,Math.min(180,b))*1856/180):Math.trunc(b));
+        const min=c??(image.esp8266?1000:544),max=d??(image.esp8266?2000:2400);
+        if (!Number.isInteger(min) || !Number.isInteger(max) || min<500 || min>=max || max>2500)
+          throw Error('Use increasing servo endpoints from 500 to 2500 µs.');
+        api.servoAttach(b);
+        const width=Math.max(min,Math.min(1500,max));
+        servos[a]={pin:b,min,max,width};
+        if (width!==1500) api.servoWrite(b,width);
+        return 1;
+      }
+      case 'Servo.attached':return Number(servos[a]!=null);
+      case 'Servo.detach':case 'Servo.read':case 'Servo.readMicroseconds':
+      case 'Servo.write':case 'Servo.writeMicroseconds': {
+        const s=servos[a];
+        if (!s) throw Error('Attach the servo first.');
+        if (key==='Servo.detach') {api.servoDetach(s.pin);delete servos[a];return 0;}
+        if (key==='Servo.readMicroseconds') return s.width;
+        if (key==='Servo.read') return Math.round((s.width-s.min)*180/(s.max-s.min));
+        const angle=key==='Servo.write' && (!image.esp8266 || b<200);
+        const width=angle?Math.round(s.min+Math.max(0,Math.min(180,b))*(s.max-s.min)/180):Math.trunc(b);
+        s.width=image.esp8266?Math.max(s.min,Math.min(s.max,width)):width;
+        return api.servoWrite(s.pin,s.width);
+      }
       case 'Wire.begin':return api.wireBegin(...args);
       case 'Wire.setClock':return api.wireClock(a);
       case 'Wire.beginTransmission':return api.wireAddress(a);
@@ -473,6 +529,7 @@ function DeckSketch(image,api) {
       case 'Wire.requestFrom':
         if (!Number.isInteger(b)||b<1||b>32) throw Error('Wire read requires 1–32 bytes');
         return api.wireRequest(a,b);
+      case 'Wire.available':return api.wireAvailable();
       case 'Wire.read':return api.wireRead();
     }
     throw Error('Unsupported call '+key);

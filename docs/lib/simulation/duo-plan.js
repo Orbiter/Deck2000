@@ -79,7 +79,7 @@ function DeckDuoPlan(doc,lib,state,fault,options,find) {
   const traces=inputs.map(p=>({id:p.id+'/PWM',name:p.id,net:p.input}));
   const routing={mode,cycles,scale,fault:fault?failure:null,rails,gpio,contacts,servos:inputs,bus,
     address:ad===gnd?0x68:0x69,leds:[],resistors:[],panels:[]};
-  const mechanical=Object.values(DeckLegFixtures).every(f=>f.motors.every(id=>inputs.some(s=>s.id===id)));
+  let mechanical=Object.values(DeckLegFixtures).every(f=>f.motors.every(id=>inputs.some(s=>s.id===id)));
   routing.sensors=[{id:tof.id,kind:'range',address:41}];
   const mount=DeckTorso.members.find(m=>m.instance.id==='range').instance;
   routing.rangeMount=mount.position;
@@ -88,10 +88,86 @@ function DeckDuoPlan(doc,lib,state,fault,options,find) {
     settings.guard=true;
     routing.guard=!playback;
   }
-  if (options.leg && mechanical) {
+  if (options.assembly) {
+    try {
+      const rig=routing.mechanism=DeckMechanism.prepare(options.assembly,doc.instances);
+      const active=new Set(doc.instances.filter(p=>!p.disconnectedIn?.includes(state)).map(p=>p.id));
+      rig.bindings=rig.bindings.filter(b=>active.has(b.device));
+      settings.assembly=options.assembly;
+      const build=DeckDuoAssembly(rig,pico,imu,tof);
+      routing.rangeMount=build.range.position;
+      routing.rangeDir=DeckMechanism.axes(build.range.rotation)[2];
+      mechanical=true;
+      if (options.leg) {
+        const fixture=routing.fixture=build.fixture(options.leg.side);
+        const grams=fixture.groups.slice(whole?0:1).map(g=>Math.round(g.massKg*1e5)/100);
+        // Keep explicit calibration on an unchanged group. Any change to
+        // its calculated mass resets that group to its new physical value.
+        const old=options.leg;
+        const leg={...old,assemblyGrams:grams,grams:grams.map((v,i)=>
+          old.assemblyGrams?.[i]===v?old.grams?.[i]:v)};
+        if (!(whole?DeckRobotSettings:DeckLegSettings).valid(leg))
+          throw Error('DUO settings or group masses exceed the supported solver range.');
+        settings.leg=routing.leg=leg;
+      }
+    } catch (e) {return fail(e.message);}
+  } else if (options.leg && mechanical) {
     if (!(whole?DeckRobotSettings:DeckLegSettings).valid(options.leg)) return fail('Invalid DUO mechanical settings.');
     settings.leg=routing.leg=options.leg;
     routing.fixture=whole?DeckRobotSettings.fixture():DeckLegFixtures[options.leg.side];
   }
   return {mode,controller:pico.id,supported,index,group,routing,traces,issues,faults,mechanical,options:settings};
+}
+
+// The four-bar closure and sole contact points are specific to DUO. Keep
+// those constraints, but rebuild the rigid groups from the user's snapshot.
+// No geometry, inertias or actuator assignments are written to the preset.
+function DeckDuoAssembly(rig,pico,imu,tof) {
+  const bodies=new Map(rig.bodies.map(b=>[b.id,b]));
+  const byBody=new Map(rig.bindings.map(b=>[b.body,b.device]));
+  const bound=device=>bodies.get(rig.bindings.find(b=>b.device===device.id)?.body);
+  const gyro=bound(imu),range=bound(tof);
+  if (!gyro || !range || !bound(pico)) throw Error('Assign the Pico 2, IMU and range sensor to the DUO body.');
+  const ref=DeckRobotSettings.fixture(),groupOf=new Map();
+  const structural=new Map();
+  for (const leg of Object.values(DeckLegFixtures)) for (const group of leg.groups)
+    for (const {instance} of group.members) structural.set(instance.id,instance);
+  for (const group of ref.groups) for (const {instance} of group.members)
+    if (structural.has(instance.id)) groupOf.set(instance.id,group.id);
+  for (const [id,base] of structural) {
+    const b=bodies.get(id);
+    if (!b || b.part!==base.part || b.helper!==base.helper || b.variant ||
+        ['position','rotation'].some(field=>base[field].some((n,i)=>Math.abs(n-b[field][i])>1e-5)))
+      throw Error('Restore '+id+' to its DUO placement. The four-bar solver needs the original leg geometry.');
+  }
+  for (const j of rig.joints) {
+    if (j.kind!=='fixed') throw Error('DUO uses its six linkage axes. Use fixed attachments for additional bodies.');
+    const parent=groupOf.get(j.parent)||'torso';
+    if (structural.has(j.child)) {
+      if (j.parent && groupOf.get(j.child)!==parent) throw Error('Cannot rigidly join separate DUO links.');
+    } else groupOf.set(j.child,parent);
+  }
+  if ([gyro,range,bound(pico)].some(b=>groupOf.get(b.id)!=='torso'))
+    throw Error('Keep the DUO controller and sensors on the torso.');
+  const drives=ref.motors.map(id=>byBody.get(id));
+  if (drives.some(id=>!id)) throw Error('Assign a wired servo to each of the six DUO drives.');
+  function fixture(side) {
+    const robot=side==='robot';
+    if (!robot && !['left','right'].includes(side)) throw Error('Choose a DUO leg or the complete robot.');
+    const base=robot?ref:DeckLegFixtures[side];
+    const groups=base.groups.map(g=>{
+      const key=robot?g.id:side+'-'+g.id;
+      const list=g.id==='support'?g.members.map(m=>bodies.get(m.instance.id)):
+        rig.bodies.filter(b=>groupOf.get(b.id)===key);
+      const properties=DeckMechanism.properties(list);
+      const missing=properties.unknown.concat(properties.approximate);
+      if (missing.length || !properties.massKg)
+        throw Error('DUO needs mass and geometry for '+(missing.join(', ')||key)+'. Check the body editor.');
+      return {...g,...properties,members:list.map(instance=>({instance})),
+        sources:list.map(b=>b.id+' · '+b.mass.status)};
+    });
+    return {...base,personal:true,groups,motors:base.motors.map(id=>byBody.get(id)),
+      imu:gyro.position,imuAxes:DeckMechanism.axes(gyro.rotation)};
+  }
+  return {range,fixture};
 }

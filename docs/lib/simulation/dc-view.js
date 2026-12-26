@@ -102,7 +102,7 @@ function DeckDCPanel(el,add,shape,change,send) {
       'Total '+(dc.knownMass+cfg.mass).toFixed(1)+' g. Assign a wheel on each side for travel.');
     get('map').replaceChildren();
     const spatial=plan.routing.sensors.some(s=>['range','sonar','pir'].includes(s.kind));
-    get('map').hidden=spatial || !dc.rover;
+    get('map').hidden=spatial || !!plan.routing.spatial || !dc.rover;
     get('map').style.display=get('map').hidden?'none':'';
     map=get('map').hidden?null:DeckDCMap(get('map'),shape,dc);
     text('label',plan.routing.pip?'PIP · geared cam shaft · 5 V branch':(dc.rover?(cfg.mass+dc.knownMass).toFixed(0)+' g · '+cfg.track+' mm track':'Bench · shaft test')+
@@ -165,7 +165,8 @@ function DeckDCPanel(el,add,shape,change,send) {
       }
     }
     const i=dc.channels.findIndex(c=>c.key===selected),c=dc.channels[i],m=d?.motors[i],cfg=dc.cfg.motors[i];
-    text('selected',c.label+' · '+c.v+' V');
+    const voltage=frame?.voltage[c.supplyNet]??c.v;
+    text('selected',c.label+' · '+Number(voltage.toFixed(3))+' V');
     text('rpm-key','±'+cfg.rpm+' rpm');text('ma-key',cfg.stall+' mA');
     for (const [k,out] of outputs) {
       out.row.hidden=k==='count' && !c.encoder.length || k==='mm' && c.def!=='motor_n20_m4_55' ||
@@ -190,7 +191,7 @@ function DeckDCPanel(el,add,shape,change,send) {
     if (dc.pullup) notes.push('Open EEP assumes an onboard pull-up.');
     if (c.def==='motor_n20_m4_55') notes.push('Ideal screw displacement without end stops.');
     if (dc.supply) notes.push((dc.supply.closed?'Switch closed.':'Switch open. Select drive-on to power the motors.')+
-      ' Virtual motor rail '+dc.supply.v+' V'+(dc.supply.assumed?' (assumed).':'.')+' Ideal supply and intact fuses.');
+      ' Nominal motor rail '+dc.supply.v+' V'+(dc.supply.assumed?' (assumed).':'.')+' Intact fuses assumed.');
     else if (dc.stopAtRange) notes.push('Substitute controller. Model geometry uses the same range scene.');
     text('note',notes.join(' '));
   }

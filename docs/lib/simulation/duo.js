@@ -17,10 +17,10 @@ async function DeckDuo(spec,image,makeSensor,meter) {
   const mp=await DeckLoadMicroPython(clock);
   const {cycles,scale,fault}=spec;
   const robot=spec.leg?.side==='robot', playback=robot && spec.leg.playback;
-  const leg=robot?DeckRobot(spec.fixture,spec.leg,200,meter):spec.leg?DeckLeg(spec.fixture,spec.leg,200,'midpoint',meter):null;
+  const leg=robot?DeckRobot(spec.fixture,spec.leg,200,meter,spec.terrain):spec.leg?DeckLeg(spec.fixture,spec.leg,200,'midpoint',meter):null;
   const [tof]=spec.sensors;
-  const world=DeckEnvironment(spec,()=>robot?leg.rangePose(spec.rangeMount):
-    {origin:spec.rangeMount,dir:[0,-1,0]});
+  const world=DeckEnvironment(spec,()=>robot?leg.rangePose(spec.rangeMount,spec.rangeDir):
+    {origin:spec.rangeMount,dir:spec.rangeDir||[0,-1,0]});
   const events=[];
   const distance=DeckI2CInstrument(tof,world,(us,fn)=>{
     const at=us/1000;
@@ -321,6 +321,14 @@ async function DeckDuo(spec,image,makeSensor,meter) {
       readings:[],edges:edges.slice(),voltage:{...voltage},
       servos:(shafts?.snapshot().servos||servos).map(s=>({...s,command:commands.has(s.pin)?commands.get(s.pin)/1000:null}))};
   }
-  return {advance,trigger,snapshot,actions,get now(){return now;},
+  function refreshSupply() {
+    for (const [n,v] of Object.entries(spec.rails)) {
+      const value=meter.voltage(n,v);
+      if (value===voltage[n]) continue;
+      voltage[n]=value;
+      edges.push({net:+n,ms:now,value});
+    }
+  }
+  return {advance,trigger,snapshot,actions,refreshSupply,get now(){return now;},
     get finished(){return finished && (coastEnd===null || now>=coastEnd);}};
 }

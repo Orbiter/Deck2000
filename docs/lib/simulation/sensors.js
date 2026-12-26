@@ -11,7 +11,7 @@ function DeckI2CInstrument({id,kind},world,later,meter) {
   const readable={
     range:[[0,0],[19,19],[30,31],[192,192]],
     pressure:[[170,191],[208,208],[244,244],[246,248]],
-    angle:[[11,15]],compass:[[0,6],[9,11],[13,13]],light:[[0,1]]
+    angle:[[11,15],[26,26]],compass:[[0,6],[9,11],[13,13]],light:[[0,1]]
   }[kind];
   const activity=(us,fraction)=>meter?.activity(id,us/1000,fraction);
   function sleep(us) {
@@ -99,7 +99,7 @@ function DeckI2CInstrument({id,kind},world,later,meter) {
   // can read the calibration words and compensate its own raw samples.
   const calibration=[408,-72,-14383,32741,32757,23153,6190,4,-32768,-8711,2868];
   function barometer(c,pa,oss) {
-    const [ac1,ac2,ac3,ac4,ac5,ac6,b1,b2,,mc,md]=calibration;
+    const curve=DeckPressureCurve(calibration);
     function closest(low,high,fn,goal) {
       while (low<high) {
         const mid=(low+high)>>1;
@@ -107,18 +107,8 @@ function DeckI2CInstrument({id,kind},world,later,meter) {
       }
       return Math.abs(fn(low-1)-goal)<Math.abs(fn(low)-goal)?low-1:low;
     }
-    function b5(ut) {
-      const x=(ut-ac6)*ac5>>15;
-      return x+Math.trunc((mc<<11)/(x+md));
-    }
-    const ut=closest(22000,40000,b5,c*160),b6=b5(ut)-4000,sq=b6*b6>>12;
-    const b3=(((ac1*4+(b2*sq>>11)+(ac2*b6>>11))<<oss)+2)>>2;
-    const b4=ac4*(32768+(((ac3*b6>>13)+(b1*sq>>16)+2)>>2))>>>15;
-    function pressure(raw) {
-      const b7=(raw-b3)*(50000>>oss);
-      const p=b7<2147483648?Math.floor(b7*2/b4):Math.floor(b7/b4)*2;
-      return p+(((3038*(p>>8)**2>>16)+(-7357*p>>16)+3791)>>4);
-    }
+    const ut=closest(22000,40000,curve.b5,c*160);
+    const {b3,pressure}=curve.at(ut,oss);
     return {ut,up:closest(b3,65535<<oss,pressure,pa)};
   }
   if (kind==='range') {regs[192]=238;put(30,65535);}
@@ -145,6 +135,8 @@ function DeckI2CInstrument({id,kind},world,later,meter) {
       const deg=values.angle+world.pose(id,us).angle;
       const raw=Math.round(deg*4096/360)&4095;
       regs[11]=values.magnet?32:0;
+      // AGC is a virtual stimulus. No air-gap or magnetic gain model.
+      regs[26]=values.magnet?(values.agc??64):128;
       put(12,values.magnet?raw:0);put(14,values.magnet?raw:0);
       world.report(id,us,values.magnet?raw:null,values.magnet?(raw*360/4096).toFixed(1)+'°':'Magnet missing');
     }
@@ -208,4 +200,83 @@ function DeckSignalSensors(spec,world,clock,network) {
     return {duration:end,value:Math.round(end-start)};
   }
   return {edge,pulse,update};
+}
+
+// The virtual BMP180 inverts this curve to generate register values.
+// A sketch using the BMP085 API independently reads its calibration from
+// the bus and applies the same integer conversion to those register bytes.
+function DeckPressureCurve(calibration) {
+  const [ac1,ac2,ac3,ac4,ac5,ac6,b1,b2,,mc,md]=calibration;
+  function b5(ut) {
+    const x=(ut-ac6)*ac5>>15;
+    return x+Math.trunc((mc<<11)/(x+md));
+  }
+  function at(ut,oss) {
+    const b6=b5(ut)-4000,sq=b6*b6>>12;
+    const b3=(((ac1*4+(b2*sq>>11)+(ac2*b6>>11))<<oss)+2)>>2;
+    const b4=ac4*(32768+(((ac3*b6>>13)+(b1*sq>>16)+2)>>2))>>>15;
+    function pressure(raw) {
+      const b7=(raw-b3)*(50000>>oss);
+      const p=b7<2147483648?Math.floor(b7*2/b4):Math.floor(b7/b4)*2;
+      return p+(((3038*(p>>8)**2>>16)+(-7357*p>>16)+3791)>>4);
+    }
+    return {b3,pressure};
+  }
+  return {b5,at};
+}
+
+// Bounded Adafruit_BMP085 API adapter. The caller yields while Wire
+// transfers and chip conversions run on the common virtual clock.
+function DeckBMP085(clock,bus,rate) {
+  let curve,oss;
+  return function(method,mode=3) {
+    const init=method==='begin';
+    if (!init && !curve) throw Error('Call the BMP085 begin method and check the response first.');
+    let duration=0,ut,up,ok=true;
+    function io(bytes,n,receive) {
+      duration+=Math.ceil(((bytes.length+n+1)*9+2)*1e6/rate());
+      clock.after(duration,()=>{
+        if (!ok) return;
+        const reply=bus.transfer(0x77,bytes,n);
+        ok=reply.ack && reply.data.length===n;
+        if (ok) receive?.(reply.data);
+      });
+    }
+    function read(reg,n,receive) {
+      io([reg],0);
+      io([],n,receive);
+    }
+    if (init) {
+      if (!Number.isInteger(mode) || mode<0 || mode>3) throw Error('Use BMP085 oversampling mode 0–3.');
+      curve=null;
+      oss=mode;
+      read(208,1,bytes=>{ok=bytes[0]===85;});
+      read(170,22,bytes=>{
+        const words=Array.from({length:11},(_,i)=>{
+          const n=bytes[i*2]*256+bytes[i*2+1];
+          return i>=3 && i<=5?n:n<<16>>16;
+        });
+        curve=DeckPressureCurve(words);
+      });
+    } else {
+      if (method!=='readRawPressure') {
+        io([244,46],0);
+        duration+=5000;
+        read(246,2,([a,b])=>{ut=a*256+b;});
+      }
+      if (method==='readPressure' || method==='readRawPressure') {
+        io([244,52+(oss<<6)],0);
+        duration+=[5000,8000,14000,26000][oss];
+        read(246,3,([a,b,c])=>{up=(a*65536+b*256+c)>>(8-oss);});
+      }
+    }
+    return {duration,result(){
+      if (init) return Number(ok && !!curve);
+      if (!ok) throw Error('No BMP180 reply during conversion.');
+      if (method==='readRawTemperature') return ut;
+      if (method==='readRawPressure') return up;
+      if (method==='readTemperature') return ((curve.b5(ut)+8)>>4)/10;
+      return curve.at(ut,oss).pressure(up);
+    }};
+  };
 }
