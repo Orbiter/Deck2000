@@ -192,6 +192,76 @@ async function checkPages() {
     await ide.setViewportSize({width:375,height:720});
     await ide.click('#studio-toggle');
     assert.ok(await ide.locator('#studio-editor').isVisible());
+    await ide.setViewportSize({width:1280,height:840});
+    await ide.click('#studio-program');
+    await ide.waitForFunction(()=>document.querySelector('#studio-path').textContent.endsWith('/Blink.ino') &&
+      ace.edit('studio-editor').getValue().includes('delay(1000)'));
+    await ide.waitForFunction(()=>document.querySelector('#sim-power-apply')?.disabled);
+    const sketch=await ide.textContent('#studio-path');
+    const target=await ide.inputValue('#studio-circuit');
+    const original=await ide.evaluate(()=>ace.edit('studio-editor').getValue());
+    await ide.evaluate(text=>ace.edit('studio-editor').setValue(text,-1),original.replace('delay','oops'));
+    await ide.click('#studio-verify');
+    await ide.waitForFunction(()=>ace.edit('studio-editor').session.getAnnotations().some(a=>a.text.includes('oops')));
+    const edited=original.replaceAll('1000','200').replace('delay(200);','Serial.println(millis()); delay(200);');
+    await ide.evaluate(text=>ace.edit('studio-editor').setValue(text,-1),edited);
+    await ide.click('#studio-compile');
+    await ide.waitForFunction(()=>document.querySelector('#studio-build').textContent.includes('Compiled for simulation'));
+    await ide.click('#studio-run');
+    await ide.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('0.400 s'));
+    assert.ok((await ide.textContent('#sim-power-total')).includes('mWh'));
+    assert.equal(await ide.evaluate(async path=>(await readVfsSource(await vfsReady,path)).text,sketch),original);
+    await ide.click('#sim-stop');
+    await ide.click('#studio-assign');
+    await ide.waitForFunction(()=>document.querySelector('#studio-save-status').dataset.state==='saved' &&
+      !document.querySelector('#studio-assign').disabled);
+    const circuit=await context.newPage();
+    await circuit.goto(url('user_circuits.html')+'?edit='+target.split('/')[0]);
+    await circuit.waitForFunction(path=>document.querySelector('#sim-source').value===path,sketch);
+    await circuit.click('#sim-run');
+    await circuit.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('0.400 s'));
+    await circuit.click('#sim-stop');
+    await circuit.waitForFunction(()=>document.querySelector('#sim-state').textContent==='Stopped');
+    await circuit.evaluate(async path=>(await vfsReady).fileSystem.rm(path),sketch);
+    await circuit.click('#sim-run');
+    await circuit.waitForFunction(()=>document.querySelector('#sim-problem').textContent.includes('missing'));
+    await ide.bringToFront();
+    await ide.selectOption('#studio-circuit','simulation-pan-tilt');
+    await ide.click('#studio-program');
+    await ide.waitForFunction(()=>ace.edit('studio-editor').getValue().includes('motor9.attach(9)'));
+    await ide.evaluate(()=>{
+      const editor=ace.edit('studio-editor');
+      editor.setValue(editor.getValue().replace('1250 + 500','1100 + 500'),-1);
+    });
+    await ide.click('#studio-run');
+    await ide.waitForFunction(()=>document.querySelector('#sim-servos').textContent.includes('1600 µs'));
+    await ide.waitForFunction(()=>document.querySelector('#sim-target-angle').textContent==='9.0°' &&
+      parseFloat(document.querySelector('#sim-shaft-angle').textContent)>5 &&
+      document.querySelector('#sim-joint-values').textContent.includes(document.querySelector('#sim-shaft-angle').textContent));
+    await ide.click('#sim-explode');
+    assert.equal(await ide.getAttribute('#sim-explode','aria-pressed'),'true');
+    await ide.click('#sim-explode');
+    await ide.click('#sim-stop');
+    await ide.selectOption('#studio-circuit','electronics_arduino_nano_v3--display_grove_lcd_16x2_white_blue');
+    await ide.click('#studio-program');
+    await ide.waitForFunction(()=>ace.edit('studio-editor').getValue().includes('GROVE LCD 16x2'));
+    await ide.evaluate(()=>{
+      const editor=ace.edit('studio-editor');
+      editor.setValue(editor.getValue().replace('GROVE LCD 16x2','FROM STUDIO'),-1);
+    });
+    await ide.click('#studio-run');
+    await ide.waitForFunction(()=>document.querySelector('#sim-displays .sim-face')?.textContent.includes('FROM STUDIO'));
+    await ide.click('#sim-stop');
+    await ide.selectOption('#studio-circuit','robot-duo');
+    await ide.click('#studio-program');
+    await ide.waitForFunction(()=>document.querySelector('#studio-path').textContent.endsWith('/duo.py'));
+    await ide.evaluate(()=>{
+      const editor=ace.edit('studio-editor');
+      editor.setValue(editor.getValue().replace('bias = calibrate',"print('Edited')\n    bias = calibrate"),-1);
+    });
+    await ide.click('#studio-run');
+    await ide.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('Edited'));
+    await ide.click('#sim-stop');
     assert.deepEqual(errors,[]);
     console.log('Offline IndexedDB, archives, both UIs, keyboard save, draft reload and stale writes passed.');
   } finally { await browser.close(); }

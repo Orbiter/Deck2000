@@ -33,6 +33,8 @@ function createSchema({origin,home,docs,entries,breadcrumbs,sections,collections
       name:entity.name+' 3D model',about:ref(entity['@id']),url:absolute(entries[item.id].viewer)} : entity;
     if (product) {
       entity.image = page.image;
+      const mass=entries[item.id].mass;
+      if (mass) entity.weight={'@type':'QuantitativeValue',value:mass.grams,unitCode:'GRM',unitText:'g',description:mass.status+' sample mass'};
       entity.subjectOf = model;
       if (item.spec) entity.additionalProperty = {'@type':'PropertyValue',
         name:'Specifications',value:item.spec};

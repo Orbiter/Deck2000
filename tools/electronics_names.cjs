@@ -26,16 +26,21 @@ const products = {
     wire:'SSD1306 OLED Display',urlRole:'I²C OLED Display'}),
   display_st7789_130:part('ST7789','1.3″ 240×240 SPI IPS Display',{
     number:'ZJY-IPS130-V2.0',short:'ST7789 1.3″ IPS Display',wire:'ST7789 Display',aliases:'TFT LCD'}),
+  electronics_18650_cell:part('18650','Battery Cell',{aliases:'cylindrical cell'}),
   electronics_3s_18650_holder:part('3S 18650','Battery Holder'),
   electronics_433mhz_receiver:part('XY-MK-5V Type','433 MHz RF Receiver',{wire:'433 MHz RF Receiver'}),
   electronics_433mhz_transmitter:part('FS1000A','433 MHz RF Transmitter',{wire:'433 MHz RF Transmitter'}),
   electronics_ads1115:part('ADS1115','16-bit I²C ADC',{
     short:'ADS1115 16-bit ADC',wire:'ADS1115 ADC',aliases:'analog to digital converter module'}),
+  electronics_ams1117:part('AMS1117','Fixed Linear Voltage Regulator',{
+    short:'AMS1117 Linear Regulator',wire:'AMS1117 via INA219',
+    aliases:'LM1117 AMS 1117 LM 1117 DC-DC step down power supply module LDO 1.2V 1.5V 1.8V 2.5V 3.3V 5V'}),
   electronics_arduino_nano_v3:part('Nano V3','',{
     maker:'Arduino',number:'A000005',chip:'ATmega328P',short:'Arduino Nano V3',aliases:'microcontroller board'}),
   electronics_as5600:part('AS5600','12-bit I²C Magnetic Angle Sensor',{short:'AS5600 Magnetic Angle Sensor'}),
   electronics_bh1750_gy302:part('GY-302','I²C Ambient Light Sensor',{chip:'BH1750',short:'BH1750 Light Sensor'}),
-  electronics_bmp180_gy68:part('GY-68','I²C Barometric Pressure Sensor',{chip:'BMP180',short:'BMP180 Pressure Sensor'}),
+  electronics_bmp180_gy68:part('GY-68','I²C Barometric Pressure Sensor',{
+    chip:'BMP180',short:'BMP180 Pressure Sensor',aliases:'GY68 BMP 180 digital barometer breakout module BMP085 library'}),
   electronics_d1_mini_esp8266_usb_c:part('D1-MINI-C','USB-C',{
     number:'D1-MINI-C',chip:'ESP8266',short:'D1 Mini ESP8266 USB-C',aliases:'development board'}),
   electronics_d1_mini_lite_esp8285:part('D1MINI-LITE','',{

@@ -83,6 +83,10 @@ ties('electronics_d24v50f5','3 4');
 ties('electronics_tb6612fng','3 8 16');
 ties('electronics_433mhz_receiver','2 3');
 ties('electronics_ina219','5 7','6 8');
+// The physical part determines the voltage. No trimmer or control bus.
+definitions.electronics_ams1117.fixedRegulator={
+  input:'1',output:'2',ground:'3',outputsV:[1.2,1.5,1.8,2.5,3.3,5],defaultV:3.3
+};
 add('electronics_tp4056_usb_c','usb','connector');
 
 // Physical header choices are explicit, even on boards with repeated rails.
@@ -162,6 +166,8 @@ for(const [id,keys] of Object.entries({
   stsBridge:['RX','TX','GND','DC +','DC −','ST','USB'],resistor:'1 2',capacitor:'1 2','polarized-capacitor':'+ −',
   led:'anode cathode',fuse:'1 2',antenna:'feed'
 })) terminals(id,keys);
+terminals('electronics_18650_cell','+ −');
+definitions.electronics_18650_cell.isolated=true;
 for(const id of Object.keys(library)){
   if(id.startsWith('fan_')) terminals(id,'+ − PWM tach');
   if(id.startsWith('display_ws2812b_')) terminals(id,'+5V − DIN GND DOUT',[['−','GND']]);

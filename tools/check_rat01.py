@@ -360,6 +360,11 @@ def check_tt(parts,sprint,packed):
         assert abs(x)-11.1-face-1.5 >= .399
 
 
+def mini_batteries():
+    return {'AAA holder': box(28.75,0,4,37,52,13),
+            'cell': Manifold.cylinder(65,9,quality=96,center=True).rotate((90,0,0)).translate((-5.5,8,19.7))}
+
+
 def check_mini(parts, bodies):
     """Check all four swept wheel envelopes, full packs and service access."""
     def bounds(objects):
@@ -404,8 +409,7 @@ def check_mini(parts, bodies):
             download = read_stl(path.with_suffix('.stl'))
             assert len(download.decompose()) == 1 and np.isclose(download.volume(),local.volume()), path
 
-    parts['AAA holder'] = box(28.75,0,4,37,52,13)
-    parts['cell'] = Manifold.cylinder(65,9,quality=96,center=True).rotate((90,0,0)).translate((-5.5,8,19.7))
+    parts.update(mini_batteries())
     check_pairs(parts, {b['id'] for b in bodies if b['asset'].startswith('insert_m3_')})
 
     for end,y in [('front',-50),('rear',50)]:
@@ -754,6 +758,43 @@ def check_lidar(pieces):
     print('LiDAR pair, through bolts, cable slots, sight lines and grille alternatives clear')
 
 
+@lru_cache(None)
+def driver_layouts():
+    cmd = ['node',Path(__file__).with_name('check_mounts.cjs'),'--driver-layouts']
+    return json.loads(subprocess.check_output(cmd))
+
+
+def check_driver_fit(name, lid, chassis):
+    """Dry fit the larger optional boards, wire entries and a small upright plug."""
+    boards = driver_layouts()[name]
+    fixed = {**lid, **chassis}
+    mini = name == 'rat01-mini'
+    if mini:
+        fixed.update(mini_batteries())
+    floor = fixed['floor' if mini else 'base']
+    for board in boards:
+        del fixed[board['id']]
+    mesh = solid(DOCS/'components/electronics_l9110s.obj')
+    assert np.allclose(mesh.bounding_box(),(-11.5,-14.6,-6.95,11.5,14.6,6.95))
+    for board in boards:
+        def place(body):
+            return body.rotate(board['rotation']).translate(board['position'])
+        # A 12 mm square insulating pad touches the central underside of
+        # the PCB and sits on the floor, away from both rows of solder tails.
+        pad = place(box(0,0,-8.65,12,12,4))
+        assert (pad.translate((0,0,-.02)) ^ floor).volume() > 2.8
+        assert (pad ^ place(mesh)).volume() < .001
+        assert (pad.translate((0,0,.02)) ^ place(mesh)).volume() > 2.8
+        # Include 0.5 mm on each face of the module, 8 mm beyond the wire
+        # openings and space up to 19 mm above the board's center for a plug.
+        clearance = place(box(0,0,-7.45,24,30.2,14.9) + box(0,-18.5,-3,21,8,6)
+                          + box(0,13,5,16,4,14)) + pad
+        for key,other in fixed.items():
+            assert (clearance ^ other).volume() < .001,(name,board['id'],key,'L9110S clearance')
+        fixed[board['id']] = clearance
+    print(f'{name}: {len(boards)} L9110S board(s), pads and connector envelopes clear')
+
+
 def check(name):
     folder = DOCS/'models'/name
     sprint = name == 'rat01-sprint'
@@ -810,6 +851,7 @@ def check(name):
         for omit in ('controller','breadboard'):
             check_pairs({k:m for k,m in assembly.items() if k != omit},
                         {b['id'] for b in bodies if b['asset'].startswith('insert_m3_')})
+    check_driver_fit(name,lid,chassis)
     if not mini:
         check_glide({**lid,**chassis},name=='rat01-pack',sprint)
         check_tt({**lid,**chassis},sprint,name=='rat01-pack')

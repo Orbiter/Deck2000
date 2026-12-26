@@ -353,7 +353,7 @@ function mountLibrary(catalogs, personal) {
       container.className = 'instrument';
       container.setAttribute('role','group');
       container.setAttribute('aria-label',label);
-      if (label === 'LiDAR') add(container,'strong',label);
+      if (label !== 'Instrument panel') add(container,'strong',label);
       const buttons = choices.map(([value,title]) => {
         const button = add(container,'button',title);
         button.type = 'button';
@@ -366,20 +366,27 @@ function mountLibrary(catalogs, personal) {
       el.querySelector('.model-actions').before(container);
       return value => buttons.forEach(([button,v]) => button.setAttribute('aria-pressed',v === value));
     }
-    const panelButtons = group('Instrument panel',[[false,'OLED display'],[true,'Blank plate']],
-      blank => row.selectPlate(blank,row.lidar));
+    const driverButtons = item.withL9110S && group('Motor driver',
+      [[false,'DRV8833'],[true,'L9110S']], value => row.selectBuild(row.blank,row.lidar,value));
+    const panelButtons = item.blank && group('Instrument panel',[[false,'OLED display'],[true,'Blank plate']],
+      blank => row.selectBuild(blank,row.lidar,row.l9110s));
     const lidarButtons = item.lidar && group('LiDAR',
       [['both','Both'],['front','Front'],['rear','Rear'],['none','None']],
-      mode => row.selectPlate(row.blank,mode));
-    row.selectPlate = (blank,mode) => {
+      mode => row.selectBuild(row.blank,mode,row.l9110s));
+    row.selectBuild = (blank,mode,l9110s) => {
+      if (!item.withL9110S) l9110s = false;
+      if (!item.blank) blank = false;
       if (!Object.hasOwn(item.lidar || {},mode)) mode = 'both';
-      if (row.blank === blank && row.lidar === mode) return;
+      if (row.blank === blank && row.lidar === mode && row.l9110s === l9110s) return;
       row.blank = blank;
       row.lidar = mode;
-      panelButtons(blank);
+      row.l9110s = l9110s;
+      driverButtons?.(l9110s);
+      panelButtons?.(blank);
       lidarButtons?.(mode);
       const build = item.lidar?.[mode] || item;
-      const selected = blank ? build.blank : build;
+      const base = blank ? build.blank : build;
+      const selected = l9110s ? item.withL9110S(base) : base;
       row.item = selected === item ? item : {...item,...selected};
       const facts = el.querySelector('.mesh-facts');
       if (facts) facts.hidden = selected !== item;
@@ -388,6 +395,8 @@ function mountLibrary(catalogs, personal) {
       alternateURL = selected === item ? null :
         URL.createObjectURL(new Blob([JSON.stringify(file.json,null,2)],{type:'application/json'}));
       json.href = alternateURL || originalURL;
+      if (alternateURL) json.download = file.name;
+      else json.removeAttribute('download');
       el.querySelector('.size').textContent = row.item.spec;
       el.querySelector('.comment').textContent = row.item.description;
       el.querySelector('.show-parts').remove();
@@ -398,7 +407,9 @@ function mountLibrary(catalogs, personal) {
     };
     row.blank = false;
     row.lidar = 'both';
-    panelButtons(false);
+    row.l9110s = false;
+    driverButtons?.(false);
+    panelButtons?.(false);
     lidarButtons?.('both');
   }
 
@@ -423,7 +434,7 @@ function mountLibrary(catalogs, personal) {
     badge.innerHTML = pinout ?
       '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h1m3 0h1m3 0h1M7 14h1m3 0h1m3 0h1"/></svg>' :
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></svg>';
-    add(badge,'strong',pinout ? 'Pinout' : wiring.count+' Wiring Diagrams');
+    add(badge,'strong',pinout ? 'Pinout' : wiring.isolation ? 'Terminal isolation' : wiring.count+' Wiring Diagrams');
     add(badge,'span','→');
     badge.title = (pinout ? 'Explore pinout for ' : 'Browse wiring diagrams for ')+name;
     const panel = el.querySelector('.panel');
@@ -434,6 +445,11 @@ function mountLibrary(catalogs, personal) {
     function showDrawing() {
       if (pinout) {
         overlay.src = pageURL(pinout.diagram);
+        return;
+      }
+      if (wiring.isolation) {
+        overlay.src=pageURL(wiring.isolation);
+        badge.title='View isolated terminals';
         return;
       }
       const sample = featuredDiagram(wiring);
@@ -453,12 +469,13 @@ function mountLibrary(catalogs, personal) {
     // The grid already has a separate dimensions row.
     title.textContent = page?.short || name;
     if (page) {
-      item.search = searchText([item.search,name,page.short,page.number,page.aliases,item.spec].join(' '));
+      item.search = searchText([item.search,name,page.short,page.number,page.aliases,page.massLabel,item.spec].join(' '));
       title.href = pageURL(page.path);
       title.title = 'Open '+name+' details';
     }
     el.querySelector('.size').textContent = item.spec;
     el.querySelector('.specs').hidden = !item.spec;
+    if (page?.massLabel) add(el.querySelector('.details'),'span',page.massLabel,'part-mass');
     el.querySelector('.comment').textContent = item.wiring?.summary || item.description || '…';
     const extra = el.querySelector('.extra');
     if (page?.pinout && !article) diagramBadge(el,title,name,null,page.pinout);
@@ -484,7 +501,8 @@ function mountLibrary(catalogs, personal) {
       if (href.startsWith('#')) {
         const params = new URLSearchParams(href.slice(1));
         const other = params.get(catalogs[params.get('view')].param);
-        link.href = params.has('panel') ? pageURL(DeckPages.entries[other].viewer)+'#panel=blank' : entryURL(other);
+        const options = DeckCatalog.modelOptions(params);
+        link.href = options ? pageURL(DeckPages.entries[other].viewer)+'#'+options : entryURL(other);
         related.append(link);
       } else {
         link.href = new URL(DeckCatalog.resourcePath(DeckPages.entries,href),root);
@@ -554,12 +572,17 @@ function mountLibrary(catalogs, personal) {
     insert.setAttribute('aria-label','Add ' + name);
     insert.onclick = () => picker.add(item);
     if (item.bill) addPartsButton(el,item.bill);
-    if (item.blank) instrumentSelector(row);
+    if (item.blank || item.withL9110S) instrumentSelector(row);
     if (item.assembly) {
       const edit = el.querySelector('.edit-model');
       el.querySelector('.model-actions').hidden = false;
       edit.onclick = () => {
-        if (page) return location.assign(pageURL(page.editor)+(article ? location.hash : ''));
+        if (page) {
+          const target = new URL(page.editor,root);
+          if (article) target.hash = location.hash;
+          else target.hash = buildParams(row);
+          return location.assign(target);
+        }
         displayDetail(row,true);
         updateURL();
       };
@@ -570,7 +593,7 @@ function mountLibrary(catalogs, personal) {
       if (expanded) return closeDetail();
       if (page) {
         const target = new URL(page.viewer,root);
-        const state = new URLSearchParams();
+        const state = buildParams(row);
         if (panel.querySelector('.explode-toggle[aria-pressed=true]')) state.set('explode','1');
         if (panel.querySelector('.lid-toggle[aria-pressed=true]')) state.set('lid','1');
         if (format==='stl') state.set('format','stl');
@@ -725,22 +748,35 @@ function mountLibrary(catalogs, personal) {
     return params;
   }
 
+  function buildParams(row,params = new URLSearchParams()) {
+    if (row?.blank) params.set('panel','blank');
+    else params.delete('panel');
+    if (row?.lidar && row.lidar!=='both') params.set('lidar',row.lidar);
+    else params.delete('lidar');
+    if (row?.l9110s) params.set('driver','l9110s');
+    else params.delete('driver');
+    return params;
+  }
+
+  function restoreBuild(row,params) {
+    if (!row?.selectBuild) return;
+    const blank = params.get('panel')==='blank', mode = params.get('lidar') || 'both';
+    const l9110s = params.get('driver')==='l9110s';
+    if (stopEditing && expanded === row && (row.blank !== blank || row.lidar !== mode || row.l9110s !== l9110s))
+      displayDetail(null);
+    row.selectBuild(blank,mode,l9110s);
+  }
+
   function updateURL(replace = false) {
     if (article) {
       const target = new URL(location.href);
-      const state = new URLSearchParams(target.hash.slice(1));
-      if (expanded?.blank) state.set('panel','blank');
-      else state.delete('panel');
-      if (expanded?.lidar && expanded.lidar!=='both') state.set('lidar',expanded.lidar);
-      else state.delete('lidar');
-      target.hash = state.toString();
+      target.hash = buildParams(expanded,new URLSearchParams(target.hash.slice(1)));
       history.replaceState(null,'',target);
       return;
     }
     const params = gridParams();
     if (expanded) params.set(library.param,expanded.item.id);
-    if (expanded?.blank) params.set('panel','blank');
-    if (expanded?.lidar && expanded.lidar !== 'both') params.set('lidar',expanded.lidar);
+    buildParams(expanded,params);
     if (stopEditing) params.set('edit','1');
     const url = new URL(location.href);
     url.hash = params.size === 1 && defaultSection()===section ? '' : params.toString();
@@ -805,6 +841,7 @@ function mountLibrary(catalogs, personal) {
         const feature = sample.cloneNode(true);
         const wiring = DeckPages.entries[article.item].wiring;
         function updatePreview() {
+          if (wiring.isolation) return;
           const selected = featuredDiagram(wiring);
           feature.querySelector('.wiring-sample').href = pageURL(selected.path);
           feature.querySelector('img').src = pageURL(selected.image);
@@ -820,7 +857,7 @@ function mountLibrary(catalogs, personal) {
     const row = rows[0];
     const format = params.get('format');
     showFiles(rows,library.formats.includes(format) ? format : library.formats[0]);
-    row.selectPlate?.(params.get('panel')==='blank',params.get('lidar') || 'both');
+    restoreBuild(row,params);
     displayDetail(row,article.mode==='edit');
     for (const option of ['explode','lid']) {
       if (params.get(option)==='1') row.el.querySelector('.'+option+'-toggle[aria-pressed=false]')?.click();
@@ -922,12 +959,7 @@ function mountLibrary(catalogs, personal) {
     const id = [library.param,...library.aliases].map(key => params.get(key)).find(Boolean);
     const row = rows.find(row => row.item.id === id && !row.el.hidden) || null;
     if (row?.item.section && !expanded) row.el.scrollIntoView({block:'nearest'});
-    if (row?.selectPlate) {
-      const blank = params.get('panel') === 'blank';
-      const mode = params.get('lidar') || 'both';
-      if (stopEditing && expanded === row && (row.blank !== blank || row.lidar !== mode)) displayDetail(null);
-      row.selectPlate(blank,mode);
-    }
+    restoreBuild(row,params);
     displayDetail(row,!!row?.item.assembly && params.get('edit') === '1');
     if (replacement) notify(replacement.message);
   }

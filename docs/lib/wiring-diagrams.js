@@ -222,5 +222,21 @@ const WiringDiagrams = (() => {
       ${text(480,keys.length?566:560,note,Math.min(keys.length?16:18,(keys.length?1550:1660)/note.length),'#36485a')}
       ${text(480,586,'Power off before wiring. Verify pin labels, polarity and ratings. Read the full guide before power-up.',15,'#92400e')}</svg>`;
   }
-  return {project,views,render};
+  // The standalone cell has no permitted wiring partners. Show both
+  // open terminals without suggesting a connection to a controller.
+  function cellIsolation() {
+    const cell=part('18650_cell','18650 battery cell');
+    const label=(x,y,s,size=21)=>`<text x="${x}" y="${y}" font-size="${size}">${s}</text>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+      <title>18650 battery cell · Leave both terminals disconnected</title>
+      <rect width="960" height="600" rx="18" fill="#f3f6f9"/>
+      <g font-family="system-ui,sans-serif" fill="#20364e" text-anchor="middle" font-weight="600">
+      ${label(480,63,'18650 battery cell',32)}
+      <g transform="translate(340 71)">${cell.svg}
+      ${Object.values(cell.pins).map(p=>`<circle cx="${p.x}" cy="${p.y}" r="8" fill="#fff" stroke="#20364e" stroke-width="3"/>`).join('')}</g>
+      ${label(260,146,'Positive (+) · open')}${label(704,448,'Negative (−) · open')}
+      ${label(480,509,'Keep both terminals isolated.',26)}
+      ${label(480,551,'No connection to a controller, breadboard or charger.',20)}</g></svg>`;
+  }
+  return {project,views,render,cellIsolation};
 })();

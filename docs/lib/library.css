@@ -162,6 +162,8 @@ article { min-width:0; display:flex; flex-direction:column; background:var(--sur
 .index { position:absolute; left:10px; top:10px; pointer-events:none; color:#191c20; background:var(--yellow); padding:4px 7px; border-radius:5px; font:700 12px var(--mono) }
 h2 { font:600 clamp(12px,1.03vw,16px)/1.4 var(--mono); letter-spacing:-.3px; overflow-wrap:anywhere }
 .specs { gap:7px; font:12px var(--mono); color:var(--secondary); white-space:nowrap }
+.part-mass { display:block; font:12px/1.5 var(--mono); color:var(--ink); white-space:normal }
+.overview .part-mass,.expanded .part-mass { font-size:14px; margin-block:6px }
 .specs>svg { transform:rotate(-45deg); width:15px; height:15px }
 .preview { height:clamp(180px,14.4vw,330px); border-bottom:1px solid var(--line) }
 .panel {

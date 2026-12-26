@@ -727,6 +727,18 @@ const WiringArt = (() => {
       text(140,416,'2.54 mm pitch',15,pcb);
       break;
     }
+    case '18650_cell':
+      box(125,68,30,9,silver,3,pcb);
+      box(107,75,66,8,'#eee9df',3,pcb);
+      box(98,79,84,290,'#19797c',11,'#124856');
+      box(108,83,12,281,'#399997',6);
+      box(98,96,84,6,'#115362',1);
+      box(109,367,62,5,silver,2,pcb);
+      text(140,126,'+',24);
+      text(140,220,'18650',19);
+      text(140,340,'−',24);
+      pin('+',140,70); pin('−',140,370);
+      break;
     case '3s_18650_holder':{
       board(30,88,242,300,'#303744');
       for(const [x,mid] of [[75,false],[151,true],[227,false]]){
@@ -1030,24 +1042,27 @@ const WiringArt = (() => {
       if (!pinout) text(140,365,'Component side · DRDY open',14,pcb);
       break;
     case 'bmp180_gy68':
-      board(14,80,252,280,'#064572');
-      box(20,86,240,49,'none',2,white);
+      // 13.5 × 15.5 mm board. Keep the solder row at the top and the vent clear.
+      board(14,80,252,289,'#086499');
       horizontal(['VCC','GND','SCL','SDA','3.3'],110,46,47,44);
-      for (const x of [56,224]) dot(x,314,32,'#f8fafc',silver,3);
+      for (const x of [56,224]) dot(x,323,28,'#f8fafc',silver,3);
       for (const x of [39,147,178,209,240]) {
         box(x-14,171,28,58,'none',1,white);
         box(x-9,177,18,46,silver);
         box(x-9,187,18,26,x>190?black:'#c39c73');
       }
-      chip(74,173,32,55,3);
+      for (const y of [187,205,223]) box(64,y-4,17,8,silver,1);
+      for (const y of [187,223]) box(99,y-4,17,8,silver,1);
+      box(75,177,30,56,black,3);
+      dot(82,185,2.4,'#59616a');
       for (const [i,ref] of ['C2','C3','R2','R1'].entries()) text(147+31*i,242,ref,12);
-      box(99,274,82,80,'none',2,white);
-      box(106,279,68,70,'#e3ddd1',9);
-      box(111,284,58,60,'#817771',7);
-      text(140,305,'BMP',13);
-      text(135,322,'180',13);
-      dot(158,327,5,hole);
-      if (!pinout) text(140,386,'Component side · VCC open',14,pcb);
+      box(99,283,82,80,'none',2,white);
+      box(106,288,68,70,'#bab3a4',9);
+      box(111,293,58,60,'#e1dcd0',7);
+      text(140,314,'BMP',13,pcb);
+      text(135,331,'180',13,pcb);
+      dot(158,336,5,hole);
+      if (!pinout) text(140,394,'Component side · VCC open',14,pcb);
       break;
     case 'bh1750_gy302':
       board(11,126,258,188);
@@ -1284,6 +1299,35 @@ const WiringArt = (() => {
       }
       text(140,321,'Leave terminals empty',15,pcb);
       break;
+    case 'ams1117':{
+      // The three labels are on the LED face, opposite the SOT-223.
+      board(38,42,204,290,'#086283');
+      for (const x of [88,172]) {
+        box(x-37,55,74,46,'none',3,white);
+        box(x-30,63,60,30,silver);
+      }
+      box(68,63,40,30,black); text(88,78,'102',16);
+      box(154,61,36,34,'#f5f6df'); box(165,69,14,18,'#c7e698');
+      text(67,117,'R1',16); text(222,69,'D1',15);
+      for (const y of [100,119,138]) dot(214,y,3,hole);
+      for (let i=0;i<4;i++) {
+        const x=71+46*i;
+        text(x,157,'C'+(4-i),16);
+        box(x-16,175,32,55,'none',3,white);
+        box(x-12,180,24,45,silver);
+        box(x-12,190,24,25,'#b89b72');
+      }
+      for (const [i,key] of ['VIN','OUT','GND'].entries()) {
+        const x=80+i*60;
+        text(x,258,key,20);
+        box(x-29,279,58,56,black,7,'#141a23');
+        box(x-8,303,16,96,silver,1);
+        line(x-4,308,x-4,392,white,3);
+        pin(key,x,392);
+      }
+      if (!pinout) text(140,18,'LED side · pins down',14,pcb);
+      break;
+    }
     case 'd24v50f5':{
       board(26,86,228,268,green);
       for (const [x,y] of [[226,115],[54,324]]) dot(x,y,14,'#f8fafc',gold,9);

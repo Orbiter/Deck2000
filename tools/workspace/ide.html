@@ -12,6 +12,20 @@
     <p class="library-intro">Drafts are kept in this browser. Use Save to update the file in your workspace.</p>
   </div>
   <noscript>Enable JavaScript and browser storage to use this workspace.</noscript>
+  <section id="studio-simulation" aria-label="Controller simulation">
+    <div class="studio-controls">
+      <label for="studio-circuit">Circuit</label>
+      <select id="studio-circuit" disabled><option>Loading circuits…</option></select>
+      <button class="btn" type="button" id="studio-refresh" title="Reload circuits and assignments" disabled>Refresh</button>
+      <button class="btn" type="button" id="studio-program" disabled>Create copy</button>
+      <button class="btn" type="button" id="studio-assign" disabled>Save and assign</button>
+      <button class="btn" type="button" id="studio-verify" disabled>Verify</button>
+      <button class="btn" type="button" id="studio-compile" disabled>Compile</button>
+      <button class="btn primary" type="button" id="studio-run" disabled>Run simulation</button>
+      <button class="btn" type="button" id="studio-view" aria-controls="bench" aria-expanded="false" disabled>Show bench</button>
+    </div>
+    <p id="studio-build" role="status">Choose an example to create a personal circuit and its source file.</p>
+  </section>
   <div class="workspace-desk">
     <aside class="surface workspace-pane" id="studio-explorer" aria-labelledby="studio-files-title">
       <h2 class="workspace-bar" id="studio-files-title">
@@ -51,6 +65,17 @@
         <p id="studio-message" data-vfs-open-status role="status" hidden></p>
         <button class="btn" type="button" id="studio-review-drafts" aria-haspopup="dialog" hidden>Review other drafts</button>
       </div>
+    </section>
+    <section id="bench" aria-label="Simulation bench" hidden>
+      <div class="board-pane">
+        <div class="board-surface">
+          <svg id="circuit-board" tabindex="0" role="group" aria-label="Circuit preview. Select a contact to probe its net."></svg>
+        </div>
+{{MECHANICS}}
+      </div>
+      <aside class="inspector" aria-label="Simulation instruments">
+{{SIMULATOR}}
+      </aside>
     </section>
   </div>
 </div>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+      <title>18650 battery cell · Leave both terminals disconnected</title>
+      <rect width="960" height="600" rx="18" fill="#f3f6f9"/>
+      <g font-family="system-ui,sans-serif" fill="#20364e" text-anchor="middle" font-weight="600">
+      <text x="480" y="63" font-size="32">18650 battery cell</text>
+      <g transform="translate(340 71)"><rect x="125" y="68" width="30" height="9" rx="3" fill="#c3ced4" stroke="#20364e"/><rect x="107" y="75" width="66" height="8" rx="3" fill="#eee9df" stroke="#20364e"/><rect x="98" y="79" width="84" height="290" rx="11" fill="#19797c" stroke="#124856"/><rect x="108" y="83" width="12" height="281" rx="6" fill="#399997" stroke="none"/><rect x="98" y="96" width="84" height="6" rx="1" fill="#115362" stroke="none"/><rect x="109" y="367" width="62" height="5" rx="2" fill="#c3ced4" stroke="#20364e"/><text x="140" y="134.16" font-size="24" text-anchor="middle" fill="#fff">+</text><text x="140" y="226.46" font-size="19" text-anchor="middle" fill="#fff">18650</text><text x="140" y="348.16" font-size="24" text-anchor="middle" fill="#fff">−</text>
+      <circle cx="140" cy="70" r="8" fill="#fff" stroke="#20364e" stroke-width="3"/><circle cx="140" cy="370" r="8" fill="#fff" stroke="#20364e" stroke-width="3"/></g>
+      <text x="260" y="146" font-size="21">Positive (+) · open</text><text x="704" y="448" font-size="21">Negative (−) · open</text>
+      <text x="480" y="509" font-size="26">Keep both terminals isolated.</text>
+      <text x="480" y="551" font-size="20">No connection to a controller, breadboard or charger.</text></g></svg>

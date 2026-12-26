@@ -121,6 +121,17 @@ a:hover{color:#ff94a9}
 <div><h3>03 &nbsp; Hub clearance</h3><p>Use Ø2.8 × 0.85 mm heads on the gearbox. The hub passes within 0.25 mm of their edges in CAD. Leave a 0.5 mm gap between hub and plate. Check for rubbing through a full revolution before fitting the other three drives. Remove the wheel first for service.</p></div>
 </div>
 </section>
+<section id="l9110s">
+<h2>Optional L9110S motor drivers</h2>
+<p>The <a href="../models/rat-01-mini-v2-esp32-s3-robot-rover-3d.html#driver=l9110s">alternate Mini layout</a> replaces both DRV8833 boards. Fit one L9110S per axle at X 22 mm, with the front board at Y −42 mm and the rear at Y +42 mm. Face both sets of wire openings away from the AAA holder. The rear board is rotated 180°. Read each header by its labels. Check the clearance to the right motors and the battery leads with the lid seated.</p>
+<p><strong>Check the fit with both supplies disconnected.</strong> The parts list, rover wiring, firmware and circuit simulation here use the DRV8833. The alternate 3D view and its JSON use the <a href="../electronics/l9110s-dual-h-bridge-motor-driver.html">L9110S</a>. Support the PCB on insulating pads 4 mm above the floor, clear of the solder tails. Measure your board and secure it before checking plugs, screw access and cable bends.</p>
+<ul>
+<li>Identify the exact chips. <a href="https://docs.sunfounder.com/projects/3in1-kit-r4/en/latest/components/component_l9110s.html">SunFounder</a> lists 800 mA per channel for its board. <a href="https://www.umw-ic.com/static/pdf/687c9503079cc3e6e3b6dccacc2c7d0e.pdf">UMW</a> specifies a maximum operating current of 200 mA at 5 V for its chip. Check each motor’s stall current at the highest supply voltage, simultaneous loads and cooling. If any limit is unknown or exceeded, keep the drive disconnected.</li>
+<li>Allow one channel per motor, A for left and B for right. Never join outputs. The <a href="../wiring/esp32-s3-devkitc-1-to-l9110s-motor-driver.html">ESP32-S3 bench diagram</a> shows GPIO4/5 for A and GPIO6/7 for B through a 74AHCT125 with pull-downs. It assumes one board, a separate current-limited 5 V supply and small 5 V motors.</li>
+<li>Design the rover harness separately. Verify the full pack voltage range, fuse, common return, logic thresholds, input loading and power sequencing. Check the actual stop and brake states before adapting the program. Keep motors disconnected while checking reset and direction signals.</li>
+</ul>
+
+</section>
 <section id="wiring">
 <div class="line"><h2>Two drivers, one per axle</h2><a href="../models/rat01-mini/wiring.svg">Full-size diagram ↗</a></div>
 <a href="../models/rat01-mini/wiring.svg"><img loading="lazy" decoding="async" width="1120" height="700" src="../models/rat01-mini/wiring.svg" alt="System wiring for the two motor drivers, controller, sonar and OLED. Pin assignments and power checks follow."></a>

@@ -2422,6 +2422,22 @@
       ]
     }
   },
+  "electronics_18650_cell": {
+    "name": "18650 Battery Cell",
+    "facet": "power",
+    "facetName": "Power",
+    "source": "https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems/",
+    "credit": "Deck2000 · Original model of the nominal 18650 form factor",
+    "license": "Mesh notes",
+    "changes": "Illustrative sleeve, contacts and insulator. Check the actual dimensions and clearances of a complete protected battery assembly.",
+    "spec": "Ø18 × 65 mm · nominal",
+    "description": "One cylindrical cell for layout and mass planning. The measurement covers one sample only. Holder, shield and protection hardware are separate.",
+    "previewRotation": [
+      0,
+      -16,
+      -24
+    ]
+  },
   "electronics_3s_18650_holder": {
     "name": "12V Battery Holder Case Box for 3X 18650",
     "facet": "power",
@@ -2578,6 +2594,46 @@
       ],
       "pitch": 2.54,
       "pinHoleDiameter": 1.1
+    }
+  },
+  "electronics_ams1117": {
+    "name": "AMS1117 · Fixed linear voltage regulator",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "Approx. 8.6 × 12.3 mm PCB · 2.54 mm pitch",
+    "description": "A miniature three-pin low-dropout (LDO) regulator. Each board has one fixed output. The example marked 33 supplies 3.3 V. With the LED and capacitors facing you and pins down, read VIN, OUT, GND from left to right. The order reverses on the chip side. Check the actual markings before use.",
+    "previewRotation": [
+      32,
+      8,
+      7
+    ],
+    "source": "https://openelab.com/products/voltage-regulator-module",
+    "credit": "Deck2000 · Original two-sided geometry based on the supplied photo. OpenELAB lists the fixed versions.",
+    "license": "Mesh notes",
+    "changes": "Estimated outline, component positions, right-angle header and solder heights. Check the actual board and pin spacing before designing a mount.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -0.9475,
+      "holes": [],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.04,
+      "pins": [
+        {
+          "name": "VIN",
+          "x": -2.54,
+          "y": -1.485
+        },
+        {
+          "name": "OUT",
+          "x": 0.0,
+          "y": -1.485
+        },
+        {
+          "name": "GND",
+          "x": 2.54,
+          "y": -1.485
+        }
+      ]
     }
   },
   "electronics_arduino_nano_v3": {
@@ -2939,57 +2995,57 @@
   "electronics_bmp180_gy68": {
     "name": "BMP180 · GY-68 barometric pressure sensor",
     "facetName": "Sensors",
-    "spec": "13.5 × 15 × 2.6 mm · I²C · 300–1100 hPa",
-    "description": "Measures atmospheric pressure and temperature. Leave the small vent in the metal cap open to the surrounding air. Keep it away from heat and direct airflow.",
+    "spec": "13.5 × 15.5 × 2.6 mm · I²C · 300–1100 hPa",
+    "description": "This five-pad GY-68 breakout measures atmospheric pressure and temperature. The two mounting holes are 3 mm in diameter. Keep the pressure vent in the metal cap clear of obstructions and direct airflow.",
     "previewRotation": [
       -10,
       0,
       0
     ],
     "source": "https://www.addicore.com/products/bmp180-digital-barometric-pressure-temperature-altitude-sensor",
-    "credit": "Deck2000 · Original geometry based on a GY-68 reference photo and Addicore BMP180 dimensions",
+    "credit": "Deck2000 · Original geometry from the supplied GY-68 photos and dimensions. Addicore five-pad BMP180 electrical reference.",
     "license": "Mesh notes",
-    "changes": "Loose header omitted. Mounting hole size and spacing, pin bores, board thickness and component locations are estimates. Check fit on your board.",
+    "changes": "Loose five-pin header omitted. The 9 mm mounting hole spacing, pad positions, pin bores and component heights are estimates. Check fit on your board.",
     "placement": {
       "kind": "pcb",
       "bottom": -1.279,
-      "diameter": 3.4,
+      "diameter": 3,
       "fastener": "unthreaded",
       "holes": [
         [
           -4.5,
-          -5
+          -5.25
         ],
         [
           4.5,
-          -5
+          -5.25
         ]
       ],
       "pins": [
         {
           "name": "VCC",
           "x": -5.08,
-          "y": 5.86
+          "y": 6.11
         },
         {
           "name": "GND",
           "x": -2.54,
-          "y": 5.86
+          "y": 6.11
         },
         {
           "name": "SCL",
           "x": 0.0,
-          "y": 5.86
+          "y": 6.11
         },
         {
           "name": "SDA",
           "x": 2.54,
-          "y": 5.86
+          "y": 6.11
         },
         {
           "name": "3.3",
           "x": 5.08,
-          "y": 5.86
+          "y": 6.11
         }
       ],
       "pitch": 2.54,
@@ -8103,6 +8159,21 @@
       "mountModels": [
         "deck9"
       ]
+    }
+  },
+  "screw_standoff_m3_20": {
+    "name": "M3 standoff · 20 mm",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "20 mm hex body · M3 · 25 mm overall as drawn",
+    "description": "Use the 20 mm body to space two mounting faces. The model follows the 8 mm standoff with an external M3 stud and a blind M3 thread at the opposite end.",
+    "source": "https://github.com/orbiter/Deck2000/blob/main/tools/threaded_hardware.py",
+    "credit": "Deck2000 · Original procedural geometry",
+    "license": "Mesh notes",
+    "changes": "The 5.5 mm width across flats, 5 mm stud, 5 mm tapped depth and 0.5 mm pitch are illustrative. Check both ends and clearances on the actual hardware.",
+    "color": "#b78c50",
+    "placement": {
+      "kind": "manual"
     }
   },
   "spring_od9_025": {

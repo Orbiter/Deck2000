@@ -30,6 +30,7 @@ async function mountStudio(workspace) {
 	const expanded = new Set();
 	const busyPaths = new Set();
 	let active;
+	let simulation;
 	let selectedPath;
 	let context;
 	let openRequest = 0;
@@ -313,6 +314,7 @@ async function mountStudio(workspace) {
 			active.label.tabIndex = -1;
 		}
 		active = file;
+		simulation?.changed();
 		updateDraftNotice();
 		panel.hidden = !file;
 		empty.hidden = Boolean(file);
@@ -344,7 +346,10 @@ async function mountStudio(workspace) {
 	function updateDirty(file) {
 		file.dirty = file.session.getValue() !== file.savedValue;
 		file.tab.toggleAttribute("data-dirty", file.dirty);
-		if (active === file) updateSaveStatus();
+		if (active === file) {
+			updateSaveStatus();
+			simulation?.changed();
+		}
 		queueSessionSave();
 	}
 
@@ -621,7 +626,10 @@ async function mountStudio(workspace) {
 				}
 			}
 			if (pathWithin(selectedPath, path)) selectFile(movedPath(selectedPath));
-			if (files.includes(active)) updateFilebar(active);
+			if (files.includes(active)) {
+				updateFilebar(active);
+				simulation?.changed();
+			}
 			const controlFor = entry => isFolder
 				? tree.querySelector(`details[data-path="${CSS.escape(entry)}"] > summary`)
 				: fileRows.get(entry)?.querySelector(".studio-filename");
@@ -679,7 +687,10 @@ async function mountStudio(workspace) {
 	document.getElementById("studio-new-file").addEventListener("click", () => createEntry("/", false));
 	document.getElementById("studio-new-folder").addEventListener("click", () => createEntry("/", true));
 	document.getElementById("studio-save-copy").addEventListener("click", () => saveCopy(active));
-	toggle.addEventListener("click", () => showExplorer(studio.dataset.explorerOpen !== "true"));
+	toggle.addEventListener("click", () => {
+		simulation?.showFiles();
+		showExplorer(studio.dataset.explorerOpen !== "true");
+	});
 	tree.addEventListener("toggle", (event) => {
 		const folder = event.target;
 		if (folder.open) expanded.add(folder.dataset.path);
@@ -807,6 +818,7 @@ async function mountStudio(workspace) {
 		await refreshTree();
 		studio.inert = false;
 	}
+	simulation = DeckStudioSimulation({vfs,active:()=>active,editor:()=>editor,openFile,refreshTree,saveFile,showExplorer});
 	if (workspace.contains(requested) && !requested.endsWith("/")) {
 		const path = requested;
 		for (let parent = fileRows.get(path)?.parentElement.closest("details"); parent; parent = parent.parentElement.closest("details")) {

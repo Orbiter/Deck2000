@@ -13,11 +13,12 @@ import json
 import numpy as np
 from manifold3d import Manifold, Mesh64, OpType
 
-from aluminium_struts import slot_nut_blank
+from aluminium_struts import m3_standoff, obj, slot_nut_blank
 from fasteners import DOCS, thread_surface
 
 ROOT = DOCS / 'components'
 FAMILY = 'aluminium-struts_10x10_'
+M3_STANDOFFS = {FAMILY + 'spacer_m3', 'screw_standoff_m3_20'}
 PITCH = {1.6: 0.35, 2.5: 0.45, 3: 0.5}
 SIDES = 48
 
@@ -151,11 +152,11 @@ def tapped(name, body, diameter):
 
 def detail(key, body, hardware):
     name = key.removeprefix(FAMILY)
-    if name == 'spacer_m3':
+    if key in M3_STANDOFFS:
         # The source stud points toward -Z. Rotate both ends together so the
         # stud and the blind tap keep their right-handed winding.
-        stud = screw(name, body.rotate((180, 0, 0)), 3, 5)
-        return tapped(name, stud, 3).rotate((180, 0, 0))
+        stud = screw('spacer_m3', body.rotate((180, 0, 0)), 3, 5)
+        return tapped('spacer_m3', stud, 3).rotate((180, 0, 0))
     if name.startswith('nut_') or name.startswith('screw_standoff_'):
         return tapped(name, body, 2.5 if 'm2p5' in name else 3)
     if name in hardware:
@@ -212,6 +213,11 @@ def generate():
     folder = ROOT / 'details'
     folder.mkdir(exist_ok=True)
     records = json.loads((ROOT / 'library.json').read_text())
+    # The generic 20 mm body shares the end geometry of the 8 mm standoff
+    # but has no supplier or pack assignment.
+    key = 'screw_standoff_m3_20'
+    envelope, _ = obj(m3_standoff(20), records[key]['name'])
+    (ROOT / (key + '.obj')).write_text(envelope, encoding='utf-8')
     spec = json.loads((DOCS / 'parts/mechanics.json').read_text())
     hardware = spec['hardware']
     for key, item in records.items():
@@ -231,7 +237,7 @@ def generate():
             final.bounding_box(), original.bounding_box(), atol=1e-5
         ):
             raise ValueError(f'{key}: {final.bounding_box()} vs {original.bounding_box()}')
-        if key == FAMILY + 'spacer_m3':
+        if key in M3_STANDOFFS:
             aligned = final.rotate((180, 0, 0))
             check_thread(key, aligned, female=False)
             check_thread(key, aligned, female=True)

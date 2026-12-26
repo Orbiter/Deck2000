@@ -166,9 +166,19 @@ async function check() {
     const tile = page.locator('.expanded .print-parts a[href*="vl53l0x-lidar-grille-tile"]');
     assert.equal(await tile.count(),0);
     assert(page.url().includes('panel=blank') && page.url().includes('lidar=none'));
+    const drivers = page.getByRole('group',{name:'Motor driver',exact:true});
+    await drivers.getByRole('button',{name:'L9110S'}).click();
+    await page.locator('.expanded canvas[aria-label="rat01-blank-lidar-none-l9110s.json"][data-frame="live"]').waitFor();
+    const [alternate] = await Promise.all([page.waitForEvent('download'),page.locator('.expanded .download').click()]);
+    const instances = JSON.parse(fs.readFileSync(await alternate.path())).instances;
+    assert.equal(instances.find(i=>i.id==='bridge').helper,'electronics_l9110s');
+    assert(!instances.some(i=>i.helper==='electronics_vl53l0x' || i.helper==='display_ssd1306_096'));
     await lidar.getByRole('button',{name:'Both'}).click();
     assert.equal(await tile.count(),1);
     await instrument.getByRole('button',{name:'OLED display'}).click();
+    await page.locator('.expanded canvas[aria-label="rat01-l9110s.json"][data-frame="live"]').waitFor();
+    await drivers.getByRole('button',{name:'DRV8833'}).click();
+    assert(!page.url().includes('driver='));
     await page.locator('.expanded .download:enabled').waitFor();
     await page.keyboard.press('Escape');
     await page.locator('.expanded').waitFor({state:'detached'});
@@ -292,8 +302,10 @@ async function checkCatalogSections() {
       check(bolts.length===6,list+' should show each of the six T-slot bolts once');
       const nuts = document.querySelectorAll(list+' article:not([hidden]) canvas[aria-label="aluminium-struts_10x10_nut_slot_m3.obj"]');
       check(nuts.length===1,list+' should show the M3 T-slot nut once');
-      const standoffs = document.querySelectorAll(list+' article:not([hidden]) canvas[aria-label="aluminium-struts_10x10_spacer_m3.obj"]');
-      check(standoffs.length===Number(screws.checked),list+' should show the 8 mm M3 standoff only in Screws & Nuts');
+      for (const id of ['aluminium-struts_10x10_spacer_m3','screw_standoff_m3_20']) {
+        const standoffs = document.querySelectorAll(list+' article:not([hidden]) canvas[aria-label="'+id+'.obj"]');
+        check(standoffs.length===Number(screws.checked),list+' should show '+id+' only in Screws & Nuts');
+      }
     }
     struts.click();
   }

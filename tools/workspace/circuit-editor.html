@@ -14,6 +14,7 @@
       <div class="board-tools">
         <button class="btn primary" id="add-component">+ Add electronics</button>
         <label id="state-label">State <select id="state"></select></label>
+        <button class="btn" id="show-clips" aria-pressed="false">Show clips</button>
         <button class="btn" id="arrange">Arrange</button>
         <div class="zoom-buttons">
           <button class="btn" id="zoom-out" aria-label="Zoom out">−</button>
@@ -25,13 +26,15 @@
         <svg id="circuit-board" tabindex="0" role="group" aria-label="Circuit canvas. Use the Connections panel to wire contacts by name."></svg>
         <div id="board-hint" aria-live="polite"></div>
       </div>
-      <div class="board-footer"><span id="counts"></span><span>Drag to move or pan · Scroll to zoom</span></div>
+      <div class="board-footer"><span id="counts"></span><span>Drag to place · Scroll to zoom</span></div>
+{{MECHANICS}}
     </div>
     <aside class="inspector" aria-label="Circuit tools">
       <div class="design-tabs" role="group" aria-label="Circuit panels">
         <button class="btn" data-tab="components">Parts</button>
         <button class="btn" data-tab="wires">Connections</button>
         <button class="btn" data-tab="checks">Checks</button>
+        <button class="btn" data-tab="simulate">Simulate</button>
       </div>
       <div id="inspect-body">
         <div id="components">
@@ -44,12 +47,12 @@
         </div>
         <div id="wires" hidden>
           <h3>Connect two contacts</h3>
-          <p>Click endpoints on the drawing or choose them below. Moving a part keeps its connections. Select a wire to route it through a breadboard clip.</p>
+          <p>Choose two holes or pins. A wire to an inserted pin uses a free hole on its vertical clip. Jumpers stay in their sockets when a part moves.</p>
           <label>Component<select id="from-part"></select></label>
           <label>Contact<select id="from-pin"></select></label>
           <button id="pick-pin" class="btn">Select contact</button>
           <div id="net"></div>
-          <label>Link type<select id="wire-kind"><option value="auto">Automatic wire or cable</option><option value="seat">Seat a pin in a socket</option><option value="rail">Confirmed rail span</option></select></label>
+          <label>Link type<select id="wire-kind"><option value="auto">Automatic wire or cable</option><option value="rail">Confirmed rail span</option></select></label>
           <label id="scope-label">Apply to<select id="wire-scope"><option value="all">All states</option><option value="one">Current state only</option></select></label>
           <div id="wire-colors" role="group" aria-label="Wire color"></div>
           <div id="link-detail"></div>
@@ -58,11 +61,12 @@
           <div id="links"></div>
         </div>
         <div id="checks" hidden></div>
+{{SIMULATOR}}
       </div>
     </aside>
   </div>
   <div class="bench-note">
-    <span>Layout only. Parts show logical terminals. Each five-hole clip is joined. Rail markings do not imply continuity. Verify ratings, polarity and connections before applying power.</span>
+    <span>Each vertical group of five holes is joined. The center gap separates the two banks. Check rail continuity separately. Placement assumes fitted headers and approximate body outlines. Verify fit, pinout and ratings before powering hardware.</span>
     <a id="source-guide" hidden>Original guide ↗</a>
   </div>
 </div>

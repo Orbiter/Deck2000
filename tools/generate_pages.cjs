@@ -25,19 +25,19 @@ const identity = {
     Patreon:'https://www.patreon.com/orbiterlab'
   }
 };
-const {catalog,diagrams,boardFor,THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath} = vm.runInNewContext([
+const {catalog,diagrams,boardFor,WiringArt,THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath,modelOptions} = vm.runInNewContext([
   ...['lib/three.min','lib/assembly','lib/mechanics','parts/catalog','components/catalog',
     'models/catalog','models/previews','lib/catalog','lib/wiring','lib/wiring-art',
     'lib/wiring-diagrams'].map(file=>read(file+'.js')),
   `({catalog:DeckCatalog.create({files:partCatalog,descriptions:partDescriptions,
     assemblies:modelCatalog,mechanics:mechanicsCatalog,variants:variantCatalog,
-    references:helperCatalog,previews:modelPreviews,wiring:DeckWiring}),diagrams:WiringDiagrams,
+    references:helperCatalog,previews:modelPreviews,wiring:DeckWiring}),diagrams:WiringDiagrams,WiringArt,
     boardFor:(id,spec)=>spec.layout==='channels' ? WiringArt.drawing(spec.name) :
       id==='motor_n20_encoder' ? WiringArt.accessory('encoder',spec.name,true) :
       spec.layout==='breakout' ? WiringArt.module(id.replace(/^(electronics|display)_/,''),spec.name,true) :
       spec.layout==='single' ? WiringArt.module(id.replace(/^electronics_/,''),spec.name) :
       WiringArt.controller({...DeckWiring.profile(id),pinout:true}),
-    THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath:DeckCatalog.resourcePath})`
+    THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath:DeckCatalog.resourcePath,modelOptions:DeckCatalog.modelOptions})`
 ].join('\n'));
 
 const sections = {
@@ -260,6 +260,23 @@ for (const [key,library] of Object.entries(catalog)) {
   }
 }
 
+const {prints,publish,printReport}=require('./masses.cjs');
+const massGroups=publish(entries);
+output.set('parts/masses.csv',printReport(entries));
+function massLabel(id) {
+  const label=entries[id].massLabel;
+  return label?'<span class="part-mass">'+escape(label)+'</span>':'';
+}
+function printWeightNote(id) {
+  const {volumes,calibration,allocated}=prints;
+  const volume=volumes[id].toFixed(3);
+  const set=allocated.get(id);
+  if (!set && !prints.modeled.has(id)) return '';
+  const explanation=set ?
+    'This piece has a volume of '+volume+' cm³. Its weight is a share of the '+set.grams+' g measured together, allocated by volume. Different materials or infill can change the split.' :
+    'The model encloses '+volume+' cm³. We used an effective density of '+calibration.densityGPerCm3.toFixed(3)+' g/cm³ from '+calibration.used.length+' weighed prints. Material, walls and infill can change the result.';
+  return '<details class="weight-note"><summary>How we estimated the weight</summary><p>'+escape(explanation)+'</p></details>';
+}
 function collectionLinks(dir,list) {
   if (!list.length) return '';
   return '<span class="collection-links">'+list.map(({path,label})=>link(dir,path,label)).join('')+'</span>';
@@ -268,7 +285,7 @@ function collectionLinks(dir,list) {
 function collectionCard(dir,{id,spec,description,assembly}) {
   const {name,path,viewer,wiring} = entries[id];
   const note = assembly ? assembly.model.description.split(/(?<=\.)\s/)[0] : spec || description;
-  const diagrams = wiring ? link(dir,path+'#wiring',wiring.count+' wiring diagrams') : '';
+  const diagrams = wiring ? link(dir,path+'#wiring',wiring.isolation?'Terminal isolation':wiring.count+' wiring diagrams') : '';
   return '<article class="collection-card">'+
     '<a class="still" href="'+prefix(dir)+viewer+'"><img loading="lazy" decoding="async" width="1200" height="1200" src="'+
     prefix(dir)+image(id)+'" alt="View '+escape(name)+' in 3D"></a>'+
@@ -327,11 +344,11 @@ function grid(key) {
     const {name,short,path,viewer,wiring} = entries[id];
     const pinout = entries[id].pinout;
     const pinBadge = pinout ? anchor(pinout.path,'Pinout',' class="open-pinout"') : '';
-    const badge = wiring ? anchor(path+'#wiring',wiring.count+' wiring diagrams',' class="open-wiring"') : '';
+    const badge = wiring ? anchor(path+'#wiring',wiring.isolation?'Terminal isolation':wiring.count+' wiring diagrams',' class="open-wiring"') : '';
     return `<article class="static-card"><a class="static-preview" href="${viewer}">
 <img loading="lazy" src="${image(id)}" alt="${escape(name)} 3D model" width="1200" height="1200"></a>
 <a class="static-title" href="${path}"><strong>${escape(key==='parts' ? name : short)}</strong></a>
-<span>${escape(cardSummary(assembly?.model.description || description))}</span>${pinBadge}${badge}</article>`;
+${massLabel(id)}<span>${escape(cardSummary(assembly?.model.description || description))}</span>${pinBadge}${badge}</article>`;
   }).join('\n');
   page.picture = image(library.entries[0].id);
   page.schema = schema({...page,items:library.entries.map(({id})=>entries[id])});
@@ -354,6 +371,7 @@ function navigation(id,dir) {
   const count = connections.get(id)?.length;
   const tabs = [[path,'Overview'],[viewer,'3D Model']];
   if (entries[id].pinout) tabs.push([entries[id].pinout.path,'Pinout']);
+  if (entries[id].wiring?.isolation) tabs.push([path+'#wiring','Terminal isolation']);
   if (count) tabs.push([path+'#wiring','Wiring Diagrams ('+count+')']);
   if (guides[id]) tabs.push([guideFile(id),'Build Guide']);
   if (editor) tabs.push([editor,'Edit Model']);
@@ -423,12 +441,12 @@ function interactivePage(key,item,files,editing=false) {
       viewerDescription(key,entries[id],item,formats),
     viewer:`data-section="${key}" data-item="${id}" data-mode="${editing?'edit':'viewer'}"`,
     crumbs:[[catalog[key].label,sections[key].path],[name,path]]};
-  const downloads = files.map(([file,format])=>link(dir,file,'Download '+format,' class="btn" download'));
+  const downloads = files.map(([file,format])=>link(dir,file,'Download '+(item.withL9110S?'DRV8833 ':'')+format,' class="btn" download'));
   const help = item.bill ? 'Select an instance to highlight it in the parts list. Use Explode to inspect the assembly.' :
     'Drag to rotate, scroll to zoom and use wireframe to inspect the mesh.';
   article(page,key,navigation(id,dir)+`<div class="overview">
 <div class="still"><img width="1200" height="1200" src="${prefix(dir)+image(id)}" alt="${escape(heading)}"></div>
-<div><h1>${escape(heading)}</h1>
+<div><h1>${escape(heading)}</h1>${massLabel(id)}
 ${item.wiring ? featuredWiring(id,dir) : ''}
 ${editing ? '' : geometryFacts(item,files.at(-1)[0])}
 <p>${editing?'Edit component placements and download a copy of the assembly.':help}</p>
@@ -445,6 +463,8 @@ function detail(key,item) {
     description:overviewDescription(key,entries[id],item,entries[exampleModel]),
     crumbs:[[catalog[key].label,sections[key].path]]};
   const buttons = [link(dir,entries[id].viewer,'View in 3D',' class="btn primary"')];
+  if (item.withL9110S)
+    buttons.push(link(dir,entries[id].viewer+'#driver=l9110s','L9110S layout in 3D',' class="btn"'));
   const obj = item.section && ['kits/','details/',''].map(folder=>'components/'+folder+id+'.obj')
     .find(file=>fs.existsSync(path.join(docs,file)));
   const files = part ? ['stl','obj'].map(ext=>['parts/'+id+'.'+ext,ext.toUpperCase()]) :
@@ -457,7 +477,8 @@ function detail(key,item) {
     if (target.startsWith('#')) {
       const params = new URLSearchParams(target.slice(1));
       const other = params.get(catalog[params.get('view')].param);
-      if (params.has('panel')) resources.push(link(dir,entries[other].viewer+'#panel=blank',label));
+      const options = modelOptions(params);
+      if (options) resources.push(link(dir,entries[other].viewer+'#'+options,label));
       else if (!usage.get(id)?.has(other)) related.add(other);
     } else if (target.startsWith('https://')) resources.push(anchor(target,label));
     else resources.push(link(dir,resourcePath(entries,target),label));
@@ -478,21 +499,34 @@ function detail(key,item) {
   let content = navigation(id,dir)+`<div class="overview">
 <a class="still" href="${prefix(dir)+entries[id].viewer}"><img width="1200" height="1200" src="${prefix(dir)+image(id)}" alt="${escape(name)} in 3D"></a>
 <div><div class="eyebrow">${escape(product || type)}</div><h1>${escape(name)}</h1>
-${!part && spec?'<p class="measure">'+escape(spec)+'</p>':''}
+${!part && spec?'<p class="measure">'+escape(spec)+'</p>':''}${massLabel(id)}${part ? printWeightNote(id) : ''}
 <div class="downloads">${buttons.join('\n')}</div>
 ${warning ? '<p class="notice">'+escape(warning)+'</p>' : ''}
 ${wiring ? paragraphs(wiring.summary) : ''}
 ${paragraphs(chunks.shift())}</div></div>`;
   if (chunks.length) content += '<section><h2>'+(model?'Assembly notes':'Design notes')+'</h2>'+
     chunks.map(paragraphs).join('\n')+'</section>';
+  if (item.withL9110S) {
+    const qty = bill.helpers.find(h=>h.id==='electronics_drv8833').quantity;
+    content += '<section><h2>Motor driver options</h2><p>The parts list and wiring use the DRV8833. '+
+      'For a mechanical fit check, substitute '+qty+' × '+entryLink(dir,'electronics_l9110s')+
+      (qty===2?' (one per axle)':'')+'. Select L9110S in the 3D view to update the parts list and model JSON. '+
+      'Keep the alternate build unpowered until its wiring and current limits have been verified.</p></section>';
+  }
   if (model) content += group('Build resources',resources)+materialList(dir,bill);
+  for (const set of massGroups) if (set.members.includes(id))
+    for (const other of set.members) if (other!==id) related.add(other);
   content += group('Related designs and components',[...related].map(other=>entryLink(dir,other)));
   content += group('Used in',[...(usage.get(id)||[])].map(other=>entryLink(dir,other)));
   const pinout = entries[id].pinout;
   if (pinout) content += `<section class="pinout-feature"><h2>Pinout</h2>
 <a class="still" href="${prefix(dir)+pinout.path}"><img src="${prefix(dir)+pinout.diagram}" alt="${escape(name)} pinout"></a>
 <p>${link(dir,pinout.path,'Explore the interactive pinout →')} · ${link(dir,'pinouts.html','All pinouts')}</p></section>`;
-  if (wiring) {
+  if (wiring?.isolation) {
+    const [label,url]=wiring.isolation;
+    content+='<section id="wiring"><h2>Terminal isolation</h2>'+featuredWiring(id,dir)+
+      '<p>No direct controller pairings. Use a complete, approved power assembly. '+anchor(url,label)+'</p></section>';
+  } else if (wiring) {
     content += wiringChoices(item,dir);
     const reasons = unsupported.get(id);
     if (reasons?.length) content += '<section><h2>Connection limits</h2>'+
@@ -560,7 +594,8 @@ function pair(host,device,input) {
   const family = h.pi || controller.startsWith('Raspberry Pi') ? 'Raspberry Pi' :
     h.nano ? 'Arduino' : h.esp8266 ? 'ESP8266' : 'ESP32';
   connections.get(device.id).push({path:dir,label:controller+source,family});
-  if (plan.driver) connections.get(plan.driver).push({path:dir,label:controller+' · '+component,family});
+  const via = plan.driver || plan.monitor;
+  if (via) connections.get(via).push({path:dir,label:controller+' · '+component,family});
   if (pairPages.has(dir)) {
     const previous = pairPages.get(dir);
     if (JSON.stringify([plan,pictures,primary.wiring.summary])!==JSON.stringify([previous.plan,previous.pictures,previous.device.wiring.summary]))
@@ -598,6 +633,13 @@ function connectionType({id,group,wiring},plan) {
 
 function previewOptions(item) {
   const pairs = connections.get(item.id);
+  if (item.wiring.isolation) {
+    if (pairs.length) throw Error('Isolated component has a wiring partner');
+    const {type,summary}=item.wiring;
+    const image=drawing(diagrams.cellIsolation(),'18650 battery cell isolation');
+    entries[item.id].wiring={type,summary,isolation:image};
+    return;
+  }
   if (!pairs.length) throw Error('Missing wiring preview for '+item.id);
   const preferred = item.wiring.preferred || 'electronics_raspberry_pi_4b';
   const options = {};
@@ -607,7 +649,10 @@ function previewOptions(item) {
     [pairs.find(pair=>pairPages.get(pair.path).devices.includes('display_ssd1306_096')) || pairs[0]] : pairs;
   let initial;
   for (const {path,label} of choices) {
-    const {controller,host,pictures} = pairPages.get(path);
+    const {controller,host,pictures,plan} = pairPages.get(path);
+    // Keep the monitor's own guide as its preview. Its gallery also
+    // includes tests in which it measures another device.
+    if (plan.monitor===item.id) continue;
     const key = slug(controller);
     options[key] ??= {label,path,image:pictures[0].path};
     if (!initial || host.id===preferred) initial = key;
@@ -618,6 +663,9 @@ function previewOptions(item) {
 
 function featuredWiring(id,dir) {
   const {path,wiring} = entries[id];
+  if (wiring.isolation) return `<div class="wiring-feature">
+<a href="${prefix(dir)+wiring.isolation}"><span class="sample-heading"><strong>Terminal isolation</strong><span>Open SVG ↗</span></span>
+<img width="960" height="600" src="${prefix(dir)+wiring.isolation}" alt="${escape(entries[id].name)} with both terminals isolated"></a></div>`;
   const sample = wiring.options[wiring.initial];
   return `<div class="wiring-feature">
 <a class="wiring-sample" href="${prefix(dir)+sample.path}">
@@ -634,7 +682,7 @@ const filterValue = label => slug(label.normalize('NFKC'));
 function diagramCard(dir,guide,label) {
   const {controller,component,category,type,pictures,plan,name,devices,host} = guide;
   const index = dir===menuPaths.wiring;
-  const search = index ? [host.wiring.name,...[host.id,...devices,...(plan.driver?[plan.driver]:[])].flatMap(id=>{
+  const search = index ? [host.wiring.name,...[host.id,...devices,plan.driver,plan.monitor].filter(Boolean).flatMap(id=>{
     const {name,short,number,aliases} = entries[id];
     return [name,short,number,aliases];
   })].filter(Boolean).join(' ') : '';
@@ -686,6 +734,7 @@ function wiringGuide(guide) {
   const h = host.wiring, d = device.wiring;
   const subjects = [host.id,...devices];
   if (plan.driver) subjects.push(plan.driver);
+  if (plan.monitor) subjects.push(plan.monitor);
   const steps = [...plan.steps];
   const troubleshooting = steps.at(-1)?.startsWith('If ') ? steps.pop() : '';
   // Shared wiring plans apply to several sizes. Let the reader pick the
@@ -797,7 +846,7 @@ function guideTarget(id,href) {
       if (!pair) throw Error('Unknown guide pairing '+href);
       return '../'+pair.dir;
     }
-    const options = ['panel','lidar'].filter(k=>params.has(k)).map(k=>k+'='+params.get(k)).join('&');
+    const options = modelOptions(params);
     return '../'+(params.has('model') ? entries[key].viewer : entries[key].path)+(options?'#'+options:'');
   }
   const guide = file.match(/^models\/([^/]+)\/index\.html$/);
@@ -814,6 +863,7 @@ function buildGuides() {
       crumbs:[['Build guides',dir]]};
     const html = read('../tools/guides/'+id+'.html')
       .replaceAll('{{preview}}','../../'+image(id))
+      .replace('{{driver-checks}}',()=>read('../tools/guides/l9110s-checks.html'))
       .replace(/(href|src)="([^"]+)"/g,(_,attr,href)=>attr+'="'+escape(guideTarget(id,href))+'"')
       .replace('<nav>',()=>'<nav>'+link(file,path,'Model details')+' ')
       .replace('</html>',()=>'<footer>'+credit(file)+'</footer>\n</html>');
@@ -847,6 +897,14 @@ for (const data of pairPages.values()) wiringGuide(data);
 wiringIndex();
 buildGuides();
 circuitPages.write();
+output.set('lib/breadboard-parts.js',require('./breadboard_parts.cjs')(WiringArt,boardFor,entries));
+const circuitScripts=['lib/pages.js','lib/circuit.js','circuits/catalog.js','lib/board.js','lib/breadboard-parts.js','lib/placement.js','lib/board-view.js','lib/circuit-designer.js'];
+function withSimulator(file,studio=false) {
+  const panel=read('../tools/workspace/simulator.html');
+  return read('../tools/workspace/'+file)
+    .replace('{{MECHANICS}}',()=>read('../tools/workspace/mechanics.html'))
+    .replace('{{SIMULATOR}}',()=>studio?panel.replace('id="simulate" hidden','id="simulate"'):panel);
+}
 // Render the standard header without an active menu item. These tools have
 // no incoming links, public catalog entries, sharing images or sitemap URLs.
 for (const [file,tool,name,description] of [
@@ -854,14 +912,17 @@ for (const [file,tool,name,description] of [
   ['ide.html','code-studio','Code Studio','Edit local files and Arduino sketches in the browser and recover saved drafts.']
 ]) {
   const title = name+' | Deck2000';
+  const studio=tool==='code-studio';
   const page = {path:file,title,description,noindex:true,
     social:{'og:type':'website','og:site_name':'Deck2000','og:title':title,'og:description':description,
       'og:url':origin+'/'+file,'twitter:card':'summary','twitter:title':title,'twitter:description':description},
-    webApp:{className:'workspace',styles:['workspace/workspace','workspace/vfs-editor','workspace/'+tool]}};
+    webApp:{className:'workspace',styles:[...(studio?['designs']:[]),'workspace/workspace','workspace/vfs-editor','workspace/'+tool]}};
   const scripts = ['script-loader','vfs','vfs-browser','vfs-editor',
-    ...(tool==='code-studio'?['studio-workspace','studio-state']:[]),tool];
-  const content = read('../tools/workspace/'+file)+scripts.map(script=>
-    '<script defer src="lib/workspace/'+script+'.js"'+(script==='vfs'?' data-vfs-workspace':'')+'></script>').join('\n');
+    ...(studio?['studio-workspace','studio-state']:[])].map(id=>'lib/workspace/'+id+'.js');
+  if (studio) scripts.push('lib/design-store.js',...circuitScripts,'lib/workspace/studio-simulation.js');
+  scripts.push('lib/workspace/'+tool+'.js');
+  const content = withSimulator(file,studio)+scripts.map(script=>
+    '<script defer src="'+script+'"'+(script.endsWith('/vfs.js')?' data-vfs-workspace':'')+'></script>').join('\n');
   const html = layout(page,'',content);
   output.set(file,html.replace('<!doctype html>', '<!doctype html>\n'+generated).replace('<html lang="en">',htmlRoot));
 }
@@ -929,9 +990,9 @@ for (const kind of ['models','circuits']) {
     .replace('{{intro}}',models?'Start with a component or make a copy of an assembly.':
       'Start with a breadboard or make a copy of a wiring diagram.');
   const includes = ['lib/workspace/vfs.js','lib/design-store.js','lib/designs.js',
-    ...(models?scripts:['lib/pages.js','lib/circuit.js','circuits/catalog.js','lib/board.js','lib/board-view.js','lib/circuit-designer.js'])];
+    ...(models?scripts:circuitScripts)];
   const boot = models ? 'mountLibrary('+createCatalog+',DeckDesigns.models);' : 'DeckDesigns.circuits();';
-  const body = main + (models ? viewerControls : read('../tools/workspace/circuit-editor.html')) +
+  const body = main + (models ? viewerControls : withSimulator('circuit-editor.html')) +
     includes.map(file=>'<script defer src="'+file+'"'+(file.endsWith('/vfs.js')?' data-vfs-workspace':'')+'></script>').join('\n')+
     '\n<script>document.addEventListener("DOMContentLoaded",()=>{'+boot+'},{once:true});</script>';
   const html = layout(page,key,body);
@@ -942,7 +1003,7 @@ output.set('lib/interactive.js','// Generated by tools/generate_pages.cjs\n'+
   'loadViewer('+JSON.stringify(controls)+','+JSON.stringify(scripts)+',()=>{\n'+start+'});\n');
 
 output.set('lib/pages.js','// Generated by tools/generate_pages.cjs\nconst DeckPages = '+
-  JSON.stringify({origin,sections,entries,previews:gridPreviews})+';\n');
+  JSON.stringify({origin,sections,entries,massGroups,previews:gridPreviews})+';\n');
 function sitemapEntry(dir) {
   const url = origin+'/'+dir;
   const images = new Set();

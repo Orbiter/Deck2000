@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pin-map" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="AMS1117 linear regulator pinout" fill="none" stroke="none" font-family="Arial, sans-serif">
+<title>AMS1117 linear regulator pinout</title>
+<desc>Hold the module with the LED at the upper right and pins down. VIN is on the left. The chip is on the reverse, where the order reads GND, OUT, VIN.</desc>
+<rect width="960" height="760" fill="#fafbfd"/>
+
+<rect width="384" height="760" fill="#edf2f6"/>
+<text x="192" y="45" text-anchor="middle" font-size="23" font-weight="600" fill="#233347">AMS1117 linear regulator</text>
+<text x="192" y="74" text-anchor="middle" font-size="14" font-weight="600" fill="#506379">LED SIDE</text>
+<g transform="translate(24 101) scale(1.2)"><g class="board-face"><rect x="38" y="45" width="204" height="290" rx="10" fill="#14283b" stroke="none"/><rect x="38" y="42" width="204" height="290" rx="10" fill="#086283" stroke="#173143"/><rect x="42" y="46" width="196" height="282" rx="7" fill="none" stroke="#ffffff3b"/><rect x="51" y="55" width="74" height="46" rx="3" fill="none" stroke="#fff"/><rect x="58" y="63" width="60" height="30" rx="2" fill="#c3ced4" stroke="none"/><rect x="135" y="55" width="74" height="46" rx="3" fill="none" stroke="#fff"/><rect x="142" y="63" width="60" height="30" rx="2" fill="#c3ced4" stroke="none"/><rect x="68" y="63" width="40" height="30" rx="2" fill="#202731" stroke="none"/><text x="88" y="83.44" font-size="16" text-anchor="middle" fill="#fff">102</text><rect x="154" y="61" width="36" height="34" rx="2" fill="#f5f6df" stroke="none"/><rect x="165" y="69" width="14" height="18" rx="2" fill="#c7e698" stroke="none"/><text x="67" y="122.44" font-size="16" text-anchor="middle" fill="#fff">R1</text><text x="222" y="74.1" font-size="15" text-anchor="middle" fill="#fff">D1</text><circle cx="214" cy="100" r="3" fill="#142335" stroke="none" stroke-width="1"/><circle cx="214" cy="119" r="3" fill="#142335" stroke="none" stroke-width="1"/><circle cx="214" cy="138" r="3" fill="#142335" stroke="none" stroke-width="1"/><text x="71" y="162.44" font-size="16" text-anchor="middle" fill="#fff">C4</text><rect x="55" y="175" width="32" height="55" rx="3" fill="none" stroke="#fff"/><rect x="59" y="180" width="24" height="45" rx="2" fill="#c3ced4" stroke="none"/><rect x="59" y="190" width="24" height="25" rx="2" fill="#b89b72" stroke="none"/><text x="117" y="162.44" font-size="16" text-anchor="middle" fill="#fff">C3</text><rect x="101" y="175" width="32" height="55" rx="3" fill="none" stroke="#fff"/><rect x="105" y="180" width="24" height="45" rx="2" fill="#c3ced4" stroke="none"/><rect x="105" y="190" width="24" height="25" rx="2" fill="#b89b72" stroke="none"/><text x="163" y="162.44" font-size="16" text-anchor="middle" fill="#fff">C2</text><rect x="147" y="175" width="32" height="55" rx="3" fill="none" stroke="#fff"/><rect x="151" y="180" width="24" height="45" rx="2" fill="#c3ced4" stroke="none"/><rect x="151" y="190" width="24" height="25" rx="2" fill="#b89b72" stroke="none"/><text x="209" y="162.44" font-size="16" text-anchor="middle" fill="#fff">C1</text><rect x="193" y="175" width="32" height="55" rx="3" fill="none" stroke="#fff"/><rect x="197" y="180" width="24" height="45" rx="2" fill="#c3ced4" stroke="none"/><rect x="197" y="190" width="24" height="25" rx="2" fill="#b89b72" stroke="none"/><text x="80" y="264.8" font-size="20" text-anchor="middle" fill="#fff">VIN</text><rect x="51" y="279" width="58" height="56" rx="7" fill="#202731" stroke="#141a23"/><rect x="72" y="303" width="16" height="96" rx="1" fill="#c3ced4" stroke="none"/><path d="M76 308L76 392" stroke="#fff" stroke-width="3"/><text x="140" y="264.8" font-size="20" text-anchor="middle" fill="#fff">OUT</text><rect x="111" y="279" width="58" height="56" rx="7" fill="#202731" stroke="#141a23"/><rect x="132" y="303" width="16" height="96" rx="1" fill="#c3ced4" stroke="none"/><path d="M136 308L136 392" stroke="#fff" stroke-width="3"/><text x="200" y="264.8" font-size="20" text-anchor="middle" fill="#fff">GND</text><rect x="171" y="279" width="58" height="56" rx="7" fill="#202731" stroke="#141a23"/><rect x="192" y="303" width="16" height="96" rx="1" fill="#c3ced4" stroke="none"/><path d="M196 308L196 392" stroke="#fff" stroke-width="3"/>
+<circle cx="80" cy="392" r="5.6" fill="#b52d40" stroke="#fff" stroke-width="1.25"><title>Pin 1 · VIN · DC input</title></circle><circle cx="140" cy="392" r="5.6" fill="#1464be" stroke="#fff" stroke-width="1.25"><title>Pin 2 · OUT · Regulated output</title></circle><circle cx="200" cy="392" r="5.6" fill="#374453" stroke="#fff" stroke-width="1.25"><title>Pin 3 · GND · Ground</title></circle>
+</g></g>
+
+<text x="192" y="675" text-anchor="middle" font-size="19" font-weight="600" fill="#233347">VIN, OUT and GND</text>
+<text x="192" y="705" text-anchor="middle" font-size="16" font-weight="600" fill="#516479">Fixed output · 3.3 V shown</text>
+<text x="192" y="738" text-anchor="middle" font-size="15" font-weight="600" fill="#233347">Deck2000</text>
+<g class="contact-bank">
+
+<g transform="translate(672 733)"><g class="upright"><text x="0" y="6" text-anchor="middle" font-size="21" font-weight="600" fill="#233347">3-pin header</text></g></g><rect x="462" y="665" width="144" height="42" rx="9" fill="#192c40"/><g transform="translate(482 686)" class="contact"><title>Pin 1 · VIN · DC input</title><path d="M0 0 V-336 H321" stroke="#b52d40" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(321 -336)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#b52d40"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">VIN</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">DC input</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#b52d40" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text></g></g>
+<g transform="translate(534 686)" class="contact"><title>Pin 2 · OUT · Regulated output</title><path d="M0 0 V-216 H269" stroke="#1464be" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(269 -216)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#1464be"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">OUT</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Regulated output</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#1464be" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text></g></g>
+<g transform="translate(586 686)" class="contact"><title>Pin 3 · GND · Ground</title><path d="M0 0 V-96 H217" stroke="#374453" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(217 -96)"><g class="upright">
+<rect class="signal" x="-136" y="-38" width="272" height="76" rx="8" fill="#374453"/>
+<text x="-73.44" y="6" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">GND</text><text x="54.400000000000006" y="6" text-anchor="middle" font-size="19" font-weight="600" fill="#fff">Ground</text><path d="M-27.200000000000003 -22.04v44.08" stroke="#fff" opacity=".5"/>
+</g></g>
+<circle class="position" r="16" fill="#374453" stroke="#fff" stroke-width="1.5"/>
+<g class="upright"><text x="0" y="6" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text></g></g></g>
+</svg>

@@ -23,6 +23,8 @@
 .still img { filter:drop-shadow(0 10px 6px #26344032) }
 .eyebrow { border-left:4px solid var(--yellow); padding-left:10px; margin:4px 0 14px; font:600 13px/1.3 var(--mono); color:var(--secondary); text-transform:uppercase; letter-spacing:.08em }
 .reference .measure { font:14px/1.5 var(--mono) }
+.weight-note { margin-top:8px; font-size:14px; color:var(--secondary) }
+.weight-note summary { cursor:pointer; text-decoration:underline; text-underline-offset:3px }
 .downloads { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 }
 .resources { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:0 24px; list-style:none; margin:0; padding:0 }
 .resources li { padding:8px 0; font-size:15px }

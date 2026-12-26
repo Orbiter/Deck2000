@@ -89,3 +89,40 @@
   #studio-toggle svg { display:none }
   #studio-tabs .studio-tab { max-width:min(100%,170px) }
 }
+
+#studio-simulation { margin-bottom:12px; min-width:0 }
+.studio-controls { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
+.studio-controls label { font-size:14px; font-weight:650 }
+.studio-controls select {
+  min-width:0; max-width:100%; flex:1 1 220px; height:36px; border:1px solid var(--border);
+  background:var(--surface); color:var(--ink); font-size:14px; border-radius:8px; padding:0 10px;
+}
+.studio-controls .btn { font-size:13px; height:36px; padding:0 11px }
+#studio-build { margin:8px 0 0; color:var(--secondary); font:12px/1.5 var(--mono); white-space:pre-wrap }
+#studio-build[data-error] { color:var(--error) }
+#code-studio[data-bench] .workspace-desk { grid-template-columns:minmax(0,1fr) minmax(340px,43%); flex-basis:515px }
+#code-studio[data-bench] #studio-explorer { display:none }
+#code-studio[data-bench] #studio-toggle { display:flex; gap:6px; padding:0 10px; font-size:13px; border-right:1px solid var(--line) }
+#code-studio #bench {
+  display:grid; min-width:0; margin:0; gap:10px; min-height:0;
+  grid-template-rows:minmax(180px,40%) minmax(0,1fr);
+}
+#code-studio #bench .board-pane { grid-template-rows:1fr; height:auto }
+#code-studio #circuit-board,#code-studio .part-body { cursor:default; touch-action:auto }
+#code-studio #bench .inspector { display:block; padding:12px; overflow:auto; max-height:none }
+#code-studio #bench :is(input,select) { max-width:100%; min-width:0 }
+#code-studio #simulate { display:flex; flex-direction:column }
+#code-studio #sim-test { display:flex; flex-direction:column }
+#code-studio #sim-test > .sim-buttons:first-child { order:-3 }
+#code-studio #sim-console { order:-1 }
+#code-studio #sim-readings { order:-2 }
+@media (min-width:1450px) {
+  #code-studio[data-bench] .workspace-desk { grid-template-columns:minmax(0,1fr) minmax(0,60%) }
+  #code-studio #bench { grid-template: minmax(0,1fr) / minmax(0,1fr) 335px }
+}
+@media (max-width:52rem) {
+  #code-studio[data-bench] .workspace-desk {
+    grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(320px,47dvh) minmax(540px,76dvh);
+    contain:none; flex-basis:auto;
+  }
+}

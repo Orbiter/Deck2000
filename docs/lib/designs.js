@@ -32,7 +32,7 @@ const DeckDesigns = (() => {
       (e.message || String(e))+' Reload to read the current files.');
   }
 
-  function creation(adapter, original) {
+  function creation(adapter, original, example) {
     const box = $('#new-design'), form = box.querySelector('form');
     const find = s=>form.querySelector(s);
     const tabs = find('.design-tabs'), filters = find('.source-filters'), choices = find('.sources');
@@ -43,7 +43,7 @@ const DeckDesigns = (() => {
     const library = adapter.sources();
     const sets = [
       ['Start new',[],model?'Choose the first part, construction item or electronic component from the 3D catalog.':
-        'Start with an empty MB-102 breadboard. Add components, then select two contacts to draw a wire.'],
+        'Start with an empty MB-102 breadboard. Place components on its five-hole clips, then connect pins or sockets with jumpers.'],
       [model?'Deck2000 models':'Wiring diagrams',library,'Choose a design to copy. The published original stays unchanged.'],
       [model?'My models':'My circuits',own,'Start from a saved design. Each copy keeps its own changes.']
     ];
@@ -129,11 +129,30 @@ const DeckDesigns = (() => {
     sets.forEach(([text],i)=>button(tabs,text,()=>start(i)));
     query.oninput = group.onchange = ()=>{limit=48;render();};
     box.showModal();
-    start(original?2:0);
+    start(original?2:example?1:0);
+    if (example) {
+      const option = library.find(item=>item.id===example);
+      group.value = option.group;
+      query.value = option.name;
+      render();
+      select(option);
+    }
     name.select();
   }
 
   function gallery(adapter,errors) {
+    if (adapter.example) {
+      const demo = add($('.filters'),'select');
+      demo.id = 'try-breadboard';
+      demo.setAttribute('aria-label','Try a simulation example');
+      demo.add(new Option('Try a simulation…',''));
+      for (const {label,id} of adapter.examples) demo.add(new Option(label,id));
+      demo.onchange = ()=>{
+        if (demo.value) creation(adapter,null,demo.value);
+        demo.value = '';
+      };
+      button($('.filters'),'Try motion sensor',()=>creation(adapter,null,adapter.example),'btn').id='try-motion';
+    }
     const tiles = entries.map(entry=>{
       const {data} = entry;
       const card = adapter.card(data);
@@ -253,7 +272,14 @@ const DeckDesigns = (() => {
       validate:DeckCatalog.validatePersonalModel,
       info:d=>d.model.instances.length===1?'1 component':d.model.instances.length+' components',
       search:d=>d.model.instances.map(p=>DeckPages.entries[p.part||p.helper]?.name).join(' '),
-      sources:()=>ui.catalog.map(({id,spec})=>({id,image:id,name:DeckPages.entries[id].name,info:spec})),
+      sources:()=>ui.catalog.flatMap(item=>{
+        const {id,spec} = item;
+        const source = {id,image:id,name:DeckPages.entries[id].name,info:spec};
+        if (!item.withL9110S) return [source];
+        return [{...source,info:'DRV8833 · '+spec},
+          {id:id+'-l9110s',image:id,name:source.name+' · L9110S',info:'Mechanical fit only · Requires new wiring',
+            data:{source:id,model:item.withL9110S(item).assembly.model}}];
+      }),
       clone:pick=>({source:pick.id,model:modelCatalog[pick.id]}),
       blank:create=>ui.choose((key,id)=>create(()=>DeckCatalog.firstComponent(key,id))),
       card:data=>ui.card(item(data)).el,

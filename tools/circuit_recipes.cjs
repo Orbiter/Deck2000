@@ -228,6 +228,18 @@ module.exports = function recipe(id,h,device,plan) {
     sheet('I²C · 0x3E',host,board(),[g(h.g,'GND'),v(plan.vcc,'VCC'),link(h.sda,'SDA','white'),link(h.scl,'SCL','yellow')],
       'Use '+plan.i2cVoltage+' V for the display and pull-ups. Match the four Grove leads by color and label.');
     break;
+  case 'ams1117':{
+    const monitor=board('ina219','INA219'), regulator=board();
+    regulator.parameters={outputV:3.3};
+    sheet('I²C · 0x40',host,monitor,i2c(),'Use 3.3 V logic. Power the controller independently of the AMS1117 test circuit.');
+    sheet('Regulator input',supply('5 V · 60 mA limit',5),regulator,pair('VIN','GND'),
+      'Use an isolated, current-limited test supply. Check the header from the LED side.');
+    sheet('Regulator output',monitor,regulator,[v('VIN+','OUT'),g('GND','GND')],
+      '3.3 V module only. VIN+ and VIN− are both in the positive lead. Keep OUT off the controller rails.');
+    sheet('Test load',aux('load','100 Ω · 0.5 W'),monitor,pair('VIN−','GND'),
+      'Return the load to common ground. Expect about 33 mA. Never short VIN− to ground.');
+    break;
+  }
   case 'vl53l0x':case 'ssd1306_096':case 'ina219':case 'pca9685':
     if(plan.driver) board(key,'PCA9685');
     sheet('I²C',host,board(),i2c(key==='vl53l0x'?'VIN':'VCC'),'Use 3.3 V logic. Match the printed pin labels on your revision before applying power.');

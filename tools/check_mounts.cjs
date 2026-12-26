@@ -32,9 +32,12 @@ for (const id of strutFasteners) {
   const item = helpers.get('aluminium-struts_10x10_'+id);
   assert.deepEqual([...item.groups],['aluminium-struts','screw'],id+' facets');
 }
-const standoff = helpers.get('aluminium-struts_10x10_spacer_m3');
-assert.deepEqual([...standoff.groups],['screw']);
-assert.equal(standoff.facetName,'Screws & Nuts');
+const standoffs = ['aluminium-struts_10x10_spacer_m3','screw_standoff_m3_20'];
+for (const id of standoffs) {
+  const standoff = helpers.get(id);
+  assert.deepEqual([...standoff.groups],['screw']);
+  assert.equal(standoff.facetName,'Screws & Nuts');
+}
 for (const model of catalog.models.entries) {
   for (const {instance,encoded} of model.files.json.layers) {
     const ref = references[instance.helper];
@@ -61,6 +64,7 @@ function checkPair(from, to) {
   if (parts.has(to)) connected.add(to);
 }
 
+checkPair(...standoffs);
 for (const [id,{placement:p}] of Object.entries(references)) {
   assert.deepEqual(Object.keys(helpers.get(id).files), ['obj'], id+' should be OBJ only');
   if (!p) continue;
@@ -556,6 +560,55 @@ for (const id of ['rat01','rat01-pack']) {
 }
 checkPair(cradle,blank);
 checkPair(cradle,'bezel_ssd1306_030_029_004');
+// Export the same placed boards to the solid-intersection check. The model
+// variants in the browser are assembled on demand, not stored as extra OBJs.
+const driverLayouts = {};
+const driver = helpers.get('electronics_l9110s');
+for (const model of catalog.models.entries) {
+  const {id} = model;
+  assert.equal(!!model.withL9110S,['rat01','rat01-pack','rat01-mini','rat01-sprint'].includes(id),id);
+  if (!model.withL9110S) continue;
+  const expected = id==='rat01-mini' ? ['front-driver','rear-driver'] : ['bridge'];
+  assert(driver.links.some(([,url])=>url==='#view=models&model='+id+'&driver=l9110s'));
+  const drafts = new Set();
+  for (const trim of [model,...Object.values(model.lidar || {})]) {
+    for (const base of [trim,trim.blank]) {
+      const before = JSON.stringify(base.files.json.json);
+      const build = model.withL9110S(base);
+      const {json,cover,layers,name} = build.files.json;
+      assert.equal(json,build.assembly.model);
+      assert.equal(json.id,id);
+      assert.equal(cover,base.files.json.cover);
+      assert(cover.rat);
+      assert.equal(name,build.assembly.draftId+'.json');
+      assert.equal(build.assembly.draftId,base.assembly.draftId+'-l9110s');
+      assert(!drafts.has(name));
+      drafts.add(name);
+      assert.deepEqual(build.bill.parts,base.bill.parts);
+      assert.equal(build.bill.helperCount,base.bill.helperCount);
+      assert(!build.bill.helpers.some(h=>h.id==='electronics_drv8833'));
+      const boards = build.bill.helpers.find(h=>h.id===driver.id);
+      assert.equal(boards.quantity,expected.length);
+      assert.deepEqual([...boards.instanceIds],expected);
+      assert.equal(layers.length,base.files.json.layers.length);
+      for (const [i,layer] of layers.entries()) {
+        const old = base.files.json.layers[i];
+        if (!expected.includes(layer.instance.id)) assert.deepEqual(layer,old);
+        else {
+          assert.equal(old.instance.helper,'electronics_drv8833');
+          assert.equal(layer.encoded,references[driver.id].obj);
+        }
+      }
+      const placed = json.instances.filter(i=>i.helper===driver.id);
+      assert.deepEqual(placed,driverLayouts[id] ??= placed);
+      assert.equal(JSON.stringify(base.files.json.json),before);
+    }
+  }
+}
+if (process.argv.includes('--driver-layouts')) {
+  console.log(JSON.stringify(driverLayouts));
+  return;
+}
 for (const model of catalog.models.entries.filter(entry => entry.id.startsWith('rat01'))) {
   for (const assembly of [model.assembly,model.blank.assembly]) {
     if (model.id !== 'rat01-mini') {

@@ -140,7 +140,7 @@ breakout('electronics_bmp180_gy68',{
   warning:'Use one supply input.',safety:'Only use the 3.3 pad for power if your board supports direct 3.3 V input. Leave VCC open in that configuration. Never apply 5 V to the sensor rail or data pins.',
   extra:info('Supply options','Check the regulator circuit against your revision.',
     [1,'VCC input','Through regulator'],[5,'Direct input','3.3 V only'],[4,'I²C','0x77']),
-  ports:[landmark('vent','Pressure vent','Leave the opening clear of glue, dust and enclosure walls.',104,278,70,72)],
+  ports:[landmark('vent','Pressure vent','Leave the opening clear of glue, dust and enclosure walls.',104,287,70,72)],
   docs:[datasheet('Bosch BMP180 datasheet','https://cdn-shop.adafruit.com/datasheets/BST-BMP180-DS000-09.pdf')]
 },[supply('VCC','Regulator','Input to the onboard regulator on this version.'),...bus(),
   supply('3.3','Direct rail','Sensor-side rail. Verify support for direct power on the fitted board.')]);
@@ -284,6 +284,22 @@ breakout('electronics_tb6612fng',{
   pin('PWMA','pwm','Speed A','Pulse-width input for bridge A.'),driveInput('AIN2','A','AI2'),driveInput('AIN1','A','AI1'),
   pin('STBY','control','Standby','Hold high to enable the bridges. Low places both in standby.'),
   driveInput('BIN1','B','BI1'),driveInput('BIN2','B','BI2'),pin('PWMB','pwm','Speed B','Pulse-width input for bridge B.'),gnd()]);
+
+breakout('electronics_ams1117',{
+  name:'AMS1117 linear regulator',header:'VIN, OUT and GND',face:'LED SIDE',
+  summary:'Fixed output · 3.3 V shown',banks:[['bottom',headerRow,3]],
+  intro:'Hold the module with the LED at the upper right and pins down. VIN is on the left. The chip is on the reverse, where the order reads GND, OUT, VIN.',
+  description:'Identify VIN, OUT and GND on the three-pin AMS1117 regulator. Check which face is shown and match the fixed output to the load.',
+  warning:'Confirm the fixed voltage.',safety:'Check the marking and measure OUT relative to GND under a test load. Verify input headroom, output capacitor stability and temperature for the exact part. Keep OUT separate from other supplies.',
+  extra:info('Fixed versions','Each module has one output voltage. The markings on a bare IC use a different numbering scheme.',
+    [1,'Input','Above OUT by at least the required dropout voltage'],
+    [2,'Fixed output','1.2, 1.5, 1.8, 2.5, 3.3 or 5 V, depending on the fitted part'],
+    [3,'Reference','Common return for input and load']),
+  ports:[landmark('indicator','D1 indicator','The LED helps identify the labeled face. It cannot confirm voltage.',135,55,74,46)],
+  docs:[datasheet('UMW AMS1117 fixed versions','https://www.umw-ic.com/static/pdf/e17b734198d06409a6f962304ffa85b8.pdf'),
+    datasheet('TI LM1117 comparison','https://www.ti.com/lit/ds/symlink/lm1117.pdf')]
+},[supply('VIN','DC input','Positive supply. Verify its range against the installed chip and capacitors.'),
+  pin('OUT','output','Regulated output','One fixed voltage per board. The SOT-223 metal tab is also connected to the output.'),gnd()]);
 
 breakout('electronics_d24v50f5',{
   name:'Pololu 2851 D24V50F5',header:'Fixed 5 V buck',summary:'Two common ground pads',banks:[['bottom',headerRow,5]],

@@ -37,7 +37,8 @@ function objectTitle(id,entry,kind) {
     case 'models': return title(subject,'Assembly & Parts List','Parts List');
     case 'parts': return title(subject,'STL & OBJ Downloads','STL & OBJ');
     case 'construction': return title(subject,'Dimensions & 3D Model','Dimensions');
-    case 'electronics': return title(subject,'Wiring Diagrams & 3D Model','Wiring & 3D Model');
+    case 'electronics': return entry.wiring?.isolation ? title(subject,'Mass, Dimensions & 3D Model') :
+      title(subject,'Wiring Diagrams & 3D Model','Wiring & 3D Model');
     case 'viewer': return entry.editor
       ? title(subject,'3D Model & Exploded View','3D Model')
       : title(subject,'Interactive 3D Model','3D Model');

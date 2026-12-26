@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "items": {
+    "electronics_18650_cell": { "grams": 44.7, "status": "measured" },
+    "electronics_18650_battery_shield_v3": { "grams": 21.9, "status": "measured", "note": "empty, without a cell" },
+    "electronics_18650_battery_shield_v8": { "grams": 36.6, "status": "measured", "note": "empty, without cells" },
+    "electronics_18650_battery_shield_v9": { "grams": 66.8, "status": "measured", "note": "empty, without cells" },
+    "electronics_3s_18650_holder": { "grams": 21.7, "status": "measured", "note": "empty, without cells" },
+    "display_ssd1306_096": { "grams": 3.63, "status": "measured" },
+    "display_st7789_130": { "grams": 5.45, "status": "measured" },
+    "electronics_433mhz_receiver": { "grams": 1.7, "status": "measured" },
+    "electronics_433mhz_transmitter": { "grams": 2.3, "status": "measured" },
+    "electronics_ams1117": { "grams": 0.71, "status": "measured", "note": "pictured 3.3 V module" },
+    "electronics_arduino_nano_v3": { "grams": 6.12, "status": "measured" },
+    "electronics_bh1750_gy302": { "grams": 1.16, "status": "measured" },
+    "electronics_bmp180_gy68": { "grams": 0.96, "status": "measured" },
+    "electronics_esp32_2432s028r": { "grams": 42.69, "status": "measured" },
+    "electronics_gy271_qmc5883l": { "grams": 2, "status": "measured" },
+    "electronics_hc_sr04": { "grams": 8.46, "status": "measured" },
+    "electronics_l9110s": { "grams": 5.36, "status": "measured" },
+    "electronics_mb102_breadboard": { "grams": 33.5, "status": "measured" },
+    "electronics_mpu6050_gy521_compact": { "grams": 1.75, "status": "measured" },
+    "electronics_pca9685": { "grams": 11.6, "status": "measured" },
+    "electronics_raspberry_pi_pico2": { "grams": 4, "status": "measured" },
+    "motor_sg90": { "grams": 10, "status": "measured", "note": "approximate, including cable" },
+    "moving-parts_sg90_double_horn": { "grams": 0.4, "status": "measured", "note": "including one screw" },
+    "motor_n20": { "grams": 29.4, "status": "measured" },
+    "pcb_perfboard_030_070_01p6": { "grams": 6, "status": "measured", "printed": false, "note": "bare PCB" },
+    "pcb_perfboard_040_060_01p6": { "grams": 7, "status": "measured", "printed": false, "note": "bare PCB" },
+    "pcb_perfboard_050_070_01p6": { "grams": 10.25, "status": "measured", "printed": false, "note": "bare PCB" },
+    "plate_inlay_grid_065_099_03": { "grams": 23.84, "status": "measured" },
+    "strut_holes-a_nut-f_080_10_10": { "grams": 6.8, "status": "measured" },
+    "strut_holes-a_nut-f_100_10_10": { "grams": 9, "status": "measured" },
+    "strut_holes-a_nut-f_200_10_10": { "grams": 17.6, "status": "measured" },
+    "handle_120_25_10": { "grams": 13, "status": "measured" },
+    "insert_m3_5p7": { "grams": 0.3, "status": "measured" },
+    "screw_standoff_m3_20": { "grams": 2.5, "status": "measured" },
+    "screw_m2p5_06_small": { "grams": 0.64, "status": "measured" },
+    "frame-b_holes-a_080_150_10": { "grams": 64, "status": "measured" },
+    "frame-t_holes-a_080_150_10": { "grams": 60, "status": "measured" },
+    "frame-t_holes-a_120_150_10": { "grams": 86, "status": "measured" },
+    "frame-b_holes-a_120_150_10": { "grams": 82, "status": "measured" },
+    "mount_tt_saddle_036_027_007": { "grams": 2.69, "status": "measured" },
+    "mount_n20_030_030_03": { "grams": 3.35, "status": "measured" }
+  },
+  "unmatched": [
+    { "name": "MCU 219 DC Sensor", "grams": 3.85, "status": "measured", "note": "Check whether this is the Adafruit 904 INA219 with two STEMMA QT sockets or a different breakout." },
+    { "name": "USB-C Trigger", "grams": 3.7, "status": "measured", "note": "Check whether this is the three-switch trigger or the six-switch Adafruit 5991 HUSB238." }
+  ],
+  "combinations": [
+    {
+      "name": "Printed N20 wheel and tire",
+      "members": ["wheel_n20_038_038_014", "tire_sport_048_048_014"],
+      "allocateByVolume": true,
+      "grams": 15,
+      "status": "measured"
+    }
+  ]
+}

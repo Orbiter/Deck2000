@@ -102,6 +102,8 @@ const DeckCircuit = (() => {
         endpoint(l.through);
         requireValue(l.kind==='seat' && parts.get(l.through[0]).header,'Expected a header post');
       }
+      for (const [id] of [l.a,l.b])
+        requireValue(!parts.get(id)?.isolated,'Keep '+id+' disconnected. This component is for layout only.');
       const enabled=active(l);
       const a=key(l.a), b=key(l.b);
       const contacts=[l.a,l.b].map(([id,n])=>parts.get(id).contacts[n]);
@@ -193,6 +195,33 @@ const DeckCircuit = (() => {
       if(net(plus)===net(minus)) report('shorted-source',plus,minus);
       if(sources.has(net(plus))) report('parallel-sources',plus,sources.get(net(plus)));
       sources.set(net(plus),plus);
+    }
+    // Nominal pin checks only. An output selection identifies the physical
+    // variant and does not imply regulation, thermal or transient simulation.
+    const outputs=new Map();
+    for (const part of doc.instances) {
+      const spec=parts.get(part.id).fixedRegulator;
+      if (!spec) continue;
+      const {id}=part, voltage=part.parameters?.outputV;
+      const vin=[id,spec.input], out=[id,spec.output], gnd=[id,spec.ground];
+      requireValue(spec.outputsV.includes(voltage),'Choose a fixed output voltage for '+id);
+      for (const [a,b] of [[vin,out],[vin,gnd],[out,gnd]]) if(net(a)===net(b)) report('short',a,b);
+      const parallel=sources.get(net(out)) || outputs.get(net(out));
+      if (parallel) report('parallel-sources',out,parallel);
+      outputs.set(net(out),out);
+      if (sources.has(net(gnd))) report('positive-on-ground',sources.get(net(gnd)),gnd);
+      const supply=sources.get(net(vin));
+      const input=supply && doc.instances.find(p=>p.id===supply[0]).parameters?.voltageV;
+      if (input && input<=voltage) report('insufficient-input-voltage',vin,out);
+      for (const [host,def] of parts) if (def.routes) {
+        for (const pin of new Set(Object.values(def.routes))) {
+          const contact=[host,pin];
+          if (net(contact)!==net(out)) continue;
+          if (pin===def.routes.g) report('grounded-rail',out,contact);
+          else if (pin===def.routes.v || pin===def.routes.five) report('check-backfeed',out,contact);
+          else if (pin!==def.routes.dcInput && voltage>def.logicV) report('above-nominal-voltage',out,contact);
+        }
+      }
     }
     for(const [id,def] of parts) {
       if(!def.routes) continue;

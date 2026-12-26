@@ -47,6 +47,10 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
   }
   if (id.startsWith('electronics_18650_battery_shield_') && host.id==='electronics_raspberry_pi_4b')
     assert.ok(plan.reason,key+' needs a verified USB-C source');
+  if (id==='electronics_18650_cell') {
+    assert.match(plan.reason,/loose 18650/i,key);
+    assert.equal(pages.length,0,key);
+  }
   if (plan.reason) return;
 
   // Match exact endpoints and component counts, including both returns.
@@ -77,7 +81,7 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
   // On 3.3 V buses a classic Nano needs translation on both signal lines.
   const busSupply = {
     display_ssd1306_096:'VCC', electronics_vl53l0x:'VIN', electronics_pca9685:'VCC',
-    electronics_ina219:'VCC', electronics_as5600:'VCC', electronics_ads1115:'VDD',
+    electronics_ams1117:'VCC', electronics_ina219:'VCC', electronics_as5600:'VCC', electronics_ads1115:'VDD',
     electronics_bh1750_gy302:'VCC', electronics_bmp180_gy68:'3.3', electronics_gy271_qmc5883l:'VCC',
     electronics_usb_c_pd_trigger:'VIN', electronics_mpu6050_gy521_compact:'VCC'
   }[id];
@@ -207,6 +211,24 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
       circuit(2,[h.v,'LV'],[h.g,'GND'],[h.a,'LV1'],[h.b,'LV2']);
       circuit(3,['HV1','CLK'],['HV2','DIO']);
     }
+  }
+  if (id==='electronics_ams1117') {
+    assert.equal(plan.monitor,'electronics_ina219',key);
+    assert.equal(pages.length,h.nano?7:4,key);
+    const board=pages.at(-3).right, monitor=pages[0].right;
+    assert.equal(monitor.name,'INA219',key);
+    assert.equal(board.name,'AMS1117',key);
+    assert.equal(pages.at(-2).left,monitor,key);
+    assert.equal(pages.at(-2).right,board,key);
+    assert.equal(pages.at(-1).right,monitor,key);
+    assert.deepEqual(['VIN','OUT','GND'].map(k=>[board.pins[k].x,board.pins[k].y]),[[80,392],[140,392],[200,392]],key);
+    power(-3,'VIN','GND');
+    assert.equal(pages.at(-3).left.name,'5 V · 60 mA limit',key);
+    circuit(-2,['VIN+','OUT'],['GND','GND']);
+    power(-1,'VIN−','GND');
+    assert.equal(pages.at(-1).left.name,'100 Ω · 0.5 W',key);
+    assert.match(plan.caution,/3\.3 V module/,key);
+    assert.match(plan.steps.join(' '),/33 mA/,key);
   }
   if (id==='electronics_ina219') {
     power(-2,'VIN+','GND'); power(-1,'VIN−','GND');

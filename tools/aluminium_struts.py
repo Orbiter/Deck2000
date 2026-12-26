@@ -24,6 +24,12 @@ def hexagon(flats, h):
     return cyl(flats / (2*cos(pi/6)), h, sides=6)
 
 
+def m3_standoff(length):
+    """Hex body with a 5 mm stud at -Z and an illustrative 5 mm blind bore at +Z."""
+    spacer = hexagon(5.5, length) - cyl(1.5, 6, (0, 0, length/2 - 2))
+    return spacer + cyl(1.5, 5, (0, 0, -length/2 - 2.5))
+
+
 def ring(outer, inner, h):
     return cyl(outer/2, h) - cyl(inner/2, h+2)
 
@@ -180,8 +186,7 @@ def accessories(add):
     leaf += box(5, 5, 5, (12.5, 2.5, 2.5)) + lug
     leaf -= cyl(1.5, 8).rotate((90, 0, 0)).translate((15, 2.5, 5))
     add('hinge_leaf', 101147, 'Hinge leaf', leaf, 'Use two opposing leaves with a 14 mm M3 pivot bolt and a locknut.', DRAWING, CLEAR)
-    spacer = hexagon(5.5, 8) - cyl(1.5, 6, (0, 0, 2))
-    add('spacer_m3', 100539, 'M3 standoff · 8 mm', spacer + cyl(1.5, 5, (0, 0, -6.5)),
+    add('spacer_m3', 100539, 'M3 standoff · 8 mm', m3_standoff(8),
         '8 mm hex body with an M3 × 0.5 external stud and an M3 × 0.5 internal thread at the opposite end. The 5 mm stud length and 5 mm blind hole depth are illustrative.',
         NOMINAL, '#b78c50')
     neck = cyl(2.5, 200) + cyl(1.5, 6, (0, 0, -103)) - cyl(1.5, 7, (0, 0, 98))

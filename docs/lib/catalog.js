@@ -83,6 +83,12 @@ const DeckCatalog = (() => {
       const id = match[1], format = match[2].toLowerCase();
       if (!entries.has(id)) {
         const entry = {id, name:partNames[id] || id, spec:dimensions(id), description:descriptions[id], files:{}};
+        if (id.startsWith('pcb_perfboard_')) {
+          const [width,length] = id.split('_').slice(2,4).map(Number);
+          entry.facetName = 'PCBs';
+          entry.keywords = ['perfboard','prototyping board','PCB '+width/10+'x'+length/10,
+            'PCB '+width/10+'×'+length/10+' cm',width+'x'+length+' mm'];
+        }
         if (id === 'mount_sg90_pan_090_040_03') entry.keywords = ['Pan and tilt · SG90 pan deck'];
         if (id === 'mount_sg90_tilt_040_049_015') entry.keywords = ['Pan and tilt · SG90 tilt stand'];
         if (id === 'plate_face-c_vent_040_110_02') entry.keywords = ['Deck 9 · Full-width front vent','Reversible vent plate · 110 mm'];
@@ -100,6 +106,10 @@ const DeckCatalog = (() => {
       }
       const file = {name, encoded, editable:format === 'obj'};
       if (file.editable) file.comment = descriptions[id];
+      if (id.startsWith('pcb_perfboard_')) {
+        file.showFinish = format === 'obj';
+        file.initial = {angle:-.72,elevation:1.04,zoom:1.1};
+      }
       if (id.startsWith('decor_pip_')) {
         file.initial = {angle:-1.55,elevation:1.28,zoom:1.1};
       }
@@ -122,7 +132,7 @@ const DeckCatalog = (() => {
     if (item.detailObj || (item.facet || id.split('_')[0]) === 'screw') {
       // Show the drive and the flanks together, or look into the threaded bore.
       instance.fastener = true;
-      const spacer = id === 'aluminium-struts_10x10_spacer_m3';
+      const spacer = id === 'aluminium-struts_10x10_spacer_m3' || id === 'screw_standoff_m3_20';
       if (!spacer && !id.startsWith('insert_')) instance.color = '#b4c1ce';
       if (spacer) instance.rotation = [0,-43,10];
       else if (id.startsWith('screw_standoff_')) instance.rotation = [0,143,12];
@@ -296,6 +306,21 @@ const DeckCatalog = (() => {
     return (hash >>> 0).toString(16);
   }
 
+  // The L9110S is taller than the DRV8833 and has wire entries on local -Y.
+  // Place its PCB underside 4 mm above the floor, allowing for solder tails
+  // and an insulating support. These are dry fits, with no assumed screw seats.
+  function l9110sLayout(id) {
+    switch (id) {
+      case 'rat01':
+      case 'rat01-pack':
+        return {bridge:[-65,6,18.65,0]};
+      case 'rat01-sprint':
+        return {bridge:[0,5,18.65,180]};
+      case 'rat01-mini':
+        return {'front-driver':[22,-42,11.65,0], 'rear-driver':[22,42,11.65,180]};
+    }
+  }
+
   function models(records, files, variants, references, mechanics, helperAliases, previews, sourceId) {
     return Object.values(records).map(model => {
       const {id, name, description = '', instances} = model;
@@ -317,6 +342,7 @@ const DeckCatalog = (() => {
       if (id === 'deck9-case') links.unshift(['Inside view without floor','models/deck9-case/rear.png'],
         ['Open frame instructions','#view=models&model=deck9']);
       const rat = ['rat01','rat01-pack','rat01-sprint','rat01-mini'].includes(id);
+      const layout = rat && references.electronics_l9110s && l9110sLayout(id);
       // Only removable assemblies have a second, selective inspection view.
       // Travel is in model coordinates, independent of the current camera.
       let cover;
@@ -336,6 +362,7 @@ const DeckCatalog = (() => {
         const guide = ['rat01-sprint','rat01-mini'].includes(id) ? id : 'rat01';
         const page = 'guide:' + guide;
         links.unshift(['Build guide and full parts list',page],['Motor mounting',page+'#drive'],['Decor by color',page+'#decor']);
+        if (layout) links.push(['L9110S fit and limits',page+'#l9110s']);
       }
       const resolved = model.mechanics && DeckMechanics.resolve(model,mechanics);
       const hardware = resolved?.pieces || [];
@@ -399,9 +426,26 @@ const DeckCatalog = (() => {
           if (blank) lidar[mode].blank = swap(blank,'-blank');
         }
       }
+      // Apply the driver choice last, so display and LiDAR changes survive
+      // and the grid doesn't build a second set of layers for every option.
+      function withL9110S(base) {
+        const {model:data,draftId} = base.assembly;
+        const parts = data.instances.map(i => {
+          if (i.helper !== 'electronics_drv8833') return i;
+          const [x,y,z,angle] = layout[i.id];
+          return {...i,helper:'electronics_l9110s',position:[x,y,z],rotation:[0,0,angle]};
+        });
+        const name = data.name+' · L9110S';
+        const fit = id==='rat01-mini' ? 'Two L9110S boards, one per axle.' : 'One L9110S board for both TT motors.';
+        const note = fit+' Mechanical fit only. Keep power disconnected. The wiring, program and circuit simulation assume DRV8833 drivers. Check the L9110S fit and limits before redesigning the drive.';
+        const build = configuration({...data,name,instances:parts,
+          description:note+(data===model ? '' : ' '+data.description)},draftId.slice(id.length)+'-l9110s');
+        return {...build,name,spec:summary(build.bill)};
+      }
       const spec = description.match(/\d+(?:\.\d+)?(?:\s*×\s*\d+(?:\.\d+)?){2}\s*mm/)?.[0];
       return {
-        id, name, spec:spec || summary(original.bill), links, ...original, blank, lidar
+        id, name, spec:spec || summary(original.bill), links, ...original, blank, lidar,
+        ...(layout && {withL9110S,keywords:['L9110S','DRV8833']})
       };
     });
   }
@@ -511,6 +555,8 @@ const DeckCatalog = (() => {
     const holder = helperById.get('electronics_3s_18650_holder');
     const buck = helperById.get('electronics_d24v50f5');
     if (holder && buck) linkPair(buck,holder,'Example with '+holder.name,'5 V regulator · '+buck.name);
+    linkPair(helperById.get('aluminium-struts_10x10_spacer_m3'),helperById.get('screw_standoff_m3_20'),
+      'M3 hex standoff · 20 mm','M3 hex standoff · 8 mm');
     const pod = partById.get('mount_ssd1306_044_034_020');
     if (pod) {
       linkPair(pod,partById.get('bezel_ssd1306_030_029_004'),'Protective bezel','30° display cradle');
@@ -604,6 +650,10 @@ const DeckCatalog = (() => {
       }
       const blank = partById.get('plate_blank_044_034_008');
       if (model.blank && blank) (blank.links ??= []).unshift([model.name + ' · Blank plate',href + '&panel=blank']);
+      if (model.withL9110S) {
+        const driver = helperById.get('electronics_l9110s');
+        (driver.links ??= []).unshift([model.name+' · L9110S layout',href+'&driver=l9110s']);
+      }
     }
     return {
       parts:{...library('parts', 'Part', components, ['model']), partReplacements},
@@ -701,6 +751,9 @@ const DeckCatalog = (() => {
 
   // The catalog refers to an assembly ID. The generated list supplies
   // its published build-guide filename in both the static and live views.
+  function modelOptions(params) {
+    return ['panel','lidar','driver'].filter(key=>params.has(key)).map(key=>key+'='+params.get(key)).join('&');
+  }
   function resourcePath(entries,target) {
     return target.replace(/^guide:([^#]+)/,(_,id)=>{
       const guide = entries[id]?.guide;
@@ -749,5 +802,5 @@ const DeckCatalog = (() => {
     item.spec = model.instances.length+' component'+(model.instances.length===1?'':'s');
     return item;
   }
-  return {create, read, unpack, previewKey, resourcePath, personalModel, validatePersonalModel, firstComponent};
+  return {create, read, unpack, previewKey, resourcePath, modelOptions, personalModel, validatePersonalModel, firstComponent};
 })();

@@ -7975,6 +7975,26 @@ const helperCatalog = {
       "key": "34d4d5465f0341c83093f3a7"
     }
   },
+  "electronics_18650_cell": {
+    "name": "18650 Battery Cell",
+    "facet": "power",
+    "facetName": "Power",
+    "source": "https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems/",
+    "credit": "Deck2000 \u00b7 Original model of the nominal 18650 form factor",
+    "license": "Mesh notes",
+    "changes": "Illustrative sleeve, contacts and insulator. Check the actual dimensions and clearances of a complete protected battery assembly.",
+    "spec": "\u00d818 \u00d7 65 mm \u00b7 nominal",
+    "description": "One cylindrical cell for layout and mass planning. The measurement covers one sample only. Holder, shield and protection hardware are separate.",
+    "previewRotation": [
+      0,
+      -16,
+      -24
+    ],
+    "obj": {
+      "src": "components/mesh-power.js",
+      "key": "3b34daa8f0250d29b8e7603f"
+    }
+  },
   "electronics_3s_18650_holder": {
     "name": "12V Battery Holder Case Box for 3X 18650",
     "facet": "power",
@@ -8147,6 +8167,50 @@ const helperCatalog = {
     "obj": {
       "src": "components/mesh-boards.js",
       "key": "1cf380dfad8b5e4f1a305879"
+    }
+  },
+  "electronics_ams1117": {
+    "name": "AMS1117 \u00b7 Fixed linear voltage regulator",
+    "facet": "power",
+    "facetName": "Power",
+    "spec": "Approx. 8.6 \u00d7 12.3 mm PCB \u00b7 2.54 mm pitch",
+    "description": "A miniature three-pin low-dropout (LDO) regulator. Each board has one fixed output. The example marked 33 supplies 3.3 V. With the LED and capacitors facing you and pins down, read VIN, OUT, GND from left to right. The order reverses on the chip side. Check the actual markings before use.",
+    "previewRotation": [
+      32,
+      8,
+      7
+    ],
+    "source": "https://openelab.com/products/voltage-regulator-module",
+    "credit": "Deck2000 \u00b7 Original two-sided geometry based on the supplied photo. OpenELAB lists the fixed versions.",
+    "license": "Mesh notes",
+    "changes": "Estimated outline, component positions, right-angle header and solder heights. Check the actual board and pin spacing before designing a mount.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -0.9475,
+      "holes": [],
+      "pitch": 2.54,
+      "pinHoleDiameter": 1.04,
+      "pins": [
+        {
+          "name": "VIN",
+          "x": -2.54,
+          "y": -1.485
+        },
+        {
+          "name": "OUT",
+          "x": 0.0,
+          "y": -1.485
+        },
+        {
+          "name": "GND",
+          "x": 2.54,
+          "y": -1.485
+        }
+      ]
+    },
+    "obj": {
+      "src": "components/mesh-power.js",
+      "key": "beb1950403fe835725ad10af"
     }
   },
   "electronics_arduino_nano_v3": {
@@ -8520,57 +8584,57 @@ const helperCatalog = {
   "electronics_bmp180_gy68": {
     "name": "BMP180 \u00b7 GY-68 barometric pressure sensor",
     "facetName": "Sensors",
-    "spec": "13.5 \u00d7 15 \u00d7 2.6 mm \u00b7 I\u00b2C \u00b7 300\u20131100 hPa",
-    "description": "Measures atmospheric pressure and temperature. Leave the small vent in the metal cap open to the surrounding air. Keep it away from heat and direct airflow.",
+    "spec": "13.5 \u00d7 15.5 \u00d7 2.6 mm \u00b7 I\u00b2C \u00b7 300\u20131100 hPa",
+    "description": "This five-pad GY-68 breakout measures atmospheric pressure and temperature. The two mounting holes are 3 mm in diameter. Keep the pressure vent in the metal cap clear of obstructions and direct airflow.",
     "previewRotation": [
       -10,
       0,
       0
     ],
     "source": "https://www.addicore.com/products/bmp180-digital-barometric-pressure-temperature-altitude-sensor",
-    "credit": "Deck2000 \u00b7 Original geometry based on a GY-68 reference photo and Addicore BMP180 dimensions",
+    "credit": "Deck2000 \u00b7 Original geometry from the supplied GY-68 photos and dimensions. Addicore five-pad BMP180 electrical reference.",
     "license": "Mesh notes",
-    "changes": "Loose header omitted. Mounting hole size and spacing, pin bores, board thickness and component locations are estimates. Check fit on your board.",
+    "changes": "Loose five-pin header omitted. The 9 mm mounting hole spacing, pad positions, pin bores and component heights are estimates. Check fit on your board.",
     "placement": {
       "kind": "pcb",
       "bottom": -1.279,
-      "diameter": 3.4,
+      "diameter": 3,
       "fastener": "unthreaded",
       "holes": [
         [
           -4.5,
-          -5
+          -5.25
         ],
         [
           4.5,
-          -5
+          -5.25
         ]
       ],
       "pins": [
         {
           "name": "VCC",
           "x": -5.08,
-          "y": 5.86
+          "y": 6.11
         },
         {
           "name": "GND",
           "x": -2.54,
-          "y": 5.86
+          "y": 6.11
         },
         {
           "name": "SCL",
           "x": 0.0,
-          "y": 5.86
+          "y": 6.11
         },
         {
           "name": "SDA",
           "x": 2.54,
-          "y": 5.86
+          "y": 6.11
         },
         {
           "name": "3.3",
           "x": 5.08,
-          "y": 5.86
+          "y": 6.11
         }
       ],
       "pitch": 2.54,
@@ -8578,7 +8642,7 @@ const helperCatalog = {
     },
     "obj": {
       "src": "components/mesh-boards.js",
-      "key": "9d70c0b713fc9d7c16ad7933"
+      "key": "3ae727c8703ffbb8bb1d0ad8"
     }
   },
   "electronics_d1_mini_esp8266_usb_c": {
@@ -14072,6 +14136,29 @@ const helperCatalog = {
     "detailObj": {
       "src": "components/mesh-threads.js",
       "key": "9515def6bb6b615634d59174"
+    }
+  },
+  "screw_standoff_m3_20": {
+    "name": "M3 standoff \u00b7 20 mm",
+    "facet": "screw",
+    "facetName": "Screws & Nuts",
+    "spec": "20 mm hex body \u00b7 M3 \u00b7 25 mm overall as drawn",
+    "description": "Use the 20 mm body to space two mounting faces. The model follows the 8 mm standoff with an external M3 stud and a blind M3 thread at the opposite end.",
+    "source": "https://github.com/orbiter/Deck2000/blob/main/tools/threaded_hardware.py",
+    "credit": "Deck2000 \u00b7 Original procedural geometry",
+    "license": "Mesh notes",
+    "changes": "The 5.5 mm width across flats, 5 mm stud, 5 mm tapped depth and 0.5 mm pitch are illustrative. Check both ends and clearances on the actual hardware. The catalog OBJ shows an illustrative right-hand thread. Assemblies use a smooth fit envelope.",
+    "color": "#b78c50",
+    "placement": {
+      "kind": "manual"
+    },
+    "obj": {
+      "src": "components/mesh-hardware.js",
+      "key": "0d1f830012f0c2441c162dc2"
+    },
+    "detailObj": {
+      "src": "components/mesh-threads.js",
+      "key": "8d9b86bf08aa69ee53ff788a"
     }
   },
   "spring_od9_025": {

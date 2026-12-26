@@ -667,6 +667,24 @@ while True:
         ...(!h.pi && h.name!=='Pico 2' ? [['Arduino driver','https://github.com/adafruit/Adafruit-BMP085-Library']] : [])]
     })
   };
+  devices.electronics_ams1117 = {
+    name:'AMS1117', type:'Fixed LDO · I²C test via INA219',
+    summary:'Separate fixed-output versions supply 1.2, 1.5, 1.8, 2.5, 3.3 or 5 V. This linear regulator dissipates the voltage drop as heat. The test uses the 3.3 V board. LM1117 markings and available voltages differ by manufacturer.',
+    connect:h=>({
+      monitor:'electronics_ina219',
+      caution:'Use only a confirmed 3.3 V module rated for a 5 V input and this load. Power the controller independently. Never join OUT to the controller supply or GPIO. Keep both shunt terminals off ground.',
+      steps:[
+        'With pins down and the indicator LED at upper right, check VIN, OUT, GND from left to right. The order reverses on the regulator side. Check the actual chip, capacitor values and stability requirements. Stop if the version or ratings are unclear.',
+        'Connect the INA219 logic side to the controller. Leave both address jumpers open. '+h.bus+' Look for the monitor at 0x40. The regulator itself has no data interface.',
+        'With supplies off, connect OUT to VIN+ on the INA219 and VIN− to one lead of a 100 Ω resistor rated at least 0.5 W. Return the other lead to common ground. Connect the isolated test supply negative to GND and its positive to VIN on the AMS1117.',
+        'Power the controller and monitor first. Initialize the INA219 driver for a 0.1 Ω shunt at 0x40. Set the test supply to 5 V with a 60 mA current limit. Enable it and measure OUT relative to GND with a voltmeter. Expect about 3.3 V, with the INA219 reading about 33 mA and 0.11 W at the load.',
+        'If the output is wrong, the current limit trips or the board heats up, switch off the test supply first. Check pin orientation and the fitted version before reconnecting. The chip current rating alone does not establish a safe continuous load.'
+      ],
+      docs:[['Fixed regulator modules','https://openelab.com/products/voltage-regulator-module'],
+        ['UMW AMS1117 specifications','https://www.umw-ic.com/static/pdf/e17b734198d06409a6f962304ffa85b8.pdf'],
+        ['Adafruit INA219 wiring','https://learn.adafruit.com/adafruit-ina219-current-sensor-breakout/wiring']]
+    })
+  };
   devices.electronics_ina219 = {
     name:'INA219', type:'I²C · 0x40',
     summary:'Measures DC current, bus voltage and power in the positive supply lead. The Adafruit #904 has a 0.1 Ω shunt, a 0–26 V bus range and a maximum measurement range of ±3.2 A. Use 3.3 V for logic.',
@@ -1395,6 +1413,11 @@ void loop() {}`
   };
   const batteryDocs = ['Cell safety','https://www.cpsc.gov/Newsroom/News-Releases/2021/CPSC-Issues-Consumer-Safety-Warning-Serious-Injury-or-Death-Can-Occur-if-Lithium-Ion-Battery-Cells-Are-Separated-from-Battery-Packs-and-Used-to-Power-Devices'];
   const batterySafety = 'Use only a manufacturer-approved protected assembly. No loose, salvaged or damaged cells. Stop if the exact pack, protection, polarity, charge or discharge limits are unknown. Never charge unattended.';
+  devices.electronics_18650_cell = {
+    name:'18650 battery cell', type:'Layout only', isolation:batteryDocs,
+    summary:'Keep both terminals isolated. No controller connection or charging path is specified for this loose cell.',
+    connect:()=>unsupported('Do not wire a loose 18650 cell to this board. Use an approved protected assembly with a suitable regulated output.')
+  };
   devices.electronics_kcd1 = {
     name:'KCD1-101', type:'SPST · ON/OFF',
     summary:'Two-terminal, non-illuminated rocker that stays in position. Press I to close the contact or O to open it. Your controller can read the switch to enable a feature or request shutdown.',

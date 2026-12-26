@@ -110,6 +110,7 @@
 .add-part,.wire-entry { width:100%; font-size:13px; line-height:1.4; border-radius:4px; border-bottom:1px solid var(--line) }
 .add-part strong { margin-left:auto; font-size:19px; color:var(--secondary) }
 .add-part span { flex:1 }
+.add-part small { display:block; font-size:11px; color:var(--secondary) }
 #component-detail,#net:not(:empty),#link-detail:not(:empty) { padding:11px; border-radius:8px; background:var(--page); margin-block:12px; overflow-wrap:anywhere }
 #link-detail .btn { margin:2px 6px 6px 0 }
 #component-detail form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-block:10px }
@@ -139,3 +140,333 @@
   #board-hint { font-size:11px; padding:6px 8px }
   .bench-bar { gap:10px }
 }
+
+/* Live logic probes use the same colors on the board and the two traces. */
+.sim-buttons,.sim-line { display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+#bench .sim-buttons .btn { flex:1 0 auto; padding:6px; font-size:12px }
+#bench .sim-buttons .btn:disabled { opacity:.53; cursor:default }
+.sim-line { justify-content:space-between; font:12px/1.5 var(--mono) }
+.sim-line h3 { font-family:system-ui }
+.sim-scope { background:#17222d; color:#e7edf5; border-radius:10px; padding:10px 12px 6px; margin:10px 0 }
+.sim-scope .sim-line:first-child { margin-bottom:9px; color:#bfccd7 }
+.sim-scope svg { display:block; width:100%; margin:0 0 5px;
+  background:linear-gradient(to right,#ffffff1c 1px,transparent 1px) left / 12.5% 100%,
+    linear-gradient(#ffffff14 1px,transparent 1px) top / 100% 50% }
+.sim-scope path { fill:none; stroke:currentColor; stroke-width:2 }
+.sim-axis { color:#b9c9d6; font-size:11px }
+[data-signal="Probe"] { --signal:#ffc940 }
+[data-signal="High"] { --signal:#4af3ad }
+[data-signal="Low"] { --signal:#65c7ff }
+[data-signal="Floating"] { --signal:#ffad7d }
+.sim-scope [data-signal] { color:var(--signal,inherit) }
+.patch-wire[data-signal] path:nth-of-type(3n+1) { stroke:#17222d; stroke-width:9px }
+.patch-wire[data-signal] path:nth-of-type(3n+2) { stroke:var(--signal); stroke-width:5px }
+.patch-wire[data-signal="Floating"] path:nth-of-type(3n+2),.sim-scope [data-signal="Floating"] { stroke-dasharray:6 4 }
+.contact[data-signal] .terminal { fill:var(--signal); stroke:#17222d; stroke-width:2px; r:8px }
+#simulate .sim-fault { display:flex; gap:7px; align-items:center; margin:8px 0; cursor:pointer }
+#bench #sim-break { height:16px; width:16px; flex:none; margin:0; padding:0 }
+#simulate #sim-tip { margin:9px 0; font-size:12px }
+#simulate pre { margin:4px 0 12px; font:12px/1.6 var(--mono); overflow:auto;
+  padding:10px; max-height:190px; background:var(--stage); color:var(--ink); border-radius:8px }
+#simulate #sim-serial { min-height:66px; max-height:130px; white-space:pre-wrap }
+#simulate details { margin-bottom:10px }
+#simulate summary { cursor:pointer; font-size:13px; font-weight:600 }
+#bench .inspector .design-tabs .btn { flex:1 1 auto; padding:4px 2px }
+
+/* Live breadboard instruments */
+#try-breadboard { background:var(--yellow); color:#191c20; border-color:#efbf15 }
+#simulate .sim-scope button { background:none; color:inherit; font:inherit; text-align:left;
+  padding:0; max-width:76%; white-space:normal; overflow-wrap:anywhere; text-decoration:underline dotted; text-underline-offset:3px }
+#simulate .sim-scope svg { max-height:44px }
+.sim-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px }
+#sim-leads .btn[aria-pressed=true] { border-color:#d6a80b; box-shadow:inset 0 0 0 1px #d6a80b }
+#sim-readings:not(:empty) { margin-top:10px; padding:8px 10px; background:var(--stage); border-radius:8px }
+#sim-readings span,#sim-path,#sim-saved { overflow-wrap:anywhere }
+#sim-readings strong { font:600 12px var(--mono) }
+#simulate :is(#sim-path,#sim-saved) { font:11px/1.5 var(--mono); color:var(--secondary) }
+.sim-led:before { content:""; display:inline-block; vertical-align:middle; width:12px; height:12px; margin-right:6px; border-radius:50%; background:#713b37 }
+[data-lit=true] .sim-led:before { background:#ff593d; box-shadow:0 0 7px #ff543f }
+#sim-displays { display:flex; flex-wrap:wrap; gap:8px; justify-content:center }
+.sim-display { margin:10px 0 0; text-align:center; min-width:0; flex:1 }
+.sim-display figcaption { font:11px/1.5 var(--mono); overflow-wrap:anywhere }
+.sim-matrix,.sim-bulb { pointer-events:none; max-width:100% }
+.sim-matrix circle,.sim-bulb { fill:#502b30; stroke:#845353; stroke-width:.6px }
+.sim-matrix circle[data-lit=true],.sim-bulb[data-lit=true] { fill:#ff5337; stroke:#ffb780 }
+.sim-bulb[data-lit=true] { filter:drop-shadow(0 0 6px #ff543f) }
+[data-signal="Analog"] { --signal:#ccabff }
+[data-signal="Unknown"] { --signal:#b9c9d6 }
+.contact[data-probed] .terminal { stroke:#ffce00; stroke-width:3px }
+.patch-wire[data-probed] path:nth-of-type(3n+1) { stroke:#ffce00 }
+#sim-history { margin:8px 0 }
+#sim-history .btn { width:100% }
+@media (max-width:1050px) {
+  #gallery[data-kind=circuits] .tools { grid-template-columns:minmax(0,1fr) }
+  #gallery[data-kind=circuits] .filters { grid-area:auto }
+}
+
+/* Virtual controller instruments */
+#sim-coverage { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 9px; font-size:12px; line-height:1.45 }
+#sim-coverage dt { color:var(--secondary) }
+#sim-coverage dd { margin:0; overflow-wrap:anywhere }
+.sim-instrument { margin-top:10px; padding:10px; background:var(--stage); border-radius:10px }
+.sim-instrument .sim-caption { margin:10px 0 5px; font-size:11px; color:var(--secondary) }
+#simulate .sim-instrument p { font:11px/1.5 var(--mono); margin:7px 0 0 }
+#sim-servos { display:grid; gap:4px; min-width:0 }
+#sim-servos .sim-channel { display:flex; justify-content:space-between; gap:4px; padding:5px 7px 7px;
+  min-width:0; position:relative; font-size:12px; background:var(--surface); color:var(--ink);
+  text-align:left; overflow-wrap:anywhere; white-space:normal; border-radius:5px; overflow:hidden }
+#sim-servos strong { flex:none; font:600 11px/1.5 var(--mono) }
+.sim-channel::after { content:""; position:absolute; left:0; bottom:0; height:3px; width:var(--pulse,0%); background:#19a889 }
+#sim-servos .sim-channel[aria-pressed=true] { box-shadow:inset 0 0 0 2px #dcae18 }
+.sim-gauge { pointer-events:none }
+#sim-imu label { display:grid; grid-template-columns:12px minmax(0,1fr) 40px; align-items:center;
+  gap:7px; margin:4px 0; font:12px var(--mono) }
+#bench #sim-imu input { height:26px; padding:0; margin:0; min-width:0; width:100%; accent-color:#19a889 }
+#sim-imu output { text-align:right }
+#sim-bus { font:600 12px/1.5 var(--mono); overflow-wrap:anywhere }
+#sim-duo-status { padding:10px 12px; background:#17222d; color:#d5e4f0; border-radius:9px;
+  font:11px/1.6 var(--mono); overflow-wrap:anywhere }
+#sim-duo-status b { color:#85edc5; font-size:13px }
+#sim-attitude { display:flex; gap:9px; align-items:center; margin-top:7px; padding-top:7px; border-top:1px solid #40505e }
+#sim-attitude svg { flex:none; width:58px; height:58px }
+#sim-attitude-value { white-space:pre-line }
+#sim-imu-progress { display:block; width:100%; height:7px; margin:6px 0; accent-color:#19a889 }
+#sim-reason:not(:empty) { margin-top:5px; font-weight:600; color:#ffb584 }
+#sim-duo-input label { display:grid; grid-template-columns:58px minmax(0,1fr) 59px; align-items:center;
+  gap:5px; margin:4px 0; font-size:12px }
+#bench #sim-duo-input input { width:100%; min-width:0; margin:0; padding:0; height:26px; accent-color:#19a889 }
+#sim-duo-input output { font:12px var(--mono); text-align:right }
+
+/* Fixed-hip DUO fixture. Wiring stays mounted with its existing viewport. */
+.board-pane { position:relative }
+#leg-stage:not([hidden]) { position:absolute; inset:0; z-index:2; display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto; background:var(--surface); color:var(--ink);
+  container-type:inline-size }
+.leg-toolbar,.leg-summary { display:flex; flex-wrap:wrap; align-items:center; gap:6px; justify-content:space-between }
+.leg-toolbar { padding:9px 12px; border-bottom:1px solid var(--line) }
+.leg-toolbar strong { font-size:14px; margin-right:auto }
+#leg-scene { min-height:0; position:relative; overflow:hidden; background:radial-gradient(var(--border) 1px,transparent 1.3px) center / 20px 20px var(--stage) }
+#leg-scene canvas,#leg-projection { position:absolute; inset:0; width:100%; height:100% }
+#leg-scene canvas { touch-action:none; cursor:grab }
+#leg-scene canvas:active { cursor:grabbing }
+#leg-metrics,#robot-metrics,#leg-caption { position:absolute; z-index:1; pointer-events:none; font:12px/1.5 var(--mono);
+  color:var(--secondary); border-radius:9px; background:var(--overlay) }
+#leg-metrics,#robot-metrics { top:12px; left:12px; display:grid; gap:9px; padding:10px 12px; border:1px solid var(--line) }
+#leg-metrics b,#robot-metrics b { display:block; font-size:15px; color:var(--ink) }
+#leg-caption { right:10px; bottom:10px; padding:3px 7px }
+#leg-telemetry { background:#17222d; color:#d5e4f0; padding:10px 16px; font:12px/1.5 var(--mono) }
+#leg-state { color:#ffda69 }
+.leg-instruments { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:7px; align-items:center }
+.leg-instruments table { border-collapse:collapse; font:inherit; width:100% }
+.leg-instruments :is(th,td) { text-align:right; padding:2px 0 }
+.leg-instruments :is(th,td):first-child { text-align:left }
+.leg-instruments :is(th,td):nth-child(2),.leg-chart b { color:#86caff }
+.leg-instruments :is(th,td):nth-child(3),.leg-chart strong { color:#85edc5 }
+#bench #leg-trace { display:inline; font:inherit; background:#253444; color:inherit; height:26px;
+  padding:0 4px; width:auto; border:1px solid #53697c; border-radius:5px }
+.leg-chart svg { display:block; width:100%; height:58px; fill:none; margin-top:5px; background:#11202c }
+#leg-target { stroke:#86caff; stroke-width:1.6; stroke-dasharray:4 2 }
+#leg-angle { stroke:#85edc5; stroke-width:1.6 }
+#bench #sim-rig input[type=checkbox] { width:16px; height:16px; margin:0; accent-color:#19a889 }
+#sim-leg-controls { padding:0 10px 1px; border-radius:9px; background:var(--stage) }
+#sim-leg-controls p { font-size:12px; margin:6px 0 10px }
+#sim-leg-controls .sim-pair { padding-top:7px }
+#sim-leg-controls .sim-pair label { font-size:12px; min-width:0; margin-bottom:3px }
+#bench #sim-leg-controls input[type=number] { width:100%; min-width:0; height:32px; font:13px var(--mono);
+  border:1px solid var(--border); border-radius:6px; color:var(--ink); background:var(--surface); padding:4px 6px }
+#sim-leg-defaults { margin-top:10px }
+#simulate #sim-leg-error { color:var(--ink); font-weight:600 }
+@container (max-width:620px) {
+  .leg-instruments { grid-template-columns:1fr; gap:4px; margin-top:3px }
+  #leg-telemetry { padding:6px 10px; font-size:11px }
+  .leg-chart svg { height:32px; margin-top:2px }
+  .leg-toolbar { padding:6px; gap:5px }
+  #bench .leg-toolbar .btn { padding:4px 6px; font-size:11px; min-height:29px }
+  .leg-toolbar strong { font-size:12px }
+  #leg-metrics,#robot-metrics { left:3px; top:3px; gap:3px; padding:4px; font-size:10px }
+  #leg-metrics b,#robot-metrics b { font-size:11px }
+  #leg-caption { font-size:10px; bottom:2px; right:3px }
+}
+@media (max-width:900px) {
+  .board-pane:has(#leg-stage:not([hidden])) { height:clamp(525px,72dvh,740px) }
+}
+#sim-rig .sim-fault:has(:checked) { color:var(--ink) }
+#sim-world { margin-top:10px }
+#sim-world #sim-export-trace { width:100% }
+#sim-raw { font:12px/1.6 var(--mono); overflow-wrap:anywhere; margin-top:5px }
+#robot-push { position:absolute; z-index:1; top:10px; right:10px; background:var(--yellow);
+  color:#17222d; font:700 14px var(--mono); padding:7px 10px; border-radius:8px; pointer-events:none }
+#leg-stage[data-mode=robot] .leg-chart svg { height:96px }
+#leg-stage[data-mode=robot] .leg-instruments :is(th,td) { padding:1px 0 }
+#leg-stage[data-mode=robot] #robot-metrics { gap:5px }
+@container (max-width:620px) {
+  #leg-stage[data-mode=robot] .leg-chart svg { height:32px }
+  #leg-stage[data-mode=robot] .leg-instruments :is(th,td) { padding:0; line-height:1.35 }
+  #leg-stage[data-mode=robot] #robot-metrics { gap:2px }
+}
+@media (max-width:900px) {
+  .board-pane:has(#leg-stage[data-mode=robot]:not([hidden])) { height:clamp(590px,77dvh,780px) }
+}
+
+#sim-file-label { margin:9px 0; overflow-wrap:anywhere }
+#simulate #sim-assignment { margin:7px 0; font-size:12px }
+#sim-files label { min-width:0 }
+
+/* The metal backing is continuous only within one five-hole strip. */
+#show-clips[aria-pressed=true] { background:var(--yellow); color:#17222d }
+#circuit-board[data-clips] .metal-clip { fill:#dec078; stroke:#ad853a; stroke-width:1 }
+#circuit-board .contact[data-hover] .terminal { fill:#ffda50; stroke:#865800; stroke-width:2 }
+#circuit-board [data-drop=blocked] { opacity:.58; filter:drop-shadow(0 0 5px #d83a38) }
+#circuit-board [data-drop=ready] { filter:drop-shadow(0 0 4px #0eab91) }
+#component-detail form p { grid-column:1/-1; margin:0 }
+#component-detail summary { cursor:pointer; padding:8px 0 }
+
+#sim-assembly { margin-top:10px }
+#sim-assembly label { min-width:0; margin:7px 0 }
+#sim-assembly select,#sim-assembly input[type=number] { width:100%; min-width:0; box-sizing:border-box }
+#sim-assembly p,#sim-inputs p { font-size:12px; line-height:1.45 }
+#sim-model-error { font-weight:600 }
+#sim-model-scene { height:235px; margin:6px 0; touch-action:none; cursor:grab; overflow:hidden }
+#sim-model-scene canvas,#sim-model-scene svg { width:100%; height:100%; display:block }
+#sim-joint-values,#sim-bindings,#sim-inputs { overflow-wrap:anywhere }
+#sim-joint-values { max-height:138px; overflow:auto }
+#sim-inputs fieldset { border:0; padding:0; margin:10px 0; min-width:0 }
+#sim-inputs legend { font:600 12px/1.5 var(--mono) }
+#sim-inputs label { display:grid; grid-template-columns:16px 1fr 36px; align-items:center; gap:5px }
+#sim-inputs input { margin:0; width:100% }
+.sim-vector { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+
+/* SG90 shaft scope and per-instance calibration */
+#sim-shaft { margin-top:12px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+#sim-shaft svg { display:block; width:100%; margin-top:6px; background:var(--surface); border-radius:5px }
+#sim-shaft .sim-caption { margin:2px 0 8px }
+#sim-shaft .sim-actual { color:#087b68 }
+[data-theme=dark] #sim-shaft .sim-actual { color:#70e2bf }
+#sim-shaft .sim-target { color:var(--secondary) }
+#sim-shaft .sim-target::before,#sim-shaft .sim-actual::before { content:""; display:inline-block;
+  width:12px; margin-right:4px; vertical-align:middle; border-top:2px solid currentColor }
+#sim-shaft .sim-target::before { border-top-style:dashed }
+#sim-drive-state[data-warning=true] { border-bottom:3px solid #dcae18 }
+#sim-drive-values .sim-line { padding:2px 0; gap:3px }
+#sim-drive-values span { color:var(--secondary) }
+#sim-calibration { margin-top:10px }
+#sim-drive-fields fieldset { border:0; margin:11px 0; padding:0; min-width:0 }
+#sim-drive-fields legend { font-weight:600; padding:0 }
+#sim-drive-fields label { min-width:0; font-size:12px }
+#sim-drive-fields input { display:block; width:100%; min-width:0; box-sizing:border-box; font:13px var(--mono) }
+
+/* Environment controls in both the editor and Code Studio */
+#sim-world-state { font-size:11px; color:var(--secondary) }
+#sim-world-map { display:block; width:100%; margin-top:7px; background:#142333;
+  border-radius:8px; touch-action:none; cursor:crosshair; user-select:none }
+#sim-world-target { cursor:grab }
+.sim-world-sensor { display:grid; gap:3px; padding:9px 0; overflow-wrap:anywhere; font:12px/1.35 var(--mono);
+  border-bottom:1px solid var(--border) }
+.sim-world-sensor strong { font-size:14px }
+.sim-world-sensor small,.sim-world-sensor span { color:var(--secondary) }
+#sim-world-readings label { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:8px }
+#bench #sim-world-readings select { min-width:0; height:30px }
+#sim-world-controls .sim-world-slider { display:grid; grid-template-columns:minmax(0,1fr) auto;
+  font-size:12px; margin:9px 0; gap:1px 5px }
+.sim-world-slider output { font:600 12px var(--mono); color:var(--ink) }
+#bench #sim-world-controls input { grid-column:1/-1; width:100%; height:18px; padding:0; margin:0; accent-color:#129883 }
+#sim-world-controls details { margin-top:12px }
+#sim-world-actions .btn { font-size:12px }
+
+/* Brushed motors, measured bridge outputs and chassis motion */
+#sim-dc-channels { display:grid; gap:5px; margin:9px 0 }
+#sim-dc .dc-channel { display:grid; align-items:center; grid-template-columns:38px minmax(0,1fr) auto;
+  border:1px solid var(--border); border-radius:8px; padding:6px; gap:7px; color:var(--ink);
+  text-align:left; background:var(--surface); font:12px/1.45 var(--mono); cursor:pointer }
+.dc-channel[aria-pressed=true] { box-shadow:inset 0 0 0 2px #129883 }
+#sim-dc .dc-channel[data-jam=true] { box-shadow:inset 0 0 0 2px #db861d }
+.dc-channel span { display:grid; overflow-wrap:anywhere }
+.dc-channel span:last-child { text-align:right }
+.dc-channel small { font-size:11px; color:var(--secondary) }
+.dc-channel svg { width:38px; height:38px }
+#sim-dc-map { width:100%; background:#142333; border-radius:8px }
+#sim-dc .sim-scope svg { max-height:130px }
+#sim-dc-rpm-key { color:#5ee6c4 }
+#sim-dc-ma-key { color:#ffca55 }
+#sim-dc-values span,#sim-dc-state { color:var(--secondary) }
+#sim-dc-settings { margin-top:9px }
+#sim-dc-settings label,#sim-dc label { min-width:0; font-size:12px }
+#sim-dc-settings .sim-pair input { display:block; font:13px var(--mono); width:100%; min-width:0; box-sizing:border-box }
+#sim-dc-surface { width:100%; accent-color:#129883 }
+#sim-dc-error { color:var(--danger,#bf5343) }
+#sim-dc-steer [aria-pressed=true] { box-shadow:inset 0 0 0 2px #129883 }
+
+/* Virtual instruments share the inspector in the editor and Code Studio. */
+#sim-displays .sim-output,#sim-displays .sim-transfers { flex:1 0 100%; min-width:0; max-width:100% }
+.sim-output { padding:10px; background:var(--stage); border-radius:10px; overflow-wrap:anywhere; box-sizing:border-box }
+.sim-output .sim-face { display:block; margin:9px auto 4px; background:#101a24; width:100%; max-width:260px; border-radius:5px }
+.sim-output canvas.sim-face { image-rendering:pixelated; height:auto }
+.sim-output output { display:block; text-align:left; font:600 13px/1.5 var(--mono); margin:9px 0 }
+#simulate .sim-output p { font:11px/1.5 var(--mono); white-space:pre-wrap; margin:5px 0 }
+.sim-output .sim-pair,.sim-output label { margin:6px 0; text-align:left }
+#simulate .sim-output label { display:block; min-width:0; font-size:12px }
+#simulate .sim-output input { display:block; width:100%; min-width:0; box-sizing:border-box; font:13px var(--mono) }
+#simulate .sim-output label.sim-fault { display:flex }
+#simulate .sim-output input[type="checkbox"] { width:16px; height:16px; margin:0; order:-1 }
+.sim-output .btn { width:100% }
+.sim-transfers { margin:8px 0 0 }
+#simulate .sim-transfers pre { white-space:pre-wrap; max-height:190px; overflow:auto }
+
+/* Virtual supply instrument shared by the simulator and Code Studio. */
+#simulate #sim-power { margin:10px 0; padding:9px 10px; background:var(--stage); border-radius:9px; min-width:0 }
+#sim-power-total { margin-left:5px; font:600 12px/1.5 var(--mono); overflow-wrap:anywhere }
+#sim-power[open] summary { margin-bottom:8px }
+#sim-power .sim-line { font-size:12px; line-height:1.75 }
+#sim-power .sim-line span,.power-load small { color:var(--secondary) }
+.power-plot { margin:7px 0 10px; padding:7px; color:#c6d6e0; background:#17222d; border-radius:8px; font:11px/1.4 var(--mono) }
+.power-plot svg { display:block; width:100%; margin-top:5px; background:linear-gradient(to right,#ffffff14 1px,transparent 1px) left / 16.6667% 100% }
+#simulate #sim-power label { display:grid; gap:4px; min-width:0; margin:7px 0; font-size:12px }
+#simulate #sim-power :is(input,select) { width:100%; min-width:0; box-sizing:border-box; font-size:12px }
+#simulate #sim-power label.sim-fault { display:flex; align-items:center; gap:6px }
+#simulate #sim-power input[type=checkbox] { width:16px; height:16px; margin:0; order:-1 }
+.power-load { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:5px; border-top:1px solid var(--border); padding:7px 0; font:12px/1.45 var(--mono); overflow-wrap:anywhere }
+.power-load div:last-child { text-align:right }
+.power-gauge { height:6px; margin:5px 0; overflow:hidden; background:var(--border); border-radius:4px }
+.power-gauge div { height:100%; background:#148f82 }
+.power-gauge[data-over=true] div { background:#e08b29 }
+.power-load small { display:block; font-size:11px }
+#simulate #sim-power p { font-size:12px; line-height:1.45; margin:6px 0; overflow-wrap:anywhere }
+#sim-power p:empty { display:none }
+#sim-power .power-foot { color:var(--secondary) }
+#simulate #sim-power-warning,#sim-power .power-error,#sim-power .power-partial { border-left:3px solid #e08b29; padding:6px 9px; font-weight:600; overflow-wrap:anywhere }
+#sim-power-body details { margin-top:10px; padding-top:9px; border-top:1px solid var(--border) }
+
+.mobile-stats,.mobile-feet { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; font-size:11px; margin-top:7px }
+.mobile-feet { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.mobile-stats div,.mobile-feet div { padding:6px; border:1px solid var(--border); border-radius:6px; overflow-wrap:anywhere }
+.mobile-feet .loaded { border-left:4px solid #149b91; padding-left:3px }
+#sim-mobile strong { display:block; font:600 12px/1.5 var(--mono) }
+#sim-mobile span { color:var(--secondary) }
+#sim-mobile details { margin-top:9px }
+#simulate #sim-mobile label { display:flex; align-items:center; justify-content:space-between; margin:9px 0; gap:5px; font-size:12px }
+#simulate #sim-mobile input[type=number] { width:80px }
+#simulate #sim-mobile input[type=checkbox] { width:16px; height:16px; margin:0 }
+#sim-mobile p:empty,.mobile-stats:empty { display:none }
+.mobile-warning { border-left:3px solid #e08b29; padding:6px 9px; font-weight:600 }
+
+#simulate #sim-study { margin:10px 0; min-width:0; font-size:12px; overflow-wrap:anywhere }
+#sim-study summary { cursor:pointer }
+#sim-study details { border-top:1px solid var(--border); margin:9px 0; padding-top:8px }
+#sim-study details summary { font-size:12px }
+#simulate #sim-study label { display:grid; min-width:0; gap:4px; font-size:12px; margin:8px 0 }
+#simulate #sim-study :is(input,textarea,select,progress) { box-sizing:border-box; width:100%; min-width:0; max-width:100%; font-size:12px }
+#simulate #sim-study textarea,#sim-study pre { white-space:pre; overflow:auto; max-height:220px; resize:vertical; font:11px/1.5 var(--mono); background:var(--stage); color:inherit; border:1px solid var(--border); padding:6px; border-radius:6px }
+#sim-study progress { margin-top:10px; accent-color:#149b91 }
+#sim-study .btn { margin-top:6px }
+#simulate #sim-study p { font:12px/1.45 system-ui; margin:6px 0 }
+#sim-study .study-help,#sim-study .study-axis p { color:var(--secondary) }
+#sim-study p:empty { display:none }
+#sim-study .study-pair,#sim-study .study-range { display:grid; gap:7px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+#sim-study .study-range { grid-template-columns:repeat(3,minmax(0,1fr)) }
+#sim-study .study-axis { padding:0 9px; border:1px solid var(--border); border-radius:8px; margin:8px 0 }
+#sim-study .study-message[data-error=true],#sim-study .study-note { border-left:3px solid #df933a; padding-left:8px }
+#sim-study .study-pick { display:block; font:600 12px/1.6 var(--mono); padding:5px 8px; border-left:3px solid #149b91 }
+#study-result svg { width:100%; display:block; background:#142334; border-radius:7px 7px 0 0 }
+#sim-study .study-legend { background:#142334; border-radius:0 0 7px 7px; display:flex; flex-wrap:wrap; justify-content:space-evenly; padding:5px; font:11px var(--mono); color:#acb8cc }
+#sim-study .study-legend span:nth-child(2) { color:#53dfcb }
+#sim-study .study-legend span:nth-child(3) { color:#ffcb67 }

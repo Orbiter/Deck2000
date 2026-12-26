@@ -47,14 +47,26 @@ tile to create a design. Each copy gets a new file, even if you keep its name.
   **Save to My Designs** copies the current draft, including edits and the
   selected build variant. Open a personal preview to inspect the assembly
   and parts list. Use **Edit model** to change it.
+  In a RAT-01, Travel, Sprint or Mini 3D view, choose **Motor driver**
+  → **L9110S** to try the larger board. Mini uses one per axle. The
+  [fit checks](docs/models/rat-01-modular-robot-rover-build-guide.html#l9110s)
+  cover mechanical placement. The published circuits and programs still
+  use the DRV8833. Keep the alternate build disconnected until the motor
+  currents, logic levels and harness have been verified.
 - **Circuits** (`user_circuits.html`) starts with an MB-102 breadboard,
   a published wiring or robot circuit, or a saved circuit. Search the
-  Electronics library, add parts and drag them into place. Select two
-  contacts on the drawing or by name in **Connections**. Select a wire
-  to change its color, remove it or route it through a free clip. Use
-  **Checks** to inspect nets and warnings. The editor displays logical
-  terminals and checks connectivity. It cannot verify physical fit,
-  establish electrical safety or simulate a running device.
+  library or select **Breadboard parts** to see components with insertion
+  positions. Adding a part seats it in free sockets when it fits. Drag it or
+  enter its first socket in **Parts**. **Show clips** reveals the two banks of
+  vertical five-hole strips. Select two contacts on the drawing or by name in
+  **Connections**. Selecting a mounted pin uses a free socket on its clip.
+  Jumpers stay put when you move or lift a component. External equipment
+  connects by leads or cables. Select a wire to change its color, remove it
+  or route it through a spare clip. **Checks** lists nets and warnings.
+  **Simulate** runs the supported breadboard, Nano and Pico 2 tests below.
+  Try **Blink an LED** and move the LED away from the resistor's strip, then
+  undo the move. Placement assumes suitable headers and approximate outlines.
+  The editor cannot establish mechanical fit or electrical safety.
 
 Changes save automatically in the [local file workspace](#local-file-workspace)
 under `/user_models/` and `/user_circuits/`. These files stay in the
@@ -72,6 +84,440 @@ and `playwright-core` installed to exercise offline editing and storage in
 an isolated profile. See [Circuit editing](CIRCUITS.md#personal-circuit-editing)
 for the document format.
 
+### Try the breadboard simulator
+
+Open [My Designs → Circuits](docs/user_circuits.html). In **Try a simulation…**
+choose **Blink an LED**, then **Create copy**. Open **Simulate** and **Run**.
+The Nano drives D9 high and low once a second. Watch the LED on the canvas
+and click C5 to measure its voltage. Select the resistor in **Parts** and
+change its value from 1,000 to 2,000 Ω. Run again and compare the estimated
+current. Breaking the D9 lead in the test leaves the saved wiring intact.
+
+Choose **Light an 8×8 matrix** or **Chain two matrices** to watch the
+MAX7219 setup sequence in slow motion. Both versions use the controller's
+data, clock and load signals. Check the broken clock option and run again.
+
+To try your own circuit, start with **Add a circuit** and a blank breadboard.
+Switch to **Simulate** and run. The virtual test lead starts on A1 with
+the return on A6. Click E1, then F1. Only E1 shares the driven clip.
+Change the lead to **Low** or **Release** to see a grounded or floating input.
+Choose other holes in the two selectors to move the leads. Use **Connections**
+to wire the board. In **Parts**, choose **Supporting parts** to add LEDs
+and resistors. Set each resistance before running. A DC source with an
+explicit voltage replaces the virtual leads.
+
+**Stop** and **Save run** keep one recording per circuit in the browser.
+Reopen the design and choose **Replay saved run** to repeat the inputs.
+Changing the circuit or program invalidates replay until the matching
+revision is restored. No simulation starts automatically.
+
+### Try the power monitor
+
+1. Open [My Designs → Circuits](docs/user_circuits.html), choose **Try a simulation…**
+   → **Pico 2 · RGB power budget** and select **Create copy**. Press **Run**.
+2. Watch **Power** for at least 2.1 seconds of simulation time. The program
+   brightens 64 pixels in five steps. The estimated panel draw rises from
+   64 to 301 mA and crosses the example's 200 mA budget. Choose **Controller USB**
+   to see the Pico's separate feed. The graph combines power in watts.
+3. **Stop** and choose the panel feed. In **Supply and load settings**, try a
+   different current budget or enter measured idle and full-white currents
+   **per pixel**. Tick **Measured reference currents** only for your own
+   measurements. **Apply settings** saves these inputs with your circuit.
+   Run again to compare the peak, energy and time over budget.
+4. Save and replay a run, or edit the generated program in Code Studio.
+   For a mechanical example open **DUO virtual bench**, select the servo
+   supply and compare the current when walking and after release.
+
+All executable examples use the [power monitor](CIRCUITS.md#electrical-power-consumption).
+An incomplete feed shows a subtotal. Enter missing loads before estimating
+runtime. Capacity and series resistance are optional scenarios. The simulator
+keeps ideal voltages even when a budget is exceeded or the estimated capacity
+runs out. **These estimates cannot establish hardware safety.**
+
+### Try the DUO virtual bench
+
+1. Open [My Designs → Circuits](docs/user_circuits.html), select **DUO
+   virtual bench** under **Try a simulation…** and choose **Create copy**.
+2. Select **Neutral** for gait scale and press **Run**. The unchanged
+   [duo.py](docs/models/robot-duo/duo.py) checks the IMU and takes 100
+   samples before enabling six PWM channels. Keep the inputs level and
+   still. Each channel should show 1,500 µs until the program releases it.
+3. Try one cycle at **25%**. When the status shows **Feedback**, move
+   **Roll** to 10°. Watch the last IMU sample and the GP8 and GP11 ankle
+   pulses. Select any servo to trace its input through the board. Try
+   **Pause**, **Step 10 ms** and **Level & still**.
+4. Under **Inject a DUO fault**, try **Open IMU SDA** and run again.
+   Startup fails before PWM turns on. Try **Missed deadline · 61 ms**
+   to see the program release all six active outputs. **Save run** and
+   **Replay saved run** preserve test settings and timed sensor changes.
+
+The [virtual bench](CIRCUITS.md#duo-virtual-bench) runs MicroPython offline.
+The instrument shows the supplied sensor input. Never rely on a successful
+run to establish hardware safety.
+
+### Try complete robot simulation
+
+1. In [My Designs → Circuits](docs/user_circuits.html), choose **Try a
+   simulation… → DUO virtual bench** and **Create copy**. In **Simulate**,
+   enable **Complete robot simulation** and press **Run**.
+2. Leave **Springs** and **Live IMU feedback** selected. The robot starts
+   on a stand and is released at 1.25 s. Watch the two foot forces and body
+   roll when a 0.18 N push acts at 2.30 s. Compare the body angle with the
+   mounted sensor reading. Select **L Roll** or **R Roll** in the trace.
+3. Use **Wiring** to see the six live inputs, then **Show robot** to return.
+   **Push left** and **Push right** add a short disturbance. Use **Pause**
+   and **Step 10 ms** to inspect the response.
+4. After the run, use **Download robot trace** to keep a time-aligned JSON
+   log. **Save run** keeps one replay in this circuit. For comparison, keep
+   the same push, select **Recorded · 1 cycle at 25%** and run again.
+   Try a 50 g deck load or reduce **Friction** to 0.08.
+5. To see a simulated fall, choose **Live IMU feedback**, **Free-standing**
+   and a **2 N** timed push with the other defaults. Observe shutdown and
+   the subsequent passive motion. To test a bus failure, select **Open SDA
+   at the timed push** under **Inject a DUO fault**.
+
+The [whole-robot model](CIRCUITS.md#complete-duo-robot-simulation) is
+exploratory. The masses, floor, supports and servo response still need
+hardware calibration. The examples describe virtual experiments only.
+
+### Try the mobile robots
+
+Open [My Designs → Circuits](docs/user_circuits.html), select a robot in
+**Try a simulation…**, choose **Create copy** and open **Simulate**.
+All six [robot circuits](CIRCUITS.md#mobile-robot-simulation) can now run.
+Use **Save run** to repeat an experiment. Stop before changing **Robot
+settings**. Changes belong to the personal circuit.
+
+| Example | What to try |
+| --- | --- |
+| **PIP · Hopping chick** | Press **Run** and watch cam lift, spring energy, flight height and forward travel. Check how much compression remains when the motor stops. Move the target to 100 mm before another run to test the range stop. In Code Studio change `NOD = 12` to `NOD = -12` and compare travel with the original scene. |
+| **STRIDE · 8 servos** | Press **Run**, let all four toes settle and send **4**. Watch the load shift between feet. Repeat with **Foot friction** set to zero and compare slip and forward travel. Disable **Walk on a level floor** for a supported test. |
+| **ESP32-S3 · RAT-01**, **Mini** and **Sprint** | Choose **drive-on** and follow the [steering experiment](#try-an-esp32-s3-simulation). Set the target to 185 mm away and 10 mm high with a wall at 1,350 mm. The beam sees the wall while the chassis hits the low target. Watch **Blocked** and wheel slip. |
+| **DUO virtual bench** | Use [the complete DUO simulation](CIRCUITS.md#complete-duo-robot-simulation) to compare supported and free-standing motion with sensor feedback. |
+
+The examples for PIP and the rovers use editable simulation programs.
+DUO and STRIDE use their supplied programs. Travel, loads, flight and
+stopping behavior are estimates. These virtual experiments cannot validate
+a physical build or establish safe operating limits.
+
+### Calibrate and optimize a simulation
+
+Open a copy in [My Designs → Circuits](docs/user_circuits.html). In
+**Simulate**, open **Calibration & optimization** below the run controls.
+The available settings and outputs depend on the circuit and mechanical mode.
+
+**Compare designs without measurements**
+
+1. Choose the **ESP32-S3** version of **RAT-01 Sprint** with its built-in
+   program. Select **drive-on**, press **Run** and **Stop** after about
+   half a second. Keep the path clear for this first comparison.
+2. Select **Minimize** and **Total energy (mWh)**. Require **At least**
+   25 mm of **Forward displacement**. Select **Program · Forward PWM
+   (8-bit)** and enter 0, 240 and 4 for **Low**, **High** and **Steps**.
+3. Press **Compare designs**. The simulator tests 0, 80, 160 and 240 plus
+   the current command. Zero fails the distance requirement. Inspect the
+   candidates and use **Apply estimate & replay** to try the selected
+   command. **Undo** restores the previous settings.
+4. For a second experiment, select **One parameter with uncertainty**.
+   Vary **Tire friction** over the range observed on your surfaces. Each
+   command has to meet the distance requirement across the sampled range.
+   The report ranks the remaining commands by their highest energy use.
+   Supply an absolute prediction error in mWh if you have established one
+   independently. Overlapping ranges make the result inconclusive.
+
+For example, at 500 ms with the default Sprint setup, PWM 80 used about
+0.1515 mWh and covered 38.6 mm. The original PWM 165 used about 0.2128 mWh
+and covered 78.3 mm. Both reached 25 mm. The result changes if the task
+also requires more distance in the same time. These are simulated values.
+
+**Fit a physical measurement**
+
+1. In **Pan and tilt · two SG90s**, run the same program and timed inputs
+   as your physical test. Stop after the last observation. Choose **Fit
+   to measurements → Add a physical trial**.
+2. Select **pan · shaft angle (°)**. Record the supply you observed, its
+   measured voltage, load, instrument and trial ID. Set an absolute
+   tolerance in degrees from repeat measurements before fitting. Paste
+   one pair per line with elapsed whole milliseconds from program start,
+   a comma and the observed angle. An optional first line is `ms,value`.
+3. Save a trial for **Fitting**. Reserve a separately recorded trial for
+   **Independent check**. Use its own run and conditions. Check trials
+   take no part in selecting the estimate.
+4. Choose **pan · Neutral (µs)** and a plausible range for the servo.
+   Press **Fit measurements**. Review the chart, individual errors and
+   independent checks. Several passing settings mean you may need another
+   measurement to distinguish them. Repeat under a different load before
+   relying on a prediction.
+
+Trials and the latest report stay in this browser with the personal
+circuit. Only **Apply estimate** changes simulator settings. It leaves
+parts, assigned source files and hardware untouched. See the
+[method and limits](CIRCUITS.md#physical-calibration-and-optimization)
+for the scoring rules and a synthetic regression example.
+
+### Try mechanical simulation
+
+1. In a **DUO virtual bench** copy, open **Simulate** and enable
+   **Mechanical simulation · one leg**. Choose the left or right leg and set gait
+   scale to **50%**. The hip is fixed. Keep the IMU level and press **Run**.
+2. After calibration, watch **Target** and **Angle** for the three joints.
+   Choose **Roll** in the trace and compare foot lift and floor force.
+   **Wiring** returns to the live circuit. **Show leg** restores the view.
+   In 3D you can drag, zoom and **Explode** the mechanism while it runs.
+3. Use **Save run** before changing a setting. Compare 25 g with 100 g of
+   ankle load, then switch off **Floor** and repeat. Watch what happens
+   during the 600 ms after the controller releases the servos.
+   **Replay saved run** restores the saved test conditions.
+4. Open **Load, servos & moving parts** to enter a weighed group mass,
+   set gravity and friction, or adjust servo response. These values apply to
+   this test. They leave the source assembly and hardware catalog unchanged.
+
+The [leg model](CIRCUITS.md#duo-mechanical-simulation) starts with
+estimates. It cannot yet predict real travel, loads or balance. In this
+fixed-hip test the IMU uses manual inputs. The [measurement checklist](concepts/circuits/simulation-roadmap.md#measurements-to-collect-starting-now)
+describes the data needed to check the estimates.
+
+### Run a circuit with a mechanical model
+
+1. In [My Designs → Circuits](docs/user_circuits.html), open **Try a simulation…**
+   and select **Sweep an SG90**, **Pico 2 · Sweep an SG90**, **Pan and tilt ·
+   two SG90s** or **Twin gripper · two SG90s**. Choose **Create copy**.
+   The last two include a mechanical model and its joint definitions.
+2. Select **Run** or **Step 10 ms**. Select a servo to compare its pulse,
+   target angle, simulated shaft angle and torque. The first step can show
+   a pulse before the motor starts. Drag the model to rotate it. **Explode** and
+   **Assemble** change only the preview.
+3. Open **Controller program** and choose **Copy generated program** to
+   save an editable file in the browser workspace. In `docs/ide.html`,
+   select the same circuit and open its program. For the Nano example,
+   replace `1250 + 500 * high` with `1250 + 250 * high` and run the draft.
+   The upper pulse changes from 1750 to 1500 µs. Save to use the edit
+   in My Circuits.
+4. For your own design, add a supported controller and devices, then
+   connect their signals and supplies. **Simulate** uses the actual
+   breadboard connections. The generated program follows rewiring.
+   A saved program keeps the pins and addresses you wrote.
+5. In **Components & mechanical model**, choose a catalog or personal
+   assembly and press **Load model**. Check any ambiguous assignments.
+   Use **Model assignments & joints** to choose a moving body, parent,
+   joint type, servo body, axis and travel. To include a camera or other
+   payload, enter the body's mass in grams and select **Measured** or
+   **Estimated**. **Apply joint and mass** saves this copy. Loading a model
+   again replaces the body settings and joints.
+
+### Compare servo loads
+
+1. Run **Sweep an SG90** and watch the dashed target and solid shaft traces.
+   Stop the simulation. Under **Servo settings & load**, enter a tip mass
+   of 50 g on a 30 mm arm and choose **Apply to servo**. Run again and
+   compare the rise time, overshoot, holding torque and tracking error.
+2. Try **Torque loss** or **Extra play** to explore wear. The settings apply
+   to one servo. **Use defaults** clears its adjustments. Changes are saved
+   with the personal circuit and are visible when you open it in the IDE.
+3. In **Pan and tilt**, change the camera mass. Both axes carry the camera.
+   In **Twin gripper**, adjust one drive and compare the mirrored jaws.
+   Check the mass subtotal for omitted loads. The tip mass is an additional
+   test load, so leave it at zero if the model already includes the payload.
+
+The [servo model](CIRCUITS.md#servo-dynamics) uses estimates at a fixed
+4.8 V. It does not predict jaw contact, gear life, heat or electrical
+safety. DUO, STRIDE and PIP use robot-specific floor models.
+
+### Try displays and communication devices
+
+Open [My Designs → Circuits](docs/user_circuits.html), choose **Try a simulation…**
+and select **Pico 2 · Light meter with LCD**. Choose **Create copy** and **Run**.
+
+1. Move **Illuminance** from 500 to 4500 lx. The program reads a BH1750 and
+   updates the second line of the Grove LCD. Inspect it on the board or in
+   the simulator panel. Open **I²C transactions** to compare reads at `0x23`
+   with writes at `0x3E`.
+2. Stop and save the run. Replay it to reproduce the change. To edit the
+   program choose **Controller program → Copy generated program**, open the
+   assigned file in Code Studio and replace `DECK2000` with your own text.
+3. Try another example on Nano V3, Pico 2, ESP32-S3-DevKitC-1 or Heltec V4.2.
+   The same instruments work in Code Studio.
+
+| Example | What to try |
+| --- | --- |
+| RGB panel 8×8 | Change `16, 0, 0` to `0, 60, 2` and follow the moving pixel. The preview brightens dim colors. |
+| ST7789 color bars | Change a color and compare the RGB565 image with the program. |
+| Four-digit clock | Watch the colon blink between the two pairs of digits. |
+| L76K satellite fix | Change the coordinates or clear **Position fix**. Press **Apply position** and wait for the next GGA sentence in the serial monitor. |
+| 433 MHz transmitter and receiver | Run each separately. Edit `0xD2A5` in the transmitter. Enter the decoded word on the receiver and press **Send test burst**. Compare the receiver program's output with the injected word. |
+| Stereo player commands | After 3.3 virtual seconds check the volume, requested track and command bytes. The monitor is silent. |
+
+The [device models and supported APIs](CIRCUITS.md#displays-and-communication-devices)
+cover 60 wiring examples and four light meters. The radio uses a virtual
+test peer. It sends nothing over the air. Simulation cannot verify the
+safety of a physical circuit.
+
+### Try an ESP32-S3 simulation
+
+In [My Designs → Circuits](docs/user_circuits.html), open **Try a simulation…**
+and select **ESP32-S3 · RAT-01 with twin LiDAR**. Choose **Create copy**.
+
+1. Press **Run** in **drive-off**. The serial monitor shows the ultrasonic
+   range and the front and rear laser readings. The external OLED draws a
+   bar for the echo distance. The motor rail stays disconnected.
+2. Stop, choose **drive-on** in the circuit state selector and run again.
+   Steer with **Left** and **Right**. Move the target into the beam to
+   test braking. Compare the Mini's four wheels with the Sprint's two.
+3. Choose **Controller program → Copy generated program**. In Code Studio
+   select this circuit's **drive-on** state and open its assigned `.ino`.
+   Change the echo threshold from `1450` to `7000` µs. With the original
+   target position the rover should now brake before moving. Both switch
+   states share the same program file.
+
+For a smaller test, choose **ESP32-S3-DevKitC-1 · OLED bar** or
+**Heltec V4.2 · OLED bar**. Inspect the GPIO numbers in **Simulation
+support** and compare the two `Wire.begin` calls. Each board has 40 executable wiring
+examples. The [ESP32-S3 adapter](CIRCUITS.md#esp32-s3-controllers) runs
+an Arduino API subset offline. Generated sketches are simulation exercises.
+They omit physical startup, protection and calibration requirements.
+
+### Try the DC motor and drivetrain simulations
+
+Open [My Designs → Circuits](docs/user_circuits.html), choose an example
+under **Try a simulation…**, select **Create copy** and press **Run**.
+
+- **Nano V3 · Sprint two-wheel stop** drives toward the yellow target.
+  Try **Left**, **Straight**, **Right** and **Brake**. These buttons send
+  characters to the sketch. Its ultrasonic check takes priority. Move the
+  target into the beam or out of sight and compare the last echo with
+  the braking command and the remaining travel.
+- **Pico 2 · Mini four-wheel stop** and **Pico 2 · RAT-01 two-wheel stop**
+  use the same test with MicroPython. Compare wheel speeds and stopping
+  distances. Try reducing **Live tire friction**, lifting the wheels or
+  jamming one shaft. Watch the 3D wheels, the path in **Environment** and
+  the slip reading. **Explode** is reversible.
+- **N20 encoder** runs a forward, coast, reverse and brake sequence.
+  Compare the count in the serial monitor with the simulated encoder
+  edges. In **N20 lead screw**, compare shaft turns with linear travel.
+  Choose a motor pair to try steering with unequal duty cycles.
+
+Select a motor to inspect speed, torque and estimated winding current.
+Stop before editing **Motor & wheel settings**. To build a drivetrain from
+individual motors, assign at least one wheel on each side and apply each
+assignment. The circuit stores the settings. **Save run** also records
+live inputs for replay. Use **Controller program** or Code Studio to edit
+the sketch or Python source.
+
+The Nano and Pico experiments use simplified circuits with RAT-01 geometry.
+The [ESP32-S3 examples](#try-an-esp32-s3-simulation) use the original
+assembly circuits. The [drivetrain model](CIRCUITS.md#dc-motors-and-drivetrains)
+uses estimates and ideal motor supplies. Its results cannot establish safe
+currents, stopping distances or hardware settings.
+
+### Try the sensor simulations
+
+In [My Designs → Circuits](docs/user_circuits.html), choose an example in
+**Try a simulation…**, select **Create copy** and open **Simulate**.
+Press **Run** and use **Environment** to change what the program senses.
+
+- **Pico 2 · Distance-controlled servo** starts with a target at 500 mm.
+  Drag the yellow target toward the sensor or move **Target distance** to
+  160 mm. The program commands the SG90 to turn when the VL53L0X reads
+  less than 300 mm. Move the target off the beam to return to center.
+- **Nano V3 · Sweep an ultrasonic sensor** turns the HC-SR04 with an SG90.
+  Compare **Aim** with the last echo. The shaft continues to turn between
+  measurements. Set **Back wall** to zero and move the target aside to
+  see the sketch time out.
+- **DUO · Obstacle stop** runs a separate MicroPython example. After
+  calibration, move the target close to the robot. Look for the measured
+  distance and six released PWM outputs in the log. Removing the target
+  also ends this program. The original **DUO virtual bench** keeps its gait.
+- **Pico 2 · Warm target motion** uses the PIR input. Enable **Warm target**
+  and adjust **Sideways sweep** to move it in and out of view.
+
+The menu also has individual Nano, Pico and ESP32-S3 examples for light, air
+temperature and pressure, magnetic field, shaft angle, rain, sound and
+vibration. Open **Controller program** to inspect the code. Edit the
+starting conditions while idle. **Save run** preserves timed changes for
+replay. After stopping, **Use as starting scene** makes the final settings
+the starting point for the next run.
+
+These [sensor models](CIRCUITS.md#sensors-and-environment) are simplified
+experiments. The RAT chassis can also stop against the target and wall
+when solid obstacles are enabled. The other sensor examples use the
+objects for sensing only. No example establishes a safe stopping distance.
+
+### Try the controller and device simulations
+
+In [My Designs → Circuits](docs/user_circuits.html), select an example in
+**Try a simulation…**, choose **Create copy** and press **Run**.
+
+- **STRIDE · 8 servos** runs the robot's [Nano sketch](docs/models/robot-stride/Stride/Stride.ino).
+  Send **1** for a small cycle, **4** for four cycles or **x** to center.
+  Select a servo to see its input, pulse interval and range. The default
+  trace compares Nano D9 with the rear-right knee. Check **Disconnect a
+  servo input** and run again. The selected input stays open while the
+  others continue receiving pulses. New copies include eight moving
+  joints and four ground contacts. For an older copy, load the STRIDE
+  model from **Components & mechanical model** if needed, then enable
+  **Walk on a level floor** under **Robot settings**.
+- **GY-521 gyroscope** runs the [Nano wiring example](docs/wiring/arduino-nano-v3-to-mpu6050-gyroscope-i2c.html).
+  Move the X, Y and Z sliders and compare the I²C read with the signed
+  rates in the serial monitor. **Still** returns all inputs to zero.
+  Try an open SDA or SCL line or set AD0 high in the fault selector.
+  Run again and look for the negative acknowledgement and the sketch's
+  `Check GY-521 at 0x68` message.
+
+**Simulation support** lists the selected program, runtime, device models
+and wiring status. Both examples run precompiled WebAssembly offline with
+modeled Arduino calls. Timing has not been validated against hardware.
+Faults affect only the test. Stop and save a run to replay the same inputs.
+
+### Try the motion simulation
+
+1. Open [My Designs → Circuits](docs/user_circuits.html), choose **Try motion
+   sensor** and **Create copy**. This saves an editable circuit in this browser.
+2. In **Simulate**, choose **Run** and wait for `Ready`. Choose **Trigger
+   motion**. OUT and D9 go high together and the sketch prints `Motion`.
+   Extending the pulse keeps the signal high without another rising edge.
+3. Use **Pause** and **Step 10 ms** to inspect the traces. **Stop** ends the
+   run and **Replay** repeats its inputs. **Reset** clears the run.
+4. Check **Simulate a broken OUT lead**, run and trigger again. OUT goes high
+   while D9 floats. The sketch is suspended. Clear the checkbox to restore
+   the original path. This fault never changes the saved circuit.
+5. To test a real edit, select the OUT wire in **Connections**, choose
+   **Route via breadboard**, then rerun the sketch. Jumpers on the same
+   five-hole clip preserve the signal. Wiring changes save automatically.
+
+### Edit and run a controller program
+
+1. Open `docs/ide.html` directly. Choose **New · Blink an LED** under
+   **Circuit** and click **Create copy**. This creates a personal Nano V3
+   circuit, assigns a private `Blink.ino` and opens the sketch beside its bench.
+2. Click **Run simulation**. The D9 LED changes state once per second.
+   Replace **both** `delay(1000)` calls with `delay(200)`. **Verify** checks the
+   active tab and points to errors. **Compile** prepares the simulation.
+   **Run simulation** builds as needed and starts again from time zero.
+   Now the LED changes state every 200 ms, five times as often.
+3. Add `Serial.begin(115200);` to `setup()` and `Serial.println(millis());`
+   after the HIGH write. Inspect the serial
+   monitor, the LED current and the signal traces. Use **Pause**, **Step**
+   and **Stop** in the bench. Editing or switching tabs clears the run.
+4. Runs in Code Studio use the open tab, including unsaved edits. Use
+   **Save** for an already assigned file or **Save and assign** to associate
+   a different file with the selected circuit. In **My Designs → Circuits**
+   open the same design and choose **Simulate → Controller program**.
+   **Run** reads the saved file. **Refresh files** reloads assignments.
+   Choose **Bundled program** to return to the original example.
+5. For an existing supported circuit, select it under **My circuits** in
+   Code Studio. **Open program** opens its assigned source. **Copy program**
+   makes an editable copy if it still uses the bundled example.
+   For DUO, choose **New · DUO virtual bench** and edit `duo.py`.
+   Use **Live IMU feedback** for the complete robot.
+
+The [offline compiler and runtime](CIRCUITS.md#editable-controller-programs)
+support composed Nano V3, Pico 2 and ESP32-S3 circuits and the bundled examples.
+Arduino edits use a single-file C++
+subset and produce simulation bytecode. Full Arduino C++, arbitrary libraries,
+board uploads and firmware export are outside this workflow. Pico 2 uses the
+bundled MicroPython interpreter with a restricted set of peripherals.
+Simulation results cannot establish hardware safety.
+
 ### Local file workspace
 
 Open `docs/explorer.html` or `docs/ide.html` directly. Both are unlinked,
@@ -86,7 +532,8 @@ stores a ZIP as a file. Extract ZIP expands it into a new folder. Code Studio
 opens multiple tabs and saves with Ctrl+S or Command+S. It restores drafts
 separately from saved content. Use Save a copy if another editor has changed
 the original. Both editors use UTF-8 text or hexadecimal bytes. Arduino
-sketches use C++ highlighting. These tools do not compile or run files.
+sketches use C++ highlighting. Code Studio also supports the
+[controller workflow](#edit-and-run-a-controller-program) above.
 
 For a new consumer, load `lib/workspace/vfs.js` as a classic script with
 `data-vfs-workspace` and await `window.vfsReady`. Keep file paths absolute.
@@ -151,7 +598,7 @@ The five Raspberry Pi computers also have camera pinouts. The
 have separate diagrams. Select a contact in a diagram to jump to its
 table entry. Pin numbers start over on each socket.
 
-The [pinout library](docs/pinouts.html) covers all 43 entries in groups A–C.
+The [pinout library](docs/pinouts.html) covers all 44 entries in groups A–C.
 For example, compare the
 [MAX7219 chain output](docs/pinouts/max7219-8x8-led-matrix.html#pin-8),
 [ADS1115 address choices](docs/pinouts/ads1115-16-bit-i2c-adc.html#alternates)
@@ -165,7 +612,7 @@ counts down the left side and up the right. Match the labels on the PCB.
 | Group | Coverage |
 | --- | --- |
 | A · Controllers and computers | All 13 published above. |
-| B · Physical pin data | All 22 published. MAX7219, SSD1306, ST7789, ADS1115, AS5600, BH1750, BMP180, D24V50F5, DRV8833, GY-271, HC-SR04, INA219, L76K, L9110S, LM2596S, GY-521, MT3608, PCA9685, YL-83, TB6612FNG, TP4056 and VL53L0X. |
+| B · Physical pin data | All 23 published. MAX7219, SSD1306, ST7789, ADS1115, AMS1117, AS5600, BH1750, BMP180, D24V50F5, DRV8833, GY-271, HC-SR04, INA219, L76K, L9110S, LM2596S, GY-521, MT3608, PCA9685, YL-83, TB6612FNG, TP4056 and VL53L0X. |
 | C · Illustrated contacts | All 8 published. Grove 16×2 LCD, XY-MK-5V receiver, FS1000A transmitter, Grove piezo sensor, HW-069 TM1637, HW-104 PAM8403, MP3-TF-16P and Pololu 5133 encoder motor. |
 
 ### Wiring
@@ -218,7 +665,73 @@ The [original DUO experiment](concepts/circuits/duo.html) demonstrates how a
 jumper change affects both sensors. The inspector does not simulate firmware
 or certify electrical safety.
 
+### Prototyping PCB
+
+Find the [prototyping PCBs](docs/parts/prototyping-pcbs.html) in Parts.
+Use the colored OBJ for placement and the STL for a plastic fit check.
+
+| Search | Board | Hole grid | Oval pads per end | Mounting centers | Weight |
+| --- | --- | --- | --- | --- | --- |
+| PCB 2x8 | [20 × 80 mm](docs/parts/prototyping-pcb-20x80x1-6-mm.html) | 6 × 28 | 4 | 16 × 76 mm | Estimated plastic print |
+| PCB 3x7 | [30 × 70 mm](docs/parts/prototyping-pcb-30x70x1-6-mm.html) | 10 × 24 | 8 | 26 × 66 mm | 6 g measured for one bare PCB |
+| PCB 4x6 | [40 × 60 mm](docs/parts/prototyping-pcb-40x60x1-6-mm.html) | 14 × 20 (provisional) | 12 (provisional) | 36 × 56 mm | 7 g measured for one bare PCB |
+| PCB 5x7 | [50 × 70 mm](docs/parts/prototyping-pcb-50x70x1-6-mm.html) | 18 × 24 | 16 | 46 × 66 mm | 10.25 g measured for one bare PCB |
+
+The 20 × 80, 30 × 70 and 50 × 70 mm layouts follow their photos. The photo
+supplied for the 40 × 60 mm board also shows 18 columns, spanning 43.18 mm
+at 2.54 mm pitch.
+The model keeps the specified board size and uses a provisional
+[14 × 20 grid](https://www.otronic.nl/en/experiment-prototyping-circuit-board-4x6cm-green)
+and [12 pads per end](https://www.addicore.com/products/4-x-6cm-perfboard-double-sided-and-through-hole-plated)
+from comparable boards.
+
+All models assume 2.54 mm pitch, 1.6 mm thickness, 1 mm grid holes and four
+2 mm mounting holes inset 2 mm from the edges. Verify the layout and dimensions
+on your board before designing a mount. The prints have no electrical connections.
+
+To rebuild all OBJ and STL pairs, run `python3 tools/perfboard.py` with NumPy and
+manifold3d installed, then `python3 tools/update_parts.py`. Refresh the
+simulation geometry and site as described below.
+
+### Component weights
+
+Look for grams and **measured** or **estimated** on library cards, overviews
+and 3D views. [Parts](docs/deck2000_parts.html) also offers a
+[CSV of print volumes, weights and their sources](docs/parts/masses.csv).
+Open an estimated part's overview for the calculation. A label ending in
+**together** covers the named set once. A missing hardware weight is unknown.
+The [component mass concept](concepts/circuits/component-masses.md) explains
+the density calculation and how simulations use the weights.
+
+Add a weighing to [docs/masses.json](docs/masses.json) using a stable part or
+component ID. Use `note` for weighing conditions and `combinations` for
+weighed sets. Keep samples without a confirmed catalog match in `unmatched`
+until the exact variant is identified. Keep computed estimates
+out of this input file. Rebuilding recalculates the density, preserves all
+measurements and replaces previous estimates. After changing measurements or
+print or helper geometry, regenerate the mechanical fixtures and their replay revision
+before rebuilding the site.
+
+```sh
+node tools/simulation/build_shapes.cjs
+node tools/simulation/build_leg.cjs
+node tools/simulation/build_duo.cjs
+python3 tools/generate_pages.py
+python3 tools/generate_pages.py --check
+node tools/check_page_navigation.cjs
+```
+
+The page checks include [mass validation](tools/check_masses.cjs). Recreate
+the nominal [18650 cell](docs/electronics/18650-battery-cell.html) mesh with
+`python3 tools/cell_18650.py` only when changing the geometry.
+
 ### Updating the published pages
+
+For the M3 hex standoffs, the 8 mm and 20 mm lengths refer to the body
+between mounting faces. Both meshes use the same illustrative end geometry.
+To rebuild them, run `python3 tools/aluminium_struts.py` followed by
+`python3 tools/threaded_hardware.py` with NumPy and manifold3d 4 installed.
+The 20 mm version is a generic component without a supplier pack number.
 
 Construction and Electronics share the reference geometry, licenses and
 metadata in `docs/components/`. Model files refer to these components by

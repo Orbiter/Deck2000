@@ -148,6 +148,13 @@ for (const {id,wiring} of devices) {
     }
     // Catch drift between the illustrated GPIO contacts and the text guide.
     const table = JSON.stringify(plan.blocks || []);
+    if (id==='electronics_ams1117') {
+      const regulator=published.find(sheet=>sheet.right.name==='AMS1117');
+      assert.equal(regulator.left.name,'INA219',key);
+      assert.match(regulator.keys.join(' '),/5 V · 60 mA limit.*\+ to VIN.*− to GND/,key);
+      assert.match(table,/VIN\+.*OUT/,key);
+      assert.match(table,/100 Ω · 0.5 W.*VIN−/,key);
+    }
     if (id===busServoId) {
       const h=host.wiring;
       assert.equal(pages.length,3,key);
@@ -672,7 +679,14 @@ for (const {id,wiring} of devices) {
     }
     plans++;
   }
-  assert.ok(plans,id+' has no supported controller');
+  if (id==='electronics_18650_cell') {
+    assert.equal(plans,0);
+    assert.ok(wiring.isolation);
+    const svg=diagrams.cellIsolation();
+    assert.match(svg,/Positive .* open/);
+    assert.match(svg,/Negative .* open/);
+    assert.doesNotMatch(svg,/<path|<line/);
+  } else assert.ok(plans,id+' has no supported controller');
   supported += plans;
 }
 if (report) console.log(JSON.stringify({supported,unsupported,sheets,combinations:report},null,2));

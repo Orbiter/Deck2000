@@ -16,36 +16,11 @@ const DeckBoard = (() => {
     while (ids.has(base+'-'+n)) n++;
     return base+'-'+n;
   }
-  function size(part,lib) {
-    if (socket(part)) return [680,460];
-    const pins = Object.keys(lib.definitions[part.definition].contacts).length;
-    return [264,80+Math.ceil(pins/2)*24];
-  }
+  // Top view with column 1 at the left. Positive local X points up.
   function point(part,pin,lib) {
-    const def = lib.definitions[part.definition];
-    if (socket(part)) {
-      // Rotate the component-local XY drawing clockwise on the page.
-      const [x,y] = def.contacts[pin].xyMm;
-      return [340-y*20/2.54,230+x*20/2.54];
-    }
-    const idx = Object.keys(def.contacts).indexOf(pin);
-    return [idx%2?264:0,80+24*Math.floor(idx/2)];
-  }
-  function arrange(data,lib) {
-    const positions = data.layout.positions = {};
-    const boards = data.circuit.instances.filter(socket);
-    boards.forEach((p,i)=>{ positions[positionKey(p.id)] = [0,i*510]; });
-    // Keep an unused board beside a template instead of drawing every
-    // existing connection across hundreds of unconnected sockets.
-    const connected = new Set(data.circuit.links.flatMap(l=>[l.a[0],l.b[0]]));
-    const direct = data.circuit.links.length && !boards.some(p=>connected.has(p.id));
-    const columns = direct ? [-748,-374] : [-364,780];
-    const bottoms = [0,0];
-    for (const part of data.circuit.instances.filter(p=>!socket(p))) {
-      const col = bottoms[0]<=bottoms[1]?0:1;
-      positions[positionKey(part.id)] = [columns[col],bottoms[col]];
-      bottoms[col]+=size(part,lib)[1]+62;
-    }
+    if (!socket(part)) throw Error('Expected a breadboard socket.');
+    const [x,y]=lib.definitions[board].contacts[pin].xyMm;
+    return [340-y*20/2.54,230-x*20/2.54].map(n=>Math.round(n*1e4)/1e4);
   }
   function create(lib,original) {
     const circuit = original ? structuredClone(original) :
@@ -77,7 +52,7 @@ const DeckBoard = (() => {
       data.layout.colors[positionKey(l.id)] = ends.includes('ground') ? colors[5] :
         ends.includes('supply') ? colors[1] : signals[i%signals.length];
     });
-    arrange(data,lib);
+    for (const p of circuit.instances) data.layout.positions[positionKey(p.id)]=[0,0];
     return data;
   }
   function check(data,lib,resolver) {
@@ -92,32 +67,30 @@ const DeckBoard = (() => {
     for (const color of Object.values(layout.colors)) if (!colors.includes(color)) throw Error('Unknown wire color');
     return circuit.states.map(state=>resolver.resolve(circuit,lib,state));
   }
-  function add(data,lib,definition,near) {
+  function add(data,lib,definition) {
     if (!Object.hasOwn(lib.definitions,definition)) throw Error('Unknown component');
     const parts = data.circuit.instances;
     const id = nextId(parts,definition.replace(/^(electronics_|display_|motor_)/,''));
     const part = {id,definition};
-    const [w,h] = size(part,lib);
-    const positions = data.layout.positions;
-    const taken = (x,y)=>parts.some(p=>{
-      const [a,b]=positions[positionKey(p.id)], [pw,ph]=size(p,lib);
-      return x<a+pw+28 && x+w+28>a && y<b+ph+28 && y+h+28>b;
-    });
-    let x = -346, y=0;
-    if (near) {
-      x = Math.round((near[0]-w/2)/10)*10;
-      y = Math.round((near[1]-h/2)/10)*10;
-    }
-    if (taken(x,y)) {
-      for (let i=0;;i++) {
-        x = i%2===0 ? -w-82 : 762;
-        y = Math.floor(i/2)*40;
-        if (!taken(x,y)) break;
-      }
-    }
-    positions[positionKey(id)] = [x,y];
+    const regulator=lib.definitions[definition].fixedRegulator;
+    if (regulator) part.parameters={outputV:regulator.defaultV};
+    data.layout.positions[positionKey(id)]=[0,0];
     parts.push(part);
     return id;
+  }
+  // Keep the entire electrical path if an older drawing specifies a loose
+  // pin or part of a header that cannot be inserted as a single footprint.
+  function loosen(data,link) {
+    link.kind='wire';
+    if (!link.through) return;
+    const id=nextId(data.circuit.links,'lead');
+    const lead={id,kind:'jumper',a:link.through,b:link.b};
+    if (link.states) lead.states=[...link.states];
+    data.circuit.links.push(lead);
+    const color=data.layout.colors[positionKey(link.id)];
+    if (color) data.layout.colors[positionKey(id)]=color;
+    link.b=link.through;
+    delete link.through;
   }
   function eraseLink(data,id) {
     data.circuit.links = data.circuit.links.filter(link=>link.id!==id);
@@ -191,6 +164,24 @@ const DeckBoard = (() => {
     if (color) data.layout.colors[positionKey(id)] = color;
     return id;
   }
-  return {board,socket,size,point,arrange,positionKey,create,check,add,remove,connect,freeClips,route,eraseLink,colors,key,active};
+  function clipMap(lib) {
+    const clips=new Map();
+    for (const group of lib.definitions[board].conductors)
+      for (const hole of group) clips.set(hole,group);
+    return clips;
+  }
+  // An installed but otherwise isolated header pin is still an open
+  // circuit. Count actual plugs in the same catalog clip, in this state.
+  function inUse(links,lib) {
+    const clips=clipMap(lib);
+    const strip=([id,no])=>id+'/'+(clips.get(no)?.[0]??no);
+    const counts=new Map();
+    for (const l of links) for (const ref of [l.a,l.b]) {
+      const k=strip(ref);
+      counts.set(k,(counts.get(k)||0)+1);
+    }
+    return links.filter(l=>l.kind!=='seat' || counts.get(strip(l.b))>1);
+  }
+  return {clipMap,inUse,loosen,board,socket,point,positionKey,create,check,add,remove,connect,freeClips,route,eraseLink,colors,key,active};
 })();
 if (typeof module!=='undefined') module.exports = DeckBoard;

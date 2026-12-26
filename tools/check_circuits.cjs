@@ -132,6 +132,12 @@ for(const f of fs.readdirSync(path.join(root,'wiring')).filter(f=>f.includes('-t
 for(const page of ['deck2000_models','deck2000_parts','construction','electronics','wiring','pinouts'])
   assert.doesNotMatch(read(page+'.html'),/src="[^"]*(?:lib\/circuit|circuits\/)/);
 
+const cell='electronics_18650_cell';
+assert.equal(definitions[cell].isolated,true);
+assert.deepEqual(Object.keys(definitions[cell].contacts),['+','−']);
+const cellArt=art.module('18650_cell','18650');
+assert.equal(cellArt.pins['+'].y,70);
+assert.equal(cellArt.pins['−'].y,370);
 const duo=docs.get('robot-duo'), pico='electronics_raspberry_pi_pico2--';
 const bb='breadboard';
 const base=api.resolve(duo,catalog);
@@ -146,7 +152,34 @@ const faults=(doc,edit,state)=>{
 };
 const wire=(a,b)=>d=>d.links.push({id:'extra',kind:'wire',a,b});
 const has=(result,rule)=>assert.ok(result.diagnostics.some(d=>d.rule===rule),rule+' '+JSON.stringify(result.diagnostics));
+const regulators=[...docs.values()].filter(d=>d.pairing?.device==='electronics_ams1117');
+assert.equal(regulators.length,13);
+assert.deepEqual(definitions.electronics_ams1117.fixedRegulator.outputsV,[1.2,1.5,1.8,2.5,3.3,5]);
+for (const doc of regulators) {
+  const graph=api.resolve(doc,catalog);
+  const part=(d,id)=>d.instances.find(p=>p.id===id);
+  assert.equal(part(doc,'ams1117').parameters.outputV,3.3);
+  assert.equal(part(doc,'power').parameters.voltageV,5);
+  assert.deepEqual(part(doc,'load').parameters,{resistanceOhm:100,powerW:.5});
+  assert.equal(part(doc,'ina219').definition,'electronics_ina219');
+  assert.deepEqual(doc.buses.flatMap(b=>b.targets||[]),[{instance:'ina219',address7:0x40}]);
+  for (const [a,b] of [['ams1117/1','power/+'],['ams1117/3','power/−'],['ams1117/2','ina219/8'],
+                       ['ina219/7','load/+'],['load/−','ams1117/3'],['ina219/2','ams1117/3']])
+    assert.ok(connected(graph,a,b),doc.id+' '+a+' → '+b);
+  assert.equal(new Set(['ams1117/1','ams1117/2','ams1117/3','ina219/7','ina219/1'].map(key=>graph.index.get(key))).size,5);
+  has(faults(doc,wire(['ina219','7'],['ams1117','3'])),'short');
+  has(faults(doc,wire(['ams1117','2'],['ina219','3'])),'short');
+  has(faults(doc,wire(['ams1117','2'],['power','+'])),'parallel-sources');
+  has(faults(doc,d=>{d.links=d.links.filter(l=>![l.a,l.b].some(p=>p.join('/')==='ina219/1'));}),'open');
+  has(faults(doc,wire(['ams1117','2'],['ina219','1'])),'check-backfeed');
+  has(faults(doc,d=>part(d,'ams1117').parameters.outputV=5),'insufficient-input-voltage');
+  assert.throws(()=>faults(doc,d=>part(d,'ams1117').parameters.outputV=4.2),/fixed output/);
+}
 const remove=(pin,kind)=>d=>{d.links=d.links.filter(l=>!(l.kind===kind && l.a[1]===pin));};
+for (const terminal of ['+','−']) assert.throws(()=>faults(duo,d=>{
+  d.instances.push({id:'loose-cell',definition:cell});
+  wire(['loose-cell',terminal],[bb,'E30'])(d);
+}),/disconnected.*layout only/);
 const count=(doc,def)=>doc.instances.filter(p=>p.definition===def).length;
 assert.equal(Object.keys(definitions.electronics_mb102_breadboard.contacts).length,400);
 const holes=definitions.electronics_mb102_breadboard.contacts;

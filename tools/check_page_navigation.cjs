@@ -19,6 +19,7 @@ for (const [id,expected] of [
   ['electronics_raspberry_pi_pico2','raspberry-pi-pico-2-rp2350'],
   ['electronics_esp32_s3_devkitc_1','espressif-esp32-s3-devkitc-1'],
   ['electronics_ads1115','ads1115-16-bit-i2c-adc'],
+  ['electronics_ams1117','ams1117-fixed-linear-voltage-regulator'],
   ['electronics_relay_5v_1ch','5-v-single-channel-relay-module'],
   ['motor_n20_encoder','pololu-5133-n20-gear-motor-with-encoder'],
   ['electronics_pca9685','adafruit-815-pca9685-16-channel-servo-driver'],
@@ -149,6 +150,7 @@ async function checkPinout(page,url,interactive) {
     ['max7219-8x8-led-matrix',10,'serial',6,'8','pin-8'],
     ['ads1115-16-bit-i2c-adc',10,'adc',4,'7','pin-7'],
     ['adafruit-904-ina219-current-sensor',8,'sense',4,'7','pin-7'],
+    ['ams1117-fixed-linear-voltage-regulator',3,'output',1,'2','pin-2'],
     ['mt3608-adjustable-boost-converter',4,'ground',2,'2','pin-2'],
     ['tp4056-usb-c-lithium-battery-charger-with-protection',6,'battery',2,'4','pin-4'],
     ['seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue',4,'i2c',2,'1','pin-1'],
@@ -382,6 +384,20 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.locator('#list article:visible .open[href$="m3x10-socket-head-cap-screw.html"]').waitFor();
   await page.locator('#query').fill('');
   await section('electronics');
+  await page.locator('#query').fill('18650 measured');
+  const cell=page.locator('#list article:visible').filter({has:page.locator('a.open[href$="18650-battery-cell.html"]')});
+  assert.equal(await cell.locator('.part-mass').innerText(),'44.7 g · measured');
+  await cell.locator('.open-wiring').hover();
+  await cell.locator('.wiring-hover').evaluate(img=>img.decode());
+  assert.match(await cell.locator('.wiring-hover').getAttribute('src'),/18650-battery-cell-isolation-/);
+  await cell.locator('.open-wiring').click();
+  await page.waitForURL(url('electronics/18650-battery-cell.html#wiring'));
+  await page.locator('#wiring .wiring-feature img').evaluate(img=>img.decode());
+  assert.equal(await page.locator('#wiring .diagram-card').count(),0);
+  await page.locator('.object-nav a[href$="-3d.html"]').click();
+  await featured.waitFor();
+  assert.equal(await page.locator('.expanded .part-mass').innerText(),'44.7 g · measured');
+  await section('electronics');
   // Category terms are still searchable when omitted from a board's name.
   await page.locator('#query').fill('ESP32-S3-DevKitC-1 development board');
   await page.locator('#list article:visible .open[href$="espressif-esp32-s3-devkitc-1.html"]').waitFor();
@@ -493,6 +509,15 @@ async function check(browser,offline,javaScriptEnabled=true) {
   assert.equal(page.url(),oledGuide('raspberry-pi-5'));
   await page.setViewportSize({width:1360,height:850});
   await section('parts');
+  assert.equal(await page.locator('[data-intro=parts] a[download]').getAttribute('href'),'parts/masses.csv');
+  await page.locator('#query').fill('estimated');
+  const estimatedPart=page.locator('#list article:visible').first();
+  assert.match(await estimatedPart.locator('.part-mass').innerText(),/g · estimated/);
+  await estimatedPart.locator('a.open').click();
+  await page.locator('.weight-note summary').click();
+  assert.match(await page.locator('.weight-note p').innerText(),/g\/cm³/);
+  await section('parts');
+  await page.locator('#query').fill('');
   await page.locator('#format input[value=stl]').click();
   const stl = page.locator('#list canvas[aria-label$=".stl"]').first();
   await stl.waitFor();
@@ -611,6 +636,27 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.locator('.editing [data-action=done]').click();
   await page.waitForURL(url('models/120-mm-cube-frame-3d.html'));
   await page.locator('.expanded .mesh-facts').waitFor();
+  await page.goto(url('electronics/l9110s-dual-h-bridge-motor-driver.html'));
+  const layouts = page.locator('a[href$="-3d.html#driver=l9110s"]');
+  assert.equal(await layouts.count(),4);
+  await layouts.filter({hasText:'Mini'}).click();
+  const drivers = page.getByRole('group',{name:'Motor driver',exact:true});
+  const alternate = drivers.getByRole('button',{name:'L9110S'});
+  await alternate.waitFor();
+  assert.equal(await alternate.getAttribute('aria-pressed'),'true');
+  const motors = page.locator('.expanded .electronic-parts li').filter({hasText:'L9110S'});
+  assert.equal(await motors.locator('.quantity').textContent(),'2×');
+  await page.locator('.expanded .edit-model').click();
+  await page.locator('.editing [data-action=done]').waitFor();
+  assert(page.url().endsWith('-editor.html#driver=l9110s'));
+  await page.locator('.editing [data-action=done]').click();
+  await alternate.waitFor();
+  await drivers.getByRole('button',{name:'DRV8833'}).click();
+  assert.equal(await motors.count(),0);
+  assert(!page.url().includes('driver='));
+  await alternate.click();
+  assert.equal(await motors.count(),1);
+  assert(page.url().endsWith('#driver=l9110s'));
   await page.setViewportSize({width:375,height:812});
   for (const dir of ['deck2000_models.html','models/rat-01-modular-robot-rover.html','parts/sg90-servo-motor-mount-30x40x3-mm.html',
     'electronics/sg90-micro-servo-motor.html','wiring.html','wiring/arduino-nano-v3-to-sg90-servo.html',

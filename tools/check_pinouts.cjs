@@ -77,13 +77,15 @@ function checkBreakout(id,spec,pairs) {
   for (const [n] of spec.extra.rows.slice(1)) assert.ok(spec.pins.some(p=>p.number===n),id+' reference '+n);
 }
 const breakoutIds=`display_max7219_8x8 display_ssd1306_096 display_st7789_130
-  electronics_ads1115 electronics_as5600 electronics_bh1750_gy302 electronics_bmp180_gy68
+  electronics_ads1115 electronics_ams1117 electronics_as5600 electronics_bh1750_gy302 electronics_bmp180_gy68
   electronics_d24v50f5 electronics_drv8833 electronics_gy271_qmc5883l electronics_ina219
   electronics_l76k_gnss electronics_l9110s electronics_lm2596 electronics_mpu6050_gy521_compact
   electronics_mt3608 electronics_rain_sensor_yl83 electronics_tb6612fng electronics_tp4056_usb_c
   electronics_vl53l0x`.split(/\s+/);
 for (const id of breakoutIds) assert.equal(specs[id].layout,'breakout',id);
 for (const [key,labels] of [
+  ['electronics_ams1117','VIN OUT GND'],
+  ['electronics_bmp180_gy68','VCC GND SCL SDA 3.3'],
   ['electronics_tp4056_usb_c','IN− IN+ OUT− B− B+ OUT+'],
   ['electronics_ina219','VCC GND SCL SDA VIN− VIN+ VIN− VIN+'],
   ['electronics_l9110s','A-1B A-1A VCC GND B-1B B-1A A1 A2 B1 B2'],

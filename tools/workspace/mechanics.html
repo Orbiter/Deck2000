@@ -1,0 +1,44 @@
+      <section id="leg-stage" hidden aria-label="DUO mechanical simulation">
+        <div class="leg-toolbar">
+          <strong id="leg-title"></strong>
+          <button class="btn" id="leg-reset" hidden>Reset view</button>
+          <button class="btn" id="leg-explode" hidden>Explode</button>
+          <button class="btn" id="leg-wire">Wiring</button>
+        </div>
+        <div id="leg-scene">
+          <svg id="leg-projection" viewBox="-110 -195 220 236" role="img" aria-label="Side and front views of the DUO leg"></svg>
+          <div id="leg-caption"></div>
+          <div id="leg-metrics">
+            <span>Lift <b id="leg-lift"></b></span>
+            <span>Travel Y <b id="leg-travel"></b></span>
+            <span>Floor force <b id="leg-force"></b></span>
+            <span>Peak force <b id="leg-peak"></b></span>
+          </div>
+          <div id="robot-metrics" hidden>
+            <span>Body roll <b id="robot-roll"></b></span>
+            <span>Pitch <b id="robot-pitch"></b></span>
+            <span>Hip height <b id="robot-height"></b></span>
+            <span>Left foot <b id="robot-left"></b></span>
+            <span>Right foot <b id="robot-right"></b></span>
+            <span>Support <b id="robot-support"></b></span>
+          </div>
+          <div id="robot-push" hidden></div>
+        </div>
+        <div id="leg-telemetry">
+          <div class="leg-summary"><span id="leg-state"></span><span id="leg-range"></span></div>
+          <div class="leg-instruments">
+            <table aria-label="Joint angles relative to assembly and servo torque">
+              <thead><tr><th>Joint</th><th>Target</th><th>Angle</th><th>mN·m</th></tr></thead>
+              <tbody id="leg-joints"></tbody>
+            </table>
+            <div class="leg-chart">
+              <div class="leg-summary"><label>Trace <select id="leg-trace"><option>Upper</option><option>Lower</option><option>Roll</option></select></label>
+                <span><b>Target</b> / <strong>Angle</strong> · <span id="leg-span"></span> · 2 s</span></div>
+              <svg viewBox="0 0 300 58" preserveAspectRatio="none" role="img" aria-label="Commanded and actual joint angle over the last two seconds">
+                <path d="M0 29H300 M75 0V58 M150 0V58 M225 0V58" stroke="#ffffff30"/>
+                <path id="leg-target"></path><path id="leg-angle"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>

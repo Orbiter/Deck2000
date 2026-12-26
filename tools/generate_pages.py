@@ -4,6 +4,7 @@ import argparse
 import gzip
 import json
 import subprocess
+import sys
 import re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -375,6 +376,12 @@ def check_site():
         assert {"lib/library.css", "lib/menu.html", "lib/workspace/workspace.css"} <= set(page.links), path
         assert page.scripts["lib/site-header.js"] is False and page.scripts["lib/workspace/vfs.js"], path
         assert all(defer for src, defer in page.scripts.items() if src != "lib/site-header.js"), path
+        if path.name == "ide.html":
+            assert {"studio-circuit", "studio-program", "studio-assign", "studio-verify", "studio-compile",
+                    "studio-run", "studio-build", "circuit-board", "sim-serial", "sim-robot",
+                    "sim-preview", "sim-study", "sim-study-body", "sim-imu-progress", "sim-mobile", "sim-clear-mobile", "sim-model-scene", "sim-inputs"} <= page.ids, path
+            assert all(page.scripts[f"lib/{name}.js"] for name in ("breadboard-parts", "placement", "board-view")), path
+            assert page.scripts["lib/workspace/studio-simulation.js"] and "lib/designs.css" in page.links, path
         for link in page.links:
             if link.startswith("https://github.com/Orbiter/Deck2000/blob/main/LICENSE"):
                 continue
@@ -467,8 +474,20 @@ def check_site():
             if page.section == "user_models":
                 assert {"picker", "edit-tools", "detail", "row"} <= page.ids and page.scripts["lib/library.js"], url
             else:
-                assert {"bench", "circuit-board", "electronics", "checks", "links"} <= page.ids, url
+                assert {"bench", "circuit-board", "electronics", "checks", "links", "show-clips",
+                        "simulate", "sim-run", "sim-trigger", "sim-serial", "sim-break",
+                        "sim-study", "sim-study-body", "sim-imu-progress", "sim-mobile", "sim-clear-mobile", "sim-power", "sim-power-total", "sim-power-body", "sim-power-warning", "sim-clear-power",
+                        "sim-probe", "sim-displays", "sim-leads", "sim-save", "sim-restore",
+                        "sim-components", "sim-bindings", "sim-apply-joint", "sim-model-scene", "sim-inputs",
+                        "sim-servos", "sim-four", "sim-imu", "sim-rates", "sim-bus", "sim-failure", "sim-support",
+                        "sim-duo", "sim-cycles", "sim-scale", "sim-roll", "sim-phase", "sim-calibration", "sim-reason",
+                        "sim-mechanics", "sim-leg-side", "sim-floor", "leg-stage", "leg-joints", "leg-angle",
+                        "leg-explode", "leg-wire", "leg-projection", "leg-force", "sim-robot", "sim-control",
+                        "sim-suspension", "sim-push-left", "sim-push-right", "sim-export-trace",
+                        "robot-roll", "robot-left", "robot-right", "sim-raw", "sim-source", "sim-copy-source"} <= page.ids, url
+                assert all(page.scripts[f"lib/{name}.js"] for name in ("breadboard-parts", "placement", "board-view")), url
                 assert page.scripts["circuits/catalog.js"] and page.scripts["lib/circuit-designer.js"], url
+                assert not any("lib/simulation/" in src for src in page.scripts), url
         elif path.parent == DOCS or data["@type"] == "CollectionPage":
             assert data["@type"] == "CollectionPage", url
             listing = data["mainEntity"]
@@ -627,6 +646,26 @@ if __name__ == "__main__":
         for flags in ([], ["--objects"]):
             subprocess.run(["node", tools / "render_previews.cjs", *flags], check=True)
     subprocess.run(["node", tools / "generate_pages.cjs", *(["--check"] if args.check else [])], check=True)
+    subprocess.run(["node", tools / "check_masses.cjs"], check=True)
     subprocess.run(["node", tools / "check_circuits.cjs"], check=True)
+    subprocess.run(["node", tools / "check_simulation.cjs"], check=True)
+    subprocess.run(["node", tools / "simulation/build_shapes.cjs", "--check"], check=True)
+    subprocess.run(["node", tools / "check_servos.cjs"], check=True)
+    subprocess.run(["node", tools / "check_components.cjs"], check=True)
+    subprocess.run(["node", tools / "check_sensors.cjs"], check=True)
+    subprocess.run(["node", tools / "check_drivetrain.cjs"], check=True)
+    subprocess.run(["node", tools / "check_esp32.cjs"], check=True)
+    subprocess.run(["node", tools / "check_interfaces.cjs"], check=True)
+    subprocess.run(["node", tools / "check_power.cjs"], check=True)
+    subprocess.run(["node", tools / "check_mobile.cjs"], check=True)
+    subprocess.run(["node", tools / "check_study.cjs"], check=True)
+    # Keep site verification read-only, including the tracked tools cache.
+    sys.dont_write_bytecode = True
+    from mechanics import valid_inertia
+    tensors = json.loads(subprocess.check_output(
+        ["node", tools / "simulation/build_leg.cjs", "--check", "--inertia"]))
+    assert tensors and all(map(valid_inertia, tensors)), "Invalid DUO fixture inertia"
+    subprocess.run(["node", tools / "check_leg.cjs"], check=True)
+    subprocess.run(["node", tools / "check_duo_bench.cjs"], check=True)
     subprocess.run(["node", tools / "check_pinouts.cjs"], check=True)
     check_site()

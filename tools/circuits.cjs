@@ -9,7 +9,7 @@ const tables=require('./circuit_tables.cjs');
 const catalogKeys={
   encoder:'motor_n20_encoder',servo:'motor_sg90',jointServo:'motor_rds3218',
   drv8833:'electronics_drv8833',tb6612fng:'electronics_tb6612fng',pca9685:'electronics_pca9685',
-  d24v50f5:'electronics_d24v50f5',mp3_tf_16p:'electronics_mp3_tf_16p'
+  d24v50f5:'electronics_d24v50f5',mp3_tf_16p:'electronics_mp3_tf_16p',ina219:'electronics_ina219'
 };
 const subjectKeys=['matrix','touch','battery','breadboard','fan','motor','tt','screw','worm','stsServo','lcd'];
 function definition(item,id,h) {
@@ -161,9 +161,10 @@ function compile(id,h,device,plan,option) {
   }
   // A line is an expected conductor. Translators split a bus into segments.
   const line=(role,...contacts)=>({role,contacts});
-  if(Object.hasOwn(targets,family)){
-    const address7=targets[family], display=family==='esp32_2432s028r';
-    const target=[end(family,display?'GPIO27':'SDA'),end(family,display?'GPIO22':'SCL')];
+  const busTarget=plan.monitor ? plan.monitor.replace(/^electronics_/,'') : family;
+  if(Object.hasOwn(targets,busTarget)){
+    const address7=targets[busTarget], display=busTarget==='esp32_2432s028r';
+    const target=[end(busTarget,display?'GPIO27':'SDA'),end(busTarget,display?'GPIO22':'SCL')];
     const pins=[host('sda'),host('scl')];
     const bus=(a,b)=>({kind:'i2c',lines:[line('SDA',a[0],b[0]),line('SCL',a[1],b[1])]});
     if(plan.channels) doc.buses.push(bus(pins,[end('level','HV1'),end('level','HV2')]));
@@ -172,7 +173,7 @@ function compile(id,h,device,plan,option) {
       downstream.peripheral='I2C0';
       downstream.frequencyHz=100000;
     }
-    if(address7!==null) downstream.targets=[{instance:family,address7}];
+    if(address7!==null) downstream.targets=[{instance:busTarget,address7}];
     else doc.limitations.push('Detect the actual display address before use.');
     doc.buses.push(downstream);
     if(family==='usb_c_pd_trigger') for(const b of doc.buses) b.states=['run'];
@@ -335,6 +336,25 @@ function compile(id,h,device,plan,option) {
   if(converter || family==='usb_c_pd_trigger') parts.get('controller').disconnectedIn=doc.states.slice(1);
   if(h.bare && plan.regulator) parts.get('esp-rail').definition='junction';
   if(passive) doc.limitations.push('Unpowered continuity test only.');
+  if(family==='ams1117'){
+    const vin=end(family,'VIN'),out=end(family,'OUT'),ground=end(family,'GND');
+    const high=end('ina219','VIN+'),low=end('ina219','VIN−');
+    join(vin,end('power','+')); join(ground,end('power','−')); join(ground,host('g'));
+    join(out,high); join(low,end('load','+')); join(ground,end('load','−'));
+    join(host('v'),end('ina219','VCC')); join(ground,end('ina219','GND'));
+    // Keep both sides of any I²C translator away from the test supply,
+    // the regulator output and the load side of the shunt.
+    const signals=doc.buses.flatMap(bus=>bus.lines.map(line=>line.contacts[0]));
+    for (const point of [vin,out,low]) {
+      separate(point,ground);
+      separate(point,host('v'));
+      if(h.five) separate(point,host('five'));
+      if(h.dcInput && h.dcInput!==h.five && h.dcInput!==h.v) separate(point,host('dcInput'));
+      for (const signal of signals) separate(point,signal);
+    }
+    separate(vin,out); separate(vin,low); separate(high,low);
+    doc.limitations.push('3.3 V module under test only. Use a separate 5 V input limited to 60 mA. Verify dropout, stability and heating on the actual board.');
+  }
   if(parts.has('load')) parts.get('load').parameters={resistanceOhm:100,powerW:.5};
   for(const part of doc.instances){
     if(part.definition==='power' && !part.parameters)

@@ -77,6 +77,7 @@ function overviewDescription(key,{name,short,wiring},item,assembly) {
       return 'Download STL and OBJ files for the '+item.spec+' '+short+'. '+partNote(item,assembly);
     }
     case 'electronics': {
+      if (wiring.isolation) return 'Inspect the '+name+' dimensions and measured sample mass, download its 3D model and check which terminals must stay isolated.';
       const diagrams = wiring.count+' wiring diagram'+(wiring.count===1?'':'s');
       if (item.wiring.host)
         return 'Explore '+diagrams+' for the '+name+'. Choose a device to see pin connections, power requirements and a first test.';
@@ -159,6 +160,7 @@ function wiringDescription({controller,component,device,type,bus,plan}) {
     return lead+'Use '+example+' to '+task+'.';
   }
   switch (device.id) {
+    case 'electronics_ams1117': return lead+'Use the INA219 to check the 3.3 V regulator under a 100 Ω load.';
     case 'electronics_hc_sr04': return lead+'Find the TRIG and ECHO pins and test a distance reading.';
     case 'electronics_mb102_breadboard': return lead+'Check rail continuity and build an LED test circuit.';
     case 'motor_feetech_st3215_c018': return lead+'Check the bus adapter, servo power and device ID.';

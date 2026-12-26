@@ -85,6 +85,7 @@
       <div class="board-tools">
         <button class="btn primary" id="add-component">+ Add electronics</button>
         <label id="state-label">State <select id="state"></select></label>
+        <button class="btn" id="show-clips" aria-pressed="false">Show clips</button>
         <button class="btn" id="arrange">Arrange</button>
         <div class="zoom-buttons">
           <button class="btn" id="zoom-out" aria-label="Zoom out">−</button>
@@ -96,13 +97,59 @@
         <svg id="circuit-board" tabindex="0" role="group" aria-label="Circuit canvas. Use the Connections panel to wire contacts by name."></svg>
         <div id="board-hint" aria-live="polite"></div>
       </div>
-      <div class="board-footer"><span id="counts"></span><span>Drag to move or pan · Scroll to zoom</span></div>
+      <div class="board-footer"><span id="counts"></span><span>Drag to place · Scroll to zoom</span></div>
+      <section id="leg-stage" hidden aria-label="DUO mechanical simulation">
+        <div class="leg-toolbar">
+          <strong id="leg-title"></strong>
+          <button class="btn" id="leg-reset" hidden>Reset view</button>
+          <button class="btn" id="leg-explode" hidden>Explode</button>
+          <button class="btn" id="leg-wire">Wiring</button>
+        </div>
+        <div id="leg-scene">
+          <svg id="leg-projection" viewBox="-110 -195 220 236" role="img" aria-label="Side and front views of the DUO leg"></svg>
+          <div id="leg-caption"></div>
+          <div id="leg-metrics">
+            <span>Lift <b id="leg-lift"></b></span>
+            <span>Travel Y <b id="leg-travel"></b></span>
+            <span>Floor force <b id="leg-force"></b></span>
+            <span>Peak force <b id="leg-peak"></b></span>
+          </div>
+          <div id="robot-metrics" hidden>
+            <span>Body roll <b id="robot-roll"></b></span>
+            <span>Pitch <b id="robot-pitch"></b></span>
+            <span>Hip height <b id="robot-height"></b></span>
+            <span>Left foot <b id="robot-left"></b></span>
+            <span>Right foot <b id="robot-right"></b></span>
+            <span>Support <b id="robot-support"></b></span>
+          </div>
+          <div id="robot-push" hidden></div>
+        </div>
+        <div id="leg-telemetry">
+          <div class="leg-summary"><span id="leg-state"></span><span id="leg-range"></span></div>
+          <div class="leg-instruments">
+            <table aria-label="Joint angles relative to assembly and servo torque">
+              <thead><tr><th>Joint</th><th>Target</th><th>Angle</th><th>mN·m</th></tr></thead>
+              <tbody id="leg-joints"></tbody>
+            </table>
+            <div class="leg-chart">
+              <div class="leg-summary"><label>Trace <select id="leg-trace"><option>Upper</option><option>Lower</option><option>Roll</option></select></label>
+                <span><b>Target</b> / <strong>Angle</strong> · <span id="leg-span"></span> · 2 s</span></div>
+              <svg viewBox="0 0 300 58" preserveAspectRatio="none" role="img" aria-label="Commanded and actual joint angle over the last two seconds">
+                <path d="M0 29H300 M75 0V58 M150 0V58 M225 0V58" stroke="#ffffff30"/>
+                <path id="leg-target"></path><path id="leg-angle"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
     <aside class="inspector" aria-label="Circuit tools">
       <div class="design-tabs" role="group" aria-label="Circuit panels">
         <button class="btn" data-tab="components">Parts</button>
         <button class="btn" data-tab="wires">Connections</button>
         <button class="btn" data-tab="checks">Checks</button>
+        <button class="btn" data-tab="simulate">Simulate</button>
       </div>
       <div id="inspect-body">
         <div id="components">
@@ -115,12 +162,12 @@
         </div>
         <div id="wires" hidden>
           <h3>Connect two contacts</h3>
-          <p>Click endpoints on the drawing or choose them below. Moving a part keeps its connections. Select a wire to route it through a breadboard clip.</p>
+          <p>Choose two holes or pins. A wire to an inserted pin uses a free hole on its vertical clip. Jumpers stay in their sockets when a part moves.</p>
           <label>Component<select id="from-part"></select></label>
           <label>Contact<select id="from-pin"></select></label>
           <button id="pick-pin" class="btn">Select contact</button>
           <div id="net"></div>
-          <label>Link type<select id="wire-kind"><option value="auto">Automatic wire or cable</option><option value="seat">Seat a pin in a socket</option><option value="rail">Confirmed rail span</option></select></label>
+          <label>Link type<select id="wire-kind"><option value="auto">Automatic wire or cable</option><option value="rail">Confirmed rail span</option></select></label>
           <label id="scope-label">Apply to<select id="wire-scope"><option value="all">All states</option><option value="one">Current state only</option></select></label>
           <div id="wire-colors" role="group" aria-label="Wire color"></div>
           <div id="link-detail"></div>
@@ -129,11 +176,349 @@
           <div id="links"></div>
         </div>
         <div id="checks" hidden></div>
+        <div id="simulate" hidden>
+          <h3 id="sim-title">Breadboard simulator</h3>
+          <details id="sim-support" hidden>
+            <summary>Simulation support</summary>
+            <dl id="sim-coverage"></dl>
+          </details>
+          <details id="sim-assembly" hidden>
+            <summary id="sim-assembly-title">Components &amp; mechanical model</summary>
+            <label class="sim-fault"><input type="checkbox" id="sim-components">Use component simulation</label>
+            <div id="sim-model-settings">
+              <p>Connect circuit devices to a copy of a model. Reselect the model to load its latest placements and reset the joints.</p>
+              <label>Mechanical model<select id="sim-model"></select></label>
+              <div class="sim-buttons">
+                <button class="btn" id="sim-link-model">Load model</button>
+                <button class="btn" id="sim-detach">Detach</button>
+              </div>
+            </div>
+            <div id="sim-bindings"></div>
+            <div id="sim-joints" hidden>
+              <h3>Joint editor</h3>
+              <label>Moving body<select id="sim-child"></select></label>
+              <div class="sim-pair">
+                <label>Parent<select id="sim-parent"></select></label>
+                <label>Joint<select id="sim-joint-kind">
+                  <option value="fixed">Fixed</option>
+                  <option value="revolute">Rotational</option>
+                  <option value="prismatic">Linear</option>
+                </select></label>
+              </div>
+              <div id="sim-actuator">
+                <label>Actuator body<select id="sim-driver"></select></label>
+                <div class="sim-pair">
+                  <label>Axis<select id="sim-axis"><option>X</option><option>Y</option><option>Z</option></select></label>
+                  <label><span id="sim-travel-unit">Travel (°)</span><input type="number" step="any" id="sim-travel"></label>
+                </div>
+                <div id="sim-pivot">
+                  <p>Pivot in assembly coordinates (mm)</p>
+                  <div class="sim-vector">
+                    <label>X<input type="number" step="any" id="sim-pivot-x"></label>
+                    <label>Y<input type="number" step="any" id="sim-pivot-y"></label>
+                    <label>Z<input type="number" step="any" id="sim-pivot-z"></label>
+                  </div>
+                </div>
+                <p>Travel is the displacement for +90° of shaft rotation. Use a negative value to reverse direction.</p>
+              </div>
+              <div class="sim-pair">
+                <label>Body mass (g)<input type="number" step="any" min="0" placeholder="Unknown" id="sim-body-mass"></label>
+                <label>Mass source<select id="sim-mass-source"><option value="estimated">Estimated</option><option value="measured">Measured</option></select></label>
+              </div>
+              <button class="btn" id="sim-apply-joint">Apply joint and mass</button>
+            </div>
+            <p id="sim-model-error" role="alert"></p>
+          </details>
+          <p id="sim-problem" role="status">Loading the simulator…</p>
+          <button class="btn" id="sim-clear-drives" hidden>Clear saved servo settings</button>
+          <button class="btn" id="sim-clear-dc" hidden>Reset drivetrain</button>
+          <button class="btn" id="sim-clear-world" hidden>Reset environment</button>
+          <button class="btn" id="sim-clear-mobile" hidden>Reset robot settings</button>
+          <button class="btn" id="sim-clear-power" hidden>Reset power settings</button>
+          <div id="sim-test" hidden>
+            <div class="sim-buttons">
+              <button class="btn primary" id="sim-run">Run</button>
+              <button class="btn" id="sim-step">Step 10 ms</button>
+              <button class="btn" id="sim-stop">Stop</button>
+              <button class="btn" id="sim-reset">Reset</button>
+            </div>
+            <details id="sim-study" class="sim-instrument" hidden>
+              <summary>Calibration &amp; optimization</summary>
+              <div id="sim-study-body"></div>
+            </details>
+            <details id="sim-power">
+              <summary>Power <span id="sim-power-total"></span></summary>
+              <div id="sim-power-body"></div>
+            </details>
+            <p id="sim-power-warning" role="status" hidden></p>
+            <div id="sim-preview" class="sim-instrument" hidden>
+              <div class="sim-line"><h3 id="sim-model-title"></h3><button class="btn" id="sim-explode" aria-pressed="false">Explode</button></div>
+              <div id="sim-model-scene" role="img" aria-label="Mechanical pose at simulation time"></div>
+              <div id="sim-joint-values"></div>
+              <p id="sim-mass"></p>
+              <p id="sim-model-note"></p>
+            </div>
+            <div id="sim-commands" class="sim-instrument" hidden>
+              <div class="sim-line"><h3>Serial commands</h3><span>115200 baud</span></div>
+              <div class="sim-buttons">
+                <button class="btn" id="sim-one">1 · Small cycle</button>
+                <button class="btn" id="sim-four">4 · Four cycles</button>
+                <button class="btn" id="sim-center-servos">x · Center</button>
+              </div>
+            </div>
+            <section id="sim-mobile" class="sim-instrument" hidden></section>
+            <section id="sim-dc" class="sim-instrument" hidden>
+              <div class="sim-line"><h3>DC drivetrain</h3><span id="sim-dc-state"></span></div>
+              <p id="sim-dc-label"></p>
+              <div class="sim-buttons" id="sim-dc-steer" role="group" aria-label="Send steering command via Serial">
+                <button class="btn" id="sim-dc-left">Left</button>
+                <button class="btn" id="sim-dc-forward">Straight</button>
+                <button class="btn" id="sim-dc-right">Right</button>
+                <button class="btn" id="sim-dc-brake">Brake</button>
+              </div>
+              <div id="sim-dc-channels"></div>
+              <div id="sim-dc-rover">
+                <svg id="sim-dc-map" role="img" aria-label="Wheel tracks and chassis heading" viewBox="0 0 300 150"></svg>
+                <div class="sim-line"><span>Travel</span><strong id="sim-dc-travel"></strong></div>
+                <div class="sim-line"><span>Speed · heading</span><strong id="sim-dc-speed"></strong></div>
+                <div class="sim-line"><span>Position X / Y</span><strong id="sim-dc-xy"></strong></div>
+                <label class="sim-line">Live tire friction <output id="sim-dc-friction" for="sim-dc-surface"></output>
+                  <input type="range" min="0" max="1.5" step="0.01" id="sim-dc-surface">
+                </label>
+                <label class="sim-fault"><input type="checkbox" id="sim-dc-lift">Lift wheels off the floor</label>
+              </div>
+              <label>Jam a shaft<select id="sim-dc-lock"></select></label>
+              <div class="sim-scope">
+                <div class="sim-line"><span id="sim-dc-selected"></span><span>2 s</span></div>
+                <svg viewBox="0 0 300 86" role="img" aria-label="Signed speed and motor current over time">
+                  <path d="M0 43H300" style="stroke:#ffffff42;stroke-width:1"/>
+                  <path id="sim-dc-rpm-plot" style="stroke:#5ee6c4"/>
+                  <path id="sim-dc-ma-plot" style="stroke:#ffca55"/>
+                </svg>
+                <div class="sim-line"><span id="sim-dc-rpm-key"></span><span id="sim-dc-ma-key"></span></div>
+              </div>
+              <div id="sim-dc-values"></div>
+              <p id="sim-dc-note"></p>
+              <details id="sim-dc-settings">
+                <summary>Motor &amp; wheel settings</summary>
+                <p>Stop to edit. Select a motor above and apply changes before switching motors.</p>
+                <label>Wheel position<select id="sim-dc-side">
+                  <option value="bench">Bench only</option><option value="left">Left</option><option value="right">Right</option>
+                </select></label>
+                <label class="sim-fault"><input id="sim-dc-reverse" type="checkbox">Reverse mechanical mounting</label>
+                <div id="sim-dc-fields" class="sim-pair"></div>
+                <h3>Vehicle</h3>
+                <p id="sim-dc-mass"></p>
+                <div id="sim-dc-geometry" class="sim-pair"></div>
+                <p id="sim-dc-error" role="status"></p>
+                <div class="sim-buttons">
+                  <button class="btn" id="sim-dc-apply">Apply settings</button>
+                  <button class="btn" id="sim-dc-reset">Reset motor</button>
+                </div>
+              </details>
+            </section>
+            <section class="sim-instrument" id="sim-environment" hidden>
+              <div class="sim-line"><h3>Environment</h3><span id="sim-world-state"></span></div>
+              <div id="sim-map" hidden>
+                <svg id="sim-world-map" viewBox="0 0 320 178" role="img" aria-label="Overhead view of sensor beams, target and back wall">
+                  <path id="sim-world-grid" fill="none" stroke="#334559"/>
+                  <path id="sim-world-wall" stroke="#a8bac9" stroke-width="3"/>
+                  <rect id="sim-world-target" rx="3" fill="#ffca55" stroke="#ffdf94"/>
+                  <g id="sim-world-rays"></g>
+                  <text x="10" y="16" fill="#ccdeee" font-size="10">Front ↑</text>
+                  <text id="sim-world-scale" x="310" y="168" text-anchor="end" fill="#ccdeee" font-size="10"></text>
+                </svg>
+                <p id="sim-map-note">Drag the yellow target or use the controls. Lines show the current aim. Sensor readings update on their own clocks.</p>
+              </div>
+              <div id="sim-world-readings"></div>
+              <div id="sim-world-controls"></div>
+              <div id="sim-world-actions" class="sim-buttons">
+                <button class="btn" id="sim-world-save">Use as starting scene</button>
+                <button class="btn" id="sim-world-default">Reset scene</button>
+              </div>
+              <p id="sim-world-help"></p>
+            </section>
+            <div id="sim-inputs" class="sim-instrument" hidden></div>
+            <details id="sim-files" hidden>
+              <summary id="sim-file-label">Controller program</summary>
+              <label>Saved source file<select id="sim-source"></select></label>
+              <div class="sim-buttons">
+                <button class="btn" id="sim-copy-source">Copy bundled program</button>
+                <button class="btn" id="sim-refresh">Refresh files</button>
+              </div>
+              <p id="sim-assignment" role="status"></p>
+            </details>
+            <div id="sim-leads" hidden>
+              <div class="sim-pair">
+                <label>Test lead<select id="sim-drive"></select></label>
+                <label>Return<select id="sim-ground"></select></label>
+              </div>
+              <div class="sim-buttons" role="group" aria-label="Test signal">
+                <button class="btn" id="sim-high">High · 5 V</button>
+                <button class="btn" id="sim-low">Low · 0 V</button>
+                <button class="btn" id="sim-release">Release</button>
+              </div>
+            </div>
+            <div id="sim-duo" hidden>
+              <div id="sim-rig" hidden>
+                <label class="sim-fault"><input type="checkbox" id="sim-robot">Complete robot simulation</label>
+                <label class="sim-fault"><input type="checkbox" id="sim-mechanics">Mechanical simulation · one leg</label>
+                <div id="sim-leg-controls" hidden>
+                  <div class="sim-pair" id="sim-leg-load">
+                    <label id="sim-fixed">Fixed hip<select id="sim-leg-side"><option value="left">Left leg</option><option value="right">Right leg</option></select></label>
+                    <label id="sim-support-kind" hidden>Hip support<select id="sim-suspension"><option value="spring">Springs</option><option value="free">Free-standing</option></select></label>
+                  </div>
+                  <div id="sim-world" hidden>
+                    <label>Drive source<select id="sim-control"><option value="live">Live IMU feedback</option><option value="recorded">Recorded · 1 cycle at 25%</option></select></label>
+                    <div class="sim-pair" id="sim-push-fields"></div>
+                    <p id="sim-push-hint"></p>
+                    <div class="sim-buttons">
+                      <button class="btn" id="sim-push-left">Push left</button>
+                      <button class="btn" id="sim-push-right">Push right</button>
+                    </div>
+                    <p id="sim-balance"></p>
+                    <button class="btn" id="sim-export-trace">Download robot trace</button>
+                  </div>
+                  <div class="sim-line">
+                    <label class="sim-fault" id="sim-floor-label"><input type="checkbox" id="sim-floor">Floor</label>
+                    <button class="btn" id="sim-leg-show">Show wiring</button>
+                  </div>
+                  <p id="sim-leg-mass"></p>
+                  <details>
+                    <summary>Load, servos &amp; moving parts</summary>
+                    <div class="sim-pair" id="sim-leg-fields"></div>
+                    <h3>Pulse calibration</h3>
+                    <p>Signed gain sets direction. Use ±5 to ±20 µs per degree.</p>
+                    <div class="sim-pair" id="sim-leg-calibration"></div>
+                    <h3>Moving masses in grams</h3>
+                    <p>Each value covers a complete moving group. Its center stays fixed as inertia scales with mass.</p>
+                    <div class="sim-pair" id="sim-leg-groups"></div>
+                    <button class="btn" id="sim-leg-defaults">Restore estimates</button>
+                  </details>
+                  <p id="sim-leg-error" role="alert"></p>
+                  <p id="sim-rig-note"></p>
+                </div>
+              </div>
+              <div class="sim-pair">
+                <label>Cycles<select id="sim-cycles"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+                <label>Gait scale<select id="sim-scale">
+                  <option value="0">Neutral</option><option value="0.25">25%</option>
+                  <option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option>
+                </select></label>
+              </div>
+              <div id="sim-duo-status">
+                <div class="sim-line"><b id="sim-phase"></b><span id="sim-pwm"></span></div>
+                <progress id="sim-imu-progress" max="100" value="0" aria-label="Calibration samples"></progress>
+                <div id="sim-samples"></div>
+                <div id="sim-devices"></div>
+                <div id="sim-attitude">
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <defs><clipPath id="sim-dial"><circle cx="32" cy="32" r="30"></circle></clipPath></defs>
+                    <g clip-path="url(#sim-dial)">
+                      <circle cx="32" cy="32" r="30" fill="#326994"></circle>
+                      <g id="sim-horizon">
+                        <path d="M-20 32H84V92H-20Z" fill="#885c3a"></path>
+                        <path d="M-20 32H84M27 24H37M27 40H37" stroke="#fff" stroke-width="1.5"></path>
+                      </g>
+                    </g>
+                    <path d="M8 32H24L32 36L40 32H56" fill="none" stroke="#ffcf24" stroke-width="3"></path>
+                  </svg>
+                  <div><b>Last IMU sample</b><div id="sim-attitude-value"></div></div>
+                </div>
+                <div id="sim-reason" role="status"></div>
+              </div>
+              <div id="sim-duo-input" class="sim-instrument">
+                <div id="sim-manual">
+                <div class="sim-line"><h3>IMU input</h3><button class="btn" id="sim-level">Level &amp; still</button></div>
+                <label>Roll<input type="range" min="-30" max="30" value="0" id="sim-roll"><output for="sim-roll" id="sim-roll-value"></output></label>
+                <label>Pitch<input type="range" min="-30" max="30" value="0" id="sim-pitch"><output for="sim-pitch" id="sim-pitch-value"></output></label>
+                <label>Roll rate<input type="range" min="-150" max="150" value="0" id="sim-roll-rate"><output for="sim-roll-rate" id="sim-roll-rate-value"></output></label>
+                </div>
+                <div id="sim-mounted" hidden>
+                  <h3>Mounted GY-521 · register bytes</h3>
+                  <div id="sim-raw"></div>
+                </div>
+                <p id="sim-guidance"></p>
+              </div>
+            </div>
+            <div id="sim-stride" class="sim-instrument" hidden>
+              <div class="sim-line sim-caption"><span>Servo inputs</span><span id="sim-width-range">1250 – 1750 µs</span></div>
+              <div id="sim-servos"></div>
+              <p id="sim-period"></p>
+              <div id="sim-shaft" hidden>
+                <div class="sim-line"><h3 id="sim-shaft-name"></h3><strong id="sim-drive-state"></strong></div>
+                <div class="sim-line"><span class="sim-target">Target <b id="sim-target-angle"></b></span><span class="sim-actual">Shaft <b id="sim-shaft-angle"></b></span></div>
+                <svg viewBox="0 0 300 96" role="img" aria-label="Target and shaft angle over the last 1.5 seconds, from minus to plus 90 degrees">
+                  <path d="M0 3H300M0 48H300M0 93H300M100 3V93M200 3V93" stroke="currentColor" opacity=".16"/>
+                  <path id="sim-target-trace" class="sim-target" stroke="currentColor" fill="none" stroke-dasharray="4 3" stroke-width="2"/>
+                  <path id="sim-shaft-trace" class="sim-actual" stroke="currentColor" fill="none" stroke-width="2"/>
+                </svg>
+                <div class="sim-line sim-caption"><span>−1.5 s</span><span>±90°</span><span>Now</span></div>
+                <div id="sim-drive-values"></div>
+                <details id="sim-calibration">
+                  <summary>Servo settings &amp; load</summary>
+                  <p id="sim-calibration-note"></p>
+                  <div id="sim-drive-fields"></div>
+                  <div class="sim-buttons">
+                    <button class="btn primary" id="sim-apply-drive">Apply to servo</button>
+                    <button class="btn" id="sim-reset-drive">Use defaults</button>
+                  </div>
+                  <p id="sim-drive-error" role="alert"></p>
+                </details>
+                <p>Estimated dynamics at 4.8 V. No heat, supply sag or service life prediction.</p>
+              </div>
+            </div>
+            <div id="sim-imu" class="sim-instrument" hidden>
+              <div class="sim-line"><h3>Angular rate · °/s</h3><button class="btn" id="sim-still">Still</button></div>
+              <label>X<input type="range" min="-250" max="250" value="0" id="sim-x"><output for="sim-x" id="sim-rate-x">0</output></label>
+              <label>Y<input type="range" min="-250" max="250" value="0" id="sim-y"><output for="sim-y" id="sim-rate-y">0</output></label>
+              <label>Z<input type="range" min="-250" max="250" value="0" id="sim-z"><output for="sim-z" id="sim-rate-z">0</output></label>
+              <div class="sim-line"><span>Nano · °/s</span><strong id="sim-rates"></strong></div>
+              <div class="sim-line sim-caption"><span>I²C · 100 kHz</span><span id="sim-reads"></span></div>
+              <div id="sim-bus"></div>
+              <p id="sim-packet"></p>
+            </div>
+            <div id="sim-displays"></div>
+            <div id="sim-readings"></div>
+            <div class="sim-scope">
+              <div class="sim-line"><b id="sim-state"></b><span id="sim-clock"></span></div>
+              <div class="sim-line"><button id="sim-trace-out">Sensor OUT</button><strong id="sim-out"></strong></div>
+              <svg viewBox="0 0 260 30" aria-hidden="true"><path id="sim-wave-out"></path></svg>
+              <div class="sim-line"><button id="sim-trace-d9">Nano D9 · pin 12</button><strong id="sim-d9"></strong></div>
+              <svg viewBox="0 0 260 30" aria-hidden="true"><path id="sim-wave-d9"></path></svg>
+              <div class="sim-line sim-axis"><span id="sim-left">−4 s</span><span id="sim-center">−2 s</span><span id="sim-right">Now</span></div>
+            </div>
+            <label>Probe a terminal or click it on the board<select id="sim-probe"></select></label>
+            <p id="sim-path"></p>
+            <div class="sim-buttons">
+              <button class="btn primary" id="sim-trigger">Trigger motion</button>
+              <button class="btn" id="sim-replay">Replay</button>
+              <button class="btn" id="sim-save">Save run</button>
+            </div>
+            <p id="sim-tip" role="status"></p>
+            <label class="sim-fault" id="sim-fault"><input type="checkbox" id="sim-break"><span id="sim-fault-label"></span></label>
+            <select id="sim-failure" aria-label="Test fault" hidden></select>
+            <div id="sim-history">
+              <p id="sim-saved" role="status"></p>
+              <button class="btn" id="sim-restore" hidden>Replay saved run</button>
+            </div>
+            <div id="sim-console">
+              <div class="sim-line"><h3 id="sim-console-title">Serial monitor</h3><span id="sim-console-port">115200 baud</span></div>
+              <pre id="sim-serial" role="log" aria-label="Serial output" tabindex="0"></pre>
+            </div>
+            <details id="sim-sketch">
+              <summary>Program source · read only</summary>
+              <pre id="sim-code" tabindex="0"></pre>
+            </details>
+            <p id="sim-assumptions"></p>
+          </div>
+        </div>
+
       </div>
     </aside>
   </div>
   <div class="bench-note">
-    <span>Layout only. Parts show logical terminals. Each five-hole clip is joined. Rail markings do not imply continuity. Verify ratings, polarity and connections before applying power.</span>
+    <span>Each vertical group of five holes is joined. The center gap separates the two banks. Check rail continuity separately. Placement assumes fitted headers and approximate body outlines. Verify fit, pinout and ratings before powering hardware.</span>
     <a id="source-guide" hidden>Original guide ↗</a>
   </div>
 </div>
@@ -144,6 +529,8 @@
 <script defer src="lib/circuit.js"></script>
 <script defer src="circuits/catalog.js"></script>
 <script defer src="lib/board.js"></script>
+<script defer src="lib/breadboard-parts.js"></script>
+<script defer src="lib/placement.js"></script>
 <script defer src="lib/board-view.js"></script>
 <script defer src="lib/circuit-designer.js"></script>
 <script>document.addEventListener("DOMContentLoaded",()=>{DeckDesigns.circuits();},{once:true});</script></main>

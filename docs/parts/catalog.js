@@ -904,6 +904,38 @@ const partCatalog = {
     "src": "parts/mesh-stl.js",
     "key": "e559d5d1430536fbd54835f8"
   },
+  "pcb_perfboard_020_080_01p6.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "3f882c4e9b945e4160504074"
+  },
+  "pcb_perfboard_020_080_01p6.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "cba6ef7bad96c4f00a9e3bea"
+  },
+  "pcb_perfboard_030_070_01p6.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "42308dedff92f627fbe8712e"
+  },
+  "pcb_perfboard_030_070_01p6.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "aaf440f249481b488fd699e0"
+  },
+  "pcb_perfboard_040_060_01p6.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "ebd7112cc2b3d8927d710018"
+  },
+  "pcb_perfboard_040_060_01p6.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "8ba5c9ced66fbc7daa7fdc53"
+  },
+  "pcb_perfboard_050_070_01p6.obj": {
+    "src": "parts/mesh-obj.js",
+    "key": "765c3f92525fc7a7df6b8e24"
+  },
+  "pcb_perfboard_050_070_01p6.stl": {
+    "src": "parts/mesh-stl.js",
+    "key": "0c6c43dd0941631cb21db5e4"
+  },
   "plate_105_085_03.obj": {
     "src": "parts/mesh-obj.js",
     "key": "ab25820028aa3c37b3dd310c"
@@ -1587,6 +1619,10 @@ const partDescriptions = {
   "mount_ws2812b_16x16_190_200_13": "WS2812B 16\u00d716 carrier. Print flat back down. Feed the leads through the three slots at either end. Slide the clear guard into both side struts before bolting them to the carrier.",
   "mount_ws2812b_8x32_175_120_13": "WS2812B 8\u00d732 carrier. Print two identical halves. Turn one 180\u00b0 and bolt two 60 mm struts across the back seam from the front. Print flat back down. Feed the leads through the slots. Slide the clear guard into both side struts before bolting them to the carrier.",
   "mount_ws2812b_8x8_110_120_13": "WS2812B 8\u00d78 carrier. Print flat back down. Feed the leads through the three slots at either end. Slide the clear guard into both side struts before bolting them to the carrier.",
+  "pcb_perfboard_020_080_01p6": "Use this 2 \u00d7 8 cm perfboard replica to check clearance and hole alignment. The 6 \u00d7 28 grid has 168 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, \u00d81 mm grid holes and \u00d82 mm corner holes on 16 \u00d7 76 mm centers. Check these dimensions against your board. The pads are visual details. The weight estimate applies to the plastic print.",
+  "pcb_perfboard_030_070_01p6": "Use this 3 \u00d7 7 cm perfboard replica to check clearance and hole alignment. The 10 \u00d7 24 grid has 240 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, \u00d81 mm grid holes and \u00d82 mm corner holes on 26 \u00d7 66 mm centers. Check these dimensions against your board. The pads are visual details. The measured weight is for one bare PCB.",
+  "pcb_perfboard_040_060_01p6": "Use this 4 \u00d7 6 cm perfboard replica to check clearance and hole alignment. The 14 \u00d7 20 grid has 280 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, \u00d81 mm grid holes and \u00d82 mm corner holes on 36 \u00d7 56 mm centers. Check these dimensions against your board. The pads are visual details. The grid and pad layout are provisional. The measured weight is for one bare PCB.",
+  "pcb_perfboard_050_070_01p6": "Use this 5 \u00d7 7 cm perfboard replica to check clearance and hole alignment. The 18 \u00d7 24 grid has 432 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, \u00d81 mm grid holes and \u00d82 mm corner holes on 46 \u00d7 66 mm centers. Check these dimensions against your board. The pads are visual details. The measured weight is for one bare PCB.",
   "plate_105_085_03": "105 x 85 x 3 mm enclosure panel. All four edges press-fit into the grooves of the surrounding struts in the assembled frame.",
   "plate_blank_044_034_008": "Display blanking plate with reinforced \u00d84 \u00d7 6.8 mm seats on 36 mm centers. Flat 28 \u00d7 21 mm label field.",
   "plate_end_050_080_008": "50 mm reversible latch plate. Two 40 \u00d7 20 trim lands and one 30 \u00d7 10 strip. The upper grille swaps for a sensor tile on 20 mm centers. Each 8 mm retainer pad has two \u00d84 \u00d7 6.8 mm seats on 20 mm centers.",
