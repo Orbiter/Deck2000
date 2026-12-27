@@ -3,10 +3,8 @@
 // Exercise the shipping clone path and worker, including sensor feedback,
 // controller code, loads, mechanics and saved input timing.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,E,src,checkPython,plan,worker}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-const designer=vm.runInContext('DeckCircuitDesigner',context);
+const {context,templates,checkCircuit,load,S,D,T,R,E,src,checkPython,plan,worker}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 const near=(v,w,tol=1e-7)=>assert.ok(Number.isFinite(v) && Math.abs(v-w)<tol,v+' ≠ '+w);
 async function until(w,t) {
   while (!w.frame.done && w.frame.now<t) await w.send('step');
@@ -170,8 +168,8 @@ async function rover(id,doc,opt) {
   const models=['chick','robot-duo','robot-stride','rat01','rat01-mini','rat01-sprint'];
   assert.deepEqual([...T.keys()].filter(k=>!k.includes('--')).sort(),models.slice().sort());
   for (const id of models) {
-    const d=await designer.clone(designer.sources().find(e=>e.id===id));
-    designer.check(d);
+    const d=await templates.clone(id);
+    checkCircuit(d);
     const doc=d.circuit,opt=d.layout.simulation,p=plan(doc,opt);
     assert.ok(!p.problem,p.problem);
     if (id==='chick') await pip(doc,opt,p);

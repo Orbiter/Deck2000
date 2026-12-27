@@ -1,0 +1,15 @@
+<section id="program-editor" class="workspace" aria-label="Controller program" hidden>
+  <div class="program-heading">
+    <strong id="program-path"></strong>
+    <span id="program-language"></span>
+    <span id="program-state"></span>
+  </div>
+  <div id="program-code" class="program-code" aria-label="Controller program"></div>
+  {{PROGRAM_ACTIONS}}
+  <div class="program-actions">
+    <button type="button" class="btn primary" id="program-save">Verify and save</button>
+    <button type="button" class="btn" id="program-copy" hidden>Save draft copy</button>
+    <button type="button" class="btn" id="program-restore">Revert</button>
+    <button type="button" class="btn" id="program-cancel">Close</button>
+  </div>
+</section>

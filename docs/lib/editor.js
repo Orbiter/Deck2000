@@ -122,15 +122,15 @@ const DeckEditor = (() => {
     } catch { status = 'Session only · download to keep edits'; }
 
     let current = {data, selection:[data.instances[0].id]};
-    const undo = [], redo = [];
     let unsaved=false;
-    function save() {
-      if (assembly.persistence) {
-        assembly.persistence.save(current.data);
-        return;
-      }
+    // Selection belongs to the revision for pivot restoration, never to the saved model.
+    const history=DeckEditHistory.create({
+      limit:100,read:()=>current,save:next=>save(next.data),publish:next=>{current=next;}
+    });
+    function save(model) {
+      if (assembly.persistence) return assembly.persistence.save(model);
       try {
-        localStorage.setItem(key,JSON.stringify(current.data));
+        localStorage.setItem(key,JSON.stringify(model));
         status = 'Draft saved in this browser';
         unsaved=false;
       } catch {
@@ -162,8 +162,12 @@ const DeckEditor = (() => {
       get selection() { return current.selection; },
       get selected() { return current.data.instances.find(item => item.id === current.selection.at(-1)); },
       get rotation() { return current.selection.length>1 ? [0,0,0] : this.selected?.rotation; },
-      get canUndo() { return undo.length > 0; },
-      get canRedo() { return redo.length > 0; },
+      get canUndo() { return history.canUndo; },
+      get canRedo() { return history.canRedo; },
+      get undoLabel() { return history.undoLabel; },
+      get redoLabel() { return history.redoLabel; },
+      undo:history.undo,
+      redo:history.redo,
       // Selection order is editor state only. The last member anchors the handles.
       select(id,toggle=false) {
         if (current.data.instances.some(item => item.id === id)) this.selectMany([id],toggle);
@@ -175,18 +179,14 @@ const DeckEditor = (() => {
           if (toggle && selection.has(id)) selection.delete(id);
           else selection.add(id);
         }
-        current.selection = [...selection];
+        current = {...current,selection:[...selection]};
       },
-      change(edit) {
-        const next = structuredClone(current);
-        const items = next.data.instances;
-        const index = items.findIndex(item => item.id === next.selection.at(-1));
-        edit(items, index, next);
-        undo.push(current);
-        if (undo.length > 100) undo.shift();
-        redo.length = 0;
-        current = next;
-        save();
+      change(label,edit) {
+        return history.change(label,next=>{
+          const items = next.data.instances;
+          const index = items.findIndex(item => item.id === next.selection.at(-1));
+          edit(items,index,next);
+        });
       },
       set(field,axis,value) {
         if (!this.selected) return;
@@ -210,7 +210,7 @@ const DeckEditor = (() => {
         if (!this.selected) return;
         const start = field==='rotation' ? this.rotation : this.selected.position;
         if (!values.every(Number.isFinite) || values.every((n,i) => n === start[i])) return;
-        this.change(items => {
+        this.change(field==='rotation'?'rotation':'move', items => {
           for (const item of items) {
             if (current.selection.includes(item.id)) Object.assign(item,this.project(item,field,[...values]));
           }
@@ -220,7 +220,7 @@ const DeckEditor = (() => {
         const shifts = DeckLayout.align(layout,axis,side);
         if (!shifts.size) return;
         const i = 'xyz'.indexOf(axis);
-        this.change(items=>{
+        this.change('alignment', items=>{
           for (const item of items) if (shifts.has(item.id))
             item.position[i] = Number((item.position[i]+shifts.get(item.id)).toFixed(9));
         });
@@ -230,17 +230,17 @@ const DeckEditor = (() => {
       },
       move(position) { this.transform('position',position); },
       fasten(pair) {
-        this.change((items,i,next) => install(next.data,Array.isArray(pair) ? pair : [pair]));
+        this.change('fastening', (items,i,next) => install(next.data,Array.isArray(pair) ? pair : [pair]));
       },
       unfasten(id) {
-        this.change((items,i,next) => {
+        this.change('fastener removal', (items,i,next) => {
           const m = next.data.mechanics;
           m.joints = m.joints.filter(j => j.id !== id);
           if (!m.joints.length) delete next.data.mechanics;
         });
       },
       add(item) {
-        this.change((items,i,next) => {
+        this.change('component addition', (items,i,next) => {
           next.selection = [append(items,item)];
           // Insert the complete kit once. Keep the main helper as the anchor
           // and the moving component independently selectable in the draft.
@@ -258,7 +258,7 @@ const DeckEditor = (() => {
           values = [...this.selected.position];
           values[0] += 10;
         }
-        this.change((items,i,next) => {
+        this.change('duplication', (items,i,next) => {
           const copies = new Map();
           for (const id of current.selection) {
             const item = current.data.instances.find(entry => entry.id === id);
@@ -276,7 +276,7 @@ const DeckEditor = (() => {
       remove() {
         const removed = new Set(current.selection);
         if (!removed.size || current.data.instances.length === removed.size) return;
-        this.change((items,i,next) => {
+        this.change('component removal', (items,i,next) => {
           const remaining = items.filter(item => !removed.has(item.id));
           next.data.instances = remaining;
           const m = next.data.mechanics;
@@ -288,22 +288,12 @@ const DeckEditor = (() => {
         });
       },
       reset() {
-        this.change((items, i, next) => {
+        // A reset that only selects the first part must preserve redo.
+        if (JSON.stringify(current.data)===JSON.stringify(source)) return this.select(source.instances[0].id);
+        this.change('model reset', (items, i, next) => {
           next.data = structuredClone(source);
           next.selection = [source.instances[0].id];
         });
-      },
-      undo() {
-        if (!undo.length) return;
-        redo.push(current);
-        current = undo.pop();
-        save();
-      },
-      redo() {
-        if (!redo.length) return;
-        undo.push(current);
-        current = redo.pop();
-        save();
       }
     };
     sessions.set(draftId,session);
@@ -351,6 +341,7 @@ const DeckEditor = (() => {
     let connections = [];
     const stage = view.edit({
       transparent,
+      historyShortcut:DeckHistoryControls.shortcut,
       current:() => draft.selected,
       rotation:() => draft.rotation,
       internal:item => connections.some(j=>j.id===item.id.split('/')[0] &&
@@ -404,7 +395,7 @@ const DeckEditor = (() => {
     if (assembly.persistence) {
       button('reset').title = 'Restore the version opened at the start of this edit';
       button('reset').textContent = 'Revert edits';
-      assembly.persistence.statusNode = state;
+      assembly.persistence.bind(state,copy);
     }
     copy.onclick = async () => {
       const name = window.prompt('Name the new model',draft.data.name+' copy');
@@ -464,8 +455,7 @@ const DeckEditor = (() => {
       button('duplicate').disabled = !active;
       button('joints').disabled = count !== 1;
       button('mounts').disabled = !active;
-      button('undo').disabled = !draft.canUndo;
-      button('redo').disabled = !draft.canRedo;
+      DeckHistoryControls.refresh(draft,button('undo'),button('redo'));
       button('remove').disabled = !active || all;
       button('remove').textContent = count > 1 ? 'Remove (' + count + ')' : 'Remove';
       find('.remove-note').hidden = !all;

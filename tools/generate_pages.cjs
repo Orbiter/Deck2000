@@ -463,6 +463,12 @@ function detail(key,item) {
     description:overviewDescription(key,entries[id],item,entries[exampleModel]),
     crumbs:[[catalog[key].label,sections[key].path]]};
   const buttons = [link(dir,entries[id].viewer,'View in 3D',' class="btn primary"')];
+  if (wiring?.configurable) {
+    const example=wiring.preferred+'--'+id;
+    if (!connections.get(id).some(c=>pairPages.get(c.path)?.circuitIds.includes(example)))
+      throw Error('Missing configuration example for '+id);
+    buttons.unshift(link(dir,'simulation.html?template='+example+'&configure=1','Configure & simulate',' class="btn primary"'));
+  }
   if (item.withL9110S)
     buttons.push(link(dir,entries[id].viewer+'#driver=l9110s','L9110S layout in 3D',' class="btn"'));
   const obj = item.section && ['kits/','details/',''].map(folder=>'components/'+folder+id+'.obj')
@@ -613,6 +619,7 @@ function pair(host,device,input) {
 // Display the connection used in the guide. Some profile labels describe
 // voltage or a product feature instead of the interface.
 function connectionType({id,group,wiring},plan) {
+  if (id==='electronics_potentiometer') return plan.monitor?'I²C':'Analog input';
   if (plan.driver==='electronics_pca9685') return 'I²C';
   const {type} = wiring;
   if (type.includes('I²C')) return 'I²C';
@@ -899,12 +906,49 @@ buildGuides();
 circuitPages.write();
 output.set('lib/breadboard-parts.js',require('./breadboard_parts.cjs')(WiringArt,boardFor,entries));
 const storageScripts=['lib/resources.js','lib/workspace/vfs.js','lib/workspace/files.js'];
-const circuitScripts=['lib/pages.js','lib/circuit.js','lib/capabilities.js','circuits/catalog.js','lib/board.js','lib/breadboard-parts.js','lib/placement.js','lib/board-view.js','lib/circuit-designer.js'];
-function withSimulator(file,studio=false) {
-  const panel=read('../tools/workspace/simulator.html');
-  return read('../tools/workspace/'+file)
-    .replace('{{MECHANICS}}',()=>read('../tools/workspace/mechanics.html'))
-    .replace('{{SIMULATOR}}',()=>studio?panel.replace('id="simulate" hidden','id="simulate"'):panel);
+const designScripts=['lib/design-store.js','lib/design-recovery.js'];
+const circuitScripts=['lib/pages.js','lib/circuit.js','lib/capabilities.js','circuits/catalog.js','lib/board-geometry.js','lib/circuit-connections.js','lib/axial-resistor.js','lib/potentiometer.js','lib/component-generators.js','lib/component-configurator.js','lib/board.js','lib/breadboard-parts.js','lib/placement.js','lib/edit-history.js','lib/circuit-session.js','lib/board-contacts.js','lib/board-view.js','lib/board-canvas.js','lib/circuit-templates.js','lib/circuit-creation.js'];
+circuitScripts.push('lib/circuit-wires.js','lib/circuit-tools.js','lib/circuit-parts.js','lib/circuit-inspector.js',
+  'lib/workbench-tools.js','lib/laboratory.js','lib/laboratory-view.js','lib/circuit-perspectives.js','lib/circuit-workspace.js');
+// Compile page-specific panels into the same offline board. Slot contents
+// are trusted source fragments, never read from a project or a URL.
+function withSimulator(file) {
+  const fragment=name=>read('../tools/workspace/'+name);
+  const source=fragment(file);
+  if (!source.includes('{{CIRCUIT_WORKSPACE}}')) return source;
+  const mode={'simulation.html':'workbench','ide.html':'studio'}[file];
+  const workbench=mode==='workbench';
+  const slots={
+    COMPONENTS:'{{COMPONENTS}}',CONNECTIONS:'{{CONNECTIONS}}',CHECKS:'{{CHECKS}}',SIMULATOR:'{{SIMULATOR}}',
+    HISTORY:fragment('circuit-history.html').trim(),MODE:mode,LAYOUT_CLASS:workbench?'wb-grid':'studio-layout',
+    STAGE_CLASS:workbench?'wb-pane':'board-pane',
+    TOOLS_CLASS:workbench?'wb-section':'studio-wiring',
+    MECHANICS:fragment('mechanics.html').trim(),LABORATORY:fragment('laboratory.html').trim()
+  };
+  const shell=fragment('circuit-workspace.html');
+  const takeSlots=markup=>markup.replace(/<template data-slot="(\w+)">([\s\S]*?)<\/template>\s*/g,(_,name,html)=>{
+    if (Object.hasOwn(slots,name) || !shell.includes('{{'+name+'}}'))
+      throw Error(file+' · invalid or duplicate circuit slot '+name);
+    slots[name]=html.trim();
+    return '';
+  });
+  const page=takeSlots(source);
+  const simulator=takeSlots(fragment('simulator.html'));
+  for (const name of ['MODEL_PREVIEW','RIGID','WORLD'])
+    if (!slots[name]) throw Error('Missing simulator slot '+name);
+  const board=shell.replace(/\{\{(\w+)\}\}/g,(_,name)=>slots[name]??'').replace(/^[ \t]+$/gm,'');
+  for (const name of ['COMPONENTS','CONNECTIONS','CHECKS','SIMULATOR'])
+    if (board.split('{{'+name+'}}').length!==2) throw Error(file+' requires one '+name+' slot');
+  const panel=simulator.replace(/^[ \t]*\{\{PROGRAM_EDITOR\}\}/m,
+    ()=>mode==='studio'?'':fragment('program-editor.html').trim());
+  const assembled=page.trimEnd().replace('{{CIRCUIT_WORKSPACE}}',()=>board);
+  if (assembled.split('{{TRANSPORT}}').length!==2) throw Error(file+' requires one simulation toolbar');
+  return assembled.replace('{{TRANSPORT}}',()=>fragment('circuit-transport.html').trim())
+    .replace('{{COMPONENTS}}',()=>fragment('circuit-parts.html').trim())
+    .replace('{{CONNECTIONS}}',()=>fragment('circuit-connections.html').trim())
+    .replace('{{CHECKS}}',()=>fragment('circuit-inspector.html').trim())
+    .replace('{{SIMULATOR}}',()=>panel)
+    .replace('{{PROGRAM_ACTIONS}}',()=>fragment('program-actions.html').trim());
 }
 // Render the standard header without an active menu item. These tools have
 // no incoming links, public catalog entries, sharing images or sitemap URLs.
@@ -917,12 +961,12 @@ for (const [file,tool,name,description] of [
   const page = {path:file,title,description,noindex:true,
     social:{'og:type':'website','og:site_name':'Deck2000','og:title':title,'og:description':description,
       'og:url':origin+'/'+file,'twitter:card':'summary','twitter:title':title,'twitter:description':description},
-    webApp:{className:'workspace',styles:[...(studio?['designs']:[]),'workspace/workspace','workspace/vfs-editor','workspace/'+tool]}};
+    webApp:{className:'workspace',styles:[...(studio?['designs','laboratory']:[]),'workspace/workspace','workspace/vfs-editor','workspace/'+tool]}};
   const scripts = storageScripts.concat(['vfs-browser','vfs-editor',
     ...(studio?['studio-workspace','studio-state']:[])].map(id=>'lib/workspace/'+id+'.js'));
-  if (studio) scripts.push('lib/design-store.js',...circuitScripts,'lib/workspace/studio-simulation.js');
+  if (studio) scripts.push(...designScripts,...circuitScripts,'lib/workspace/studio-simulation.js');
   scripts.push('lib/workspace/'+tool+'.js');
-  const content = withSimulator(file,studio)+scripts.map(script=>
+  const content = withSimulator(file)+scripts.map(script=>
     '<script defer src="'+script+'"'+(script.endsWith('/vfs.js')?' data-vfs-workspace':'')+'></script>').join('\n');
   const html = layout(page,'',content);
   output.set(file,html.replace('<!doctype html>', '<!doctype html>\n'+generated).replace('<html lang="en">',htmlRoot));
@@ -980,12 +1024,20 @@ const controls = '<div hidden><div id="list"></div><div class="filters">'+copyBu
 const scripts = [...viewerTemplate.matchAll(/<script defer src="([^"]+)"/g)]
   .map(match=>match[1]).filter(file=>file!=='lib/resources.js');
 const [start,createCatalog] = template.match(/mountLibrary\((DeckCatalog\.create\([\s\S]*?\}\))\);/);
+// Both personal circuit URLs render the same workspace. Only the gallery
+// entry includes the grid and creation dialog. Studio embeds the board.
+const workbenchStyles=['designs','workspace/vfs-editor','laboratory','workbench'];
+const workbenchScripts=[...circuitScripts,'lib/object-navigation.js','lib/measurement-view.js','lib/twin-view.js','lib/workbench.js'];
+const workbench=heading=>withSimulator('simulation.html')
+  .replaceAll('{{HEADING}}',heading)
+  .replace('{{TWIN}}',()=>read('../tools/workspace/twin.html'))
+  .replace('{{MEASUREMENTS}}',()=>read('../tools/workspace/measurements.html'));
 // Personal designs have two stable, offline entry points. No user data goes
 // into the published catalog, structured data or sitemap.
 for (const kind of ['models','circuits']) {
   const key = 'user_'+kind, models = kind==='models';
   const page = {path:menuPaths[key],noindex:true,title:models?'My Models | Deck2000':'My Circuits | Deck2000',
-    webApp:{className:'design-page',styles:models?['editor','designs']:['designs']},
+    webApp:{className:'design-page',styles:models?['editor','designs']:workbenchStyles},
     picture:image(models?'cube':'electronics_mb102_breadboard'),
     description:models?'Create and edit personal 3D assemblies from Deck2000 parts and models in this browser.':
       'Build personal breadboard circuits with Deck2000 electronics and editable copies of wiring diagrams in this browser.'};
@@ -993,10 +1045,11 @@ for (const kind of ['models','circuits']) {
     .replace('{{heading}}',models?'My models':'My circuits')
     .replace('{{intro}}',models?'Start with a component or make a copy of an assembly.':
       'Start with a breadboard or make a copy of a wiring diagram.');
-  const includes = [...storageScripts,'lib/design-store.js','lib/designs.js',
-    ...(models?scripts:['lib/object-navigation.js',...circuitScripts])];
+  const includes = [...storageScripts,...designScripts,'lib/designs.js',
+    ...(models?scripts:[...workbenchScripts,'lib/circuit-gallery.js'])];
   const boot = models ? 'mountLibrary('+createCatalog+',DeckDesigns.models);' : 'DeckDesigns.circuits();';
-  const body = main + (models ? viewerControls : withSimulator('circuit-editor.html')) +
+  const body = main + (models ? viewerControls :
+    '<div id="wb-shell" hidden>'+workbench('h2')+'</div>') +
     includes.map(file=>'<script defer src="'+file+'"'+(file.endsWith('/vfs.js')?' data-vfs-workspace':'')+'></script>').join('\n')+
     '\n<script>document.addEventListener("DOMContentLoaded",()=>{'+boot+'},{once:true});</script>';
   const html = layout(page,key,body);
@@ -1006,15 +1059,12 @@ for (const kind of ['models','circuits']) {
 // The workbench belongs to My Circuits. Only the empty application shell
 // is published. A project ID resolves inside this browser's workspace.
 {
-  const page={path:'simulation.html',noindex:true,title:'Simulation workbench | Deck2000',
-    webApp:{className:'design-page workbench',styles:['designs','workspace/vfs-editor','workbench','laboratory']},
+  const page={path:'simulation.html',noindex:true,title:'Circuit workspace | Deck2000',
+    webApp:{className:'design-page workbench',styles:workbenchStyles},
     picture:image('electronics_mb102_breadboard'),
     description:'Inspect personal circuits, mechanical assemblies, controller programs and virtual instruments together, then review and replay a simulation in this browser.'};
-  const includes=[...storageScripts,'lib/design-store.js',...circuitScripts,'lib/object-navigation.js','lib/workbench-tools.js','lib/laboratory.js','lib/laboratory-view.js','lib/measurement-view.js','lib/twin-view.js','lib/workbench.js'];
-  const body=withSimulator('simulation.html',true)
-    .replace('{{TWIN}}',()=>read('../tools/workspace/twin.html'))
-    .replace('{{MEASUREMENTS}}',()=>read('../tools/workspace/measurements.html'))
-    .replace('{{LABORATORY}}',()=>read('../tools/workspace/laboratory.html'))+includes.map(file=>
+  const includes=[...storageScripts,...designScripts,...workbenchScripts];
+  const body=workbench('h1')+includes.map(file=>
     '<script defer src="'+file+'"'+(file.endsWith('/vfs.js')?' data-vfs-workspace':'')+'></script>').join('\n');
   editors.add(page.path);
   register(page.path,layout(page,'user_circuits',body));

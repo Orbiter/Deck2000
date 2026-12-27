@@ -198,21 +198,56 @@ async function checkPages() {
       ace.edit('studio-editor').getValue().includes('delay(1000)'));
     await ide.waitForFunction(()=>document.querySelector('#sim-power-apply')?.disabled);
     const plug=ide.locator('[data-socket="breadboard/I12"]');
+    await ide.click('#fit');
+    const boardWidth=()=>ide.locator('#circuit-board').evaluate(svg=>svg.viewBox.baseVal.width);
+    const fitted=await boardWidth();
+    await ide.click('#zoom-in');
+    assert.ok(await boardWidth()<fitted);
+    await ide.locator('#circuit-board').press('Home');
+    assert.equal(await boardWidth(),fitted);
     await plug.dragTo(ide.locator('[data-end="breadboard/J12"]'));
     await ide.waitForSelector('[data-socket="breadboard/J12"]');
-    await ide.click('#studio-wire-undo');
+    await ide.click('#undo');
     await plug.waitFor();
     const sketch=await ide.textContent('#studio-path');
     const target=await ide.inputValue('#studio-circuit');
     const original=await ide.evaluate(()=>ace.edit('studio-editor').getValue());
     await ide.evaluate(text=>ace.edit('studio-editor').setValue(text,-1),original.replace('delay','oops'));
-    await ide.click('#studio-verify');
+    // A competing edit must not move this board, overwrite the saved
+    // circuit or make reloading the circuit discard the active source draft.
+    await ide.evaluate(async id=>{
+      const designs=DeckDesignStore.open(await vfsReady,'circuits',DeckCircuitSession.check);
+      await designs.rename(await designs.read(id),'Edited elsewhere');
+    },target.split('/')[0]);
+    await plug.dragTo(ide.locator('[data-end="breadboard/J12"]'));
+    const recovery=ide.locator('.design-recovery');
+    await recovery.waitFor();
+    assert.match(await recovery.innerText(),/pending edit/);
+    assert.ok(await plug.isVisible());
+    assert.ok(await ide.isDisabled('#sim-run'));
+    assert.ok(await ide.isDisabled('#studio-circuit'));
+    const reload=recovery.getByRole('button',{name:'Reload saved'});
+    for (const decision of ['dismiss','accept']) {
+      const prompt=ide.waitForEvent('dialog');
+      const click=reload.click();
+      const confirmation=await prompt;
+      assert.match(confirmation.message(),/Discard the unsaved changes/);
+      await confirmation[decision]();
+      await click;
+    }
+    await recovery.waitFor({state:'hidden'});
+    await ide.waitForFunction(()=>!document.querySelector('#studio-circuit').disabled);
+    assert.match(await ide.locator('#studio-circuit option:checked').innerText(),/Edited elsewhere/);
+    assert.ok(await plug.isVisible());
+    assert.ok(await ide.isDisabled('#redo'));
+    assert.equal(await ide.evaluate(()=>ace.edit('studio-editor').getValue()),original.replace('delay','oops'));
+    await ide.click('#program-verify');
     await ide.waitForFunction(()=>ace.edit('studio-editor').session.getAnnotations().some(a=>a.text.includes('oops')));
     const edited=original.replaceAll('1000','200').replace('delay(200);','Serial.println(millis()); delay(200);');
     await ide.evaluate(text=>ace.edit('studio-editor').setValue(text,-1),edited);
-    await ide.click('#studio-compile');
-    await ide.waitForFunction(()=>document.querySelector('#studio-build').textContent.includes('Compiled for simulation'));
-    await ide.click('#studio-debug');
+    await ide.click('#program-compile');
+    await ide.waitForFunction(()=>document.querySelector('#program-result').textContent.includes('Compiled for simulation'));
+    await ide.click('#program-debug');
     await ide.waitForFunction(()=>document.querySelector('#sim-debug-location').textContent.includes('setup · Line 5'));
     assert.equal(await ide.evaluate(()=>ace.edit('studio-editor').getCursorPosition().row),4);
     await ide.click('#sim-debug-into');
@@ -220,7 +255,7 @@ async function checkPages() {
     assert.equal(await ide.evaluate(()=>ace.edit('studio-editor').getCursorPosition().row),5);
     await ide.click('#sim-debug-stop');
     await ide.waitForFunction(()=>document.querySelector('#sim-state').textContent==='Stopped');
-    await ide.click('#studio-run');
+    await ide.click('#sim-run');
     await ide.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('0.400 s'));
     assert.ok((await ide.textContent('#sim-power-total')).includes('mWh'));
     assert.equal(await ide.evaluate(async path=>(await readVfsSource(await vfsReady,path)).text,sketch),original);
@@ -235,6 +270,17 @@ async function checkPages() {
     await circuit.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('0.400 s'));
     await circuit.click('#sim-stop');
     await circuit.waitForFunction(()=>document.querySelector('#sim-state').textContent==='Stopped');
+    await circuit.click('#sim-open-program');
+    await circuit.waitForSelector('#program-editor:not([hidden]) .ace_content');
+    assert.equal(await circuit.evaluate(()=>ace.edit('program-code').getValue()),edited);
+    await circuit.evaluate(()=>ace.edit('program-code').setValue('invalid program',-1));
+    await circuit.click('#program-save');
+    await circuit.waitForSelector('#program-result[data-error]');
+    assert.equal(await circuit.evaluate(async path=>(await vfsReady).get(path),sketch),edited);
+    await circuit.evaluate(code=>ace.edit('program-code').setValue(code+'\n// Circuit edit\n',-1),edited);
+    await circuit.click('#program-save');
+    await circuit.waitForFunction(()=>document.getElementById('sim-code').textContent.includes('Circuit edit'));
+    assert.equal(await ide.evaluate(()=>ace.edit('studio-editor').getValue()),edited);
     await circuit.evaluate(async path=>(await vfsReady).fileSystem.rm(path),sketch);
     await circuit.click('#sim-run');
     await circuit.waitForFunction(()=>document.querySelector('#sim-problem').textContent.includes('missing'));
@@ -246,7 +292,7 @@ async function checkPages() {
       const editor=ace.edit('studio-editor');
       editor.setValue(editor.getValue().replace('1250 + 500','1100 + 500'),-1);
     });
-    await ide.click('#studio-run');
+    await ide.click('#sim-run');
     await ide.waitForFunction(()=>document.querySelector('#sim-servos').textContent.includes('1600 µs'));
     await ide.waitForFunction(()=>document.querySelector('#sim-target-angle').textContent==='9.0°' &&
       parseFloat(document.querySelector('#sim-shaft-angle').textContent)>5 &&
@@ -262,13 +308,13 @@ async function checkPages() {
       const editor=ace.edit('studio-editor');
       editor.setValue(editor.getValue().replace('GROVE LCD 16x2','FROM STUDIO'),-1);
     });
-    await ide.click('#studio-run');
+    await ide.click('#sim-run');
     await ide.waitForFunction(()=>document.querySelector('#sim-displays .sim-face')?.textContent.includes('FROM STUDIO'));
     await ide.click('#sim-stop');
     await ide.selectOption('#studio-circuit','electronics_nodemcu_lolin_v3--electronics_bmp180_gy68');
     await ide.click('#studio-guide');
     await ide.waitForFunction(()=>ace.edit('studio-editor').getValue().includes('Adafruit_BMP085 sensor'));
-    await ide.click('#studio-run');
+    await ide.click('#sim-run');
     await ide.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('1013.00 hPa'));
     await ide.selectOption('#studio-circuit','simulation-serial-servo');
     await ide.click('#studio-program');
@@ -277,7 +323,7 @@ async function checkPages() {
       const editor=ace.edit('studio-editor');
       editor.setValue(editor.getValue().replace('write(135)','write(120)'),-1);
     });
-    await ide.click('#studio-run');
+    await ide.click('#sim-run');
     await ide.fill('#sim-serial-input','R');
     await ide.click('#sim-serial-send');
     await ide.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('Command (us) 1667'));
@@ -288,7 +334,7 @@ async function checkPages() {
       const editor=ace.edit('studio-editor');
       editor.setValue(editor.getValue().replace('bias = calibrate',"print('Edited')\n    bias = calibrate"),-1);
     });
-    await ide.click('#studio-run');
+    await ide.click('#sim-run');
     await ide.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('Edited'));
     await ide.click('#sim-stop');
     assert.deepEqual(errors,[]);

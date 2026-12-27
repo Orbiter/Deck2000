@@ -56,12 +56,15 @@ async function resources() {
 // creation, revisions and stale-write checks run inside the actual VFS.
 function database() {
   const entries=new Map();
-  return {transaction(){
-    const original=new Map(entries);
+  return {transaction(stores,mode){
+    // Aborting a missing-file read cannot roll back a concurrent autosave.
+    const original=mode==='readonly'?null:new Map(entries);
     const tx={objectStore:()=>store,abort(){
       clearImmediate(end);
-      entries.clear();
-      for (const [key,item] of original) entries.set(key,item);
+      if (original) {
+        entries.clear();
+        for (const [key,item] of original) entries.set(key,item);
+      }
       tx.onabort();
     }};
     const end=setImmediate(()=>tx.oncomplete());
@@ -78,6 +81,155 @@ function database() {
     return tx;
   }};
 }
+// Inject failures at the transaction boundary, keeping the real VFS checks
+// and the same open-file revision across edits, retry and recovery.
+async function recovery(vfs) {
+  const fs=vfs.fileSystem;
+  let quota=false,unreadable=false,writes=0;
+  const store=Designs.open({mkdir:vfs.mkdir.bind(vfs),fileSystem:{
+    async readFile(path) {
+      if (unreadable) throw Error('Storage unavailable');
+      return fs.readFile(path);
+    },
+    async write(...args) {
+      writes++;
+      if (quota) throw Error('Storage full');
+      return fs.write(...args);
+    }
+  }},'circuits',doc=>assert.ok(doc.layout));
+  const entry=await store.create('Bench',{circuit:{},layout:{x:1}});
+  const path='/user_circuits/'+entry.data.id+'.json';
+  const edit=(s,x)=>({...s.data,layout:{x}});
+  const queued=store.session(entry);
+  const states=[];
+  const unsubscribe=queued.subscribe(()=>states.push(queued.state));
+  const candidate=edit(queued,2);
+  queued.save(candidate);
+  candidate.layout.x=7;
+  await Promise.resolve(); // First write started, the next edit needs another write.
+  queued.save(edit(queued,3));
+  assert.ok(await queued.flush());
+  assert.equal(writes,3); // Create and two serialized writes.
+  assert.deepEqual(states,['saved','saving','saved']);
+  unsubscribe();
+  assert.equal((await store.read(entry.data.id)).data.layout.x,3);
+  assert.ok(await queued.verify());
+  unreadable=true;
+  assert.equal(await queued.verify(),false);
+  assert.equal(queued.state,'error');
+  assert.equal(queued.guarded,false);
+  unreadable=false;
+  assert.ok(await queued.retry());
+  assert.equal(writes,3);
+  quota=true;
+  queued.save(edit(queued,4));
+  assert.equal(await queued.flush(),false);
+  assert.ok(queued.guarded);
+  queued.save(edit(queued,5));
+  assert.equal(writes,4);
+  assert.equal(queued.state,'error');
+  assert.equal(await queued.flush(),false);
+  assert.equal(writes,4);
+  await assert.rejects(queued.copy('Unsaved'),/Storage full/);
+  assert.ok(queued.guarded);
+  quota=false;
+  assert.ok(await queued.retry());
+  assert.equal(queued.guarded,false);
+  assert.equal((await queued.readSaved()).data.layout.x,5);
+
+  const window=Object.assign(new EventTarget(),{prompt:()=> 'Recovered',confirm:()=>false});
+  const node=()=>({children:[],append(child){this.children.push(child);},setAttribute(){},toggleAttribute(){},
+    remove(){this.removed=true;},scrollIntoView(){this.visible=true;}});
+  let box,download,copy,reloaded;
+  const ui=vm.createContext({window,structuredClone,document:{createElement:node},DeckResources:{json:(_,data)=>{download=data;}}});
+  load(ui,'lib/design-recovery');
+  load(ui,'lib/edit-history');
+  const bind=vm.runInContext('DeckDesignRecovery.bind',ui);
+  const button=label=>box.children.find(b=>b.textContent===label);
+  const blocked=()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true}));
+  const options={status:node(),before:{before:element=>{box=element;}},
+    onCopy:entry=>{copy=entry;},onReload:entry=>{reloaded=entry;}};
+  const recovery=bind(queued,options);
+  assert.ok(box.hidden && !blocked());
+  const current=await store.rename(await queued.readSaved(),'In another tab');
+  window.dispatchEvent(new Event('focus'));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.ok(box.visible && !box.hidden);
+  assert.equal(queued.state,'conflict');
+  assert.ok(button('Check again').hidden);
+  assert.equal(blocked(),false);
+  queued.save(edit(queued,6));
+  assert.ok(blocked());
+  const count=writes;
+  assert.equal(await queued.retry(),false);
+  assert.equal(writes,count);
+  await button('Reload saved').onclick();
+  assert.equal(reloaded,undefined); // Cancel keeps the draft.
+  window.confirm=()=>true;
+  await button('Reload saved').onclick();
+  assert.equal(reloaded.data.name,'In another tab');
+  const reading=queued.readSaved();
+  queued.save(edit(queued,7));
+  await assert.rejects(reading,/pending/);
+  const copying=button('Save a copy').onclick();
+  queued.save(edit(queued,8));
+  await copying;
+  assert.match(box.children.at(-1).textContent,/Newer edits/);
+  assert.ok(blocked() && !copy);
+  await button('Download JSON').onclick();
+  assert.equal(download.layout.x,8);
+  assert.ok(blocked());
+  await button('Save a copy').onclick();
+  assert.notEqual(copy.data.id,current.data.id);
+  assert.equal(copy.data.layout.x,8);
+  assert.ok(queued.dirty && !blocked());
+  queued.save(edit(queued,9));
+  assert.ok(blocked());
+  assert.equal((await store.read(current.data.id)).data.layout.x,5);
+  reloaded=undefined;
+  await fs.write(path,'{');
+  await button('Reload saved').onclick();
+  assert.ok(blocked() && !reloaded);
+  assert.match(box.children.at(-1).textContent,/unreadable/);
+  await fs.rm(path);
+  await button('Reload saved').onclick();
+  assert.match(box.children.at(-1).textContent,/missing/);
+  assert.ok(blocked() && !reloaded);
+  assert.equal(queued.data.layout.x,9);
+  recovery.dispose();
+  assert.ok(box.removed && !blocked());
+
+  // A rejected undo must leave the published board and both stacks alone.
+  const confirmed=store.session(copy,{confirmed:true});
+  let published=copy.data;
+  const history=vm.runInContext('DeckEditHistory.create',ui)({
+    read:()=>published,limit:10,save:confirmed.save,publish:data=>{published=data;}
+  });
+  const binding=bind(confirmed,{...options,onRetry:history.undo});
+  await history.change('move',data=>{data.layout.x=10;});
+  quota=true;
+  await assert.rejects(history.undo(),/Storage full/);
+  quota=false;
+  assert.ok(history.canUndo && !history.canRedo && blocked());
+  assert.equal(confirmed.data.layout.x,8);
+  assert.equal(published.layout.x,10);
+  assert.equal(await confirmed.flush(),false);
+  assert.equal((await confirmed.readSaved()).data.layout.x,10);
+  await button('Retry save').onclick();
+  assert.ok(!history.canUndo && history.canRedo && !blocked());
+  assert.equal(published.layout.x,8);
+  const other=await store.rename(await confirmed.readSaved(),'Other tab');
+  await assert.rejects(history.redo(),{code:'ESTALE'});
+  assert.ok(blocked() && history.canRedo);
+  assert.equal(confirmed.data.layout.x,10);
+  assert.equal(published.layout.x,8);
+  assert.equal((await store.read(other.data.id)).data.name,'Other tab');
+  await button('Save a copy').onclick();
+  assert.equal(copy.data.layout.x,10);
+  assert.ok(!blocked());
+  binding.dispose();
+}
+
 async function revisions() {
   const context=vm.createContext({TextEncoder,TextDecoder,EventTarget,Blob,TypeError,crypto,Uint8Array,
     Date:{now:()=>123},IDBKeyRange:{bound:(lower,upper)=>({lower,upper})},DeckFiles:Files});
@@ -95,20 +247,29 @@ async function revisions() {
     const replacement=await fs.readFile(file);
     assert.equal(entry.file.mtime,replacement.mtime);
     assert.notEqual(entry.file.fileId,replacement.fileId);
+    assert.ok(!Files.sameRevision(entry.file,replacement));
+    const replaced=store.session(entry);
+    assert.equal(await replaced.verify(),false);
+    assert.equal(replaced.state,'conflict');
     await assert.rejects(store.rename(entry,'Stale'),{code:'ESTALE'});
     await assert.rejects(store.remove(entry),{code:'ESTALE'});
     const next=await store.rename(await store.read(entry.data.id),'Saved');
     assert.equal(next.file.fileId,replacement.fileId);
-    const first=store.session(next,()=>{}),stale=store.session(await store.read(next.data.id),()=>{});
+    const first=store.session(next),stale=store.session(await store.read(next.data.id));
     for (let i=1;i<=8;i++) first.save({...first.data,name:'Revision '+i});
     assert.ok(await first.flush());
-    stale.save({...stale.data,name:'Unpublished'});
+    const key=kind==='models'?'model':'circuit';
+    stale.save({...stale.data,[key]:{...stale.data[key],local:true}});
     assert.equal(await stale.flush(),false);
     assert.ok(stale.dirty);
     assert.equal((await store.read(next.data.id)).data.name,'Revision 8');
     const copy=await stale.copy('Recovered');
     assert.notEqual(copy.data.id,next.data.id);
+    assert.equal(copy.data[key].id,copy.data.id);
+    assert.ok(copy.data[key].local);
+    assert.ok(!(await store.read(next.data.id)).data[key].local);
   }
+  await recovery(vfs);
   const file={path:'/binary',binary:true};
   file.snapshot=await Files.commit(vfs,file.path,Uint8Array.of(0,255));
   await context.writeVfsSource(vfs,file,'ab cd');
@@ -169,5 +330,5 @@ if (require.main===module) (async()=>{
   await resources();
   await revisions();
   await workers();
-  console.log('Verified local resource caching and retry, file identity, stale saves, worker cancellation and cleanup.');
+  console.log('Verified local resource caching and retry, file identity, queued and confirmed recovery, stale saves, worker cancellation and cleanup.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

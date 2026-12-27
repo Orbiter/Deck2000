@@ -2,10 +2,8 @@
 
 // Exercise the same board clones, source programs and worker used offline.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,R,E,src,checkPython,nano,pico,template,plan,worker}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-const designer=vm.runInContext('DeckCircuitDesigner',context);
+const {context,templates,checkCircuit,load,S,D,R,E,src,checkPython,nano,pico,template,plan,worker}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 const esp='electronics_esp32_s3_devkitc_1',hel='electronics_heltec_wifi_lora_32_v4';
 const esp8266=['electronics_d1_mini_esp8266_usb_c','electronics_d1_mini_lite_esp8285',
   'electronics_nodemcu_lolin_v3','electronics_esp12e_esp8266'];
@@ -37,10 +35,10 @@ async function replay(w,doc,p) {
   assert.throws(()=>R.validate(project,doc.id),/Invalid simulation input/);
 }
 async function example(id) {
-  const pick=designer.sources().find(e=>e.id===id);
-  assert.ok(pick && designer.examples.some(e=>e.id===id),id);
-  const data=await designer.clone(pick);
-  designer.check(data);
+  const pick=templates.sources().find(e=>e.id===id);
+  assert.ok(pick && templates.examples.some(e=>e.id===id),id);
+  const data=await templates.clone(pick.id);
+  checkCircuit(data);
   const doc=data.circuit,p=plan(doc,data.layout.simulation);
   assert.ok(!p.problem,id+' · '+p.problem);
   if (p.mode==='pico') checkPython(p.routing.source,true);
@@ -134,7 +132,7 @@ async function guidePrograms() {
     const [device,option]=id.split('--');
     const ex=W.profile(device).connect(W.profile(board),option).example;
     if (!ex?.title.includes('Arduino')) continue;
-    assert.equal(await designer.guideSketch(board+'--'+id),ex.code);
+    assert.equal(await templates.guideSketch(board+'--'+id),ex.code);
     const p=plan(template(board,id),{components:true});
     const program=await src.build(p.mode,'/guide.ino',ex.code);
     const w=await worker(p,program);

@@ -359,6 +359,7 @@ async function mountStudio(workspace) {
 		if (editor) return;
 		editor = createVfsAceEditor(host);
 		emptySession = editor.session;
+		bindVfsProgramKeys(editor, document.getElementById("sim-run"));
 		editor.textInput.getElement().setAttribute("aria-label", "Code editor");
 		new ResizeObserver(() => {
 			if (active?.session) editor.resize();

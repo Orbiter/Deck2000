@@ -3,7 +3,7 @@
 // Reference problems with closed-form answers, then real worker and replay
 // tests on a coupled two-axis head and an opposed pair of gripper links.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,plan,worker,E}=require('./check_components.cjs');
+const {context,templates,load,plan,worker,E}=require('./check_components.cjs');
 const {math,system,servo,tree,mechanism}=vm.runInContext(
   '({math:DeckRigid(),system:DeckMassSystem,servo:DeckServoSystem,tree:DeckKinematics,mechanism:DeckMechanism})',context);
 function near(actual,expected,tol=1e-8) {
@@ -101,10 +101,8 @@ function lever() {
 }
 async function projects() {
   vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-  load('lib/board-view');load('lib/circuit-designer');
-  const designer=vm.runInContext('DeckCircuitDesigner',context);
   for (const [id,count] of [['simulation-pan-tilt',31],['simulation-twin-gripper',17]]) {
-    const d=await designer.clone(designer.sources().find(e=>e.id===id));
+    const d=await templates.clone(id);
     const settings=d.layout.simulation,a=settings.assembly,before=JSON.stringify(d);
     const fixed=plan(d.circuit,settings),r=fixed.routing.mechanism;
     assert.equal(r.links.length,3);

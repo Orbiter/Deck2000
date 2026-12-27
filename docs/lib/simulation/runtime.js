@@ -191,6 +191,8 @@ function DeckBoardIO(spec,clock,network,hardware,log) {
     if (bias) mode=0;
     if (!Number.isInteger(pin) || !(pin in spec.gpio) || ![0,1,2].includes(mode))
       throw Error('Unsupported GPIO or mode at '+pin+'.');
+    if (spec.wiperInputs?.includes(pin) && (mode || bias))
+      throw Error('Keep the potentiometer wiper on a high-impedance ADC input.');
     devices.checkPin(pin,mode);
     if (motors.has(pin)) throw Error('GPIO '+pin+' already has PWM attached.');
     if (mode===2) io.checkPWM?.();

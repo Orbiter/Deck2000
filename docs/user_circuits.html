@@ -35,6 +35,9 @@
 <link rel="license" href="https://github.com/Orbiter/Deck2000/blob/main/LICENSE" title="MITNC-1.0 · Copyright © 2026 Michael Christen">
 <link rel="stylesheet" href="lib/library.css">
 <link rel="stylesheet" href="lib/designs.css">
+<link rel="stylesheet" href="lib/workspace/vfs-editor.css">
+<link rel="stylesheet" href="lib/laboratory.css">
+<link rel="stylesheet" href="lib/workbench.css">
 </head>
 <body>
 <header data-section="user_circuits">
@@ -44,7 +47,7 @@
 <main class="wrap design-page"><div id="gallery" data-kind="circuits">
   <div class="tools">
     <div class="heading"><h1 id="page-title">My circuits</h1><span id="count" aria-live="polite" hidden></span></div>
-    <p class="library-intro">Start with a breadboard or make a copy of a wiring diagram. Your circuits are saved in this browser. <a href="simulation.html">Simulation workbench</a></p>
+    <p class="library-intro">Start with a breadboard or make a copy of a wiring diagram. Your circuits are saved in this browser. <a href="simulation.html">Circuit examples</a></p>
     <div class="filters">
       <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search my circuits…" aria-label="Search my circuits" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label>
       <select id="sort-designs" aria-label="Sort designs"><option value="recent">Recently edited</option><option value="name">Name A–Z</option></select>
@@ -69,43 +72,126 @@
     <div class="design-bar"><span class="source-selection"></span><button class="btn primary" type="submit">Create</button></div>
   </form>
 </dialog>
-<div id="bench" hidden>
-  <div class="bench-bar">
-    <button class="btn" id="circuit-done">← My circuits</button>
-    <div class="bench-name"><h2></h2><small id="save-circuit" role="status">Saved in this browser</small></div>
-    <div class="bench-buttons">
-      <button class="btn" id="open-workbench">Workbench</button>
-      <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
-      <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
-      <button class="btn" id="copy-circuit">Save a copy</button>
-      <button class="btn" id="download-circuit">Circuit JSON</button>
-    </div>
+<div id="wb-shell" hidden><div class="wb-heading">
+  <h2 id="wb-title">Circuit workspace</h2>
+  <select id="wb-project" aria-label="Personal circuit" disabled><option>Opening workspace…</option></select>
+  <div hidden>
+    <button id="wb-design" type="button">Design</button>
+    <button id="wb-laboratory" type="button">Lab</button>
+    <button id="wb-robot" type="button">Robot</button>
+    <button id="wb-analysis" type="button">Analysis</button>
   </div>
-  <div class="bench-layout">
-    <div class="board-pane">
-      <div class="board-tools">
-        <button class="btn primary" id="add-component">+ Add electronics</button>
-        <label id="state-label">State <select id="state"></select></label>
-        <button class="btn" id="show-clips" aria-pressed="false">Show clips</button>
-        <button class="btn" id="arrange">Arrange</button>
-        <div class="zoom-buttons">
-          <button class="btn" id="zoom-out" aria-label="Zoom out">−</button>
-          <button class="btn" id="fit">Fit</button>
-          <button class="btn" id="zoom-in" aria-label="Zoom in">+</button>
+  <a id="circuit-done" class="btn" href="user_circuits.html">My circuits</a>
+  <a id="source-guide" class="btn" hidden>Wiring guide</a>
+  <button class="btn" id="copy-circuit" type="button" hidden>Save a copy</button>
+  <button class="btn" id="download-circuit" type="button" hidden>Circuit JSON</button>
+  <a id="wb-assembly" class="btn" href="user_models.html">My models</a>
+  <span id="wb-save" role="status"></span>
+  <button id="wb-keep" class="btn primary" hidden>Save to My Circuits</button>
+</div>
+<noscript>Enable JavaScript to simulate a circuit. Saving requires browser storage.</noscript>
+<p id="wb-error" role="alert" hidden></p>
+<section id="wb-start" hidden>
+  <div class="wb-start-head">
+    <h2 id="wb-welcome">Choose a circuit</h2>
+    <p id="wb-intro"></p>
+    <a class="btn primary" id="wb-create" href="user_circuits.html">Open My Circuits</a>
+  </div>
+  <div id="wb-projects"></div>
+  <div id="wb-examples">
+    <h2>Start with a working example</h2>
+    <p>Each example creates a personal circuit in this browser.</p>
+    <div id="wb-starters"></div>
+  </div>
+</section>
+<div id="bench" data-circuit-workspace="workbench" role="region" aria-label="Circuit workspace" hidden>
+  <div class="wb-toolbar">
+  <div id="sim-transport" role="group" aria-label="Simulation controls">
+  <div id="sim-progress">
+    <b id="sim-state" role="status">Loading…</b>
+    <span id="sim-clock" aria-label="Simulated time"></span>
+  </div>
+  <div class="sim-actions">
+    <button type="button" class="btn primary" id="sim-run" title="Run or pause (Space on the breadboard)" disabled>Run</button>
+    <button type="button" class="btn" id="sim-step" disabled>Step</button>
+    <button type="button" class="btn" id="sim-stop" disabled>Stop</button>
+    <button type="button" class="btn" id="sim-reset" disabled>Reset</button>
+    <button type="button" class="btn" id="sim-replay" disabled>Replay</button>
+    <button type="button" class="btn" id="sim-trigger" hidden disabled>Trigger motion</button>
+    <button type="button" class="btn" id="sim-open-program" hidden>Program</button>
+  </div>
+  <div id="sim-operating" role="group" aria-label="Operating values for this run" hidden>
+    <b id="sim-operating-name"></b>
+    <select id="sim-operating-part" aria-label="Operating component" hidden></select>
+    <input id="sim-wiper" type="range" min="0" max="100" step="any" aria-label="Wiper position in percent" disabled hidden>
+    <button id="sim-contact" type="button" class="btn" aria-pressed="false" disabled hidden>Switch</button>
+    <strong id="sim-operating-value"></strong>
+    <span id="sim-operating-reading"></span>
+    <button id="sim-operating-default" class="btn" type="button" title="Return to the design value for this run" disabled>Design</button>
+  </div>
+  <div id="sim-notices">
+    <p id="sim-problem" role="status" hidden></p>
+    <button type="button" id="inspect-problem" class="btn" aria-controls="checks" hidden>Inspect circuit</button>
+    <p id="sim-power-warning" role="status" hidden></p>
+  </div>
+</div>
+  <select id="wb-state" aria-label="Circuit state"></select>
+  <div class="wb-toolbar-end">
+    <button class="btn" id="wb-layout" aria-expanded="false" aria-controls="wb-options">Layout</button>
+  </div>
+  <div id="wb-options" hidden>
+    <label><input id="wb-navigator" type="checkbox" checked> Project tree</label>
+    <label><input id="wb-properties" type="checkbox" checked> Inspector</label>
+    <label><input id="wb-instruments" type="checkbox" checked> Instruments</label>
+    <button class="btn" id="wb-default">Reset layout</button>
+  </div>
+</div>
+  <div class="circuit-layout wb-grid">
+    <aside id="wb-left" class="wb-pane" aria-label="Project tree">
+  <div class="wb-section"><h2>Project</h2><span id="wb-count"></span></div>
+  <input id="wb-find" type="search" placeholder="Find a component" aria-label="Find a component">
+  <div id="wb-tree"></div>
+</aside>
+    <div id="wb-center">
+      <section id="wb-stage" class="wb-pane" aria-label="Circuit views">
+        <div class="circuit-toolbar wb-section">
+
+          <div id="wb-scenes" class="wb-tabs" hidden role="group" aria-label="Scene layout">
+            <button data-view="board">Breadboard</button>
+            <button data-view="model">3D model</button>
+            <button data-view="split">Split</button>
+          </div>
+          <button type="button" class="btn" id="wb-instrument-toggle" aria-controls="wb-dock" aria-expanded="false" hidden>Instruments</button>
+          <button type="button" class="btn primary" id="add-component" aria-controls="components">+ Add electronics</button>
+          <div id="board-tools" role="group" aria-label="Breadboard tools">
+            <button type="button" id="tool-select" aria-pressed="true" aria-keyshortcuts="V" title="Select a component or wire. Drag a part or wire end to move it (V)">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2l14 8-6 1-3 6Z" fill="currentColor"/></svg>Select</button>
+            <button type="button" id="tool-wire" aria-pressed="false" aria-keyshortcuts="W" title="Connect two contacts (W)">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="14" r="2.5"/><path d="M6.5 14h2Q10 14 10 12V8Q10 6 12 6h1.5"/><circle cx="16" cy="6" r="2.5"/></svg>Wire</button>
+            <button type="button" id="tool-probe" aria-pressed="false" aria-keyshortcuts="P" title="Inspect a simulated signal (P)">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10h4l3-7 4 14 3-7h4"/></svg>Probe</button>
+            <button type="button" id="tool-pan" aria-pressed="false" aria-keyshortcuts="H" title="Drag anywhere to pan (H)">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M1 10h18M7 4l3-3 3 3M7 16l3 3 3-3M4 7l-3 3 3 3M16 7l3 3-3 3"/></svg>Pan</button>
+          </div>
+          <div class="board-history" role="group" aria-label="Circuit history">
+            <button type="button" class="btn" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3L2 8l5 5M3 8h9a5 5 0 0 1 5 5v3"/></svg></button>
+<button type="button" class="btn" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3l5 5-5 5M17 8H8a5 5 0 0 0-5 5v3"/></svg></button>
+          </div>
+          <div class="zoom-buttons" id="wb-zoom" role="group" aria-label="Breadboard view">
+            <button type="button" class="btn" id="show-clips" aria-pressed="false" title="Highlight connected terminal strips">Clips</button>
+            <button type="button" class="btn" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" class="btn" id="fit" title="Fit circuit">Fit</button>
+            <button type="button" class="btn" id="zoom-in" aria-label="Zoom in">+</button>
+          </div>
         </div>
-      </div>
-      <div class="board-surface">
-        <svg id="circuit-board" tabindex="0" role="group" aria-label="Circuit canvas. Drag wire ends or use the Connections panel to wire contacts by name."></svg>
-        <div id="board-hint" aria-live="polite"></div>
-      </div>
-      <div class="board-footer"><span id="counts"></span><span>Drag to place · Scroll to zoom</span></div>
-      <section id="leg-stage" hidden aria-label="DUO mechanical simulation">
+        <div id="wb-views">
+          <div id="wb-model" hidden>
+            <section id="leg-stage" hidden aria-label="DUO mechanical simulation">
         <div class="leg-toolbar">
           <strong id="leg-title"></strong>
           <button class="btn" id="leg-reset" hidden>Reset view</button>
           <button class="btn" id="leg-deck" hidden aria-pressed="false">Open deck</button>
           <button class="btn" id="leg-explode" hidden>Explode</button>
-          <button class="btn" id="leg-wire">Wiring</button>
         </div>
         <div id="leg-scene">
           <svg id="leg-projection" viewBox="-110 -195 220 236" role="img" aria-label="Side and front views of the DUO leg"></svg>
@@ -144,44 +230,481 @@
           </div>
         </div>
       </section>
-
+            <div id="sim-preview" class="sim-instrument" hidden>
+  <div class="sim-line"><h3 id="sim-model-title"></h3><button class="btn" id="sim-explode" aria-pressed="false">Explode</button></div>
+  <div id="sim-model-scene" role="img" aria-label="Mechanical pose at simulation time"></div>
+  <div id="sim-joint-values"></div>
+  <p id="sim-mass"></p>
+  <p id="sim-model-note"></p>
+</div>
+          </div>
+          <div class="board-surface" id="wb-board">
+            <svg id="circuit-board" tabindex="0" role="group" aria-label="Breadboard" aria-description="V selects, W wires, P probes and H pans. In Select, drag a wire end to a hole or terminal. Space runs or pauses. Scroll or press plus and minus to zoom. Home fits the circuit. Escape cancels."></svg>
+            <div id="board-hint" aria-live="polite"></div>
+          </div>
+        </div>
+        <div id="wb-bar" class="wb-section">
+  <strong id="wb-mode"></strong><span id="wb-focus"></span>
+</div>
+      </section>
+      <section id="wb-dock" hidden class="wb-pane" aria-label="Simulation instruments">
+        <div class="wb-section wb-tabs" role="group" aria-label="Instrument panels">
+          <button data-dock="lab">Lab</button>
+          <button data-dock="mechanics">Mechanics</button>
+          <button data-dock="world">World</button>
+          <button data-dock="electrical">Electrical</button>
+    <button data-dock="measurements">Measurements</button>
+    <button data-dock="signals">Signals</button>
+    <button data-dock="debug">Debug</button>
+    <button data-dock="program">Program</button>
+    <button data-dock="serial">Serial</button>
+    <button data-dock="power">Power</button>
+    <button data-dock="tolerance">Tolerances</button>
+    <button data-dock="opt">Optimize</button>
+    <button data-dock="study">Calibration</button>
+    <button data-dock="twin">Validate DUO</button>
+    <button data-dock="runs">Runs</button>
+          <button id="wb-close" type="button" aria-label="Close instruments" hidden>Close</button>
+        </div>
+        <div class="wb-scroll">
+          <div id="wb-lab" hidden>
+  <div class="lab-toolbar">
+    <select id="lab-tool" aria-label="Instrument">
+      <option value="meter">Multimeter</option>
+      <option value="scope">Oscilloscope</option>
+      <option value="logic">Logic analyzer</option>
+      <option value="pwm">PWM and timing</option>
+      <option value="bus">Bus monitor</option>
+      <option value="logger">Data logger</option>
+      <option value="generator">Signal generator</option>
+    </select>
+    <div id="lab-probes" role="group" aria-label="Choose a probe"></div>
+    <button class="btn" id="lab-export" disabled>CSV</button>
+    <button class="btn" id="lab-size" aria-pressed="false">Expand</button>
+  </div>
+  <div id="lab-picker" class="lab-row" hidden>
+    <label>Pick a contact on the board or choose here<select id="lab-pin"></select></label>
+    <button class="btn" id="lab-use">Use inspector probe</button>
+    <button class="btn" id="lab-close">Done</button>
+  </div>
+  <div id="lab-meter">
+    <div class="lab-row">
+      <select id="lab-mode" aria-label="Multimeter mode">
+        <option value="volts">DC voltage · A to 0 V</option>
+        <option value="difference">DC voltage · A − B</option>
+        <option value="current">Current · modeled branch</option>
+        <option value="continuity">Continuity · A to B</option>
+        <option value="resistance">Resistance · A to B</option>
+      </select>
+      <select id="lab-current" aria-label="Current channel" hidden></select>
     </div>
-    <aside class="inspector" aria-label="Circuit tools">
-      <div class="design-tabs" role="group" aria-label="Circuit panels">
-        <button class="btn" data-tab="components">Parts</button>
-        <button class="btn" data-tab="wires">Connections</button>
-        <button class="btn" data-tab="checks">Checks</button>
-        <button class="btn" data-tab="simulate">Simulate</button>
+    <div class="lab-display"><output id="lab-value" aria-label="Meter reading"></output><span id="lab-detail"></span></div>
+  </div>
+  <div id="lab-wave" hidden>
+    <div class="lab-row">
+      <label>Time/div<select id="lab-base"></select></label>
+      <label id="lab-scale">V/div<select id="lab-gain"><option value="0">Auto</option><option>0.5</option><option>1</option><option>2</option><option>5</option></select></label>
+      <label>Trigger A<select id="lab-trigger"><option value="free">Free</option><option value="rising">Rising</option><option value="falling">Falling</option></select></label>
+      <label id="lab-level">Threshold (V)<input type="number" id="lab-threshold" min="-24" max="24" step="any" value="1.65"></label>
+    </div>
+    <svg id="lab-plot" viewBox="0 0 640 160" role="img" aria-label="Voltage versus virtual time"></svg>
+    <div class="lab-axis"><span id="lab-left"></span><span id="lab-scale-note"></span><span id="lab-right"></span></div>
+    <details id="lab-cursors">
+      <summary>Time cursors</summary>
+      <div class="lab-row">
+        <label>X1<input id="lab-x1" type="range" min="0" max="1000" value="250"></label>
+        <label>X2<input id="lab-x2" type="range" min="0" max="1000" value="750"></label>
       </div>
-      <div id="inspect-body">
+      <div id="lab-delta"></div>
+    </details>
+  </div>
+  <div id="lab-bus" class="lab-row" hidden>
+    <label>Protocol<select id="lab-protocol">
+      <option value="i2c">I²C · transfers</option>
+      <option value="spi">SPI · A data, B clock, C select</option>
+      <option value="uart">UART · A, 8N1</option>
+    </select></label>
+    <label id="lab-spi">SPI mode<select id="lab-phase"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+    <label id="lab-uart">Baud<select id="lab-baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+    <label id="lab-bus-level">Threshold (V)<input id="lab-bus-v" type="number" min="-24" max="24" step="any" value="1.65"></label>
+  </div>
+  <div id="lab-logger" class="lab-row" hidden>
+    <select id="lab-channel" aria-label="Observation channel"></select>
+    <button id="lab-add" class="btn">Add channel</button>
+    <button id="lab-clear" class="btn">Clear list</button>
+  </div>
+  <div id="lab-generator" hidden>
+    <div class="lab-row">
+      <label>High (ms)<input id="lab-high" type="number" value="5" min="1" step="1"></label>
+      <label>Low (ms)<input id="lab-low" type="number" value="15" min="1" step="1"></label>
+      <label>Cycles<input id="lab-count" type="number" value="10" min="1" max="1000" step="1"></label>
+      <button id="lab-burst" class="btn primary">Run burst</button>
+    </div>
+    <p id="lab-drive"></p>
+  </div>
+  <div id="lab-results" tabindex="0" role="region" aria-label="Instrument readings"></div>
+  <p id="lab-note"></p>
+  <p id="lab-error" role="alert" hidden></p>
+</div>
+          <div id="wb-world" hidden><section class="sim-instrument" id="sim-environment" hidden>
+  <div class="sim-line"><h3>Environment</h3><span id="sim-world-state"></span></div>
+  <div id="sim-map" hidden>
+    <svg id="sim-world-map" viewBox="0 0 320 178" role="img" aria-label="Physical world, robot, obstacles and sensor beams from above">
+      <path id="sim-world-grid" fill="none" stroke="#334559"/>
+      <g id="sim-world-objects"></g>
+      <path id="sim-world-wall" stroke="#a8bac9" stroke-width="3"/>
+      <rect id="sim-world-target" rx="3" fill="#ffca55" stroke="#ffdf94"/>
+      <g id="sim-world-robot"></g>
+      <g id="sim-world-rays"></g>
+      <text x="10" y="16" fill="#ccdeee" font-size="10">Front ↑</text>
+      <text id="sim-world-scale" x="310" y="168" text-anchor="end" fill="#ccdeee" font-size="10"></text>
+    </svg>
+    <p id="sim-ground-state"></p>
+    <div id="sim-collisions" hidden>
+      <strong id="sim-impact"></strong>
+      <div id="sim-moving"></div>
+    </div>
+    <p id="sim-map-note"></p>
+    <details id="sim-terrain">
+      <summary id="sim-terrain-title">Physical world</summary>
+      <fieldset id="sim-terrain-fields"></fieldset>
+      <p id="sim-terrain-error" role="alert"></p>
+    </details>
+  </div>
+  <div id="sim-world-readings"></div>
+  <div id="sim-world-controls"></div>
+  <div id="sim-world-actions" class="sim-buttons">
+    <button class="btn" id="sim-world-save">Use as starting scene</button>
+    <button class="btn" id="sim-world-default">Reset scene</button>
+  </div>
+  <p id="sim-world-help"></p>
+</section></div>
+          <div id="wb-mechanics" hidden><details id="sim-rigid" open hidden>
+  <summary>Rigid body mechanics</summary>
+  <div id="sim-rigid-overview"></div>
+  <div id="sim-rigid-live" class="rigid-grid"></div>
+  <div class="sim-buttons">
+    <label class="sim-fault"><input type="checkbox" id="sim-rigid-mark"> Show center of mass</label>
+    <span id="sim-rigid-status"></span>
+  </div>
+  <details id="sim-rigid-links">
+    <summary>Rigid links and mass distribution</summary>
+    <div id="sim-rigid-members"></div>
+  </details>
+  <fieldset id="sim-rigid-controls">
+    <legend>Support and applied load</legend>
+    <div class="rigid-grid">
+      <label>Base<select id="sim-rigid-support"><option value="fixed">Fixed</option><option value="free">Free flight</option></select></label>
+      <label id="sim-rigid-gravity-field">Gravity (m/s²)<input id="sim-rigid-gravity" type="number" step="any" min="0" max="20" value="0"></label>
+      <label>Load on<select id="sim-rigid-target"></select></label>
+      <label>Duration (ms)<input id="sim-rigid-duration" type="number" step="1" min="1" max="60000" value="100"></label>
+    </div>
+    <div id="sim-rigid-vectors"></div>
+    <p id="sim-rigid-help"></p>
+    <p>The point follows the selected part. Force and torque use world axes from the start of the run. For ground and obstacle contact, attach contact spheres under Physical world.</p>
+    <div class="sim-buttons">
+      <button class="btn primary" id="sim-rigid-apply">Apply test</button>
+      <button class="btn" id="sim-rigid-reset">Reset to fixed base</button>
+    </div>
+  </fieldset>
+  <p id="sim-rigid-error" role="alert"></p>
+</details></div>
+          <div id="wb-electrical" hidden></div>
+    <div id="wb-measurements" hidden>
+  <div class="lab-toolbar">
+    <strong>Physical measurements</strong>
+    <span id="me-run"></span>
+    <button class="btn" id="me-size" aria-pressed="false">Expand</button>
+    <button class="btn" id="me-calibrate">Calibration →</button>
+  </div>
+  <p id="me-state"></p>
+  <div id="me-log"></div>
+  <div class="lab-row">
+    <button class="btn" id="me-reload">Reload records</button>
+    <span id="me-count"></span>
+  </div>
+  <details id="me-entry" open>
+    <summary>New physical run</summary>
+    <p>Repeat the same program and inputs on your physical setup. Use device timestamps. A fresh comparison replays the stopped simulation at the measured times.</p>
+    <fieldset id="me-form">
+      <legend>1 · Collect readings</legend>
+      <div class="lab-row">
+        <button class="btn" id="me-open">Open CSV…</button>
+        <input hidden type="file" id="me-file" accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label="Measurement file">
+        <button class="btn" id="me-template">CSV template</button>
+        <button class="btn" id="me-example">Try a sample</button>
+        <button class="btn" id="me-clear">Clear form</button>
+        <span id="me-source"></span>
+        <button class="btn" id="me-raw" disabled>Save text</button>
+      </div>
+      <label>Enter readings or paste a table
+        <textarea id="me-text" rows="5" spellcheck="false" maxlength="262144" placeholder="ms,angle&#10;0,90&#10;100,91.4"></textarea>
+      </label>
+      <p>1–500 rows. Use commas, tabs or semicolons and a decimal point. Leave missing values empty. An optional first row names the columns. Clear the form before importing another file or starting a serial capture.</p>
+    </fieldset>
+    <details id="me-serial">
+      <summary>Capture from a serial instrument</summary>
+      <p id="me-support">Use a device that sends elapsed time and readings as CSV. The browser will ask you to select a port. Opening a port may restart a controller. Use only a stationary test setup where a restart is safe. Deck2000 reads newline-terminated rows and sends no commands.</p>
+      <div class="lab-row">
+        <label>Baud<select id="me-baud">
+          <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option>
+        </select></label>
+        <button class="btn" id="me-connect">Choose port and read</button>
+        <button class="btn" id="me-disconnect" disabled>Stop capture</button>
+        <span id="me-received"></span>
+      </div>
+    </details>
+    <button class="btn primary" id="me-parse">Map columns</button>
+    <fieldset id="me-map" hidden>
+      <legend>2 · Align with program start</legend>
+      <div class="me-grid">
+        <label>Time column<select id="me-time"></select></label>
+        <label>Time unit<select id="me-unit"><option>ms</option><option>s</option><option>µs</option></select></label>
+        <label>Start in device time<input id="me-zero" type="number" step="any" value="0"></label>
+        <label>Offset (ms)<input id="me-shift" type="number" step="1" value="0"></label>
+      </div>
+      <div class="lab-row">
+        <button class="btn" id="me-first">Start at first reading</button>
+        <span id="me-range"></span>
+      </div>
+      <div id="me-fields"></div>
+      <button class="btn" id="me-add">+ Add channel</button>
+      <p>Set an absolute tolerance in each output unit before comparing. Blank samples stay missing. Only whole simulation milliseconds are supported.</p>
+    </fieldset>
+    <fieldset id="me-context" hidden>
+      <legend>3 · Identify the test</legend>
+      <div class="me-grid">
+        <label>Run name<input id="me-name" maxlength="46" placeholder="Bench run 01"></label>
+        <label>Use for<select id="me-role"><option value="fit">Fitting</option><option value="check">Independent check</option></select></label>
+        <label>Date measured<input type="date" id="me-date"></label>
+        <label>Specimen ID<input id="me-specimen" maxlength="96" placeholder="Servo 04"></label>
+        <label>Instrument<input id="me-instrument" maxlength="96" placeholder="Model, unit or log ID"></label>
+        <label>Observed supply<select id="me-feed"></select></label>
+        <label>Measured voltage (V)<input id="me-volts" type="number" min="0" step="any"></label>
+      </div>
+      <label>Conditions and uncertainty<input id="me-notes" maxlength="240" placeholder="Load, surface, support, instrument accuracy, repeatability…"></label>
+      <p>Use a separate physical run for an independent check. All channels from this run stay together. The measured supply is recorded without changing the model.</p>
+      <button id="me-preview" class="btn primary">Compare with simulation</button>
+    </fieldset>
+  </details>
+  <p id="me-message" role="status"></p>
+  <button class="btn" id="me-cancel" hidden>Cancel comparison</button>
+  <div id="me-review" hidden>
+    <div class="lab-row">
+      <strong id="me-title"></strong>
+      <button class="btn" id="me-export">Comparison CSV</button>
+    </div>
+    <div id="me-results"></div>
+    <div id="me-confirm">
+      <label><input id="me-real" type="checkbox"> These are physical observations from this test setup and input sequence.</label>
+      <button class="btn primary" id="me-save" disabled>Save physical run</button>
+    </div>
+  </div>
+</div>
+
+    <div id="wb-twin" hidden>
+  <div class="lab-toolbar">
+    <strong>DUO · Digital twin validation</strong>
+    <button class="btn primary" id="twin-run">Run comparison</button>
+    <button class="btn" id="twin-cancel" hidden>Stop</button>
+    <button class="btn" id="twin-reload">Reload evidence</button>
+    <button class="btn" id="twin-export" disabled>Export report</button>
+  </div>
+  <p>One spring-supported cycle with a 0.18 N lateral push at 2,300 ms. Compare A (25% gait) and B (50%) with the same robot settings. Separate workers check replay and repeat A without the push. Your circuit stays unchanged.</p>
+  <div id="twin-state" role="status"></div>
+  <p id="twin-message" role="alert"></p>
+  <div id="twin-result"></div>
+  <details id="twin-protocol">
+    <summary>1 · Register the physical test</summary>
+    <p>Set limits before examining the independent trials. Use the smallest useful difference and prior instrument and repeatability data. Enter a positive uncertainty bound for each signal, including alignment and sampling. Timing needs at least 10 ms.</p>
+    <fieldset id="twin-form">
+      <legend>Acceptance criteria</legend>
+      <label>Specimen, firmware, support, supply, surface and push setup
+        <textarea id="twin-setup" rows="2" maxlength="500"></textarea>
+      </label>
+      <label>Calibration sources, repeatability and basis for limits
+        <textarea id="twin-basis" rows="2" maxlength="500"></textarea>
+      </label>
+      <div id="twin-limits"></div>
+      <button class="btn" id="twin-lock">Freeze protocol for this circuit</button>
+    </fieldset>
+    <p id="twin-locked"></p>
+    <p>Registration preserves the circuit, program, predictions and limits locally. Use a new circuit copy for another protocol. Measurements entered here stay separate from calibration.</p>
+  </details>
+  <details id="twin-evidence">
+    <summary>2 · Compare independent trials</summary>
+    <p>Use at least two fresh physical runs of each gait. Fill the template with synchronized readings from 1,450 through 6,360 ms in 10 ms steps from program start. All columns are required. Use degrees, °/s, newtons, cumulative slip in mm and servo supply current in mA.</p>
+    <div class="lab-row">
+      <button class="btn" id="twin-template">Blank CSV</button>
+      <button class="btn" id="twin-trace" disabled>Simulated traces</button>
+    </div>
+    <details><summary>Signal definitions</summary>
+      <p>Measure six signed shaft angles relative to mechanical zero and track torso roll independently of the IMU. Use the last sampled MPU roll and roll rate. Report left and right normal forces and cumulative load-weighted tangential slip since startup.</p>
+      <p>Response is the first 0.5° change of the left roll shaft from its 1,550 ms position through 2,300 ms. Contact requires more than 0.05 N. Without a transition the test only checks sustained contact. A shorter event can fall between samples.</p>
+    </details>
+    <fieldset id="twin-import" disabled>
+      <legend>Held-out measurement</legend>
+      <div class="me-grid">
+        <label>Gait<select id="twin-gait"><option value="">Choose…</option><option value="A">A · 25%</option><option value="B">B · 50%</option></select></label>
+        <label>Unique run ID<input id="twin-name" maxlength="64"></label>
+        <label>Measurement date<input id="twin-date" type="date"></label>
+        <label>Instrument and conditions<input id="twin-notes" maxlength="240"></label>
+      </div>
+      <label>Physical recording<input id="twin-file" type="file" accept=".csv,.tsv,text/csv"></label>
+      <label class="twin-check"><input id="twin-real" type="checkbox"> I measured this independent run after registration under the frozen conditions and did not use it for tuning.</label>
+      <button class="btn" id="twin-trial">Record and compare</button>
+    </fieldset>
+    <div id="twin-log"></div>
+  </details>
+  <p>Exploratory simulation. These checks cover only the recorded conditions. They cannot establish safe hardware limits, free walking or manufacturing variation.</p>
+</div>
+
+    <div id="wb-signals" hidden><div id="wb-chart"></div><div id="wb-scope"></div></div>
+    <div id="wb-debug" hidden></div>
+    <div id="wb-program" hidden>
+      <div class="wb-section"><strong id="wb-source-title">Controller program</strong>
+      </div>
+      <div id="wb-source"></div>
+    </div>
+    <div id="wb-serial" hidden></div>
+    <div id="wb-power" hidden></div>
+    <div id="wb-tolerance" hidden></div>
+    <div id="wb-opt" hidden></div>
+    <div id="wb-study" hidden></div>
+    <div id="wb-runs" hidden><p>Save the last stopped run or replay a compatible saved run. Saving replaces the previous recording for this circuit.</p></div>
+        </div>
+      </section>
+    </div>
+    <aside id="wb-right" class="inspector" aria-label="Circuit tools">
+      <div class="wb-section wb-tabs" role="group" aria-label="Circuit panels">
+        <button data-side="inspect" id="inspect-circuit" aria-controls="wb-inspector">Inspect</button>
+        <button data-side="components" aria-controls="components">Parts</button>
+        <button data-side="wires" aria-controls="wires">Wires</button>
+        <button data-side="controls" aria-controls="wb-controls">Controls</button>
+      </div>
+      <div class="wb-scroll" id="wb-panels">
+        <section id="wb-inspector">
+          <section id="checks" aria-label="Electrical inspector" hidden>
+  <div class="component-heading">
+    <h3>Electrical checks</h3>
+    <span id="inspect-state"></span>
+  </div>
+  <p id="inspect-status" role="status"></p>
+  <p id="inspect-block" hidden></p>
+  <div id="inspect-issues"></div>
+  <h3>Contact inspector</h3>
+  <label>Component<select id="inspect-part"></select></label>
+  <label>Contact<select id="inspect-pin"></select></label>
+  <div id="inspect-contact" hidden>
+    <div class="component-heading">
+      <strong id="inspect-name"></strong>
+      <button type="button" class="btn" id="inspect-locate">Locate</button>
+    </div>
+    <p id="inspect-detail"></p>
+    <p id="inspect-supply" hidden></p>
+    <div class="inspect-signal"><span>Simulated voltage</span><output id="inspect-reading" aria-live="off"></output></div>
+    <p id="inspect-simulated" hidden></p>
+    <div class="bench-buttons">
+      <button type="button" class="btn" id="inspect-wire">Start wire</button>
+      <button type="button" class="btn" id="inspect-probe">Probe</button>
+      <button type="button" class="btn" id="inspect-edit">Edit part</button>
+    </div>
+    <div id="net"></div>
+    <details id="inspect-path">
+      <summary id="inspect-path-title">Connected contacts</summary>
+      <div id="inspect-members"></div>
+    </details>
+  </div>
+  <details id="inspect-overview">
+    <summary id="inspect-overview-title">Active nets</summary>
+    <div id="inspect-nets"></div>
+  </details>
+  <details id="inspect-reference">
+    <summary>Expected lines and limitations</summary>
+    <div id="inspect-lines"></div>
+  </details>
+  <p class="inspect-note">Checks cover documented connections and limits. They cannot establish electrical safety.</p>
+</section>
+          <h2 id="wb-part"></h2>
+          <p id="wb-kind"></p>
+          <dl id="wb-attributes"></dl>
+          <button type="button" class="btn" id="wb-edit-part" aria-controls="components" hidden>Edit part</button>
+          <button type="button" class="btn" id="wb-parameters" aria-haspopup="dialog" hidden>Edit values</button>
+          <div id="wb-pin"></div>
+          <div id="wb-values"></div>
+          <button class="btn" id="wb-configure">Simulation controls</button>
+        </section>
         <div id="components">
-          <label class="component-search">Electronics library<input type="search" id="find-parts" placeholder="Search parts and controllers…"></label>
-          <select id="part-group" aria-label="Filter electronics"></select>
-          <div id="electronics"></div>
-          <div id="component-detail"></div>
-          <h3>On the canvas</h3>
-          <div id="placed"></div>
-        </div>
+  <div class="component-heading">
+    <label for="find-parts">Electronics library</label>
+    <small id="part-count" role="status"></small>
+  </div>
+  <input type="search" id="find-parts" placeholder="Search parts and controllers…" aria-controls="electronics">
+  <select id="part-group" aria-label="Filter electronics" aria-controls="electronics"></select>
+  <div id="electronics" role="group" aria-label="Add a component"></div>
+  <div id="component-detail" hidden></div>
+  <div class="component-heading">
+    <h3>On the canvas</h3>
+    <button type="button" class="btn" id="arrange" title="Arrange boards and external parts">Arrange</button>
+  </div>
+  <div id="placed"></div>
+</div>
         <div id="wires" hidden>
-          <h3>Connect two contacts</h3>
-          <p>Choose two holes or pins. A wire to an inserted pin uses a free hole on its vertical clip. Jumpers stay in their sockets when a part moves.</p>
-          <label>Component<select id="from-part"></select></label>
-          <label>Contact<select id="from-pin"></select></label>
-          <button id="pick-pin" class="btn">Select contact</button>
-          <div id="net"></div>
-          <label>Link type<select id="wire-kind"><option value="auto">Automatic wire or cable</option><option value="rail">Confirmed rail span</option></select></label>
-          <label id="scope-label">Apply to<select id="wire-scope"><option value="all">All states</option><option value="one">Current state only</option></select></label>
-          <div id="wire-colors" role="group" aria-label="Wire color"></div>
-          <div id="link-detail"></div>
-          <h3>Connections in this state</h3>
-          <input type="search" id="wire-filter" placeholder="Filter by pin or component…" aria-label="Filter connections">
-          <div id="links"></div>
-        </div>
-        <div id="checks" hidden></div>
-        <div id="simulate" hidden>
+  <div id="wire-create">
+    <h3>Connect two contacts</h3>
+    <p>Use Wire on the board or choose two contacts here. A new lead to an inserted pin uses a free hole on its clip.</p>
+    <label>Component<select id="from-part"></select></label>
+    <label>Contact<select id="from-pin"></select></label>
+    <button id="pick-pin" type="button" class="btn">Start wire</button>
+    <label>Link type<select id="wire-kind"><option value="auto">Automatic wire or cable</option><option value="rail">Confirmed rail span</option></select></label>
+    <label id="scope-label">Apply to<select id="wire-scope"><option value="all">All states</option><option value="one">Current state only</option></select></label>
+  </div>
+  <div id="wire-edit" hidden>
+    <div class="component-heading">
+      <h3>Selected connection</h3>
+      <button id="wire-done" type="button" class="btn">Done</button>
+    </div>
+    <p id="wire-summary"></p>
+    <div id="wire-move" hidden>
+      <label>Move end<select id="wire-end"></select></label>
+      <label>Destination component<select id="end-part"></select></label>
+      <label>Destination contact<select id="end-pin" aria-describedby="wire-destination"></select></label>
+      <p id="wire-destination" role="status"></p>
+      <button id="move-end" class="btn primary" type="button" disabled>Move end</button>
+    </div>
+  </div>
+  <div id="wire-colors" role="group" aria-label="Wire color"></div>
+  <div id="link-detail"></div>
+  <div id="wire-contact"></div>
+  <h3>Connections in this state</h3>
+  <input type="search" id="wire-filter" placeholder="Filter by pin or component…" aria-label="Filter connections">
+  <div id="links"></div>
+</div>
+        <div id="wb-controls">        <div id="simulate">
           <h3 id="sim-title">Breadboard simulator</h3>
+<section id="program-editor" class="workspace" aria-label="Controller program" hidden>
+  <div class="program-heading">
+    <strong id="program-path"></strong>
+    <span id="program-language"></span>
+    <span id="program-state"></span>
+  </div>
+  <div id="program-code" class="program-code" aria-label="Controller program"></div>
+  <div class="program-actions" role="group" aria-label="Program actions">
+  <button type="button" class="btn" id="program-verify" disabled>Verify</button>
+  <button type="button" class="btn" id="program-compile" disabled>Compile</button>
+  <button type="button" class="btn" id="program-debug" disabled>Debug</button>
+  <button type="button" class="btn" id="program-download" disabled>Download draft</button>
+</div>
+<div id="program-result" class="program-result" role="status"></div>
+  <div class="program-actions">
+    <button type="button" class="btn primary" id="program-save">Verify and save</button>
+    <button type="button" class="btn" id="program-copy" hidden>Save draft copy</button>
+    <button type="button" class="btn" id="program-restore">Revert</button>
+    <button type="button" class="btn" id="program-cancel">Close</button>
+  </div>
+</section>
           <details id="sim-support" hidden>
-            <summary>Simulation support</summary>
+            <summary>Simulation details</summary>
             <dl id="sim-coverage"></dl>
           </details>
           <details id="sim-assembly" hidden>
@@ -203,36 +726,6 @@
             </div>
             <div id="sim-model-balance" hidden></div>
             <button class="btn" id="sim-clear-rigid" hidden>Clear rigid body test</button>
-            <details id="sim-rigid" hidden>
-              <summary>Rigid body mechanics</summary>
-              <div id="sim-rigid-overview"></div>
-              <div id="sim-rigid-live" class="rigid-grid"></div>
-              <div class="sim-buttons">
-                <label class="sim-fault"><input type="checkbox" id="sim-rigid-mark"> Show center of mass</label>
-                <span id="sim-rigid-status"></span>
-              </div>
-              <details id="sim-rigid-links">
-                <summary>Rigid links and mass distribution</summary>
-                <div id="sim-rigid-members"></div>
-              </details>
-              <fieldset id="sim-rigid-controls">
-                <legend>Support and applied load</legend>
-                <div class="rigid-grid">
-                  <label>Base<select id="sim-rigid-support"><option value="fixed">Fixed</option><option value="free">Free flight</option></select></label>
-                  <label id="sim-rigid-gravity-field">Gravity (m/s²)<input id="sim-rigid-gravity" type="number" step="any" min="0" max="20" value="0"></label>
-                  <label>Load on<select id="sim-rigid-target"></select></label>
-                  <label>Duration (ms)<input id="sim-rigid-duration" type="number" step="1" min="1" max="60000" value="100"></label>
-                </div>
-                <div id="sim-rigid-vectors"></div>
-                <p id="sim-rigid-help"></p>
-                <p>The point follows the selected part. Force and torque use world axes from the start of the run. For ground and obstacle contact, attach contact spheres under Physical world.</p>
-                <div class="sim-buttons">
-                  <button class="btn primary" id="sim-rigid-apply">Apply test</button>
-                  <button class="btn" id="sim-rigid-reset">Reset to fixed base</button>
-                </div>
-              </fieldset>
-              <p id="sim-rigid-error" role="alert"></p>
-            </details>
             <details id="sim-mapping" hidden><summary id="sim-mapping-title">Device assignments</summary>
               <div id="sim-bindings"></div>
             </details>
@@ -290,7 +783,6 @@
             </div>
             <p id="sim-model-error" role="alert"></p>
           </details>
-          <p id="sim-problem" role="status">Loading the simulator…</p>
           <button class="btn" id="sim-clear-drives" hidden>Clear saved servo settings</button>
           <button class="btn" id="sim-clear-dc" hidden>Reset drivetrain</button>
           <button class="btn" id="sim-clear-electrical" hidden>Reset electrical settings</button>
@@ -298,12 +790,6 @@
           <button class="btn" id="sim-clear-mobile" hidden>Reset robot settings</button>
           <button class="btn" id="sim-clear-power" hidden>Reset power settings</button>
           <div id="sim-test" hidden>
-            <div class="sim-buttons">
-              <button class="btn primary" id="sim-run">Run</button>
-              <button class="btn" id="sim-step">Step 10 ms</button>
-              <button class="btn" id="sim-stop">Stop</button>
-              <button class="btn" id="sim-reset">Reset</button>
-            </div>
             <details id="sim-debug" class="sim-instrument" hidden>
               <summary>Firmware debugger</summary>
               <div class="sim-buttons">
@@ -491,14 +977,6 @@
               <summary>Power <span id="sim-power-total"></span></summary>
               <div id="sim-power-body"></div>
             </details>
-            <p id="sim-power-warning" role="status" hidden></p>
-            <div id="sim-preview" class="sim-instrument" hidden>
-              <div class="sim-line"><h3 id="sim-model-title"></h3><button class="btn" id="sim-explode" aria-pressed="false">Explode</button></div>
-              <div id="sim-model-scene" role="img" aria-label="Mechanical pose at simulation time"></div>
-              <div id="sim-joint-values"></div>
-              <p id="sim-mass"></p>
-              <p id="sim-model-note"></p>
-            </div>
             <div id="sim-commands" class="sim-instrument" hidden>
               <div class="sim-line"><h3>Serial commands</h3><span>115200 baud</span></div>
               <div class="sim-buttons">
@@ -558,45 +1036,13 @@
                 </div>
               </details>
             </section>
-            <section class="sim-instrument" id="sim-environment" hidden>
-              <div class="sim-line"><h3>Environment</h3><span id="sim-world-state"></span></div>
-              <div id="sim-map" hidden>
-                <svg id="sim-world-map" viewBox="0 0 320 178" role="img" aria-label="Physical world, robot, obstacles and sensor beams from above">
-                  <path id="sim-world-grid" fill="none" stroke="#334559"/>
-                  <g id="sim-world-objects"></g>
-                  <path id="sim-world-wall" stroke="#a8bac9" stroke-width="3"/>
-                  <rect id="sim-world-target" rx="3" fill="#ffca55" stroke="#ffdf94"/>
-                  <g id="sim-world-robot"></g>
-                  <g id="sim-world-rays"></g>
-                  <text x="10" y="16" fill="#ccdeee" font-size="10">Front ↑</text>
-                  <text id="sim-world-scale" x="310" y="168" text-anchor="end" fill="#ccdeee" font-size="10"></text>
-                </svg>
-                <p id="sim-ground-state"></p>
-                <div id="sim-collisions" hidden>
-                  <strong id="sim-impact"></strong>
-                  <div id="sim-moving"></div>
-                </div>
-                <p id="sim-map-note"></p>
-                <details id="sim-terrain">
-                  <summary id="sim-terrain-title">Physical world</summary>
-                  <fieldset id="sim-terrain-fields"></fieldset>
-                  <p id="sim-terrain-error" role="alert"></p>
-                </details>
-              </div>
-              <div id="sim-world-readings"></div>
-              <div id="sim-world-controls"></div>
-              <div id="sim-world-actions" class="sim-buttons">
-                <button class="btn" id="sim-world-save">Use as starting scene</button>
-                <button class="btn" id="sim-world-default">Reset scene</button>
-              </div>
-              <p id="sim-world-help"></p>
-            </section>
             <div id="sim-inputs" class="sim-instrument" hidden></div>
             <details id="sim-files" hidden>
               <summary id="sim-file-label">Controller program</summary>
               <label>Saved source file<select id="sim-source"></select></label>
               <div class="sim-buttons">
                 <button class="btn" id="sim-copy-source">Copy bundled program</button>
+                <button class="btn primary" id="sim-edit-source" hidden>Edit saved file</button>
                 <button class="btn" id="sim-refresh">Refresh files</button>
               </div>
               <p id="sim-assignment" role="status"></p>
@@ -634,7 +1080,6 @@
                   </div>
                   <div class="sim-line">
                     <label class="sim-fault" id="sim-floor-label"><input type="checkbox" id="sim-floor">Floor</label>
-                    <button class="btn" id="sim-leg-show">Show wiring</button>
                   </div>
                   <p id="sim-leg-mass"></p>
                   <details>
@@ -734,18 +1179,15 @@
             <div id="sim-displays"></div>
             <div id="sim-readings"></div>
             <div class="sim-scope">
-              <div class="sim-line"><b id="sim-state"></b><span id="sim-clock"></span></div>
               <div class="sim-line"><button id="sim-trace-out">Sensor OUT</button><strong id="sim-out"></strong></div>
               <svg viewBox="0 0 260 30" aria-hidden="true"><path id="sim-wave-out"></path></svg>
               <div class="sim-line"><button id="sim-trace-d9">Nano D9 · pin 12</button><strong id="sim-d9"></strong></div>
               <svg viewBox="0 0 260 30" aria-hidden="true"><path id="sim-wave-d9"></path></svg>
               <div class="sim-line sim-axis"><span id="sim-left">−4 s</span><span id="sim-center">−2 s</span><span id="sim-right">Now</span></div>
             </div>
-            <label>Probe a terminal or click it on the board<select id="sim-probe"></select></label>
+            <label>Choose a terminal or use Probe on the board<select id="sim-probe"></select></label>
             <p id="sim-path"></p>
             <div class="sim-buttons">
-              <button class="btn primary" id="sim-trigger">Trigger motion</button>
-              <button class="btn" id="sim-replay">Replay</button>
               <button class="btn" id="sim-save">Save run</button>
             </div>
             <p id="sim-tip" role="status"></p>
@@ -786,30 +1228,60 @@
             <p id="sim-assumptions"></p>
           </div>
         </div>
-
+</div>
       </div>
     </aside>
   </div>
-  <div class="bench-note">
-    <span>Each vertical group of five holes is joined. The center gap separates the two banks. Check rail continuity separately. Placement assumes fitted headers and approximate body outlines. Verify fit, pinout and ratings before powering hardware.</span>
-    <a id="source-guide" hidden>Original guide ↗</a>
+  <div id="wb-timeline" hidden>
+    <button id="wb-prev" aria-label="Previous captured frame" disabled>◀</button>
+    <input id="wb-time" type="range" min="0" max="0" value="0" step="1" disabled aria-label="Review captured simulation frames">
+    <button id="wb-next" aria-label="Next captured frame" disabled>▶</button>
+    <button class="btn" id="wb-latest" disabled>Latest</button>
+    <span id="wb-span">Run or step to capture frames.</span>
   </div>
+
 </div>
-<script defer src="lib/resources.js"></script>
+
+<p class="wb-foot">Placement assumes fitted headers and approximate outlines. Simulation uses estimates. Check fit, wiring, rail continuity and ratings independently before powering hardware.</p></div><script defer src="lib/resources.js"></script>
 <script defer src="lib/workspace/vfs.js" data-vfs-workspace></script>
 <script defer src="lib/workspace/files.js"></script>
 <script defer src="lib/design-store.js"></script>
+<script defer src="lib/design-recovery.js"></script>
 <script defer src="lib/designs.js"></script>
-<script defer src="lib/object-navigation.js"></script>
 <script defer src="lib/pages.js"></script>
 <script defer src="lib/circuit.js"></script>
 <script defer src="lib/capabilities.js"></script>
 <script defer src="circuits/catalog.js"></script>
+<script defer src="lib/board-geometry.js"></script>
+<script defer src="lib/circuit-connections.js"></script>
+<script defer src="lib/axial-resistor.js"></script>
+<script defer src="lib/potentiometer.js"></script>
+<script defer src="lib/component-generators.js"></script>
+<script defer src="lib/component-configurator.js"></script>
 <script defer src="lib/board.js"></script>
 <script defer src="lib/breadboard-parts.js"></script>
 <script defer src="lib/placement.js"></script>
+<script defer src="lib/edit-history.js"></script>
+<script defer src="lib/circuit-session.js"></script>
+<script defer src="lib/board-contacts.js"></script>
 <script defer src="lib/board-view.js"></script>
-<script defer src="lib/circuit-designer.js"></script>
+<script defer src="lib/board-canvas.js"></script>
+<script defer src="lib/circuit-templates.js"></script>
+<script defer src="lib/circuit-creation.js"></script>
+<script defer src="lib/circuit-wires.js"></script>
+<script defer src="lib/circuit-tools.js"></script>
+<script defer src="lib/circuit-parts.js"></script>
+<script defer src="lib/circuit-inspector.js"></script>
+<script defer src="lib/workbench-tools.js"></script>
+<script defer src="lib/laboratory.js"></script>
+<script defer src="lib/laboratory-view.js"></script>
+<script defer src="lib/circuit-perspectives.js"></script>
+<script defer src="lib/circuit-workspace.js"></script>
+<script defer src="lib/object-navigation.js"></script>
+<script defer src="lib/measurement-view.js"></script>
+<script defer src="lib/twin-view.js"></script>
+<script defer src="lib/workbench.js"></script>
+<script defer src="lib/circuit-gallery.js"></script>
 <script>document.addEventListener("DOMContentLoaded",()=>{DeckDesigns.circuits();},{once:true});</script></main>
 <footer class="site-credit">© Michael Christen · <a href="impressum.html" rel="author">Impressum</a></footer>
 </body>

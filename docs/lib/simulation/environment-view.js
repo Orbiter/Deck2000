@@ -132,16 +132,16 @@ function DeckWorldPanel(el,add,shape,change,send) {
     preview=DeckEnvironment(spec,mount);
     for (const {input} of sliders.values()) if (input.id===focused) input.focus({preventScroll:true});
   }
-  function draw(sample,running,replay) {
+  function draw(sample,running,replay,review=false) {
     if (box.hidden) return;
     active=running;
-    locked=!!replay || !active && (!change || !!sample);
+    locked=review || !!replay || !active && (!change || !!sample);
     terrain.lock(locked || active);
     for (const {input} of sliders.values()) input.disabled=locked;
-    for (const select of links.values()) select.disabled=running || !change;
-    el('world-save').disabled=running || !sample;
-    el('world-default').disabled=running;
-    set(el('world-state'),replay?'Replay':active?'Live':sample?'Stopped':'Start');
+    for (const select of links.values()) select.disabled=review || running || !change;
+    el('world-save').disabled=review || running || !sample;
+    el('world-default').disabled=review || running;
+    set(el('world-state'),review?'Review':replay?'Replay':active?(sample?.paused?'Paused':'Live'):sample?'Stopped':'Start');
     if (!sample) preview=DeckEnvironment(spec,mount);
     display(sample?.environment||preview.snapshot(0),sample);
   }
@@ -353,7 +353,7 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
   button(reuse,'Copy from My Circuits…',async()=>{
     const ticket=version;
     try {
-      const store=DeckDesignStore.open(await window.vfsReady,'circuits',DeckCircuitDesigner.check);
+      const store=DeckDesignStore.open(await window.vfsReady,'circuits',DeckCircuitSession.check);
       const {entries}=await store.list();
       if (ticket!==version || locked) return;
       imports.clear();

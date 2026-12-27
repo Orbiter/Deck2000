@@ -3,7 +3,7 @@
 // Fixtures exercise acquisition and fitting. All readings here are synthetic.
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
-const {context,load,plan,B,D,P,E,worker}=require('./check_components.cjs');
+const {context,templates,load,plan,B,D,P,E,worker}=require('./check_components.cjs');
 const lab=require('../docs/lib/laboratory.js');
 load('lib/measurement-view');
 const {M,A,stream}=vm.runInContext('({M:DeckMeasurements,A:DeckStudy,stream:DeckInstrumentStream})',context);
@@ -39,7 +39,7 @@ function parse() {
 }
 
 async function records() {
-  const d=lab.divider(B,D,P).circuit;
+  const d=templates.laboratory('divider').circuit;
   d.id='design-'+'a'.repeat(32);
   const p=plan(d),record=E.finish(E.capture(p),lab.burst(p,5,15,2));
   assert.throws(()=>M.trials({...c,date:'2026-02-31'},record));
@@ -88,10 +88,8 @@ async function records() {
 }
 
 async function fit() {
-  vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-  load('lib/circuit-designer');
-  const designer=vm.runInContext('DeckCircuitDesigner',context);
-  const d=await designer.clone(designer.sources().find(e=>e.id==='simulation-pan-tilt'));
+  vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
+  const d=await templates.clone('simulation-pan-tilt');
   const opts=d.layout.simulation,p=plan(d.circuit,opts);
   const reference=plan(d.circuit,{...opts,drives:[{...p.routing.drives[0],centerUs:1550}]});
   const record=E.finish(E.capture(p),{now:1000,actions:[]});

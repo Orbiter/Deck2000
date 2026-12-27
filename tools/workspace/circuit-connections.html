@@ -1,0 +1,31 @@
+<div id="wires" hidden>
+  <div id="wire-create">
+    <h3>Connect two contacts</h3>
+    <p>Use Wire on the board or choose two contacts here. A new lead to an inserted pin uses a free hole on its clip.</p>
+    <label>Component<select id="from-part"></select></label>
+    <label>Contact<select id="from-pin"></select></label>
+    <button id="pick-pin" type="button" class="btn">Start wire</button>
+    <label>Link type<select id="wire-kind"><option value="auto">Automatic wire or cable</option><option value="rail">Confirmed rail span</option></select></label>
+    <label id="scope-label">Apply to<select id="wire-scope"><option value="all">All states</option><option value="one">Current state only</option></select></label>
+  </div>
+  <div id="wire-edit" hidden>
+    <div class="component-heading">
+      <h3>Selected connection</h3>
+      <button id="wire-done" type="button" class="btn">Done</button>
+    </div>
+    <p id="wire-summary"></p>
+    <div id="wire-move" hidden>
+      <label>Move end<select id="wire-end"></select></label>
+      <label>Destination component<select id="end-part"></select></label>
+      <label>Destination contact<select id="end-pin" aria-describedby="wire-destination"></select></label>
+      <p id="wire-destination" role="status"></p>
+      <button id="move-end" class="btn primary" type="button" disabled>Move end</button>
+    </div>
+  </div>
+  <div id="wire-colors" role="group" aria-label="Wire color"></div>
+  <div id="link-detail"></div>
+  <div id="wire-contact"></div>
+  <h3>Connections in this state</h3>
+  <input type="search" id="wire-filter" placeholder="Filter by pin or component…" aria-label="Filter connections">
+  <div id="links"></div>
+</div>

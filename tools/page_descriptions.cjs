@@ -119,6 +119,7 @@ const tests = {
   electronics_433mhz_receiver:'detect a radio test pattern',
   electronics_433mhz_transmitter:'send a radio test pattern',
   electronics_ads1115:'measure the voltage on channel A0',
+  electronics_potentiometer:'read a 10 kΩ linear potentiometer as you turn the dial',
   electronics_as5600:'read the angle of a rotating magnet',
   electronics_bh1750_gy302:'measure changes in ambient light',
   electronics_bmp180_gy68:'read temperature and air pressure',

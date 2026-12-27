@@ -39,8 +39,7 @@ const DeckRobotProject=(()=>{
     const pin=n=>['controller',pins[n]];
     const wire=(a,b)=>B.connect(data,lib,a,b);
     const control=kind==='nano'?[3,5,6,11]:[8,9,10,11,12,13,14,15];
-    const power=B.add(data,lib,'power');
-    items.find(p=>p.id===power).parameters={voltageV:volts};
+    const power=B.add(data,lib,'power',{voltageV:volts});
     wire([power,'−'],['controller',railPins[0][0]]);
     function install(id,definition) {
       items.push({id,definition});

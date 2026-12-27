@@ -236,7 +236,7 @@ function DeckStudyPanel(el,add,shape,api) {
   mode.onchange=strategy.onchange=constraint.onchange=()=>{clear();layout();};
   constrained.onchange=quantity.onchange=unit;
   metric.onchange=()=>{margin.value=target.value='';unit();};
-  root.addEventListener('input',()=>{if (!job) clear();});
+  root.addEventListener('input',()=>{if (!job) clear();},{signal:api.signal});
   stop.onclick=()=>{cancel();message('Cancelled. Settings unchanged.');};
   function configure(p,idValue) {
     cancel();

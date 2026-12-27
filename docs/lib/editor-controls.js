@@ -335,7 +335,7 @@ const DeckControls = (() => {
       }
       if (e.altKey || !session.ready || !view.projection) return;
       const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
-      const command = ctrl ? {a:'all',d:'duplicate',z:e.shiftKey?'redo':'undo',y:'redo'}[key] :
+      const command = ctrl ? ({a:'all',d:'duplicate'}[key] || editor?.historyShortcut(e)) :
         {delete:'remove',backspace:'remove',escape:'clear',d:'drop',l:'align',r:'measure',c:'connected'}[key];
       const arrow = ['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].indexOf(e.key);
       const zoom = !ctrl && ['+','=','-'].includes(key);

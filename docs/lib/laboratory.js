@@ -8,44 +8,6 @@ const DeckLab=(()=>{
   const number=v=>finite(v)?+v.toPrecision(10):null;
   function difference(a,b) { return finite(a) && finite(b)?a-b:null; }
 
-  // The virtual source defaults to A1 and A6. Seat both 1 kΩ resistors
-  // on the board, sharing the strip at column 5. E9 returns to E6.
-  function divider(board,library,placement) {
-    const data=placement.prepare(board.create(library));
-    for (const socket of ['B1','D5']) {
-      const id=placement.add(data,'resistor');
-      data.circuit.instances.find(p=>p.id===id).parameters={resistanceOhm:1000};
-      placement.mount(data,id,'breadboard',socket);
-    }
-    placement.connect(data,['breadboard','E9'],['breadboard','E6'],{color:board.colors[5]});
-    return data;
-  }
-
-  // A1 → R → A5 → C → A6. The Nano variant replaces the virtual
-  // clips with D9 and ground, and reads the center strip on A0.
-  function transient(board,library,placement,kind) {
-    const data=placement.prepare(board.create(library));
-    const coil=kind==='rlc';
-    function insert(definition,socket,parameters) {
-      const id=placement.add(data,definition);
-      data.circuit.instances.find(p=>p.id===id).parameters=parameters;
-      placement.mount(data,id,'breadboard',socket);
-      return id;
-    }
-    const id=insert('resistor','B1',{resistanceOhm:coil?30:1000});
-    insert('capacitor','D5',{capacitanceF:.0001});
-    if (kind==='nano-rc') {
-      const nano=placement.add(data,'electronics_arduino_nano_v3'),usb=placement.add(data,'usb');
-      for (const [pin,socket,color] of [['12','A1',0],['19','A5',2],['4','A6',5],['usb',null,4]]) {
-        placement.connect(data,[nano,pin],socket?['breadboard',socket]:[usb,'usb'],{color:board.colors[color]});
-      }
-    }
-    const electrical={...DeckElectrical.defaults};
-    if (coil) Object.assign(electrical,{stepUs:50,windings:[{id,mH:1000}]});
-    data.layout.simulation={electrical};
-    return data;
-  }
-
   // Test a separate passive copy at 1 V using the same DC solver as Run.
   // Never inject a current into an operating circuit or treat an LED as Ω.
   function resistance(plan,a,b,network) {
@@ -246,6 +208,6 @@ const DeckLab=(()=>{
     for (const points of series) for (const [ms] of points) times.add(ms);
     return [...times].sort((a,b)=>a-b).map(ms=>[ms,...series.map(p=>at(p,ms))]);
   }
-  return {divider,transient,difference,resistance,burst,trace,at,clip,digital,windowFor,statistics,uart,spi,i2c,csv,sampleRows};
+  return {difference,resistance,burst,trace,at,clip,digital,windowFor,statistics,uart,spi,i2c,csv,sampleRows};
 })();
 if (typeof module!=='undefined') module.exports=DeckLab;

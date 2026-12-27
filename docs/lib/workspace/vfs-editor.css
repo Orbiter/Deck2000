@@ -25,6 +25,10 @@
 .workspace .ace_editor.ace-deck { min-height:0; background:var(--surface); color:var(--ink) }
 .ace-deck .ace_gutter { border-right:1px solid var(--line); background:var(--page); color:var(--muted) }
 .ace-deck .ace_gutter-active-line { background:var(--badge); color:var(--ink) }
+.ace-deck .ace_gutter-cell.ace_breakpoint {
+  box-shadow:inset 4px 0 #d94739;
+  background-color:color-mix(in srgb,#d94739 20%,var(--surface)); color:var(--ink);
+}
 .ace-deck .ace_cursor { color:var(--ink) }
 .ace-deck .ace_marker-layer .ace_active-line { background:var(--page) }
 .ace-deck .ace_marker-layer .ace_selection { background:color-mix(in srgb,var(--yellow) 35%,transparent) }

@@ -3,14 +3,11 @@
 // Exercise the shipping templates, planner, blob worker and both language
 // runtimes. No files outside the offline site are needed to run a program.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-const CD=vm.runInContext('DeckCircuitDesigner',context);
-const examples=CD.sources().filter(x=>x.template);
+const {context,templates,checkCircuit,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 async function scene(id,options={}) {
-  const data=await CD.clone(examples.find(s=>s.id==='simulation-'+id));
-  CD.check(data);
+  const data=await templates.clone('simulation-'+id);
+  checkCircuit(data);
   const p=plan(data.circuit,{...data.layout.simulation,...options});
   assert.ok(!p.problem,p.problem);
   return {p,doc:data.circuit};
@@ -142,7 +139,7 @@ async function guidePrograms() {
     const id='electronics_'+part;
     const ex=W.profile(id).connect(W.profile(board)).example;
     assert.ok(ex.title.includes('Arduino'));
-    assert.equal(await CD.guideSketch(board+'--'+id),ex.code);
+    assert.equal(await templates.guideSketch(board+'--'+id),ex.code);
     const p=plan(template(board,id),{components:true,environment:{temperature:-10,pressure:700,north:90,angle:90}});
     const run=await worker(p,await src.build(p.mode,'/guide.ino',ex.code));
     const f=await until(run,550);

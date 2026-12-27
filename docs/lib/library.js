@@ -167,7 +167,7 @@ function mountLibrary(catalogs, personal) {
     const tabs = dialog.querySelectorAll('[data-library]');
     const results = dialog.querySelector('.picker-results');
     const facets = new Map();
-    let library = catalogs.parts, rows = [], insert, inspected, scroll = 0;
+    let library = catalogs.parts, rows = [], insert, inspected, scroll = 0, choices;
 
     function preview(row) {
       if (inspected) {
@@ -206,6 +206,7 @@ function mountLibrary(catalogs, personal) {
       dialog.querySelector('strong').textContent = library.noun + ' types';
       library.rows ??= library.entries.map(createCard);
       rows = library.rows.filter(row => row.item.files.obj);
+      rows.forEach(choices.prepare);
       list.replaceChildren(...rows.map(row => row.el));
       if (!facets.size) buildFacets(rows,types,facets,list);
       showFiles(rows,'obj');
@@ -238,16 +239,25 @@ function mountLibrary(catalogs, personal) {
       else close();
     };
     return {
-      open(callback) {
+      async open(callback) {
+        try {
+          await DeckResources.scripts(['lib/component-generators.js','lib/component-configurator.js']);
+          choices??=DeckComponentConfigurator.models(catalogs,helperCatalog,
+            id=>pageURL(DeckPages.previews[id].image),variant=>{
+              const accept=insert;
+              close();
+              accept(variant.reference,variant.component);
+            });
+        } catch (error) {
+          notify(error.message);
+          return;
+        }
+        if (dialog.open) return;
         insert = callback;
         dialog.showModal();
         show(library);
       },
-      add(item) {
-        const accept = insert;
-        close();
-        accept(library.param,item.id);
-      },
+      add(item) { choices.add(item); },
       active:() => dialog.open,
       redraw() { if (dialog.open) for (const row of rows) row.view.redraw(); },
       close, preview
@@ -658,7 +668,7 @@ function mountLibrary(catalogs, personal) {
   // Only a direct editor page or an editor bookmark needs these tools.
   function loadEditor() {
     return DeckResources.scripts(['mounts','handles','mount-tools','joint-tools','load-test',
-      'lift-tools','layout','layout-tools','editor'].map(name=>'lib/'+name+'.js'));
+      'lift-tools','layout','layout-tools','edit-history','editor'].map(name=>'lib/'+name+'.js'));
   }
 
   // Reuse the live canvas and editor session. Only component pickers and

@@ -3,60 +3,55 @@
 // The IDE always executes the active editor buffer. Saving and assigning a
 // file is a separate, explicit action. My Circuits only reads saved bytes.
 function DeckStudioSimulation({vfs,active,editor,openFile,refreshTree,saveFile,showExplorer}) {
-  const designer=DeckCircuitDesigner, store=DeckDesignStore.open(vfs,'circuits',designer.check);
+  const store=DeckDesignStore.open(vfs,'circuits',DeckCircuitSession.check);
+  let templates;
   const el=id=>document.getElementById('studio-'+id);
-  const studio=document.getElementById('code-studio'), bench=document.getElementById('bench');
-  const svg=document.getElementById('circuit-board'), select=el('circuit');
-  const examples=[...designer.examples.filter(e=>!e.fixture),{id:designer.example,label:'Motion sensor'}];
-  const choices=new Map();
-  let selected,link,assigned,guide,panel,version=0,compiled,busy=false,checking=false,annotated;
+  const studio=document.getElementById('code-studio'),select=el('circuit');
+  const transport=document.getElementById('sim-transport');
+  transport.hidden=true;
+  let choices=new Map();
+  let persistence,recovery,retryEdit;
+  let selected,link,assigned,guide,programs,busy=false;
   function status(message,error=false) {
-    el('build').textContent=message;
-    el('build').toggleAttribute('data-error',error);
-  }
-  function report(message) {
-    status(message,true);
-    const matches=[...message.matchAll(/line (\d+)(?:, column (\d+))?/ig)];
-    if (!matches.length || !active()?.session) return;
-    const [,line,col]=matches.at(-1), column=Number(col||1)-1;
-    annotated=active().session;
-    annotated.setAnnotations([{row:Number(line)-1,column,text:message.split('\n').at(-1),type:'error'}]);
-    editor().gotoLine(Number(line),column,true);
-  }
-  function clearError() {
-    annotated?.clearAnnotations();
-    annotated=null;
+    document.getElementById('program-result').textContent=message;
+    document.getElementById('program-result').toggleAttribute('data-error',error);
   }
   function view(show) {
     if (show) showExplorer(false);
-    else panel?.hide();
+    else canvas.cancel();
     studio.toggleAttribute('data-bench',show);
     bench.hidden=!show;
     el('view').textContent=show?'Hide bench':'Show bench';
     el('view').setAttribute('aria-expanded',String(show));
-    if (show && selected) panel.inspect(selected.plan.resolved,selected.data.layout.simulation);
+    if (show && selected) workspace.show();
     editor()?.resize(true);
   }
   function controls() {
     const file=active();
-    el('wire-undo').disabled=busy || !selected?.history.undo.length;
-    el('wire-redo').disabled=busy || !selected?.history.redo.length;
+    const blocked=busy || !!persistence?.failed;
+    canvas.refreshHistory(blocked || !selected);
     const runnable=selected && !selected.problem && file?.session && !file.binary && DeckSources.valid(file.path,selected.plan.mode);
-    select.disabled=el('refresh').disabled=busy;
-    el('program').disabled=busy || !select.value || !!selected?.problem;
+    select.disabled=busy || !!persistence?.dirty;
+    el('refresh').disabled=busy;
+    el('program').disabled=blocked || !select.value || !!selected?.problem;
     el('guide').hidden=!guide;
     el('guide').disabled=busy || !guide;
     el('program').textContent=!selected?'Create copy':assigned?'Open program':'Copy program';
     el('view').disabled=busy || !selected;
-    el('assign').disabled=busy || !runnable;
-    for (const id of ['verify','compile','run','debug']) el(id).disabled=busy || !runnable || checking;
+    el('assign').disabled=blocked || !runnable;
+    const enabled=!!runnable && !blocked && !programs.checking;
+    // A controller-free test can run directly from its circuit.
+    workspace.panel?.setLaunchEnabled(enabled || !!selected && !selected.plan.controller && !blocked);
+    transport.hidden=!selected;
   }
   function describe() {
     if (!selected) return status(guide?
       'Create copy uses the simulator program. Create with guide sketch uses the original Arduino example from the wiring guide.':
       'Create a personal circuit and its source file, or choose a saved circuit.');
-    if (selected.problem) return status(selected.problem,true);
     const {plan}=selected;
+    if (!plan.problem && !plan.controller)
+      return status('Run or step the circuit test. Connect a supported controller to run a program.');
+    if (selected.problem) return status(selected.problem,true);
     const file=active(), name=plan.support.controller;
     const profile=DeckCapabilities.firmware(plan.mode);
     const kind=profile.description+(profile.python?'':' · simulation only');
@@ -66,51 +61,24 @@ function DeckStudioSimulation({vfs,active,editor,openFile,refreshTree,saveFile,s
     status(name+' · '+kind+' · '+action+(assigned && file?.path!==assigned?' · Assigned to '+assigned:''));
   }
   function changed() {
-    version++;
-    checking=false;
-    compiled=null;
-    clearError();
-    if (panel && selected) panel.invalidate();
+    // Refocusing or saving the same tab leaves its running program intact.
+    if (programs?.changed() && selected?.plan.controller) workspace.panel?.programChanged();
     if (!busy) {controls();describe();}
   }
-  async function build(action='Run') {
-    const file=active(), target=selected;
-    if (!target || !file?.session || file.binary) throw Error('Open an editable controller program.');
-    if (target.problem) throw Error(target.problem);
-    const token=++version;
-    const source=file.session.getValue().replace(/\r\n?/g,'\n'), path=file.path;
-    clearError();
-    checking=true;
-    controls();
-    status('Checking '+file.name+'…');
-    try {
-      const current=await store.read(target.data.id);
-      if (JSON.stringify(DeckPlacement.prepare(current.data).circuit)!==JSON.stringify(target.data.circuit) ||
-          JSON.stringify(current.data.layout.simulation)!==JSON.stringify(target.data.layout.simulation))
-        throw Error('Circuit changed in My Circuits. Refresh the circuit list.');
-      const image=compiled?.source===source && compiled.path===path ? compiled :
-        await DeckSources.build(target.plan.mode,path,source);
-      if (token!==version) throw Error('The active program changed.');
-      if (action!=='Verify') compiled=image;
-      const profile=DeckCapabilities.firmware(target.plan.mode);
-      const summary=profile.description+(profile.python?'':' · '+image.instructions.length+' simulation instructions');
-      const result=action==='Verify'?'Verified':action==='Compile'?'Compiled for simulation':'Simulation program';
-      status(result+' · '+file.name+(file.dirty?' (draft)':'')+' · '+summary+(path===assigned?'':' · Unassigned'));
-      return image;
-    } catch (error) {
-      if (token===version) report(error.message);
-      throw error;
-    } finally {if (token===version) {checking=false;controls();}}
+  async function validateProgram() {
+    if (selected.problem) throw Error(selected.problem);
+    const session=persistence;
+    if (!await session.verify()) throw Error(session.status);
   }
-  function target(data,resolved,history) {
-    const plan=DeckSimulation.planResolved(resolved,DeckCircuitCatalog,false,data.layout.simulation);
-    const problem=plan.problem || (!plan.controller && 'Connect a supported controller to run a program.');
-    return {data,state:resolved.state,history,plan,problem};
+  function updateTarget(edits) {
+    const {plan}=workspace.panel;
+    selected={data:edits.data,edits,plan,problem:controllerProblem(plan)};
   }
-  async function drawBoard() {
+  function controllerProblem(plan) {
+    return plan.problem || (!plan.controller && 'Connect a supported controller to run a program.');
+  }
+  async function readAssignment() {
     const {data,plan,problem}=selected;
-    DeckBoardView.draw(svg,data,plan.resolved,{readOnly:true},designer.title);
-    panel.inspect(plan.resolved,data.layout.simulation);
     link=assigned=null;
     if (!problem) {
       link=DeckSources.open(vfs,data.id,plan);
@@ -119,107 +87,145 @@ function DeckStudioSimulation({vfs,active,editor,openFile,refreshTree,saveFile,s
   }
   // All operating states share the same file revision and wiring history.
   // Keep the board editable when an intermediate connection blocks a run.
-  async function rewire(circuit,from,to=selected.history.undo) {
-    const {history,data}=selected;
-    const next={...data,circuit};
-    const targets=designer.check(next).map(resolved=>target(next,resolved,history));
-    try {history.entry=await store.update(history.entry,next);}
-    catch (error) {
-      if (DeckFiles.conflict(error)) throw Error('Circuit changed elsewhere. Refresh before moving a wire.');
-      throw error;
-    }
-    if (from) from.pop();
-    else history.redo.length=0;
-    to.push(data.circuit);
-    if (to.length>80) to.shift();
-    for (const item of targets) choices.set(data.id+'/'+item.state,item);
-    selected=choices.get(select.value);
-    changed();
-    await drawBoard();
-    describe();
+  function editBoard(command) {
+    return perform(async()=>{
+      if (!selected || persistence.state==='conflict') return false;
+      retryEdit=command;
+      let accepted;
+      try {
+        accepted=await command(selected.edits);
+        if (!accepted) return false;
+      } catch (error) {
+        if (persistence.failed) throw Error(persistence.status);
+        throw error;
+      }
+      retryEdit=null;
+      // The session has already published the revision to the workspace.
+      // A color change or a move outside the board keeps the same target.
+      const changed=selected.plan!==workspace.panel.plan;
+      if (changed) programs.reset();
+      updateTarget(selected.edits);
+      if (changed) await readAssignment();
+      describe();
+      return accepted;
+    });
   }
-  DeckBoardView.editWires(svg,{
-    disabled:()=>busy && 'Wait for the current edit to finish.',
-    apply:circuit=>perform(()=>rewire(circuit)),
-    tap:(_,pin)=>panel.probe(pin)
+  // Both state selectors operate on the open project. Changing state
+  // invalidates its readings without closing the bench or replacing history.
+  function selectState(state) {
+    return perform(async()=>{
+      const {data,edits}=selected;
+      const changed=!persistence.dirty && edits.setOperatingState(state);
+      select.value=data.id+'/'+edits.result.state;
+      if (!changed) return false;
+      programs.reset();
+      updateTarget(edits);
+      await readAssignment();
+      await vfs.put('studio.circuit',select.value);
+      await persistence.verify();
+      describe();
+      return true;
+    });
+  }
+  const workspace=DeckCircuitWorkspace.mount({
+    title:id=>templates.title(id),disabled:()=>busy?'Wait for the current edit to finish.':
+      persistence?.failed && 'Resolve the circuit save error before editing.',
+    edit:editBoard,
+    showDebug(){workspace.showPanel('controls');},
+    onPanel(){if (bench.hidden) view(true);},
+    selectState,
+    onSelection({part}){if (part) workspace.showPanel('components');},
+    onProbe(){workspace.showPanel('inspect');}
   });
-  for (const action of ['undo','redo']) el('wire-'+action).onclick=()=>perform(()=>{
-    const {undo,redo}=selected.history;
-    const [from,to]=action==='undo'?[undo,redo]:[redo,undo];
-    return rewire(from.at(-1),from,to);
-  });
-  svg.onkeydown=e=>{
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='z') {
-      e.preventDefault();
-      el(e.shiftKey?'wire-redo':'wire-undo').click();
-    }
-  };
+  const {bench,canvas}=workspace;
   async function selectTarget() {
-    changed();
+    programs.reset();
     view(false);
-    selected=choices.get(select.value);
-    link=assigned=guide=null;
-    if (!selected) {
-      guide=await designer.guideSketch(select.value);
+    workspace.showPanel('controls',false);
+    recovery=retryEdit=null;
+    const choice=choices.get(select.value);
+    persistence=choice?.persistence;
+    selected=link=assigned=guide=null;
+    if (!choice) {
+      workspace.detach();
+      guide=await templates.guideSketch(select.value);
       return describe();
     }
-    const {x,y,w,h}=DeckBoardView.bounds(selected.data);
-    svg.setAttribute('viewBox',[x,y,w,h].join(' '));
-    panel??=DeckSimulationPanel(svg,null,{build,error:report,
-      locate:(line,col)=>editor()?.gotoLine(line,col-1,true)});
-    await drawBoard();
+    choice.edits.setOperatingState(choice.state);
+    workspace.attach(choice.edits);
+    workspace.simulation({studio:programs,settings:false,beforeStart(){if (bench.hidden) view(true);}});
+    workspace.draw();
+    updateTarget(choice.edits);
+    recovery=workspace.bindRecovery(persistence,{
+      before:document.getElementById('program-result'),status:el('circuit-save'),
+      blocked:()=>busy && 'Wait for the current operation to finish.',
+      onRetry:()=>editBoard(retryEdit),
+      onCopy:reopen,onReload:reopen,onChange:controls
+    });
+    await readAssignment();
     await vfs.put('studio.circuit',select.value);
     describe();
   }
-  async function refresh(id=select.value) {
+  // Refresh only the circuit binding. Open source buffers, including
+  // unsaved drafts, must survive recovery and never be assigned to a copy.
+  function reopen(entry) {
+    return perform(async()=>{
+      const visible=!bench.hidden;
+      await refresh(entry.data.id+'/'+selected.edits.result.state,true);
+      if (visible) view(true);
+      await refreshTree();
+    });
+  }
+  async function refresh(id=select.value,required=false) {
     const {entries,errors}=await store.list();
-    select.replaceChildren();
-    choices.clear();
+    const groups=[],next=new Map();
     const group=(name)=>{
       const node=document.createElement('optgroup');
       node.label=name;
-      select.append(node);
+      groups.push(node);
       return node;
     };
-    for (const [name,items] of designer.exampleGroups(examples)) {
+    for (const [name,items] of templates.exampleGroups({programmable:true})) {
       const templates=group('New · '+name);
       for (const {id,label} of items) templates.append(new Option('New · '+label,id));
     }
     const personal=group('My circuits');
     for (const entry of entries) {
-      const data=DeckPlacement.prepare(entry.data);
-      const history={entry,undo:[],redo:[]};
-      for (const resolved of DeckCircuit.resolveAll(data.circuit,DeckCircuitCatalog)) {
-        const {state}=resolved;
-        const item=target(data,resolved,history);
-        if (item.problem && !resolved.parts.some(p=>DeckCapabilities.current(p.definition)?.board)) continue;
+      const persistence=store.session(entry,{confirmed:true});
+      const edits=DeckCircuitWorkspace.prepare(entry.data,{persistence}),{data}=edits;
+      // A project must remain editable before a controller is installed
+      // and after one is removed. Only firmware actions require a target.
+      for (const {state} of edits.results) {
         const key=data.id+'/'+state;
-        choices.set(key,item);
+        next.set(key,{edits,state,persistence});
         personal.append(new Option(data.name+(data.circuit.states.length>1?' · '+state:''),key));
       }
     }
-    if (!choices.size) personal.remove();
-    select.value=choices.has(id)?id:[...choices.keys()].find(key=>key.startsWith(id+'/'))||
-      examples.find(e=>e.id===id)?.id||examples.find(e=>e.id.endsWith('mb102_breadboard')).id;
+    // Keep the current binding until the replacement has been validated
+    // and is selectable, including after a concurrent delete or bad edit.
+    const project=id.split('/')[0];
+    const byId=[...next.keys()].find(key=>key.startsWith(project+'/'));
+    if (required && !byId)
+      throw Error('Could not reopen the circuit. '+(errors[0]||'It was removed or is unavailable.'));
+    choices=next;
+    if (!choices.size) groups.pop();
+    select.replaceChildren(...groups);
+    select.value=choices.has(id)?id:byId||
+      (templates.get(id)?.programmable?id:templates.blink);
     await selectTarget();
     if (errors.length) status('Some circuit files could not be opened. '+errors[0],true);
   }
-  async function program(source) {
+  async function program(useGuide=false) {
     if (!selected) {
-      const pick=designer.sources().find(item=>item.id===select.value);
-      const label=examples.find(e=>e.id===pick.id).label+(source?' · Guide sketch':'');
-      const template=await designer.clone(pick);
-      // Some Nano examples default to a dedicated prebuilt demonstration.
-      // Guide sketches use the editable component runtime on every board.
-      if (source) template.layout.simulation={...template.layout.simulation,components:true};
-      const names=new Set([...choices.values()].map(item=>item.data.name));
-      let name=label;
-      for (let n=2;names.has(name);n++) name=label+' ('+n+')';
-      const entry=await store.create(name,template);
-      await refresh(entry.data.id);
-      if (!selected) throw Error('No supported controller in the selected circuit.');
+      const names=new Set([...choices.values()].map(item=>item.edits.data.name));
+      const {id,state}=await DeckCircuitCreation.studio(vfs,select.value,names,useGuide);
+      await refresh(id+'/'+state,true);
+      if (!assigned) throw Error('Could not open the new program. Refresh the circuit list.');
     }
-    if (!assigned) assigned=await link.copy(source);
+    if (!assigned) {
+      if (!await persistence.verify()) throw Error(persistence.status);
+      assigned=await link.copy();
+    }
     await refreshTree();
     await openFile(assigned);
     if (active()?.path!==assigned) throw Error('Cannot open '+assigned+'. Refresh or assign another file.');
@@ -228,39 +234,46 @@ function DeckStudioSimulation({vfs,active,editor,openFile,refreshTree,saveFile,s
   }
   async function assign() {
     const file=active();
+    const image=await programs.build('Verify');
+    if (file!==active() || image.path!==file.path || image.source!==DeckSources.normalize(file.session.getValue()))
+      throw Error('The active program changed. Verify it again.');
     await saveFile(file);
     if (file!==active() || file.dirty || file.error || file.saving) throw Error('Save the current file successfully before assigning it.');
-    const path=file.path, saved=await link.source(path);
-    if (file!==active() || file.path!==path || file.dirty || file.session.getValue().replace(/\r\n?/g,'\n')!==saved)
-      throw Error('The saved file differs from this tab. Reopen it before assigning.');
-    assigned=await link.assign(path);
+    if (!await persistence.verify()) throw Error(persistence.status);
+    if (file!==active() || file.dirty || file.saving) throw Error('The active program changed. Assign it again.');
+    assigned=await link.assign(file.path,{file:file.snapshot,source:file.session.getValue()});
     await refreshTree();
     describe();
   }
   async function perform(task) {
-    if (busy) return;
+    if (busy) return false;
     busy=true;
     controls();
-    try { await task(); }
-    catch (e) {status(e.message,true);}
+    try { return await task(); }
+    catch (e) {status(e.message,true);return false;}
     finally {busy=false;controls();}
   }
-  select.onchange=()=>perform(selectTarget);
-  el('refresh').onclick=()=>perform(()=>refresh());
+  select.onchange=()=>{
+    const choice=choices.get(select.value);
+    if (selected && choice?.edits===selected.edits) return selectState(choice.state);
+    return perform(async()=>{
+      await selectTarget();
+      // Inactive choices may have changed since the list was populated.
+      if (persistence) await persistence.verify();
+    });
+  };
+  el('refresh').onclick=()=>{
+    if (!recovery || recovery.confirmDiscard()) return perform(()=>refresh());
+  };
   el('program').onclick=()=>perform(program);
-  el('guide').onclick=()=>perform(()=>program(guide));
+  el('guide').onclick=()=>perform(()=>program(true));
   el('assign').onclick=()=>perform(assign);
   el('view').onclick=()=>view(bench.hidden);
-  el('run').onclick=()=>{view(true);return panel.run();};
-  el('debug').onclick=()=>{view(true);return panel.debug();};
-  for (const action of ['Verify','Compile'])
-    el(action.toLowerCase()).onclick=()=>build(action).catch(()=>{ /* The editor already displays the diagnostic. */ });
-  svg.onclick=e=>{
-    const pin=e.target.closest('[data-end]')?.dataset.end;
-    if (pin) panel.probe(pin);
-  };
   perform(async()=>{
-    await designer.loadSimulator();
+    templates=await DeckCircuitCreation.loadTemplates();
+    await templates.loadSimulator();
+    programs=DeckProgramEditor.bind({active,editor,report:status,controls,assigned:()=>assigned,
+      target:()=>selected?.plan,validate:validateProgram});
     const previous=await vfs.get('studio.circuit').catch(()=>undefined);
     await refresh(typeof previous==='string'?previous:'');
   });

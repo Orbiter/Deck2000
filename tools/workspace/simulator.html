@@ -1,7 +1,8 @@
-        <div id="simulate" hidden>
+        <div id="simulate">
           <h3 id="sim-title">Breadboard simulator</h3>
+          {{PROGRAM_EDITOR}}
           <details id="sim-support" hidden>
-            <summary>Simulation support</summary>
+            <summary>Simulation details</summary>
             <dl id="sim-coverage"></dl>
           </details>
           <details id="sim-assembly" hidden>
@@ -23,36 +24,6 @@
             </div>
             <div id="sim-model-balance" hidden></div>
             <button class="btn" id="sim-clear-rigid" hidden>Clear rigid body test</button>
-            <details id="sim-rigid" hidden>
-              <summary>Rigid body mechanics</summary>
-              <div id="sim-rigid-overview"></div>
-              <div id="sim-rigid-live" class="rigid-grid"></div>
-              <div class="sim-buttons">
-                <label class="sim-fault"><input type="checkbox" id="sim-rigid-mark"> Show center of mass</label>
-                <span id="sim-rigid-status"></span>
-              </div>
-              <details id="sim-rigid-links">
-                <summary>Rigid links and mass distribution</summary>
-                <div id="sim-rigid-members"></div>
-              </details>
-              <fieldset id="sim-rigid-controls">
-                <legend>Support and applied load</legend>
-                <div class="rigid-grid">
-                  <label>Base<select id="sim-rigid-support"><option value="fixed">Fixed</option><option value="free">Free flight</option></select></label>
-                  <label id="sim-rigid-gravity-field">Gravity (m/s²)<input id="sim-rigid-gravity" type="number" step="any" min="0" max="20" value="0"></label>
-                  <label>Load on<select id="sim-rigid-target"></select></label>
-                  <label>Duration (ms)<input id="sim-rigid-duration" type="number" step="1" min="1" max="60000" value="100"></label>
-                </div>
-                <div id="sim-rigid-vectors"></div>
-                <p id="sim-rigid-help"></p>
-                <p>The point follows the selected part. Force and torque use world axes from the start of the run. For ground and obstacle contact, attach contact spheres under Physical world.</p>
-                <div class="sim-buttons">
-                  <button class="btn primary" id="sim-rigid-apply">Apply test</button>
-                  <button class="btn" id="sim-rigid-reset">Reset to fixed base</button>
-                </div>
-              </fieldset>
-              <p id="sim-rigid-error" role="alert"></p>
-            </details>
             <details id="sim-mapping" hidden><summary id="sim-mapping-title">Device assignments</summary>
               <div id="sim-bindings"></div>
             </details>
@@ -110,7 +81,6 @@
             </div>
             <p id="sim-model-error" role="alert"></p>
           </details>
-          <p id="sim-problem" role="status">Loading the simulator…</p>
           <button class="btn" id="sim-clear-drives" hidden>Clear saved servo settings</button>
           <button class="btn" id="sim-clear-dc" hidden>Reset drivetrain</button>
           <button class="btn" id="sim-clear-electrical" hidden>Reset electrical settings</button>
@@ -118,12 +88,6 @@
           <button class="btn" id="sim-clear-mobile" hidden>Reset robot settings</button>
           <button class="btn" id="sim-clear-power" hidden>Reset power settings</button>
           <div id="sim-test" hidden>
-            <div class="sim-buttons">
-              <button class="btn primary" id="sim-run">Run</button>
-              <button class="btn" id="sim-step">Step 10 ms</button>
-              <button class="btn" id="sim-stop">Stop</button>
-              <button class="btn" id="sim-reset">Reset</button>
-            </div>
             <details id="sim-debug" class="sim-instrument" hidden>
               <summary>Firmware debugger</summary>
               <div class="sim-buttons">
@@ -311,14 +275,6 @@
               <summary>Power <span id="sim-power-total"></span></summary>
               <div id="sim-power-body"></div>
             </details>
-            <p id="sim-power-warning" role="status" hidden></p>
-            <div id="sim-preview" class="sim-instrument" hidden>
-              <div class="sim-line"><h3 id="sim-model-title"></h3><button class="btn" id="sim-explode" aria-pressed="false">Explode</button></div>
-              <div id="sim-model-scene" role="img" aria-label="Mechanical pose at simulation time"></div>
-              <div id="sim-joint-values"></div>
-              <p id="sim-mass"></p>
-              <p id="sim-model-note"></p>
-            </div>
             <div id="sim-commands" class="sim-instrument" hidden>
               <div class="sim-line"><h3>Serial commands</h3><span>115200 baud</span></div>
               <div class="sim-buttons">
@@ -378,45 +334,13 @@
                 </div>
               </details>
             </section>
-            <section class="sim-instrument" id="sim-environment" hidden>
-              <div class="sim-line"><h3>Environment</h3><span id="sim-world-state"></span></div>
-              <div id="sim-map" hidden>
-                <svg id="sim-world-map" viewBox="0 0 320 178" role="img" aria-label="Physical world, robot, obstacles and sensor beams from above">
-                  <path id="sim-world-grid" fill="none" stroke="#334559"/>
-                  <g id="sim-world-objects"></g>
-                  <path id="sim-world-wall" stroke="#a8bac9" stroke-width="3"/>
-                  <rect id="sim-world-target" rx="3" fill="#ffca55" stroke="#ffdf94"/>
-                  <g id="sim-world-robot"></g>
-                  <g id="sim-world-rays"></g>
-                  <text x="10" y="16" fill="#ccdeee" font-size="10">Front ↑</text>
-                  <text id="sim-world-scale" x="310" y="168" text-anchor="end" fill="#ccdeee" font-size="10"></text>
-                </svg>
-                <p id="sim-ground-state"></p>
-                <div id="sim-collisions" hidden>
-                  <strong id="sim-impact"></strong>
-                  <div id="sim-moving"></div>
-                </div>
-                <p id="sim-map-note"></p>
-                <details id="sim-terrain">
-                  <summary id="sim-terrain-title">Physical world</summary>
-                  <fieldset id="sim-terrain-fields"></fieldset>
-                  <p id="sim-terrain-error" role="alert"></p>
-                </details>
-              </div>
-              <div id="sim-world-readings"></div>
-              <div id="sim-world-controls"></div>
-              <div id="sim-world-actions" class="sim-buttons">
-                <button class="btn" id="sim-world-save">Use as starting scene</button>
-                <button class="btn" id="sim-world-default">Reset scene</button>
-              </div>
-              <p id="sim-world-help"></p>
-            </section>
             <div id="sim-inputs" class="sim-instrument" hidden></div>
             <details id="sim-files" hidden>
               <summary id="sim-file-label">Controller program</summary>
               <label>Saved source file<select id="sim-source"></select></label>
               <div class="sim-buttons">
                 <button class="btn" id="sim-copy-source">Copy bundled program</button>
+                <button class="btn primary" id="sim-edit-source" hidden>Edit saved file</button>
                 <button class="btn" id="sim-refresh">Refresh files</button>
               </div>
               <p id="sim-assignment" role="status"></p>
@@ -454,7 +378,6 @@
                   </div>
                   <div class="sim-line">
                     <label class="sim-fault" id="sim-floor-label"><input type="checkbox" id="sim-floor">Floor</label>
-                    <button class="btn" id="sim-leg-show">Show wiring</button>
                   </div>
                   <p id="sim-leg-mass"></p>
                   <details>
@@ -554,18 +477,15 @@
             <div id="sim-displays"></div>
             <div id="sim-readings"></div>
             <div class="sim-scope">
-              <div class="sim-line"><b id="sim-state"></b><span id="sim-clock"></span></div>
               <div class="sim-line"><button id="sim-trace-out">Sensor OUT</button><strong id="sim-out"></strong></div>
               <svg viewBox="0 0 260 30" aria-hidden="true"><path id="sim-wave-out"></path></svg>
               <div class="sim-line"><button id="sim-trace-d9">Nano D9 · pin 12</button><strong id="sim-d9"></strong></div>
               <svg viewBox="0 0 260 30" aria-hidden="true"><path id="sim-wave-d9"></path></svg>
               <div class="sim-line sim-axis"><span id="sim-left">−4 s</span><span id="sim-center">−2 s</span><span id="sim-right">Now</span></div>
             </div>
-            <label>Probe a terminal or click it on the board<select id="sim-probe"></select></label>
+            <label>Choose a terminal or use Probe on the board<select id="sim-probe"></select></label>
             <p id="sim-path"></p>
             <div class="sim-buttons">
-              <button class="btn primary" id="sim-trigger">Trigger motion</button>
-              <button class="btn" id="sim-replay">Replay</button>
               <button class="btn" id="sim-save">Save run</button>
             </div>
             <p id="sim-tip" role="status"></p>
@@ -606,3 +526,79 @@
             <p id="sim-assumptions"></p>
           </div>
         </div>
+<template data-slot="MODEL_PREVIEW">
+<div id="sim-preview" class="sim-instrument" hidden>
+  <div class="sim-line"><h3 id="sim-model-title"></h3><button class="btn" id="sim-explode" aria-pressed="false">Explode</button></div>
+  <div id="sim-model-scene" role="img" aria-label="Mechanical pose at simulation time"></div>
+  <div id="sim-joint-values"></div>
+  <p id="sim-mass"></p>
+  <p id="sim-model-note"></p>
+</div>
+</template>
+<template data-slot="RIGID">
+<details id="sim-rigid" open hidden>
+  <summary>Rigid body mechanics</summary>
+  <div id="sim-rigid-overview"></div>
+  <div id="sim-rigid-live" class="rigid-grid"></div>
+  <div class="sim-buttons">
+    <label class="sim-fault"><input type="checkbox" id="sim-rigid-mark"> Show center of mass</label>
+    <span id="sim-rigid-status"></span>
+  </div>
+  <details id="sim-rigid-links">
+    <summary>Rigid links and mass distribution</summary>
+    <div id="sim-rigid-members"></div>
+  </details>
+  <fieldset id="sim-rigid-controls">
+    <legend>Support and applied load</legend>
+    <div class="rigid-grid">
+      <label>Base<select id="sim-rigid-support"><option value="fixed">Fixed</option><option value="free">Free flight</option></select></label>
+      <label id="sim-rigid-gravity-field">Gravity (m/s²)<input id="sim-rigid-gravity" type="number" step="any" min="0" max="20" value="0"></label>
+      <label>Load on<select id="sim-rigid-target"></select></label>
+      <label>Duration (ms)<input id="sim-rigid-duration" type="number" step="1" min="1" max="60000" value="100"></label>
+    </div>
+    <div id="sim-rigid-vectors"></div>
+    <p id="sim-rigid-help"></p>
+    <p>The point follows the selected part. Force and torque use world axes from the start of the run. For ground and obstacle contact, attach contact spheres under Physical world.</p>
+    <div class="sim-buttons">
+      <button class="btn primary" id="sim-rigid-apply">Apply test</button>
+      <button class="btn" id="sim-rigid-reset">Reset to fixed base</button>
+    </div>
+  </fieldset>
+  <p id="sim-rigid-error" role="alert"></p>
+</details>
+</template>
+<template data-slot="WORLD">
+<section class="sim-instrument" id="sim-environment" hidden>
+  <div class="sim-line"><h3>Environment</h3><span id="sim-world-state"></span></div>
+  <div id="sim-map" hidden>
+    <svg id="sim-world-map" viewBox="0 0 320 178" role="img" aria-label="Physical world, robot, obstacles and sensor beams from above">
+      <path id="sim-world-grid" fill="none" stroke="#334559"/>
+      <g id="sim-world-objects"></g>
+      <path id="sim-world-wall" stroke="#a8bac9" stroke-width="3"/>
+      <rect id="sim-world-target" rx="3" fill="#ffca55" stroke="#ffdf94"/>
+      <g id="sim-world-robot"></g>
+      <g id="sim-world-rays"></g>
+      <text x="10" y="16" fill="#ccdeee" font-size="10">Front ↑</text>
+      <text id="sim-world-scale" x="310" y="168" text-anchor="end" fill="#ccdeee" font-size="10"></text>
+    </svg>
+    <p id="sim-ground-state"></p>
+    <div id="sim-collisions" hidden>
+      <strong id="sim-impact"></strong>
+      <div id="sim-moving"></div>
+    </div>
+    <p id="sim-map-note"></p>
+    <details id="sim-terrain">
+      <summary id="sim-terrain-title">Physical world</summary>
+      <fieldset id="sim-terrain-fields"></fieldset>
+      <p id="sim-terrain-error" role="alert"></p>
+    </details>
+  </div>
+  <div id="sim-world-readings"></div>
+  <div id="sim-world-controls"></div>
+  <div id="sim-world-actions" class="sim-buttons">
+    <button class="btn" id="sim-world-save">Use as starting scene</button>
+    <button class="btn" id="sim-world-default">Reset scene</button>
+  </div>
+  <p id="sim-world-help"></p>
+</section>
+</template>

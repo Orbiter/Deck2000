@@ -98,30 +98,42 @@
   background:var(--surface); color:var(--ink); font-size:14px; border-radius:8px; padding:0 10px;
 }
 .studio-controls .btn { font-size:13px; height:36px; padding:0 11px }
-#studio-build { margin:8px 0 0; color:var(--secondary); font:12px/1.5 var(--mono); white-space:pre-wrap }
-#studio-build[data-error] { color:var(--error) }
+#program-result { margin:8px 0 0; color:var(--secondary); font:12px/1.5 var(--mono); white-space:pre-wrap }
+#program-result[data-error] { color:var(--error) }
 #code-studio[data-bench] .workspace-desk { grid-template-columns:minmax(0,1fr) minmax(340px,43%); flex-basis:515px }
 #code-studio[data-bench] #studio-explorer { display:none }
 #code-studio[data-bench] #studio-toggle { display:flex; gap:6px; padding:0 10px; font-size:13px; border-right:1px solid var(--line) }
 #code-studio #bench {
   display:grid; min-width:0; margin:0; gap:10px; min-height:0;
-  grid-template-rows:minmax(180px,40%) minmax(0,1fr);
+  grid-template-rows:minmax(280px,46%) minmax(0,1fr) auto;
 }
-#code-studio #bench .board-pane { grid-template-rows:auto minmax(0,1fr); height:auto }
-.studio-wiring { display:flex; align-items:center; gap:5px; padding:4px 8px; color:var(--secondary); font-size:12px }
-.studio-wiring span { flex:1 }
+#code-studio #bench .board-pane { grid-template-rows:auto minmax(0,1fr); height:auto; flex:1; min-height:255px }
+#code-studio #wb-center { overflow:auto }
+#code-studio #wb-dock { flex-shrink:1; min-height:210px }
+#code-studio #wb-timeline { grid-column:1/-1; padding:4px 8px; gap:4px; position:static }
+#code-studio #wb-span { font-size:11px }
+@media (max-width:1449px) {
+  #code-studio #bench:has(#wb-dock:not([hidden])) { grid-template-rows:minmax(300px,1fr) minmax(105px,21%) auto }
+}
+@media (max-width:780px) {
+  #code-studio #wb-stage:has([data-layout=split]) { min-height:680px }
+}
+.studio-wiring { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:4px 8px; color:var(--secondary); font-size:12px }
+.studio-wiring span { flex:1 1 max-content; min-width:0; overflow-wrap:anywhere }
+#studio-circuit-save { font-size:inherit }
+.studio-wiring .bench-buttons,.studio-wiring .zoom-buttons { flex-wrap:nowrap; gap:4px }
+.studio-wiring .zoom-buttons .btn { min-width:28px }
 .studio-wiring .btn { flex:none; height:28px; padding:0 6px; font-size:12px }
-#code-studio #circuit-board,#code-studio .part-body { cursor:default; touch-action:auto }
-#code-studio #bench .inspector { display:block; padding:12px; overflow:auto; max-height:none }
+.studio-wiring .btn[aria-pressed=true] { color:#191c20; background:var(--yellow) }
+#code-studio #bench .inspector { max-height:none; grid-template-columns:minmax(0,1fr) }
 #code-studio #bench :is(input,select) { max-width:100%; min-width:0 }
 #code-studio #simulate { display:flex; flex-direction:column }
 #code-studio #sim-test { display:flex; flex-direction:column }
-#code-studio #sim-test > .sim-buttons:first-child { order:-3 }
 #code-studio #sim-console { order:-1 }
 #code-studio #sim-readings { order:-2 }
 @media (min-width:1450px) {
   #code-studio[data-bench] .workspace-desk { grid-template-columns:minmax(0,1fr) minmax(0,60%) }
-  #code-studio #bench { grid-template: minmax(0,1fr) / minmax(0,1fr) 335px }
+  #code-studio #bench { grid-template: minmax(0,1fr) auto / minmax(0,1fr) 335px }
 }
 @media (max-width:52rem) {
   #code-studio[data-bench] .workspace-desk {

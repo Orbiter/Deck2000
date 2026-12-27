@@ -88,7 +88,7 @@ function DeckFixturePlan(resolved,lib,options,inventory) {
     }
     let media,title;
     if (doc.scope==='continuity') {
-      const headers=find('clips').filter(p=>p.definition!==DeckBoard.board);
+      const headers=find('clips').filter(p=>!DeckBoard.isBoard(lib,p));
       check(host && headers.length===1,'Use one header and one unpowered controller.');
       const h=headers[0],ground=Object.values(lib.definitions[host.definition].contacts)
         .find(c=>c.role==='ground' && net(host,c.id)===net(h,1));
@@ -183,14 +183,14 @@ function DeckFixturePlan(resolved,lib,options,inventory) {
       }
     }
     for (const p of parts) {
-      if (p.definition===DeckBoard.board) continue;
+      if (DeckBoard.isBoard(lib,p)) continue;
       check(used.has(p)||idle.has(kind(p)),'Unexpected device in this test · '+p.id);
       if (used.has(p) && p!==host) support.devices.push(get(p).label);
     }
     check(checked.size===resolved.cables.length,'Unexpected cable in this test.');
     for (const l of resolved.usedLinks) {
       for (const end of [l.a,l.b,l.through].filter(Boolean)) {
-        if (parts.some(p=>p.id===end[0] && p.definition===DeckBoard.board)) continue;
+        if (parts.some(p=>p.id===end[0] && DeckBoard.isBoard(lib,p))) continue;
         check(allowed.has(key(end)),'Disconnect unused contact '+key(end)+' before testing.');
       }
     }

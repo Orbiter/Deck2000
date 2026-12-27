@@ -274,6 +274,7 @@ function DeckChannels(r,traces=[]) {
   for (const [i,{id,farad,henry}] of branches.entries()) {
     const branch=(key,name,unit)=>add(id+'/'+key,id+' · '+name,unit,f=>f.readings?.[i]?.[key]);
     branch('ma','branch current','mA');
+    if (branches[i].track) branch('ohm','track resistance','Ω');
     if (!r.electrical) continue;
     branch('volts','terminal voltage','V');
     branch('mw','terminal power','mW');
@@ -288,6 +289,11 @@ function DeckChannels(r,traces=[]) {
   }
 
   group='Signals';
+  for (const [i,{id,kind,adc}] of (r.controls||[]).entries()) {
+    if (kind==='closed') add(id+'/closed',id+' · Switch closed','0/1',f=>bit(f.operating?.[i]));
+    else add(id+'/wiperPercent',id+' · Wiper position','%',f=>f.operating?.[i]);
+    if (adc!=null) add(id+'/adc',id+' · Last '+r.labels[adc]+' sample','counts',f=>f.adc?.[adc]);
+  }
   const seen=new Set();
   for (const {id,net} of [...traces,...(r.testPoints||[])]) {
     if (seen.has(id) || r.connectionTest && !Object.hasOwn(r.rails,net)) continue;

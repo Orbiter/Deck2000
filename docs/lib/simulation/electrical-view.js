@@ -58,8 +58,10 @@ function DeckElectricalPanel(el,add,change) {
       const row=add(rows,'tr');
       const value=b.farad?number(b.farad*1e6)+' µF':b.ohm?number(b.ohm)+' Ω':'LED';
       const label=add(row,'th','',b.id);
-      add(label,'span','',value+(b.henry?' · '+number(b.henry*1000)+' mH':''));
-      return ['volts','ma','peakMa','storedMj','lossMw'].map(key=>[key,add(row,'td')]);
+      const suffix=b.henry?' · '+number(b.henry*1000)+' mH':'';
+      const spec=add(label,'span','',value+suffix);
+      const cols=['volts','ma','peakMa','storedMj','lossMw'].map(key=>[key,add(row,'td')]);
+      return {cols,track:b.track && spec,suffix};
     });
     draw(null,false);
   }
@@ -86,7 +88,8 @@ function DeckElectricalPanel(el,add,change) {
       return 'M0 '+y(0)+'H480';
     }
     part('zero').setAttribute('d',plot(1,0,'voltage','v','V')+plot(2,63,'current','i','mA'));
-    cells.forEach((cols,i)=>{
+    cells.forEach(({cols,track,suffix},i)=>{
+      if (track) track.textContent=number(frame.readings[i].ohm)+' Ω'+suffix;
       for (const [key,node] of cols) node.textContent=number(frame.readings[i][key]);
     });
     part('charge').textContent=frame.readings.filter(b=>b.chargeUc!=null)

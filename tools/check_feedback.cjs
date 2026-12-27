@@ -3,12 +3,12 @@
 // Independent checks of the sampled source model in the file:// worker.
 // Resistances, currents and thresholds below are synthetic experiments.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,B,R,E,src,plan,worker,nano,pico,template}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-for (const name of ['lib/circuit-designer','lib/simulation/power-view']) load(name);
-const {designer,robot,study,view}=vm.runInContext(
-  '({designer:DeckCircuitDesigner,robot:DeckRobotSettings,study:DeckStudy,view:DeckPowerPanel})',context);
-const example=id=>designer.clone(designer.sources().find(e=>e.id===id));
+const {context,templates,checkCircuit,load,S,D,B,R,E,src,plan,worker,nano,pico,template}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
+load('lib/simulation/power-view');
+const {robot,study,view}=vm.runInContext(
+  '({robot:DeckRobotSettings,study:DeckStudy,view:DeckPowerPanel})',context);
+const example=id=>templates.clone(id);
 const near=(v,w,tol=1e-8)=>assert.ok(Number.isFinite(v) && Math.abs(v-w)<tol,v+' ≠ '+w);
 const source=(id,resistanceOhm,extra={})=>({power:{sources:[{id,resistanceOhm,feedback:true,...extra}]}});
 const feed=(p,f,id)=>f.power.feeds[p.routing.power.sources.findIndex(s=>s.id===id)];
@@ -93,7 +93,7 @@ async function drive() {
 
 async function servos() {
   const d=await example('simulation-servo-sag');
-  designer.check(d);
+  checkCircuit(d);
   const {circuit,layout:{simulation:opt}}=d;
   const p=plan(circuit,opt),ideal=plan(circuit,{...opt,power:{}});
   const w=await worker(p);

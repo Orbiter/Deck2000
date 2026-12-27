@@ -161,6 +161,21 @@ module.exports = function recipe(id,h,device,plan) {
     sheet('I²C · 0x36',host,board(),[...i2c(),g(h.g,'DIR')],
       'Use 3.3 V with R1 fitted. Ground DIR for clockwise increase. Center a diametric magnet over the chip.');
     break;
+  case 'potentiometer':{
+    const pot=board();
+    pot.parameters={resistanceOhm:10000,wiperPercent:50};
+    if(h.nano){
+      sheet('Analog input',host,pot,[g(h.g,'1'),link(h.analog,'2'),v(h.five,'3')],
+        'Classic 5 V Nano only. Use a 10 kΩ linear potentiometer. A0 must remain an input.');
+    }else{
+      const adc=board('ads1115','ADS1115');
+      sheet('I²C · 0x48',host,adc,[...i2c('VDD'),g(h.g,'ADDR')],
+        'Use 3.3 V. Ground ADDR for 0x48. Leave ALRT and A1–A3 open.');
+      sheet('Analog input',adc,pot,[g('GND','1'),link('A0','2'),v('VDD','3')],
+        'Keep the first connections in place. Use the same 3.3 V and ground rails. A0 is on the ADS1115.');
+    }
+    break;
+  }
   case 'ads1115':{
     const adc=board();
     sheet('I²C · 0x48',host,adc,i2c('VDD'),

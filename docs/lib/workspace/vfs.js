@@ -499,9 +499,12 @@
       throw Object.assign(new Error('The file changed or was removed. Reopen it or save your edits under another name.'), { code: 'ESTALE' });
     }
 
-    async function changeEntry(store, key, updater, { exclusive = false, expectedFile, expectedValue, directory = false,
+    async function changeEntry(store, key, updater, { exclusive = false, expectedFile, expectedFiles = [], expectedValue, directory = false,
       mode = directory ? 0o755 : 0o644, implicitParents = false, skipUnchanged = false, returnMtime = false, returnRevision = false } = {}) {
       await checkParent(store, key, implicitParents);
+      // Check related revisions in the same transaction as the write. A
+      // read in a separate transaction leaves a window for reassignment.
+      for (const {path,file} of expectedFiles) checkFile(await lookup(store,resolvePath('/',path)),file);
       const existing = await lookup(store, key);
       if (existing && exclusive) fail('EEXIST', key);
       if (existing && existing.id.endsWith('/') !== directory) fail(directory ? 'ENOTDIR' : 'EISDIR', key);
@@ -649,8 +652,22 @@
       async write(path, data, options = {}) {
         const value = options.preserveValue || typeof data === 'string' ? data : vfsFileValue(data);
         const key = resolvePath('/', path);
-        const result = await write((store) => changeEntry(store, key, previous =>
-          options.append && previous !== undefined ? append(previous, value) : value, options), options.guard);
+        const result = await write(async store => {
+          const revision = await changeEntry(store, key, previous =>
+            options.append && previous !== undefined ? append(previous, value) : value, options);
+          // A manifest and the new file it names must commit together.
+          // Exclusive creation also protects files added by another tab.
+          const extra = options.createFile;
+          if (extra) {
+            const path = resolvePath('/', extra.path);
+            try { await changeEntry(store, path, () => extra.value, { exclusive: true }); }
+            catch (error) {
+              if (error.code === 'EEXIST') error.conflictPath = path;
+              throw error;
+            }
+          }
+          return revision;
+        }, options.guard);
         if (options.returnMtime || options.returnRevision) return result;
       },
 

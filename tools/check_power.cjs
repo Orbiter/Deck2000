@@ -3,10 +3,8 @@
 // Independent energy balances and the shipping offline worker, including
 // the same editor clones and source adapters used in Code Studio.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-const designer=vm.runInContext('DeckCircuitDesigner',context);
+const {context,templates,checkCircuit,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 const esp='electronics_esp32_s3_devkitc_1';
 const near=(v,w,tol=1e-8)=>assert.ok(Number.isFinite(v) && Math.abs(v-w)<tol,v+' ≠ '+w);
 const feed=(p,f,id)=>f.power.feeds[p.routing.power.sources.findIndex(s=>s.id===id)];
@@ -22,8 +20,8 @@ async function until(w,t) {
   return f;
 }
 async function example(id) {
-  const d=await designer.clone(designer.sources().find(e=>e.id===id));
-  designer.check(d);
+  const d=await templates.clone(id);
+  checkCircuit(d);
   return d;
 }
 function integration() {

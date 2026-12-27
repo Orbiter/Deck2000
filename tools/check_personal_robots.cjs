@@ -3,12 +3,11 @@
 // Exercise the same project creation, snapshot, circuit planner and worker
 // as My Designs, without needing a browser or touching any personal files.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,B,R,E,worker,src,nano,template}=require('./check_components.cjs');
+const {context,templates,checkCircuit,load,S,D,B,R,E,worker,src,nano,template}=require('./check_components.cjs');
 const Store=require('../docs/lib/design-store.js');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-const {physical,M,designer,models,pages,study,leg,whole}=vm.runInContext(
-  '({physical:DeckPhysical,M:DeckMechanism,designer:DeckCircuitDesigner,models:modelCatalog,pages:DeckPages.entries,'+
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
+const {physical,M,models,pages,study,leg,whole}=vm.runInContext(
+  '({physical:DeckPhysical,M:DeckMechanism,models:modelCatalog,pages:DeckPages.entries,'+
   'study:DeckStudy,leg:DeckLegSettings,whole:DeckRobotSettings})',context);
 const near=(x,y,tol=1e-8)=>assert.ok(Math.abs(x-y)<tol,x+' ≠ '+y);
 function plan(data,settings=data.layout.simulation) {
@@ -37,13 +36,13 @@ function checkMass() {
   assert.deepEqual(saved(partial.inertiaKgM2),saved(I));
 }
 async function project(source) {
-  const pick=designer.sources().find(e=>e.id===source || e.image===source && e.group==='Simulation examples');
-  const template=await designer.clone(pick),before=JSON.stringify(template);
   const record=Store.copy('models','My '+source,{source,model:models[source]});
   record.updated=10;
-  const data=saved(Store.copy('circuits','My project',await designer.project(template,record)));
+  const pick=templates.forModel(record);
+  const template=await templates.clone(pick.id),before=JSON.stringify(template);
+  const data=saved(Store.copy('circuits','My project',await templates.project(template,record)));
   assert.equal(JSON.stringify(template),before);
-  designer.check(data);
+  checkCircuit(data);
   const p=plan(data);
   assert.ok(!p.problem,source+' '+p.problem);
   assert.equal(p.options.assembly.model,record.id);
@@ -60,7 +59,6 @@ async function editor(data,record) {
     get value() {return this.v;}
     set value(v) {this.v=String(v);}
     append(child) {this.children.push(child);}
-    after(sibling) {this.next=sibling;}
     remove() {}
     add(choice) {if (!this.children.length) this.value=choice.value;this.append(choice);}
     replaceChildren(...children) {this.children=children;}
@@ -94,7 +92,7 @@ async function editor(data,record) {
   const panel=vm.runInContext('DeckMechanismPanel',context)(el,add,change=>updated=change);
   const a=M.capture(models['robot-pan-tilt'],'robot-pan-tilt',data.circuit.instances,pages);
   panel.configure(data.circuit,{problem:'draft'},{assembly:a});
-  assert.equal(el('problem').next,el('preview'));
+  assert.match(template,/<template data-slot="MODEL_PREVIEW">\s*<div id="sim-preview"/);
   assert.ok(!el('preview').hidden);
   assert.match(el('model-title').textContent,/Preview only/);
   const scene=el('model-scene').children[0];
@@ -162,30 +160,29 @@ async function editor(data,record) {
   assert.match(el('revision').textContent,/snapshot is still usable/);
   assert.ok(!plan(data,updated).problem);
 }
-async function program(data,p) {
-  const files=new Map(),vfs={async mkdir(){},fileSystem:{
-    async readFile(path) {
-      if (!files.has(path)) throw Object.assign(Error('Missing'),{code:'ENOENT'});
-      return files.get(path);
-    },
-    async write(path,text,opts) {
-      assert.ok(!opts.exclusive || !files.has(path));
-      files.set(path,{bytes:new TextEncoder().encode(text)});
-      return {mtime:123};
-    }
-  }};
+async function program(data,p,record) {
+  const {database}=require('./check_infrastructure.cjs');
+  Object.assign(context,{Blob,EventTarget,IDBKeyRange:{bound:(lower,upper)=>({lower,upper})}});
+  for (const script of ['lib/workspace/vfs','lib/design-store','lib/simulation/sync','lib/circuit-creation']) load(script);
+  const creation=vm.runInContext('DeckCircuitCreation',context);
+  const vfs=new context.VirtualFileSystem(database());
   const from=src.open(vfs,data.id,p);
   await from.read();
   const text=p.routing.source+'\n// personal edit\n';
   const original=await from.copy(text);
-  const copy=Store.copy('circuits','Second robot',data);
-  const path=await designer.copyProgram(vfs,data.id,copy);
-  const target=src.open(vfs,copy.id,p);
+  const {id,warning}=await creation.personal(vfs,'Second robot',{data},record);
+  assert.equal(warning,undefined);
+  const target=src.open(vfs,id,p);
+  const path=await target.read();
+  assert.ok(path.startsWith('/user_simulations/'+id+'/'));
   assert.notEqual(path,original);
   assert.equal(await target.read(),path);
   assert.equal(await target.source(path),text);
   assert.equal(await from.read(),original);
-  await assert.rejects(designer.copyProgram(vfs,data.id,copy),/already has/);
+  await vfs.fileSystem.rm(original);
+  const missing=await creation.personal(vfs,'Third robot',{data},record);
+  assert.match(missing.warning,/missing/);
+  assert.equal(await src.open(vfs,missing.id,p).read(),'');
 }
 async function projects() {
   for (const id of ['rat01','rat01-mini','rat01-sprint','chick','robot-stride','robot-twin-gripper']) {
@@ -227,7 +224,7 @@ async function projects() {
   }
   const {data,record,p}=await project('robot-pan-tilt');
   await editor(data,record);
-  await program(data,p);
+  await program(data,p,record);
   const a=data.layout.simulation.assembly;
   const joint=a.joints.find(j=>j.child==='deck');
   joint.limits=[-3,4];
@@ -240,7 +237,7 @@ async function projects() {
   const pan=record.model.instances.find(b=>b.id==='pan');
   pan.position[0]+=10;
   record.updated++;
-  const edited=await designer.project(data,record);
+  const edited=await templates.project(data,record);
   const output=plan(edited);
   assert.ok(!output.problem,output.problem);
   const rig=output.routing.mechanism;
@@ -253,7 +250,7 @@ async function projects() {
   assert.ok(angle('cradle')<-1 && angle('cradle')>=-2,angle('cradle'));
   assert.equal(p.mode,'nano');
   const independent=Store.copy('models','Arm',{model:record.model});
-  const fresh=await designer.project(data,independent);
+  const fresh=await templates.project(data,independent);
   assert.equal(plan(fresh).routing.mechanism.joints.filter(j=>j.kind!=='fixed').length,0);
   const own=fresh.layout.simulation.assembly;
   own.joints.push({...joint,limits:[-1,2]});
@@ -262,7 +259,7 @@ async function projects() {
   const step=await advance(await worker(custom,image),200);
   const value=step.mechanism.find(b=>b.id==='deck').value;
   assert.ok(value>1 && value<=2,value);
-  B.remove(fresh,'pan');
+  B.remove(fresh,D,'pan');
   assert.ok(!own.bindings.some(b=>b.device==='pan'));
 }
 async function customDrive() {
@@ -272,7 +269,7 @@ async function customDrive() {
     helper,id:i?'disc':'motor',position:[i*30,0,20],rotation:[0,0,0]}));
   const record=Store.copy('models','Turntable',{model:{instances}});
   record.updated=11;
-  const data=await designer.project({circuit,layout:{}},record);
+  const data=await templates.project({circuit,layout:{}},record);
   const a=data.layout.simulation.assembly;
   assert.equal(a.source,record.id);
   a.joints.push({child:'disc',parent:'motor',driver:'motor',axis:'X',kind:'revolute',
@@ -329,7 +326,7 @@ async function duo() {
   model.instances.find(b=>b.id==='imu').position[0]-=4;
   model.instances.find(b=>b.id==='range').rotation[2]=90;
   record.updated++;
-  const updated=await designer.project(data,record);
+  const updated=await templates.project(data,record);
   const q=plan(updated),rig=q.routing.fixture;
   assert.ok(!q.problem,q.problem);
   near(q.routing.rangeDir[0],1);

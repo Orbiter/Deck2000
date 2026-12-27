@@ -2,8 +2,9 @@
 
 // One panel and one worker per circuit. The views below consume the panel's
 // accepted frames, including replay. They never advance the experiment.
-(()=>{
-  const tools=DeckWorkbenchTools, designer=DeckCircuitDesigner;
+const DeckWorkbench=(()=>{
+  const tools=DeckWorkbenchTools;
+  let templates;
   const byId=id=>document.getElementById(id), $=id=>byId('wb-'+id), sim=id=>byId('sim-'+id);
   const buttons=group=>[...byId('bench').querySelectorAll('[data-'+group+']')];
   const params=new URLSearchParams(location.search);
@@ -18,16 +19,23 @@
     $('error').textContent=message;
     $('error').hidden=!message;
   }
-  async function main() {
-    if (params.has('template')) {
+  async function main(personal) {
+    if (personal) {
+      document.querySelector('main').classList.add('workbench');
+      $('shell').hidden=false;
+      $('title').setAttribute('aria-level','1');
+    }
+    if (typeof DeckCircuitCreation==='undefined')
+      await DeckResources.script('lib/circuit-creation.js');
+    templates=await DeckCircuitCreation.loadTemplates();
+    if (!personal && params.has('template')) {
       DeckHeader.select('wiring');
       $('project').hidden=$('assembly').hidden=true;
-      $('edit').href='wiring.html';
-      $('edit').textContent='Wiring';
+      byId('circuit-done').href='wiring.html';
+      byId('circuit-done').textContent='Wiring';
       $('save').textContent='Opening example…';
       try {
-        await DeckResources.script('lib/wiring-experiment.js');
-        const trial=await DeckWiringExperiment.prepare(params.get('template'));
+        const trial=await DeckCircuitCreation.trial(params.get('template'));
         await open(null,null,trial);
       } catch (error) {
         $('save').textContent='';
@@ -36,9 +44,9 @@
       return;
     }
     const vfs=await window.vfsReady;
-    const store=DeckDesignStore.open(vfs,'circuits',designer.check);
+    const store=DeckDesignStore.open(vfs,'circuits',DeckCircuitSession.check);
     const {entries,errors}=await store.list();
-    const id=params.get('circuit'), model=params.get('model');
+    const id=personal||params.get('circuit'), model=personal?null:params.get('model');
     const linked=entries.filter(e=>model && e.data.layout.simulation?.assembly?.model===model);
     const entry=id?entries.find(e=>e.data.id===id):linked.length===1?linked[0]:null;
     const list=$('project');
@@ -49,8 +57,8 @@
     list.onchange=()=>location.assign(list.value?circuitUrl(list.value):'simulation.html');
     if (errors.length) report('Unable to open '+errors.length+' saved circuit(s). Check My Circuits for details.');
     if (entry) {
-      await designer.loadSimulator();
-      await open(vfs,store,entry);
+      await templates.loadSimulator();
+      await open(vfs,store,entry,!!personal);
       return;
     }
     $('start').hidden=false;
@@ -73,21 +81,7 @@
       add(row,'span',data.layout.simulation?.assembly?.name||data.circuit.instances.length+' components');
     }
     if ($('examples').hidden) return;
-    const sources=designer.sources();
-    for (const [key,label,description,scene] of [
-      ['simulation-pan-tilt','Pan and tilt','Drive two SG90 servos and inspect the moving camera mount.'],
-      [designer.example,'Motion detector','Trigger the sensor, probe the Nano and read serial output.'],
-      ['robot-duo','DUO biped','Run the Pico 2, IMU and six servos together. Compare two gaits in Validate DUO.'],
-      ['simulation-rover-sprint','Rover push','Follow a rover pushing a ball and compare different loads.','push'],
-      ['simulation-pico-obstacle','Rolling obstacle','Roll a ball through a range beam and see the Pico drive a servo.','cross'],
-      ['rc','RC charging','Step through a 100 µF capacitor charging through 1 kΩ. Switch the lead to ground to discharge.'],
-      ['rlc','RLC ringing','Watch energy move between a winding and a capacitor. Change the resistance to damp the oscillation.'],
-      ['nano-rc','Nano RC filter','Read a charging capacitor on A0. Edit the Arduino sketch to try a PWM input on D9.'],
-      ['divider','Voltage divider','Measure 2.5 V at A5, then try a square wave with the signal generator.']
-    ]) {
-      const pick=sources.find(p=>p.id===key);
-      const transient=['rc','rlc','nano-rc'].includes(key);
-      if (!pick && !transient && key!=='divider') continue;
+    for (const {id,label,description} of templates.starters) {
       const button=add($('starters'),'button');
       add(button,'strong',label);
       add(button,'span',description);
@@ -97,21 +91,7 @@
         report();
         $('save').textContent='Creating circuit…';
         try {
-          if (transient) await designer.loadSimulator();
-          const template=transient?DeckLab.transient(DeckBoard,DeckCircuitCatalog,DeckPlacement,key):
-            key==='divider'?DeckLab.divider(DeckBoard,DeckCircuitCatalog,DeckPlacement):
-            await designer.clone(pick);
-          if (scene) {
-            await designer.loadSimulator();
-            const simulation=template.layout.simulation;
-            Object.assign(simulation,DeckMovingScene(scene,simulation.drivetrain));
-          }
-          if (key==='robot-duo') {
-            await designer.loadSimulator();
-            template.layout.simulation={...template.layout.simulation,
-              duo:{...DeckRobotConfigs.duo.defaults,leg:DeckRobotSettings.defaults()}};
-          }
-          const created=await store.create(label,template);
+          const created=await store.create(label,await templates.starter(id));
           location.assign(circuitUrl(created.data.id));
         } catch (error) {
           $('starters').inert=false;
@@ -126,11 +106,10 @@
   // This keeps validation, inputs and all runtime state in the shared panel.
   function arrange() {
     const move=(slot,...ids)=>$(slot).append(...ids.map(sim));
-    move('transport','run','step','stop','reset','replay','trigger');
-    move('notice','problem','power-warning');
     move('chart','observations');
     $('scope').append(sim('trace-out').closest('.sim-scope'),sim('path'));
     $('pin').append(sim('probe').closest('label'));
+    $('source').append(byId('program-editor'));
     move('source','files','sketch');
     move('debug','debug');
     move('serial','console');
@@ -138,230 +117,256 @@
     move('study','study');
     move('tolerance','tolerance');
     move('opt','opt');
-    move('mechanics','rigid');
     move('electrical','electrical');
-    move('world','environment');
     move('runs','save','history');
-    move('model','preview');
-    for (const id of ['observations','sketch','files','power','study','tolerance','opt','rigid','electrical','debug']) sim(id).open=true;
+    for (const id of ['observations','sketch','files','power','study','tolerance','opt','electrical','debug']) sim(id).open=true;
     byId('simulate').hidden=false;
   }
 
-  async function open(vfs,store,entry) {
+  async function open(vfs,store,entry,design=false) {
     const trial=store?null:entry;
-    const svg=byId('circuit-board'), bench=byId('bench');
-    const frames=tools.timeline(),undo=[],redo=[];
-    const selection=tools.selection(id=>choose(tree.bodies.get(id)));
-    const check=data=>designer.check(data).filter(r=>!trial || trial.states.includes(r.state));
-    let data=DeckPlacement.prepare(entry.data),states=check(data);
-    const snapshot=()=>JSON.stringify([data.circuit,data.layout.simulation]);
-    const original=trial && snapshot();
-    let live,tree,selected,lastProbe,draft,locked=false,recovered=false,channels=[],position,volts;
-    const session=store?.session(entry,(message,error)=>{
-      $('save').textContent=message;
-      recovered=false;
-      if (error) {
-        const recover=add($('save'),'button','Save a copy');
-        recover.className='btn';
-        recover.onclick=async()=>{
-          try {
-            const original=session.data;
-            const copy=await session.copy(data.name.slice(0,110)+' (copy)');
-            // A recovered copy has its own VFS identity.
-            recovered=session.data===original;
-            location.assign(circuitUrl(copy.data.id));
-          } catch (e) {report(e.message);}
-        };
+    let live,tree,selected,lastProbe,locked=false,recovered=false,channels=[],position,volts;
+    const persistence=store?.session(entry);
+    const workspace=DeckCircuitWorkspace.mount({
+      title:templates.title,saveShortcut:!!persistence,disabled:()=>locked && 'Finish saving the program before editing.',
+      onSelection({part}) {
+        if (part) {
+          const row=tree.devices.get(part);
+          if (workspace.side==='components') select(row);
+          else choose(row,false);
+        }
+      },
+      onPanel(){layout.properties=true;show();},
+      showInspector(ref) {
+        if (ref) {
+          select(tree.devices.get(ref[0]));
+          updateValues();
+        }
+      },
+      selectState:changeState,
+      showProgram(){layout.instruments=true;switchDock('program');},
+      showDebug(){layout.instruments=true;switchDock('debug');},
+      onProbe(pin) {
+        select(tree.devices.get(DeckBoardContacts.ref(pin)[0]));
+        workspace.showPanel('inspect');
+        updateValues();
       }
     });
-    const twin=trial?null:DeckTwinView(vfs,data.id);
-    const measurements=trial?null:DeckMeasurementView(()=>switchDock('study'));
-    const studio=trial?await DeckWiringExperiment.editor(trial,()=>{report();panel.invalidate();}):null;
-    const panel=DeckSimulationPanel(svg,session,studio,change,{selection,present,measurements});
+    const {bench,config}=workspace;
+    const edits=workspace.open(entry.data,{
+      state:params.get('state'),states:trial?.states,persistence,
+      canEdit:()=>!locked,onError:e=>report(e.message),
+      onChange(){report();inspect();}
+    });
+    const snapshot=()=>JSON.stringify([edits.data.circuit,edits.data.layout]);
+    const original=trial && snapshot();
+    const twin=trial?null:DeckTwinView(vfs,edits.data.id);
+    const measurements=trial?null:DeckMeasurementView(()=>switchDock('study'),workspace.signal);
+    const panel=workspace.simulation({trial,view:{present,measurements,choose,preferences,switchDock}});
+    const {perspectives}=workspace;
+    if (trial) {
+      await panel.programs.example($('keep'));
+      $('source-title').textContent=trial.title;
+    }
     arrange();
-    const lab=DeckLabView(svg,panel);
-    document.title=data.name+' · Simulation workbench | Deck2000';
-    // Building the tabs moves this link out of the document until the bar is mounted.
-    const editLink=$('edit');
-    editLink.href=trial?trial.guide:'user_circuits.html?edit='+data.id;
-    const nav=trial?DeckObjectNavigation.tabs([['Wiring guide',editLink],['Simulate & Program',location.href,true]]):
-      DeckObjectNavigation.circuitTabs(editLink,location.href,'workbench');
-    document.querySelector('main').before(DeckObjectNavigation.bar({section:trial?'wiring':'user_circuits',
-      id:trial?editLink.pathname:data.id,title:data.name,nav}));
-    if (session) DeckObjectNavigation.protect(session);
+    document.title=edits.data.name+' · Circuit workspace | Deck2000';
+    $('title').textContent=edits.data.name;
+    $('title').classList.add('wb-heading-label');
+    const back=byId('circuit-done'),guide=byId('source-guide');
+    back.hidden=!!trial;
+    const source=trial?.guide || templates.get(edits.data.source)?.guide;
+    if (source) {
+      guide.hidden=false;
+      guide.href=source;
+      if (!trial) {guide.target='_blank';guide.rel='noopener';}
+    }
+    // These are view switches, not links to another copy of this project.
+    // Reuse the program action already bound to this execution panel.
+    const sections={design:$('design'),program:sim('open-program'),lab:$('laboratory'),robot:$('robot'),analysis:$('analysis')};
+    sections.program.classList.remove('btn');
+    (trial?guide:back).classList.remove('btn');
+    const nav=DeckObjectNavigation.tabs([
+      ...(trial?[['Wiring guide',guide]]:[]),
+      ['Design',sections.design],['Program',sections.program],['Lab',sections.lab],
+      ['Robot',sections.robot],['Analysis',sections.analysis]
+    ]);
+    nav.setAttribute('aria-label','Circuit views');
+    const main=document.querySelector('main');
+    main.before(DeckObjectNavigation.bar({section:trial?'wiring':'user_circuits',
+      id:trial?guide.pathname:edits.data.id,title:edits.data.name,nav,back:trial?undefined:back}));
+    if (persistence) {
+      const copy=byId('copy-circuit'),download=byId('download-circuit');
+      copy.hidden=download.hidden=false;
+      const openCopy=entry=>location.assign(circuitUrl(entry.data.id)+'&state='+encodeURIComponent(edits.result.state));
+      workspace.bindRecovery(persistence,{
+        status:$('save'),before:bench,protect:DeckObjectNavigation.protect,
+        onCopy:openCopy,onChange:()=>{copy.hidden=persistence.failed;}
+      });
+      copy.onclick=async()=>{
+        const name=window.prompt('Name the new circuit',edits.data.name+' copy');
+        if (!name) return;
+        try {openCopy(await persistence.copy(name));} catch (error) {report(error.message);}
+      };
+      download.onclick=()=>DeckResources.json(edits.data.name.replace(/[\\/:*?"<>|]/g,'-')+'.json',edits.data.circuit);
+    }
     $('assembly').onclick=async event=>{
-      if (!session?.dirty || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!persistence?.dirty || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const href=event.currentTarget.href;
       event.preventDefault();
-      if (await session.flush()) location.assign(href);
+      if (await edits.save()) location.assign(href);
     };
-    if (session) $('project').onchange=async()=>{
+    if (persistence) $('project').onchange=async()=>{
       const id=$('project').value;
-      $('project').value=data.id;
-      if (await session.flush()) location.assign(id?circuitUrl(id):'simulation.html');
+      $('project').value=edits.data.id;
+      if (await edits.save()) location.assign(id?circuitUrl(id):'simulation.html');
     };
-    window.addEventListener('pageshow',event=>{
-      if (event.persisted && session && !draft && !session.dirty) location.reload();
-    });
-    window.addEventListener('beforeunload',event=>{
-      const changed=trial && (locked || studio.dirty || snapshot()!==original);
-      if (!recovered && (session?.dirty || draft || changed)) {event.preventDefault();event.returnValue=true;}
+    workspace.listen(window,'beforeunload',event=>{
+      const changed=trial && (locked || panel.programs.draft.dirty || snapshot()!==original);
+      if (!recovered && changed) {event.preventDefault();event.returnValue=true;}
     });
     if (trial) {
-      bench.setAttribute('data-experiment','');
       const keep=$('keep'),notice='Temporary · Save to keep your program and circuit';
       $('save').textContent=notice;
       keep.hidden=false;
       keep.onclick=async()=>{
         if (locked) return;
-        const name=window.prompt('Name your circuit',data.name);
+        const name=window.prompt('Name your circuit',edits.data.name);
         if (name===null) return;
         keep.disabled=bench.inert=locked=true;
         report();
         $('save').textContent='Saving…';
         try {
-          if (live.plan.problem || live.plan.mode!==trial.mode || live.plan.controller!==trial.controller)
-            throw Error('Resolve the circuit checks before saving the program.');
-          const program=await studio.build();
-          const id=await DeckWiringExperiment.save(await window.vfsReady,name,data,trial,program);
+          const program=await panel.programs.draft.build();
+          const id=await DeckCircuitCreation.save(await window.vfsReady,name,edits.data,trial,program,edits.result.state);
           recovered=true;
           location.replace(circuitUrl(id)+'&panel=program&state='+encodeURIComponent(state.value));
         } catch (error) {
           keep.disabled=bench.inert=locked=false;
           $('save').textContent=notice;
           report(error.message);
-          timeline();
+          lockControls();
         }
       };
     }
     const state=$('state');
-    for (const result of states) state.add(new Option(result.state,result.state));
-    state.value=states.find(r=>r.state===params.get('state'))?.state||states[0].state;
-    state.hidden=states.length===1;
+    for (const result of edits.results) state.add(new Option(result.state,result.state));
+    state.hidden=edits.results.length===1;
     function inspect() {
-      const result=states.find(r=>r.state===state.value);
-      DeckBoardView.draw(svg,data,result,{readOnly:true},designer.title);
-      panel.inspect(result,data.layout.simulation);
+      state.value=edits.result.state;
       highlight();
     }
-    state.onchange=()=>{
-      inspect();
+    state.onchange=()=>changeState(state.value);
+    function changeState(name) {
+      if (!edits.setOperatingState(name)) {
+        state.value=edits.result.state;
+        return false;
+      }
       const url=new URL(location.href);
       url.searchParams.set('state',state.value);
       try {history.replaceState(null,'',url);} catch {} // Some file origins forbid this.
-    };
-    // A selected design may change passive values and simulation settings
-    // together. Save and undo them in a single transaction.
-    function change(settings,circuit) {return commit({settings,circuit});}
-    function commit(next,from,to=undo) {
-      if (locked || !next) return false;
-      const copy=structuredClone(data);
-      copy.layout.simulation=next.settings;
-      if (next.circuit) copy.circuit=structuredClone(next.circuit);
-      try {states=check(copy);}
-      catch (error) {report(error.message);return false;}
-      report();
-      if (from) from.pop();
-      else redo.length=0;
-      to.push({settings:data.layout.simulation,circuit:data.circuit});
-      if (to.length>20) to.shift();
-      data=copy;
-      session?.save(copy);
-      inspect();
       return true;
     }
-    $('undo').onclick=()=>commit(undo.at(-1),undo,redo);
-    $('redo').onclick=()=>commit(redo.at(-1),redo,undo);
 
-    const tabs=buttons('dock'),sides=buttons('side'),views=buttons('view');
+    const tabs=buttons('dock');
     const layoutKey='simulation.layout',saved=trial?null:await vfs.get(layoutKey).catch(()=>null);
     const panes=['navigator','properties','instruments'];
     const defaults={view:trial?'board':'split',navigator:!trial,properties:true,instruments:true};
     const layout={...defaults};
     for (const id of panes) if (typeof saved?.[id]==='boolean') layout[id]=saved[id];
-    if (views.some(b=>b.dataset.view===saved?.view)) layout.view=saved.view;
-    const movingScene=data.layout.simulation?.terrain?.objects?.some(o=>o.kind==='ball' || o.kind==='contact');
-    let dock=movingScene?'world':data.layout.simulation?.electrical?'electrical':'lab',side='inspect',shown;
+    if (perspectives.valid(saved?.view)) layout.view=saved.view;
+    const movingScene=edits.data.layout.simulation?.terrain?.objects?.some(o=>o.kind==='ball' || o.kind==='contact');
+    const assembly=edits.data.layout.simulation?.assembly;
+    let dock=movingScene?'world':edits.data.layout.simulation?.electrical?'electrical':'lab',shown;
+    const initial=design && !assembly && !params.has('panel');
+    if (initial) Object.assign(layout,{properties:true,instruments:false});
+    if (assembly && (design || params.has('model'))) Object.assign(layout,{view:'split',instruments:true});
+    workspace.showPanel(initial?'components':'inspect',false);
     if (trial || params.get('panel')==='program') {
       dock='program';
       layout.instruments=true;
-      side='controls';
+      workspace.showPanel('controls',false);
       const tab=id=>tabs.find(b=>b.dataset.dock===id);
       tab('program').parentElement.prepend(tab('program'),tab('serial'));
     }
     function show() {
       const plan=live.plan,broken=!!plan.problem;
-      const model=!sim('preview').hidden || !byId('leg-stage').hidden;
-      const view=model?layout.view:'board';
-      const available={lab:true,electrical:!sim('electrical').hidden,world:!sim('environment').hidden,mechanics:!sim('rigid').hidden,measurements:!!measurements?.available,twin:!!twin && !broken && DeckTwin.supports(plan),signals:true,debug:!broken && !sim('debug').hidden,program:!!plan.controller,serial:!sim('console').hidden,
-        power:!sim('power').hidden,tolerance:!broken && !sim('tolerance').hidden,opt:!broken && !sim('opt').hidden,study:!sim('study').hidden,runs:!trial};
-      if (broken && trial) {
-        for (const id of Object.keys(available)) available[id]=id==='program';
-        dock='program';
-      }
-      if (!available[dock]) dock='signals';
-      // Do not touch the entire layout at display frequency.
-      const key=JSON.stringify([broken,model,layout,available,dock,side]);
+      const available={...perspectives.available(),electrical:!sim('electrical').hidden,
+        measurements:!!measurements?.available,twin:!!twin && !broken && DeckTwin.supports(plan),
+        signals:true,debug:!broken && !sim('debug').hidden,program:!!plan.controller || !!panel.programs.draft,
+        serial:!sim('console').hidden,power:!sim('power').hidden,tolerance:!broken && !sim('tolerance').hidden,
+        opt:!broken && !sim('opt').hidden,study:!sim('study').hidden,runs:!trial};
+      if (broken) {
+        for (const id of Object.keys(available)) if (id!=='program') available[id]=false;
+        if (available.program) dock='program';
+      } else if (!available[dock]) dock='signals';
       measurements?.show(dock==='measurements' && layout.instruments && !broken,live.frame!==live.latest);
       twin?.present(live,dock==='twin' && layout.instruments && !broken);
-      lab.present(live,dock==='lab' && layout.instruments && !broken);
+      perspectives.show(layout,dock,available);
+      // A model can appear or disappear without changing the saved view.
+      // Refresh navigation only when the effective layout changes.
+      const key=JSON.stringify([broken,layout,available,dock,$('scenes').hidden]);
       if (shown===key) return;
       shown=key;
-      for (const button of views) {
-        button.hidden=!model && button.dataset.view!=='board';
-        button.setAttribute('aria-pressed',button.dataset.view===view);
-      }
-      $('views').dataset.layout=view;
-      $('model').hidden=view==='board';
-      $('board').hidden=$('zoom').hidden=view==='model';
       $('left').hidden=!layout.navigator;
       $('right').hidden=!layout.properties;
-      $('dock').hidden=!layout.instruments || (broken && !trial);
-      $('center').toggleAttribute('data-lab',['lab','measurements','twin','world','mechanics','electrical','tolerance','opt','debug'].includes(dock) && !$('dock').hidden);
-      $('transport').hidden=$('pin').hidden=broken;
+      $('pin').hidden=broken;
       for (const id of panes) $(id).checked=layout[id];
-      for (const b of tabs) {
-        const id=b.dataset.dock;
-        b.hidden=!available[id];
-        b.setAttribute('aria-pressed',dock===id);
-        $(id).hidden=dock!==id;
+      const robot=!$('scenes').hidden || available.mechanics || available.world;
+      sections.robot.hidden=!robot;
+      sections.lab.hidden=!available.lab;
+      sections.analysis.hidden=!available.signals;
+      const current=$('dock').hidden?($('model').hidden?'design':'robot'):
+        ['world','mechanics'].includes(dock)?'robot':['program','debug','serial'].includes(dock)?'program':
+        dock==='lab'?'lab':'analysis';
+      for (const [id,button] of Object.entries(sections)) {
+        button.setAttribute('aria-pressed',String(id===current));
+        if (id===current) button.setAttribute('aria-current','location');
+        else button.removeAttribute('aria-current');
       }
-      for (const b of sides) b.setAttribute('aria-pressed',side===b.dataset.side);
-      $('inspector').hidden=side!=='inspect';
-      $('controls').hidden=side!=='controls';
     }
+    sections.design.onclick=()=>{
+      Object.assign(layout,{view:'board',instruments:false,properties:true});
+      const {link,pin,contact}=workspace.tools.selection;
+      workspace.showPanel(link || pin?'wires':contact?'inspect':'components');
+    };
+    sections.lab.onclick=()=>{layout.instruments=true;switchDock('lab');};
+    sections.analysis.onclick=()=>{layout.instruments=true;switchDock('signals');};
+    sections.robot.onclick=()=>{
+      layout.view='split';
+      const panels=perspectives.available();
+      layout.instruments=!!(panels.mechanics || panels.world);
+      if (layout.instruments) switchDock(panels.mechanics?'mechanics':'world');
+      else show();
+    };
     function preferences(changes) {
       Object.assign(layout,changes);
       show();
       if (!trial) vfs.put(layoutKey,{...layout}).catch(()=>report('Unable to remember the layout.'));
     }
-    for (const b of tabs) b.onclick=()=>switchDock(b.dataset.dock);
     function switchDock(id) {
       dock=id;
       $(dock).parentElement.scrollTop=0;
       show();
     }
-    for (const b of sides) b.onclick=()=>{side=b.dataset.side;show();};
-    for (const b of views) b.onclick=()=>preferences({view:b.dataset.view});
     for (const id of panes) $(id).onchange=()=>preferences({[id]:$(id).checked});
-    $('configure').onclick=()=>{side='controls';show();};
+    $('configure').onclick=()=>workspace.showPanel('controls');
     function options(open) {
       $('options').hidden=!open;
       $('layout').setAttribute('aria-expanded',open);
     }
     $('layout').onclick=()=>options($('options').hidden);
     $('default').onclick=()=>{preferences(defaults);options(false);};
-    document.addEventListener('pointerdown',e=>{
+    workspace.listen(document,'pointerdown',e=>{
       if (!e.target.closest('#wb-options,#wb-layout')) options(false);
     });
-    document.addEventListener('keydown',e=>{if (e.key==='Escape') options(false);});
+    workspace.listen(document,'keydown',e=>{if (e.key==='Escape') options(false);});
 
     function title(row) {
-      return row.part?.label || designer.title(row.part?.definition||row.body?.helper||row.body?.part||row.body.id);
+      return row.part?.label || templates.title(row.part?.definition||row.body?.helper||row.body?.part||row.body.id);
     }
-    function build(plan) {
+    function build(plan,project) {
       const previous=selected;
-      tree=tools.project(plan,data.layout.simulation?.assembly);
+      tree=project;
       $('tree').replaceChildren();
       const rows=[...tree.devices.values(),...[...tree.bodies.values()].filter(r=>!r.part)];
       $('count').textContent=rows.length;
@@ -379,20 +384,16 @@
       selected=null;
       lastProbe=live.probeId;
       select(tree.devices.get(previous?.part?.id)||tree.bodies.get(previous?.body?.id)||
-        tree.devices.get(plan.controller)||tree.devices.get(lastProbe?.split('/')[0])||rows[0]);
-      const model=data.layout.simulation?.assembly?.model;
+        tree.devices.get(plan.controller)||tree.devices.get(lastProbe && DeckBoardContacts.ref(lastProbe)[0])||rows[0]);
+      const model=edits.data.layout.simulation?.assembly?.model;
       const personal=DeckFiles.isDesignId(model);
       $('assembly').textContent=personal?'Edit model':'My models';
       $('assembly').href='user_models.html'+(personal?'?edit='+model:'');
-      if (plan.problem) {side='controls';layout.properties=true;}
+      if (plan.problem) layout.properties=true;
       $('mode').textContent=plan.problem?'Check circuit':plan.support?.controller||plan.mode;
     }
     function highlight() {
-      for (const n of svg.querySelectorAll('[data-part]'))
-        n.toggleAttribute('data-current',n.dataset.part===selected?.part?.id);
-      for (const n of $('model').querySelectorAll('[data-body]'))
-        n.toggleAttribute('data-current',n.dataset.body===selected?.body?.id);
-      selection.select(selected?.body?.id);
+      perspectives.highlight(selected);
     }
     function select(row) {
       if (!row || row===selected) return;
@@ -410,6 +411,16 @@
         return add($('attributes'),'dd',value);
       }
       if (part) property('Device',part.id);
+      const instance=part && edits.data.circuit.instances.find(p=>p.id===part.id);
+      $('edit-part').hidden=!instance;
+      $('edit-part').onclick=instance?()=>workspace.parts.choosePart(instance.id,true):null;
+      const editable=instance && config.available(instance.definition,instance.parameters);
+      const edit=$('parameters');
+      if (edit) {
+        edit.hidden=!editable;
+        edit.onclick=editable?()=>workspace.tools.configure(instance.id):null;
+      }
+      if (editable) property('Values',config.summary(instance)||'Unset');
       if (body) property('Body',body.id);
       const rig=live.plan.routing?.mechanism;
       const link=rig?.links.find(l=>l.members.includes(body?.id));
@@ -431,7 +442,6 @@
         const b=add($('values'),'button');
         add(b,'span',label);
         b.onclick=()=>{
-          if (draft) return;
           dock='signals';
           preferences({instruments:true});
           sim('observations').open=true;
@@ -449,155 +459,58 @@
         position.textContent=xyz.map(x=>+x.toFixed(2)).join(', ');
       }
       if (volts) {
-        const value=frame && probeId?reading(plan.resolved.net(probeId)):null;
-        volts.textContent=probeId?probeId+' · '+(Number.isFinite(value)?+value.toFixed(3)+' V':'—'):'—';
+        const contact=probeId && DeckBoardContacts.forResult(plan.resolved).get(probeId);
+        const value=frame && contact?DeckBoardContacts.voltage(reading(contact.net),3):'—';
+        volts.textContent=contact?contact.label+' · '+value:'—';
       }
       for (const {id,unit,output} of channels) {
         const n=frame?plan.channels.read(id,frame):null;
         output.textContent=Number.isFinite(n)?+n.toPrecision(5)+' '+unit:'—';
       }
     }
-    function choose(row,pin) {
+    function choose(row,fromTree=true) {
       if (!row) return;
+      if (fromTree) workspace.tools.selectPart(row.part?.id,false);
       select(row);
-      side='inspect';
-      layout.properties=true;
-      show();
-      const target=pin||(row.part && live.plan.traces?.find(t=>t.id.startsWith(row.part.id+'/'))?.id);
+      workspace.showPanel('inspect');
+      const target=fromTree && row.part && live.plan.traces?.find(t=>t.id.startsWith(row.part.id+'/'))?.id;
       if (!target || !panel.probe(target)) updateValues();
     }
-    $('model').addEventListener('click',e=>{
-      const id=e.target.closest('[data-body]')?.dataset.body;
-      if (id) choose(tree.bodies.get(id));
-    });
-    function pickPin(pin) {
-      lab.pick(pin);
-      choose(tree.devices.get(pin.split('/')[0]),pin);
-    }
-    DeckBoardView.editWires(svg,{
-      disabled:()=>locked && 'Finish editing or saving the program before moving a wire.',
-      apply:circuit=>change(data.layout.simulation,circuit),
-      tap:(_,pin)=>pickPin(pin)
-    });
-    const viewport=tools.viewport(svg,DeckBoardView.bounds(data),target=>{
-      const wire=target.closest('[data-link]')?.dataset.link;
-      const link=wire && live.plan.resolved.links.find(l=>l.id===wire);
-      const pin=link?DeckBoard.key(link.a):target.closest('[data-end]')?.dataset.end;
-      if (pin) return pickPin(pin);
-      const part=target.closest('[data-part]')?.dataset.part;
-      if (part) choose(tree.devices.get(part));
-    });
-    $('in').onclick=()=>viewport.zoom(.75);
-    $('out').onclick=()=>viewport.zoom(1/.75);
-    $('fit').onclick=viewport.fit;
-
-    function review(index) {
-      if (index>=0 && index<frames.length) panel.review(frames.at(index));
-    }
-    const slider=$('time');
-    slider.oninput=()=>review(+slider.value);
-    $('prev').onclick=()=>review(+slider.value-1);
-    $('next').onclick=()=>review(+slider.value+1);
-    $('latest').onclick=()=>review(frames.length-1);
-    function timeline() {
-      const {frame,latest,active,plan}=live;
-      frames.append(latest);
-      const end=frames.length-1,index=frames.index(frame);
-      const past=!!frame && frame!==latest;
-      const moving=active && !latest?.paused;
-      slider.max=Math.max(0,end);
-      slider.value=Math.max(0,index);
-      slider.disabled=moving || end<1;
-      $('prev').disabled=moving || index<=0;
-      $('next').disabled=moving || index>=end;
-      $('latest').disabled=!past;
-      $('status').textContent=plan.problem?'Blocked':past?'Review':sim('state').textContent;
-      $('clock').textContent=frame?sim('clock').textContent:'0 ms';
-      $('span').textContent=plan.problem?'Resolve the circuit checks to run.':!frame?'Run or step to capture frames.':
-        (moving?'Pause to review · ':'')+frames.at(0).now+' – '+latest.now+' ms';
-      for (const id of ['run','step','trigger']) if (past) sim(id).disabled=true;
-      for (const id of ['controls','serial','study','tolerance','opt','measurements','twin','world','mechanics','electrical','debug','power','source']) $(id).inert=past || locked;
-      $('transport').inert=$('runs').inert=locked;
+    function lockControls() {
+      const past=!!live.frame && live.frame!==live.latest;
+      for (const id of ['controls','serial','study','tolerance','opt','measurements','twin','electrical','debug','power','source']) $(id).inert=past || locked;
+      $('runs').inert=locked;
       state.disabled=locked;
-      $('undo').disabled=locked || !undo.length;
-      $('redo').disabled=locked || !redo.length;
-      $('write').disabled=locked || past || active;
-      $('time').setAttribute('aria-valuetext',frame?sim('clock').textContent:'No frames');
+      if ($('parameters')) $('parameters').disabled=locked || past;
     }
-    function present(snapshot) {
-      const previous=live?.plan;
+    function present(snapshot,project) {
       live=snapshot;
-      if (snapshot.plan!==previous) build(snapshot.plan);
+      if (tree!==project) build(snapshot.plan,project);
       else if (snapshot.probeId!==lastProbe) {
         lastProbe=snapshot.probeId;
-        select(tree.devices.get(lastProbe?.split('/')[0]));
+        select(tree.devices.get(lastProbe && DeckBoardContacts.ref(lastProbe)[0]));
       }
       const path=live.plan.program?.path;
-      if (!trial) $('source-title').textContent=path||'Controller program';
-      $('write').hidden=!!trial || !path || locked;
-      timeline();
+      if (!trial) $('source-title').textContent=panel.programs.draft?'Controller program':path||'Controller program';
+      lockControls();
       updateValues();
       show();
     }
 
-    // Only an explicitly assigned personal file can be edited. The compiler
-    // and the revision check must both succeed before replacing that file.
-    function edit(value) {
-      draft=value;
-      locked=!!draft;
-      $('draft').hidden=!draft;
-      $('source').hidden=!!draft;
-      $('editor').value=draft?.source||'';
-      $('build').textContent='';
-      $('instruments').disabled=!!draft;
-      for (const b of tabs) b.disabled=!!draft && b.dataset.dock!=='program';
-      present(live);
-    }
-    $('write').onclick=async()=>{
-      if (sim('refresh').disabled || !live.plan.program?.path) return;
-      const plan=live.plan,{path,source}=plan.program;
-      locked=true;
-      timeline();
-      try {
-        const file=await vfs.fileSystem.readFile(path);
-        if (plan!==live.plan || live.active || plan.program?.path!==path ||
-          DeckFiles.text(file).replace(/\r\n?/g,'\n')!==source)
-          throw Error('The saved program changed. Refresh files before editing.');
-        report();
-        dock='program';
-        layout.instruments=true;
-        edit({path,source,file,plan});
-        $('editor').focus();
-      } catch (error) {
-        locked=false;
-        timeline();
-        report(error.message);
-      }
-    };
-    $('cancel').onclick=()=>edit(null);
-    $('commit').onclick=async()=>{
-      const {path,file,plan}=draft,source=$('editor').value;
-      $('editor').readOnly=$('commit').disabled=$('cancel').disabled=true;
-      $('build').textContent='Checking…';
-      try {
-        await DeckSources.build(plan.mode,path,source);
-        const binding=DeckSources.open(vfs,data.id,plan);
-        if (await binding.read()!==path || plan!==live.plan || live.active)
-          throw Error('The controller assignment changed. Keep a copy and refresh files.');
-        await DeckFiles.commit(vfs,path,source,file);
-        edit(null);
-        sim('refresh').click();
-        if (!session.dirty) $('save').textContent='Program saved';
-      } catch (error) {
-        $('build').textContent=DeckFiles.conflict(error)?
-          'File changed elsewhere. Copy your draft before refreshing.':error.message;
-      } finally {
-        $('editor').readOnly=$('commit').disabled=$('cancel').disabled=false;
-      }
-    };
     bench.hidden=false;
+    workspace.draw();
     inspect();
-    viewport.fit();
+    // The Electronics overview opens the same editable trial as its guide.
+    // Resolve the subject from the shipped pairing, never from URL data.
+    if (trial && params.get('configure')==='1') {
+      const {pairing,instances}=edits.data.circuit;
+      const part=instances.find(p=>p.definition===pairing?.device);
+      if (part && config.available(part.definition,part.parameters)) {
+        choose(tree.devices.get(part.id));
+        workspace.tools.configure(part.id);
+      }
+    }
   }
-  main().catch(error=>report(error.message||String(error)));
+  return {start:personal=>main(personal).catch(error=>report(error.message||String(error)))};
 })();
+if (!document.getElementById('gallery')) DeckWorkbench.start();

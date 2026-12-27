@@ -2,7 +2,7 @@
 
 // The inspector owns presentation only. All execution and breakpoint
 // decisions belong to the same worker as the board, instruments and clock.
-function DeckDebugPanel(el,add,studio,begin,send) {
+function DeckDebugPanel(el,add,programs,begin,send) {
   const part=id=>el('debug-'+id),panel=el('debug'),code=part('code');
   const watch=part('watch'),stack=part('frame'),line=part('line');
   let state,source=[],first=0,last=0,available=new Set(),rows=new Map(),paused=false;
@@ -36,7 +36,7 @@ function DeckDebugPanel(el,add,studio,begin,send) {
     const current=rows.get(n).node;
     code.scrollTop=Math.max(0,current.offsetTop-code.clientHeight/2);
     line.value=n;
-    if (follow && (paused || state?.fault)) studio?.locate?.(n,n===state.point?.line?state.point.col:1);
+    if (follow && (paused || state?.fault)) programs.locate(n,n===state.point?.line?state.point.col:1);
   }
   function toggle(n) {
     if (!paused || !available.has(n)) return;
@@ -75,7 +75,7 @@ function DeckDebugPanel(el,add,studio,begin,send) {
     if (panel.hidden) return;
     const running=active && !!d;
     paused=running && frame.paused && !review;
-    const canRun=profile.python || profile.component || plan.program || studio;
+    const canRun=profile.python || profile.component || plan.program || programs.draft;
     const floating=plan.mode==='motion' && plan.routing.inputNet!==plan.routing.outputNet;
     part('start').hidden=running;
     part('start').disabled=active || review || loading || !canRun || floating;
@@ -89,14 +89,15 @@ function DeckDebugPanel(el,add,studio,begin,send) {
     part('into').textContent=profile.python?'Next sleep':'Step into';
     part('help').textContent=profile.python?
       'MicroPython pauses at virtual sleep requests. Inspect the board and serial output between wake-ups. Python locals and source breakpoints are unavailable.':
-      'Pause before a statement. Click an executable line number to toggle a breakpoint. Select a caller to inspect its variables. Watch accepts names separated by commas.';
+      'While paused, click an executable line number here or in the editor to toggle a breakpoint. Select a caller to inspect its variables. Watch accepts names separated by commas.';
     part('inspector').hidden=!d?.point || !d.calls;
     if (!d) {
+      if (state) programs.draft?.breakpoints?.();
       state=null;
       first=last=0;
       available.clear();
       part('status').textContent=floating?'Restore the sensor signal to debug this sketch.':
-        !canRun?'The bundled program uses native firmware. Copy the bundled program under Controller program to debug its Arduino source.':
+        !canRun?'Open Program to debug the Arduino source for this bundled example.':
         'Debug sessions are temporary. Use a normal run to make a recording.';
       return;
     }
@@ -107,6 +108,7 @@ function DeckDebugPanel(el,add,studio,begin,send) {
         ' · Last sleep '+time(d.wake.duration)+' · Wake at '+time(d.wake.us+d.wake.duration):'')+
       (d.fault?' · '+d.fault:'');
     if (d===state) return;
+    programs.draft?.breakpoints?.(running?d.breakpoints:null,paused?toggle:null);
     if (d.lines) {
       available=new Set(d.lines);
       source=(plan.program?.source??plan.routing.source??'').split('\n');

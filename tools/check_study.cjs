@@ -3,17 +3,16 @@
 // Synthetic readings exercise inference and hold-out isolation. They do
 // not establish the accuracy of any hardware or supply model.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,E,plan,worker,src}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-const {designer,A,rig}=vm.runInContext('({designer:DeckCircuitDesigner,A:DeckStudy,rig:DeckRobotSettings})',context);
+const {context,templates,checkCircuit,load,S,D,E,plan,worker,src}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
+const {A,rig}=vm.runInContext('({A:DeckStudy,rig:DeckRobotSettings})',context);
 const evaluate=async(p,replay,measure)=>(await worker(p,p.program,replay,measure)).frame;
 const near=(x,y,tol=1e-8)=>assert.ok(Number.isFinite(x) && Math.abs(x-y)<tol,x+' ≠ '+y);
 const axis=(id,min,max,count=3)=>({id,min,max,count});
 const capture=(p,now,actions=[])=>E.finish(E.capture(p),{now,actions});
 async function setup(id,now=1000,options={},actions=[]) {
-  const d=await designer.clone(designer.sources().find(e=>e.id===id));
-  designer.check(d);
+  const d=await templates.clone(id);
+  checkCircuit(d);
   const doc=d.circuit,opt={...d.layout.simulation,...options},state=doc.states.at(-1);
   const p=S.plan(doc,D,state,false,opt);
   assert.ok(!p.problem,p.problem);

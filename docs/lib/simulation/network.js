@@ -2,6 +2,10 @@
 
 // Self-contained to run identically in a local worker and the offline checks.
 function DeckNetwork(spec,image,processor,meter) {
+  // Never write a live value back into a reusable plan. The transient
+  // solver and the DC solver must share the same run-local branches.
+  const controls=spec.controls||[],operating=controls.map(c=>c.initial),adc={};
+  if (controls.length) spec={...spec,resistors:spec.resistors.map(b=>b.track?{...b}:b)};
   const {mode,rails,drive,resistors,leds,gpio,panels,pulls} = spec;
   const bias=new Map();
   const driven={}, actions=[], edges=[], outputs={}, voltage={...rails};
@@ -11,6 +15,15 @@ function DeckNetwork(spec,image,processor,meter) {
   const matrix = panels.length>0;
   const dynamic=spec.electrical?DeckTransient(spec,solve,publish):null;
   const displays = panels.map(p=>({...p,word:0,known:0,enabled:false,rows:Array(8).fill(0),frames:0}));
+  function operate(id,kind,value,t) {
+    const index=controls.findIndex(c=>c.id===id && c.kind===kind);
+    if (index<0 || !kind) throw Error('Invalid operating input.');
+    dynamic?.advance(t);
+    if (kind==='wiperPercent') DeckSetTrack(resistors,controls[index],value);
+    operating[index]=value;
+    previousDC=undefined;
+    dc(t);
+  }
   function record(n,value,t) {
     if (voltage[n]===value) return;
     voltage[n] = value;
@@ -116,6 +129,7 @@ function DeckNetwork(spec,image,processor,meter) {
   }
   function dc(t) {
     const fixed = {...rails,...driven};
+    for (const [i,c] of controls.entries()) if (c.kind==='closed' && operating[i]) fixed[c.net]=0;
     if (drive!=null && level!==null) {
       if (drive in fixed && level) throw Error('Test lead shorted to the return. Select a different clip.');
       fixed[drive] = level?5:0;
@@ -239,7 +253,7 @@ function DeckNetwork(spec,image,processor,meter) {
       previousDC=undefined;
       dc(t);
     }
-    return {driveNet,snapshot,voltage,pull,refreshSupply,advanceTo:dynamic?.advance};
+    return {driveNet,snapshot,voltage,pull,operate,adc,refreshSupply,advanceTo:dynamic?.advance};
   }
   function transmit(cycle,byte) {
     if (byte===10) {
@@ -250,11 +264,16 @@ function DeckNetwork(spec,image,processor,meter) {
   }
   const cpu = image && processor(image,()=>false,transmit,write);
   function trigger(value) {
-    if (drive==null || ![true,false,null].includes(value)) return;
+    if (controls.length && value && typeof value==='object') {
+      const kind=DeckOperatingInput(value);
+      operate(value.id,kind,value[kind],now);
+    } else {
+      if (drive==null || ![true,false,null].includes(value)) return;
+      level=value;
+      dc(now);
+    }
     if (actions.length<4096) actions.push({ms:now,value});
     else complete = false;
-    level=value;
-    dc(now);
   }
   function advance(ms) {
     if (!Number.isFinite(ms) || ms<0 || ms>100) throw Error('Invalid simulation time step');
@@ -271,7 +290,12 @@ function DeckNetwork(spec,image,processor,meter) {
   }
   function snapshot() {
     const screens = displays.map(({id,enabled,frames,rows})=>({id,enabled,frames,rows:enabled?[...rows]:Array(8).fill(0)}));
-    return {...dynamic?{electrical:dynamic.snapshot()}:{},now,complete,edges:edges.slice(),voltage:{...voltage},readings,warning:ratingWarning||warning,level,screens,pulses,loads,serial:buffer && image?.custom?serial.concat({ms:now,text:buffer}):serial.slice()};
+    const branches=controls.length?readings.map((row,i)=>{
+      const b=resistors[i-leds.length];
+      return b?.track?{...row,ohm:b.ohm}:row;
+    }):readings;
+    return {...controls.length?{operating:operating.slice(),adc:{...adc}}:{},
+      ...dynamic?{electrical:dynamic.snapshot()}:{},now,complete,edges:edges.slice(),voltage:{...voltage},readings:branches,warning:ratingWarning||warning,level,screens,pulses,loads,serial:buffer && image?.custom?serial.concat({ms:now,text:buffer}):serial.slice()};
   }
   return {advance,trigger,snapshot,actions,refreshSupply,get now(){return now;}};
 }

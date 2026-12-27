@@ -74,11 +74,6 @@ const DeckObjectNavigation=(()=>{
     }
     return nav;
   }
-  // Keep the workbench distinct from the inline Simulate panel.
-  function circuitTabs(edit,workbench,active) {
-    return tabs([['Edit Circuit',edit,active==='edit'],['Workbench',workbench,active==='workbench']]);
-  }
-
   function bar({section,id,title,nav,status,back,fullscreen=false}) {
     const row=element('div','object-bar');
     const home=byId('nav-'+section);
@@ -128,14 +123,16 @@ const DeckObjectNavigation=(()=>{
   },true);
 
   function protect(session) {
-    document.addEventListener('click',async e=>{
+    async function follow(e) {
       const link=e.target.closest('a[href]');
       if (!link || !primary(e) || link.target || link.hasAttribute('download') ||
           !session.dirty || !link.closest('.site-header,.object-bar')) return;
       const target=link.href;
       e.preventDefault();
       if (await session.flush()) location.assign(target);
-    });
+    }
+    document.addEventListener('click',follow);
+    return ()=>document.removeEventListener('click',follow);
   }
 
   function reference() {
@@ -175,5 +172,5 @@ const DeckObjectNavigation=(()=>{
     const crumbs=main.querySelector('.crumbs');
     if (!wiring && crumbs && !crumbs.querySelector('a[href$="pinouts.html"]')) crumbs.hidden=true;
   }
-  return {bar,tabs,circuitTabs,bindSearch,remember,returning,returnToGallery,restore,protect,reference};
+  return {bar,tabs,bindSearch,remember,returning,returnToGallery,restore,protect,reference};
 })();

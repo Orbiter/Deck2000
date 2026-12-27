@@ -102,7 +102,7 @@ function controller(id,numbers,extras={}) {
 for (const suffix of ['2b','3b','4b','5','zero2w'])
   controller('electronics_raspberry_pi_'+suffix,[3,5,12,16,18,22,8,10,1,6,2],{mosi:'19',sck:'23'});
 controller('electronics_raspberry_pi_pico2',[6,7,9,10,11,12,1,2,36,8,40,39]);
-controller('electronics_arduino_nano_v3',[23,24,12,13,6,8,10,11,17,4,27,27]);
+controller('electronics_arduino_nano_v3',[23,24,12,13,6,8,10,11,17,4,27,27],{analog:'19'});
 controller('electronics_esp32_s3_devkitc_1','J1.12 J1.15 J1.4 J1.5 J1.6 J1.7 J1.10 J1.11 J1.1 J1.22  J1.21'.split(' '));
 controller('electronics_heltec_wifi_lora_32_v4','J2.13 J2.14 J3.15 J3.16 J3.17 J2.12 J3.16 J3.15 J3.2 J2.1 J2.2 J2.2'.split(' '));
 controller('electronics_nodemcu_lolin_v3','R3 R2 R8 R9 R10 R3 R8 R9 R6 R7 L3 L15'.split(' '));
@@ -119,27 +119,13 @@ function hostAnchors(id,h) {
     bind(id,key,n);
 }
 
-// MB-102 reference layout from tools/mb102.py. Gaps in the paint say
-// nothing about the springs. A circuit must declare the rail spans it uses.
-const mb='electronics_mb102_breadboard';
-terminals(mb,[],[],'mb102');
+const mb='electronics_mb102_breadboard', {mb102}=require('./breadboards.cjs');
+register(mb,'mb102',Object.values(mb102.contacts),mb102.conductors);
+definitions[mb].breadboard=mb102.breadboard;
+for (const no of Object.keys(mb102.contacts)) bind(mb,no,no);
+bind(mb,'−','L-1');
 const mm=(x,y)=>[+x.toFixed(4),+y.toFixed(4)];
 const pitch=2.54;
-for(const row of range(30)) for(const bank of ['ABCDE','FGHIJ']){
-  const clip=[...bank].map(letter=>letter+row);
-  for(const hole of clip){
-    add(mb,hole,'socket');
-    const column='ABCDE  FGHIJ'.indexOf(hole[0]);
-    definitions[mb].contacts[hole].xyMm=mm((column-5.5)*pitch,(15.5-row)*pitch);
-  }
-  definitions[mb].conductors.push(clip);
-}
-for(const rail of ['L+','L-','R+','R-']) for(const n of range(25)){
-  add(mb,rail+n,'socket');
-  const x=(rail[0]==='L'?-22.25:22.25)+(rail[1]==='+'?-.5:.5)*pitch;
-  definitions[mb].contacts[rail+n].xyMm=mm(x,(15-n-Math.floor((n-1)/5))*pitch);
-}
-bind(mb,'−','L-1');
 for (const n of [8,20]) {
   const id='electronics_header_1x'+n;
   terminals(id,range(n));
@@ -167,6 +153,9 @@ for(const [id,keys] of Object.entries({
   led:'anode cathode',fuse:'1 2',antenna:'feed'
 })) terminals(id,keys);
 terminals('electronics_18650_cell','+ −');
+terminals('electronics_potentiometer','1 2 3');
+for (const [i,label] of ['1 · CCW','2 · Wiper','3 · CW'].entries())
+  definitions.electronics_potentiometer.contacts[i+1].label=label;
 definitions.electronics_18650_cell.isolated=true;
 for(const id of Object.keys(library)){
   if(id.startsWith('fan_')) terminals(id,'+ − PWM tach');
@@ -202,9 +191,51 @@ for(const [id,def] of Object.entries(definitions)){
   // Footprint labels alone cannot assign alternate pads to a guide lead.
   def.unassignedPads=[];
   for(const {name,x,y} of pads){
-    if(id==='electronics_hc_sr501') def.contacts[name].xyMm=[x,y];
+    if(['electronics_hc_sr501','electronics_potentiometer'].includes(id)) def.contacts[name].xyMm=[x,y];
     else def.unassignedPads.push({label:name,xyMm:[x,y]});
   }
 }
 definitions.electronics_kcd1.switchContacts=['tab0','tab1'];
+
+// The v1 schema owns field names and base units. An empty field in a
+// personal draft stays unknown until filled in, including power ratings.
+const positive=require('./circuit.schema.json').$defs.positive;
+const parameter=(label,unit,limits={})=>({...positive,label,unit,optional:true,showWhenEmpty:false,...limits});
+const voltageV=parameter('Voltage','V'),outputV=parameter('Output','V');
+const resistanceOhm=parameter('Resistance','Ω'),powerW=parameter('Power','W');
+const tolerancePercent=parameter('Tolerance','%',{maximum:100});
+const capacitanceF=parameter('Capacitance','F'),ratingV=parameter('Rating','V');
+// Bare components expose empty inputs. Template-specific annotations
+// (e.g. a converter output) appear only where the template records them.
+const editable=(main,ratings={})=>Object.fromEntries(Object.entries({...main,...ratings})
+  .map(([key,field])=>[key,{...field,showWhenEmpty:true,nominal:Object.hasOwn(main,key)}]));
+// Presets are shortcuts in base units. Keep custom values and missing
+// ratings intact, including older circuits with only a nominal resistance.
+definitions.resistor.generator={type:'parametric',version:2,implementation:'axialResistor'};
+definitions.resistor.parameters=editable({
+  resistanceOhm:{...resistanceOhm,presets:[220,330,1000,4700,10000,100000]}
+},{
+  tolerancePercent:{...tolerancePercent,prefix:'±',presets:[.1,.5,1,2,5,10]},
+  powerW:{...powerW,label:'Power rating',presets:[.125,.25,.5,1,2],
+    hint:'Power is rated separately. Check the part’s datasheet for its rating and dimensions.'}
+});
+definitions.load.parameters={resistanceOhm,powerW};
+definitions.electronics_potentiometer.generator={type:'parametric',version:1,implementation:'potentiometer'};
+definitions.electronics_potentiometer.parameters={
+  resistanceOhm:{...resistanceOhm,label:'End-to-end resistance',showWhenEmpty:true,optional:false,
+    default:10000,presets:[1000,4700,10000,50000,100000,1000000]},
+  wiperPercent:{type:'number',label:'Wiper position',unit:'%',minimum:0,maximum:100,default:50,
+    slider:true,sliderDigits:1,hint:'Turn clockwise from pin 1 (0%) toward pin 3 (100%). Pin 2 is the wiper.'},
+  tolerancePercent:{...tolerancePercent,prefix:'±',showWhenEmpty:true},
+  powerW:{...powerW,label:'Track power rating',showWhenEmpty:true,
+    hint:'Check the actual track and wiper limits. Use the wiper as a signal input to a high-impedance device.'}
+};
+for (const id of ['capacitor','polarized-capacitor'])
+  definitions[id].parameters=editable({capacitanceF},{ratingV,tolerancePercent});
+definitions.power.parameters={...editable({voltageV}),minimumA:parameter('Minimum current','A')};
+definitions.junction.parameters={voltageV};
+definitions.antenna.parameters={lengthMm:parameter('Length','mm')};
+for (const id of ['boost','electronics_d24v50f5','electronics_lm2596','electronics_mt3608',
+    'electronics_usb_c_pd_trigger','electronics_usb_c_pd_trigger_dip'])
+  definitions[id].parameters={outputV};
 module.exports={definitions,contact,hostAnchors,drawingKey};

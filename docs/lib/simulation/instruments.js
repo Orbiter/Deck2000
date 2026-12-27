@@ -20,16 +20,26 @@ function DeckInstrumentPlan({r,get,find,host,check,net,names,signal,claim,trace,
     claim(n,label);
   };
   const adc=one('adc'),divider=one('dividerADC');
-  check(!!adc===!!divider,'Connect the ADC divider and ADS1115 together.');
+  const pot=adc && find('potentiometer').find(p=>net(p,'2')===net(adc,'7'));
+  check(!!adc===!!(divider||pot),'Connect the ADC divider or potentiometer wiper to ADS1115 A0.');
   if (adc) {
     power(adc,'1','2',3.3);
-    const v=net(adc,'1'),g=net(adc,'2'),mid=net(divider,'mid'),a0=net(adc,'7');
-    check(net(divider,'high')===v && net(divider,'low')===g && net(adc,'5')===g &&
-      (a0===mid || a0===g) && ['6','8','9','10'].every(k=>!occupied.has(net(adc,k))),
+    const v=net(adc,'1'),g=net(adc,'2'),a0=net(adc,'7');
+    check(net(adc,'5')===g && ['6','8','9','10'].every(k=>!occupied.has(net(adc,k))),
       'Check ADDR, A0, divider and unused ADS1115 pins.');
-    passive(mid,'ADC tap');
-    for (const n of [v,g]) check(find('resistor').some(q=>between(q,n,mid) &&
-      q.parameters?.resistanceOhm>=1000),'Use two divider resistors of at least 1 kΩ.');
+    if (pot) {
+      const ends=[net(pot,'1'),net(pot,'3')];
+      check(!divider && ends.includes(v) && ends.includes(g),
+        'Connect the potentiometer ends to ADS1115 VDD and GND. Disconnect the fixed divider.');
+      passive(a0,'ADC tap');
+    } else {
+      const mid=net(divider,'mid');
+      check(net(divider,'high')===v && net(divider,'low')===g && (a0===mid || a0===g),
+        'Check ADDR, A0, divider and unused ADS1115 pins.');
+      passive(mid,'ADC tap');
+      for (const n of [v,g]) check(find('resistor').some(q=>between(q,n,mid) &&
+        q.parameters?.resistanceOhm>=1000),'Use two divider resistors of at least 1 kΩ.');
+    }
     add(adc).input=a0;
     trace(adc,'7','ADS1115 · A0');
   }

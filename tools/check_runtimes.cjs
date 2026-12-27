@@ -100,7 +100,7 @@ async function editor() {
     terminate() {}
   }
   const offline=vm.createContext({URL,Blob,TextDecoder,TextEncoder,crypto,structuredClone,console,
-    setTimeout,clearTimeout,Worker:CompilerWorker,DeckBoardView:{},
+    setTimeout,clearTimeout,Worker:CompilerWorker,
     document:{createElement:()=>({}),head:{append(script){load(script.src);script.onload();}}}});
   function load(src) {
     assert.match(src,/^lib\/[a-z\d./-]+\.js$|^circuits\/catalog\.js$/);
@@ -109,11 +109,11 @@ async function editor() {
     const file=path.join(__dirname,'../docs',src);
     vm.runInContext(fs.readFileSync(file,'utf8'),offline,{filename:file});
   }
-  for (const file of ['lib/resources','lib/workspace/files','lib/pages','lib/circuit','lib/capabilities','circuits/catalog','lib/board','lib/breadboard-parts',
-    'lib/placement','lib/circuit-designer']) load(file+'.js');
-  const designer=vm.runInContext('DeckCircuitDesigner',offline);
+  for (const file of ['lib/resources','lib/workspace/files','lib/pages','lib/circuit','lib/capabilities','circuits/catalog','lib/board-geometry','lib/circuit-connections','lib/axial-resistor','lib/potentiometer','lib/component-generators','lib/component-configurator','lib/board','lib/breadboard-parts',
+    'lib/placement','lib/edit-history','lib/circuit-session','lib/circuit-templates','lib/circuit-creation']) load(file+'.js');
+  const templates=vm.runInContext('DeckCircuitTemplates',offline);
   assert.ok(![...loaded].some(name=>name.startsWith('lib/simulation/')));
-  await Promise.all([designer.loadSimulator(),designer.loadSimulator()]);
+  await Promise.all([templates.loadSimulator(),templates.loadSimulator()]);
   assert.ok(loaded.has('lib/simulation/modules.js'));
   const {runtime,src}=vm.runInContext('({runtime:DeckFirmware,src:DeckSources})',offline);
   assert.ok(runtime.ready('nano') && !runtime.ready('pico'));

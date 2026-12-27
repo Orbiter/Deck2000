@@ -1,11 +1,56 @@
 'use strict';
 
+// Only these typed, instance-addressed values can change a running network.
+// Topology and component ratings always come from the validated plan.
+function DeckOperatingInput(value) {
+  if (!value || typeof value!=='object' || Array.isArray(value) || typeof value.id!=='string' ||
+      !Object.hasOwn(value,'id') || Object.keys(value).length!==2) return;
+  if (Object.hasOwn(value,'closed') && typeof value.closed==='boolean') return 'closed';
+  if (Object.hasOwn(value,'wiperPercent') && Number.isFinite(value.wiperPercent) &&
+      value.wiperPercent>=0 && value.wiperPercent<=100) return 'wiperPercent';
+}
+
+// Keep branch identities for transient history. Only the solver uses a
+// finite contact resistance at the stops. The rating follows actual travel.
+function DeckSetTrack(resistors,control,wiperPercent) {
+  const {id,resistanceOhm,powerW}=control;
+  const halves=resistors.filter(b=>b.track===id);
+  if (halves.length!==2) throw Error('The potentiometer mapping changed.');
+  DeckTrackSplit({resistanceOhm,wiperPercent}).forEach((ohm,i)=>{
+    halves[i].ohm=Math.max(.001,ohm);
+    if (powerW && ohm>0) halves[i].watts=powerW*(ohm/resistanceOhm);
+    else delete halves[i].watts;
+  });
+}
+
 // Values belonging to a physical part live on the circuit. Solver choices,
 // capacitor series resistance and optional winding models live on the run.
 const DeckElectrical=(()=>{
   const defaults=Object.freeze({version:1,stepUs:100,esrOhm:1,leadOhm:0,windings:Object.freeze([])});
   const steps=[10,20,50,100,200,500];
   const within=(v,a,b)=>Number.isFinite(v) && v>=a && v<=b;
+  // Keep the tap as a real network node. Loading it changes both the
+  // terminal voltage and branch currents.
+  function tracks(r,resolved,pots,trace) {
+    for (const p of pots) {
+      const {resistanceOhm:total,powerW:watts}=p.parameters||{};
+      if (!within(total,.01,1e10)) throw Error('Set the track resistance from 0.01 Ω to 10 GΩ for '+p.id+'.');
+      if (watts!==undefined && !(Number.isFinite(watts) && watts>0)) throw Error('Check the track power rating on '+p.id+'.');
+      const [a,tap,b]=['1','2','3'].map(pin=>resolved.net(p,pin));
+      if (r.logic) {
+        const ends=[r.rails[a],r.rails[b]];
+        const supply=ends.includes(r.logic) || ends.includes(3.3);
+        if (!ends.includes(0) || !supply || tap in r.rails)
+          throw Error('Connect '+p.id+' across ground and the logic supply. Keep its wiper off the rails.');
+      }
+      const control={id:p.id,kind:'wiperPercent',initial:p.parameters.wiperPercent,net:tap,resistanceOhm:total,powerW:watts};
+      (r.controls??=[]).push(control);
+      r.resistors.push({id:p.id+':1–2',track:p.id,a,b:tap},{id:p.id+':2–3',track:p.id,a:tap,b});
+      DeckSetTrack(r.resistors,control,control.initial);
+      trace(p,'2',p.id+' · Wiper');
+    }
+    if (r.leds.length+r.resistors.length>64) throw Error('Use up to 64 passive branches. A potentiometer uses two.');
+  }
   function validate(config,parts) {
     if (!config || config.version!==1 || Object.keys(config).some(k=>!Object.hasOwn(defaults,k)) ||
         !steps.includes(config.stepUs) || !within(config.esrOhm,.001,10000) ||
@@ -68,7 +113,7 @@ const DeckElectrical=(()=>{
       }
     }
   }
-  return {defaults,steps,validate,attach};
+  return {defaults,steps,validate,tracks,attach};
 })();
 
 // Backward Euler companion branches. The nodal solve and LED active set

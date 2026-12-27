@@ -2,13 +2,13 @@
 
 // Exercise the offline planner and its real worker on the same initial world.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,E,src,plan,worker,nano,template}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-for (const name of ['lib/circuit-designer','lib/simulation/environment-view','lib/simulation/dc-view']) load(name);
-const {designer,make,valid,mesh,robot,study,view}=vm.runInContext('({designer:DeckCircuitDesigner,make:DeckTerrain,valid:DeckTerrainValid,mesh:DeckTerrainMesh,robot:DeckRobotSettings,study:DeckStudy,view:DeckWorldPanel})',context);
+const {context,templates,load,S,D,T,R,E,src,plan,worker,nano,template}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
+for (const name of ['lib/simulation/environment-view','lib/simulation/dc-view']) load(name);
+const {make,valid,mesh,robot,study,view}=vm.runInContext('({make:DeckTerrain,valid:DeckTerrainValid,mesh:DeckTerrainMesh,robot:DeckRobotSettings,study:DeckStudy,view:DeckWorldPanel})',context);
 const object=(kind,patch={})=>({id:1,kind,x:0,y:-300,width:400,depth:200,height:kind==='patch'?0:kind==='ramp'?30:180,grip:100,yaw:0,...patch});
 const world=(...objects)=>({version:1,gravity:981,grip:100,objects});
-const example=id=>designer.clone(designer.sources().find(e=>e.id===id));
+const example=id=>templates.clone(id);
 async function until(w,t) {
   while (!w.frame.done && w.frame.now<t) await w.send('step');
   assert.ok(w.frame.now>=t,'Run ended at '+w.frame.now);

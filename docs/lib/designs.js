@@ -10,7 +10,7 @@ const DeckDesigns = (() => {
   const galleryURL = new URL(location.pathname,location.href);
   const edit = id=>location.assign('?edit='+id);
   const list = $('#list');
-  let session,store,entries,writing=false;
+  let session,recovery,store,entries,writing=false;
   function add(parent,tag,text,style) {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
@@ -44,7 +44,7 @@ const DeckDesigns = (() => {
     const library = adapter.sources();
     const sets = [
       ['Start new',[],model?'Choose the first part, construction item or electronic component from the 3D catalog.':
-        'Start with an empty MB-102 breadboard. Place components on its five-hole clips, then connect pins or sockets with jumpers.'],
+        'Start with an empty breadboard. Place components on the terminal strips, then connect pins or sockets with jumpers.'],
       [model?'Deck2000 models':'Wiring diagrams',library,'Choose a design to copy. The published original stays unchanged.'],
       [model?'My models':'My circuits',own,'Start from a saved design. Each copy keeps its own changes.']
     ];
@@ -104,28 +104,23 @@ const DeckDesigns = (() => {
       choices.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
     }
 
-    async function create(template) {
+    async function create(pick) {
       if (writing) return;
       writing = true;
       form.inert = true;
       message(problem,'');
       try {
-        const data=await template();
-        const entry = await store.create(name.value,robot?await adapter.project(data,robot):data);
-        if (robot && mode===2) {
-          try {await adapter.copyProgram(await window.vfsReady,data.id,entry.data);}
-          catch (e) {alert('Circuit saved without the program. '+e.message);}
-        }
-        edit(entry.data.id);
+        const {id,warning}=await adapter.create(name.value,pick,robot);
+        if (warning) alert('Circuit saved without the program. '+warning);
+        edit(id);
       } catch (e) { message(problem,e.message); }
       finally { form.inert = writing = false; }
     }
     form.onsubmit = event=>{
       event.preventDefault();
       if (submit.disabled || writing) return;
-      if (mode===0) return adapter.blank(create);
-      const pick = selected;
-      create(()=>pick.data || adapter.clone(pick));
+      if (mode===0 && adapter.blank) return adapter.blank(create);
+      create(selected);
     };
     find('[data-cancel]').onclick = ()=>box.close();
     box.oncancel = event=>{ if (writing) event.preventDefault(); };
@@ -197,9 +192,10 @@ const DeckDesigns = (() => {
       const stamp = new Date(data.updated);
       const time = add(actions,'time',stamp.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}));
       time.title = stamp.toLocaleString();
-      if (model) button(actions,'Simulate',()=>location.assign('user_circuits.html?model='+data.id),'btn primary');
-      const bench=add(actions,'a','Workbench','btn');
-      bench.href='simulation.html?'+(model?'model':'circuit')+'='+data.id;
+      if (model) {
+        add(actions,'a','Simulate','btn primary').href='simulation.html?model='+data.id;
+        add(actions,'a','New circuit','btn').href='user_circuits.html?model='+data.id;
+      }
       button(actions,'Clone',()=>creation(adapter,data));
       button(actions,'Rename',async()=>{
         const name = prompt('Rename '+noun,data.name);
@@ -249,58 +245,45 @@ const DeckDesigns = (() => {
       stale = false;
       const current = await store.list();
       if (current.entries.length!==entries.length || current.entries.some(({data,file},i)=>
-        data.id!==entries[i].data.id || file.fileId!==entries[i].file.fileId || file.mtime!==entries[i].file.mtime)) location.reload();
+        data.id!==entries[i].data.id || !DeckFiles.sameRevision(file,entries[i].file))) location.reload();
     }
     $('#new-design').onclose = ()=>reloadIfChanged().catch(error);
     window.addEventListener('focus',()=>{ stale=true; reloadIfChanged().catch(error); });
   }
 
   async function leave() {
-    if (session && !await session.flush()) {
-      if (!confirm('Changes could not be saved. Leave and discard the unsaved changes?')) return;
-      session = null;
+    if (session?.dirty && !await session.flush()) {
+      if (!recovery.confirmDiscard()) return;
+      recovery.dispose();
+      recovery=null;
     }
     DeckObjectNavigation.returnToGallery(section,session?.data.id);
     location.replace(galleryURL);
   }
-  async function run(adapter) {
+  async function run(application) {
     try {
+      const adapter=await application;
       const storage = await window.vfsReady;
       if (!storage) throw Error('Browser storage is unavailable.');
       store = DeckDesignStore.open(storage,kind,adapter.validate);
       const params = new URLSearchParams(location.search);
-      const id = params.get('edit') || params.get('view');
+      const id = model && (params.get('edit') || params.get('view'));
       if (id) {
         const entry = await store.read(id);
-        let recovered;
-        const persistence = {
-          status:'Saved in this browser',
-          save:model=>session.save({...session.data,model}),
-          async copy(name) {
-            const revision = session.data;
-            const copy = await session.copy(name);
-            // A successful recovery copy contains any unsaved changes. Keep
-            // the unload guard if editing continued while the copy was written.
-            if (session.data===revision) recovered = revision;
-            return copy;
+        session=store.session(entry);
+        const persistence={
+          get status(){return session.status;},
+          get failed(){return session.failed;},
+          bind(status,copyButton,before) {
+            recovery?.dispose();
+            recovery=DeckDesignRecovery.bind(session,{
+              status,before,protect:DeckObjectNavigation.protect,onCopy:copy=>edit(copy.data.id),
+              onChange:()=>{copyButton.hidden=session.failed;}
+            });
           },
-          flush:()=>session.flush(), leave
+          save:value=>session.save({...session.data,model:value}),
+          copy:session.copy,flush:session.flush,leave
         };
-        session = store.session(entry,(text,failed)=>{
-          persistence.status = text;
-          persistence.failed = failed;
-          const state = persistence.statusNode;
-          if (!state) return;
-          state.textContent = text;
-          state.toggleAttribute('data-error',!!failed);
-          if (failed) state.scrollIntoView({block:'nearest'});
-        });
-        window.addEventListener('beforeunload',event=>{
-          if (!session?.dirty || recovered===session.data) return;
-          event.preventDefault();
-          event.returnValue = true;
-        });
-        DeckObjectNavigation.protect(session);
         document.title=entry.data.name+' | Deck2000';
         await adapter.open(entry.data,persistence,params.has('edit'));
       } else {
@@ -308,16 +291,14 @@ const DeckDesigns = (() => {
         entries = result.entries;
         gallery(adapter,result.errors);
         if (!model && params.has('model')) {
-          await DeckCircuitDesigner.loadModels();
+          await adapter.loadModels();
           const models=DeckDesignStore.open(storage,'models',DeckCatalog.validatePersonalModel);
           const {data}=await models.read(params.get('model'));
-          const alternate=data.model.instances.some(p=>p.helper==='electronics_l9110s');
-          const example=!alternate && adapter.sources().find(o=>o.id===data.source || o.image===data.source && o.group==='Simulation examples');
-          creation(adapter,null,example?.id,data);
+          creation(adapter,null,adapter.forModel(data)?.id,data);
           history.replaceState(null,'',galleryURL);
         }
       }
-      window.addEventListener('pageshow',event=>{ if (event.persisted) location.reload(); });
+      window.addEventListener('pageshow',event=>{ if (event.persisted && !recovery) location.reload(); });
     } catch (e) {
       $('#gallery').hidden = false;
       error(e);
@@ -340,8 +321,12 @@ const DeckDesigns = (() => {
           {id:id+'-l9110s',image:id,name:source.name+' · L9110S',info:'Mechanical fit only · Requires new wiring',
             data:{source:id,model:item.withL9110S(item).assembly.model}}];
       }),
-      clone:pick=>({source:pick.id,model:modelCatalog[pick.id]}),
-      blank:create=>ui.choose((key,id)=>create(()=>DeckCatalog.firstComponent(key,id))),
+      async create(name,pick) {
+        const template=pick.data || {source:pick.id,model:modelCatalog[pick.id]};
+        const entry=await store.create(name,template);
+        return {id:entry.data.id};
+      },
+      blank:create=>ui.choose((key,id)=>create({data:DeckCatalog.firstComponent(key,id)})),
       card:data=>ui.card(item(data)).el,
       async open(data,persistence,editing) {
         const design = item(data);
@@ -353,7 +338,12 @@ const DeckDesigns = (() => {
     });
   }
   function circuits() {
-    return run(DeckCircuitDesigner.adapter({add,button,list,edit,save:data=>session.save(data)}));
+    const id=new URLSearchParams(location.search).get('edit');
+    if (id) {
+      $('#gallery').hidden=true;
+      return DeckWorkbench.start(id);
+    }
+    return run(DeckCircuitGallery.adapter({add,button,list,edit}));
   }
   return {models,circuits};
 })();

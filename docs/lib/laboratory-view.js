@@ -1,16 +1,17 @@
 'use strict';
 
-// Bound once by the workbench. Keep probe assignments local to this visit.
+// Bound once by the circuit workspace. Keep probe assignments local to this visit.
 // No per-instrument timers, worker messages or copies of numerical history.
-function DeckLabView(board,panel) {
+function DeckLabView(workspace,revealBoard) {
+  const {canvas,panel,tools}=workspace;
   const lab=DeckLab, $=key=>document.getElementById('lab-'+key);
   const dock=document.getElementById('wb-center');
   const letters='ABCDEFGH',colors=['#ffc95c','#53e4e0','#ffa0ca','#b3dc71','#96bfff','#ef9c65','#cbadff','#a0d8bd'];
   const fmt=(n,unit='')=>Number.isFinite(n)?String(+n.toPrecision(6))+(unit?' '+unit:''):'—';
   const time=ms=>ms>0 && ms<1?fmt(ms*1000,'µs'):ms>=1000?fmt(ms/1000,'s'):fmt(ms,'ms');
   const hex=n=>Number.isInteger(n)?'0x'+n.toString(16).padStart(2,'0').toUpperCase():'—';
-  const pins=Array(8).fill(''),marker=[];
-  let live,plan,visible=false,picking=-1,expanded=false,logged=[],csv,activeCount=0,ohms;
+  const pins=Array(8).fill('');
+  let live,plan,resolved,contacts,visible=false,picking=-1,expanded=false,logged=[],csv,activeCount=0,ohms;
   function add(parent,kind,text) {
     const node=document.createElement(kind);
     if (text!=null) node.textContent=text;
@@ -28,6 +29,8 @@ function DeckLabView(board,panel) {
     }
     return body;
   }
+  $('probes').replaceChildren();
+  $('base').replaceChildren();
   const probes=pins.map((_,i)=>{
     const b=add($('probes'),'button');
     b.style.setProperty('--probe',colors[i]);
@@ -37,19 +40,7 @@ function DeckLabView(board,panel) {
   const bases=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000,2000];
   for (const ms of bases) $('base').add(new Option(time(ms),String(ms)));
   function mark() {
-    for (const node of marker) {
-      node.removeAttribute('data-lab-pin');
-      node.style.removeProperty('--probe');
-    }
-    marker.length=0;
-    if (!visible || !activeCount) return;
-    for (const node of board.querySelectorAll('[data-end]')) {
-      const i=pins.indexOf(node.dataset.end);
-      if (i<0 || i>=activeCount) continue;
-      node.setAttribute('data-lab-pin',letters[i]);
-      node.style.setProperty('--probe',colors[i]);
-      marker.push(node);
-    }
+    canvas.probes(pins.slice(0,visible?activeCount:0).map((id,i)=>({id,label:letters[i],color:colors[i]})));
   }
   function enlarge(on) {
     expanded=on;
@@ -61,6 +52,8 @@ function DeckLabView(board,panel) {
     picking=i;
     $('picker').hidden=i<0;
     if (i>=0) {
+      revealBoard();
+      tools.use('probe');
       $('pin').value=pins[i];
       enlarge(false);
     }
@@ -89,6 +82,8 @@ function DeckLabView(board,panel) {
   function configure() {
     const first=!plan;
     plan=live.plan;
+    resolved=plan.resolved;
+    contacts=DeckBoardContacts.forResult(resolved);
     ohms=null;
     const {routing:r,traces,channels}=plan;
     const matrix=r.panels?.find(p=>p.data!=null)||r.panels?.[0],port=r.io?.uart;
@@ -106,13 +101,16 @@ function DeckLabView(board,panel) {
       const middle=r.resistors.find(p=>[p.a,p.b].includes(r.drive));
       const net=middle && (middle.a===r.drive?middle.b:middle.a);
       const socket=net!=null && net!==r.ground && plan.resolved.group(net).pins.find(id=>
-        id.startsWith(plan.options.drive.split('/')[0]+'/A'));
+        id.startsWith(contacts.get(plan.options.drive).id+'/A'));
       if (socket) defaults.unshift(socket);
       defaults[1]=plan.options.ground;
     }
-    const fill=[...new Set([...defaults,...traces.map(t=>t.id)].filter(Boolean))];
+    const fill=[...new Set([...defaults,...traces.map(t=>t.id)].filter(id=>plan.index.has(id)))];
     for (let i=0;i<8;i++) {
-      if (first || pins[i] && !plan.index.has(pins[i])) pins[i]=fill[i]||'';
+      // Removing a component disconnects its probes. Never silently move a
+      // measurement to a different contact after the user edits the board.
+      if (first) pins[i]=fill[i]||'';
+      else if (!plan.index.has(pins[i])) pins[i]='';
     }
     if (r.io?.tft && !$('spi-device')) {
       const opt=new Option('SPI · ST7789 transfers','display');
@@ -128,9 +126,8 @@ function DeckLabView(board,panel) {
     }
     const contact=$('pin');
     contact.replaceChildren(new Option('Disconnect probe',''));
-    const names=new Map(traces.map(t=>[t.id,t.name]));
-    for (const id of new Set([...names.keys(),...plan.index.keys()])) {
-      if (plan.index.has(id)) contact.add(new Option(id+(names.has(id)?' · '+names.get(id):''),id));
+    for (const id of new Set([...traces.map(t=>t.id),...plan.index.keys()])) {
+      if (plan.index.has(id)) contact.add(new Option(contacts.endpoint(id),id));
     }
     const current=$('current'),channel=$('channel'),old=current.value;
     current.replaceChildren();channel.replaceChildren();
@@ -159,8 +156,8 @@ function DeckLabView(board,panel) {
     $('probes').hidden=!activeCount;
     probes.forEach((b,i)=>{
       b.hidden=i>=activeCount;
-      b.textContent=letters[i]+(pins[i]?' · '+pins[i]:' +');
-      b.title='Set probe '+letters[i]+(pins[i]?' · '+pins[i]:'');
+      b.textContent=letters[i]+(pins[i]?' · '+contacts.label(pins[i]):' +');
+      b.title='Set probe '+letters[i]+(pins[i]?' · '+contacts.describe(pins[i]):'');
     });
     if (picking>=activeCount) arm(-1);
     mark();
@@ -169,6 +166,7 @@ function DeckLabView(board,panel) {
     const {reading,frame}=live;
     const mode=$('mode').value;
     const [a,b]=pins.map(id=>id?plan.resolved.net(id):undefined);
+    const left=pins[0]?contacts.label(pins[0]):'A',right=pins[1]?contacts.label(pins[1]):'B';
     let value,unit='',label,detail='',note='';
     const ok=a!=null && b!=null;
     const relative=mode==='difference';
@@ -178,7 +176,7 @@ function DeckLabView(board,panel) {
       if (frame && id) value=plan.channels.read(id,frame);
       unit='mA';note='Uses an existing branch or supply reading. Incomplete supply totals are omitted.';
     } else if (mode==='continuity' || mode==='resistance') {
-      label=pins[0]+' ↔ '+pins[1];
+      label=left+' ↔ '+right;
       if (!ok) note='Assign two contacts.';
       else if (mode==='continuity') {
         value=a===b?1:0;detail=value?'Same net':'Separate nets';
@@ -191,7 +189,7 @@ function DeckLabView(board,panel) {
         note=value==null?'Requires a breadboard with only resistors and jumpers.':'Equivalent resistance on an isolated copy with the test leads removed.';
       }
     } else {
-      label=(pins[0]||'A')+' − '+(relative?(pins[1]||'B'):'0 V');
+      label=left+' − '+(relative?right:'0 V');
       const x=frame && a!=null?reading(a):undefined,y=relative?(frame && b!=null?reading(b):undefined):0;
       value=lab.difference(x,y);
       if (frame && value==null) detail=x===null || y===null?'Floating':'Unknown';
@@ -286,7 +284,7 @@ function DeckLabView(board,panel) {
       const stats=lab.statistics(volts,end,threshold);
       const {min,max,average,rms,period,hz,duty,width,cycles}=stats;
       signals.push({points,i});
-      const name=letters[i]+' · '+pins[i];
+      const name=letters[i]+' · '+contacts.label(pins[i]);
       values.push(tool==='pwm'?[name,fmt(hz),fmt(period),fmt(width==null?null:width*1000),fmt(duty),cycles]:
         logic?[name,fmt(lab.at(points,end)),points.filter((p,j)=>j && p[1]!=null && points[j-1][1]!=null).length,fmt(hz),fmt(duty)]:
           [name,fmt(min),fmt(max),fmt(average),fmt(rms),fmt(hz)]);
@@ -411,9 +409,21 @@ function DeckLabView(board,panel) {
     }
     const entering=!visible;
     visible=true;
-    if (plan!==live.plan) configure();
+    if (plan!==live.plan || resolved!==live.plan.resolved) configure();
     else if (entering) mark();
     draw();
   }
-  return {present,pick:assign};
+  function reset() {
+    visible=false;
+    arm(-1);
+    enlarge(false);
+    pins.fill('');
+    logged=[];
+    live=plan=resolved=contacts=csv=ohms=undefined;
+    mark();
+    $('export').disabled=true;
+    $('results').replaceChildren();
+    $('plot').replaceChildren();
+  }
+  return {present,pick:assign,reset};
 }

@@ -50,6 +50,7 @@
           "properties":{
             "minimumA":{"$ref":"#/$defs/positive"},"outputV":{"$ref":"#/$defs/positive"},
             "voltageV":{"$ref":"#/$defs/positive"},"resistanceOhm":{"$ref":"#/$defs/positive"},
+            "wiperPercent":{"type":"number","minimum":0,"maximum":100},
             "capacitanceF":{"$ref":"#/$defs/positive"},"tolerancePercent":{"$ref":"#/$defs/positive"},
             "ratingV":{"$ref":"#/$defs/positive"},"powerW":{"$ref":"#/$defs/positive"},
             "lengthMm":{"$ref":"#/$defs/positive"}

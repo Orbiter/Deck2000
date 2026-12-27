@@ -279,7 +279,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
     await page.locator('.design-page a[href="simulation.html"]').click();
     await page.waitForURL(url('simulation.html'));
     await current('user_circuits').waitFor();
-    assert.equal(await page.locator('h1').innerText(),'Simulation workbench');
+    assert.equal(await page.locator('h1').innerText(),'Circuit workspace');
     if (javaScriptEnabled) await page.locator('#wb-starters button').first().waitFor();
   }
   await section('models');

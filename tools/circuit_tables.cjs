@@ -2,6 +2,7 @@
 // A separate presentation of the same branches as the SVG. Decorations belong
 // here, never in the contact IDs. Keep connector polarity and pin numbering.
 const labels={
+  potentiometer:{1:'1 · CCW',2:'2 · Wiper',3:'3 · CW'},
   driver:{TTL:'6 · 50-pin TTL',LED:'5 · Backlight',Keys:'1 · Buttons',USB:'3 · Micro-USB',HDMI:'2 · HDMI IN'},
   lcd:{LCD:'Wide LCD ribbon',LED:'Matching LED plug',tail:'Narrow touch tail'},
   keys:{Keys:'Keypad harness'},touchboard:{Tail:'4-wire input',USB:'USB lead'},

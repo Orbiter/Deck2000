@@ -549,7 +549,7 @@ const WiringArt = (() => {
           (esp?(side?'J3.':'J1.'):(side?'R':'L'))+(i+1);
         pin(position,x,y,label);
       }
-      for(const key of [h.v,h.g,h.five,h.dcInput,h.sda,h.scl,h.a,h.b,h.c,h.d,h.tx,h.rx].filter(Boolean)){
+      for(const key of [h.v,h.g,h.five,h.dcInput,h.sda,h.scl,h.a,h.b,h.c,h.d,h.tx,h.rx,h.analog].filter(Boolean)){
         const match=pico ? key.endsWith('pin '+n) : key.split(' ')[0].replace('GPIO','')===label;
         if(!side && (h.lolin && (key===h.g || key===h.v) || h.nano && key===h.g)) continue;
         if(match && !d.pins[key]) {
@@ -1232,6 +1232,24 @@ const WiringArt = (() => {
         }
       }
       text(27,261,'0',10);text(42,261,'1',10);text(250,261,'15',10);break;
+    case 'potentiometer':
+      box(31,83,218,263,'#126ca8',12,pcb);
+      dot(140,193,101,silver,pcb,3);
+      dot(140,193,90,black);
+      for(let i=0;i<36;i++){
+        const a=i*Math.PI/18;
+        line(140+80*Math.sin(a),193-80*Math.cos(a),140+89*Math.sin(a),193-89*Math.cos(a),'#627284',5);
+      }
+      dot(140,193,76,'#354152');
+      line(140,135,140,183,'#ffcf24',13);
+      text(140,219,'10 kΩ',21);
+      text(140,243,'LINEAR',12);
+      for (const [i,label] of ['CCW','Wiper','CW'].entries()) {
+        const x=85+55*i;
+        text(x,305,label,14);
+        pad(String(i+1),x,328,(i+1)+' · '+label,9);
+      }
+      break;
     case 'kcd1':
       box(58,91,164,258,black,18);box(78,124,124,192,'#393e46',10);
       for(const [i,y] of [162,244].entries()){

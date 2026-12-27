@@ -71,6 +71,8 @@ const products = {
   electronics_ina219:part('INA219','I²C Current and Power Monitor',{
     maker:'Adafruit',number:'904',short:'INA219 Current Monitor',urlRole:'Current Sensor'}),
   electronics_kcd1:part('KCD1-101','SPST Rocker Switch'),
+  electronics_potentiometer:part('Linear Rotary','Potentiometer',{
+    short:'Rotary Potentiometer',aliases:'poti pot variable resistor voltage divider knob linear taper generic configurable'}),
   electronics_l76k_gnss:part('L76K','UART GNSS Receiver',{short:'L76K GNSS Receiver',aliases:'GPS BDS module'}),
   electronics_l9110s:part('L9110S','Dual H-Bridge Motor Driver',{short:'L9110S Motor Driver'}),
   electronics_lm2596:part('LM2596S','Adjustable Buck Converter',{aliases:'DC-DC step-down converter'}),

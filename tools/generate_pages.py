@@ -367,9 +367,31 @@ def check_site():
         order = list(page.scripts)
         required = ["lib/resources.js", "lib/workspace/vfs.js", "lib/workspace/files.js"]
         if path.name != "explorer.html":
-            required.append("lib/design-store.js")
+            required.extend(["lib/design-store.js", "lib/design-recovery.js"])
+        if path.name in ("user_circuits.html", "simulation.html"):
+            assert {"wb-design", "wb-laboratory", "sim-open-program", "wb-robot", "wb-analysis",
+                    "source-guide", "circuit-done", "wb-panels", "copy-circuit", "download-circuit"} <= page.ids, path
+            assert {"bench", "wb-project", "wb-tree", "wb-inspector", "wb-time", "wb-model", "circuit-board",
+                    "leg-stage", "sim-run", "sim-step", "sim-replay", "sim-code", "sim-model-scene"} <= page.ids
+            assert page.scripts["lib/workbench-tools.js"] and page.scripts["lib/workbench.js"]
+            assert {"lib/workbench.css", "lib/laboratory.css"} <= set(page.links)
+            assert {"wb-lab", "lab-tool", "lab-pin", "lab-value", "lab-plot", "lab-burst",
+                    "lab-protocol", "lab-export", "lab-channel"} <= page.ids
+            assert {"wb-opt", "sim-opt-goals", "wb-tolerance", "sim-tolerance-output", "wb-debug", "sim-debug", "sim-debug-into", "wb-electrical", "sim-electrical-chart", "wb-world", "sim-moving", "wb-mechanics", "sim-rigid", "sim-rigid-support", "sim-rigid-mark", "sim-rigid-apply"} <= page.ids, path
+            assert {"wb-measurements", "me-text", "me-map", "me-preview", "me-connect", "me-save", "me-log"} <= page.ids
+            assert page.scripts["lib/measurement-view.js"]
+            assert {"wb-twin", "twin-run", "twin-result", "twin-lock", "twin-trial", "twin-export"} <= page.ids
+            assert page.scripts["lib/twin-view.js"]
+            assert page.scripts["lib/laboratory.js"] and page.scripts["lib/laboratory-view.js"]
         if path.name in ("ide.html", "user_circuits.html", "simulation.html"):
-            required.append("lib/circuit-designer.js")
+            # check_architecture.cjs verifies the complete editor script order.
+            assert {"wb-scenes", "wb-model", "wb-views", "wb-timeline", "wb-prev", "wb-next", "wb-time",
+                    "wb-latest", "wb-mechanics", "wb-world", "wb-lab", "lab-tool", "lab-pin", "lab-plot",
+                    "lab-export", "wb-instrument-toggle"} <= page.ids, path
+            assert "lib/laboratory.css" in page.links and page.scripts["lib/circuit-perspectives.js"], path
+            assert {"program-verify", "program-compile", "program-debug", "program-result", "program-download"} <= page.ids, path
+            if path.name != "ide.html":
+                assert {"sim-open-program", "sim-edit-source", "program-editor", "program-code", "program-save", "program-verify"} <= page.ids, path
             assert {"sim-channel", "sim-observations", "sim-channel-export"} <= page.ids, path
         assert [src for src in order if src in required] == required, path
         assert all(page.scripts[src] for src in required), path
@@ -391,10 +413,9 @@ def check_site():
         assert page.scripts["lib/site-header.js"] is False and page.scripts["lib/workspace/vfs.js"], path
         assert all(defer for src, defer in page.scripts.items() if src != "lib/site-header.js"), path
         if path.name == "ide.html":
-            assert {"studio-circuit", "studio-program", "studio-assign", "studio-verify", "studio-compile", "studio-debug",
-                    "studio-run", "studio-build", "circuit-board", "sim-serial", "sim-serial-input", "sim-serial-send", "sim-robot",
+            assert {"studio-circuit", "studio-program", "studio-assign",
+                    "sim-run", "circuit-board", "sim-serial", "sim-serial-input", "sim-serial-send", "sim-robot",
                     "sim-preview", "sim-opt", "sim-opt-run", "sim-tolerance", "sim-tolerance-run", "sim-study", "sim-study-body", "sim-debug", "sim-debug-start", "sim-debug-code", "sim-electrical", "sim-electrical-apply", "sim-collisions", "sim-rigid", "sim-rigid-apply", "sim-imu-progress", "sim-mobile", "sim-clear-mobile", "sim-model-scene", "sim-inputs"} <= page.ids, path
-            assert all(page.scripts[f"lib/{name}.js"] for name in ("breadboard-parts", "placement", "board-view")), path
             assert page.scripts["lib/workspace/studio-simulation.js"] and "lib/designs.css" in page.links, path
         for link in page.links:
             if link.startswith("https://github.com/Orbiter/Deck2000/blob/main/LICENSE"):
@@ -485,18 +506,6 @@ def check_site():
             assert page.section == "user_circuits" and page.noindex and url not in urls
             assert data["@type"] == "WebPage" and data["mainEntity"]["@type"] == "WebApplication"
             assert data["mainEntity"]["url"] == url and "user_circuits.html" in page.anchors
-            assert {"bench", "wb-project", "wb-tree", "wb-inspector", "wb-time", "wb-model", "circuit-board",
-                    "leg-stage", "sim-run", "sim-step", "sim-replay", "sim-code", "sim-model-scene"} <= page.ids
-            assert page.scripts["lib/workbench-tools.js"] and page.scripts["lib/workbench.js"]
-            assert {"lib/workbench.css", "lib/laboratory.css"} <= set(page.links)
-            assert {"wb-lab", "lab-tool", "lab-pin", "lab-value", "lab-plot", "lab-burst",
-                    "lab-protocol", "lab-export", "lab-channel"} <= page.ids
-            assert {"wb-opt", "sim-opt-goals", "wb-tolerance", "sim-tolerance-output", "wb-debug", "sim-debug", "sim-debug-into", "wb-electrical", "sim-electrical-chart", "wb-world", "sim-moving", "wb-mechanics", "sim-rigid", "sim-rigid-support", "sim-rigid-mark", "sim-rigid-apply"} <= page.ids, url
-            assert {"wb-measurements", "me-text", "me-map", "me-preview", "me-connect", "me-save", "me-log"} <= page.ids
-            assert page.scripts["lib/measurement-view.js"]
-            assert {"wb-twin", "twin-run", "twin-result", "twin-lock", "twin-trial", "twin-export"} <= page.ids
-            assert page.scripts["lib/twin-view.js"]
-            assert page.scripts["lib/laboratory.js"] and page.scripts["lib/laboratory-view.js"]
         elif url in personal:
             check_application(page, path)
             assert "simulation.html" in page.anchors, url
@@ -515,11 +524,9 @@ def check_site():
                         "sim-servos", "sim-four", "sim-imu", "sim-rates", "sim-bus", "sim-failure", "sim-support",
                         "sim-duo", "sim-cycles", "sim-scale", "sim-roll", "sim-phase", "sim-calibration", "sim-reason",
                         "sim-mechanics", "sim-leg-side", "sim-floor", "leg-stage", "leg-joints", "leg-angle",
-                        "leg-explode", "leg-wire", "leg-projection", "leg-force", "sim-robot", "sim-control",
+                        "leg-explode", "wb-scenes", "leg-projection", "leg-force", "sim-robot", "sim-control",
                         "sim-suspension", "sim-push-left", "sim-push-right", "sim-export-trace",
                         "robot-roll", "robot-left", "robot-right", "sim-raw", "sim-source", "sim-copy-source"} <= page.ids, url
-                assert all(page.scripts[f"lib/{name}.js"] for name in ("breadboard-parts", "placement", "board-view")), url
-                assert page.scripts["circuits/catalog.js"] and page.scripts["lib/circuit-designer.js"], url
         elif path.parent == DOCS or data["@type"] == "CollectionPage":
             assert data["@type"] == "CollectionPage", url
             listing = data["mainEntity"]
@@ -582,7 +589,9 @@ def check_site():
     assert scripts["lib/resources.js"] and not any(src.startswith(("lib/workspace/", "lib/simulation/")) for src in scripts)
     for grid in ("deck2000_parts", "construction", "electronics"):
         assert pages[ORIGIN + "/" + grid + ".html"].scripts == scripts, grid
-    assert not {"models/previews.js", "lib/wiring.js", "lib/editor.js", "lib/mounts.js"}.intersection(scripts)
+    assert not {"models/previews.js", "lib/wiring.js", "lib/editor.js", "lib/edit-history.js",
+                "lib/board-canvas.js", "lib/axial-resistor.js", "lib/potentiometer.js", "lib/component-generators.js", "lib/component-configurator.js",
+                "lib/mounts.js"}.intersection(scripts)
     assert all((deferred or src == "lib/site-header.js") and "/mesh-" not in src
                for src, deferred in scripts.items())
     # This measures the generated payload, independent of server compression
@@ -683,7 +692,7 @@ if __name__ == "__main__":
     subprocess.run(["node", tools / "generate_pages.cjs", *(["--check"] if args.check else [])], check=True)
     subprocess.run(["node", tools / "check_masses.cjs"], check=True)
     subprocess.run(["node", tools / "check_circuits.cjs"], check=True)
-    subprocess.run(["node", tools / "check_architecture.cjs"], check=True)
+    subprocess.run(["node", tools / "check_editors.cjs"], check=True)
     subprocess.run(["node", tools / "check_simulation.cjs"], check=True)
     subprocess.run(["node", tools / "check_electrical_transients.cjs"], check=True)
     subprocess.run(["node", tools / "simulation/build_shapes.cjs", "--check"], check=True)
@@ -701,11 +710,8 @@ if __name__ == "__main__":
     subprocess.run(["node", tools / "check_twin.cjs"], check=True)
     subprocess.run(["node", tools / "check_experiments.cjs"], check=True)
     subprocess.run(["node", tools / "check_channels.cjs"], check=True)
-    subprocess.run(["node", tools / "check_workbench.cjs"], check=True)
     subprocess.run(["node", tools / "check_laboratory.cjs"], check=True)
     subprocess.run(["node", tools / "check_measurements.cjs"], check=True)
-    subprocess.run(["node", tools / "check_infrastructure.cjs"], check=True)
-    subprocess.run(["node", tools / "check_workspace.cjs", "--logic"], check=True)
     subprocess.run(["node", tools / "check_sensors.cjs"], check=True)
     subprocess.run(["node", tools / "check_drivetrain.cjs"], check=True)
     subprocess.run(["node", tools / "check_esp32.cjs"], check=True)

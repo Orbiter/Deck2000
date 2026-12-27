@@ -22,7 +22,7 @@ const DeckOptimization=(()=>{
     // Keep signal conditioners, bus pull-ups and device protection networks
     // out of automatic part selection. Only simple passive test circuits.
     const passive=p.base.parts.every(b=>['resistor','capacitor','polarized-capacitor','usb'].includes(b.definition) ||
-      b.id===p.controller || DeckBoard.socket(b));
+      b.id===p.controller || DeckBoard.isBoard(DeckCircuitCatalog,b));
     if (passive) for (const f of tolerance.fields.values()) if (f.branch) fields.set(f.id,f);
     return {fields,outputs,tolerance};
   }

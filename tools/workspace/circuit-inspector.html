@@ -1,0 +1,41 @@
+<section id="checks" aria-label="Electrical inspector" hidden>
+  <div class="component-heading">
+    <h3>Electrical checks</h3>
+    <span id="inspect-state"></span>
+  </div>
+  <p id="inspect-status" role="status"></p>
+  <p id="inspect-block" hidden></p>
+  <div id="inspect-issues"></div>
+  <h3>Contact inspector</h3>
+  <label>Component<select id="inspect-part"></select></label>
+  <label>Contact<select id="inspect-pin"></select></label>
+  <div id="inspect-contact" hidden>
+    <div class="component-heading">
+      <strong id="inspect-name"></strong>
+      <button type="button" class="btn" id="inspect-locate">Locate</button>
+    </div>
+    <p id="inspect-detail"></p>
+    <p id="inspect-supply" hidden></p>
+    <div class="inspect-signal"><span>Simulated voltage</span><output id="inspect-reading" aria-live="off"></output></div>
+    <p id="inspect-simulated" hidden></p>
+    <div class="bench-buttons">
+      <button type="button" class="btn" id="inspect-wire">Start wire</button>
+      <button type="button" class="btn" id="inspect-probe">Probe</button>
+      <button type="button" class="btn" id="inspect-edit">Edit part</button>
+    </div>
+    <div id="net"></div>
+    <details id="inspect-path">
+      <summary id="inspect-path-title">Connected contacts</summary>
+      <div id="inspect-members"></div>
+    </details>
+  </div>
+  <details id="inspect-overview">
+    <summary id="inspect-overview-title">Active nets</summary>
+    <div id="inspect-nets"></div>
+  </details>
+  <details id="inspect-reference">
+    <summary>Expected lines and limitations</summary>
+    <div id="inspect-lines"></div>
+  </details>
+  <p class="inspect-note">Checks cover documented connections and limits. They cannot establish electrical safety.</p>
+</section>

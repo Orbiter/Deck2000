@@ -160,6 +160,11 @@ const DeckComponents=(()=>{
         check(io && (!esp8266 || io!=='16') && ground && pad('tab0')!==pad('tab1') &&
           (closed?rails[gpio[io]]===0:!(gpio[io] in rails)),'Connect switch tab 0 to a free GPIO and tab 1 to ground.');
         routing.button={id:sw.id,pin:Number(io),closed};
+        // A live contact may only pull one dedicated input to ground.
+        // Shared loads and switched supplies stay in their design states.
+        const isolated=open.nets[pad('tab0')].every(end=>end===host.id+'/'+contacts[io] ||
+          end===sw.id+'/tab0' || kind(end.split('/')[0])==='clips');
+        if (isolated) routing.controls=[{id:sw.id,kind:'closed',initial:closed,net:gpio[io],ground:net(sw,'tab1')}];
         if (!closed) claim(gpio[io],'Switch input');
         trace(sw,'tab0',sw.id+' · '+labels[io]);
       }
@@ -362,6 +367,17 @@ const DeckComponents=(()=>{
       }
       if (motorCircuit) DeckDCPlan({get,find,check,net,names,occupied,claim,signal,trace,rails,external,routing,options,settings,implicit,buffers});
       check(!buffers.size,'Connect each enabled buffer to a supported load.');
+      const pots=find('potentiometer');
+      DeckElectrical.tracks(routing,resolved,pots,trace);
+      const taps=new Set(pots.map(p=>net(p,'2')));
+      for (const n of taps) {
+        check(!claimed.has(n) || claimed.get(n)==='ADC tap','Keep the wiper off dedicated device signals.');
+        if (!names.has(n)) continue;
+        const pin=number(n);
+        check(mode==='nano' && pin>=14 && pin<=19,'Connect the wiper to Nano A0–A5 or use the ADS1115 input.');
+        (routing.wiperInputs??=[]).push(pin);
+        for (const c of routing.controls) if (c.net===n) c.adc=pin;
+      }
       DeckElectrical.attach(routing,resolved,independent,options,settings);
       for (const p of routing.capacitors||[]) {
         check(![p.a,p.b].some(n=>claimed.has(n)),'Keep '+p.id+' off dedicated device signals.');
@@ -370,7 +386,7 @@ const DeckComponents=(()=>{
         if (claimed.has(n) || n in rails) continue;
         if ([...routing.resistors,...routing.leds,...routing.capacitors||[]].some(p=>n===p.a || n===p.b)) {
           const pin=number(n);
-          if (routing.electrical && routing.mode==='nano' && pin>=14 && pin<=19)
+          if ((routing.electrical || taps.has(n)) && routing.mode==='nano' && pin>=14 && pin<=19)
             (routing.adcInputs??=[]).push(pin);
           else routing.outputs.push(pin);
           trace(host,contacts[number(n)],names.get(n));
@@ -412,6 +428,17 @@ const DeckComponents=(()=>{
       }
       routing.source=pip?DeckPipProgram(routing):intro+starter(routing,DeckRobotConfigs.get(options.assembly?.source)?.sweep);
       support.connectivity=resolved.diagnostics.length?'Check wiring':'Resolved';
+      // Validate the originally selected state first. For a closed contact,
+      // compile the separate signal net too, so opening it can never float
+      // the ground rail. Keep the original document as the experiment base.
+      if (routing.button?.closed && routing.controls?.some(c=>c.kind==='closed')) {
+        const open=resolved.openSwitch(sw);
+        const result=plan(open,lib,options,inventory);
+        const control=result.routing?.controls?.find(c=>c.kind==='closed');
+        check(control && result.routing.button.pin===routing.button.pin,result.problem || 'Check the switch input.');
+        result.routing.button.closed=control.initial=true;
+        return {...result,resolved:open};
+      }
       return {mode,controller:host.id,support,routing,supported,traces,options:settings};
     } catch (e) {return {mode,problem:e.message,support};}
   }

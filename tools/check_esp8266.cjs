@@ -2,10 +2,8 @@
 
 // Exercise the offline editor, planner, sketch compiler and worker together.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,E,P,B,src,template,plan,worker}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-const designer=vm.runInContext('DeckCircuitDesigner',context);
+const {context,templates,checkCircuit,load,S,D,T,R,E,P,B,src,template,plan,worker}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 const mini='electronics_d1_mini_esp8266_usb_c',lite='electronics_d1_mini_lite_esp8285';
 const node='electronics_nodemcu_lolin_v3',bare='electronics_esp12e_esp8266';
 const pads=['R4','R3','L5','L6','L4','L3'];
@@ -13,19 +11,19 @@ const boards=new Map([[mini,pads],[lite,pads],[node,['R3','R2','R9','R10','R8','
   [bare,['19','20','6','7','5','4']]]);
 const build=(code,mode='esp8266')=>src.build(mode,'/test.ino',code);
 const sketch=(setup,mode)=>build('void setup(){'+setup+'} void loop(){delay(100);}',mode);
-const clone=id=>designer.clone(designer.sources().find(e=>e.id===id));
+const clone=id=>templates.clone(id);
 async function until(w,t) {
   while (!w.frame.done && w.frame.now<t) await w.send('step');
   return w.frame;
 }
 async function pairings(board,pins) {
-  const ids=designer.examples.filter(e=>e.id.startsWith(board+'--')).map(e=>e.id);
+  const ids=templates.examples.filter(e=>e.id.startsWith(board+'--')).map(e=>e.id);
   const ready=[...T.keys()].filter(k=>k.startsWith(board+'--') && !plan(P.prepare(B.create(D,T.get(k))).circuit).problem);
   assert.equal(ready.length,[...T.keys()].filter(k=>k.startsWith(board+'--')).length);
   assert.deepEqual(Array.from(ids).sort(),ready.sort());
   for (const id of ids) {
     const data=await clone(id);
-    designer.check(data);
+    checkCircuit(data);
     for (const state of data.circuit.states) {
       const p=S.plan(data.circuit,D,state),r=p.routing;
       assert.ok(!p.problem,id+' · '+p.problem);

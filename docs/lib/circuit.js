@@ -66,8 +66,26 @@ const DeckCircuit = (() => {
       keys:()=>map.keys(),values:()=>map.values(),entries:()=>map.entries(),
       [Symbol.iterator]:()=>map.entries()});
   }
-  // Replays validate inputs before rebuilding nets. They must use the same
-  // state filter as the resolver, including disconnected controller boards.
+  const linkActive=(link,state)=>!link.states || link.states.includes(state);
+  // A rail span asserts continuity without placing a plug in either hole.
+  // Cables occupy both connectors, seats also occupy the pin and header.
+  const exclusive=(kind,role)=>kind==='seat' || kind==='cable' || role==='socket' && kind!=='rail';
+  function linkContact(spec,ref) {
+    const [id,no]=ref;
+    requireValue(spec && has(spec.contacts,no),'Unknown endpoint '+key(ref));
+    requireValue(!spec.isolated,'Keep '+id+' disconnected. This component is for layout only.');
+    return spec.contacts[no];
+  }
+  function checkTerminals({a,b,kind},contacts) {
+    requireValue(key(a)!==key(b),'Self link '+key(a));
+    if (kind==='seat') requireValue(contacts[0].role!=='socket' && contacts[1].role==='socket','Invalid seat');
+    if (kind==='cable') requireValue(contacts.every(pin=>pin.role==='connector'),'Cable requires connectors');
+    else for (const [i,ref] of [a,b].entries())
+      requireValue(contacts[i].role!=='connector','Use a cable for '+key(ref));
+    if (kind==='rail') requireValue(a[0]===b[0] && contacts.every(pin=>pin.role==='socket') &&
+      contacts[0].rail && contacts[0].rail===contacts[1].rail,'Invalid rail span');
+  }
+  // Replays and the resolver must use the same filter for disconnected parts.
   const activeParts=(instances,state)=>instances.filter(p=>!p.disconnectedIn?.includes(state));
   function resolve(doc,library,state) {
     return resolveState(snapshot(doc,library),library,state??doc.states[0]);
@@ -141,9 +159,8 @@ const DeckCircuit = (() => {
     function active(item){
       endpoint(item.a);
       endpoint(item.b);
-      if(!item.states) return true;
-      for(const s of item.states) requireValue(doc.states.includes(s),'Unknown state '+s);
-      return item.states.includes(state);
+      for(const s of item.states||[]) requireValue(doc.states.includes(s),'Unknown state '+s);
+      return linkActive(item,state);
     }
     function occupy(ref) {
       const k=endpoint(ref);
@@ -157,33 +174,19 @@ const DeckCircuit = (() => {
         endpoint(l.through);
         requireValue(l.kind==='seat' && parts.get(l.through[0]).header,'Expected a header post');
       }
-      for (const [id] of [l.a,l.b])
-        requireValue(!parts.get(id)?.isolated,'Keep '+id+' disconnected. This component is for layout only.');
       const enabled=active(l);
       const a=key(l.a), b=key(l.b);
-      const contacts=[l.a,l.b].map(([id,n])=>parts.get(id).contacts[n]);
-      requireValue(a!==b,'Self link '+a);
-      if(l.kind==='seat') requireValue(contacts[0].role!=='socket' && contacts[1].role==='socket','Invalid seat');
+      const contacts=[l.a,l.b].map(ref=>linkContact(parts.get(ref[0]),ref));
+      checkTerminals(l,contacts);
       if(l.kind==='switch'){
         const pins=parts.get(l.a[0]).switchContacts;
         requireValue(l.states && l.a[0]===l.b[0] && pins?.includes(l.a[1]) && pins.includes(l.b[1]),'Invalid switch');
       }
       if(!enabled) continue;
       links.push(l);
-      if(l.kind==='cable'){
-        requireValue(contacts.every(pin=>pin.role==='connector'),'Cable requires connectors');
-        occupy(l.a); occupy(l.b);
-        cables.push(l);
-        continue;
-      }
-      for(const ref of [l.a,l.b]){
-        const pin=parts.get(ref[0]).contacts[ref[1]];
-        requireValue(pin.role!=='connector','Use a cable for '+key(ref));
-        if(pin.role==='socket' && l.kind!=='rail') occupy(ref);
-      }
-      if(l.kind==='rail') requireValue(l.a[0]===l.b[0] && /^[LR][+-]/.test(l.a[1]) &&
-        l.a[1].slice(0,2)===l.b[1].slice(0,2),'Invalid rail span');
-      if(l.kind==='seat') occupy(l.a);
+      if(exclusive(l.kind,contacts[0].role)) occupy(l.a);
+      if(exclusive(l.kind,contacts[1].role)) occupy(l.b);
+      if(l.kind==='cable') {cables.push(l);continue;}
       if(l.kind==='switch') continue;
       if(l.through) { occupy(l.through); join(a,key(l.through)); join(key(l.through),b); }
       else join(a,b);
@@ -411,6 +414,6 @@ const DeckCircuit = (() => {
     for (const branch of conflicts) sources.delete(branch);
     return {sources,fusedNets,fuses};
   }
-  return {resolve,resolveAll,activeParts,validate,key,describe};
+  return {resolve,resolveAll,freeze,activeParts,linkActive,exclusive,linkContact,checkTerminals,validate,key,describe};
 })();
 if(typeof module!=='undefined') module.exports=DeckCircuit;

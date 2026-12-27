@@ -1,6 +1,6 @@
 "use strict";
 
-function createVfsAceEditor(host) {
+function createVfsAceEditor(host, signal) {
 	const theme = () => ({
 		cssClass: "ace-deck", cssText: "", padding: 12,
 		isDark: document.documentElement.dataset.theme === "dark"
@@ -12,8 +12,18 @@ function createVfsAceEditor(host) {
 		showPrintMargin: false
 	});
 	// Each page creates one editor and reuses it across files and dialogs.
-	document.addEventListener("deck2000-theme", () => editor.setTheme(theme()));
+	document.addEventListener("deck2000-theme", () => editor.setTheme(theme()), {signal});
 	return editor;
+}
+
+// Keep command guards and keyboard behavior identical to the buttons.
+// The general file editor already handles its own Save shortcut.
+function bindVfsProgramKeys(editor, run, save) {
+	for (const [name,key,button] of [["programAction","Enter",run],["saveProgram","S",save]]) {
+		if (button) editor.commands.addCommand({
+			name, bindKey: {win:"Ctrl-"+key, mac:"Command-"+key}, exec:()=>button.click()
+		});
+	}
 }
 
 // Keep the syntax modes available when the editor is opened directly from disk.

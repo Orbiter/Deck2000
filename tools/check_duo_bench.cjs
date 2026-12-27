@@ -9,7 +9,7 @@ const reference=require('./simulation/duo-reference.json');
 const lib=vm.createContext({structuredClone});
 require('./simulation/build_duo.cjs').check();
 const modules=require('../docs/lib/simulation/modules.js');
-for (const name of ['lib/workspace/files','lib/circuit','lib/capabilities','lib/board','circuits/catalog','circuits/robots',
+for (const name of ['lib/workspace/files','lib/circuit','lib/capabilities','lib/board-geometry','lib/circuit-connections','lib/axial-resistor','lib/potentiometer','lib/component-generators','lib/board','circuits/catalog','circuits/robots',
   modules.python,...modules.engine]) {
   const file=path.resolve(__dirname,'../docs',name+'.js');
   vm.runInContext(fs.readFileSync(file,'utf8'),lib,{filename:file});

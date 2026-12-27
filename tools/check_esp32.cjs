@@ -3,10 +3,8 @@
 // Exercise the shipping offline worker, including editor clones and the
 // Code Studio compiler. Expected contacts are independent of the planner.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,E,P,B,src,template,plan,worker}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-const designer=vm.runInContext('DeckCircuitDesigner',context);
+const {context,templates,checkCircuit,load,S,D,T,R,E,P,B,src,template,plan,worker}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 const dev='electronics_esp32_s3_devkitc_1',hel='electronics_heltec_wifi_lora_32_v4';
 const build=code=>src.build('esp32','/test.ino',code);
 const sketch=setup=>build('void setup(){'+setup+'} void loop(){delay(100);}');
@@ -18,16 +16,17 @@ async function until(w,t) {
 }
 
 async function pairings(board) {
-  const examples=designer.examples.filter(e=>e.id.startsWith(board+'--'));
+  const examples=templates.examples.filter(e=>e.id.startsWith(board+'--'));
   const all=[...T.keys()].filter(k=>k.startsWith(board+'--'));
   const ready=all.filter(k=>!plan(P.prepare(B.create(D,T.get(k))).circuit).problem);
-  assert.equal(all.length,76);
+  assert.equal(all.length,77);
+  assert.ok(all.includes(board+'--electronics_potentiometer'));
   assert.ok(all.includes(board+'--electronics_ams1117'));
   assert.equal(ready.length,all.length);
   assert.deepEqual(Array.from(examples,e=>e.id).sort(),ready.sort());
   for (const {id} of examples) {
-    const data=await designer.clone(designer.sources().find(e=>e.id===id));
-    designer.check(data);
+    const data=await templates.clone(id);
+    checkCircuit(data);
     for (const name of data.circuit.states) {
       const p=state(data.circuit,name),r=p.routing;
       assert.ok(!p.problem,id+' · '+p.problem);
@@ -142,8 +141,8 @@ async function programs() {
 
 async function rovers() {
   for (const id of ['rat01','rat01-mini','rat01-sprint']) {
-    const data=await designer.clone(designer.sources().find(e=>e.id===id));
-    designer.check(data);
+    const data=await templates.clone(id);
+    checkCircuit(data);
     const doc=data.circuit,opts=data.layout.simulation;
     const run=state(doc,'drive-on',opts),idle=state(doc,'drive-off',opts);
     const mini=id==='rat01-mini',r=run.routing;

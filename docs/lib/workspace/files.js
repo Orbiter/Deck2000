@@ -17,12 +17,18 @@ const DeckFiles=(()=>{
     return new TextDecoder('utf-8',{fatal:true}).decode(file.bytes);
   }
   const conflict=error=>error.code==='EEXIST' || error.code==='ESTALE';
+  // An advisory check for open editors. The transaction still has to
+  // compare the original file when writing, even after a successful check.
+  function sameRevision(a,b) {
+    return a.fileId===b.fileId && a.mtime===b.mtime && a.bytes.length===b.bytes.length &&
+      a.bytes.every((byte,i)=>byte===b.bytes[i]);
+  }
 
-  async function commit(vfs,path,value,original) {
+  async function commit(vfs,path,value,original,expectedFiles,createFile) {
     if (!canonical(path) || path.endsWith('/')) throw Error('Expected an absolute workspace file path.');
     const bytes=typeof value==='string'?new TextEncoder().encode(value):value;
     const revision=await vfs.fileSystem.write(path,value,{
-      returnRevision:true,...(original?{expectedFile:original}:{exclusive:true})
+      returnRevision:true,expectedFiles,createFile,...(original?{expectedFile:original}:{exclusive:true})
     });
     return {bytes,mtime:revision.mtime,fileId:revision.fileId};
   }
@@ -35,11 +41,11 @@ const DeckFiles=(()=>{
     validate(data);
     return {data,file};
   }
-  async function write(vfs,path,data,file,validate) {
+  async function write(vfs,path,data,file,validate,expectedFiles,createFile) {
     validate(data);
     const json=JSON.stringify(data,null,2)+'\n';
     if (!file) await vfs.mkdir(path.slice(0,path.lastIndexOf('/')+1));
-    return {data,file:await commit(vfs,path,json,file)};
+    return {data,file:await commit(vfs,path,json,file,expectedFiles,createFile)};
   }
 
   const simulationRoot='/user_simulations/';
@@ -65,18 +71,23 @@ const DeckFiles=(()=>{
         return empty();
       } finally {busy=false;}
     }
-    async function save(data) {
+    async function save(data,expectedFiles,createFile) {
       ready();
       busy=true;
       try {
-        original=(await write(vfs,path,data,original,validate)).file;
+        original=(await write(vfs,path,data,original,validate,expectedFiles,createFile)).file;
       } catch (error) {
-        if (changed && conflict(error)) throw Object.assign(Error(changed),{code:error.code});
+        if (changed && conflict(error) && !error.conflictPath) throw Object.assign(Error(changed),{code:error.code});
         throw error;
       } finally {busy=false;}
     }
-    return {dir,ready,read:load,save};
+    function revision() {
+      ready();
+      if (!original) throw Error(unavailable);
+      return {path,file:original};
+    }
+    return {dir,ready,read:load,save,revision};
   }
-  return Object.freeze({canonical,isDesignId,designId,text,conflict,commit,read,write,simulationRoot,simulation});
+  return Object.freeze({canonical,isDesignId,designId,text,conflict,sameRevision,commit,read,write,simulationRoot,simulation});
 })();
 if (typeof module!=='undefined') module.exports=DeckFiles;

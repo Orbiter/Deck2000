@@ -1,6 +1,6 @@
 'use strict';
 
-function DeckMechanismPanel(el,add,change,selection) {
+function DeckMechanismPanel(el,add,change,selection,signal) {
   const box=el('assembly'),model=el('model'),child=el('child'),kind=el('joint-kind');
   const error=message=>{el('model-error').textContent=message;};
   const rigid=DeckRigidPanel(el,add,save);
@@ -52,7 +52,7 @@ function DeckMechanismPanel(el,add,change,selection) {
     } catch (e) {if (request===listing) error(e.message);}
   }
   box.ontoggle=()=>{if (box.open && change) refresh();};
-  if (change) window.addEventListener('focus',()=>{if (box.open || personal()) refresh();});
+  if (change) window.addEventListener('focus',()=>{if (parts && (box.open || personal())) refresh();},{signal});
   function save(next) {
     try {
       change(DeckRobotProject.link(settings,next,parts));
@@ -202,6 +202,14 @@ function DeckMechanismPanel(el,add,change,selection) {
   };
   el('revert-joint').onclick=edit;
   el('apply-joint').onclick=()=>save(draft());
+  function detach() {
+    ++epoch;
+    ++listing;
+    preview?.dispose();
+    preview=null;
+    settings=assembly=parts=rig=lastRevision=undefined;
+    choices.clear();
+  }
   function configure(doc,plan,config) {
     const ticket=++epoch;
     preview?.dispose();
@@ -264,7 +272,7 @@ function DeckMechanismPanel(el,add,change,selection) {
       };
     }
     el('mapping').hidden=false;
-    const unmatched=(plan.resolved?.parts||parts).filter(p=>DeckPages.entries[p.definition] && p.definition!==DeckBoard.board &&
+    const unmatched=(plan.resolved?.parts||parts).filter(p=>DeckPages.entries[p.definition] && !DeckBoard.isBoard(DeckCircuitCatalog,p) &&
       !bindings.some(b=>b.device===p.id && b.body));
     el('mapping-title').textContent='Assigned devices · '+assigned+' of '+count+' matches'+(unmatched.length?' · Review':'');
     if (unmatched.length) add(el('bindings'),'p','','No body assigned to '+unmatched.map(p=>p.id).join(', ')+'. Check part types and duplicate devices.');
@@ -278,7 +286,6 @@ function DeckMechanismPanel(el,add,change,selection) {
     // Show the neutral assembly and draft poses while wiring is incomplete.
     // Keep simulation controls inaccessible until the planner accepts it.
     const live=!!plan.routing?.mechanism && !plan.problem;
-    if (!selection) (live?el('power-warning'):el('problem')).after(el('preview'));
     el('preview').hidden=false;
     el('model-title').textContent=assembly.name+(live?'':' · Preview only');
     const moving=new Set();
@@ -309,7 +316,7 @@ function DeckMechanismPanel(el,add,change,selection) {
     preview?.draw(sample?.mechanism,pose,sample?.environment,
       sample?.rigid?.center||rig?.properties?.centerMm);
   }
-  return {configure,draw};
+  return {configure,draw,detach};
 }
 
 // Orthographic picking, independent of WebGL. Use neutral extents so the
@@ -532,7 +539,12 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain,selection
   }
   button.onclick=()=>toggle(false,!exploded);
   lid.onclick=()=>toggle(!opened,false);
-  box.onpointerdown=e=>{drag=[e.clientX,e.clientY];box.setPointerCapture(e.pointerId);};
+  // Keep the release on the picked canvas or body. Capturing on the
+  // enclosing box would bypass its child's pointerup listener.
+  box.onpointerdown=e=>{
+    drag=[e.clientX,e.clientY];
+    e.target.setPointerCapture(e.pointerId);
+  };
   box.onpointermove=e=>{
     if (!drag) return;
     angle-=(e.clientX-drag[0])*.012;
@@ -540,10 +552,10 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain,selection
     drag=[e.clientX,e.clientY];
     draw(poses);
   };
-  box.onpointerup=box.onpointercancel=()=>{drag=null;};
+  box.onpointerup=box.onpointercancel=box.onlostpointercapture=()=>{drag=null;};
   const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>draw(poses));
   observer?.observe(box);
-  let detach;
+  let detach=selection?.projection(canvas,points);
   function dispose() {
     detach?.();
     lid.remove();
@@ -645,6 +657,7 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain,selection
     renderer=new T.WebGLRenderer({antialias:true,alpha:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     draw(poses);
+    detach?.();
     box.replaceChildren(renderer.domElement);
     detach=selection?.attach(renderer.domElement,scene,camera,objects,()=>draw(poses));
     note.textContent=terrain?.objects.some(o=>o.radius)?
@@ -663,8 +676,7 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain,selection
   });
   return {draw,dispose};
 }
-// The workbench moves this same panel into its instrument dock. Only an
-// applied test enters the assembly snapshot. Readings follow frame review.
+// Only an applied test enters the assembly snapshot. Readings follow frame review.
 function DeckRigidPanel(el,add,change) {
   const box=el('rigid'),field=id=>el('rigid-'+id);
   const vectors={},support=field('support'),target=field('target');

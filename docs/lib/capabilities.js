@@ -123,6 +123,7 @@ const DeckCapabilities=(()=>{
   const unused={imu:['5','6','8'],range:['5','6'],angle:['2','7'],pressure:['1'],compass:['5'],rain:['1'],vibration:['J2.2','J1.L','J1.R']};
   const entries=[
     ['electronics_ads1115','adc','ADS1115 · A0'],
+    ['electronics_potentiometer','potentiometer','Linear potentiometer','bench'],
     ['adc-divider','dividerADC','A0 divider'],
     ['electronics_ina219','shunt','INA219 · 0.1 Ω'],
     ['electronics_ams1117','ldo','AMS1117 · 3.3 V'],

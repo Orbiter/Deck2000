@@ -3,7 +3,7 @@
 // display sample can serve as the reference for a PWM or bus measurement.
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
-const {context,load,plan,S,B,P,D,T,E,nano,pico,worker,template}=require('./check_components.cjs');
+const {context,templates,load,plan,S,B,P,D,T,E,nano,pico,worker,template}=require('./check_components.cjs');
 const lab=require('../docs/lib/laboratory.js');
 const network=vm.runInContext('DeckNetwork',context);
 const near=(actual,expected)=>assert.ok(Number.isFinite(actual) && Math.abs(actual-expected)<1e-7,actual+' vs '+expected);
@@ -14,7 +14,7 @@ async function advance(w,ms) {
 }
 
 async function meter() {
-  const d=lab.divider(B,D,P);
+  const d=templates.laboratory('divider');
   P.validate(d);
   assert.equal(P.seats(d).length,4);
   const p=plan(d.circuit),before=JSON.stringify(E.capture(p));

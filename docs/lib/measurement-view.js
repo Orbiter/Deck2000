@@ -43,7 +43,7 @@ function DeckInstrumentStream(serial,baud,report) {
   return {stop,done:collect()};
 }
 
-function DeckMeasurementView(calibrate) {
+function DeckMeasurementView(calibrate,signal) {
   const M=DeckMeasurements,S=DeckStudy,E=DeckExperiment;
   const $=key=>document.getElementById('me-'+key);
   const dock=document.getElementById('wb-center');
@@ -219,7 +219,7 @@ function DeckMeasurementView(calibrate) {
   $('calibrate').onclick=calibrate;
   $('size').onclick=()=>expand(!expanded);
   $('cancel').onclick=()=>{cancel();controls();notice('Comparison cancelled.');};
-  $('entry').addEventListener('input',invalidate);
+  $('entry').addEventListener('input',invalidate,{signal});
   $('text').oninput=()=>{raw=undefined;$('source').textContent=source='Manual entry';unmap();};
   $('clear').onclick=reset;
   $('raw').onclick=()=>download('measurement-log.txt',readings(),'text/plain');
@@ -262,8 +262,10 @@ function DeckMeasurementView(calibrate) {
     }
   };
   $('disconnect').onclick=()=>stream?.stop();
-  window.addEventListener('pagehide',()=>{cancel();stream?.stop();});
-  document.addEventListener('visibilitychange',()=>{if (document.hidden) stream?.stop();});
+  function suspend() {cancel();stream?.stop();}
+  signal.addEventListener('abort',suspend,{once:true});
+  window.addEventListener('pagehide',suspend,{signal});
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) stream?.stop();},{signal});
 function clock() {
     return {column:+$('time').value,unit:$('unit').value,zero:$('zero').valueAsNumber,shift:$('shift').valueAsNumber};
   }

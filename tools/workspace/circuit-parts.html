@@ -1,0 +1,15 @@
+<div id="components">
+  <div class="component-heading">
+    <label for="find-parts">Electronics library</label>
+    <small id="part-count" role="status"></small>
+  </div>
+  <input type="search" id="find-parts" placeholder="Search parts and controllers…" aria-controls="electronics">
+  <select id="part-group" aria-label="Filter electronics" aria-controls="electronics"></select>
+  <div id="electronics" role="group" aria-label="Add a component"></div>
+  <div id="component-detail" hidden></div>
+  <div class="component-heading">
+    <h3>On the canvas</h3>
+    <button type="button" class="btn" id="arrange" title="Arrange boards and external parts">Arrange</button>
+  </div>
+  <div id="placed"></div>
+</div>

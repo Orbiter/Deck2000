@@ -59,6 +59,40 @@ const DeckWorkbenchTools=(()=>{
       selected=id;
       for (const draw of views) draw();
     }
+    // A drag that comes back to the starting point is still an orbit.
+    // The projected body centers and WebGL canvas share this distinction.
+    function onTap(surface,tap) {
+      let start;
+      function down(e) {
+        start=e.button===0 && e.isPrimary!==false?e:null;
+      }
+      function move(e) {
+        if (start && start.pointerId===e.pointerId &&
+            Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>4) start=null;
+      }
+      function cancel() {start=null;}
+      function up(e) {
+        move(e);
+        if (!start || start.pointerId!==e.pointerId) return;
+        start=null;
+        tap(e);
+      }
+      const events={pointerdown:down,pointermove:move,pointerup:up,pointercancel:cancel,lostpointercapture:cancel};
+      for (const [type,fn] of Object.entries(events)) surface.addEventListener(type,fn);
+      return ()=>{for (const [type,fn] of Object.entries(events)) surface.removeEventListener(type,fn);};
+    }
+    function projection(svg,points) {
+      function highlight() {
+        for (const node of points) node.toggleAttribute('data-current',node.dataset.body===selected);
+      }
+      const stop=onTap(svg,e=>{
+        const id=e.target.dataset.body;
+        if (id) pick(id);
+      });
+      views.add(highlight);
+      highlight();
+      return ()=>{views.delete(highlight);stop();};
+    }
     function attach(canvas,group,camera,layers,redraw) {
       const meshes=[],colors=new Map();
       for (const {id,node} of layers) node.traverse(mesh=>{
@@ -75,10 +109,7 @@ const DeckWorkbenchTools=(()=>{
         }
         redraw();
       }
-      let start;
-      function down(e) {start=e.button===0?[e.clientX,e.clientY]:null;}
-      function up(e) {
-        if (!start || Math.hypot(e.clientX-start[0],e.clientY-start[1])>4) return;
+      const stop=onTap(canvas,e=>{
         const rect=canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         camera.updateMatrixWorld();
@@ -86,70 +117,18 @@ const DeckWorkbenchTools=(()=>{
         const hit=pickAssembly({model:{group,meshes},session:{},projection},
           2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
         if (hit) pick(hit.id);
-      }
-      canvas.addEventListener('pointerdown',down);
-      canvas.addEventListener('pointerup',up);
+      });
       views.add(highlight);
       highlight();
       return ()=>{
         views.delete(highlight);
-        canvas.removeEventListener('pointerdown',down);
-        canvas.removeEventListener('pointerup',up);
+        stop();
         for (const [color,{base}] of colors) color.copy(base);
       };
     }
-    return {attach,select};
+    return {attach,projection,select};
   }
 
-  function viewport(svg,bounds,click) {
-    let cx,cy,width,drag;
-    function show() {
-      const w=svg.clientWidth,h=svg.clientHeight;
-      if (!w || !h) return;
-      const height=width*h/w;
-      svg.setAttribute('viewBox',[cx-width/2,cy-height/2,width,height].join(' '));
-    }
-    function fit() {
-      const {x,y,w,h}=bounds;
-      cx=x+w/2;cy=y+h/2;
-      width=Math.max(w,h*(svg.clientWidth/(svg.clientHeight||1)))*1.03;
-      show();
-    }
-    function zoom(factor,x=0,y=0) {
-      const next=Math.min(5*Math.max(bounds.w,bounds.h),Math.max(60,width*factor));
-      cx+=x*(width-next);cy+=y*(width-next);
-      width=next;show();
-    }
-    svg.addEventListener('wheel',e=>{
-      const r=svg.getBoundingClientRect();
-      e.preventDefault();
-      zoom(Math.exp(e.deltaY*.001),(e.clientX-r.left-r.width/2)/r.width,(e.clientY-r.top-r.height/2)/r.width);
-    },{passive:false});
-    svg.onpointerdown=e=>{
-      if (e.button!==0) return;
-      drag={x:e.clientX,y:e.clientY,cx,cy,target:e.target};
-      svg.setPointerCapture(e.pointerId);
-    };
-    svg.onpointermove=e=>{
-      if (!drag) return;
-      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-      if (!drag.moved && Math.hypot(dx,dy)<4) return;
-      drag.moved=true;
-      cx=drag.cx-dx*width/svg.clientWidth;cy=drag.cy-dy*width/svg.clientWidth;
-      show();
-    };
-    svg.onpointerup=()=>{if (drag && !drag.moved) click(drag.target);drag=null;};
-    svg.onlostpointercapture=()=>{drag=null;};
-    svg.onkeydown=e=>{
-      if (e.key==='Home') fit();
-      else if (['+','=','-'].includes(e.key)) zoom(e.key==='-'?1.3:1/1.3);
-      else return;
-      e.preventDefault();
-    };
-    new ResizeObserver(fit).observe(svg);
-    fit();
-    return {fit,zoom};
-  }
-  return {timeline,project,readings,selection,viewport};
+  return {timeline,project,readings,selection};
 })();
 if (typeof module!=='undefined') module.exports=DeckWorkbenchTools;

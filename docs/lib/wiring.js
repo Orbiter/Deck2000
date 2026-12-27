@@ -9,7 +9,7 @@ const DeckWiring = (() => {
     name:'Nano V3.0', nano:true, usb:'Mini-B USB', supply:'5 V USB', dcInput:'5V',
     summary:'Classic ATmega328P Nano with 5 V GPIO. Select Arduino Nano and ATmega328P in Arduino AVR Boards. Test Blink on D13 over Mini-B USB. Limit each I/O pin to 20 mA and the USB-powered 3V3 output to 50 mA total. A6 and A7 are analog inputs only.',
     v:'3V3', five:'5V', g:'GND', sda:'A4', scl:'A5', tx:'D7', rx:'D8',
-    a:'D9', b:'D10', c:'D3', d:'D5', pixelPin:9,
+    a:'D9', b:'D10', c:'D3', d:'D5', analog:'A0', pixelPin:9,
     bus:'In Arduino select Nano with ATmega328P. Use Wire.begin() on A4 (SDA) and A5 (SCL). Set Wire.setClock(100000) and run an I²C scanner.',
     docs:[['Nano pinout','https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf'],
       ['Classic Nano','https://docs.arduino.cc/hardware/nano/']]
@@ -385,6 +385,39 @@ void loop() {
   delay(500);
 }`};
   }
+  devices.electronics_potentiometer = {
+    name:'Rotary potentiometer',type:'Analog · linear taper',preferred:'electronics_arduino_nano_v3',configurable:true,
+    summary:'Adjustable voltage divider. The example uses a 10 kΩ linear track. The Nano reads A0 directly. The other guides use a 3.3 V ADS1115 converter on I²C.',
+    connect(h) {
+      const guide='With power off and the part disconnected, find the two terminals that stay near 10 kΩ as you turn the dial. The third is the wiper (2). Near the counterclockwise stop, resistance from 2 to 1 should approach zero. Check the actual pin order.';
+      const docs=[['Linear potentiometers and breadboard spacing','https://learn.adafruit.com/make-it-change-potentiometers/types-of-potentiometers-avalable']];
+      const caution='Check the track power rating and wiper limits. Use a high-impedance input. Never drive the wiper from an output or use it to power a load.';
+      if (h.nano) return {
+        caution:caution+' Use the classic 5 V Nano with its default ADC reference only.',
+        steps:[guide,'Connect pin 1 to GND, 2 to A0 and 3 to 5V. Leave AREF unconnected. Set the knob halfway.',
+          'Power the Nano by USB. Upload the example and open Serial Monitor at 115200 baud. Expect about 512 halfway and a sweep from near 0 to near 1023.'],
+        example:{title:'Arduino · Serial Monitor at 115200 baud',code:`void setup() {
+  Serial.begin(115200);
+  pinMode(A0, INPUT);
+}
+
+void loop() {
+  Serial.println(analogRead(A0));
+  delay(100);
+}`},
+        docs:[...docs,['Arduino analog input example','https://docs.arduino.cc/built-in-examples/basics/ReadAnalogVoltage']]};
+      return {
+        monitor:'electronics_ads1115',
+        caution:caution+' Use a 3.3 V ADS1115 breakout with pull-ups to 3.3 V. Keep A0 between GND and VDD. The ±4.096 V conversion range does not extend the supply limits.',
+        steps:[guide,'Connect the ADS1115 and ground ADDR for 0x48. Leave ALRT and A1–A3 open. '+i2c,
+          'Connect 1 to GND, 2 to A0 on the ADS1115 and 3 to its 3.3 V supply. Set the knob halfway.',
+          h.bus+' Check for 0x48.'+(h.pi?' Install python3-smbus2.':''),
+          'Run the example. Expect about 1.65 V halfway. Turn the knob slowly and check that A0 rises from near 0 V to near 3.3 V.'],
+        example:ads1115Test(h),
+        docs:[...docs,['ADS1115-M board drawing','https://www.hestore.eu/en/prod_getfile.php?id=16090#page=2'],
+          ['TI ADS1115 datasheet','https://www.ti.com/lit/ds/symlink/ads1115.pdf']]};
+    }
+  };
   devices.electronics_ads1115 = {
     name:'ADS1115', type:'16-bit ADC · I²C · 0x48–0x4B',
     summary:'Analog-to-digital converter with programmable gain. Read four single-ended inputs or two differential pairs, one conversion at a time at up to 860 samples per second.',

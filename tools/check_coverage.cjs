@@ -2,12 +2,10 @@
 // Check every editor pairing against the selected simulation profile. Use
 // --full to additionally boot the actual offline worker for every state.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-load('lib/simulation/panel');
-const boardSignals=context.DeckBoardSignals;
-const {designer,reg}=vm.runInContext('({designer:DeckCircuitDesigner,reg:DeckCapabilities})',context);
+const {context,templates,checkCircuit,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
+const {forResult,signals:boardSignals}=vm.runInContext('DeckBoardContacts',context);
+const {reg}=vm.runInContext('({reg:DeckCapabilities})',context);
 const pi='electronics_raspberry_pi_4b';
 const run=(board,device,options)=>worker(plan(template(board,device),options));
 const reading=f=>Object.values(f.instruments)[0];
@@ -51,7 +49,7 @@ function equivalentPlans(doc,state,settings,p,label) {
 
 function capabilities() {
   reg.validate(D);
-  assert.equal(Object.keys(D.definitions).length,119);
+  assert.equal(Object.keys(D.definitions).length,120);
   assert.equal(reg.controllers.length,13);
   assert.ok(Object.isFrozen(reg.controllers));
   assert.equal(reg.device(D.version+1,nano),undefined);
@@ -158,27 +156,38 @@ async function inventory() {
   signalMarkers();
   const full=process.argv.includes('--full');
   for (const id of Object.keys(D.definitions)) assert.ok(reg.device(D.version,id)?.kind,id);
-  const items=new Map(designer.examples.map(item=>[item.id,item]));
-  assert.equal(items.size,designer.examples.length);
-  items.set(designer.example,{id:designer.example});
-  const templates=new Map(designer.sources().map(p=>[p.id,p]));
+  const items=new Map(templates.examples.map(item=>[item.id,item]));
+  assert.equal(items.size,templates.examples.length);
+  items.set(templates.motion,{id:templates.motion});
   const controllers=new Set(),covered=new Set();
   let total=0,programs=0,tests=0,complete=0,workers=0;
   for (const [id,original] of T) {
     const item=items.get(id);
     assert.ok(item,id);
-    const data=await designer.clone(templates.get(id));
-    designer.check(data);
+    const data=await templates.clone(id);
+    checkCircuit(data);
     const doc=data.circuit;
     for (const part of doc.instances) covered.add(part.definition);
     for (const state of original.states) {
       const p=S.plan(doc,D,state,false,data.layout.simulation),r=p.routing;
       const label=id+' · '+state;
       assert.ok(!p.problem,label+' · '+p.problem);
-      const {pins}=boardSignals(p);
+      const contacts=forResult(p.resolved);
+      for (const key of p.index.keys()) {
+        assert.equal(contacts.get(key).net,p.resolved.net(key),label);
+        assert.ok(contacts.endpoint(key).startsWith(key),label+' missing '+key);
+      }
+      const {pins,wires}=boardSignals(p);
+      for (const [id,net] of wires) {
+        const link=contacts.link(id);
+        assert.notEqual(link.kind,'cable');
+        assert.equal(net,p.resolved.net(link.a),label);
+        assert.equal(net,p.resolved.net(link.b),label);
+      }
       for (const [key,net] of pins) {
         assert.equal(net,p.resolved.net(key),label);
-        assert.ok(p.resolved.connections(key).length || key===p.options?.drive || key===p.options?.ground,
+        assert.ok(p.resolved.connections(key).some(l=>l.kind!=='rail' && l.kind!=='cable') ||
+          key===p.options?.drive || key===p.options?.ground,
           label+' colored an empty contact '+key);
       }
       assert.ok(p.channels.outputs.size,label+' has no observation channels');
@@ -235,7 +244,7 @@ async function inventory() {
     }
   }
   assert.deepEqual(Object.keys(D.definitions).filter(k=>!covered.has(k)),['electronics_18650_cell']);
-  assert.deepEqual([controllers.size,T.size,total,programs,tests,complete],[13,972,1100,825,259,101]);
+  assert.deepEqual([controllers.size,T.size,total,programs,tests,complete],[13,985,1113,838,259,102]);
   console.log(controllers.size+' boards · '+programs+' programmable templates · '+tests+' connection tests · '+total+' restore, order and label checks · '+workers+' worker starts.');
 }
 
@@ -318,7 +327,11 @@ async function connections() {
     const d=B.create(D);
     d.circuit.instances.push({id:'battery',definition:device});
     assert.match(reading((await worker(plan(d.circuit))).frame),/Isolated/);
-    B.connect(d,D,['battery','+'],['breadboard','A1']);
+    if (device==='electronics_18650_cell') {
+      assert.throws(()=>B.connect(d,D,['battery','+'],['breadboard','A1']),/disconnected/);
+      // The planner must also reject a malformed file imported directly.
+      d.circuit.links.push({id:'invalid',kind:'wire',a:['battery','+'],b:['breadboard','A1']});
+    } else B.connect(d,D,['battery','+'],['breadboard','A1']);
     assert.ok(plan(d.circuit).problem);
   }
   for (const [board,device,state,pin] of [

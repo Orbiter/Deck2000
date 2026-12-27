@@ -75,8 +75,8 @@ const DeckFirmware=(()=>{
       softwarePWM:!!p?.softwarePWM,ledc:!!p?.ledc};
     if (!p) {
       if (edited) throw Error('This test cannot run a program.');
-      if (mode==='fixture') return {target,library:[DeckSerialInput,DeckDeviceInput,DeckDeviceSet],run:DeckFixtureRun};
-      if (mode==='bench') return {target,library:[DeckPower,DeckTransient],run:DeckNetwork};
+      if (mode==='fixture') return {target,library:[DeckSerialInput,DeckOperatingInput,DeckDeviceInput,DeckDeviceSet],run:DeckFixtureRun};
+      if (mode==='bench') return {target,library:[DeckPower,DeckTransient,DeckOperatingInput,DeckTrackSplit,DeckSetTrack],run:DeckNetwork};
       throw Error('Unsupported simulation target.');
     }
     if (!ready(mode)) throw Error('Load the offline MicroPython runtime before running.');

@@ -92,7 +92,9 @@ function DeckArduinoProgram({target,spec,image,clock,network,devices,bus,io}) {
         const rail=Object.keys(spec.rails).find(n=>spec.rails[n]===spec.logic);
         const reference=network.voltage[rail]??spec.logic;
         if (!(reference>0)) throw Error('Missing Nano ADC reference.');
-        return Math.round(Math.min(v/reference,1)*1023);
+        const counts=Math.round(Math.min(v/reference,1)*1023);
+        network.adc[pin]=counts;
+        return counts;
       }
       return Math.round(Math.min(v/3.1,1)*(raw?4095:3100));
     },

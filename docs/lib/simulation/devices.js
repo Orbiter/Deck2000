@@ -20,6 +20,8 @@ function DeckDeviceInput(value) {
     if (['world','dc','io'].includes(key) && value[key] && typeof value[key]==='object') return key;
   }
   if (keys.length!==2 || !Object.hasOwn(value,'id') || typeof value.id!=='string') return;
+  const operating=DeckOperatingInput(value);
+  if (operating) return operating;
   if (value.motion===true) return 'motion';
   if (Array.isArray(value.gyro) && value.gyro.length===3 &&
       value.gyro.every(n=>Number.isFinite(n) && Math.abs(n)<=250)) return 'gyro';
@@ -30,7 +32,8 @@ function DeckDeviceInput(value) {
 function DeckDeviceLibrary() {
   return [
     DeckClock,DeckDeviceSet,DeckDeviceInput,DeckSerialInput,DeckComponentDevices,
-    DeckPower,DeckTransient,DeckNetwork,DeckPulse,DeckDCInput,DeckDrivetrain,DeckHopper,DeckRoverContact,
+    DeckPower,DeckTransient,DeckNetwork,DeckOperatingInput,DeckTrackSplit,DeckSetTrack,
+    DeckPulse,DeckDCInput,DeckDrivetrain,DeckHopper,DeckRoverContact,
     DeckI2CBus,DeckDeviceBus,DeckBoardIO,DeckMPU6050,DeckInstruments,DeckInstrumentLabels,DeckMotionSensors,DeckSignalSensors,
     DeckTextDisplay,DeckOLED,DeckVisualDevices,DeckCommunication,DeckPeripheralInput
   ];
@@ -107,6 +110,8 @@ function DeckDeviceSet(clock) {
 // the mechanical step before taking readings.
 function DeckComponentDevices(spec,clock,network,meter) {
   const devices=DeckDeviceSet(clock);
+  for (const {id,kind} of spec.controls||[])
+    devices.onInput(kind,v=>network.operate(id,kind,v,clock.now),id);
   const pulses=spec.servos.map((s,i)=>DeckPulse(s,(width,us)=>pose.receive(i,width,us)));
   const dc=spec.dc?DeckDrivetrain(spec,clock,network,meter):null;
   const pose=spec.servos.length || spec.mechanism?DeckServoSystem(spec,pulses.map(p=>p.state),500,dc,meter):null;

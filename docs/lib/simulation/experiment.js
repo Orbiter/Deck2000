@@ -21,6 +21,14 @@ const DeckExperiment=(()=>{
     const keys=Object.keys(a);
     return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k) && same(a[k],b[k]));
   }
+  // Keep the labels in the original recording for inspection. Only the
+  // display label on an instance can change without altering its inputs.
+  function sameCircuit(a,b) {
+    if (a===b) return true;
+    if (!Array.isArray(a?.instances) || !Array.isArray(b?.instances)) return false;
+    const inputs=circuit=>({...circuit,instances:circuit.instances.map(({label,...part})=>part)});
+    return same(inputs(a),inputs(b));
+  }
   function firmware(plan) {
     const program=plan.program || DeckSimulation.program(plan.mode,plan.routing);
     if (!program) return null;
@@ -42,7 +50,7 @@ const DeckExperiment=(()=>{
   function identity(saved,current) {
     if (saved.behaviorVersion!==behaviorVersion || current.behaviorVersion!==behaviorVersion)
       return 'Simulation version changed.';
-    if (saved.state!==current.state || !same(saved.circuit,current.circuit)) return 'Circuit or switch state changed.';
+    if (saved.state!==current.state || !sameCircuit(saved.circuit,current.circuit)) return 'Circuit or switch state changed.';
     if (saved.mode!==current.mode || saved.controller!==current.controller) return 'Controller or simulation mode changed.';
     if (!same(saved.program,current.program)) return 'Controller program changed.';
     return '';
@@ -50,7 +58,7 @@ const DeckExperiment=(()=>{
   function difference(saved,current) {
     const problem=identity(saved,current);
     if (problem) return problem;
-    if (!same({...saved,options:replayOptions(saved.options,current.options)},current))
+    if (!same({...saved,circuit:current.circuit,options:replayOptions(saved.options,current.options)},current))
       return 'Simulation settings changed.';
     return '';
   }
@@ -176,12 +184,23 @@ const DeckExperiment=(()=>{
           run.now>(robot?16200:o.leg?15400:15000))
         throw Error('Invalid DUO recording.');
     }
+    // Resolve only recordings that contain live controls. A switch ID on
+    // its own cannot tell a GPIO input from a switched motor supply.
+    let controls;
+    function accepts(value,kind) {
+      if (!controls) {
+        const p=DeckSimulation.plan(snapshot.circuit,DeckCircuitCatalog,snapshot.state,snapshot.fault,snapshot.options);
+        controls=!p.problem && p.mode===snapshot.mode?p.routing.controls||[]:[];
+      }
+      return controls.some(c=>c.id===value.id && c.kind===kind);
+    }
     let last = 0;
     for (const action of run.actions) {
       const ms = snapshot.mode==='motion'?action:action?.ms;
       const value=action?.value;
       const kind=DeckDeviceInput(value);
       const valid=snapshot.mode==='motion' ||
+        (kind==='wiperPercent' || kind==='closed') && accepts(value,kind) ||
         sketch && kind==='serial' ||
         components && kind==='io' && DeckPeripheralInput(value.io,inputs) ||
         snapshot.options?.dcVersion===1 && kind==='dc' &&
@@ -257,5 +276,5 @@ const DeckExperiment=(()=>{
     }
     return {start,observe,close:pool.close};
   }
-  return Object.freeze({capture,finish,validate,same,matches,compatible,restore,rebuild,variant,prepare,workers});
+  return Object.freeze({capture,finish,validate,same,sameCircuit,matches,compatible,restore,rebuild,variant,prepare,workers});
 })();

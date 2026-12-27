@@ -7,7 +7,8 @@ const specs=require('./pinouts.cjs');
 const {definitions}=require('./circuit_components.cjs');
 const basics=new Set(['usb','power','meter','fuse','led','resistor','capacitor','polarized-capacitor','junction','pack','protected-3s','rain_plate','antenna','tc4420']);
 const range=(n,first=1)=>Array.from({length:n},(_,i)=>String(i+first));
-const pitch=20;
+const {unitsPerMm}=require('../docs/lib/board-geometry.js');
+const pitch=2.54*unitsPerMm;
 const round=n=>Math.round(n*1e4)/1e4;
 const modules={
   display_hdmi_9inch_pcb800168:'lcd',display_hdmi_9inch_pcb800168_compact:'lcd',
@@ -66,19 +67,19 @@ function basic(art,id) {
     pin('anode',10,30);pin('cathode',30,30);
     return {d,crop:[0,0,40,38],posts:keys};
   }
-  if (id==='resistor' || id==='fuse') {
+  if (id==='resistor') {
+    const resistor=require('../docs/lib/axial-resistor.js');
+    d.add(resistor.generate({}).visual.svg);
+    for (const no of keys) pin(no,...resistor.pins[no]);
+    return {d,crop:[0,0,100,18],posts:keys};
+  }
+  if (id==='fuse') {
     line(10,9,90,9,'#667178',5);line(10,8,90,8,'#dbe1e6',2);
-    const fuse=id==='fuse';
-    box(25,2,50,14,fuse?'#add3df':'#efd295',6,'#685844');
-    if (fuse) {
-      for (const x of [25,64]) box(x,0,11,18,'#8e9ba8',2,'#44515c');
-      line(37,9,64,9,'#bb8037',2);
-    } else {
-      box(26,0,10,18,'#efcd89',3,'#85673f');box(64,0,10,18,'#efcd89',3,'#85673f');
-      line(36,5,64,5,'#fff5',2);
-    }
+    box(25,2,50,14,'#add3df',6,'#685844');
+    for (const x of [25,64]) box(x,0,11,18,'#8e9ba8',2,'#44515c');
+    line(37,9,64,9,'#bb8037',2);
     pin('1',10,9);pin('2',90,9);
-    return {d,crop:[0,0,100,18],posts:fuse?[]:keys};
+    return {d,crop:[0,0,100,18],posts:[]};
   }
   if (id==='capacitor' || id==='polarized-capacitor') {
     dot(20,20,19,id==='capacitor'?'#d5812e':'#222f42','#1f272c');
@@ -128,7 +129,7 @@ function basic(art,id) {
 function build(art,boardFor,entries) {
   const parts={};
   for (const [id,def] of Object.entries(definitions)) {
-    if (def.evidence==='mb102') continue;
+    if (def.breadboard) continue;
     const key=id.replace(/^(electronics|display)_/,'');
     const spec=specs[id], name=entries[id]?.short||key;
     const accessory=accessories[id] || (id.startsWith('fan_')?'fan':key.startsWith('18650_battery_shield_')?'battery':null);
@@ -158,6 +159,14 @@ function build(art,boardFor,entries) {
       }
       raw.T1=[122,140];raw.T2=[158,140];
       for (let n=0;n<16;n++) for (const [i,k] of ['P','V','G'].entries()) raw['CH'+n+'.'+k]=[27+n*15,271+i*16];
+    }
+    if (key==='potentiometer') {
+      const pot=require('../docs/lib/potentiometer.js');
+      d=art.drawing(name);
+      d.add(pot.generate({resistanceOhm:def.parameters.resistanceOhm.default,
+        wiperPercent:def.parameters.wiperPercent.default}).visual.svg);
+      Object.assign(raw,pot.pins);
+      crop=[0,0,80,96];posts=range(3);
     }
     if (key==='ams1117') {
       // Right-angle header. From above the upright module presents its

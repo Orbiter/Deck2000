@@ -113,7 +113,7 @@ for (const {id,wiring} of devices) {
       assert.equal(first.left.name,h.name,key);
       const powerAccessory=/^electronics_(18650_|3s_|lm2596|mt3608|d24v50f5|tp4056|usb_a_2_wire|usb_c_pd_trigger_dip)/.test(id);
       if(!powerAccessory && !id.startsWith('electronics_header_')) {
-        const pins=[h.a,h.b,h.c,h.d,h.sda,h.scl,h.tx,h.rx,'GPIO10 · pin 19','GPIO11 · pin 23','host','camera','display','hdmi'];
+        const pins=[h.a,h.b,h.c,h.d,h.analog,h.sda,h.scl,h.tx,h.rx,'GPIO10 · pin 19','GPIO11 · pin 23','host','camera','display','hdmi'].filter(Boolean);
         assert.ok(first.paths.some(w=>pins.some(pin=>first.left.pins[pin]===w.from)),key+' needs a controller signal on the preview');
       }
       if(powerAccessory) assert.ok(published.every(p=>p.left===first.left),key+' controller missing from accessory');

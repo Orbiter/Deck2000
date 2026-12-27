@@ -8,7 +8,7 @@ const {checkInputs,compile} = require('./simulation/build_nano.cjs');
 const image = checkInputs();
 const context = vm.createContext({structuredClone,TextEncoder,TextDecoder,crypto:require('node:crypto').webcrypto});
 const modules=require('../docs/lib/simulation/modules.js');
-for (const name of ['lib/workspace/files','lib/circuit','lib/capabilities','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement','circuits/electronics_hc_sr501',
+for (const name of ['lib/workspace/files','lib/circuit','lib/capabilities','lib/board-geometry','lib/circuit-connections','lib/axial-resistor','lib/potentiometer','lib/component-generators','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement','circuits/electronics_hc_sr501',
   'circuits/electronics_mb102_breadboard','circuits/display_max7219_8x8',
   'circuits/robots','circuits/electronics_mpu6050_gy521_compact',
   ...modules.engine]) {
@@ -204,6 +204,28 @@ assert.match(plan(bypass).problem,/short/);
 bypass.circuit.requirements=[]; // Also check a handmade circuit without guide checks.
 assert.throws(()=>start(bypass),/series resistor/);
 
+// Reuse the passive simulation capability with a different physical
+// profile. No default contact names or implicit rail continuity carry over.
+{
+  const {define}=require('./breadboards.cjs');
+  const grid=define({columns:9,banks:['KLM','NOP'],leads:['L2','K8']});
+  const catalog={...lib,definitions:{...lib.definitions,[B.board]:grid}};
+  const data=B.create(catalog);
+  for (const [a,b] of [['K2','K5'],['M5','M8']]) {
+    const id=B.add(data,catalog,'resistor');
+    data.circuit.instances.find(p=>p.id===id).parameters={resistanceOhm:1000};
+    B.connect(data,catalog,['breadboard',a],[id,'1']);
+    B.connect(data,catalog,['breadboard',b],[id,'2']);
+  }
+  const custom=S.plan(data.circuit,catalog,'run');
+  assert.ok(!custom.problem,custom.problem);
+  assert.equal(custom.options.drive,'breadboard/L2');
+  assert.equal(custom.options.ground,'breadboard/K8');
+  const bench=network(custom.routing,programs[custom.mode],avr);
+  bench.advance(10);
+  assert.equal(bench.snapshot().voltage[custom.index.get('breadboard/L5')],2.5);
+  assert.equal(bench.snapshot().voltage[custom.index.get('breadboard/N5')],undefined);
+}
 const passive=B.create(lib);
 const clip=n=>['breadboard',n];
 function branch(a,b) {
@@ -597,19 +619,10 @@ if (process.argv.includes('--native')) {
 }
 async function sourceTest() {
   const id='design-'+'c'.repeat(32);
-  const files=new Map();
-  const fail=code=>{throw Object.assign(Error(code),{code});};
-  const vfs={mkdir:async()=>{},ls:async()=>[...files.keys()].map(path=>path.slice(1)),fileSystem:{
-    async readFile(path) {return files.get(path)||fail('ENOENT');},
-    async write(path,text,options) {
-      const current=files.get(path);
-      if (current && options.exclusive) fail('EEXIST');
-      if (options.expectedFile && options.expectedFile.mtime!==current?.mtime) fail('ESTALE');
-      const mtime=(current?.mtime||0)+1;
-      files.set(path,{mtime,bytes:new TextEncoder().encode(text)});
-      return {mtime};
-    }
-  }};
+  const {database}=require('./check_infrastructure.cjs');
+  Object.assign(context,{EventTarget,Uint8Array,Blob,IDBKeyRange:{bound:(lower,upper)=>({lower,upper})}});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../docs/lib/workspace/vfs.js'),'utf8'),context);
+  const vfs=new context.VirtualFileSystem(database());
   const one=sources.open(vfs,id,plan(board())), two=sources.open(vfs,id,plan(board()));
   assert.equal(await one.read(),'');
   const first=await one.copy();
@@ -622,7 +635,7 @@ async function sourceTest() {
   const incompatible=sources.open(vfs,id,walk);
   await assert.rejects(incompatible.read(),/does not match/);
   await assert.rejects(one.assign('/test.py'),/ino/);
-  files.delete(second);
+  await vfs.fileSystem.rm(second);
   await assert.rejects(one.source(second),/missing/);
   await one.assign('');
   assert.equal(await two.read(),'');

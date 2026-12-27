@@ -2,10 +2,8 @@
 // Run the production blob and clock. The test owns interval ticks so that
 // time only advances on a command or an explicit simulated display refresh.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,S,P,B,D,T,worker,load,E,src,plan,nano,pico}=require('./check_components.cjs');
-load('lib/laboratory');
-const lab=vm.runInContext('DeckLab',context);
-const filter=lab.transient(B,D,P,'nano-rc');
+const {context,templates,S,P,B,D,T,worker,load,E,src,plan,nano,pico}=require('./check_components.cjs');
+const filter=templates.laboratory('nano-rc');
 const bench=plan(filter.circuit,filter.layout.simulation);
 const compile=(p,source)=>src.build(p.mode,'/bench.ino',source);
 async function debug(p,program) {

@@ -73,30 +73,164 @@ a new file, even if you keep its name.
   a published wiring or robot circuit, or a saved circuit. Search the
   library or select **Breadboard parts** to see components with insertion
   positions. Adding a part seats it in free sockets when it fits. Drag it or
-  enter its first socket in **Parts**. **Show clips** reveals the two banks of
-  vertical five-hole strips. Select two contacts on the drawing or by name in
-  **Connections**. Selecting a mounted pin uses a free socket on its clip.
-  Drag either breadboard end of a wire to a free hole in **My Circuits**,
-  the simulation workbench or Code Studio. Press **Esc** to cancel. A move
+  enter its first socket in **Parts**. **Clips** reveals the two banks of
+  vertical five-hole strips. Choose **Wire** and tap two contacts, or choose
+  them by name in **Wires**. A mounted pin uses a free socket on its clip.
+  **Current state only** allows reusing a hole occupied exclusively in other
+  states. **All states** requires a hole available in every state.
+  In **Select**, drag either end of a wire to a free hole or component terminal
+  in **My Circuits**, the simulation workbench or Code Studio. Press **Esc** to cancel. A move
   resets the run and leaves the controller program unchanged. If you change
   GPIOs, update the pin number in your sketch too.
   Jumpers stay put when you move or lift a component. External equipment
   connects by leads or cables. Select a wire to change its color, remove it
-  or route it through a spare clip. **Checks** lists nets and warnings.
-  **Simulate** runs breadboard tests and programs on [13 controller profiles](CIRCUITS.md#catalog-coverage).
+  or route it through a spare clip. **Inspect** lists nets and warnings.
+  Choose **Run** or **Step** above the breadboard. Choose **Lab** for
+  instruments and **Controls** for test settings. The clock shows simulated time. If the status is
+  **Blocked**, press **Inspect circuit** to trace the problem. The editor
+  runs breadboard tests and programs on [13 controller profiles](CIRCUITS.md#catalog-coverage).
   Try **Blink an LED** and move the LED away from the resistor's strip, then
   undo the move. Placement assumes suitable headers and approximate outlines.
   The editor cannot establish mechanical fit or electrical safety.
 
-Changes save automatically in the [local file workspace](#local-file-workspace)
+The workspace and Code Studio share one breadboard toolbar. Click a button or press its
+key with the board focused. Switching panels keeps the current tool.
+
+Choose **+ Add electronics** in My Circuits, Simulation or Code Studio's
+open bench. **Parts** lists the Electronics catalog and supporting parts.
+Filter by **Breadboard parts** for insertable pins or **Configurable** for
+components with [editable values](#configuring-components). Select an entry
+under **On the canvas** to locate it and edit its label, values and placement.
+**Apply** commits those changes together. A rejected placement leaves the
+previous part intact.
+
+To move a mounted part to another board, choose the board and enter the
+first socket. **Turn 180°** rotates a mounted part. **Lift** unplugs it
+when its header allows it. Off the board, **Rotate 90°** changes orientation.
+Jumpers stay in their sockets. **Arrange** reorganizes the layout.
+
+| Tool | Key | On the board |
+| --- | --- | --- |
+| **Select** (default) | **V** | Tap a part, wire or contact to inspect it. Drag a part or plug to move it. Double-tap a configurable part or select it and press **Enter** to edit values. |
+| **Wire** | **W** | Choose two contacts. You can also pick either one by name in **Wires**. |
+| **Probe** | **P** | Tap a contact or wire to trace the signal and inspect the simulated reading when available. |
+| **Pan** | **H** | Drag anywhere, including over a part or plug, without changing the circuit. |
+
+Press **Esc** to cancel a drag or pending connection. **Delete** removes a
+selected wire or asks before removing a part. Arrow keys move a selected
+part in Select and otherwise pan. Scroll, pinch or use **+** and **−** to
+zoom. **Home** or **Fit** shows the whole circuit. **Clips** reveals shared
+metal strips. With the board focused, **Space** runs or pauses the simulation.
+
+To rewire by name, open **Wires**.
+Select a wire, choose **A** or **B**, pick the destination component and
+contact, then press **Move end**. A dashed ring marks the chosen end.
+If several leads meet at a terminal, tap it in **Select** and choose
+the lead before dragging. **Done** returns to the new connection controls.
+
+For example, to move the Nano's servo signal from D9 to D8, move the plug
+from **I5** to **I6** and change the pin number in the sketch. Choose an
+exposed hole beside an inserted pin. **Route via breadboard** splits a
+lead into two jumpers on a spare strip. One **Undo** restores the original
+lead. Whole cables, inserted pins, switch closures and confirmed rail spans
+have no draggable ends.
+
+In **Select**, tap a contact or open **Inspect** and choose the component
+and contact by name. **Locate** centers the drawing on an illustrated contact.
+**Physical net** lists every connected pin and socket, including free holes
+on the same clip. The wire list shows which leads meet there and which
+operating states use them. **Probe** follows the simulated signal. A temporary
+open circuit can change this signal without changing the physical net.
+
+If a run is blocked, press **Inspect circuit**. Choose an affected contact,
+follow its net to the misplaced plug, select the lead and use **Move end**.
+You can also open **Edit part** to correct component settings. Check the
+updated diagnostics, then run again. **Other states** groups findings for
+other operating states. Selecting a contact there switches to that state
+when the project includes it.
+
+Hover over a socket, pin or wire to trace its connections. On the Nano V3
+and SG90 example, `breadboard/I5 (controller/12 · D9)` means the jumper
+shares a clip with the Nano's D9 pin in H5. J5 on that clip has no plug.
+Hovering highlights the whole connection while preserving signal colors.
+With a simulated frame available, the hint also shows the reading. **Floating**
+and **Unknown** are distinct from 0 V.
+
+My Circuits, Simulation and Code Studio share one simulation bar. **Run**
+changes to **Pause** and **Resume**. Use **Step** to advance once, **Stop**
+to finish the run and **Replay** to repeat its inputs when available.
+**Reset** clears the current run. Switching panels, hiding the Studio
+bench, recoloring wires, renaming parts and moving them without changing
+connections all preserve simulated time. Leaving the browser tab pauses
+an active run.
+
+For a potentiometer or a grounded GPIO switch, **Run** or **Step** enables
+the controls below the clock. In **Select**, drag the center of the dial
+or click the switch between its terminals. You can also use the slider
+or switch button in the simulation bar. Choose a component by ID if there
+are several. While paused you can change the input, then step through the
+program. **Design** restores that input's starting value. These actions
+belong to the run and replay with it. They leave the saved design and undo
+history alone. Switches that control motor power still use circuit states.
+
+A wiring, design value, circuit state or simulation settings change
+stops the old run and clears its readings. Undo and redo follow the same
+rule. After a repair the controls become available automatically. Press
+**Run** to start again from time zero.
+
+Choose **Program** in the view bar to [edit and run a draft](#edit-and-run-a-controller-program)
+beside the breadboard. All three editors run the open text. Editing stops
+its run. Closing the personal editor returns to the saved assignment or
+example. The workspace checks for file changes on notifications and when
+the window regains focus. A changed assignment invalidates a run of the
+saved file. An open draft stays available for recovery.
+
+Design changes save automatically in the [local file workspace](#local-file-workspace)
 under `/user_models/` and `/user_circuits/`. These files stay in the
 current browser profile and storage origin. A bookmark opens a design only
-where its file exists. If another tab changes the file, use **Save a copy**
-to preserve your version. Back up these folders before clearing browser data.
-The JSON download buttons export the model or circuit definition. To retain
-the canvas layout and original template information, back up the workspace files.
+where its file exists. Back up these folders before clearing browser data.
 
-The gallery, circuit editor and workbench templates live in `tools/workspace/`.
+### Recovering a design
+
+If another tab changes or removes a design, the editor stops saving to that
+file. Keep the tab open until you have recovered your edits. The recovery
+panel in My Models, My Circuits, the workbench and Code Studio offers these
+options.
+
+- **Save a copy** opens your version under a new name. A circuit copy
+  includes the wiring, layout and simulation settings. Program assignments,
+  source files, recordings and measurements stay with the original project.
+- **Download JSON** in the recovery panel saves the complete personal design
+  file, including the layout and template reference. Use this if browser
+  storage is full. The ordinary export buttons save just the model or circuit.
+- **Reload saved** checks that the saved file can be opened and asks before
+  discarding unsaved edits. If a file is missing or damaged, keep your version
+  with a copy or download.
+- **Retry save** is available for a storage failure. It checks the original
+  file revision again. It cannot force a write over someone else's edits.
+
+Code Studio displays a circuit edit only after saving it. If the save fails,
+a recovery copy or download includes the pending change. Reloading a circuit
+leaves open program tabs and source drafts alone. Unresolved design edits
+live in memory and can be lost when closing or reloading the page.
+
+### Undo and redo
+
+Hover over **Undo** or **Redo** to see the action it will reverse or repeat.
+With the model or breadboard focused, press **Ctrl+Z** to undo and
+**Ctrl+Shift+Z** or **Ctrl+Y** to redo. On a Mac, use **Cmd** in place of
+**Ctrl**. Text fields and program editors have their own undo history.
+
+An edit such as duplicating an assembly with its joints or moving a wire
+takes one step. Model edits restore the selection and pivot. Circuit edits
+keep the current operating state and recheck all states. Changing a selection
+or switching states preserves redo. Making another edit after undo clears it.
+
+History stays in memory for the current editing session. Model drafts keep up
+to 100 edits. All circuit entry points keep up to 80.
+Reopening a saved design after a reload starts a fresh history.
+
+The gallery and shared circuit workspace templates live in `tools/workspace/`.
 Regenerate the pages with `python3 tools/generate_pages.py`. Keep personal
 files out of the public catalogs and sitemap. Run `node tools/check_designs.cjs`
 for catalog, clone and connectivity checks. Add `--browser` with Chrome
@@ -115,6 +249,9 @@ Connection-only tests have no program to run.
   **Guide sketch** when the published Arduino example is supported. Otherwise
   **Simulation example** uses the simulated controller API and the circuit's
   pin assignments. Raspberry Pi computers use a virtual MicroPython board.
+- Use **+ Add electronics** to extend the example directly. Choose **Wire**
+  to connect the new parts. Update the sketch for any new pin assignments.
+  You can run the modified circuit before saving a personal copy.
 - **Run** builds the current text. Use **Controls** to change inputs,
   **Serial** to inspect output and **Signals** or **Lab** to take readings.
   Press **Ctrl+Enter** (**⌘+Enter** on Mac) in the editor to run or pause.
@@ -129,12 +266,46 @@ Run `node tools/check_workbench.cjs --full` to start each programmable
 guide state with the selected example. Use `--browser` to exercise the
 offline editor, serial output and save flow in Chrome.
 
+### Watch a circuit and its mechanism together
+
+Open a saved circuit or temporary wiring example and choose **Lab**.
+In Code Studio, select a personal circuit, choose **Show bench**, then
+**Instruments → Lab**. The instruments use the current run and program.
+
+1. Choose **Oscilloscope**. Click probe **A**, then a contact on the board,
+   or choose a contact from the list. Repeat for **B**. The board highlights
+   the selected contacts in the probe colors. Use **Expand** for a larger plot.
+2. With a linked model, choose **Split** to edit the wiring next to the
+   moving assembly. **Breadboard** and **3D model** give either view more
+   room. Select a bound motor in one view to identify it in the other.
+   **Mechanics** and **World** appear when the circuit supports them.
+3. **Run**, then **Pause**. Use the timeline arrows or slider to compare the
+   scope, joint angles and board at a captured instant. **Latest** returns
+   to the paused frame so you can **Step** or **Resume**. Reviewing frames
+   leaves the circuit, source and recording unchanged.
+
+For a ready-made example, start with **Pan and tilt** below. Try **DUO
+biped** to inspect the robot before and after the stand releases.
+
 ### Try the simulation workbench
 
-Open the [Simulation workbench](docs/simulation.html) from either **My Designs**
-gallery. Use **Workbench** on a saved circuit or in its editor to start with
-that design. On a personal model, **Workbench** finds circuits linked to the
-model and offers to create one if needed. A project runs only when you start it.
+Select **Circuit examples** in either **My Designs** gallery to open the
+[circuit workspace](docs/simulation.html). To resume a project, choose
+**Open circuit** in [My Circuits](docs/user_circuits.html). From a personal
+model, **Simulate** finds linked circuits and **New circuit** starts another
+one. Press **Run** or **Step** when ready.
+
+| View | What you can do |
+| --- | --- |
+| **Design** | Work on the breadboard. Choose **Inspect**, **Parts**, **Wires** or **Controls** in the side panel. |
+| **Program** | Open or resume a controller sketch. Choose **Close** in a saved project to see its source files and assignments. |
+| **Lab** | Attach an oscilloscope, meter or logger to the current circuit. |
+| **Robot** | See the mechanism or environment alongside the circuit when supported. |
+| **Analysis** | Inspect signal plots, then use the lower tabs for tools such as **Power**, **Calibration** or **Runs**. |
+
+The available views depend on your project. Switching views keeps the
+same circuit, program, undo history and clock. A wiring change ends the
+current run. Press **Run** again to test it.
 
 1. Choose **Pan and tilt** to create a personal copy. Use **Split** to see
    the mechanical model and the wiring together. Drag to rotate the model
@@ -148,21 +319,21 @@ model and offers to create one if needed. A project runs only when you start it.
    200 recent frames. **Latest** returns to the live instant. **Step** advances
    the paused run. **Stop** finishes it. Use **Replay** to repeat the inputs
    or **Runs → Save run** to keep a recording across visits.
-4. Under **Program**, copy the example to the workspace or select a compatible
-   saved file. Stop the worker, choose **Edit saved file**, make a change and
-   use **Verify and save**. The next run uses the saved source. A failed
-   verification leaves the draft open and the file intact. Cancel discards
-   the draft. Saving a shared source affects all circuits assigned to it.
+4. Choose **Program** in the view bar, edit the code and select
+   **Run** or **Debug**. Use **Verify and save** to update an assigned file,
+   or **Save and assign** to keep an example as a private source file.
+   **Close** returns to the file selector. Reopen the program to continue editing.
 5. Try [**Rover push** or **Rolling obstacle**](#try-a-collision) to see
    motion change the load or sensor readings while the program runs.
    Try **Motion detector** for serial messages or **DUO biped** for the
    complete robot. Available instruments depend on the circuit. **Layout**
    remembers which panes to show in this browser.
 
-The workbench shares the [experiment and simulation limits](CIRCUITS.md#simulation-experiments)
-of the editor. Use **Edit circuit** to change wiring. Workbench undo and redo
-cover simulation settings and optimized part values for this visit. They do not undo source
-file edits or changes made in other editors.
+Review the [experiment and simulation limits](CIRCUITS.md#simulation-experiments).
+Use **Wires** for connections and **Parts** to add or edit
+components. **Inspect → Edit part** opens the selected component's form.
+Workbench [undo and redo](#undo-and-redo) cover
+wiring, part edits and simulation settings for this visit.
 
 ### Validate the DUO digital twin
 
@@ -215,9 +386,8 @@ specimens or published limits to replace assumed ranges. See
 ### Optimize an engineering design
 
 Open the [workbench](docs/simulation.html) and choose **Voltage divider**.
-Press **Step**, then **Stop** and open **Optimize**. My Circuits also
-offers **Engineering optimization** under **Simulate** when the circuit
-has a supported design variable.
+Press **Step**, then **Stop**. Choose **Analysis → Optimize**. This option
+is available when the circuit has a supported design variable.
 
 1. Keep the first resistor as the variable. Use **Low** 500 Ω, **High**
    1500 Ω and **Step** 100 Ω. Choose the end voltage at breadboard A5,
@@ -383,9 +553,9 @@ file and manual workflows still work offline. See the
 ### Try the breadboard simulator
 
 Open [My Designs → Circuits](docs/user_circuits.html). In **Try a simulation…**
-choose **Blink an LED**, then **Create copy**. Open **Simulate** and **Run**.
+choose **Blink an LED**, then **Create copy**. Open **Controls** and **Run**.
 The Nano drives D9 high and low once a second. Watch the LED on the canvas
-and click C5 to measure its voltage. Select the resistor in **Parts** and
+and use **Probe** on C5 to measure its voltage. Select the resistor in **Parts** and
 change its value from 1,000 to 2,000 Ω. Run again and compare the estimated
 current. Breaking the D9 lead in the test leaves the saved wiring intact.
 
@@ -394,10 +564,10 @@ MAX7219 setup sequence in slow motion. Both versions use the controller's
 data, clock and load signals. Check the broken clock option and run again.
 
 To try your own circuit, start with **Add a circuit** and a blank breadboard.
-Switch to **Simulate** and run. The virtual test lead starts on A1 with
-the return on A6. Click E1, then F1. Only E1 shares the driven clip.
+Switch to **Controls** and run. The virtual test lead starts on A1 with
+the return on A6. Probe E1, then F1. Only E1 shares the driven clip.
 Change the lead to **Low** or **Release** to see a grounded or floating input.
-Choose other holes in the two selectors to move the leads. Use **Connections**
+Choose other holes in the two selectors to move the leads. Use **Wires**
 to wire the board. In **Parts**, choose **Supporting parts** to add LEDs,
 resistors and capacitors. Set each resistance and capacitance before running. A DC source with an
 explicit voltage replaces the virtual leads.
@@ -412,8 +582,8 @@ matching revision or save a new run. No simulation starts automatically.
 ### Plot a simulation reading
 
 1. In [My Designs → Circuits](docs/user_circuits.html), make a copy of
-   **Pan and tilt · two SG90s**. Open **Simulate** and press **Run**.
-2. Expand **Observation channels**. Under **Servos**, choose **pan · shaft
+   **Pan and tilt · two SG90s**. Choose **Analysis** and press **Run**.
+2. In **Observation channels**, under **Servos**, choose **pan · shaft
    angle**. Watch the current angle, time interval, minimum and maximum.
    Stop and switch to **pan · load current** under **Power** to examine
    the same interval. Code Studio has the same panel for a simulated draft.
@@ -494,13 +664,13 @@ run to establish hardware safety.
 ### Try complete robot simulation
 
 1. In [My Designs → Circuits](docs/user_circuits.html), choose **Try a
-   simulation… → DUO virtual bench** and **Create copy**. In **Simulate**,
+   simulation… → DUO virtual bench** and **Create copy**. In **Controls**,
    enable **Complete robot simulation** and press **Run**.
 2. Leave **Springs** and **Live IMU feedback** selected. The robot starts
    on a stand and is released at 1.25 s. Watch the two foot forces and body
    roll when a 0.18 N push acts at 2.30 s. Compare the body angle with the
    mounted sensor reading. Select **L Roll** or **R Roll** in the trace.
-3. Use **Wiring** to see the six live inputs, then **Show robot** to return.
+3. Choose **Split** to see all six live inputs beside the moving robot.
    **Push left** and **Push right** add a short disturbance. Use **Pause**
    and **Step 10 ms** to inspect the response.
 4. After the run, use **Download robot trace** to keep a time-aligned JSON
@@ -519,7 +689,7 @@ hardware calibration. The examples describe virtual experiments only.
 ### Try the mobile robots
 
 Open [My Designs → Circuits](docs/user_circuits.html), select a robot in
-**Try a simulation…**, choose **Create copy** and open **Simulate**.
+**Try a simulation…**, choose **Create copy** and open **Controls**.
 All six [robot circuits](CIRCUITS.md#mobile-robot-simulation) can now run.
 Use **Save run** to repeat an experiment. Stop before changing **Robot
 settings**. Changes belong to the personal circuit.
@@ -539,7 +709,7 @@ a physical build or establish safe operating limits.
 ### Calibrate and optimize a simulation
 
 Open a copy in [My Designs → Circuits](docs/user_circuits.html). In
-**Simulate**, open **Calibration & optimization** below the run controls.
+**Analysis**, choose **Calibration**.
 The available settings and outputs depend on the circuit and mechanical mode.
 
 **Compare designs without measurements**
@@ -593,12 +763,12 @@ for the scoring rules and a synthetic regression example.
 
 ### Try mechanical simulation
 
-1. In a **DUO virtual bench** copy, open **Simulate** and enable
+1. In a **DUO virtual bench** copy, open **Controls** and enable
    **Mechanical simulation · one leg**. Choose the left or right leg and set gait
    scale to **50%**. The hip is fixed. Keep the IMU level and press **Run**.
 2. After calibration, watch **Target** and **Angle** for the three joints.
    Choose **Roll** in the trace and compare foot lift and floor force.
-   **Wiring** returns to the live circuit. **Show leg** restores the view.
+   Choose **Breadboard**, **3D model** or **Split** to follow the same run.
    In 3D you can drag, zoom and **Explode** the mechanism while it runs.
 3. Use **Save run** before changing a setting. Compare 25 g with 100 g of
    ankle load, then switch off **Floor** and repeat. Watch what happens
@@ -630,7 +800,7 @@ describes the data needed to check the estimates.
    The upper pulse changes from 1750 to 1500 µs. Save to use the edit
    in My Circuits.
 4. For your own design, add a supported controller and devices, then
-   connect their signals and supplies. **Simulate** uses the actual
+   connect their signals and supplies. The simulation uses the actual
    breadboard connections. The generated program follows rewiring.
    A saved program keeps the pins and addresses you wrote.
 5. In **Components & mechanical model**, choose a catalog or personal
@@ -660,8 +830,8 @@ describes the data needed to check the estimates.
 5. Stop and choose **Reset to fixed base** to remove the test. Changes
    support **Undo**. A saved run retains its test settings for replay.
 
-For a linked personal assembly, open **Simulate → Robot → Rigid body
-mechanics** in My Circuits. Fixed supports can also carry timed loads.
+For a linked personal assembly, open **Robot → Mechanics** in
+My Circuits. Fixed supports can also carry timed loads.
 Free flight starts without a floor. [Attach contact spheres](#try-a-collision)
 to test landings and impacts in a scene. DUO, active walking contacts and
 drivetrains retain their own support models. See the [solver and channel
@@ -670,12 +840,12 @@ reference](CIRCUITS.md#rigid-body-mechanics) for assumptions and units.
 ### Simulate a personal robot
 
 1. Open [My Designs → Models](docs/user_models.html). Save an assembly and
-   select **Simulate** on its card. For a first test, copy **Pan and tilt**
+   select **New circuit** on its card. For a first test, copy **Pan and tilt**
    or **DUO**. Choose the suggested wiring where available, select **My
    circuits** to copy existing wiring and a compatible assigned program,
    or start with an empty breadboard. This creates a separate project in
    [My Designs → Circuits](docs/user_circuits.html).
-2. In **Simulate**, expand **Robot**. Review the measured, estimated and
+2. In **Controls**, expand **Robot**. Review the measured, estimated and
    missing masses, neutral center of mass and inertia. Check **Assigned
    devices**. Match circuit motors and sensors to individual bodies. Selecting
    an occupied body swaps the assignments. Unassigned motors cannot drive a
@@ -832,7 +1002,7 @@ in addition to the model's measured and estimated masses.
 
 ### Component capabilities
 
-In **My Designs → Circuits → Components**, search for `.py`, `.ino`,
+In **My Designs → Circuits**, open a project. In **Parts**, search for `.py`, `.ino`,
 `servo joint` or `motor driver`. Select a component on the board to see
 its simulation model. A controller shows the program type and file extension.
 The available test depends on the active wiring. For example, the USB-C
@@ -917,10 +1087,346 @@ DUO uses the shared sensor models. After editing `sensors.js`, run
 The editor keeps older recordings in storage and requires a new run when
 the fingerprint changes.
 
+### Checking the circuit editors
+
+The [workspace requirements](CIRCUIT_WORKSPACE.md) record the entry points,
+shared layout and acceptance tests. The gallery and wiring links open the
+same [project interface](tools/workspace/simulation.html). Code Studio
+embeds the [shared board](tools/workspace/circuit-workspace.html), including
+its controls, part editor, inspector and wiring tools.
+
+Run `node tools/check_editors.cjs` after a change to the editor or its
+shared libraries. Both modes of `python3 tools/generate_pages.py` run this
+suite automatically. It covers the shared editing rules, drawing, history,
+storage, program and simulation checks.
+
+- Run `node tools/check_circuit_workspace.cjs` to exercise a Nano,
+  potentiometer and LED. The guide workflow turns the dial, builds the LED
+  circuit, edits the program, moves a lead and connects a scope before the
+  first save. It reopens the project to check the source, settings and wiring.
+  The suite also covers fault recovery and execution through each entry point. It checks every catalog entry,
+  placement on a second board, rotation, lifting, removal, undo and project
+  changes during a drag and a run, stale results and cleanup on page exit.
+  The inspector checks compare named and drawn contacts, trace a grounded
+  rail through repair and restart, switch to a fault in another state and
+  verify that a temporary open leaves the physical design unchanged.
+  The test advances the page's real worker while switching panels, editing
+  colors and labels and undoing changes. It also delivers a late frame after
+  a rewiring fault. It compares Nano PWM, scope traces and joint motion
+  across all three editors and reviews the DUO stand release using the Pico
+  program. It uses an isolated, in-memory file system.
+- Use `node tools/check_editor_parity.cjs` for a quick check of the same
+  circuit across the temporary guide, My Circuits, workbench and Code Studio.
+  The test uses the generated pages, local scripts and in-memory browser
+  substitutes. It does not measure layout or browser performance.
+- Add `--full` to `node tools/check_editors.cjs` to move and restore every
+  detachable lead end, create every programmable example and run the worker
+  for every programmable wiring state. Run `node tools/check_designs.cjs --full`
+  for the endpoint sweep without the firmware tests.
+- Add `--browser` with Chrome and `playwright-core` installed to exercise
+  the offline interfaces in a real browser. The two flags can be combined.
+
+For a bug shared across editors, add the reproducing action to the
+[cross-editor test](tools/check_editor_parity.cjs) and test the underlying
+rule in the relevant focused suite. Keep page-specific expectations, such
+as when to show a pending save, explicit.
+
+### Configuring components
+
+In **Parts** on any interactive board, choose **Configure…** on a resistor, capacitor,
+DC source or fixed regulator. Choose the units alongside each value. Changing
+from Ω to kΩ converts the number in the box. **Add to circuit** places the
+configured component as one undoable edit. **Add unfinished** keeps a missing
+nominal value unset for later. Select the part to change its values and use
+**Apply** to commit or **Reset** to discard pending edits. The circuit still
+needs to pass its simulation checks.
+
+For an **Axial resistor**, choose a preset or enter a resistance in Ω, kΩ
+or MΩ. Set the tolerance and power rating if known. Try **4.7 kΩ** and
+**±5%** to see yellow, violet, red and gold. Change to **±1%** to see
+yellow, violet, black, brown and brown. The preview labels each band and
+its meaning. The same drawing appears on the breadboard and in thumbnails.
+Changing the power rating leaves the bands and pin spacing unchanged.
+
+A dashed question mark means the tolerance is unknown or has no supported
+color. An explicit ±20% uses three bands when the value fits. If the
+resistance has no exact supported code, the editor keeps the entered value
+and omits the stripes. Check the [color code reference](https://www.vishay.com/docs/20143/colorcod.pdf)
+and the actual part's datasheet for its markings, rating and dimensions.
+
+For a **Linear Rotary Potentiometer**, search for **poti** in Electronics.
+Open its [overview](docs/electronics/linear-rotary-potentiometer.html) and
+choose **Configure & simulate** to try the Arduino Nano example. Change the
+resistance or move the slider, then choose **Apply** and run the sketch.
+With the default 10 kΩ track at 50%, the serial monitor should show about
+512. Turn the dial during the run. At 25% the wiper reads about 1.25 V
+and the next A0 sample is about 256. **Stop** and **Replay** repeat the
+changes at their original times. To change the starting position or
+resistance, select the rim and choose **Edit values**. This resets the
+simulation. Save the experiment to keep a personal copy.
+
+In **Parts**, search for the same part and choose **Configure…**
+to place it in your own circuit. The preview shows the resistances from
+the wiper (2) to either end (1 and 3). The 3D reference illustrates one
+possible package. Check your physical part's terminals and ratings separately.
+
+In the simulation workbench, select a component on the board or in the project
+tree and use **Inspect → Edit values**. Temporary wiring experiments stay
+temporary until saved. In Code Studio, open the bench and double-click a
+component in **Select** or choose it under **Parts**. Changing its values
+invalidates the previous simulation and uses the circuit's normal save
+and undo handling. Probing a pin and editing
+the program remain separate actions.
+
+In a model's component picker, open **Electronics** and use **Choose size…**
+on an axial fan. Choose a frame and a compatible depth. The preview and name
+identify the exact catalog item that **Add to model** will insert. **Add** on
+the original card still inserts that exact part immediately.
+
+### Component generators
+
+[DeckComponentGenerators](docs/lib/component-generators.js) resolves a component
+definition and its input values to an immutable variant. A placed instance
+keeps its own ID, position, connections and edit history. Two 4.7 kΩ resistors
+can share a variant and still be edited independently.
+
+- `catalog(libraries)` adapts the four object catalogs. The model picker loads
+  the registry on demand. A fixed entry takes no parameters and returns its
+  existing part, helper or model ID. Geometry, placement rules and mass records
+  stay in the original catalogs. Pass additional family definitions and
+  their builders as `catalog(libraries, families, implementations)` to
+  select among those assets without duplicating catalog entries.
+- `DeckBoard.generators(DeckCircuitCatalog)` adapts the electrical definitions.
+  Declare fields in [circuit_components.cjs](tools/circuit_components.cjs)
+  using the units and keys in the [circuit schema](tools/circuit.schema.json).
+  Leave unknown ratings unset. Use `showWhenEmpty` for blank editor inputs.
+  Add `presets` in base units to offer shortcuts alongside a numeric field.
+  The [axial resistor](docs/lib/axial-resistor.js) illustrates how a registered
+  generator returns a drawing and accessible description in `properties.visual`.
+  The configurator and canvas use the same generator. Keep artwork in trusted
+  code and store only the supplied parameters in the circuit.
+  Regenerate the site after changing these definitions.
+- `create(records, implementations)` builds a registry for a new family.
+  Each record has an `id` and an optional `reference` such as `helper`.
+  Omitting `generator` makes the record fixed. A `selection` generator maps
+  complete rows of `{parameters, component}` in `variants` to existing fixed
+  entries. Use `options(id, partial)` to offer only combinations in that table.
+  A `parametric` generator names an `implementation` registered by the host.
+  Saved designs supply only data. Give each generator a positive integer
+  `version` and increment it when the same inputs would produce a different result.
+
+For example, the circuit editor can resolve one resistor and place two copies.
+
+```js
+const registry = DeckBoard.generators(DeckCircuitCatalog);
+const part = registry.resolve('resistor', {
+  resistanceOhm: 4700, powerW: 0.25, tolerancePercent: 1
+});
+const first = session.addComponent(part.definition, part.parameters);
+const second = session.addComponent(part.definition, part.parameters);
+session.updateComponent(second, {parameters: {resistanceOhm: 1000}});
+```
+
+Use `describe` and `defaults` to inspect fields. Use `validate` to normalize
+inputs and `patch` to edit them. A null value clears an optional field.
+The variant identity includes the definition ID, generator version and
+normalized values in stable key order. It can be recomputed. Existing v1
+circuits continue to store the definition ID and supplied parameters.
+
+[DeckComponentConfigurator](docs/lib/component-configurator.js) renders the
+same fields inline with `mount` and in a modal with `open`. Provide a label,
+base unit, choices or bounds, optional default and any field hint in the
+definition. Use `nominal` for a value needed to finish a draft. In a selection
+table, put the broadest choice first. Subsequent choices are filtered by the
+earlier fields. A changed choice clears any incompatible dependent value.
+The host receives an immutable variant and the changed fields after validation.
+Keep display units and preview state out of design files.
+
+Run `node tools/check_generators.cjs` for examples of a fan selection table,
+a parametric plate, validation failures, saved circuits and simulation.
+Run `node tools/check_axial_resistor.cjs` to verify the generated markings,
+catalog resistors, board drawings and restored variants.
+Run `node tools/check_potentiometer.cjs` for live inputs, replay, the
+controller examples, loaded wipers, track tolerances and output conflicts.
+The potentiometer uses a
+bounded number field with `slider: true`. Set `sliderDigits` to limit the
+precision of pointer adjustments while allowing exact numeric entry.
+Run `node tools/check_configurator.cjs` for form round trips, conversions,
+typed inputs and model size selection.
+Run `node tools/check_designs.cjs` to verify the fixed catalog adapters.
+
+### Adding a circuit example
+
+Use [DeckCircuitTemplates](docs/lib/circuit-templates.js) for example names,
+grouping and construction. Published pairings come from the circuit catalog.
+Add a custom experiment there only when it needs extra parts or settings.
+Use a stable ID and select its base circuit from the catalog. Keep any
+workbench-specific scene in the starter so the general example stays reusable.
+
+[DeckCircuitCreation](docs/lib/circuit-creation.js) prepares personal copies,
+Code Studio projects and temporary wiring experiments. Keep source selection,
+controller checks and workspace writes here. A new editor can use the same
+functions without loading the My Circuits page.
+
+Run `node tools/check_templates.cjs` to check the inventory, independent
+copies, workbench starters and program assignments. Add `--full` to create
+and reopen every programmable example and supported guide sketch. Use
+`node tools/check_workbench.cjs --full` to exercise the guide simulations.
+
+### Editing circuit connections
+
+Model drafts and circuit sessions use [DeckEditHistory](docs/lib/edit-history.js).
+Supply a stable snapshot through `read` and make each complete user action one
+`change` on a private copy. Use `prepare` to validate and derive views, `save`
+to accept or reject a revision and `publish` to install it. Undo and redo use
+the same hooks. A rejected write leaves both stacks intact. Keep derived
+views, scene objects, workers and file handles out of snapshots.
+
+Edit the shared board and toolbar in [circuit-workspace.html](tools/workspace/circuit-workspace.html),
+the lab in [laboratory.html](tools/workspace/laboratory.html),
+the simulation controls in [circuit-transport.html](tools/workspace/circuit-transport.html),
+the history controls in [circuit-history.html](tools/workspace/circuit-history.html),
+the Parts panel in [circuit-parts.html](tools/workspace/circuit-parts.html)
+and the connection panel in [circuit-connections.html](tools/workspace/circuit-connections.html).
+In each page template, place `{{CIRCUIT_WORKSPACE}}` once. Place
+`{{TRANSPORT}}` once outside the switchable panels and supply the page's
+panels with `<template data-slot="…">` fragments. The generator's
+`withSimulator()` assembles these at build time so opening a local HTML
+file needs no template requests. Regenerate with `python3 tools/generate_pages.py`.
+
+Call [DeckCircuitWorkspace.mount](docs/lib/circuit-workspace.js) once for an
+interactive board. Use `workspace.open(data, options)` to create and attach
+one [DeckCircuitSession](docs/lib/circuit-session.js) per circuit. Code Studio
+uses `DeckCircuitWorkspace.prepare` and `workspace.attach` to share a circuit's
+history across operating states. Read the immutable design from
+`session.data`, the selected electrical state from
+`session.result` and the complete list of issues from `session.diagnostics`.
+Use `setOperatingState` to switch views without saving or changing history.
+The workspace owns the active tool and board selection. The simulation panel
+owns readings and frames. [DeckCircuitPerspectives](docs/lib/circuit-perspectives.js)
+binds the instruments, scene controls and timeline once for that panel.
+The host supplies the program source and save policy.
+
+Use [DeckBoardContacts](docs/lib/board-contacts.js) for presentation.
+`forResult(session.result)` describes the physical wiring. For probes use
+`forResult(plan.resolved)` so a simulated open circuit changes the displayed
+path. Keep the original contact key as the option value and in saved designs,
+recordings and exports. Derive wire colors from the current layout, since
+two layouts can share one resolved state.
+
+Use `workspace.draw()` for the first view of an attached circuit. After
+that, the workspace subscribes to accepted session changes and updates
+the canvas, inspector and simulator together. Detaching removes the
+subscription. Keep page-specific status and navigation in the host.
+`workspace.simulation(options)` creates the shared panel on first use.
+The program source and layout stay bound to the workspace. Changes to
+settings and requests to save a recording use the active circuit session.
+The workspace binds the history and view controls to its
+[DeckBoardCanvas](docs/lib/board-canvas.js). The canvas keeps the view
+across redraws and fits a newly opened session.
+The workspace binds [DeckCircuitTools](docs/lib/circuit-tools.js) to handle
+taps, keyboard shortcuts, pending wires and selection. Use `workspace.tools`
+for actions from other panels. [DeckCircuitParts](docs/lib/circuit-parts.js)
+owns the picker, selected component form and instance list. Use
+`workspace.parts.choosePart(id,true)` to open a part and center it on the board.
+[DeckCircuitWires](docs/lib/circuit-wires.js) owns the connection list and
+routing controls. The wire editor and canvas use
+`DeckPlacement.previewWire` and submit the same `moveWireEnd` session command.
+[DeckCircuitInspector](docs/lib/circuit-inspector.js) shares the named contact
+picker with the wire editor. Use `workspace.inspector.open(ref,true)` to
+select and locate a contact. The host reveals the panel in `showInspector(ref)`
+and can supply `selectState(state)` to coordinate state changes with its own
+navigation. The inspector reads physical details from `contacts.inspect(ref)`
+and accepts simulation snapshots only for the current resolved state.
+It shares the panel's worker and clock.
+Supply `onSelection`, `onProbe`, `showParts`, `showConnections` and
+`showSimulation` as needed to coordinate the host UI.
+Code Studio supplies `edit(command)` so edits, undo and redo all wait for
+the same save check. Drag previews and navigation stay out of history. A valid
+drop calls one session command. Register workspace listeners through
+`workspace.listen`. Pass `workspace.signal` to tools that manage their own
+listeners. Call `workspace.dispose()` when removing the board.
+Use `DeckBoardView.thumbnail` for static previews.
+
+[DeckSimulationSync](docs/lib/simulation/sync.js) coordinates the canvas
+and simulation panel. The panel plans from the session's resolved state.
+Use `panel.plan` for the active controller, including in Code Studio.
+Layout-only edits keep the same immutable electrical result. Repainting
+the SVG restores probes and overlays without restarting a worker.
+Instance labels can change without altering the inputs of a recording.
+Use `workspace.show()` after a lazy load or to resize a reopened bench.
+Keep the simulation attached when switching panels. Use
+`workspace.detach()` when dropping a target and
+`panel.programChanged()` for a new program. Keep asynchronous work scoped
+to its inputs. A file lookup and a run have separate lifetimes. Run
+`node tools/check_workbench.cjs` to test delayed builds and source reads,
+stopped workers, state changes, redraws and rejected saves.
+
+[DeckProgramWorkspace](docs/lib/simulation/program-workspace.js) selects
+the active source and manages the shared [program actions](tools/workspace/program-actions.html).
+[DeckProgramEditor](docs/lib/simulation/program-view.js) binds Code Studio's
+active tab and mounts the embedded editors on demand. Keep text undo
+separate from circuit edits. Use the [program session](docs/lib/simulation/program-session.js)
+for all builds and diagnostics. Run `node tools/check_programs.cjs` to check
+the complete guide, personal file, breakpoint and recovery workflows.
+
+Use the session commands for every edit, including `connect`, `moveWireEnd`,
+`routeWire`, `updateComponent` and `setSimulationSettings`. A component form
+or an optimization that also changes passive values takes one undo step.
+Each edit, undo and redo checks placement and resolves every state, including
+states hidden by a wiring guide. Invalid changes leave the last revision and
+both history stacks intact. Electrical warnings remain visible during repairs.
+
+Open one [design store session](docs/lib/design-store.js) per saved file
+and pass it as the persistence adapter to `DeckCircuitSession.open`. Share
+it across operating states. My Circuits and the personal workbench queue
+snapshots synchronously. Await the editing session's `save()` before navigation.
+Code Studio uses `store.session(entry,{confirmed:true})` so history advances
+only after a successful transaction. Retry a rejected command through history.
+A temporary wiring experiment omits persistence. **Save to My Circuits**
+creates a separate circuit and program together.
+
+Bind [DeckDesignRecovery](docs/lib/design-recovery.js) to the active editor.
+Dispose the binding when switching documents. A focus check detects changes
+without adopting a new write token. The VFS checks the original file again
+inside the write transaction. Recovery copies protect only the exact snapshot
+that was copied. Run `node tools/check_infrastructure.cjs` to exercise failed
+writes, competing editors, copy races and confirmed undo recovery.
+
+For previews and template construction, use
+[DeckPlacement](docs/lib/placement.js), which applies the shared
+[connection rules](docs/lib/circuit-connections.js).
+Dragging or moving an end by name targets the exact hole or terminal.
+When creating a new lead, selecting an installed pin or its intermediate
+header can choose the nearest exposed hole on the same clip.
+
+Check each proposed plug against every state in which it is present. A confirmed
+rail span asserts continuity without consuming a socket. Component footprints
+are permanent. Automatic routing reserves the entire strip across all states,
+including explicitly open contacts, requirements and bus lines. Keep geometric
+coverage checks in the placement library and use the resolver for electrical
+connectivity. Run `node tools/check_designs.cjs` to verify these rules.
+
+### Breadboard geometry
+
+[Board definitions](tools/breadboards.cjs) generate the socket IDs, physical
+coordinates, terminal strips, rail segments and default test leads in the
+circuit catalog. The [shared geometry library](docs/lib/board-geometry.js)
+projects those coordinates for drawing, placement, hit testing and routing.
+Select the board in **Parts** to see its socket count, strip
+count and pitch. The MB-102 remains the default board.
+
+When adding a layout, define the terminal banks, spacing and rail segments
+from the specific board and register its component and simulation capability.
+Keep socket IDs stable. A rail segment limits which spans the user may
+confirm. Only explicit links establish rail continuity. See
+[breadboard placement](CIRCUITS.md#breadboard-placement) for the coordinate
+convention and checks.
+
 ### Resolving a circuit state
 
-Select a contact in **Connections** to see its net and any identifiable
-supply. **Checks** lists problems by state and contact. Opening a switch
+Select a contact in **Inspect** to see its net and any identifiable
+supply. The panel lists problems by state and contact. Opening a switch
 can change both the connected contacts and the supply feeding a load.
 
 The editor, circuit viewer, Code Studio and simulation planners use
@@ -1040,7 +1546,7 @@ currents, stopping distances or hardware settings.
 ### Try the sensor simulations
 
 In [My Designs → Circuits](docs/user_circuits.html), choose an example in
-**Try a simulation…**, select **Create copy** and open **Simulate**.
+**Try a simulation…**, select **Create copy** and open **Controls**.
 Press **Run** and use **Environment** to change what the program senses.
 
 - **Pico 2 · Distance-controlled servo** starts with a target at 500 mm.
@@ -1071,8 +1577,8 @@ experiments. No example establishes a safe stopping distance.
 ### Build a physical world
 
 1. In [My Designs → Circuits](docs/user_circuits.html), create an **ESP32-S3
-   · RAT-01 Sprint** simulation and select **drive-on**. Open **Simulate →
-   Environment → Physical world**. Choose **Ramp crossing**, then **Run**.
+   · RAT-01 Sprint** simulation and select **drive-on**. Open **Lab →
+   World → Physical world**. Choose **Ramp crossing**, then **Run**.
    Watch the chassis rise, the sensor beam tilt and the robot approach the
    block. The starter can brake before physical contact.
 2. **Stop** and **Reset** the run, then try **Split grip**. One side starts
@@ -1098,8 +1604,8 @@ experiments. No example establishes a safe stopping distance.
 
 Open the [workbench](docs/simulation.html) and choose a starter. The
 **World** tab shows the map, current object heights and speeds, and the
-most recent contact. In My Circuits the same controls are under **Simulate
-→ Environment**. Choose **Physical world** to edit the scene.
+most recent contact. From **My Circuits**, choose **Lab → World** and open
+**Physical world** to edit the scene.
 
 - **Rover push** places a 50 g ball in front of a Nano-controlled rover.
   Run for about a second. Watch the orange ball and compare chassis travel
@@ -1146,7 +1652,7 @@ In [My Designs → Circuits](docs/user_circuits.html), select an example in
   Run again and look for the negative acknowledgement and the sketch's
   `Check GY-521 at 0x68` message.
 
-**Simulation support** lists the selected program, runtime, device models
+**Simulation details** lists the selected program, runtime, device models
 and wiring status. Both examples run precompiled WebAssembly offline with
 modeled Arduino calls. Timing has not been validated against hardware.
 Faults affect only the test. Stop and save a run to replay the same inputs.
@@ -1155,15 +1661,15 @@ Faults affect only the test. Stop and save a run to replay the same inputs.
 
 1. Open [My Designs → Circuits](docs/user_circuits.html), choose **Try motion
    sensor** and **Create copy**. This saves an editable circuit in this browser.
-2. In **Simulate**, choose **Run** and wait for `Ready`. Choose **Trigger
+2. Choose **Lab → Serial**, press **Run** and wait for `Ready`. Choose **Trigger
    motion**. OUT and D9 go high together and the sketch prints `Motion`.
    Extending the pulse keeps the signal high without another rising edge.
 3. Use **Pause** and **Step 10 ms** to inspect the traces. **Stop** ends the
    run and **Replay** repeats its inputs. **Reset** clears the run.
-4. Check **Simulate a broken OUT lead**, run and trigger again. OUT goes high
+4. In **Controls**, check **Simulate a broken OUT lead**, run and trigger again. OUT goes high
    while D9 floats. The sketch is suspended. Clear the checkbox to restore
    the original path. This fault never changes the saved circuit.
-5. To test a real edit, select the OUT wire in **Connections**, choose
+5. To test a real edit, select the OUT wire in **Wires**, choose
    **Route via breadboard**, then rerun the sketch. Jumpers on the same
    five-hole clip preserve the signal. Wiring changes save automatically.
 
@@ -1187,11 +1693,12 @@ Faults affect only the test. Stop and save a run to replay the same inputs.
    comma-separated variable names under **Watch names** to filter the
    display. An empty watch field shows all available values.
 
-In **My Circuits**, use **Simulate → Firmware debugger**. For a native
-bundled example, first make a personal source copy under **Controller
-program**. In the workbench, that control is under **Program**. In Code
-Studio, **Debug** uses the active draft and moves the cursor to the
-paused statement. Editing ends the session without overwriting the file.
+In any editor, select **Debug** beside the code. The cursor follows the
+paused Arduino statement. While paused, click an executable line number
+in the editor or debugger to toggle a breakpoint. Use **Show debugger**
+to return to the controls. Editing the code ends the session and clears
+its breakpoints. Native bundled examples use the editable source when
+opened with **Program**.
 
 For MicroPython on the Pico 2, DUO or a simulated Pi, use **Next sleep**
 to advance from one virtual wait to the next. Inspect pins, sensor data,
@@ -1200,22 +1707,47 @@ local variable inspection are unavailable. See the [debugger details](CIRCUITS.m
 
 ### Edit and run a controller program
 
+1. Open a programmable circuit in **My Designs → Circuits** or the
+   workbench. Choose **Program** in the view bar. A wiring guide
+   opens its editable example automatically. To select a different file,
+   choose **Close** in a saved project and use the file selector in
+   the **Program** tab.
+2. **Verify** checks the text. **Compile** prepares a simulation build.
+   **Run** and **Debug** use the open draft immediately. The editor marks
+   compiler errors with a location when available. **Ctrl+Enter** or
+   **⌘+Enter** runs, pauses or resumes. Switching panels keeps the draft.
+3. **Ctrl+S** or **⌘+S** uses the save action beside the code. **Verify
+   and save** updates an assigned file for every circuit using it. **Save
+   and assign** gives an example a private file. A temporary guide uses
+   **Save to My Circuits** to keep the wiring and program together.
+4. If verification fails or the source changed elsewhere, use **Save draft
+   copy** in a personal circuit to keep a separate file in this browser,
+   even with syntax errors. It leaves the assignment unchanged. **Download
+   draft** exports the open text. Close the editor and reopen the saved
+   file to compare. Use **Revert** to return to the text you opened.
+5. For a recording you can reopen later, save the program, run it again
+   and use **Save run**. Replay checks that the source still matches.
+
+To try the same controls with multiple file tabs in Code Studio, follow
+the Blink example below.
+
 1. Open `docs/ide.html` directly. Choose **New · Blink an LED** under
    **Circuit** and click **Create copy**. This creates a personal Nano V3
    circuit, assigns a private `Blink.ino` and opens the sketch beside its bench.
-2. Click **Run simulation**. The D9 LED changes state once per second.
+2. Click **Run**. The D9 LED changes state once per second.
    Replace **both** `delay(1000)` calls with `delay(200)`. **Verify** checks the
    active tab and points to errors. **Compile** prepares the simulation.
-   **Run simulation** builds as needed and starts again from time zero.
+   **Run** builds as needed and starts again from time zero.
    Now the LED changes state every 200 ms, five times as often.
 3. Add `Serial.begin(115200);` to `setup()` and `Serial.println(millis());`
    after the HIGH write. Inspect the serial
    monitor, the LED current and the signal traces. Use **Pause**, **Step**
-   and **Stop** in the bench. Editing or switching tabs clears the run.
+   and **Stop** on the simulation bar. Editing the sketch or switching
+   source files clears its run. Hiding the bench keeps it running.
 4. Runs in Code Studio use the open tab, including unsaved edits. Use
-   **Save** for an already assigned file or **Save and assign** to associate
-   a different file with the selected circuit. In **My Designs → Circuits**
-   open the same design and choose **Simulate → Controller program**.
+   **Save** to write the current tab as a file. **Save and assign** verifies
+   the program before saving and associating it with the selected circuit. In **My Designs → Circuits**
+   open the same design and choose **Lab → Program**.
    **Run** reads the saved file. **Refresh files** reloads assignments.
    Choose **Bundled program** to return to the original example.
 5. For an existing supported circuit, select it under **My circuits** in

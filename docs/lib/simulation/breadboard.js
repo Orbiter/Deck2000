@@ -6,7 +6,7 @@
 function DeckWiringProblem(resolved,mode) {
   const issue=resolved.blocking || (mode==='fixture'?resolved.diagnostics[0]:
     mode==='motion'?resolved.diagnostics.find(d=>d.rule!=='missing-OUT'):null);
-  if (issue) return 'Review wiring in Checks. '+DeckCircuit.describe(issue);
+  if (issue) return 'Inspect the wiring. '+DeckCircuit.describe(issue);
 }
 
 // Translate physical terminals to ephemeral net indices for one selected state.
@@ -14,11 +14,12 @@ function DeckWiringProblem(resolved,mode) {
 function DeckBreadboardPlan(base,library,fault,options,mode) {
   const nano = DeckNanoProgram.controller, matrix = 'display_max7219_8x8';
   const {document:doc,parts,find:all}=base;
-  const screens = all(matrix), boards = all(DeckBoard.board), hosts = all(nano);
+  const screens = all(matrix), boards = parts.filter(p=>DeckBoard.isBoard(library,p)), hosts = all(nano);
   const host = hosts[0], supply = all('power')[0];
   const fail = problem=>({mode,problem});
   if (doc.scope==='continuity') return fail('This continuity test must remain unpowered.');
-  const unsupported = parts.find(p=>![nano,DeckBoard.board,'usb','power','resistor','led','capacitor','polarized-capacitor',matrix].includes(p.definition));
+  const pots=parts.filter(p=>DeckCapabilities.device(library.version,p.definition)?.kind==='potentiometer');
+  const unsupported = parts.find(p=>!DeckBoard.isBoard(library,p) && !pots.includes(p) && ![nano,'usb','power','resistor','led','capacitor','polarized-capacitor',matrix].includes(p.definition));
   if (unsupported) return fail('No simulation model for '+unsupported.id+'. Try a breadboard with LEDs, resistors and capacitors, the Nano motion sensor or a MAX7219 example.');
   if (hosts.length>1 || screens.length>2 || all('power').length>1)
     return fail('Use at most one Nano, one DC supply and two matrix modules.');
@@ -73,7 +74,8 @@ function DeckBreadboardPlan(base,library,fault,options,mode) {
     if (!boards.length) return fail('Add a breadboard or a DC supply.');
     const sockets = boards.flatMap(p=>Object.keys(library.definitions[p.definition].contacts).map(pin=>endpoint(p,pin)));
     const lead = (id,pin)=>sockets.includes(id)?id:endpoint(boards[0],pin);
-    const drive = lead(options.drive,'A1'), ground = lead(options.ground,'A6');
+    const [source,ret]=library.definitions[boards[0].definition].breadboard.leads;
+    const drive = lead(options.drive,source), ground = lead(options.ground,ret);
     routing.drive = net(drive);
     routing.ground = net(ground);
     fixed[routing.ground] = 0;
@@ -110,6 +112,9 @@ function DeckBreadboardPlan(base,library,fault,options,mode) {
       trace(p.id,p,'anode');
     }
   }
+  try {
+    DeckElectrical.tracks(routing,resolved,pots,(p,pin,name)=>trace(name,p,pin));
+  } catch (e) {return fail(e.message);}
   // Expose one named contact for each additional DC junction, without
   // changing the default inspector probes or retaining every empty socket.
   if (mode==='bench') {
@@ -138,7 +143,7 @@ function DeckMotionPlan(base,library,fault) {
   if (doc.scope==='continuity') return {problem:'This continuity test must remain unpowered.'};
   if (find(controller).length!==1 || find(sensor).length!==1)
     return {problem:'This first simulation needs one Arduino Nano V3 and one HC-SR501. In My circuits, choose “Try motion sensor” to start with a wired copy.'};
-  const unsupported = available.find(p=>![controller,sensor,'usb',DeckBoard.board].includes(p.definition));
+  const unsupported = available.find(p=>!DeckBoard.isBoard(library,p) && ![controller,sensor,'usb'].includes(p.definition));
   if (unsupported) return {problem:'No simulation model for '+unsupported.id+' in this test. Use just the Nano, HC-SR501, USB supply and breadboard.'};
   const {pins,railPins}=DeckCapabilities.device(library.version,controller).board;
   const out = pir.id+'/OUT', input = nano.id+'/'+pins[9];

@@ -3,11 +3,9 @@
 // Exercise the shipping templates, editor examples and actual offline
 // workers. No board, compiler or controller binary is fetched by this test.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
-vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-load('lib/circuit-designer');
-const designer=vm.runInContext('DeckCircuitDesigner',context);
-const examples=designer.sources().filter(x=>x.id.startsWith('simulation-rover-'));
+const {context,templates,checkCircuit,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
+vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
+const examples=templates.sources().filter(x=>x.id.startsWith('simulation-rover-'));
 const motor=(frame,i=0)=>frame.drivetrain.motors[i];
 const chassis=frame=>frame.drivetrain.body;
 async function until(run,to) {
@@ -154,8 +152,8 @@ async function feedback() {
 async function rovers() {
   assert.equal(examples.length,3);
   for (const pick of examples) {
-    const data=await designer.clone(pick);
-    designer.check(data);
+    const data=await templates.clone(pick.id);
+    checkCircuit(data);
     const doc=data.circuit,opts=data.layout.simulation,p=plan(doc,opts);
     const mini=pick.image==='rat01-mini';
     assert.equal(p.routing.dc.cfg.track,mini?143:pick.image==='rat01'?251:110);

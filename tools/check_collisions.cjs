@@ -2,11 +2,11 @@
 
 // Independent contact cases, then actual sensor, shaft, rover and replay runs.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,plan,worker,E}=require('./check_components.cjs');
+const {context,templates,load,plan,worker,E}=require('./check_components.cjs');
 vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-for (const name of ['board-view','circuit-designer','simulation/environment-view']) load('lib/'+name);
-const {designer,valid,terrain,contact,build,mesh,system,demo}=vm.runInContext(
-  '({designer:DeckCircuitDesigner,valid:DeckTerrainValid,terrain:DeckTerrain,contact:DeckSphereSolid,build:DeckCollisions,mesh:DeckTerrainMesh,system:DeckMassSystem,demo:DeckMovingScene})',context);
+load('lib/simulation/environment-view');
+const {valid,terrain,contact,build,mesh,system,demo}=vm.runInContext(
+  '({valid:DeckTerrainValid,terrain:DeckTerrain,contact:DeckSphereSolid,build:DeckCollisions,mesh:DeckTerrainMesh,system:DeckMassSystem,demo:DeckMovingScene})',context);
 const ball=(extra={})=>({kind:'ball',id:1,radius:20,x:0,y:-250,z:20,grams:50,vx:0,vy:0,vz:0,grip:0,bounce:100,...extra});
 const proxy=(extra={})=>({kind:'contact',id:3,radius:14,x:0,y:0,z:0,body:'base',grip:0,bounce:0,...extra});
 const block={kind:'block',id:2,x:0,y:0,yaw:0,width:120,depth:200,height:60,grip:100};
@@ -76,7 +76,7 @@ function reference() {
 }
 
 async function setup(id) {
-  const d=await designer.clone(designer.sources().find(e=>e.id===id));
+  const d=await templates.clone(id);
   const options=d.layout.simulation;
   return {d,options,run:(terrain,extra={})=>plan(d.circuit,{...options,environment:{width:0},terrain,...extra})};
 }

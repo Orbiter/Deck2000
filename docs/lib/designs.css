@@ -30,7 +30,7 @@
 .add-design:hover { border-color:#d6a80b; background:var(--glow) }
 .add-design strong { font-size:19px; letter-spacing:-.4px }
 .add-design small,.circuit-parts,.design-actions time { color:var(--muted); line-height:1.55 }
-.design-actions,.design-bar,.bench-buttons,.bench-bar,.board-tools,.board-footer,.bench-note,.zoom-buttons {
+.design-actions,.design-bar,.bench-buttons,.zoom-buttons {
   display:flex; align-items:center; gap:8px; flex-wrap:wrap
 }
 .design-actions { border-top:1px solid var(--line); padding:10px 12px; gap:6px; justify-content:flex-end }
@@ -41,9 +41,9 @@
 [data-theme=dark] :is(.delete-design:hover,.design-problem,#design-error,[data-error]) { color:#ff998b }
 #design-error { padding:12px; margin-bottom:14px; overflow-wrap:anywhere; background:var(--surface); border-radius:8px }
 .circuit-preview { display:block; width:100%; height:clamp(210px,17vw,300px); border-bottom:1px solid var(--line) }
-.circuit-preview svg,#circuit-board { width:100%; height:100%; stroke:none; fill:none; font-family:var(--mono) }
-.circuit-preview svg { pointer-events:none; transition:transform .2s ease }
-.circuit-preview:hover svg { transform:scale(1.05) }
+.circuit-preview>svg,#circuit-board { width:100%; height:100%; stroke:none; fill:none; font-family:var(--mono) }
+.circuit-preview>svg { pointer-events:none; transition:transform .2s ease }
+.circuit-preview:hover>svg { transform:scale(1.05) }
 .circuit-parts { font-size:13px; margin-bottom:7px; flex:1; overflow-wrap:anywhere }
 
 /* One chooser for a first component, a public template or a saved design. */
@@ -51,9 +51,9 @@
   box-shadow:0 16px 70px #0004; color:var(--ink); border-radius:16px; padding:clamp(14px,2.4vw,27px) }
 #new-design::backdrop { background:#0b141db0 }
 #new-design form { display:grid; gap:15px; grid-template-columns:minmax(0,1fr) }
-.design-bar,.board-footer,.bench-note { justify-content:space-between }
+.design-bar { justify-content:space-between }
 .design-bar h2 { font:700 23px/1.2 system-ui; letter-spacing:-.8px }
-#new-design label,.inspector label,#state-label { display:grid; gap:6px; font-size:13px; color:var(--secondary); font-weight:600 }
+#new-design label,.inspector label { display:grid; gap:6px; font-size:13px; color:var(--secondary); font-weight:600 }
 :is(#new-design,#bench) :is(input,select) {
   display:block; width:100%; height:38px; border:1px solid var(--border); border-radius:7px;
   padding:0 10px; background:var(--surface); color:var(--ink); font-size:14px; font-weight:450;
@@ -79,18 +79,45 @@
 
 /* Circuit canvas and contact inspector */
 #bench { margin-block:15px }
-.bench-bar { margin-bottom:12px }
-.bench-name { flex:1; min-width:150px; padding-left:6px }
-.bench-name h2 { font:700 clamp(18px,1.65vw,24px)/1.3 system-ui; letter-spacing:-.6px }
-.bench-name small:not([data-error]) { color:var(--muted) }
+.studio-layout { display:contents }
+#board-hint:empty { display:none }
 #bench .btn { font-size:13px; min-height:34px; height:auto; padding:7px 11px }
-.bench-layout { height:clamp(555px,calc(100dvh - 155px - var(--site-height) - var(--object-height)),1250px); display:grid;
-  grid-template-columns:minmax(0,1fr) clamp(315px,25vw,390px); gap:12px }
 .board-pane,.inspector { display:grid; min-width:0; min-height:0; border:1px solid var(--border);
   background:var(--surface); border-radius:13px; overflow:hidden; grid-template-rows:auto minmax(0,1fr) auto }
-.board-tools { padding:10px; border-bottom:1px solid var(--line) }
-#state-label { display:flex; align-items:center; max-width:230px }
-#state-label select { width:auto; height:34px }
+#wb-stage { container-type:inline-size }
+#board-tools,.board-history { display:flex; align-items:center; gap:3px }
+#board-tools { border-radius:9px; background:var(--page); padding:3px }
+#board-tools button { display:flex; align-items:center; justify-content:center; gap:5px; height:32px;
+  padding:0 9px; border-radius:7px; color:var(--secondary); font-size:13px; font-weight:600 }
+#board-tools button:hover { color:var(--ink); background:var(--hover) }
+#board-tools button[aria-pressed=true] { color:#191c20; background:var(--yellow) }
+#board-tools svg,.board-history svg { fill:none; stroke:currentColor; stroke-width:1.75;
+  stroke-linejoin:round; stroke-linecap:round; width:17px; height:17px }
+#bench .board-history .btn { padding:0; width:34px }
+.board-history .btn:disabled { opacity:.48; cursor:default }
+#board-tools button:focus-visible,#circuit-board:focus-visible { outline:2px solid #308ac8; outline-offset:-2px }
+#circuit-board[data-tool=pan] * { cursor:grab }
+#circuit-board[data-tool=pan]:active * { cursor:grabbing }
+#circuit-board:is([data-tool=wire],[data-tool=probe]) .part-body { cursor:grab }
+#circuit-board:is([data-tool=wire],[data-tool=probe]) :is(.contact,.wire-plug,.patch-wire) { cursor:crosshair }
+#circuit-board .part-body[data-current] { filter:drop-shadow(0 0 4px #f4a600) drop-shadow(0 0 2px #f4a600) }
+#circuit-board .patch-wire[data-current] path:first-child { stroke:#ffce00; stroke-width:10 }
+#circuit-board .wire-plug[data-current] { fill:#ffcf2433; stroke:#ffcf24; stroke-width:2px }
+#circuit-board .wire-plug[data-current=end] { stroke-width:3px; stroke-dasharray:4 2 }
+#circuit-board .contact[data-current] .terminal { stroke:#ffce00; stroke-width:3px }
+#circuit-board .inspect-ring { stroke:#ffce00; stroke-width:2px; filter:drop-shadow(0 0 1px #23201c) }
+#circuit-board .patch-wire[data-inspected] path:first-child { stroke:#ffce00; stroke-width:8 }
+#board-hint[data-error] { border-inline-start:4px solid var(--error) }
+@container (max-width: 700px) {
+  #board-tools button { padding:0 7px; font-size:12px }
+  #board-tools svg { display:none }
+  #bench .circuit-toolbar :is(.zoom-buttons,.board-history) .btn { padding:0 6px; min-width:30px }
+}
+@container (max-width: 480px) {
+  #bench .circuit-toolbar { gap:5px; padding:5px }
+  #board-tools { margin-right:auto }
+  #board-tools button { padding:0 6px }
+}
 .zoom-buttons { margin-left:auto; gap:4px }
 .zoom-buttons .btn { min-width:34px }
 .board-surface { position:relative; min-height:0; isolation:isolate; overflow:hidden; background:radial-gradient(var(--border) 1px,transparent 1.3px) center / 20px 20px var(--stage) }
@@ -100,52 +127,80 @@
 .part-body { cursor:move }
 .contact,.patch-wire { cursor:pointer }
 .patch-wire { fill:none; stroke-linecap:round }
-.patch-wire:hover path:first-child { stroke:#ffcf24; stroke-width:9px }
-.contact:hover .terminal { fill:#ffcf24; stroke:#8a6500; stroke-width:3px }
 .wire-plug { cursor:grab; touch-action:none }
 .wire-plug:hover { stroke:#ffcf24; stroke-width:2px }
-.wire-hint { top:10px; z-index:2 }
+.wire-hint { top:10px; z-index:2; box-sizing:border-box; line-height:1.4; box-shadow:0 2px 6px #0002 }
 .wire-hint[data-low] { top:auto; bottom:10px }
-.wire-hint[data-error] { border-color:#c23933 }
+.wire-hint[data-error] { border-color:#c23933; border-inline-start-width:5px }
 #board-hint { bottom:10px }
 .board-surface:has(.wire-hint:not([hidden])) #board-hint { visibility:hidden }
 #board-hint,.wire-hint { position:absolute; left:50%; transform:translateX(-50%); pointer-events:none;
   padding:8px 13px; border:1px solid var(--border); border-radius:9px; background:var(--overlay);
   width:max-content; max-width:94%; text-align:center; font-size:13px; overflow-wrap:anywhere }
-.board-footer,.bench-note { color:var(--secondary); font-size:12px; line-height:1.55 }
-.board-footer { padding:8px 13px; border-top:1px solid var(--line); font-family:var(--mono) }
-.bench-note { margin:12px 0 16px }
+@container (max-width: 500px) {
+  #board-hint { font-size:11px; padding:4px 7px; bottom:4px }
+}
 #bench a { text-decoration:underline; color:inherit }
 .inspector { grid-template-rows:auto minmax(0,1fr) }
-.inspector .design-tabs { margin:10px }
-#bench .design-tabs .btn { padding:5px; font-size:12px }
-#inspect-body { overflow:auto; padding:4px 14px 18px; position:relative; scrollbar-gutter:stable }
 .inspector :is(p,label),#bench #part-group { margin:0 0 10px }
 .inspector p,.inspector strong,.inspector a { font-size:13px; line-height:1.5; overflow-wrap:anywhere }
 .inspector p:not(.design-problem) { color:var(--secondary) }
+.component-heading { display:flex; align-items:center; justify-content:space-between; gap:5px; margin-block:8px }
+.inspector .component-heading :is(label,h3) { margin:0; color:var(--ink); font-weight:650; font-size:15px }
+#part-count { color:var(--secondary); font-variant-numeric:tabular-nums }
+#bench #find-parts { margin-bottom:6px }
+#bench :is(#arrange,#wire-done) { min-height:28px; padding:4px 8px; font-size:12px }
+#components { min-width:0 }
+#component-detail { scroll-margin-block:8px }
 .inspector h3 { font-size:15px; margin:14px 0 8px; overflow-wrap:anywhere }
 .inspector h3:first-child { margin-top:3px }
 #electronics { height:clamp(195px,31vh,400px); overflow:auto; border:1px solid var(--line); border-radius:9px; margin-bottom:14px }
+#components:has(#component-detail:not([hidden])) #electronics { max-height:150px }
 #electronics p { padding:12px }
 .add-part,.wire-entry { width:100%; font-size:13px; line-height:1.4; border-radius:4px; border-bottom:1px solid var(--line) }
 .add-part strong { margin-left:auto; font-size:19px; color:var(--secondary) }
-.add-part span { flex:1 }
+.add-part .configure-part { font-size:12px; font-weight:600 }
+.add-part span { flex:1; min-width:0; overflow-wrap:anywhere }
 .add-part small { display:block; font-size:11px; color:var(--secondary) }
-#component-detail,#net:not(:empty),#link-detail:not(:empty) { padding:11px; border-radius:8px; background:var(--page); margin-block:12px; overflow-wrap:anywhere }
+#component-detail,#net:not(:empty),#link-detail:not(:empty),#wire-move { padding:11px; border-radius:8px; background:var(--page); margin-block:12px; overflow-wrap:anywhere }
+#wire-destination[data-error] { color:var(--error) }
+#checks { min-width:0; overflow-wrap:anywhere; margin-bottom:14px }
+#inspect-state,.inspect-signal { font:12px/1.5 var(--mono); color:var(--secondary) }
+#inspect-status[data-error],#inspect-block { color:var(--error) }
+#inspect-block,.inspect-issue { border-inline-start:3px solid #d28e12; border-radius:4px;
+  padding:8px 10px; background:var(--page); margin-block:8px }
+#inspect-block,.inspect-issue[data-severity=error] { border-color:var(--error) }
+#inspect-issues,#inspect-members,#inspect-nets,#inspect-lines { max-height:clamp(150px,27vh,360px); overflow:auto }
+#checks .inspect-issue p { margin:5px 0 }
+#checks .inspect-warning { font-weight:600 }
+#checks .btn,#inspect-problem { min-height:28px; padding:4px 8px; font-size:12px }
+#checks .bench-buttons { flex-wrap:wrap; justify-content:start; margin-bottom:12px }
+#checks details { border-top:1px solid var(--line); padding-block:8px }
+#checks summary { cursor:pointer; font-size:13px; font-weight:600 }
+#checks .inspect-note { font-size:12px; margin-top:6px; color:var(--secondary) }
+.inspect-signal { display:flex; flex-wrap:wrap; gap:4px 8px; justify-content:space-between;
+  background:var(--page); padding:7px 9px; border-radius:7px; margin-bottom:10px }
+#inspect-reading { color:var(--ink); font-weight:700 }
+#inspect-simulated { border-inline-start:3px solid #d28e12; padding-left:8px }
+#wire-contact .wire-entry { margin-bottom:8px }
+#pick-pin { margin-bottom:10px }
 #link-detail .btn { margin:2px 6px 6px 0 }
 #component-detail form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-block:10px }
-#component-detail form :is(label:first-child, .bench-buttons) { grid-column:1/-1 }
+#component-detail form > :is(label:first-child,p,.bench-buttons,.component-settings) { grid-column:1/-1 }
+#component-detail .component-settings { border-top:1px solid var(--line); padding-block:10px 5px }
+#component-detail .parameter-fields { gap:9px }
+#component-detail .parameter-summary { background:var(--surface); margin-top:9px }
+#bench .parameter-presets .btn { font-size:12px; padding:4px }
+#bench .parameter-value [aria-invalid=true] { border-color:#c84a33 }
 .wire-entry { font:12px/1.5 var(--mono); border-left:4px solid transparent; margin-top:4px }
 .wire-entry[aria-pressed=true] { background:var(--badge) }
 #wire-colors { display:flex; gap:11px; justify-content:center; margin:16px 0 }
 .swatch { height:23px; width:23px; border-radius:50%; border:1px solid #ffffff99 }
 .swatch[aria-pressed=true] { outline:2px solid var(--ink); outline-offset:2px }
 @media (max-width:900px) {
-  .bench-layout { grid-template-columns:minmax(0,1fr); height:auto }
   .board-pane { height:clamp(390px,63dvh,680px) }
   .inspector { max-height:68dvh }
   .bench-buttons { gap:5px }
-  .board-footer span+span { display:none }
 }
 @media (max-width:560px) {
   .sources { grid-template-columns:minmax(0,1fr) }
@@ -155,10 +210,8 @@
   .source-filters { flex-wrap:wrap }
   #new-design .source-filters select { max-width:100% }
   #bench .btn { padding:6px 8px; font-size:12px }
-  .board-tools { gap:6px; padding:8px }
   .zoom-buttons { gap:2px }
   #board-hint { font-size:11px; padding:6px 8px }
-  .bench-bar { gap:10px }
 }
 
 /* Live logic probes use the same colors on the board and the two traces. */
@@ -167,8 +220,51 @@
 #bench .sim-buttons .btn:disabled { opacity:.53; cursor:default }
 .sim-line { justify-content:space-between; font:12px/1.5 var(--mono) }
 .sim-line h3 { font-family:system-ui }
+/* One persistent transport. The instruments can scroll or close independently. */
+#sim-transport,.sim-actions,#sim-progress { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0 }
+#sim-transport { gap:8px 14px; padding:7px; background:var(--surface); border-radius:12px; border:1px solid var(--border) }
+#studio-simulation #sim-transport { margin-top:8px }
+#sim-progress { padding:0 6px; gap:10px; font-size:13px }
+#sim-state { display:inline-flex; align-items:center; gap:6px; color:var(--ink) }
+#sim-state::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--muted) }
+#sim-state[data-phase=live]::before { background:#119673 }
+#sim-state[data-phase=paused]::before { background:#db940f }
+#sim-state[data-phase=blocked]::before { background:var(--error) }
+#sim-clock { color:var(--secondary); font:12px/1.5 var(--mono); min-width:8ch }
+#sim-transport .btn { font-size:13px; min-height:32px; height:auto; padding:5px 10px }
+#sim-transport .btn:disabled { opacity:.5; cursor:default }
+#sim-run { min-width:78px }
+#sim-operating:not([hidden]) { display:flex; align-items:center; flex:1 1 100%; gap:4px 10px; flex-wrap:wrap;
+  min-width:0; border-top:1px solid var(--border); padding:6px 6px 0; font-size:13px }
+#sim-operating-name,#sim-operating-part { max-width:min(100%,24ch); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#sim-operating-part { min-width:0; font-size:inherit }
+#sim-wiper { flex:1 1 120px; min-width:80px; max-width:280px; width:100%; margin:0; padding:0;
+  height:30px; cursor:ew-resize; accent-color:#129883 }
+#sim-wiper:disabled { cursor:default }
+#sim-operating-value,#sim-operating-reading { font:12px/1.5 var(--mono); font-variant-numeric:tabular-nums }
+#sim-operating-value { font-weight:700; color:var(--ink); min-width:4ch }
+#sim-operating-reading { color:var(--secondary) }
+#sim-operating-default { margin-left:auto }
+#circuit-board[data-tool=select] [data-operate] { cursor:pointer }
+#circuit-board[data-tool=select] [data-operate] circle { cursor:grab }
+#circuit-board[data-tool=select] [data-operate]:hover { filter:drop-shadow(0 0 3px #ffd459) }
+#sim-notices { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; flex-basis:100%;
+  max-height:16vh; overflow:auto; align-items:start }
+#sim-notices:not(:has(> :not([hidden]))) { display:none }
+#sim-notices p { grid-column:1/-1; margin:0; border-inline-start:3px solid #d78c07; background:var(--stage);
+  font:500 13px/1.45 system-ui; color:var(--ink); padding:7px 10px; border-radius:4px; overflow-wrap:anywhere }
+#sim-notices:has(#inspect-problem:not([hidden])) #sim-problem { grid-column:1 }
+#sim-notices #inspect-problem { grid-area:1/2; position:sticky; top:0 }
+@media (max-width:620px) {
+  #sim-transport .btn { min-width:0; padding:6px 8px; font-size:12px }
+  .sim-actions { gap:4px; flex:auto }
+  .sim-actions .btn { flex:auto }
+}
+@media (max-width:900px) and (min-height:650px) {
+  .workbench #bench > .wb-toolbar {
+    position:sticky; z-index:5; top:calc(var(--site-height,0px) + var(--object-height,0px)) }
+}
 .sim-scope { background:#17222d; color:#e7edf5; border-radius:10px; padding:10px 12px 6px; margin:10px 0 }
-.sim-scope .sim-line:first-child { margin-bottom:9px; color:#bfccd7 }
 .sim-scope svg { display:block; width:100%; margin:0 0 5px;
   background:linear-gradient(to right,#ffffff1c 1px,transparent 1px) left / 12.5% 100%,
     linear-gradient(#ffffff14 1px,transparent 1px) top / 100% 50% }
@@ -179,9 +275,9 @@
 [data-signal="Low"] { --signal:#65c7ff }
 [data-signal="Floating"] { --signal:#ffad7d }
 .sim-scope [data-signal] { color:var(--signal,inherit) }
-.patch-wire[data-signal] path:nth-of-type(3n+1) { stroke:#17222d; stroke-width:9px }
-.patch-wire[data-signal] path:nth-of-type(3n+2) { stroke:var(--signal); stroke-width:5px }
-.patch-wire[data-signal="Floating"] path:nth-of-type(3n+2),.sim-scope [data-signal="Floating"] { stroke-dasharray:6 4 }
+.patch-wire[data-signal] path:first-of-type { stroke:#17222d; stroke-width:9px }
+.patch-wire[data-signal] path:nth-of-type(2) { stroke:var(--signal); stroke-width:5px }
+.patch-wire[data-signal="Floating"] path:nth-of-type(2),.sim-scope [data-signal="Floating"] { stroke-dasharray:6 4 }
 .contact[data-signal] .terminal { fill:var(--signal); stroke:#17222d; stroke-width:2px; r:8px }
 #simulate .sim-fault { display:flex; gap:7px; align-items:center; margin:8px 0; cursor:pointer }
 #bench #sim-break { height:16px; width:16px; flex:none; margin:0; padding:0 }
@@ -195,7 +291,6 @@
 #simulate #sim-serial { min-height:66px; max-height:130px; white-space:pre-wrap }
 #simulate details { margin-bottom:10px }
 #simulate summary { cursor:pointer; font-size:13px; font-weight:600 }
-#bench .inspector .design-tabs .btn { flex:1 1 auto; padding:4px 2px }
 
 /* Live breadboard instruments */
 #simulate .sim-scope button { background:none; color:inherit; font:inherit; text-align:left;
@@ -219,7 +314,13 @@
 [data-signal="Analog"] { --signal:#ccabff }
 [data-signal="Unknown"] { --signal:#b9c9d6 }
 .contact[data-probed] .terminal { stroke:#ffce00; stroke-width:3px }
-.patch-wire[data-probed] path:nth-of-type(3n+1) { stroke:#ffce00 }
+.patch-wire[data-probed] path:first-of-type { stroke:#ffce00 }
+/* Continuity is transient. Leave the live voltage and wire colour visible. */
+.patch-wire:is(:hover,[data-hover]) { opacity:1 }
+.patch-wire:is(:hover,[data-hover]) path:first-of-type { stroke:#ffcf24; stroke-width:10px }
+.contact[data-hover] .terminal { stroke:#aa6900; stroke-width:2.5px }
+.contact[data-hover]:not([data-signal]) .terminal { fill:#ffda50 }
+.contact:hover .terminal { stroke:#ffcf24; stroke-width:3px }
 #sim-history { margin:8px 0 }
 #sim-history .btn { width:100% }
 
@@ -306,9 +407,6 @@
   #leg-metrics b,#robot-metrics b { font-size:11px }
   #leg-caption { font-size:10px; bottom:2px; right:3px }
 }
-@media (max-width:900px) {
-  .board-pane:has(#leg-stage:not([hidden])) { height:clamp(525px,72dvh,740px) }
-}
 #sim-rig .sim-fault:has(:checked) { color:var(--ink) }
 #sim-world { margin-top:10px }
 #sim-world #sim-export-trace { width:100% }
@@ -323,18 +421,30 @@
   #leg-stage[data-mode=robot] .leg-instruments :is(th,td) { padding:0; line-height:1.35 }
   #leg-stage[data-mode=robot] #robot-metrics { gap:2px }
 }
-@media (max-width:900px) {
-  .board-pane:has(#leg-stage[data-mode=robot]:not([hidden])) { height:clamp(590px,77dvh,780px) }
-}
 
 #sim-file-label { margin:9px 0; overflow-wrap:anywhere }
 #simulate #sim-assignment { margin:7px 0; font-size:12px }
 #sim-files label { min-width:0 }
+.program-code { border:1px solid var(--border); border-radius:8px; overflow-wrap:normal; min-width:0 }
+.program-code.ace_focus { border-color:var(--subtle) }
+.program-result { color:var(--secondary); max-height:5.5em; overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap; font-size:13px }
+.program-result[data-error] { color:var(--error) }
+#program-editor { display:flex; flex-direction:column; gap:9px; min-width:0; margin-bottom:12px }
+#program-code { min-height:235px; height:clamp(235px,40dvh,680px); background:var(--page) }
+.program-heading,.program-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0 }
+.program-heading { color:var(--secondary); font-size:12px }
+#program-path { flex:1 1 165px; overflow-wrap:anywhere; color:var(--ink); font:600 13px/1.5 var(--mono) }
+#program-state { padding:3px 7px; background:var(--stage); border-radius:6px; font-weight:600 }
+#program-result:empty { display:none }
+#program-editor .btn,#studio-simulation .program-actions .btn { font-size:12px; padding:5px 9px; min-height:32px; height:auto }
+#program-editor .btn:disabled,#studio-simulation .program-actions .btn:disabled { opacity:.55; cursor:default }
+#program-cancel { margin-left:auto }
+#studio-simulation .program-actions { margin-top:8px }
+#simulate:has(#program-editor:not([hidden])) > #sim-title { display:none }
 
 /* The metal backing is continuous only within one five-hole strip. */
 #show-clips[aria-pressed=true] { background:var(--yellow); color:#17222d }
 #circuit-board[data-clips] .metal-clip { fill:#dec078; stroke:#ad853a; stroke-width:1 }
-#circuit-board .contact[data-hover] .terminal { fill:#ffda50; stroke:#865800; stroke-width:2 }
 #circuit-board [data-drop=blocked] { opacity:.58; filter:drop-shadow(0 0 5px #d83a38) }
 #circuit-board [data-drop=ready] { filter:drop-shadow(0 0 4px #0eab91) }
 #component-detail form p { grid-column:1/-1; margin:0 }
@@ -452,7 +562,7 @@
 :is(#simulate,#wb-dock) #sim-power p { font-size:12px; line-height:1.45; margin:6px 0; overflow-wrap:anywhere }
 #sim-power p:empty { display:none }
 #sim-power .power-foot { color:var(--secondary) }
-#simulate #sim-power-warning,#sim-power .power-error,#sim-power .power-partial { border-left:3px solid #e08b29; padding:6px 9px; font-weight:600; overflow-wrap:anywhere }
+#sim-power .power-error,#sim-power .power-partial { border-left:3px solid #e08b29; padding:6px 9px; font-weight:600; overflow-wrap:anywhere }
 #sim-power-body details { margin-top:10px; padding-top:9px; border-top:1px solid var(--border) }
 
 .mobile-stats,.mobile-feet { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; font-size:11px; margin-top:7px }
@@ -663,3 +773,13 @@
 #sim-opt-variation { color:var(--secondary) }
 #sim-opt .tolerance-scroll td { min-width:54px }
 #sim-opt .tolerance-scroll td:last-child { min-width:90px }
+
+.design-recovery {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px; margin-block:10px;
+  background:var(--surface); color:var(--ink); border:1px solid var(--border); border-left:4px solid var(--yellow);
+  border-radius:8px; font-size:14px; line-height:1.45; overflow-wrap:anywhere;
+  scroll-margin-top:calc(var(--site-height, 0px) + var(--object-height, 0px) + 10px);
+}
+.design-recovery[hidden],.design-recovery [hidden],.design-recovery div:empty { display:none }
+.design-recovery div { flex-basis:100% }
+.design-recovery .btn { font-size:13px; height:auto; min-height:32px; padding:6px 10px }

@@ -35,7 +35,10 @@ async function divider() {
   fake.builds[0].readings[0]=42;
   await assert.rejects(O.verify(p,record,c,fake,undefined,evaluate),/reproduce/);
   const other=structuredClone(record);
-  other.snapshot.circuit.instances[0].label='changed';
+  const part=other.snapshot.circuit.instances.find(p=>p.id==='resistor');
+  part.label='Divider input';
+  near((await O.search(p,other,c,evaluate)).best.values[0],r.best.values[0]);
+  part.parameters.resistanceOhm=1500;
   await assert.rejects(O.search(p,other,c,evaluate),/current circuit/);
   const dual={...c,goals:[c.goals[0],{...goal('resistor/ma'),scale:10}]};
   const trade=await O.search(p,record,dual,evaluate);

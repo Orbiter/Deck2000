@@ -11236,6 +11236,49 @@ const helperCatalog = {
       "key": "040f516b7dba92cff23ec9f3"
     }
   },
+  "electronics_potentiometer": {
+    "name": "Linear Rotary Potentiometer",
+    "facet": "electronics",
+    "facetName": "Sensors",
+    "spec": "Configurable \u00b7 linear taper \u00b7 3 pins at 2.54 mm pitch",
+    "description": "A generic single-turn rotary control. In My Circuits, choose the total resistance and set the wiper from 0% at terminal 1 to 100% at terminal 3. Terminal 2 is the wiper. Check your actual part with a meter before wiring.",
+    "source": "https://learn.adafruit.com/make-it-change-potentiometers/types-of-potentiometers-avalable",
+    "credit": "Deck2000 \u00b7 Original generic geometry. Adafruit\u2019s guide describes linear taper and breadboard spacing.",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -14,
+      -18,
+      0
+    ],
+    "changes": "Illustrative 10 \u00d7 12 mm carrier, 270\u00b0 dial and straight leads. Shown at mid-travel. Dimensions, pin order, travel and electrical ratings vary by part.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -2,
+      "holes": [],
+      "pitch": 2.54,
+      "pins": [
+        {
+          "name": "1",
+          "x": -2.54,
+          "y": -4.8
+        },
+        {
+          "name": "2",
+          "x": 0,
+          "y": -4.8
+        },
+        {
+          "name": "3",
+          "x": 2.54,
+          "y": -4.8
+        }
+      ]
+    },
+    "obj": {
+      "src": "components/mesh-boards.js",
+      "key": "b8c50eb6765689d174428cf6"
+    }
+  },
   "electronics_rain_sensor_yl83": {
     "name": "YL-83 / MH-RD \u00b7 Raindrop sensor",
     "facet": "electronics",

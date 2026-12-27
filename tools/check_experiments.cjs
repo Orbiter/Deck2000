@@ -49,6 +49,12 @@ function conditions() {
 
 function matching() {
   const doc=template(nano,'motor_sg90'),p=plan(doc),s=E.capture(p);
+  const renamed=json(doc);
+  renamed.instances[0].label='New display label';
+  assert.ok(E.matches(s,E.capture(plan(renamed))));
+  assert.equal(E.restore(s,plan(renamed),{}).problem,'');
+  renamed.instances[0].parameters={futureSetting:1};
+  assert.ok(!E.sameCircuit(doc,renamed));
   assert.ok(Object.isFrozen(s.options.drives[0]) && Object.isFrozen(s.circuit.instances));
   const loaded=plan(doc,{drives:[{...p.options.drives[0],payloadG:15}]});
   const heavier=E.capture(loaded);

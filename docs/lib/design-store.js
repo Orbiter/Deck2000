@@ -68,49 +68,121 @@ const DeckDesignStore = (() => {
       entries.sort((a,b)=>b.data.updated-a.data.updated);
       return {entries,errors};
     }
-    // Serialize writes so fast consecutive edits cannot race each other. A
-    // rejected save keeps the newest revision available for Save a copy.
-    function session(entry, onStatus) {
-      let latest = entry.data, revision = 0, saved = 0, writing, failure;
-      function flush() {
+    // A queued editor accepts edits immediately. A confirmed editor publishes
+    // only after the transaction succeeds. Both keep the last acknowledged
+    // file identity separate from the newest local candidate.
+    function session(entry,{confirmed=false}={}) {
+      const id=entry.data.id,listeners=new Set();
+      let latest=entry.data,revision=0,saved=0,recovered=-1,writing,failure;
+      let state='saved',status='Saved in this browser';
+      function notify(next,text,error) {
+        state=next;
+        status=text;
+        failure=error;
+        for (const listener of listeners) {
+          // A rendering failure cannot roll back a completed transaction.
+          try {listener();} catch (error) {console.error(error);}
+        }
+      }
+      function failed(error) {
+        const conflict=files.conflict(error) || ['ENOENT','EISDIR','ENOTDIR'].includes(error.code);
+        notify(conflict?'conflict':'error',conflict?'File changed elsewhere or was removed.':
+          'Storage error · '+error.message,error);
+        return false;
+      }
+      function writeLatest() {
         if (writing) return writing;
-        if (revision===saved) return Promise.resolve(true);
-        onStatus('Saving…');
-        writing = (async()=>{
+        if (state==='conflict') return Promise.resolve(false);
+        if (revision===saved) return Promise.resolve(!failure);
+        // Schedule the drain before notifying views, so a flush from a
+        // status callback always joins the same transaction chain.
+        writing=Promise.resolve().then(async()=>{
           try {
             while (saved!==revision) {
-              const next = revision;
-              entry = await write(latest,entry.file);
-              saved = next;
+              const next=revision;
+              entry=await write(latest,entry.file);
+              saved=next;
             }
-            failure = null;
-            onStatus('Saved in this browser');
-            return true;
           } catch (error) {
-            failure = error;
-            onStatus('Unsaved · '+(files.conflict(error) ? 'File changed elsewhere. Save a copy.' : error.message),true);
-            return false;
-          } finally { writing = null; }
-        })();
+            writing=null;
+            return failed(error);
+          }
+          writing=null;
+          notify('saved','Saved in this browser');
+          return true;
+        });
+        notify('saving','Saving…');
         return writing;
       }
+      function save(data) {
+        if (data.id!==id || data.kind!==kind) throw Error('Cannot replace a different design.');
+        if (confirmed && writing) throw Error('Wait for the current edit to finish.');
+        if (confirmed && state==='conflict') throw failure;
+        latest=structuredClone(data);
+        revision++;
+        if (confirmed) return writeLatest().then(ok=>{
+          if (!ok) throw failure;
+          return true;
+        });
+        if (!failure) void writeLatest();
+        else notify(state,status,failure);
+      }
+      function flush() {
+        if (writing) return writing;
+        // Never commit a rejected edit behind the history cursor. The
+        // confirmed editor retries the command through its editing session.
+        return Promise.resolve(!failure && revision===saved);
+      }
+      function retry() {
+        if (state!=='error') return flush();
+        if (revision===saved) return verify();
+        return confirmed?Promise.resolve(false):writeLatest();
+      }
+      async function verify() {
+        if (writing || state==='conflict' || saved!==revision) return false;
+        const before=revision,previous=failure;
+        try {
+          const file=await vfs.fileSystem.readFile(path(id));
+          if (before!==revision || failure!==previous) return false;
+          if (!files.sameRevision(entry.file,file))
+            return failed(Object.assign(Error('File changed elsewhere.'),{code:'ESTALE'}));
+          if (previous) notify('saved','Saved in this browser');
+          return true;
+        } catch (error) {
+          return before===revision && failure===previous?failed(error):false;
+        }
+      }
+      async function readSaved() {
+        const before=revision;
+        const current=await read(id);
+        if (before!==revision || writing) throw Error('Another edit is pending. Review it before reloading.');
+        return current;
+      }
+      async function saveCopy(name) {
+        const before=revision;
+        const result=await create(name,latest);
+        if (revision!==before)
+          throw Error('Copy saved as “'+result.data.name+'”. Newer edits are still open here.');
+        recovered=before;
+        return result;
+      }
       return {
-        get dirty() { return revision!==saved; },
-        get data() { return latest; },
-        save(data) {
-          latest = structuredClone(data);
-          revision++;
-          if (!failure) void flush();
+        get data(){return latest;},
+        get dirty(){return saved!==revision;},
+        get guarded(){return saved!==revision && recovered!==revision;},
+        get state(){return state;},
+        get status(){return status;},
+        get failed(){return !!failure;},
+        get confirmed(){return confirmed;},
+        subscribe(listener) {
+          listeners.add(listener);
+          listener();
+          return ()=>listeners.delete(listener);
         },
-        flush,
-        copy:name=>create(name,latest)
+        save,flush,retry,verify,readSaved,copy:saveCopy
       };
     }
     return {read,list,create,createWithSimulation,session,
-      update(entry,data) {
-        if (entry.data.id!==data.id) throw Error('Cannot replace a different design.');
-        return write(data,entry.file);
-      },
       rename:(entry,name)=>write({...entry.data,name:title(name)},entry.file),
       remove:entry=>vfs.fileSystem.rm(path(entry.data.id),{expectedFile:entry.file,fileOnly:true})};
   }

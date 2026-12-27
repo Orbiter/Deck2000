@@ -1,9 +1,10 @@
 /* Simulation is a private workspace within the Deck2000 library. */
 .workbench { padding-inline:clamp(10px,1.35vw,26px); --gap:10px }
-.wb-heading,.wb-section,.wb-toolbar,.wb-toolbar-end,#wb-transport,.wb-actions,.wb-tabs,#wb-timeline {
+.wb-heading,.wb-section,.wb-toolbar,.wb-toolbar-end,.wb-actions {
   display:flex; align-items:center; gap:7px; min-width:0 }
 .wb-heading { margin-top:14px; flex-wrap:wrap }
-.wb-heading h1 { font:750 clamp(19px,1.65vw,26px)/1.2 system-ui; letter-spacing:-.7px; margin-right:12px }
+.wb-heading .wb-heading-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.wb-heading :is(h1,h2) { font:750 clamp(19px,1.65vw,26px)/1.2 system-ui; letter-spacing:-.7px; margin-right:12px }
 #wb-project { width:clamp(180px,26vw,450px); overflow:hidden; text-overflow:ellipsis }
 #wb-save { font-size:12px; color:var(--secondary); margin-left:auto; overflow-wrap:anywhere }
 .wb-heading .btn,.workbench select,.workbench input[type=search] { font-size:13px; height:35px; padding:6px 10px }
@@ -22,17 +23,16 @@
 #wb-start span { font-size:14px; color:var(--secondary); flex:1 }
 #wb-start b { font-size:13px; background:var(--stage); border-radius:6px; padding:5px 8px; margin-top:8px }
 #wb-starters button:hover b { color:#191c20; background:var(--yellow) }
-#wb-error,#wb-notice p { padding:8px 12px; color:var(--ink); border-left:4px solid #d78c07;
+#wb-error { padding:8px 12px; color:var(--ink); border-left:4px solid #d78c07;
   font:500 13px/1.5 system-ui; background:var(--surface); overflow-wrap:anywhere }
 #wb-error { margin-top:10px }
 .workbench #bench { display:flex; flex-direction:column; gap:var(--gap); height:clamp(680px,calc(100dvh - 90px - var(--site-height) - var(--object-height)),1500px); margin:12px 0 0 }
-.wb-pane,#wb-timeline,.wb-toolbar { background:var(--surface); border:1px solid var(--border); border-radius:12px }
+.wb-pane,.wb-toolbar { background:var(--surface); border:1px solid var(--border); border-radius:12px }
 .wb-toolbar { padding:7px; position:relative; flex-wrap:wrap }
-#wb-transport,.wb-actions { flex-wrap:wrap }
+.wb-actions { flex-wrap:wrap }
 .wb-toolbar-end { margin-left:auto }
+.wb-toolbar #sim-transport { flex:1 1 540px; padding:0; border:0 }
 #wb-state { max-width:min(100%,180px) }
-#wb-notice:not(:has(p:not([hidden]))) { display:none }
-#wb-notice { max-height:15vh; overflow:auto }
 #wb-options { position:absolute; z-index:6; right:6px; top:calc(100% + 4px); display:grid; gap:12px;
   padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:11px; box-shadow:0 10px 24px #0002 }
 #wb-options label { display:flex; align-items:center; gap:7px; font-size:14px }
@@ -42,43 +42,22 @@
 .wb-pane { display:grid; min-height:0; min-width:0; overflow:hidden; grid-template-rows:auto minmax(0,1fr) }
 #wb-left { flex:0 0 clamp(166px,16vw,270px); grid-template-rows:auto auto minmax(0,1fr) }
 #wb-right { flex:0 0 clamp(280px,23vw,370px); max-height:none }
-#wb-center { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:var(--gap) }
 #wb-stage { flex:1; grid-template-rows:auto minmax(0,1fr) auto }
-#wb-dock { flex:0 0 clamp(206px,28vh,360px); container-type:inline-size }
+#wb-stage > .wb-section:first-child { flex-wrap:wrap }
+#wb-zoom { margin-left:auto }
 .wb-section { padding:6px 10px; min-height:42px; justify-content:space-between; border-bottom:1px solid var(--line) }
 .wb-section h2,#wb-inspector h2 { font:700 15px/1.35 system-ui; letter-spacing:-.3px; overflow-wrap:anywhere }
-.wb-tabs { gap:3px; overflow:auto; justify-content:flex-start; scrollbar-width:thin }
-.wb-tabs button,#wb-timeline>button:not(.btn) { border-radius:7px; font-size:13px; font-weight:600; padding:7px 10px; color:var(--secondary) }
-.wb-tabs button:hover,#wb-tree button:hover,#wb-values button:hover,#wb-timeline>button:hover { background:var(--hover) }
-.wb-tabs button[aria-pressed=true] { background:var(--yellow); color:#191c20 }
-#wb-count,#wb-clock,#wb-span,#wb-bar { font:12px/1.4 var(--mono); color:var(--secondary) }
+#wb-tree button:hover,#wb-values button:hover { background:var(--hover) }
+#wb-count,#wb-bar { font:12px/1.4 var(--mono); color:var(--secondary) }
 #bench #wb-find { margin:10px; width:calc(100% - 20px) }
-#wb-tree,.wb-scroll { overflow:auto; scrollbar-width:thin; overscroll-behavior:contain }
-.wb-scroll { padding:12px }
+#wb-tree { overflow:auto; scrollbar-width:thin; overscroll-behavior:contain }
 #wb-tree { padding:0 6px 10px }
 #wb-tree button { display:block; white-space:normal; text-align:left; width:100%; overflow-wrap:anywhere;
   border-radius:8px; font-size:13px; padding:10px; line-height:1.35 }
 #wb-tree span { display:block; font:11px/1.45 var(--mono); color:var(--secondary); margin-top:4px }
 #wb-tree button[aria-pressed=true] { box-shadow:inset 3px 0 var(--yellow); background:var(--stage) }
-#wb-views { display:grid; min-height:0; min-width:0; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) }
-#wb-views[data-layout=split] { grid-template-columns:repeat(2,minmax(0,1fr)) }
-#wb-views[data-layout=split] #wb-board { border-left:1px solid var(--border) }
-#wb-board .part-body,#wb-model [data-body] { cursor:pointer }
-#wb-model [data-body][data-current] { stroke:#ffce24; stroke-width:3 }
-#wb-board [data-current] { filter:drop-shadow(0 0 4px #f4a600) drop-shadow(0 0 2px #f4a600) }
 #wb-bar { border-top:1px solid var(--line); border-bottom:0; min-height:30px }
 #wb-bar>* { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-#wb-model { position:relative; min-width:0; min-height:0; overflow:hidden }
-.wb-rig { position:absolute; inset:0 }
-.wb-rig:has(#leg-stage[hidden]),.workbench #leg-wire,.workbench #sim-leg-show { display:none }
-#wb-model #sim-preview { display:flex; flex-direction:column; padding:7px 10px; height:100%; margin:0; border:0;
-  background:var(--surface); overflow:auto; font-size:12px; overflow-wrap:anywhere }
-#wb-model #sim-model-scene { flex:1 0 150px; height:auto; background:var(--stage); border-radius:7px }
-#sim-model-title { margin:0; font-size:14px }
-#wb-model #sim-joint-values { max-height:60px; overflow:auto }
-#wb-model #sim-preview p { margin:3px 0; color:var(--secondary); line-height:1.45 }
-#wb-model #leg-telemetry { max-height:125px; overflow:auto; align-self:end }
-#wb-model #leg-stage:not([hidden]) { grid-template-rows:auto minmax(150px,1fr) auto; overflow:auto }
 #wb-part { margin:2px 0 5px }
 #wb-attributes { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 12px; margin:12px 0;
   font:12px/1.4 var(--mono); background:var(--stage); border-radius:9px; padding:10px }
@@ -88,9 +67,6 @@
   text-align:left; white-space:normal; overflow-wrap:anywhere; font-size:12px; border-bottom:1px solid var(--line) }
 #wb-values strong { font:600 12px var(--mono); text-align:right }
 #wb-configure { margin-top:15px }
-#wb-dock .wb-scroll { font-size:13px; line-height:1.5; overflow-wrap:anywhere }
-#wb-dock :is(p,label,summary) { display:block; margin-bottom:7px }
-#wb-dock summary { cursor:pointer; font-weight:650; display:list-item }
 #wb-dock :is(#wb-program,#wb-chart) label select { margin-left:6px; max-width:76% }
 #wb-signals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
 #wb-chart #sim-observations,#wb-scope .sim-scope { margin:0 }
@@ -99,16 +75,9 @@
 #wb-scope svg { height:36px }
 #wb-scope p,#wb-chart p { font:12px/1.5 var(--mono); color:var(--secondary); margin-top:5px }
 #wb-program .wb-section { padding:0 0 6px; margin-bottom:8px }
-#wb-dock pre,#wb-editor { padding:12px; margin:5px 0 10px; font:13px/1.55 var(--mono); tab-size:2; color:#e7edf5;
+#wb-dock pre { padding:12px; margin:5px 0 10px; font:13px/1.55 var(--mono); tab-size:2; color:#e7edf5;
   background:#17222d; border-radius:8px; overflow:auto; user-select:text }
-#wb-editor { width:100%; height:240px; resize:vertical; border:1px solid var(--border) }
 #wb-serial #sim-serial { min-height:72px; max-height:160px; white-space:pre-wrap }
-#wb-build { white-space:pre-wrap; font:12px/1.5 var(--mono) }
-#wb-timeline { padding:8px 12px; flex-wrap:wrap }
-#wb-status { font-size:13px; min-width:62px }
-#wb-clock { min-width:78px }
-#bench #wb-time { flex:1; accent-color:#d6a00b; height:26px; padding:0; cursor:pointer }
-#wb-span { text-align:right }
 @container (max-width:530px) { #wb-signals { grid-template-columns:minmax(0,1fr) } }
 @media (max-width:1090px) {
   .workbench #bench { height:auto }
@@ -120,10 +89,9 @@
   #wb-center { min-height:730px }
   #wb-stage { min-height:470px }
   #wb-right { max-height:84dvh }
-  #wb-timeline { position:sticky; bottom:4px; z-index:4 }
 }
 @media (max-width:780px) {
-  .wb-heading h1 { flex-basis:100% }
+  .wb-heading :is(h1,h2) { flex-basis:100% }
   #wb-project { flex:1 1 140px }
   .wb-grid { display:flex; flex-direction:column }
   #wb-left { flex:auto; grid-template-columns:1fr 2fr }
@@ -131,31 +99,21 @@
   #wb-center { flex:none; min-height:0 }
   #wb-stage { flex:none; height:480px; min-height:0 }
   #wb-stage:has([data-layout=split]) { height:825px }
-  #wb-views[data-layout=split] { grid-template-columns:minmax(0,1fr); grid-template-rows:55% 45% }
-  #wb-views[data-layout=split] #wb-board { border:0; border-top:1px solid var(--border) }
   #wb-dock { flex-basis:330px }
   #wb-right { flex:auto; max-height:65dvh }
-  #wb-timeline { padding:6px; gap:3px }
-  #wb-timeline #wb-span { width:100%; text-align:center }
-  #wb-clock,#wb-status { min-width:0 }
-  .wb-tabs button,#wb-timeline>button:not(.btn) { padding:7px; font-size:12px }
   #wb-stage .wb-section { flex-wrap:wrap; padding:5px }
 }
 
-/* In a guide the program is the main tool. Keep the board visible while
-   editing and give the other instruments their usual full-width layout. */
-#wb-program:has(#wb-experiment:not([hidden])) { display:flex; flex-direction:column; height:100%; min-height:300px }
-#wb-experiment { flex:1; display:flex; flex-direction:column; min-height:0; gap:8px }
-#wb-code { flex:1; min-height:165px; border:1px solid var(--border); border-radius:8px; overflow-wrap:normal }
-#wb-code.ace_focus { border-color:var(--subtle) }
-#wb-result { color:var(--secondary); max-height:5.5em; overflow:auto }
-#wb-result[data-error] { color:var(--error) }
-#wb-experiment .btn { font-size:13px; height:34px; padding:0 10px }
+/* The active source and breadboard stay side by side when there is room. */
+#wb-program:has(#program-editor:not([hidden])) { display:flex; flex-direction:column; height:100%; min-height:415px }
+#wb-program:has(#program-editor:not([hidden])) > .wb-section { display:none }
+#wb-source:has(#program-editor:not([hidden])),#wb-source #program-editor { flex:1; display:flex; flex-direction:column; min-height:0 }
+#wb-source #program-code { flex:1; height:auto; min-height:195px }
 @media (min-width:1091px) {
-  #bench[data-experiment] #wb-center:has(#wb-program:not([hidden])) { flex-direction:row }
-  #bench[data-experiment] #wb-dock:has(#wb-program:not([hidden])) { flex-basis:49% }
+  #wb-center:has(#wb-program:not([hidden]) #program-editor:not([hidden])) { flex-direction:row }
+  #wb-dock:has(#wb-program:not([hidden]) #program-editor:not([hidden])) { flex-basis:49% }
 }
 @media (max-width:1090px) {
-  #bench[data-experiment] #wb-dock:has(#wb-program:not([hidden])) { flex-basis:clamp(420px,65dvh,650px) }
-  #bench[data-experiment] #wb-stage { min-height:310px; height:clamp(310px,43dvh,450px); flex:none }
+  #wb-dock:has(#wb-program:not([hidden]) #program-editor:not([hidden])) { flex-basis:clamp(440px,65dvh,650px) }
+  #wb-center:has(#wb-program:not([hidden]) #program-editor:not([hidden])) #wb-stage { min-height:310px; height:clamp(310px,43dvh,450px); flex:none }
 }

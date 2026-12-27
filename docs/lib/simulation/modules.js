@@ -16,8 +16,8 @@ const DeckModules=(()=>{
     'source','experiment','recording','measurements','study','tolerance','optimization','twin','projects'
   ]);
   const editor=paths([
-    'power-view','electrical-view','interface-view','mobile-view','dc-view','environment-view',
-    'mechanism-view','leg-view','servo-view','channel-view','study-view','tolerance-view','optimization-view','debug-view','panel'
+    'power-view','electrical-view','operating-view','interface-view','mobile-view','dc-view','environment-view',
+    'mechanism-view','leg-view','servo-view','channel-view','study-view','tolerance-view','optimization-view','debug-view','sync','program-session','program-view','program-workspace','panel'
   ]);
   const geometry=Object.freeze(['lib/three.min','lib/assembly','lib/catalog']);
   const models=Object.freeze([...geometry,'lib/mechanics','parts/catalog','components/catalog','models/catalog']);

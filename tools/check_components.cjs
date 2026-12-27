@@ -13,7 +13,7 @@ function load(name) {
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
 const modules=require('../docs/lib/simulation/modules.js');
-for (const name of ['lib/resources','lib/workspace/files','lib/simulation/modules','lib/pages',...modules.models,'lib/circuit','lib/capabilities','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement',
+for (const name of ['lib/resources','lib/workspace/files','lib/simulation/modules','lib/pages',...modules.models,'lib/circuit','lib/capabilities','lib/board-geometry','lib/circuit-connections','lib/axial-resistor','lib/potentiometer','lib/component-generators','lib/component-configurator','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement','lib/edit-history','lib/circuit-session','lib/board-contacts','lib/circuit-templates',
   modules.python,...modules.engine]) load(name);
 const {S,B,D,T,P,M,R,E,src,checkPython,models,pages}=vm.runInContext('({S:DeckSimulation,B:DeckBoard,D:DeckCircuitCatalog,'+
   'T:DeckCircuitDocuments,P:DeckPlacement,M:DeckMechanism,R:DeckRecording,E:DeckExperiment,src:DeckSources,checkPython:DeckMicroPython.checkDuo,models:modelCatalog,pages:DeckPages.entries})',context);
@@ -322,5 +322,6 @@ void loop() { delay(100); }`);
   assert.equal(fixtures,259);
   console.log(T.size+' templates · '+states+' states · '+supported.size+' programmable templates · '+fixtures+' connection tests.');
 }
-module.exports={context,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico};
+const {templates,checkCircuit}=vm.runInContext('({templates:DeckCircuitTemplates,checkCircuit:DeckCircuitSession.check})',context);
+module.exports={context,load,templates,checkCircuit,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico};
 if (require.main===module) check().catch(e=>{console.error(e);process.exitCode=1;});

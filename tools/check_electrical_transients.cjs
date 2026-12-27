@@ -2,10 +2,10 @@
 // Reference results from closed-form step responses. Exercise the real
 // placement, resolver, compiler, stringified workers and replay planner.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,B,D,P,E,worker,load,plan,src}=require('./check_components.cjs');
+const {context,templates,B,D,P,E,worker,load,plan,src}=require('./check_components.cjs');
 load('lib/laboratory');
 const {lab,network}=vm.runInContext('({lab:DeckLab,network:DeckNetwork})',context);
-const example=(kind='rc')=>lab.transient(B,D,P,kind);
+const example=(kind='rc')=>templates.laboratory(kind);
 function build(data,options={}) {
   const p=plan(data.circuit,{electrical:{...data.layout.simulation.electrical,...options}});
   assert.ok(!p.problem,p.problem);

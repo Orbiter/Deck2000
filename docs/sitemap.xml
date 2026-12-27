@@ -854,6 +854,7 @@
     <image:image><image:loc>https://deck2000.org/previews/nodemcu-lolin-v3-esp8266.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/ov5647-5-mp-wide-angle-csi-2-camera.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/adafruit-815-pca9685-16-channel-servo-driver.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/linear-rotary-potentiometer.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/yl-83-mh-rd-rain-sensor.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-2-model-b.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-3-model-b.webp</image:loc></image:image>
@@ -1406,18 +1407,30 @@
     <image:image><image:loc>https://deck2000.org/previews/ads1115-16-bit-i2c-adc.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/pinouts/diagrams/ads1115-16-bit-i2c-adc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-d135d799776438ac.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-2ad31d4b7bef5eab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-282417c78c2e8076.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-235e775d6caef386.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-910c736f0b24d3e0.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-e50eb3403061a551.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-e2b0d04b913e7cf8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-2a9120cb319453d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-05e5aab155bf97b8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-1ad33aca42800df7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-66f6086fc7ee0aa9.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-80b89186fc9a85d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-ads1115-eabc62c36f52635a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-deaa59a3701fcabf.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-1e51e46ae72e80a8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-97e521a627ca0d36.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-461c89d4edfb01f8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-77f04bc31f82f8c2.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-cd6023feaddfd8f5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-b4fcbbd34c8dc160.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-29207ab7c694b56a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-c1017ce8e678ed70.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-82c57768516c9592.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-9b86359981c6d348.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-db2c6c69f56c44ab.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/ai-thinker-esp-12e-esp8266-wifi-module-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/ai-thinker-esp-12e-esp8266-wifi-module.webp</image:loc></image:image>
@@ -1446,6 +1459,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-hc-sr501-5c9046b301ed8a96.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-l76k-gnss-aea759dff40a4cf4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-gy-521-4ee5148b9f1dfa34.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-82c57768516c9592.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-yl-38-lm393-2cdb81e02ee79c54.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-lm393-sound-sensor-3190b5baa64d5d35.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-vl53l0x-dd060866992be2ba.svg</image:loc></image:image>
@@ -1538,6 +1552,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-hc-sr501-f258ea8c2577529a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-l76k-gnss-10a22b4dc6e4c963.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-gy-521-db816c1c3e2cfb5a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-rotary-potentiometer-c2c564d363b1e51a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-yl-38-lm393-c1a3e0e1a35a386c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-lm393-sound-sensor-d7f728e96a38960c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-vl53l0x-76aadca9d025ee31.svg</image:loc></image:image>
@@ -1628,6 +1643,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-hc-sr501-6d93d4158d950bdc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-l76k-gnss-4c64992db06c468e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-gy-521-601104f4f10b2181.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-cd6023feaddfd8f5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-yl-38-lm393-66e3f4410c4b3491.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lm393-sound-sensor-b4f77bd98d88bee7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-vl53l0x-fd0a12f422fc3728.svg</image:loc></image:image>
@@ -1697,6 +1713,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-hc-sr501-d0c8c55774d8eb10.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-l76k-gnss-d9a954ac598454ee.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-gy-521-73d0413951dd3f05.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-29207ab7c694b56a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-yl-38-lm393-fd36fd2e48d2fbf5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-lm393-sound-sensor-109629ab1a59ccef.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-vl53l0x-8515c62048b0657c.svg</image:loc></image:image>
@@ -1811,6 +1828,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-hc-sr501-fa5879f2d90a0434.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-l76k-gnss-97937d97396e6d97.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-gy-521-84351228ee7c15f7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-1e51e46ae72e80a8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-yl-38-lm393-54e6e5c7d4736765.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-lm393-sound-sensor-08994be431f357ed.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-vl53l0x-96315ecee08e1bab.svg</image:loc></image:image>
@@ -2025,6 +2043,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-hc-sr501-1be773a0dcedd929.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-l76k-gnss-da6679be42aee9a2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-gy-521-0103a2443d76d2e9.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-461c89d4edfb01f8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-yl-38-lm393-890a3a6e71747f1c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-lm393-sound-sensor-87da3cf8a602e5fe.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-vl53l0x-a4c6f21e0cc786f6.svg</image:loc></image:image>
@@ -2228,6 +2247,26 @@
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-touch-display-2-7-inch-dsi.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/zjy-ips130-v2-0-st7789-1-3-inch-240x240-spi-ips-display.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/esp32-2432s028r-2-8-inch-tft-touch-display.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/linear-rotary-potentiometer-3d.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/linear-rotary-potentiometer.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-rotary-potentiometer-c2c564d363b1e51a.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/linear-rotary-potentiometer.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/linear-rotary-potentiometer.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-2ad31d4b7bef5eab.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-235e775d6caef386.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-e50eb3403061a551.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-2a9120cb319453d4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-1ad33aca42800df7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-80b89186fc9a85d4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-rotary-potentiometer-c2c564d363b1e51a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-1e51e46ae72e80a8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-461c89d4edfb01f8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-cd6023feaddfd8f5.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-29207ab7c694b56a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-82c57768516c9592.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-db2c6c69f56c44ab.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/lm2596s-adjustable-buck-converter-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/lm2596s-adjustable-buck-converter.webp</image:loc></image:image>
@@ -2466,6 +2505,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-hc-sr501-908736bc4e5018f9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-l76k-gnss-70862f2afda4153a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-gy-521-1aa83820fccb1ebc.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-db2c6c69f56c44ab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-yl-38-lm393-ce4660bcdaafcbd9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-lm393-sound-sensor-aa6764e908e4a6b3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-vl53l0x-365ac5e360a1dd49.svg</image:loc></image:image>
@@ -2639,6 +2679,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-l76k-gnss-737cd6b6ae9f7be3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-gy-521-a4387cb6081ab946.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ov5647-4fd4a0bc66556602.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-2ad31d4b7bef5eab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-yl-38-lm393-65ffb652d120a915.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-lm393-sound-sensor-1551aa45893bd60f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-vl53l0x-0e540a4da9c466f4.svg</image:loc></image:image>
@@ -2707,6 +2748,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-l76k-gnss-c6d5c93fa2ddd4e1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-gy-521-c72fbdc3f157cfbe.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ov5647-de902028e4f3ff21.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-235e775d6caef386.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-yl-38-lm393-c4d8ec1ed60f2ece.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-lm393-sound-sensor-40d267ea6a93ff5f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-vl53l0x-b15bc63c4b8014f6.svg</image:loc></image:image>
@@ -2773,6 +2815,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-l76k-gnss-e4173bd3a4e22fa1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-gy-521-7dcf84ca4460f213.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ov5647-c733eef6d2b96994.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-e50eb3403061a551.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-yl-38-lm393-9c4f31e95edf791f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-lm393-sound-sensor-9ec8308840336d4b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-vl53l0x-82bbfd089609eae0.svg</image:loc></image:image>
@@ -2832,6 +2875,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-l76k-gnss-2c3c040d67d540f6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-gy-521-3d7e54017433efbb.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ov5647-eb5fbb4720e83ef1.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-2a9120cb319453d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-yl-38-lm393-12cbd18c0722a5bc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-lm393-sound-sensor-d89a09e116e9335f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-vl53l0x-f12282f96b92dbfe.svg</image:loc></image:image>
@@ -2904,6 +2948,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-hc-sr501-ab2ccd3a9fd83d0f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-l76k-gnss-77cd2bcc6129a67f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-gy-521-2e6106e0ead484a5.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-1ad33aca42800df7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-yl-38-lm393-87c0f7e5284f98e5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-lm393-sound-sensor-6ace0e7709efed43.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-vl53l0x-322598b2b9bc571b.svg</image:loc></image:image>
@@ -2993,6 +3038,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-l76k-gnss-3ff643d81a7a1e1a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-gy-521-f4286ffe8c604b81.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ov5647-f01b47eecb6412bb.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-80b89186fc9a85d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-yl-38-lm393-feb52a05d46ae687.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-lm393-sound-sensor-70be89a0e21756e2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-vl53l0x-decd5fdcf93291f2.svg</image:loc></image:image>
@@ -4954,6 +5000,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-gy-521-db816c1c3e2cfb5a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mt3608-6fd31f1fe8df1cf2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-pca9685-03d2e7cd58d1a4d9.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-rotary-potentiometer-c2c564d363b1e51a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-yl-38-lm393-c1a3e0e1a35a386c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1-channel-relay-b34478b76bf8a020.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-lm393-sound-sensor-d7f728e96a38960c.svg</image:loc></image:image>
@@ -5014,6 +5061,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-gy-521-601104f4f10b2181.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-mt3608-fbb0e2dd61c7b9f7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-pca9685-78700bc6901febb8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-cd6023feaddfd8f5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-yl-38-lm393-66e3f4410c4b3491.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1-channel-relay-c7074bf1d665c11d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lm393-sound-sensor-b4f77bd98d88bee7.svg</image:loc></image:image>
@@ -5075,6 +5123,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-gy-521-73d0413951dd3f05.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-mt3608-e8f7d76926fceb76.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-pca9685-dd9e9d5fa3b457ec.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-29207ab7c694b56a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-yl-38-lm393-fd36fd2e48d2fbf5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-1-channel-relay-646e5fd596b5d0db.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-lm393-sound-sensor-109629ab1a59ccef.svg</image:loc></image:image>
@@ -5128,6 +5177,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-mp3-tf-16p-30c83539eaa451b3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-gy-521-4ee5148b9f1dfa34.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-pca9685-dd41bb8b67ccc94e.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-82c57768516c9592.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-yl-38-lm393-2cdb81e02ee79c54.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-1-channel-relay-c4903c0fe68080c7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-lm393-sound-sensor-3190b5baa64d5d35.svg</image:loc></image:image>
@@ -5185,6 +5235,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-mp3-tf-16p-14b0401066cc8fb6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-mt3608-40c2ba7a0fca2a65.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-pca9685-228372bb2b6764c0.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-1e51e46ae72e80a8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-yl-38-lm393-54e6e5c7d4736765.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1-channel-relay-dac2bb8eacbaaf4f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-lm393-sound-sensor-08994be431f357ed.svg</image:loc></image:image>
@@ -5246,6 +5297,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-gy-521-0103a2443d76d2e9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-mt3608-0469acd0ba0f5b22.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-pca9685-d04803f16330f897.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-461c89d4edfb01f8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-yl-38-lm393-890a3a6e71747f1c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1-channel-relay-dbb2f139af25989d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-lm393-sound-sensor-87da3cf8a602e5fe.svg</image:loc></image:image>
@@ -5307,6 +5359,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-gy-521-1aa83820fccb1ebc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-mt3608-8d07939d46797697.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-pca9685-4c67edce480c26b6.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-db2c6c69f56c44ab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-yl-38-lm393-ce4660bcdaafcbd9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1-channel-relay-315d8f12baa85130.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-lm393-sound-sensor-aa6764e908e4a6b3.svg</image:loc></image:image>
@@ -5369,6 +5422,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-gy-521-a4387cb6081ab946.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ov5647-4fd4a0bc66556602.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-pca9685-7d0612b14840eb11.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-2ad31d4b7bef5eab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-yl-38-lm393-65ffb652d120a915.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-1-channel-relay-ecdd753295c2ea5f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-lm393-sound-sensor-1551aa45893bd60f.svg</image:loc></image:image>
@@ -5429,6 +5483,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-gy-521-c72fbdc3f157cfbe.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ov5647-de902028e4f3ff21.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-pca9685-65a9e2f3f4a925e4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-235e775d6caef386.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-yl-38-lm393-c4d8ec1ed60f2ece.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-1-channel-relay-43b45d962581408a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-lm393-sound-sensor-40d267ea6a93ff5f.svg</image:loc></image:image>
@@ -5486,6 +5541,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-gy-521-7dcf84ca4460f213.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ov5647-c733eef6d2b96994.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-pca9685-309539b18eaccf4d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-e50eb3403061a551.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-yl-38-lm393-9c4f31e95edf791f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1-channel-relay-7cbe2822ad235627.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-lm393-sound-sensor-9ec8308840336d4b.svg</image:loc></image:image>
@@ -5542,6 +5598,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-gy-521-3d7e54017433efbb.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ov5647-eb5fbb4720e83ef1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-pca9685-5ea7b336791d1fdf.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-2a9120cb319453d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-yl-38-lm393-12cbd18c0722a5bc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1-channel-relay-001b4a3ef65c982e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-lm393-sound-sensor-d89a09e116e9335f.svg</image:loc></image:image>
@@ -5599,6 +5656,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-gy-521-2e6106e0ead484a5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-mt3608-c0aee271e09beff5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-pca9685-f4a60db08bf5681b.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-1ad33aca42800df7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-yl-38-lm393-87c0f7e5284f98e5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1-channel-relay-e66427a233b14648.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-lm393-sound-sensor-6ace0e7709efed43.svg</image:loc></image:image>
@@ -5659,6 +5717,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-gy-521-f4286ffe8c604b81.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ov5647-f01b47eecb6412bb.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-pca9685-dbce41102a1bdbde.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-80b89186fc9a85d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-yl-38-lm393-feb52a05d46ae687.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-1-channel-relay-125ad7158fe1f1b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-lm393-sound-sensor-70be89a0e21756e2.svg</image:loc></image:image>
@@ -5882,6 +5941,9 @@
   <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-rds3218-0dc86ab27122a2bb.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-rotary-potentiometer.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-rotary-potentiometer-c2c564d363b1e51a.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-pca9685-714166a846bdd265.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-bss138-converter-5f537cd3ef4e0b5f.svg</image:loc></image:image>
@@ -5980,6 +6042,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-hc-sr501-f258ea8c2577529a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-l76k-gnss-10a22b4dc6e4c963.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-gy-521-db816c1c3e2cfb5a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-rotary-potentiometer-c2c564d363b1e51a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-yl-38-lm393-c1a3e0e1a35a386c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-lm393-sound-sensor-d7f728e96a38960c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-vl53l0x-76aadca9d025ee31.svg</image:loc></image:image>
@@ -6191,6 +6254,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-rds3218-53cbe31d1f182a4c.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-cd6023feaddfd8f5.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-pca9685-c7c6a71fe7fd1b39.svg</image:loc></image:image>
@@ -6432,6 +6499,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-rds3218-7f7b097fc9f0ca4f.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-29207ab7c694b56a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-pca9685-14cfb5aa5e579d4f.svg</image:loc></image:image>
@@ -6690,6 +6761,11 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-rds3218-db040c25f5e9e788.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-serial-adapter-8c0f9c54a263d68e.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/esp-12e-esp8266-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-82c57768516c9592.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-205ae1844fbd2fe8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-serial-adapter-ed2eddca9ea26635.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/esp-12e-esp8266-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-pca9685-35d9505c1d3fda9a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/sg90-1-pca9685-894d2486d4335649.svg</image:loc></image:image>
@@ -6934,6 +7010,10 @@
   <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-rds3218-b4e39c5983d08d7c.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-1e51e46ae72e80a8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-pca9685-3405a643c7985713.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/sg90-1-pca9685-00de60206f4ce949.svg</image:loc></image:image>
@@ -7048,6 +7128,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-hc-sr501-fa5879f2d90a0434.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-l76k-gnss-97937d97396e6d97.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-gy-521-84351228ee7c15f7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-1e51e46ae72e80a8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-yl-38-lm393-54e6e5c7d4736765.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-lm393-sound-sensor-08994be431f357ed.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-vl53l0x-96315ecee08e1bab.svg</image:loc></image:image>
@@ -7062,6 +7143,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-hc-sr501-1be773a0dcedd929.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-l76k-gnss-da6679be42aee9a2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-gy-521-0103a2443d76d2e9.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-461c89d4edfb01f8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-yl-38-lm393-890a3a6e71747f1c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-lm393-sound-sensor-87da3cf8a602e5fe.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-vl53l0x-a4c6f21e0cc786f6.svg</image:loc></image:image>
@@ -7186,6 +7268,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-hc-sr501-6d93d4158d950bdc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-l76k-gnss-4c64992db06c468e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-gy-521-601104f4f10b2181.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-cd6023feaddfd8f5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-yl-38-lm393-66e3f4410c4b3491.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lm393-sound-sensor-b4f77bd98d88bee7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-vl53l0x-fd0a12f422fc3728.svg</image:loc></image:image>
@@ -7200,6 +7283,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-hc-sr501-5c9046b301ed8a96.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-l76k-gnss-aea759dff40a4cf4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-gy-521-4ee5148b9f1dfa34.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-82c57768516c9592.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-yl-38-lm393-2cdb81e02ee79c54.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-lm393-sound-sensor-3190b5baa64d5d35.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-vl53l0x-dd060866992be2ba.svg</image:loc></image:image>
@@ -7214,6 +7298,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-hc-sr501-908736bc4e5018f9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-l76k-gnss-70862f2afda4153a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-gy-521-1aa83820fccb1ebc.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-db2c6c69f56c44ab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-yl-38-lm393-ce4660bcdaafcbd9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-lm393-sound-sensor-aa6764e908e4a6b3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-vl53l0x-365ac5e360a1dd49.svg</image:loc></image:image>
@@ -7473,6 +7558,10 @@
   <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-rds3218-c8df7a225cbdf5bc.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-461c89d4edfb01f8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-pca9685-5ab8b3cdef024ef0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/sg90-1-pca9685-00de60206f4ce949.svg</image:loc></image:image>
@@ -7713,6 +7802,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-rds3218-49e8ee5c8101c27d.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-db2c6c69f56c44ab.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-pca9685-17010928f5722968.svg</image:loc></image:image>
@@ -7962,6 +8055,10 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-rds3218-1be78b4231444219.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-2ad31d4b7bef5eab.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-pca9685-0ec0925d6e7b4b0c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/sg90-1-pca9685-00de60206f4ce949.svg</image:loc></image:image>
@@ -8204,6 +8301,10 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-rds3218-fc7d5f22317e44b5.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-235e775d6caef386.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-pca9685-7e7866f1f25203f9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/sg90-1-pca9685-00de60206f4ce949.svg</image:loc></image:image>
@@ -8440,6 +8541,10 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-rds3218-ce5ec60777af50bc.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-e50eb3403061a551.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-pca9685-7be9d65bc3593837.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/sg90-1-pca9685-00de60206f4ce949.svg</image:loc></image:image>
@@ -8524,6 +8629,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-l76k-gnss-e4173bd3a4e22fa1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-gy-521-7dcf84ca4460f213.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ov5647-c733eef6d2b96994.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-e50eb3403061a551.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-yl-38-lm393-9c4f31e95edf791f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-lm393-sound-sensor-9ec8308840336d4b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-vl53l0x-82bbfd089609eae0.svg</image:loc></image:image>
@@ -8730,6 +8836,10 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-rds3218-f850341ea92c64c5.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-2a9120cb319453d4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-pca9685-6fe8e5fb463eeb67.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/sg90-1-pca9685-00de60206f4ce949.svg</image:loc></image:image>
@@ -8804,6 +8914,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-l76k-gnss-2c3c040d67d540f6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-gy-521-3d7e54017433efbb.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ov5647-eb5fbb4720e83ef1.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-2a9120cb319453d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-yl-38-lm393-12cbd18c0722a5bc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-lm393-sound-sensor-d89a09e116e9335f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-vl53l0x-f12282f96b92dbfe.svg</image:loc></image:image>
@@ -9019,6 +9130,10 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-rds3218-89519132d8a2493b.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-1ad33aca42800df7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-pca9685-2a25d055abe38340.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/sg90-1-pca9685-00de60206f4ce949.svg</image:loc></image:image>
@@ -9111,6 +9226,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-hc-sr501-ab2ccd3a9fd83d0f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-l76k-gnss-77cd2bcc6129a67f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-gy-521-2e6106e0ead484a5.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-1ad33aca42800df7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-yl-38-lm393-87c0f7e5284f98e5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-lm393-sound-sensor-6ace0e7709efed43.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-vl53l0x-322598b2b9bc571b.svg</image:loc></image:image>
@@ -9323,6 +9439,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-rds3218-a635332d04a7fc00.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-rotary-potentiometer-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-80b89186fc9a85d4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-sg90-servo-pair-via-pca9685-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-pca9685-730c9f90eaa1f54c.svg</image:loc></image:image>

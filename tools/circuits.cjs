@@ -7,7 +7,7 @@ const library={version:1,schema,definitions};
 const tables=require('./circuit_tables.cjs');
 
 const catalogKeys={
-  encoder:'motor_n20_encoder',servo:'motor_sg90',jointServo:'motor_rds3218',
+  ads1115:'electronics_ads1115',encoder:'motor_n20_encoder',servo:'motor_sg90',jointServo:'motor_rds3218',
   drv8833:'electronics_drv8833',tb6612fng:'electronics_tb6612fng',pca9685:'electronics_pca9685',
   d24v50f5:'electronics_d24v50f5',mp3_tf_16p:'electronics_mp3_tf_16p',ina219:'electronics_ina219'
 };
@@ -236,6 +236,19 @@ function compile(id,h,device,plan,option) {
   const unused={vl53l0x:['GPIO1','XSHUT'],ads1115:['ALRT','A1','A2','A3'],gy271_qmc5883l:['DRDY'],
     bh1750_gy302:['ADDR'],bmp180_gy68:['VCC'],rain_sensor_yl83:['AO']};
   if(unused[family]) open(family,...unused[family]);
+  if(family==='potentiometer'){
+    const wiper=end(family,'2');
+    const high=host(h.nano?'five':'v'),ground=host('g');
+    join(end(family,'1'),ground);
+    join(end(family,'3'),high);
+    join(wiper,h.nano?host('analog'):end('ads1115','A0'));
+    separate(wiper,ground);
+    separate(wiper,high);
+    if(!h.nano) {
+      join(end('ads1115','ADDR'),ground);
+      open('ads1115',...unused.ads1115);
+    }
+  }
   if(parts.has('d24v50f5')) open('d24v50f5','EN');
   if(parts.has('lvc1g17')) open('lvc1g17','1');
   if(parts.has('drv8833')) open('drv8833','ULT');

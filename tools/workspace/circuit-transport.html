@@ -1,0 +1,29 @@
+<div id="sim-transport" role="group" aria-label="Simulation controls">
+  <div id="sim-progress">
+    <b id="sim-state" role="status">Loading…</b>
+    <span id="sim-clock" aria-label="Simulated time"></span>
+  </div>
+  <div class="sim-actions">
+    <button type="button" class="btn primary" id="sim-run" title="Run or pause (Space on the breadboard)" disabled>Run</button>
+    <button type="button" class="btn" id="sim-step" disabled>Step</button>
+    <button type="button" class="btn" id="sim-stop" disabled>Stop</button>
+    <button type="button" class="btn" id="sim-reset" disabled>Reset</button>
+    <button type="button" class="btn" id="sim-replay" disabled>Replay</button>
+    <button type="button" class="btn" id="sim-trigger" hidden disabled>Trigger motion</button>
+    <button type="button" class="btn" id="sim-open-program" hidden>Program</button>
+  </div>
+  <div id="sim-operating" role="group" aria-label="Operating values for this run" hidden>
+    <b id="sim-operating-name"></b>
+    <select id="sim-operating-part" aria-label="Operating component" hidden></select>
+    <input id="sim-wiper" type="range" min="0" max="100" step="any" aria-label="Wiper position in percent" disabled hidden>
+    <button id="sim-contact" type="button" class="btn" aria-pressed="false" disabled hidden>Switch</button>
+    <strong id="sim-operating-value"></strong>
+    <span id="sim-operating-reading"></span>
+    <button id="sim-operating-default" class="btn" type="button" title="Return to the design value for this run" disabled>Design</button>
+  </div>
+  <div id="sim-notices">
+    <p id="sim-problem" role="status" hidden></p>
+    <button type="button" id="inspect-problem" class="btn" aria-controls="checks" hidden>Inspect circuit</button>
+    <p id="sim-power-warning" role="status" hidden></p>
+  </div>
+</div>

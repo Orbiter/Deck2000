@@ -68,6 +68,22 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
     assert.ok(plan.blocks[block].rows.some(r=>r[0]===a && r[1]===b),key+' table '+a+' → '+b);
   }
   function power(i,pos,neg) { circuit(i,['+',pos],['−',neg]); }
+  if (id==='electronics_potentiometer') {
+    assert.equal(pages.length,h.nano?1:2,key);
+    const pins=pages.at(-1).right.pins;
+    assert.ok(pins[1].x<pins[2].x && pins[2].x<pins[3].x,key);
+    assert.match(pins[2].label,/Wiper/);
+    if (h.nano) {
+      circuit(0,['GND','1'],['A0','2'],['5V','3']);
+      assert.match(plan.example.code,/analogRead\(A0\)/);
+    } else {
+      assert.equal(plan.monitor,'electronics_ads1115');
+      circuit(0,[h.v,'VDD'],[h.g,'GND'],[h.scl,'SCL'],[h.sda,'SDA'],[h.g,'ADDR']);
+      circuit(1,['GND','1'],['A0','2'],['VDD','3']);
+      assert.equal(pages[0].right,pages[1].left);
+      assert.match(plan.example.code,/0x48/);
+    }
+  }
   if (plan.channels) {
     assert.ok(h.nano,key);
     const index=pages.findIndex(p=>p.right.name==='BSS138 converter');

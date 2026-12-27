@@ -31,6 +31,18 @@ const DeckTolerance=(()=>{
         target.parameters[kind==='capacitor'?'capacitanceF':'resistanceOhm']=value/scale;
       }});
     }
+    // Both halves belong to one physical track. Sample its total resistance
+    // once, keeping the dial position fixed even at either stop.
+    for (const id of new Set((r.resistors||[]).map(b=>b.track).filter(Boolean))) {
+      const {resistanceOhm,wiperPercent,tolerancePercent}=instances.get(id).parameters;
+      add('part/'+id+'/ohm',id+' · Track resistance (Ω)',resistanceOhm,.01,1e10,(routing,v)=>{
+        const control=routing.controls.find(c=>c.id===id);
+        control.resistanceOhm=v;
+        DeckSetTrack(routing.resistors,control,wiperPercent);
+      },{resolved:true,branch:true,percent:tolerancePercent,write(doc,value){
+        doc.instances.find(p=>p.id===id).parameters.resistanceOhm=value;
+      }});
+    }
     if (r.capacitors?.length) add('passive/esr','Capacitors · common ESR (Ω)',r.electrical.esrOhm,.001,10000,
       (o,v)=>{o.electrical.esrOhm=v;});
     for (const [i,w] of (r.electrical?.windings||[]).entries())

@@ -4,12 +4,12 @@
 function DeckLegPanel(change,selection) {
   const $=id=>document.getElementById(id);
   const stage=$('leg-stage'), toggle=$('sim-mechanics'), floor=$('sim-floor');
-  const side=$('sim-leg-side'), show=$('sim-leg-show'), reset=$('sim-leg-defaults');
-  const board=[...stage.parentElement.children].filter(n=>n!==stage);
+  const side=$('sim-leg-side'), reset=$('sim-leg-defaults');
   const whole=$('sim-robot'), suspension=$('sim-suspension'), control=$('sim-control');
   let config, robot=false;
   const fields=[], jointNames=['Upper','Lower','Roll'];
   const joints=['L','R'].flatMap(side=>jointNames.map(name=>side+' '+name));
+  $('leg-joints').replaceChildren();
   const rows=joints.map(name=>{
     const row=document.createElement('tr');
     const cells=[name,'','',''].map(value=>{
@@ -22,8 +22,8 @@ function DeckLegPanel(change,selection) {
     return cells;
   });
   const scene=DeckLegScene($,selection);
-  let settings, initial, current, open, showing=false;
-  const remembered={};
+  let settings, initial, current, open;
+  let remembered={};
   function field(parent,key,name,min,max,index) {
     const label=document.createElement('label'), input=document.createElement('input');
     label.textContent=name;
@@ -81,18 +81,13 @@ function DeckLegPanel(change,selection) {
     change({...settings,side:side.value,centers,gains,grams});
   };
   function visible(on) {
-    if (stage.hidden===!on) return;
     stage.hidden=!on;
-    for (const node of board) node.inert=on;
-    show.textContent=on?'Show wiring':robot?'Show robot':'Show leg';
   }
   function configure(plan) {
     const enabled=plan.mechanical && !plan.problem;
     $('sim-rig').hidden=!enabled;
     const next=enabled?plan.options.leg:null;
-    const wasRobot=robot;
     robot=next?.side==='robot';
-    if (next && (!settings || wasRobot!==robot)) showing=true;
     settings=next;
     toggle.checked=!!settings && !robot;
     whole.checked=robot;
@@ -178,11 +173,6 @@ function DeckLegPanel(change,selection) {
     plot();
     scene.draw(s);
   }
-  show.onclick=$('leg-wire').onclick=()=>{
-    showing=!showing;
-    visible(showing);
-    if (showing) paint();
-  };
   function render(sample,active,hidden) {
     toggle.disabled=whole.disabled=suspension.disabled=control.disabled=active;
     if (!settings) return;
@@ -190,10 +180,16 @@ function DeckLegPanel(change,selection) {
     for (const {input} of fields) input.disabled=active;
     current=sample||initial;
     if (robot) $('sim-balance').textContent='Peak roll '+current.peakRoll.toFixed(1)+'° · Peak floor force '+current.peakForce.toFixed(2)+' N · Peak error '+current.peakError.toFixed(1)+'°';
-    visible(showing && !hidden);
+    visible(!hidden);
     if (!stage.hidden) paint();
   }
-  return {configure,render,hide:()=>visible(false)};
+  function detach() {
+    visible(false);
+    remembered={};
+    settings=initial=current=open=undefined;
+    scene.dispose();
+  }
+  return {configure,render,hide:()=>visible(false),detach};
 }
 
 // Always provide scaled orthographic projections, including without WebGL.
@@ -344,7 +340,7 @@ async function DeckLegAssembly(fixture) {
 }
 
 function DeckLegScene($,selection) {
-  let detach;
+  let detach,observer;
   const box=$('leg-scene'), svg=$('leg-projection'), caption=$('leg-caption');
   const explode=$('leg-explode'), reset=$('leg-reset'),deck=$('leg-deck');
   let fixture,settings,projection,current,model,renderer,scene,camera,grid;
@@ -417,7 +413,8 @@ function DeckLegScene($,selection) {
       redraw();
     },{passive:false});
     box.append(canvas);
-    new ResizeObserver(redraw).observe(box);
+    observer=new ResizeObserver(redraw);
+    observer.observe(box);
   }
   reset.onclick=()=>{home(); redraw();};
   function inspect(explodeView,openView) {
@@ -462,11 +459,7 @@ function DeckLegScene($,selection) {
       caption.textContent='Schematic · 3D unavailable';
     }
   }
-  function configure(f,o,world) {
-    settings=o;
-    projection=(f.side==='robot'?DeckRobotProjection:DeckLegProjection)(svg,f,settings);
-    if (fixture===f && terrain===world) return;
-    terrain=world;
+  function clear() {
     if (terrainGroup) {
       scene.remove(terrainGroup);
       terrainGroup.traverse(m=>{if (m.isMesh) {m.geometry.dispose();m.material.dispose();}});
@@ -481,7 +474,22 @@ function DeckLegScene($,selection) {
       }
     }
     if (renderer) renderer.domElement.hidden=true;
-    model=current=null;
+    model=current=drag=null;
+    fixture=terrain=detach=undefined;
+  }
+  function dispose() {
+    clear();
+    observer?.disconnect();
+    renderer?.domElement.remove();
+    renderer?.dispose();
+    renderer=observer=scene=grid=camera=projection=settings=width=height=undefined;
+  }
+  function configure(f,o,world) {
+    settings=o;
+    projection=(f.side==='robot'?DeckRobotProjection:DeckLegProjection)(svg,f,settings);
+    if (fixture===f && terrain===world) return;
+    clear();
+    terrain=world;
     fixture=f;
     home();
     svg.style.display='';
@@ -490,7 +498,7 @@ function DeckLegScene($,selection) {
     caption.textContent=f.side==='robot'?'DUO · Schematic':'Side / front';
     load(f);
   }
-  return {configure,draw(s) {
+  return {configure,dispose,draw(s) {
     current=s;
     if (model) redraw();
     else projection(s);

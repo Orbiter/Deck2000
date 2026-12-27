@@ -61,7 +61,10 @@ async function divider() {
         .map(patch=>({axes:[{...c.axes[0],...patch}]}))])
     assert.throws(()=>U.design({...c,...bad},m));
   const changed=structuredClone(record);
-  changed.snapshot.circuit.instances[0].label='changed';
+  const part=changed.snapshot.circuit.instances.find(p=>p.id==='resistor');
+  part.label='Divider input';
+  near((await U.run(p,changed,c,evaluate)).nominal.value,data.nominal.value);
+  part.parameters.resistanceOhm=1500;
   await assert.rejects(U.run(p,changed,c,evaluate),/current circuit/);
   await assert.rejects(U.run(p,capture(p,0),c,evaluate),/millisecond/);
   await assert.rejects(U.run(p,capture(p,60001),c,evaluate));
