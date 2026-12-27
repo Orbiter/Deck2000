@@ -175,7 +175,7 @@
 </main>
 <div id="toast" role="status" hidden></div>
 
-<dialog id="detail"></dialog>
+<section id="detail" hidden></section>
 <dialog id="navigation-help" aria-labelledby="navigation-title" closedby="any">
   <div class="navigation-heading">
     <h2 id="navigation-title">3D navigation</h2>
@@ -540,6 +540,7 @@
     </div>
   </article>
 </template>
+<script defer src="lib/resources.js"></script>
 <script defer src="lib/pages.js"></script>
 <script defer src="lib/three.min.js"></script>
 <script defer src="lib/assembly.js"></script>
@@ -557,6 +558,7 @@
 <script defer src="models/robot-twin-gripper/motion.js"></script>
 <script defer src="models/feetech-st3215/motion.js"></script>
 <script defer src="lib/viewer.js"></script>
+<script defer src="lib/object-navigation.js"></script>
 <script defer src="lib/library.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{

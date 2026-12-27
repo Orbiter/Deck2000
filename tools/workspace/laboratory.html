@@ -1,0 +1,79 @@
+<div id="wb-lab" hidden>
+  <div class="lab-toolbar">
+    <select id="lab-tool" aria-label="Instrument">
+      <option value="meter">Multimeter</option>
+      <option value="scope">Oscilloscope</option>
+      <option value="logic">Logic analyzer</option>
+      <option value="pwm">PWM and timing</option>
+      <option value="bus">Bus monitor</option>
+      <option value="logger">Data logger</option>
+      <option value="generator">Signal generator</option>
+    </select>
+    <div id="lab-probes" role="group" aria-label="Choose a probe"></div>
+    <button class="btn" id="lab-export" disabled>CSV</button>
+    <button class="btn" id="lab-size" aria-pressed="false">Expand</button>
+  </div>
+  <div id="lab-picker" class="lab-row" hidden>
+    <label>Pick a contact on the board or choose here<select id="lab-pin"></select></label>
+    <button class="btn" id="lab-use">Use inspector probe</button>
+    <button class="btn" id="lab-close">Done</button>
+  </div>
+  <div id="lab-meter">
+    <div class="lab-row">
+      <select id="lab-mode" aria-label="Multimeter mode">
+        <option value="volts">DC voltage · A to 0 V</option>
+        <option value="difference">DC voltage · A − B</option>
+        <option value="current">Current · modeled branch</option>
+        <option value="continuity">Continuity · A to B</option>
+        <option value="resistance">Resistance · A to B</option>
+      </select>
+      <select id="lab-current" aria-label="Current channel" hidden></select>
+    </div>
+    <div class="lab-display"><output id="lab-value" aria-label="Meter reading"></output><span id="lab-detail"></span></div>
+  </div>
+  <div id="lab-wave" hidden>
+    <div class="lab-row">
+      <label>Time/div<select id="lab-base"></select></label>
+      <label id="lab-scale">V/div<select id="lab-gain"><option value="0">Auto</option><option>0.5</option><option>1</option><option>2</option><option>5</option></select></label>
+      <label>Trigger A<select id="lab-trigger"><option value="free">Free</option><option value="rising">Rising</option><option value="falling">Falling</option></select></label>
+      <label id="lab-level">Threshold (V)<input type="number" id="lab-threshold" min="-24" max="24" step="any" value="1.65"></label>
+    </div>
+    <svg id="lab-plot" viewBox="0 0 640 160" role="img" aria-label="Voltage versus virtual time"></svg>
+    <div class="lab-axis"><span id="lab-left"></span><span id="lab-scale-note"></span><span id="lab-right"></span></div>
+    <details id="lab-cursors">
+      <summary>Time cursors</summary>
+      <div class="lab-row">
+        <label>X1<input id="lab-x1" type="range" min="0" max="1000" value="250"></label>
+        <label>X2<input id="lab-x2" type="range" min="0" max="1000" value="750"></label>
+      </div>
+      <div id="lab-delta"></div>
+    </details>
+  </div>
+  <div id="lab-bus" class="lab-row" hidden>
+    <label>Protocol<select id="lab-protocol">
+      <option value="i2c">I²C · transfers</option>
+      <option value="spi">SPI · A data, B clock, C select</option>
+      <option value="uart">UART · A, 8N1</option>
+    </select></label>
+    <label id="lab-spi">SPI mode<select id="lab-phase"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+    <label id="lab-uart">Baud<select id="lab-baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+    <label id="lab-bus-level">Threshold (V)<input id="lab-bus-v" type="number" min="-24" max="24" step="any" value="1.65"></label>
+  </div>
+  <div id="lab-logger" class="lab-row" hidden>
+    <select id="lab-channel" aria-label="Observation channel"></select>
+    <button id="lab-add" class="btn">Add channel</button>
+    <button id="lab-clear" class="btn">Clear list</button>
+  </div>
+  <div id="lab-generator" hidden>
+    <div class="lab-row">
+      <label>High (ms)<input id="lab-high" type="number" value="5" min="1" step="1"></label>
+      <label>Low (ms)<input id="lab-low" type="number" value="15" min="1" step="1"></label>
+      <label>Cycles<input id="lab-count" type="number" value="10" min="1" max="1000" step="1"></label>
+      <button id="lab-burst" class="btn primary">Run burst</button>
+    </div>
+    <p id="lab-drive"></p>
+  </div>
+  <div id="lab-results" tabindex="0" role="region" aria-label="Instrument readings"></div>
+  <p id="lab-note"></p>
+  <p id="lab-error" role="alert" hidden></p>
+</div>

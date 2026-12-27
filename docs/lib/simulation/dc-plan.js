@@ -80,7 +80,7 @@ function DeckControlSettings(r,options,settings) {
 
 // Match both physical leads to exactly one H-bridge. No driver, channel,
 // direction, encoder or GPIO is selected by the wiring guide name.
-function DeckDCPlan({find,check,net,names,occupied,claim,signal,trace,rails,external,lib,routing:r,options,settings,implicit,buffers}) {
+function DeckDCPlan({get,find,check,net,names,occupied,claim,signal,trace,rails,external,routing:r,options,settings,implicit,buffers}) {
   const channels=[],loads=[],outputNets=new Set();
   const inputs=[],encoders=[],matched=new Set();
   const volts=(p,k,v)=>check(rails[net(p,k)]===v,'Check '+p.id+' pin '+k+' · expected '+v+' V.');
@@ -91,7 +91,7 @@ function DeckDCPlan({find,check,net,names,occupied,claim,signal,trace,rails,exte
     return rails[n];
   };
   for (const p of find('motor')) {
-    const encoder=p.definition==='motor_n20_encoder';
+    const encoder=get(p).encoder;
     loads.push({p,key:p.id,a:encoder?'6':'A+',b:encoder?'5':'A−',encoder});
   }
   for (const p of find('pair')) for (const k of ['A','B'])
@@ -105,8 +105,8 @@ function DeckDCPlan({find,check,net,names,occupied,claim,signal,trace,rails,exte
     return {pin};
   };
   let pullup=false;
-  for (const kind of ['drv','tb','l9110']) for (const p of find(kind)) {
-    const tb=kind==='tb',drv=kind==='drv',supply=tb?'1':drv?'10':'3',v=vm(p,supply);
+  for (const kind of DeckCapabilities.bridgeKinds) for (const p of find(kind)) {
+    const tb=kind==='tb',drv=kind==='drv',supply=get(p).loads[0].pin,v=vm(p,supply);
     let enable={fixed:true};
     if (tb) {
       volts(p,'2',r.logic);volts(p,'3',0);volts(p,'16',0);
@@ -175,62 +175,6 @@ function DeckDCPlan({find,check,net,names,occupied,claim,signal,trace,rails,exte
     check(r.sensors.some(s=>['range','sonar'].includes(s.kind)),'The stop experiment needs its range sensor.');
     settings.stopAtRange=true;
   }
-  const knownMass=options.assembly?.bodies?.reduce((sum,b)=>sum+(b.mass?.grams||0),0)||0;
-  check(Number.isFinite(knownMass),'Check body masses in the mechanical model.');
-  r.dc={channels,cfg,rover,supply:r.supply,knownMass,steering:rover && settings.stopAtRange===true && !r.python,inputs,encoders,pullup,implicit:!!implicit.size,stopAtRange:!!settings.stopAtRange};
-}
-
-// A personal experiment uses the selected assembly's running gear. Keep
-// its ESP32 wiring document and all model placements unchanged.
-function DeckRoverExample(data,pick,model,lib) {
-  const B=DeckBoard;
-  data.source=pick.id;
-  const mini=model.id==='rat01-mini',items=data.circuit.instances;
-  const board=items.find(p=>p.id==='controller').definition;
-  const nano=board==='electronics_arduino_nano_v3';
-  const pins=lib.definitions[board].contacts;
-  const pin=label=>['controller',Object.keys(pins).find(k=>pins[k].label===label)];
-  const wire=(a,b)=>B.connect(data,lib,a,b);
-  const control=nano?['D3','D5','D6','D11']:['GP8','GP9','GP10','GP11','GP12','GP13','GP14','GP15'];
-  const power=B.add(data,lib,'power');
-  items.find(p=>p.id===power).parameters={voltageV:mini?6:3};
-  wire([power,'−'],pin('GND'));
-  function install(id,definition) {
-    items.push({id,definition});
-    data.layout.positions[B.positionKey(id)]=[0,0];
-  }
-  for (const prefix of mini?['front-','rear-']:['']) {
-    const driver=mini?prefix+'driver':'bridge';
-    install(driver,'electronics_drv8833');
-    wire([power,'+'],[driver,'10']);
-    wire([power,'−'],[driver,'9']);
-    for (const k of ['12','11','8','7']) wire(pin(control.shift()),[driver,k]);
-    for (const [side,a,b] of [['left','2','3'],['right','4','5']]) {
-      const id=prefix+side+'-motor';
-      install(id,mini?'motor_n20':'motor_tt_dual_shaft');
-      wire([driver,a],[id,'A+']);
-      wire([driver,b],[id,'A−']);
-    }
-  }
-  return DeckRoverSetup(data,model,lib);
-}
-
-// Use the same geometry and mass assumptions for the original switched
-// circuits and the earlier Nano / Pico experiments.
-function DeckRoverSetup(data,model,lib) {
-  const mini=model.id==='rat01-mini';
-  const assembly=DeckMechanism.capture(model,model.id,data.circuit.instances,DeckPages.entries);
-  const options={components:true,assembly,stopAtRange:true,environment:{distance:950},mobile:{kind:'rover',enabled:true}};
-  const prepared=DeckPlacement.prepare(data);
-  const plan=DeckSimulation.plan(prepared.circuit,lib,prepared.circuit.states[0],false,options);
-  if (plan.problem) throw Error(plan.problem);
-  const cfg=plan.routing.dc.cfg;
-  for (const m of cfg.motors) m.side=m.key.includes('left')?'left':'right';
-  const wheels=assembly.bodies.filter(b=>mini?b.part==='tire_sport_048_048_014':b.helper==='wheel_tt_065');
-  const xs=wheels.map(b=>b.position[0]);
-  cfg.track=Math.max(...xs)-Math.min(...xs);
-  cfg.offset=wheels.reduce((v,b)=>v+b.position[1],0)/wheels.length;
-  cfg.mass=mini?240:model.id==='rat01'?450:300;
-  prepared.layout.simulation={...options,drivetrain:cfg};
-  return prepared;
+  // The engine adds the prepared assembly's mass and inertia together.
+  r.dc={channels,cfg,rover,supply:r.supply,knownMass:0,steering:rover && settings.stopAtRange===true && !r.python,inputs,encoders,pullup,implicit:!!implicit.size,stopAtRange:!!settings.stopAtRange};
 }

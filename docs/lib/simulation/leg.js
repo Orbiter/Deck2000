@@ -52,10 +52,10 @@ function DeckLeg(fixture,settings,stepUs=200,method='midpoint',meter) {
   const links=fixture.links.map(meters);
   const groups=fixture.groups.filter(g=>g.id!=='support');
   const bodies=groups.map((g,i)=>{
-    const mass=settings.grams[i]*.001;
+    const {massKg:mass,inertiaKgM2}=DeckGroupLoad(g,settings.grams[i]);
     const arm=g.axis===null?null:meters(g.centerMm.map((x,j)=>x-g.pivot[j]));
     return {mass,arm,axis:g.axis,stages:g.stages,
-      inertia:arm?g.inertiaKgM2[g.axis===2?1:0]*mass/g.massKg:0};
+      inertia:arm?inertiaKgM2[g.axis===2?1:0]:0};
   });
   // An external point load at the ankle axis. It adds translation inertia
   // without artificially adding a moment about the ankle roll shaft.
@@ -68,11 +68,8 @@ function DeckLeg(fixture,settings,stepUs=200,method='midpoint',meter) {
   let time=null, force=0, peakForce=0, peakError=0;
   let minZ=Infinity, maxZ=-Infinity, stopped=false;
   const degrees=x=>x==null?null:x/rad;
-  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-  function rotate(r,i,c,s) {
-    const [x,y,z]=r;
-    return i===2?[c*x+s*z,y,c*z-s*x]:[x,c*y-s*z,s*y+c*z];
-  }
+  const {dot,turn}=DeckRigid();
+  const rotate=(r,i,c,s)=>turn(r,i===2?1:0,c,s);
   function position(angles) {
     const shifts=links.map((r,i)=>{
       const p=rotate(r,i,Math.cos(angles[i]),Math.sin(angles[i]));
@@ -211,7 +208,7 @@ const DeckLegSettings=(()=>{
   function defaults(side='left') {
     const fixture=DeckLegFixtures[side];
     return {side,floor:true,centers:[1500,1500,1500],gains:fixture.gains.slice(),
-      grams:fixture.groups.slice(1).map(g=>Math.round(g.massKg*1e5)/100),
+      grams:fixture.groups.slice(1).map(DeckPhysical.groupGrams),
       ...Object.fromEntries(Object.entries(fields).map(([id,f])=>[id,f[3]]))};
   }
   function massBounds(side,i) {

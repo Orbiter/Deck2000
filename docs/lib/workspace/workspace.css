@@ -74,13 +74,6 @@ body:has(> .workspace) { min-height:100dvh; display:flex; flex-direction:column 
 .file-tree .file-action:hover { background:var(--surface); box-shadow:0 0 0 1px var(--border) inset }
 .file-tree .file-action svg { width:16px; height:16px }
 
-/* Syntax colors are shared by highlighted previews and both Ace editors. */
-.workspace {
-  --keyword:#7146ad; --symbol:#125da1; --string:#13714b; --literal:#994a07; --error:#b63824;
-}
-[data-theme=dark] .workspace {
-  --keyword:#cbbaff; --symbol:#8cc9ff; --string:#87dfb5; --literal:#ffca7b; --error:#ff998b;
-}
 .workspace [role=alert],.workspace [data-error=true],.workspace .file-action[data-action=delete]:hover svg,
 .workspace [data-command=delete],.workspace .discard-draft { color:var(--error) }
 .workspace dialog { width:min(440px,calc(100vw - 28px)); padding:clamp(14px,2.1vw,24px); overflow-wrap:anywhere }

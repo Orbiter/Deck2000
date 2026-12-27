@@ -2,7 +2,7 @@
 const recipe=require('./circuit_recipes.cjs');
 const {definitions,hostAnchors,contact,drawingKey}=require('./circuit_components.cjs');
 const schema=require('./circuit.schema.json');
-const {resolve,key}=require('../docs/lib/circuit.js');
+const {resolveAll,key}=require('../docs/lib/circuit.js');
 const library={version:1,schema,definitions};
 const tables=require('./circuit_tables.cjs');
 
@@ -32,8 +32,7 @@ function document(id,scope) {
     limitations:['Reference only. Verify revision, ratings, protection and operating conditions before use.']};
 }
 function verify(doc) {
-  for (const state of doc.states) {
-    const {diagnostics}=resolve(doc,library,state);
+  for (const {diagnostics} of resolveAll(doc,library)) {
     if(diagnostics.length) throw Error(doc.id+' '+JSON.stringify(diagnostics));
   }
 }

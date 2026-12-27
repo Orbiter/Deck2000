@@ -69,10 +69,11 @@ function DeckWorldPanel(el,add,shape,change,send) {
       const note=spec.dc?.rover?'Set solid contact under Robot settings. Ramps and grip zones affect the wheels.':
         plan.mode==='duo'?'Use complete robot mode for foot and body contact. Gravity is set under mechanical settings.':
         spec.mobile?.kind==='stride'?'Enable walking for toe contact.':spec.pip?'Hops use the surface under the foot.':
-        'Fixed support. Obstacles affect sensor beams. Arm collisions are not modeled.';
+        spec.mechanism?.spatial?'Add contact spheres where parts should touch the scene. The rest of the model passes through.':
+        'Balls and obstacles can cross the sensor beam.';
       const target=spec.environment.width && spec.environment.height?
         'The yellow target can also move during a run. ':'Increase target width and height to restore the yellow target. ';
-      set(el('map-note'),(change?'Drag numbered objects while idle. ':'')+(spatial?target:'')+note);
+      set(el('map-note'),(change?'Drag loose objects while idle. ':'')+(spatial?target:'')+note);
     }
     for (const {id,kind,address} of spec.sensors) {
       const row=add(output,'div','sim-world-sensor');
@@ -114,7 +115,7 @@ function DeckWorldPanel(el,add,shape,change,send) {
       if (!spec.pip && spec.mode!=='duo') for (const name of ['yaw','pitch']) slider(more,name);
       if (has('range','sonar')) slider(more,'scatter');
       if (spatial) add(more,'p','','Zero width removes the target. Set wall distance to zero to remove the wall. Sweep repeats every 4 s. '+
-        (spec.mobile?.kind==='rover' && spec.mobile.enabled?'The chassis stops at the wall or target.':'Surfaces affect sensing only.'));
+        (spec.mobile?.kind==='rover' && spec.mobile.enabled?'The chassis stops at the wall or target.':'Balls and contact spheres hit the wall and target.'));
     }
     const notes=[];
     if (spec.guard) notes.push('Obstacle stop centers DUO below 300 mm or on no return.');
@@ -159,7 +160,12 @@ function DeckWorldPanel(el,add,shape,change,send) {
         const bx=b?.x||sample?.leg?.position?.[0]||0,by=b?.y??sample?.leg?.position?.[1]??-(b?.distance||0);
         let half=Math.max(180,target?Math.abs(draft.side)+draft.sweep+draft.width/2:0,Math.abs(bx)+150);
         let front=Math.max(160-by,spatialSensors?draft.wall:0,target?draft.distance+160:0),back=Math.max(120,by+135);
-        for (const o of terrain.items()) {
+        for (const o of terrain.items(sample)) {
+          if (o.radius) {
+            half=Math.max(half,Math.abs(o.x)+o.radius);
+            front=Math.max(front,o.radius-o.y);back=Math.max(back,o.radius+o.y);
+            continue;
+          }
           const a=o.yaw*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
           const depth=(o.width*s+o.depth*c)/2;
           half=Math.max(half,Math.abs(o.x)+(o.width*c+o.depth*s)/2);
@@ -255,8 +261,8 @@ function DeckWorldPanel(el,add,shape,change,send) {
 function DeckTerrainEditor(el,add,shape,change,commit) {
   const panel=el('terrain'),fields=el('terrain-fields'),objects=el('world-objects');
   const error=message=>{el('terrain-error').textContent=message;};
-  const names={block:'Block',ramp:'Ramp',patch:'Grip zone'};
-  const colors={block:'#ef8966',ramp:'#60cbbc',patch:'#8398ec'};
+  const names={block:'Block',ramp:'Ramp',patch:'Grip zone',ball:'Ball',contact:'Contact sphere'};
+  const colors={block:'#ef8966',ramp:'#60cbbc',patch:'#8398ec',ball:'#fb794d',contact:'#55cffa'};
   const defaults=()=>({version:1,gravity:981,grip:100,objects:[]});
   let data=defaults(),selected=0,mode,current,locked=true,version=0;
   const item=()=>data.objects.find(o=>o.id===selected);
@@ -274,29 +280,54 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
   const layout=add(add(fields,'label','','Start with a scene'),'select');
   layout.id='sim-terrain-layout';
   for (const [k,v] of [['','Choose a layout…'],['clear','Clear floor'],['course','Obstacle course'],
-    ['hill','Ramp crossing'],['split','Split grip'],['steps','Small steps']]) layout.add(new Option(v,k));
+    ['hill','Ramp crossing'],['split','Split grip'],['steps','Small steps'],
+    ['impact','Two-ball impact'],['cross','Rolling obstacle'],['push','Rover push'],['drop','Drop onto a part']]) layout.add(new Option(v,k));
   const floorSettings=pair(fields);
   const gravity=number(floorSettings,'gravity','Gravity (m/s²)',1,20,.01);
   const friction=number(floorSettings,'floor','Floor grip (%)',0,150);
   const actions=add(fields,'div','sim-buttons');
-  for (const [kind,title] of Object.entries(names)) button(actions,'+ '+title,()=>{
-    if (data.objects.length>=24) return error('A world can contain up to 24 objects.');
-    const count=data.objects.length;
-    const o=create(kind,0,-350-40*count,kind==='block'?140:300,kind==='ramp'?400:140,
-      kind==='patch'?0:kind==='ramp'?35:180,kind==='patch'?20:100);
-    selected=o.id;
-    save();
-  }).dataset.kind=kind;
+  const createButtons={};
+  for (const [kind,title] of Object.entries(names)) {
+    const b=createButtons[kind]=button(actions,'+ '+title,()=>{
+      if (data.objects.length>=24) return error('A world can contain up to 24 objects.');
+      const count=data.objects.length;
+      if (kind==='ball' || kind==='contact') {
+        const o=kind==='ball'?ball(0,-320,140,30):contact(preferred());
+        if (kind==='ball') {
+          // Find an open launch point rather than stacking new balls.
+          while (o.x<3800 && DeckTerrainStart(current,data)) o.x+=80;
+        }
+        selected=o.id;
+        save();
+        return;
+      }
+      const o=create(kind,0,-350-40*count,kind==='block'?140:300,kind==='ramp'?400:140,
+        kind==='patch'?0:kind==='ramp'?35:180,kind==='patch'?20:100);
+      selected=o.id;
+      save();
+    });
+    b.dataset.kind=kind;
+  }
   const edit=add(fields,'div');
   const pick=add(add(edit,'label','','Selected object'),'select');
   pick.id='sim-terrain-object';
   pick.onchange=()=>{select(Number(pick.value));drawLast();};
+  const part=add(add(edit,'label','','Attached to part'),'select');
+  part.id='sim-terrain-part';
+  part.onchange=()=>{
+    if (locked) return;
+    item().body=part.value;
+    save();
+  };
   const params={};
   for (const row of [
     [['x','X right (mm)',-4000,4000],['y','Forward (mm)',-4000,4000]],
     [['width','Width (mm)',10,4000],['depth','Depth (mm)',10,4000]],
     [['height','Height (mm)',1,1200],['yaw','Rotation (°)',-180,180]],
-    [['grip','Local grip (%)',0,150]]
+    [['z','Center Z (mm)',-4000,4000],['radius','Radius (mm)',5,300]],
+    [['grip','Local grip (%)',0,150],['bounce','Bounce (%)',0,100]],
+    [['grams','Mass (g)',1,10000],['vz','Up (mm/s)',-3000,3000]],
+    [['vx','Right (mm/s)',-3000,3000],['vy','Rearward (mm/s)',-3000,3000]]
   ]) {
     const group=pair(edit);
     for (const [key,label,lo,hi] of row) params[key]=number(group,key,label,lo,hi);
@@ -306,7 +337,8 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
   button(tools,'Duplicate',()=>{
     if (data.objects.length>=24) return error('Remove an object before duplicating another.');
     const o=item();
-    const copy=create(o.kind,Math.min(4000,o.x+60),Math.max(-4000,o.y-60),o.width,o.depth,o.height,o.grip,o.yaw);
+    const offset=o.radius?2*o.radius+10:60;
+    const copy=insert({...o,x:o.x+offset<=4000?o.x+offset:o.x-offset,y:o.radius?o.y:Math.max(-4000,o.y-60)});
     selected=copy.id;save();
   });
   button(tools,'Remove',()=>{
@@ -345,15 +377,50 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
   };
   add(fields,'p','','Changes save with this circuit. Undo restores the previous scene. Local grip replaces floor grip and scales tire or foot friction. Forward is −Y.');
   function create(kind,x,y,width,depth,height,grip=100,yaw=0) {
+    return insert({kind,x,y,width,depth,height,grip,yaw});
+  }
+  function ball(x,y,z,radius,extra={}) {
+    return insert({kind:'ball',x,y,z,radius,grams:50,vx:0,vy:0,vz:0,grip:40,bounce:45,...extra});
+  }
+  function preferred() {
+    const rig=current.mechanism;
+    const moving=new Set(rig.joints.filter(j=>j.kind!=='fixed').map(j=>j.child));
+    return rig.bodies.find(b=>b.id===item()?.body)||
+      rig.bodies.filter(b=>!b.owner).sort((a,b)=>Number(moving.has(b.id))-Number(moving.has(a.id))||
+        b.position[2]-a.position[2])[0];
+  }
+  function contact(b) {
+    const z=Math.max(0,Math.ceil(16-b.position[2]));
+    const offset=DeckRigid().map(DeckBodyAxes(b.rotation),[0,0,z]).map(Math.round);
+    return insert({kind:'contact',body:b.id,x:offset[0],y:offset[1],z:offset[2],radius:15,grip:55,bounce:35});
+  }
+  function insert(o) {
     let id=1;
     while (data.objects.some(o=>o.id===id)) id++;
-    const o={id,kind,x,y,width,depth,height,grip,yaw};
+    o.id=id;
     data.objects.push(o);
     return o;
   }
   layout.onchange=()=>{
     if (!layout.value) return;
     data=defaults();
+    if (layout.value==='impact') {
+      ball(-150,-270,35,35,{vx:550,grip:0,bounce:90});
+      ball(100,-270,35,35,{grip:0,bounce:90});
+      create('block',350,-270,30,260,150);
+    }
+    if (layout.value==='cross' || layout.value==='push') {
+      const scene=DeckMovingScene(layout.value,current.dc?.rover?current.dc.cfg:null);
+      data=scene.terrain;
+      layout.value='';selected=0;
+      save(scene.environment);
+      return;
+    }
+    if (layout.value==='drop') {
+      const b=preferred();
+      contact(b);
+      ball(Math.round(b.position[0]),Math.round(b.position[1]),Math.ceil(Math.max(16,b.position[2]))+120,24);
+    }
     if (layout.value==='course') {
       create('block',-160,-360,360,80,170,100,15);
       create('block',185,-720,420,90,120,100,-18);
@@ -375,8 +442,10 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
   };
   function save(environment={}) {
     if (locked) return;
-    if (!DeckTerrainValid(data)) return error('Check dimensions and grip. Ramp height must be at most one quarter of its depth.');
-    const issue=DeckTerrainStart(current,data);
+    let issue=!DeckTerrainValid(data)?'Check object dimensions, center height and grip.':
+      DeckTerrainStart({...current,environment:{...current.environment,...environment}},data);
+    if (!issue && current.mechanism?.test?.support==='free' && !data.objects.some(o=>o.kind==='contact'))
+      issue='Reset to a fixed base before removing the last contact sphere.';
     if (issue) {
       configure(current,mode);
       drawLast();
@@ -395,7 +464,7 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
     else item()[key]=key==='y'?-v:v;
     if (!DeckTerrainValid(data)) {
       data=prev;select(selected);
-      error('Use a ramp depth at least four times the height.');
+      error(item()?.radius?'Check the radius and center height.':'Use a ramp depth at least four times the height.');
     } else save();
   };
   function select(id) {
@@ -404,11 +473,18 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
     edit.hidden=!o;
     if (!o) return;
     pick.value=String(o.id);
-    for (const [key,input] of Object.entries(params)) input.value=key==='y'?-o.y:o[key];
-    params.height.parentElement.hidden=o.kind==='patch';
-    params.height.disabled=o.kind==='patch';
+    part.parentElement.hidden=o.kind!=='contact';
+    if (o.body) part.value=o.body;
+    for (const [key,input] of Object.entries(params)) {
+      input.parentElement.hidden=input.disabled=!Object.hasOwn(o,key) || key==='height' && o.kind==='patch';
+      input.value=input.disabled?'':key==='y'?-o.y:o[key];
+      input.parentElement.parentElement.hidden=[...input.parentElement.parentElement.children].every(row=>row.hidden);
+    }
+    params.z.min=o.kind==='ball'?o.radius:-4000;
     params.height.max=o.kind==='ramp'?Math.floor(o.depth/4):1200;
-    note.textContent=o.kind==='patch'?'A flat patch changes grip without blocking a beam.':
+    note.textContent=o.kind==='ball'?'A solid sphere. Set center height at least equal to its radius. Velocity uses world axes, with negative Y forward. Bounce is the percentage of incoming normal speed retained.':
+      o.kind==='contact'?'A massless sphere attached to the part. Right, forward and Z are offsets along local +X, −Y and +Z. Position it with these fields. Only marked regions collide with the world.':
+      o.kind==='patch'?'A flat patch changes grip without blocking a beam.':
       o.kind==='ramp'?'Two slopes meet at the center ridge. Approach along the depth. Maximum rise is one quarter of depth.':
       'A solid block has vertical sides. A low block can be below the sensor beam.';
   }
@@ -417,6 +493,14 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
     mode=type;
     data=structuredClone(spec.terrain||defaults());
     current=spec;
+    const canAttach=!!current.mechanism?.spatial;
+    createButtons.contact.hidden=!canAttach;
+    for (const option of layout.children) {
+      if (option.value==='push') option.hidden=!spec.dc?.rover;
+      if (option.value==='drop') option.hidden=!canAttach;
+    }
+    part.replaceChildren();
+    if (canAttach) for (const b of current.mechanism.bodies) part.add(new Option(b.id,b.id));
     list.hidden=true;
     fields.hidden=!change;
     gravity.parentElement.hidden=mode==='duo';
@@ -434,22 +518,42 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
     if (locked || !id) return;
     select(id);
     panel.open=true;
-    return item();
+    return item()?.body?null:item();
+  }
+  function items(sample) {
+    const moved=sample?.environment?.collisions?.objects;
+    return data.objects.map(o=>{
+      if (!o.radius) return o;
+      let p=moved?.find(b=>b.id===o.id)?.center;
+      if (!p && o.body) {
+        const b=current.mechanism.bodies.find(b=>b.id===o.body);
+        const math=DeckRigid();
+        p=math.add(b.position,math.rotate(DeckBodyAxes(b.rotation),[o.x,o.y,o.z]));
+      }
+      return p?{...o,x:p[0],y:p[1],z:p[2]}:o;
+    });
   }
   let drawLast=()=>{},lastMap;
   function draw(scale,X,Y,sample) {
     drawLast=()=>draw(scale,X,Y,sample);
     const key=[version,selected,item()?.x,item()?.y,panel.open,X,Y,scale].join('/');
-    if (key!==lastMap) {
+    if (key!==lastMap || data.objects.some(o=>o.radius)) {
       lastMap=key;
-      drawObjects(scale,X,Y);
+      drawObjects(scale,X,Y,sample);
     }
     drawContact(scale,X,Y,sample);
   }
-  function drawObjects(scale,X,Y) {
+  function drawObjects(scale,X,Y,sample) {
     objects.replaceChildren();
-    for (const o of data.objects) {
-      const group=shape(objects,'g',{'data-object':o.id,transform:'translate('+(X+o.x*scale)+' '+(Y+o.y*scale)+') rotate('+o.yaw+')'});
+    for (const o of items(sample)) {
+      const group=shape(objects,'g',{'data-object':o.id,transform:'translate('+(X+o.x*scale)+' '+(Y+o.y*scale)+') rotate('+(o.yaw||0)+')'});
+      if (o.radius) {
+        const color=colors[o.kind];
+        shape(group,'circle',{r:Math.max(3,o.radius*scale),stroke:color,fill:color,'fill-opacity':o.body?.25:.85,'stroke-width':1.5});
+        shape(group,'title',{}).textContent=names[o.kind]+' '+o.id+' · Z '+o.z.toFixed(1)+' mm';
+        shape(group,'text',{x:0,y:3,'text-anchor':'middle','font-size':10,fill:'white'}).textContent=o.id;
+        continue;
+      }
       const w=o.width*scale,d=o.depth*scale,color=colors[o.kind];
       shape(group,'rect',{x:-w/2,y:-d/2,width:w,height:d,fill:color,'fill-opacity':o.kind==='patch'?.36:.74,
         stroke:o.id===selected && panel.open?'white':color,'stroke-width':1.5,'stroke-dasharray':o.kind==='patch'?'4 2':''});
@@ -478,18 +582,65 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
       const surfaces=leg?.surfaces||mobile?.feet?.map(f=>f.surface).filter(Boolean)||[mobile?.surface].filter(Boolean);
       if (surfaces.length) meters.push('Contact · '+[...new Set(surfaces)].join(' / '));
     }
+    const collision=sample?.environment?.collisions,last=collision?.last;
+    const panel=el('collisions'),moving=el('moving');
+    panel.hidden=!collision;
+    if (collision) {
+      el('impact').textContent=last?collision.count+(collision.count===1?' contact start':' contact starts')+' · Last at '+last.ms.toFixed(1)+' ms · '+
+        last.a+' / '+last.b+' · '+last.impulse.toFixed(3)+' mN·s':'No contact yet';
+      const text=collision.objects.map(o=>{
+        const item=data.objects.find(p=>p.id===o.id);
+        return names[item.kind]+' '+o.id+' · Z '+o.center[2].toFixed(1)+' mm · '+Math.hypot(...o.velocity).toFixed(1)+' mm/s';
+      }).join('\n');
+      if (moving.textContent!==text) moving.textContent=text;
+    }
+    if (last && sample.now-last.ms<120) {
+      const [x,y]=last.point;
+      shape(robot,'circle',{cx:X+x*scale,cy:Y+y*scale,r:5,stroke:'#ffe08c','stroke-width':2,fill:'none'});
+    }
     status.textContent=meters.join(' · ');
     status.hidden=!meters.length;
   }
-  return {configure,lock,draw,start,save,items:()=>data.objects};
+  return {configure,lock,draw,start,save,items};
 }
 
 
 // Construct the same rectangular footprints and ridge planes shown on the map.
 // Use the offline viewer's OBJ reader and local millimeter coordinates.
-function DeckTerrainMesh(data) {
-  const T=THREE,group=new T.Group();
+function DeckTerrainMesh(data,assembly) {
+  const T=THREE,group=new T.Group(),moving=[];
+  // The offline Three.js subset includes an OBJ reader. Build one unit
+  // sphere for the entire preview and scale clones in world millimeters.
+  function sphere() {
+    const obj=[],steps=20;
+    for (let j=0;j<=10;j++) {
+      const t=Math.PI*j/10;
+      for (let i=0;i<steps;i++) {
+        const a=2*Math.PI*i/steps;
+        obj.push('v '+[Math.cos(a)*Math.sin(t),Math.sin(a)*Math.sin(t),Math.cos(t)].join(' '));
+      }
+    }
+    for (let j=0;j<10;j++) for (let i=0;i<steps;i++) {
+      const a=j*steps+i+1,b=j*steps+(i+1)%steps+1;
+      if (j) obj.push('f '+[a,a+steps,b].join(' '));
+      if (j<9) obj.push('f '+[b,a+steps,b+steps].join(' '));
+    }
+    return new T.OBJLoader().parse(obj.join('\n')).children[0].geometry;
+  }
+  let geometry;
   for (const o of data.objects) {
+    if (o.radius) {
+      const b=assembly?.bodies.find(b=>b.id===o.body),math=DeckRigid();
+      const p=[o.x,o.y,o.z];
+      const start=b?math.add(b.position,math.rotate(DeckBodyAxes(b.rotation),p)):p;
+      const mesh=new T.Mesh(geometry??=sphere(),new T.MeshStandardMaterial(o.body?
+        {color:0x55cffa,transparent:true,opacity:.48,depthWrite:false,wireframe:true}:{color:0xff7442}));
+      mesh.scale.setScalar(o.radius);
+      mesh.position.set(...start);
+      group.add(mesh);
+      moving.push({mesh,start,id:o.id});
+      continue;
+    }
     const ramp=o.kind==='ramp',patch=o.kind==='patch';
     const w=o.width/2,d=o.depth/2,h=patch?.4:o.height;
     const points=[[-w,-d,0],[w,-d,0],[w,d,0],[-w,d,0],[-w,ramp?0:-d,h],[w,ramp?0:-d,h]];
@@ -505,5 +656,10 @@ function DeckTerrainMesh(data) {
     mesh.quaternion.setFromAxisAngle(new T.Vector3(0,0,1),o.yaw*Math.PI/180);
     group.add(mesh);
   }
+  group.userData.update=(state,inspect)=>{
+    group.visible=!inspect;
+    for (const {mesh,start,id} of moving)
+      mesh.position.set(...(state?.objects.find(o=>o.id===id)?.center||start));
+  };
   return group;
 }

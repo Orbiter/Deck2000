@@ -65,11 +65,23 @@ function DeckWorldPlan(plan,options) {
   return plan;
 }
 
+// Shared by the scene editor and workbench starter cards. Always return
+// fresh initial data, never state from a previous experiment.
+function DeckMovingScene(kind,drive) {
+  const ball={kind:'ball',id:1,x:-300,y:-350,z:80,radius:80,grams:50,vx:570,vy:0,vz:0,grip:40,bounce:0};
+  if (kind==='push') {
+    Object.assign(ball,{x:0,y:-Math.ceil(drive.length/2+Math.abs(drive.offset)+92),radius:24,z:24,vx:0,bounce:10});
+  }
+  return {terrain:{version:1,gravity:981,grip:100,objects:[ball]},
+    environment:{width:0,wall:drive?1500:0,sweep:0}};
+}
+
 // One physical scene for every sensor in the circuit. Model coordinates
 // use X right, Y rear, Z up. An unmounted instrument looks toward -Y.
 function DeckEnvironment(spec,frame,dc) {
   const body=dc?.body,terrain=spec.terrain?DeckTerrain(spec.terrain):null;
   const state={...spec.environment},rad=Math.PI/180;
+  const collisions=terrain && DeckCollisions(spec,terrain,state);
   const recent=new Map(),types=new Map(spec.sensors.map(s=>[s.id,s.kind]));
   const sources=new Map(spec.followers.map(link=>[link.id,link]));
   const range=kind=>kind==='sonar' || kind==='range' || kind==='pir';
@@ -131,6 +143,8 @@ function DeckEnvironment(spec,frame,dc) {
     }
     const solid=terrain?.ray(origin,dir,Math.min(distance,max));
     if (solid && solid.mm<distance) {distance=solid.mm;hit=solid.label;}
+    const moving=collisions?.ray(origin,dir,Math.min(distance,max));
+    if (moving && moving.mm<distance) {distance=moving.mm;hit=moving.label;}
     if (distance>max) hit='None';
     else if (distance<20) hit='Too close';
     const end=origin.map((v,i)=>v+dir[i]*Math.min(max,distance));
@@ -146,11 +160,11 @@ function DeckEnvironment(spec,frame,dc) {
     return Math.max(0,Math.round(beam.mm+state.scatter*seed/2147483648));
   }
   function snapshot(us) {
-    return {values:{...state},center:center(us),sensors:spec.sensors.map(({id,kind})=>({
+    return {...collisions?{collisions:collisions.snapshot()}:{},values:{...state},center:center(us),sensors:spec.sensors.map(({id,kind})=>({
       id,kind,...recent.get(id),...(range(kind)?{beam:ray(id,us)}:{})
     }))};
   }
-  return {state,report,change,pose,ray,measure,center,snapshot,terrain};
+  return {state,report,change,pose,ray,measure,center,snapshot,terrain,collisions};
 }
 
 // World coordinates use assembly millimeters, with -Y forward. The same
@@ -162,12 +176,16 @@ function DeckTerrainValid(value) {
       Object.keys(value).some(k=>!['version','grip','gravity','objects'].includes(k))) return false;
   const ids=new Set();
   for (const o of value.objects) {
-    if (!o || !valid(o.id,1,999) || ids.has(o.id) || !['block','ramp','patch'].includes(o.kind) ||
-        !valid(o.x,-4000,4000) || !valid(o.y,-4000,4000) || !valid(o.yaw,-180,180) ||
+    if (!o || !valid(o.id,1,999) || ids.has(o.id) || !valid(o.x,-4000,4000) || !valid(o.y,-4000,4000)) return false;
+    ids.add(o.id);
+    if (o.kind==='ball' || o.kind==='contact') {
+      if (!DeckCollisionShape(o)) return false;
+      continue;
+    }
+    if (!['block','ramp','patch'].includes(o.kind) || !valid(o.yaw,-180,180) ||
         !valid(o.width,10,4000) || !valid(o.depth,10,4000) || !valid(o.grip,0,150) ||
         !(o.kind==='patch'?o.height===0:valid(o.height,1,o.kind==='ramp'?Math.floor(o.depth/4):1200)) ||
         Object.keys(o).some(k=>!['id','kind','x','y','yaw','width','depth','height','grip'].includes(k))) return false;
-    ids.add(o.id);
   }
   return true;
 }
@@ -176,7 +194,7 @@ function DeckTerrainValid(value) {
 // Ramps have two equal slopes meeting at a ridge across the local X axis.
 function DeckTerrain(data) {
   const floor={id:0,label:'Floor',height:0,normal:[0,0,1],grip:data.grip/100};
-  const objects=data.objects.map(o=>{
+  const objects=data.objects.filter(o=>o.kind!=='ball' && o.kind!=='contact').map(o=>{
     const a=o.yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
     const w=o.width/2,d=o.depth/2,h=o.height;
     const label=({block:'Block',ramp:'Ramp',patch:'Grip'})[o.kind]+' '+o.id;
@@ -248,7 +266,7 @@ function DeckTerrain(data) {
     }
     return {value,hit};
   }
-  return {surface,contact,ray,overlap};
+  return {surface,contact,ray,overlap,solids};
 }
 
 // Rotate a body-local vector into the terrain-following chassis frame.
@@ -266,6 +284,14 @@ function DeckWorldVector([x,y,z],body) {
 // impulse. The walking solvers can settle onto small shims at release.
 function DeckTerrainStart(spec,data) {
   const field=DeckTerrain(data);
+  const links=data.objects.filter(o=>o.kind==='contact');
+  if (links.length && (!spec.mechanism?.spatial || links.some(o=>!spec.mechanism.bodies.some(b=>b.id===o.body))))
+    return 'Contact spheres need a matching part on a fixed or free assembly. Remove them or reset the scene.';
+  const collisions=DeckCollisions({...spec,terrain:data},field,spec.environment);
+  if (collisions) {
+    const issue=collisions.check(DeckMobileSolids(spec));
+    if (issue) return issue;
+  }
   if (spec.dc?.rover && spec.mobile?.enabled!==false) {
     const {offset,track,length}=spec.dc.cfg;
     const start=field.overlap(0,-offset,1,0,track/2+10,length/2);

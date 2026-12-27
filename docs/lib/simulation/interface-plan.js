@@ -2,8 +2,8 @@
 
 // Resolve each interface through the active nets. Controllers name software
 // pins, while the instruments below retain both ends of converted signals.
-function DeckInterfacePlan({r,find,check,net,names,signal,claim,trace,occupied,rails,
-    power,channels,buffers,caps,busDevices,addresses}) {
+function DeckInterfacePlan({r,get,find,check,net,names,signal,claim,trace,occupied,rails,
+    power,channels,buffers,caps,attachI2C}) {
   const io={},nano=r.mode==='nano',pico=r.mode==='pico';
   const single=k=>{
     const parts=find(k);
@@ -41,15 +41,12 @@ function DeckInterfacePlan({r,find,check,net,names,signal,claim,trace,occupied,r
     trace(p,k,role+' · buffered '+r.labels[pin]);
     return {pin,n:via};
   }
-  for (const [kind,address,pads] of [['lcd',0x3e,['2','1']],['cyd',0x42,['GPIO27','GPIO22']]]) {
+  for (const kind of ['lcd','cyd']) {
     const p=single(kind);
     if (!p || kind==='cyd' && r.pip) continue;
     if (kind==='lcd') power(p,'3','4',r.logic);
     else check(rails[net(p,'GND')]===0,'Connect the companion display return.');
-    check(!addresses.has(address),'Display I²C address conflict.');
-    addresses.add(address);
-    busDevices.push({p,pads,direct:kind==='lcd'});
-    io[kind]={id:p.id,address};
+    io[kind]={id:p.id,address:attachI2C(p)};
   }
   const tft=single('tft');
   if (tft) {
@@ -81,7 +78,7 @@ function DeckInterfacePlan({r,find,check,net,names,signal,claim,trace,occupied,r
     claim(din,pixels.id+' DIN');
     const output=[net(series,'1'),net(series,'2')].find(n=>n!==din);
     const data=buffered(pixels,'DIN','DIN',v,output);
-    const [rows,cols]=pixels.definition.split('_').at(-1).split('x').map(Number);
+    const {rows,cols}=get(pixels).pixels;
     io.pixels={id:pixels.id,rows,cols,data};
   }
   const gnss=single('gnss'),player=single('player'),amp=single('amp'),uart=gnss||player;

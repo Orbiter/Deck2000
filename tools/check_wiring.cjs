@@ -180,7 +180,9 @@ for (const {id,wiring} of devices) {
     }
     published.forEach((page,i)=>{
       const svg = diagrams.render(page,i,published.length);
-      assert.ok(svg.includes('Power off before wiring. Verify pin labels, polarity and ratings.'),key);
+      assert.equal(svg.match(/<tspan x="480"/g)?.length,2,key+' warning lines');
+      assert.match(svg,/Verify pin assignments, polarity and electrical ratings against each manufacturer’s original documentation\./,key);
+      assert.match(svg,/Deck2000 provides this diagram without warranty and accepts no responsibility for any resulting injury or damage\./,key);
       assert.doesNotMatch(svg,/NaN|undefined|Infinity|\[object Object\]/,key);
       assert.ok(page.paths.length && page.note,key);
       for (const {from,to} of page.paths) for (const pin of [from,to]) {

@@ -2,7 +2,7 @@
 
 // Exercise the offline editor, planner, sketch compiler and worker together.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,P,B,src,template,plan,worker}=require('./check_components.cjs');
+const {context,load,S,D,T,R,E,P,B,src,template,plan,worker}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 load('lib/circuit-designer');
 const designer=vm.runInContext('DeckCircuitDesigner',context);
@@ -151,7 +151,7 @@ async function consoleInput() {
   const edited=await worker(p,await build(draft));
   await edited.send('trigger',{serial:'R'});
   assert.equal((await until(edited,100)).servos[0].width,1667);
-  const run=await w.send('stop'),snapshot=R.inputs(doc,doc.states[0],p,false);
+  const run=await w.send('stop'),snapshot=E.capture(p);
   const project={version:1,kind:'simulation',saved:1,snapshot,run};
   R.validate(project,doc.id);
   const again=await until(await worker(p,null,run),run.now);

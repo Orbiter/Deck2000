@@ -88,6 +88,38 @@ const DeckHeader = (() => {
   }
   select(header.dataset.section);
 
+  // Keep the entire menu available to the no-script frame. Only the live
+  // header folds down on small screens and short landscape displays.
+  const sections=header.querySelector('.sections');
+  const menu=document.createElement('button');
+  menu.type='button';
+  menu.id='menu-toggle';
+  menu.textContent='Menu';
+  sections.id='main-sections';
+  menu.setAttribute('aria-controls',sections.id);
+  sections.before(menu);
+  header.classList.add('site-header');
+  function showMenu(open) {
+    menu.setAttribute('aria-expanded',String(open));
+    header.toggleAttribute('data-menu-open',open);
+  }
+  showMenu(false);
+  menu.onclick=()=>showMenu(!header.hasAttribute('data-menu-open'));
+  sections.addEventListener('click',()=>showMenu(false));
+  function outside(e) {
+    if (!header.contains(e.target)) showMenu(false);
+  }
+  document.addEventListener('pointerdown',outside);
+  document.addEventListener('focusin',outside);
+  header.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && header.hasAttribute('data-menu-open')) {
+      e.preventDefault();
+      showMenu(false);
+      menu.focus();
+    }
+  });
+  window.addEventListener('pageshow',()=>showMenu(false));
+
   const themeButton = header.querySelector('#theme');
   const systemTheme = matchMedia('(prefers-color-scheme: dark)');
   let choice;

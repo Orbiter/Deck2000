@@ -158,6 +158,7 @@ renamed. Keep suffixes out of object names and internal IDs.
 
 | Page type | Filename pattern | Example |
 | --- | --- | --- |
+| Personal simulation workbench | `simulation.html` | `simulation.html?circuit=<design-id>` (private, noindex) |
 | Overview | `<slug>.html` | `models/cyberpi.html` |
 | 3D viewer | `<slug>-3d.html` | `models/cyberpi-3d.html` |
 | Assembly editor | `<slug>-editor.html` | `models/cyberpi-editor.html` |

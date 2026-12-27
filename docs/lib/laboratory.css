@@ -1,0 +1,101 @@
+/* The lab shares the workbench clock, inspector and instrument dock. */
+#wb-center[data-lab] #wb-dock { flex-basis:clamp(288px,38vh,465px) }
+#wb-center[data-lab-expanded] #wb-stage { display:none }
+#wb-center[data-lab-expanded] #wb-dock { flex:1 1 auto }
+#wb-dock:has(#wb-lab:not([hidden])) .wb-scroll { padding:8px 11px }
+.lab-toolbar,.lab-row,#lab-probes,.lab-axis { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.lab-toolbar { border-bottom:1px solid var(--line); padding-bottom:7px; margin-bottom:7px }
+#bench #wb-lab :is(input,select) { width:auto; min-width:0; max-width:100%; height:30px; padding:2px 6px; font-size:12px }
+#bench #wb-lab .btn { min-height:30px; padding:4px 8px; font-size:12px }
+#bench #lab-tool { font-weight:650; border-color:var(--secondary) }
+#lab-probes { flex:1 1 144px; gap:4px }
+#lab-probes button { flex:1 1 52px; max-width:200px; min-width:32px; display:block; white-space:nowrap;
+  border-radius:6px; background:#1b2b3c; color:var(--probe); font:600 12px/1.5 var(--mono);
+  overflow:hidden; padding:6px; text-overflow:ellipsis }
+#lab-probes button[aria-pressed=true],#lab-probes button:hover { box-shadow:inset 0 0 0 2px var(--probe) }
+#wb-board [data-lab-pin] .terminal { fill:var(--probe); stroke:#162539; stroke-width:2;
+  filter:drop-shadow(0 0 4px var(--probe)) drop-shadow(0 0 2px var(--probe)) }
+#lab-export { margin-left:auto }
+#lab-picker { background:var(--stage); border-radius:8px; padding:8px }
+#wb-lab .lab-row { margin-bottom:8px; gap:6px 12px }
+#wb-lab .lab-row label { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-width:0; margin:0;
+  color:var(--secondary); font-size:12px; font-weight:550 }
+#bench #wb-lab input[type=number] { width:68px; font-family:var(--mono) }
+#bench #wb-lab input[type=range] { height:20px; accent-color:#d6a00b; flex:1; padding:0 }
+#wb-lab #lab-picker label { flex:1 1 160px }
+#wb-lab #lab-cursors label { flex:1 1 110px }
+#wb-lab #lab-picker select,#wb-lab #lab-logger select { flex:1 1 180px }
+#lab-tool,#lab-mode,#lab-current,#lab-protocol { text-overflow:ellipsis }
+.lab-display { padding:14px 18px; border-radius:10px; background:#142334; color:#bcd3de; display:flex;
+  gap:10px 24px; align-items:center; flex-wrap:wrap; font:13px/1.5 var(--mono) }
+#lab-value { color:#74edd1; font-size:clamp(22px,5cqi,42px); letter-spacing:-.05em; line-height:1.2 }
+#lab-detail { flex:1 1 155px; text-align:right }
+#lab-plot { display:block; width:100%; height:auto; background:#142334; border-radius:8px; max-height:40vh;
+  stroke:none; font:600 12px var(--mono); font-variant-numeric:tabular-nums }
+.lab-axis,#lab-delta,#lab-drive { color:var(--secondary); font:12px/1.55 var(--mono); margin-block:3px }
+.lab-axis { justify-content:space-between }
+#lab-cursors { margin:5px 0 }
+#lab-results { overflow:auto; max-width:100%; margin-top:5px; font:12px/1.5 var(--mono) }
+#lab-results:empty { display:none }
+#lab-results table { min-width:100%; border-collapse:collapse; white-space:nowrap; text-align:right }
+#lab-results :is(td,th) { padding:5px 8px; border-bottom:1px solid var(--line) }
+#lab-results :is(td,th):first-child { text-align:left }
+#lab-results th { font:600 12px system-ui; color:var(--secondary); background:var(--stage) }
+#lab-results tr:hover { background:var(--hover) }
+#wb-lab #lab-note,#wb-lab #lab-error { margin:6px 0 0; color:var(--secondary); font-size:12px }
+#wb-lab #lab-error { padding-left:8px; border-left:3px solid #e08b29 }
+@media (max-width:1090px) {
+  #wb-center[data-lab] #wb-dock { flex-basis:370px }
+  #wb-center[data-lab-expanded] #wb-dock { flex:1 1 70dvh }
+}
+@container (max-width:550px) {
+  #lab-probes { order:1; flex-basis:100% }
+  #wb-lab .lab-row { gap:5px 9px }
+  #lab-plot { min-height:90px }
+}
+/* Physical records share the lab dock and the calibration trial store. */
+:is(#wb-measurements,#wb-twin) { overflow-wrap:anywhere; color:var(--ink) }
+#me-size { margin-left:auto }
+:is(#wb-measurements,#wb-twin) :is(p,.lab-row) { margin:6px 0 10px }
+:is(#wb-measurements,#wb-twin) :is(p,span,label) { font-size:12px; color:var(--secondary) }
+:is(#wb-measurements,#wb-twin) :is(fieldset,details) { border:0; border-top:1px solid var(--border); min-width:0; padding:9px 0; margin:4px 0 }
+:is(#wb-measurements,#wb-twin) legend { font-weight:650; padding-right:10px }
+:is(#wb-measurements,#wb-twin) label { min-width:0; display:grid; gap:4px }
+:is(#wb-measurements,#wb-twin) :is(input,textarea,select) { width:100%; min-width:0; max-width:100%; padding:6px; border-radius:6px;
+  color:var(--ink); background:var(--surface); border:1px solid var(--border); font-size:13px }
+:is(#wb-measurements,#wb-twin) textarea { font:13px/1.45 var(--mono); resize:vertical }
+:is(#wb-measurements,#wb-twin) .btn { font-size:12px; padding:6px 9px; min-height:30px }
+:is(#wb-measurements,#wb-twin) button:disabled { opacity:.55; cursor:default }
+.me-grid,.me-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr)); gap:8px; align-items:end }
+.me-fields { background:var(--stage); padding:9px; border-radius:8px; margin:7px 0; grid-template-columns:1fr 2fr .75fr 1fr auto }
+#me-state,#me-message:not(:empty),#me-confirm { padding:9px 12px; background:var(--stage); border-radius:7px }
+#me-message[data-error=true] { border-left:4px solid #e08b29 }
+#me-results article { margin:10px 0; padding:12px; border:1px solid var(--border); border-radius:10px }
+#me-results svg { display:block; width:100%; max-height:310px; border-radius:7px; background:#142334; font:12px var(--mono) }
+#me-results .me-table { overflow:auto; max-height:205px }
+#me-results table { min-width:100%; font:12px/1.6 var(--mono); text-align:right; border-collapse:collapse; white-space:nowrap }
+#me-results :is(td,th) { padding:3px 8px; border-bottom:1px solid var(--border) }
+#me-results thead { position:sticky; top:0; background:var(--stage) }
+#me-results [data-outside] { font-weight:bold; text-decoration:underline #e08b29 2px }
+#wb-measurements #me-confirm label { display:flex; gap:8px; align-items:center }
+#wb-measurements #me-real { width:auto }
+@container (max-width:680px) {
+  .me-fields { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .me-fields label:nth-child(2) { grid-column:1/-1; grid-row:1 }
+}
+
+#wb-twin { font-size:13px }
+#wb-twin summary { font-weight:650; cursor:pointer }
+#twin-state,#twin-locked:not(:empty) { padding:9px 12px; background:var(--stage); border-radius:7px }
+#wb-twin #twin-message:not(:empty) { border-left:4px solid #e08b29; padding:6px 10px; color:var(--ink) }
+#wb-twin label { margin-bottom:8px }
+#wb-twin .twin-check { display:flex; gap:7px; align-items:center }
+#wb-twin #twin-real { width:auto }
+#wb-twin .twin-table { overflow:auto; margin:9px 0 }
+#wb-twin table { width:100%; font-variant-numeric:tabular-nums; border-collapse:collapse; text-align:right; white-space:nowrap }
+#wb-twin :is(th,td) { padding:5px 8px; border-bottom:1px solid var(--border) }
+#wb-twin :is(th,td):first-child { text-align:left }
+#wb-twin td input { min-width:85px; max-width:130px }
+#wb-twin [data-outside] { font-weight:bold; text-decoration:underline #e08b29 2px }
+
+#twin-result svg { display:block; width:100%; max-height:285px; background:#142334; border-radius:8px; font:12px var(--mono) }

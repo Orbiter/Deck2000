@@ -8,12 +8,13 @@ const vm=require('node:vm');
 const reference=require('./simulation/duo-reference.json');
 const lib=vm.createContext({structuredClone});
 require('./simulation/build_duo.cjs').check();
-for (const name of ['lib/circuit','lib/board','circuits/catalog','circuits/robots',
-  ...['source','environment','sensors','sensor-programs','mobile','dc-plan','dc-programs','drivetrain','components','servos','mechanism','esp32','esp8266','instruments','fixtures','power','interface-plan','peripherals','interface-programs','behaviors','duo-plan','duo-program','duo','duo-leg','leg','robot','vendor/micropython','mpu6050','engine','recording'].map(s=>'lib/simulation/'+s)]) {
+const modules=require('../docs/lib/simulation/modules.js');
+for (const name of ['lib/workspace/files','lib/circuit','lib/capabilities','lib/board','circuits/catalog','circuits/robots',
+  modules.python,...modules.engine]) {
   const file=path.resolve(__dirname,'../docs',name+'.js');
   vm.runInContext(fs.readFileSync(file,'utf8'),lib,{filename:file});
 }
-const {S,B,catalog,doc,R}=vm.runInContext('({S:DeckSimulation,B:DeckBoard,catalog:DeckCircuitCatalog,doc:DeckCircuitDocuments.get("robot-duo"),R:DeckRecording})',lib);
+const {S,B,catalog,doc,R,E}=vm.runInContext('({S:DeckSimulation,B:DeckBoard,catalog:DeckCircuitCatalog,doc:DeckCircuitDocuments.get("robot-duo"),R:DeckRecording,E:DeckExperiment})',lib);
 const copy=()=>B.create(catalog,doc);
 const board=copy(), before=JSON.stringify(board);
 const plan=(data=board,options={},fault=false)=>S.plan(data.circuit,catalog,'run',fault,options);
@@ -44,8 +45,8 @@ function context() {
   c.self=c;
   return c;
 }
-const runtime=vm.runInContext('[DeckTerrain,DeckWorldVector,DeckWorldFields,DeckWorldValid,DeckEnvironment,DeckI2CInstrument,DeckLoadMicroPython,DeckDuo,DeckMPU6050,DeckActuator,DeckServoSystem,DeckDrive,DeckLeg,DeckRobotIMU,DeckRobot].map(f=>f.toString()).join("\\n")',lib);
-const compiled=new vm.Script(runtime);
+const {library,run,processor}=vm.runInContext("DeckFirmware.worker('duo')",lib);
+const compiled=new vm.Script([...library,run,processor].map(String).join('\n'));
 async function start(p=normal,image=S.program('duo')) {
   assert.ok(!p.problem,p.problem);
   const c=context();
@@ -126,7 +127,7 @@ async function robotChecks(id) {
   const live=await replay(p), again=await replay(p,live);
   assert.deepEqual(live.trace,again.trace);
   assert.deepEqual(live.leg,again.leg);
-  const snapshot=R.inputs({...board.circuit,id},'run',p,false);
+  const snapshot=E.capture(p);
   const project={version:1,kind:'simulation',saved:1,snapshot,run:live};
   R.validate(project,id);
   assert.throws(()=>R.validate({...project,run:{...live,actions:[{ms:2000,value:[1,0,0]}]}},id),/input/);
@@ -165,10 +166,10 @@ async function check() {
   const originalImage=S.program('duo');
   const edited={...originalImage,custom:true,source:originalImage.source.replace('PERIOD = 3200','PERIOD = 1600')
     .replace('bias = calibrate',"print('Edited')\n    bias = calibrate")};
-  const sources=vm.runInContext('DeckSources',lib);
+  const python=vm.runInContext('DeckMicroPython',lib);
   const guard=plan(board,{guard:true});
   const guardImage=S.program('duo',guard.routing);
-  sources.checkDuo(guardImage.source);
+  python.checkDuo(guardImage.source);
   const guarded=await start(guard);
   assert.equal((await guarded(1740)).environment.sensors[0].value,446);
   const stop=await guarded(3000,{world:{distance:220}});
@@ -190,9 +191,9 @@ async function check() {
   assert.notDeepEqual(moving.environment.sensors[0].beam.origin,initial.origin);
   assert.ok(moving.trace.some(row=>row.rangeMm>0));
   console.log('Verified mounted DUO range, obstacle and no-return responses, edited program and independent range NACK.');
-  sources.checkDuo(edited.source);
+  python.checkDuo(edited.source);
   for (const text of ['import js','from sys import modules','exec("pass")','x = _deck','f = globals()','x = bus.__class__'])
-    assert.throws(()=>sources.checkDuo(edited.source+'\n    '+text));
+    assert.throws(()=>python.checkDuo(edited.source+'\n    '+text));
   const result=await (await start(normal,edited))(6000);
   assert.ok(result.serial.some(e=>e.text==='Edited'));
   assert.equal(result.released,6);
@@ -276,8 +277,8 @@ async function check() {
   const repeated=await replay(normal,log);
   for (const k of ['actions','serial','phase','now','servos','edges','feedback','released'])
     assert.deepEqual(repeated[k],log[k]);
-  const id='design-'+'a'.repeat(32);
-  const snapshot=R.inputs({...board.circuit,id},'run',normal,false);
+  const id=board.circuit.id;
+  const snapshot=E.capture(normal);
   const project={version:1,kind:'simulation',saved:1,snapshot,run:log};
   R.validate(project,id);
   assert.throws(()=>R.validate({...project,run:{...log,actions:[{ms:30,value:[0,0,151]}]}},id),/input/);
@@ -308,7 +309,7 @@ async function check() {
   const multi=await (await start(longest))(16000);
   assert.equal(multi.now,full.now+600);
   assert.equal(multi.leg.history.length,200);
-  R.validate({...project,snapshot:R.inputs({...board.circuit,id},'run',longest,false),
+  R.validate({...project,snapshot:E.capture(longest),
     run:{now:multi.now,actions:[]}},id);
   const disconnect=copy();
   B.eraseLink(disconnect,'w67');
@@ -332,8 +333,9 @@ async function check() {
   }
   const saved=await replay(loaded);
   assert.deepEqual((await replay(loaded,saved)).leg,saved.leg);
-  const loadedProject={...project,run:saved,snapshot:R.inputs({...board.circuit,id},'run',loaded,false)};
+  const loadedProject={...project,run:saved,snapshot:E.capture(loaded)};
   R.validate(loadedProject,id);
+  loadedProject.snapshot=structuredClone(loadedProject.snapshot);
   loadedProject.snapshot.options.leg={...leg,grams:[-1,...leg.grams.slice(1)]};
   assert.throws(()=>R.validate(loadedProject,id),/DUO/);
   await robotChecks(id);

@@ -6,8 +6,10 @@ function DeckNetwork(spec,image,processor,meter) {
   const bias=new Map();
   const driven={}, actions=[], edges=[], outputs={}, voltage={...rails};
   let now=0, complete=true, level=true, readings=[], warning='', pulses=0, loads=0;
+  let ratingWarning='';
   let previousDC;
   const matrix = panels.length>0;
+  const dynamic=spec.electrical?DeckTransient(spec,solve,publish):null;
   const displays = panels.map(p=>({...p,word:0,known:0,enabled:false,rows:Array(8).fill(0),frames:0}));
   function record(n,value,t) {
     if (voltage[n]===value) return;
@@ -21,30 +23,54 @@ function DeckNetwork(spec,image,processor,meter) {
   // A final solve removes those paths and excludes all floating islands.
   function linear(fixed,branches) {
     const connected = new Set(Object.keys(fixed).map(Number));
-    let before;
-    do {
-      before = connected.size;
-      for (const {a,b} of branches) {
-        if (connected.has(a)) connected.add(b);
-        if (connected.has(b)) connected.add(a);
+    function expand(island) {
+      let before;
+      do {
+        before=connected.size;
+        for (const {a,b,ohm} of branches) {
+          if (ohm===Infinity) continue;
+          if (connected.has(a)===connected.has(b)) continue;
+          const n=connected.has(a)?b:a;
+          connected.add(n);
+          if (island!=null) islands.set(n,island);
+        }
+      } while (connected.size!==before);
+    }
+    const islands=dynamic?new Map():null;
+    expand();
+    // A disconnected RC loop still has a differential voltage and energy.
+    // Give each island a private reference for the solve, then remove it
+    // from all externally observable absolute voltages.
+    let grounded;
+    const anchors=[];
+    if (dynamic) {
+      grounded=new Set(connected);
+      fixed={...fixed};
+      for (const p of [...branches,...leds]) for (const n of [p.a,p.b]) {
+        if (connected.has(n)) continue;
+        anchors.push(n);
+        fixed[n]=0;
+        connected.add(n);
+        islands.set(n,n);
+        expand(n);
       }
-    } while (connected.size!==before);
+    }
     const unknown = [...connected].filter(n=>!(n in fixed));
     const ids = new Map(unknown.map((n,i)=>[n,i]));
     const count = ids.size;
     const rows = unknown.map(()=>new Float64Array(count+1));
-    function add(a,b,g,drop) {
+    function add(a,b,g,drop,amp) {
       const row = rows[ids.get(a)];
       if (!row) return;
       row[ids.get(a)] += g;
-      row[count] += g*drop;
+      row[count] += g*drop-amp;
       if (b in fixed) row[count] += g*fixed[b];
       else row[ids.get(b)] -= g;
     }
-    for (const {a,b,ohm,drop=0} of branches) {
+    for (const {a,b,ohm,drop=0,amp=0} of branches) {
       if (a===b) continue;
-      add(a,b,1/ohm,drop);
-      add(b,a,1/ohm,-drop);
+      add(a,b,1/ohm,drop,amp);
+      add(b,a,1/ohm,-drop,-amp);
     }
     for (let i=0;i<count;i++) {
       const pivot = rows[i][i];
@@ -59,17 +85,29 @@ function DeckNetwork(spec,image,processor,meter) {
     unknown.forEach((net,i)=>{ volts[net] = rows[i][count]; });
     if (Object.values(volts).some(value=>!Number.isFinite(value)))
       throw Error('Cannot resolve these resistor values.');
+    if (dynamic) {
+      for (const n of anchors) {
+        let residual=0;
+        for (const p of branches) if (p.a===n || p.b===n) {
+          const i=(volts[p.a]-volts[p.b]-(p.drop||0))/p.ohm+(p.amp||0);
+          residual+=i*((p.a===n)-(p.b===n));
+        }
+        if (Math.abs(residual)>1e-7)
+          throw Error('Open winding under load. Provide a modeled discharge path before disconnecting.');
+      }
+      return {relative:volts,islands,volts:anchors.length?Object.fromEntries([...grounded].map(n=>[n,volts[n]])):volts};
+    }
     return volts;
   }
-  function solve(fixed) {
-    const branches=bias.size?resistors.concat([...bias.values()]):resistors;
+  function solve(fixed,branches=bias.size?resistors.concat([...bias.values()]):resistors) {
     let conducting = leds.map(()=>false);
     for (let pass=0;pass<32;pass++) {
       const diodes = leds.map((p,i)=>({
         ...p,ohm:conducting[i]?10:1e10,drop:conducting[i]?2:0
       }));
       const volts = linear(fixed,branches.concat(diodes));
-      const next = leds.map(({a,b})=>volts[a]-volts[b]>2+1e-8);
+      const nodes=dynamic?volts.relative:volts;
+      const next = leds.map(({a,b})=>nodes[a]-nodes[b]>2+1e-8);
       if (next.some((value,i)=>value!==conducting[i])) { conducting=next; continue; }
       if (conducting.every(Boolean)) return volts;
       return linear(fixed,branches.concat(diodes.filter((_,i)=>conducting[i])));
@@ -89,18 +127,23 @@ function DeckNetwork(spec,image,processor,meter) {
     previousDC = revision;
     for (const p of leds) if (fixed[p.a]>fixed[p.b])
       throw Error(p.id+' has no series resistor. Check its current-limiting path.');
-    const values = solve(fixed);
-    meter?.dc(t,fixed,values,bias.size?resistors.concat([...bias.values()]):resistors,leds);
-    if (mode==='esp32' || mode==='pi' || spec.softwarePWM) for (const [pin,n] of Object.entries(gpio)) {
+    if (dynamic) return dynamic.connect(t,fixed,bias.values());
+    publish(t,fixed,solve(fixed),bias.size?resistors.concat([...bias.values()]):resistors);
+  }
+  function publish(t,fixed,values,paths,measured,note) {
+    meter?.dc(t,fixed,values,paths,leds);
+    if (mode==='esp32' || mode==='pi' || spec.softwarePWM || (dynamic && spec.logic)) for (const [pin,n] of Object.entries(gpio)) {
       if (values[n]>spec.logic+1e-6 || values[n]<-1e-6)
-        throw Error('GPIO'+pin+' is outside the simulated 0–3.3 V range. Check supplies and level conversion.');
+        throw Error('GPIO'+pin+' is outside the simulated 0–'+spec.logic+' V range. Check supplies and level conversion.');
     }
     for (const n of new Set([...Object.keys(voltage),...Object.keys(values)]))
-      record(+n,values[n]??null,t);
+      if (+n!==spec.leadSource) record(+n,values[n]??null,t);
+    if (measured) {readings=measured;warning=note;return;}
     warning = '';
-    readings = [...leds,...resistors].map(({id,a,b,ohm})=>{
+    readings = [...leds,...resistors].map(({id,a,b,ohm,watts})=>{
       const delta = values[a]-values[b];
       const ma = !Number.isFinite(delta) ? null : ohm ? 1000*delta/ohm : 100*Math.max(0,delta-2);
+      if (watts && ma*ma*ohm>watts*1e6) ratingWarning=id+' exceeded its '+watts+' W rating.';
       if (!ohm && delta<-.01) warning = id+' is reverse biased. Check the anode and cathode.';
       if (!ohm && a===b) warning = id+' is bypassed. Both legs share a clip.';
       if (!ohm && ma===null) warning = id+' has an open path. Check both leads and the return.';
@@ -196,7 +239,7 @@ function DeckNetwork(spec,image,processor,meter) {
       previousDC=undefined;
       dc(t);
     }
-    return {driveNet,snapshot,voltage,pull,refreshSupply};
+    return {driveNet,snapshot,voltage,pull,refreshSupply,advanceTo:dynamic?.advance};
   }
   function transmit(cycle,byte) {
     if (byte===10) {
@@ -216,11 +259,19 @@ function DeckNetwork(spec,image,processor,meter) {
   function advance(ms) {
     if (!Number.isFinite(ms) || ms<0 || ms>100) throw Error('Invalid simulation time step');
     now = Math.round((now+ms)*1e6)/1e6;
-    if (cpu) cpu.advance(Math.round(now*image.clockHz/1000));
+    if (cpu) {
+      try {cpu.advance(Math.round(now*image.clockHz/1000));}
+      catch (error) {
+        if (image.debugSession) now=cpu.us/1000;
+        throw error;
+      }
+      if (image.debugSession?.paused) now=cpu.us/1000;
+    }
+    dynamic?.advance(now,!!image?.debugSession);
   }
   function snapshot() {
     const screens = displays.map(({id,enabled,frames,rows})=>({id,enabled,frames,rows:enabled?[...rows]:Array(8).fill(0)}));
-    return {now,complete,edges:edges.slice(),voltage:{...voltage},readings,warning,level,screens,pulses,loads,serial:buffer && image?.custom?serial.concat({ms:now,text:buffer}):serial.slice()};
+    return {...dynamic?{electrical:dynamic.snapshot()}:{},now,complete,edges:edges.slice(),voltage:{...voltage},readings,warning:ratingWarning||warning,level,screens,pulses,loads,serial:buffer && image?.custom?serial.concat({ms:now,text:buffer}):serial.slice()};
   }
   return {advance,trigger,snapshot,actions,refreshSupply,get now(){return now;}};
 }

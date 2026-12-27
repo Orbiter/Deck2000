@@ -49,9 +49,7 @@
 .object-nav { display:flex; flex-wrap:wrap; gap:4px 18px; border-bottom:1px solid var(--border); margin-bottom:26px }
 .object-nav a { white-space:normal; color:var(--secondary); border-bottom:3px solid transparent; font:600 15px/1.35 system-ui,sans-serif; padding:8px 0 }
 .object-nav a:hover,.object-nav a[aria-current] { border-color:var(--yellow); color:var(--ink) }
-.expanded .object-nav { margin:0; gap:2px 14px }
-.expanded .object-nav a { font-size:14px }
-.expanded:has(.object-nav) .info { justify-content:flex-start }
+.expanded .info { justify-content:flex-start }
 .mesh-facts { display:grid; gap:5px; background:var(--stage); padding:14px; border-radius:8px; font:14px/1.4 var(--mono) }
 .mesh-facts strong { font:600 14px system-ui,sans-serif }
 .mesh-facts span:last-child { color:var(--secondary); font-size:13px }
@@ -61,7 +59,11 @@
 .wiring-choices ul { margin:0; padding:0; list-style:none }
 .wiring-choices li { font-size:15px; padding:6px 0 }
 .wiring-choices [aria-current] { font-weight:700; text-decoration-color:var(--yellow) }
-.switch-controller { margin:10px 0 }
+.wiring-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin:10px 0 }
+.wiring-actions label { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; font-size:14px }
+.wiring-actions select { max-width:min(100%,360px); padding:7px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--border); border-radius:8px; font:inherit }
+.wiring-actions .switch-controller[open] { flex-basis:100% }
 .switch-controller summary { cursor:pointer; font-weight:600; width:fit-content }
 .switch-controller .wiring-choices { margin-top:14px; border:1px solid var(--border); background:var(--surface); padding:18px; border-radius:10px }
 .schematics figure { margin:0 0 18px }
@@ -85,7 +87,7 @@
 @media print {
   .schematics figure[hidden] { display:block !important }
   .sheet svg { width:100% !important }
-  .sheet-tools,.switch-controller { display:none }
+  .sheet-tools,.wiring-actions { display:none }
 }
 
 .reference:has(.schematics) .crumbs { margin-bottom:8px }

@@ -60,10 +60,9 @@ function DeckTextDisplay(kind) {
 
 // Display accelerators are transaction models. A write latches after the
 // transfer time. No 800 kHz or MHz carrier edges are inserted into the DC solver.
-function DeckVisualDevices(spec,clock,network,meter) {
+function DeckVisualDevices({spec,clock,network,meter,devices}) {
   const {digits,pixels,tft}=spec.io||{};
-  const owners=new Set();
-  for (const p of [digits?.clk,digits?.dio,pixels?.data,tft?.clk,tft?.data]) if (p) owners.add(p.pin);
+  for (const p of [digits?.clk,digits?.dio,pixels?.data,tft?.clk,tft?.data]) if (p) devices.reserve(p.pin);
   const check=(ok,message)=>{if (!ok) throw Error(message);};
   const match=(d,n)=>d && d.pin===n;
   const integer=(n,min,max)=>Number.isInteger(n) && n>=min && n<=max;
@@ -139,7 +138,14 @@ function DeckVisualDevices(spec,clock,network,meter) {
     check([r,g,b].every(v=>integer(v,0,255)),'Use RGB components 0–255.');
     pending.set([r,g,b],3*i);
   }
-  const screen=tft && {on:false,frames:0,ram:new Uint16Array(240*240)};
+  const screen=tft && {on:false,frames:0,ram:new Uint16Array(240*240),transfers:[]};
+  // This device models transfer completion, not individual SCK edges.
+  // High-level drawing calls carry a byte count and no invented payload.
+  function completed(operation,length,bytes=[]) {
+    screen.frames++;
+    screen.transfers.push({ms:clock.now,operation,length,bytes:Array.from(bytes.slice(0,16))});
+    if (screen.transfers.length>32) screen.transfers.shift();
+  }
   let rate=0,dc=false,reset=false,awake=false,rgb=false;
   let left=0,top=0,right=239,bottom=239,x=0,y=0,op=-1,high=null,args=[];
   function edge(pin,value) {
@@ -190,7 +196,7 @@ function DeckVisualDevices(spec,clock,network,meter) {
           }
         } else throw Error('Check ST7789 command/data selection and pixel format.');
       }
-      screen.frames++;
+      completed(data?'Data':'Command',bytes.length,bytes);
     });
   }
   function display(key,[a,b,c,d,e]) {
@@ -211,7 +217,7 @@ function DeckVisualDevices(spec,clock,network,meter) {
       'ST7789 rectangle outside the 240 × 240 screen.');
     return latch(Math.ceil((11+2*c*d)*8e6/rate),()=>{
       for (let row=b;row<b+d;row++) screen.ram.fill(e,row*240+a,row*240+a+c);
-      screen.frames++;
+      completed(key,11+2*c*d);
     });
   }
   function command(key,values) {
@@ -223,22 +229,25 @@ function DeckVisualDevices(spec,clock,network,meter) {
     if (key==='SPI.write') return spi(values);
     throw Error('Unknown peripheral '+key);
   }
-  return {command,edge,reserved:pin=>owners.has(pin),snapshot:()=>({digits:tm,pixels:strip,tft:screen})};
+  if (tft) {
+    devices.onPin(tft.reset.pin,edge);
+    devices.onPin(tft.dc.pin,edge);
+  }
+  return {command,snapshot:()=>({digits:tm,pixels:strip,tft:screen})};
 }
 
 
 // Live inputs are also validated when loading a saved run.
-function DeckPeripheralInput(value,instances) {
-  const has=id=>instances.some(p=>p.definition==='electronics_'+id);
+function DeckPeripheralInput(value,inputs) {
   if (!value || typeof value!=='object' || Array.isArray(value)) return false;
   const keys=Object.keys(value);
-  if (keys.length===1 && keys[0]==='word') return has('433mhz_receiver') &&
+  if (keys.length===1 && keys[0]==='word') return inputs.has('word') &&
     Number.isInteger(value.word) && value.word>=0 && value.word<=65535;
-  return has('l76k_gnss') && keys.length===3 && typeof value.fix==='boolean' &&
+  return inputs.has('position') && keys.length===3 && typeof value.fix==='boolean' &&
     Number.isFinite(value.lat) && Math.abs(value.lat)<=89 && Number.isFinite(value.lon) && Math.abs(value.lon)<=179;
 }
 
-function DeckCommunication(spec,clock,network,dc,meter) {
+function DeckCommunication({spec,clock,network,dc,meter,devices}) {
   const {uart:port,tx,rx}=spec.io||{};
   const position={fix:true,lat:52.52,lon:13.405};
   const u=port && {sent:0,received:0,overruns:0,opened:false,bytes:[],message:'',
@@ -246,9 +255,9 @@ function DeckCommunication(spec,clock,network,dc,meter) {
   const queue=[],frame=[];
   const radio=()=>({word:null,count:0,high:false,width:0});
   const sent=tx && radio(),received=rx && radio(),pulses=[];
-  const instances=[];
-  if (rx) instances.push({definition:'electronics_433mhz_receiver'});
-  if (port?.kind==='gnss') instances.push({definition:'electronics_l76k_gnss'});
+  const inputs=new Set();
+  if (rx) inputs.add('word');
+  if (port?.kind==='gnss') inputs.add('position');
   function drive(line,on,v) {
     const n=spec.gpio[line.pin];
     network.driveNet(n,on?spec.logic:0,clock.now);
@@ -311,6 +320,7 @@ function DeckCommunication(spec,clock,network,dc,meter) {
     clock.after(1e6,sentence);
   }
   if (port) {
+    devices.reserve(port.tx.pin);devices.reserve(port.rx.pin);
     drive(port.tx,true,3.3);drive(port.rx,true,3.3);
     if (port.kind==='gnss') clock.after(10000,sentence);
   }
@@ -391,11 +401,14 @@ function DeckCommunication(spec,clock,network,dc,meter) {
     return next && end<=timeout?{duration:end,value:next.width}:{duration:timeout,value:spec.python?-2:0};
   }
   function change(v) {
-    if (!DeckPeripheralInput(v,instances)) throw Error('Invalid communication input.');
+    if (!DeckPeripheralInput(v,inputs)) throw Error('Invalid communication input.');
     if (v.word!=null) transmit(v.word);
     else Object.assign(position,v);
   }
-  return {change,uart,edge,pulse,reserved:pin=>port && (port.rx.pin===pin || port.tx.pin===pin),
+  if (tx) devices.onPin(tx.data.pin,edge);
+  if (rx) devices.reserve(rx.data.pin,'Receiver DATA is an input.',true);
+  if (inputs.size) devices.onInput('io',change);
+  return {uart,pulse,
     snapshot:()=>({uart:u,tx:sent,rx:received,busy:busy>clock.us})};
 }
 

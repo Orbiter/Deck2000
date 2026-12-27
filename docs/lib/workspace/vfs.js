@@ -18,6 +18,7 @@
  *
  * Modified 2026-12-25 for Deck2000. Isolated local storage, file changes
  * across tabs and folder archives without SUSI services or bundled projects.
+ * Modified 2026-12-26 to return the committed file identity to local editors.
  */
 
 /**
@@ -481,8 +482,25 @@
       return write(copyEntries, guard);
     }
 
+    // Updates and deletes must reject exactly the same stale revision.
+    // Blob contents are asynchronous, so compare their stored identity,
+    // time and length without yielding outside the IndexedDB transaction.
+    function checkFile(record, expected) {
+      if (!expected) return;
+      if (record && !record.id.endsWith('/') && (!expected.fileId || record.fileId === expected.fileId) &&
+          (record.mtime ?? 0) === expected.mtime) {
+        if (record.value instanceof Blob) {
+          if (record.value.size === expected.bytes.length) return;
+        } else {
+          const current = bytes(record.value);
+          if (current.length === expected.bytes.length && current.every((b, i) => b === expected.bytes[i])) return;
+        }
+      }
+      throw Object.assign(new Error('The file changed or was removed. Reopen it or save your edits under another name.'), { code: 'ESTALE' });
+    }
+
     async function changeEntry(store, key, updater, { exclusive = false, expectedFile, expectedValue, directory = false,
-      mode = directory ? 0o755 : 0o644, implicitParents = false, skipUnchanged = false, returnMtime = false } = {}) {
+      mode = directory ? 0o755 : 0o644, implicitParents = false, skipUnchanged = false, returnMtime = false, returnRevision = false } = {}) {
       await checkParent(store, key, implicitParents);
       const existing = await lookup(store, key);
       if (existing && exclusive) fail('EEXIST', key);
@@ -490,20 +508,17 @@
       if (expectedValue !== undefined && existing?.value !== expectedValue) {
         throw new Error('The file changed or was removed while you were editing.');
       }
-      if (expectedFile) {
-        const current = existing && !(existing.value instanceof Blob) ? bytes(existing.value) : undefined;
-        if (!existing || (expectedFile.fileId && existing.fileId !== expectedFile.fileId) ||
-            (existing.mtime ?? 0) !== expectedFile.mtime ||
-            (current && (current.length !== expectedFile.bytes.length || !current.every((b, i) => b === expectedFile.bytes[i])))) {
-          throw Object.assign(new Error('The file changed or was removed. Reopen it or save your edits under another name.'), { code: 'ESTALE' });
-        }
-      }
+      checkFile(existing, expectedFile);
       const value = updater(existing?.value);
       if (value && typeof value.then === 'function') throw new Error('VFS updates must be synchronous.');
-      if (skipUnchanged && existing && value === existing.value) return value;
+      if (skipUnchanged && existing && value === existing.value) {
+        if (returnRevision) return { mtime: existing.mtime ?? 0, fileId: existing.fileId };
+        return returnMtime ? existing.mtime ?? 0 : value;
+      }
       const mtime = Math.max(Date.now(), (existing?.mtime ?? 0) + 1);
       const updated = { ...(existing ?? { fileId: newVfsGeneration() }), id: directory ? directoryKey(key) : key, value, mode: existing?.mode ?? mode, mtime };
       await vfsRequest(store.put(updated));
+      if (returnRevision) return { mtime, fileId: updated.fileId };
       return returnMtime ? mtime : value;
     }
 
@@ -636,7 +651,7 @@
         const key = resolvePath('/', path);
         const result = await write((store) => changeEntry(store, key, previous =>
           options.append && previous !== undefined ? append(previous, value) : value, options), options.guard);
-        if (options.returnMtime) return result;
+        if (options.returnMtime || options.returnRevision) return result;
       },
 
       update(path, updater, options = {}) {
@@ -714,10 +729,7 @@
           if (expectedChild && (!isDirectory || (await vfsRequest(store.get(record.id + expectedChild.name)))?.value !== expectedChild.value)) fail('ESTALE', key);
           if (fileOnly && isDirectory) fail('EISDIR', key);
           if (!isDirectory && path.endsWith('/')) fail('ENOTDIR', key);
-          if (expectedFile && (isDirectory || (expectedFile.fileId && record.fileId !== expectedFile.fileId) ||
-              (record.mtime ?? 0) !== expectedFile.mtime ||
-              (!(record.value instanceof Blob) && (bytes(record.value).length !== expectedFile.bytes.length ||
-                !bytes(record.value).every((byte, i) => byte === expectedFile.bytes[i]))))) fail('ESTALE', key);
+          checkFile(record, expectedFile);
           if (isDirectory && !recursive) {
             const range = directoryRange(record.id, true);
             if (await vfsRequest(store.getKey(range)) !== undefined) fail('ENOTEMPTY', key);

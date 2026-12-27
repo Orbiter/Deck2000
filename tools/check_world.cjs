@@ -2,9 +2,9 @@
 
 // Exercise the offline planner and its real worker on the same initial world.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,src,plan,worker,nano,template}=require('./check_components.cjs');
+const {context,load,S,D,T,R,E,src,plan,worker,nano,template}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-for (const name of ['lib/circuit-designer','lib/simulation/duo','lib/simulation/environment-view','lib/simulation/study','lib/simulation/dc-view']) load(name);
+for (const name of ['lib/circuit-designer','lib/simulation/environment-view','lib/simulation/dc-view']) load(name);
 const {designer,make,valid,mesh,robot,study,view}=vm.runInContext('({designer:DeckCircuitDesigner,make:DeckTerrain,valid:DeckTerrainValid,mesh:DeckTerrainMesh,robot:DeckRobotSettings,study:DeckStudy,view:DeckWorldPanel})',context);
 const object=(kind,patch={})=>({id:1,kind,x:0,y:-300,width:400,depth:200,height:kind==='patch'?0:kind==='ramp'?30:180,grip:100,yaw:0,...patch});
 const world=(...objects)=>({version:1,gravity:981,grip:100,objects});
@@ -83,10 +83,10 @@ async function rover() {
   const split=await until(await worker(drive(ice),image),650);
   assert.ok(split.mobile.yaw<-.1 && split.drivetrain.motors.some(m=>m.grip===0));
   const run=await w.send('stop');
-  const snapshot=R.inputs(circuit,'drive-on',p,false);
+  const snapshot=E.capture(p);
   const record={version:1,kind:'simulation',saved:1,snapshot,run};
   R.validate(record,circuit.id);
-  assert.ok(!study.matches(snapshot,R.inputs(circuit,'drive-on',drive(hill),false)));
+  assert.ok(!study.matches(snapshot,E.capture(drive(hill))));
   const replay=S.plan(circuit,D,'drive-on',false,snapshot.options);
   const repeated=await until(await worker(replay,image,run),run.now);
   assert.deepEqual(repeated.mobile,run.mobile);
@@ -119,6 +119,20 @@ async function walking() {
       return until(await worker(p),id==='robot-duo'?1580:id==='robot-stride'?300:1500);
     };
     const flat=await trial(world());
+    // Hit the moving right foot after release. Drop a ball onto the
+    // chassis on the two simplified walkers.
+    const ball={kind:'ball',id:1,x:0,y:0,z:300,radius:20,grams:15,grip:0,bounce:20,vx:0,vy:0,vz:0};
+    if (id==='robot-duo') Object.assign(ball,{x:22,y:-820,z:18,radius:18,vy:500,bounce:40});
+    const p=plan(circuit,{...layout.simulation,terrain:world(ball),environment:{width:0},
+      ...(id==='robot-duo'?{leg:robot.defaults()}:{})});
+    const frame=await until(await worker(p),id==='robot-duo'?1580:240);
+    const last=frame.environment.collisions.last;
+    assert.equal(last.b,({'robot-duo':'DUO foot 2','robot-stride':'STRIDE chassis','chick':'PIP'})[id]);
+    assert.ok(last.impulse>0);
+    if (id==='robot-duo') {
+      assert.ok(!frame.leg.held && last.ms>1400);
+      assert.notDeepEqual(frame.leg.position,flat.leg.position);
+    }
     if (id==='chick') {
       const moon=await trial({...world(),gravity:490});
       assert.ok(moon.mobile.peak>flat.mobile.peak*1.5);
@@ -174,6 +188,21 @@ async function editor() {
   const panel=view(el,add,shape,apply,()=>assert.fail('Idle changes must not enter the live timeline.'));
   apply(saved);
   const preset=el('terrain-layout');
+  for (const [kind,count] of [['impact',3],['cross',1],['push',1]]) {
+    preset.value=kind;preset.onchange();
+    assert.equal(saved.terrain.objects.length,count);
+    assert.equal(saved.terrain.objects[0].kind,'ball');
+    assert.equal(el('terrain-grams').disabled,false);
+    assert.equal(el('terrain-height').disabled,true);
+    assert.equal(el('world-objects').children[0].children[0]['fill-opacity'], '0.85');
+  }
+  el('terrain-grams').value=900;
+  el('terrain-grams').onchange();
+  assert.equal(saved.terrain.objects[0].grams,900);
+  el('terrain-z').value=5;
+  el('terrain-z').onchange();
+  assert.match(el('terrain-error').textContent,/center height/);
+  assert.equal(saved.terrain.objects[0].z,24);
   preset.value='course';preset.onchange();
   assert.equal(saved.terrain.objects.length,3);
   assert.equal(saved.environment.width,0);

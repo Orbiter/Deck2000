@@ -147,3 +147,57 @@ function DeckAvr(image, readPB1, transmit, drive) {
   }
   return {advance};
 }
+
+// Pure virtual-time runner shared by the worker and headless tests.
+// A command at t follows any automatic release at t, before the next
+// instruction. Rendering frequency and wall time never enter this clock.
+// The function name and body participate in saved sketch revisions.
+const DeckMotionRun=
+  function create(routing,image,processor,meter) {
+    const {inputNet,outputNet} = routing;
+    const nets = new Map([[outputNet,false]]);
+    const serial = [], edges = [], actions = [];
+    let now = 0, release = Infinity, buffer = '', complete = true;
+    function transmit(cycle,byte) {
+      if (byte===10) {
+        serial.push({ms:cycle*1000/image.clockHz,text:buffer});
+        if (serial.length>100) serial.shift();
+        buffer = '';
+      } else if (byte!==13 && buffer.length<2048) buffer += String.fromCharCode(byte);
+    }
+    // A floating input has no deterministic logic value. Do not silently
+    // substitute zero. Keep the sensor running so both probes can be seen.
+    const cpu = nets.has(inputNet) ? processor(image,()=>nets.get(inputNet),transmit) : null;
+    function drive(level) {
+      if (nets.get(outputNet)===level) return;
+      nets.set(outputNet,level);
+      if (meter) meter.activity(routing.power.loads.find(l=>l.kind==='pir').id,now,Number(level));
+      edges.push({ms:now,level});
+      if (edges.length>256) edges.shift();
+    }
+    function trigger() {
+      if (actions.length<4096) actions.push(now);
+      else complete = false;
+      drive(true);
+      release = now+1000;
+    }
+    function advance(ms) {
+      if (!(image?.debugSession?Number.isFinite(ms):Number.isInteger(ms)) || ms<0 || ms>100) throw Error('Invalid simulation time step');
+      const target = now+ms;
+      while (now<target) {
+        now = Math.min(target,release);
+        try {cpu?.advance(now*image.clockHz/1000);}
+        catch (error) {
+          if (image?.debugSession) now=cpu.us/1000;
+          throw error;
+        }
+        if (image?.debugSession?.paused) {now=cpu.us/1000;return;}
+        if (now===release) { drive(false); release = Infinity; }
+      }
+    }
+    function snapshot() {
+      return {now,out:nets.get(outputNet),input:nets.get(inputNet) ?? null,
+        edges:edges.slice(),serial:buffer && image?.custom?serial.concat({ms:now,text:buffer}):serial.slice(),complete};
+    }
+    return {advance,trigger,snapshot,actions,get now(){return now;}};
+  };

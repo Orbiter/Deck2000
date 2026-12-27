@@ -105,3 +105,7 @@
   .alt-scroll :is(td,th) { font-size:8pt; padding:3px }
   .alt-scroll:has(th:nth-child(11)) :is(td,th) { font-size:7pt; padding:2px; white-space:normal }
 }
+
+@media screen and (min-width:931px) {
+  body:has(> .object-bar) .pin-detail { top:calc(var(--site-height) + var(--object-height) + 14px) }
+}

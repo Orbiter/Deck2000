@@ -6,9 +6,10 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const assert=require('node:assert/strict');
 const dir=path.resolve(__dirname,'../../docs/lib/simulation');
+const adapter=fs.readFileSync(path.join(__dirname,'duo_adapter.py'),'utf8');
+const machine='// Generated with node tools/simulation/build_duo.cjs\nconst DeckMachineAdapter = '+JSON.stringify(adapter)+';\n';
 function build() {
   const source=fs.readFileSync(path.join(dir,'../../models/robot-duo/duo.py'),'utf8');
-  const adapter=fs.readFileSync(path.join(__dirname,'duo_adapter.py'),'utf8');
   const reference=JSON.parse(fs.readFileSync(path.join(__dirname,'duo-reference.json'),'utf8'));
   // Generate an opt-in bench experiment without changing the original
   // robot program or its independently recorded reference gait.
@@ -27,17 +28,21 @@ function build() {
     '            phase = elapsed/PERIOD'].join('\n'));
   assert.ok(guardSource.includes('Obstacle mm') && guardSource.includes('bus.writeto_mem(0x29'));
   const hash=crypto.createHash('sha256').update(source).update(guardSource).update(adapter).update(JSON.stringify(reference));
-  for (const file of ['vendor/micropython.js','duo.js','environment.js','sensors.js','mpu6050.js','duo-leg.js','servos.js','leg.js','robot.js'])
+  for (const file of ['vendor/micropython.js','python-session.js','duo.js','environment.js','sensors.js','mpu6050.js','duo-leg.js','servos.js','rigid.js','collisions.js','mechanism.js','physical.js','leg.js','robot.js'])
     hash.update(fs.readFileSync(path.join(dir,file)));
   const program={id:'duo',controller:'electronics_raspberry_pi_pico2',runtime:'micropython',
-    source,guardSource,adapter,reference,inputs:hash.digest('hex')};
+    source,guardSource,reference,inputs:hash.digest('hex')};
   return '// Generated with node tools/simulation/build_duo.cjs\nconst DeckDuoProgram = '+JSON.stringify(program,null,2)+';\n';
 }
 function check() {
+  assert.ok(fs.readFileSync(path.join(dir,'machine-adapter.js'),'utf8')===machine,'Run node tools/simulation/build_duo.cjs');
   assert.ok(fs.readFileSync(path.join(dir,'duo-program.js'),'utf8')===build(),'Run node tools/simulation/build_duo.cjs');
 }
 if (require.main===module) {
   if (process.argv.includes('--check')) check();
-  else fs.writeFileSync(path.join(dir,'duo-program.js'),build());
+  else {
+    fs.writeFileSync(path.join(dir,'machine-adapter.js'),machine);
+    fs.writeFileSync(path.join(dir,'duo-program.js'),build());
+  }
 }
 module.exports={check};

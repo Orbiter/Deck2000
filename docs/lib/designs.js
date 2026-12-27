@@ -6,6 +6,7 @@ const DeckDesigns = (() => {
   const $ = selector=>document.querySelector(selector);
   const kind = $('#gallery').dataset.kind;
   const model = kind==='models', noun = model?'model':'circuit';
+  const section='user_'+kind;
   const galleryURL = new URL(location.pathname,location.href);
   const edit = id=>location.assign('?edit='+id);
   const list = $('#list');
@@ -154,13 +155,18 @@ const DeckDesigns = (() => {
   }
 
   function gallery(adapter,errors) {
+    DeckObjectNavigation.bindSearch($('#query'));
     if (adapter.example) {
-      const filter=add($('.filters'),'select'),groups=adapter.exampleGroups();
+      // Starting a simulation is independent of filtering saved designs.
+      const controls=add($('#gallery .tools'),'div',null,'filters simulation-examples');
+      controls.setAttribute('role','group');
+      controls.setAttribute('aria-label','Simulation examples');
+      const filter=add(controls,'select'),groups=adapter.exampleGroups();
       filter.id='try-board';
       filter.setAttribute('aria-label','Filter simulation examples by board or test');
       filter.add(new Option('All simulation examples',''));
       for (const [name,items] of groups) filter.add(new Option(name+' ('+items.length+')',name));
-      const demo = add($('.filters'),'select');
+      const demo = add(controls,'select');
       demo.id = 'try-breadboard';
       demo.setAttribute('aria-label','Try a simulation example');
       function examples() {
@@ -178,16 +184,22 @@ const DeckDesigns = (() => {
         if (demo.value) creation(adapter,null,demo.value);
         demo.value = '';
       };
-      button($('.filters'),'Try motion sensor',()=>creation(adapter,null,adapter.example),'btn').id='try-motion';
+      button(controls,'Try motion sensor',()=>creation(adapter,null,adapter.example),'btn').id='try-motion';
     }
     const tiles = entries.map(entry=>{
       const {data} = entry;
       const card = adapter.card(data);
+      card.addEventListener('click',e=>{
+        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.button)
+          DeckObjectNavigation.remember(section,data.id,card,{query:$('#query').value,order:$('#sort-designs').value});
+      },true);
       const actions = add(card,'div',null,'design-actions');
       const stamp = new Date(data.updated);
       const time = add(actions,'time',stamp.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}));
       time.title = stamp.toLocaleString();
       if (model) button(actions,'Simulate',()=>location.assign('user_circuits.html?model='+data.id),'btn primary');
+      const bench=add(actions,'a','Workbench','btn');
+      bench.href='simulation.html?'+(model?'model':'circuit')+'='+data.id;
       button(actions,'Clone',()=>creation(adapter,data));
       button(actions,'Rename',async()=>{
         const name = prompt('Rename '+noun,data.name);
@@ -218,7 +230,14 @@ const DeckDesigns = (() => {
       $('#count').textContent = shown+' '+(shown===1?noun:kind);
     }
     $('#sort-designs').onchange = $('#query').oninput = filter;
+    const saved=DeckObjectNavigation.returning(section);
+    if (saved) {
+      $('#query').value=saved.query || '';
+      $('#sort-designs').value=saved.order==='name'?'name':'recent';
+    }
     filter();
+    $('#count').hidden=false;
+    if (saved) DeckObjectNavigation.restore(saved,tiles.find(t=>t.data.id===saved.id)?.card);
     if (errors.length) message($('#design-error'),'Skipped unreadable files. '+errors.join(' · '));
     let stale = false;
     window.vfs.addEventListener('change',()=>{
@@ -230,7 +249,7 @@ const DeckDesigns = (() => {
       stale = false;
       const current = await store.list();
       if (current.entries.length!==entries.length || current.entries.some(({data,file},i)=>
-        data.id!==entries[i].data.id || file.mtime!==entries[i].file.mtime)) location.reload();
+        data.id!==entries[i].data.id || file.fileId!==entries[i].file.fileId || file.mtime!==entries[i].file.mtime)) location.reload();
     }
     $('#new-design').onclose = ()=>reloadIfChanged().catch(error);
     window.addEventListener('focus',()=>{ stale=true; reloadIfChanged().catch(error); });
@@ -241,6 +260,7 @@ const DeckDesigns = (() => {
       if (!confirm('Changes could not be saved. Leave and discard the unsaved changes?')) return;
       session = null;
     }
+    DeckObjectNavigation.returnToGallery(section,session?.data.id);
     location.replace(galleryURL);
   }
   async function run(adapter) {
@@ -268,6 +288,7 @@ const DeckDesigns = (() => {
         };
         session = store.session(entry,(text,failed)=>{
           persistence.status = text;
+          persistence.failed = failed;
           const state = persistence.statusNode;
           if (!state) return;
           state.textContent = text;
@@ -279,6 +300,8 @@ const DeckDesigns = (() => {
           event.preventDefault();
           event.returnValue = true;
         });
+        DeckObjectNavigation.protect(session);
+        document.title=entry.data.name+' | Deck2000';
         await adapter.open(entry.data,persistence,params.has('edit'));
       } else {
         const result = await store.list();

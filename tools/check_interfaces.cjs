@@ -2,7 +2,7 @@
 
 // Exercise the same board clones, source programs and worker used offline.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,R,src,nano,pico,template,plan,worker}=require('./check_components.cjs');
+const {context,load,S,D,R,E,src,checkPython,nano,pico,template,plan,worker}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 load('lib/circuit-designer');
 const designer=vm.runInContext('DeckCircuitDesigner',context);
@@ -23,12 +23,12 @@ async function edit(p,from,to) {
   const source=p.routing.source.replace(from,to);
   assert.notEqual(source,p.routing.source);
   if (p.mode!=='pico') return worker(p,await src.build(p.mode,'/test.ino',source));
-  src.checkDuo(source,true);
-  return worker(p,{custom:true,source,adapter:S.program('pico').adapter});
+  checkPython(source,true);
+  return worker(p,{custom:true,source,id:'pico'});
 }
 async function replay(w,doc,p) {
   const run=await w.send('stop');
-  const snapshot=R.inputs(doc,doc.states[0],p,false);
+  const snapshot=E.capture(p);
   const project={version:1,kind:'simulation',saved:1,snapshot,run};
   R.validate(project,doc.id);
   const again=await until(await worker(p,null,run),run.now);
@@ -43,7 +43,7 @@ async function example(id) {
   designer.check(data);
   const doc=data.circuit,p=plan(doc,data.layout.simulation);
   assert.ok(!p.problem,id+' · '+p.problem);
-  if (p.mode==='pico') src.checkDuo(p.routing.source,true);
+  if (p.mode==='pico') checkPython(p.routing.source,true);
   return {doc,p,w:await worker(p)};
 }
 async function check(board) {

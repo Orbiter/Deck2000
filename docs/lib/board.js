@@ -65,7 +65,7 @@ const DeckBoard = (() => {
         throw Error('Invalid position for '+p.id);
     }
     for (const color of Object.values(layout.colors)) if (!colors.includes(color)) throw Error('Unknown wire color');
-    return circuit.states.map(state=>resolver.resolve(circuit,lib,state));
+    return resolver.resolveAll(circuit,lib);
   }
   function add(data,lib,definition) {
     if (!Object.hasOwn(lib.definitions,definition)) throw Error('Unknown component');
@@ -172,18 +172,6 @@ const DeckBoard = (() => {
       for (const hole of group) clips.set(hole,group);
     return clips;
   }
-  // An installed but otherwise isolated header pin is still an open
-  // circuit. Count actual plugs in the same catalog clip, in this state.
-  function inUse(links,lib) {
-    const clips=clipMap(lib);
-    const strip=([id,no])=>id+'/'+(clips.get(no)?.[0]??no);
-    const counts=new Map();
-    for (const l of links) for (const ref of [l.a,l.b]) {
-      const k=strip(ref);
-      counts.set(k,(counts.get(k)||0)+1);
-    }
-    return links.filter(l=>l.kind!=='seat' || counts.get(strip(l.b))>1);
-  }
-  return {clipMap,inUse,loosen,board,socket,point,positionKey,create,check,add,remove,connect,freeClips,route,eraseLink,colors,key,active};
+  return {clipMap,loosen,board,socket,point,positionKey,create,check,add,remove,connect,freeClips,route,eraseLink,colors,key,active};
 })();
 if (typeof module!=='undefined') module.exports = DeckBoard;

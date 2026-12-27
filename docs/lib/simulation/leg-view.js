@@ -1,7 +1,7 @@
 'use strict';
 
 // The UI consumes snapshots only. Changing a view never resets the solver.
-function DeckLegPanel(change) {
+function DeckLegPanel(change,selection) {
   const $=id=>document.getElementById(id);
   const stage=$('leg-stage'), toggle=$('sim-mechanics'), floor=$('sim-floor');
   const side=$('sim-leg-side'), show=$('sim-leg-show'), reset=$('sim-leg-defaults');
@@ -21,7 +21,7 @@ function DeckLegPanel(change) {
     $('leg-joints').append(row);
     return cells;
   });
-  const scene=DeckLegScene($);
+  const scene=DeckLegScene($,selection);
   let settings, initial, current, open, showing=false;
   const remembered={};
   function field(parent,key,name,min,max,index) {
@@ -284,7 +284,7 @@ async function DeckLegAssembly(fixture) {
   const T=THREE;
   const group=new T.Group(), layers=[], meshes=new Map();
   const axis=[new T.Vector3(1,0,0),new T.Vector3(1,0,0),new T.Vector3(0,1,0)];
-  if (fixture.personal) await DeckCircuitDesigner.loadModels();
+  if (fixture.personal) await DeckModules.loadModels();
   for (const g of fixture.groups) for (const member of g.members) {
     const {instance}=member;
     // Resolve only the offline catalog, never a URL from a personal file.
@@ -340,23 +340,24 @@ async function DeckLegAssembly(fixture) {
       }
     });
   }
-  return {group,pose};
+  return {group,pose,layers};
 }
 
-function DeckLegScene($) {
+function DeckLegScene($,selection) {
+  let detach;
   const box=$('leg-scene'), svg=$('leg-projection'), caption=$('leg-caption');
   const explode=$('leg-explode'), reset=$('leg-reset'),deck=$('leg-deck');
-  let fixture,settings,projection,current,libraries,model,renderer,scene,camera,grid;
+  let fixture,settings,projection,current,model,renderer,scene,camera,grid;
   let azimuth,elevation,zoom,exploded=false,opened=false,drag,width,height;
   const assemblies=new WeakMap();
   let terrain,terrainGroup;
-  const library=src=>DeckCircuitDesigner.load('lib/'+src);
   function home() { azimuth=fixture.side==='robot'?1.1:.56; elevation=.16; zoom=1; }
   function redraw() {
     if (!model || !current || $('leg-stage').hidden) return;
     const w=box.clientWidth, h=box.clientHeight;
     if (!w || !h) return;
     model.pose(current,exploded,settings,opened);
+    terrainGroup?.userData.update(current.collisions,exploded || opened);
     const sign=fixture.side==='left'?-1:1, robot=current.robot;
     const center=robot?new THREE.Vector3(0,0,106).applyQuaternion(model.group.quaternion).add(model.group.position):
       new THREE.Vector3(sign*20,-7,85);
@@ -434,8 +435,7 @@ function DeckLegScene($) {
   async function load(f) {
     if (!window.WebGL2RenderingContext) return;
     try {
-      libraries??=Promise.all(['three.min','assembly','catalog'].map(library));
-      await libraries;
+      await DeckModules.load(DeckModules.geometry);
       if (!assemblies.has(f)) assemblies.set(f,DeckLegAssembly(f));
       const next=await assemblies.get(f);
       if (fixture!==f || model===next) return;
@@ -448,6 +448,8 @@ function DeckLegScene($) {
       }
       renderer.domElement.hidden=false;
       redraw();
+      detach=selection?.attach(renderer.domElement,model.group,camera,
+        model.layers.map(({node,instance})=>({id:instance.id,node})),redraw);
       svg.style.display='none';
       explode.hidden=reset.hidden=false;
       deck.hidden=f.side!=='robot';
@@ -471,6 +473,7 @@ function DeckLegScene($) {
       terrainGroup=null;
     }
     if (model) {
+      detach?.();
       scene.remove(model.group);
       if (fixture.personal) {
         assemblies.delete(fixture);

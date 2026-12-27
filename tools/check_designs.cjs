@@ -69,7 +69,7 @@ function checkModels() {
 }
 // Record SVG attributes without requiring a window or graphics driver.
 function checkDrawing(view,data,result) {
-  const links=new Set(), pins=new Set(), seats=new Set();
+  const links=new Set(), pins=new Set(), seats=new Set(), plugs=[];
   let segments=0;
   const node={
     append(){}, replaceChildren(){},
@@ -77,6 +77,7 @@ function checkDrawing(view,data,result) {
       if (name==='data-link') links.add(value);
       if (name==='data-end') pins.add(value);
       if (name==='data-seat') seats.add(value);
+      if (name==='data-socket') plugs.push(value);
       if (name==='d') {
         assert.match(value,/^M[-0-9.e+]+ [-0-9.e+]+/);
         assert.doesNotMatch(value,/NaN|undefined|Infinity/);
@@ -85,12 +86,97 @@ function checkDrawing(view,data,result) {
     }
   };
   context.document={createDocumentFragment:()=>node, createElementNS:()=>node};
+  view.editWires(node,{});
   view.draw(node,data,result,{link:result.links[0]?.id},id=>id);
+  const boards=new Set(data.circuit.instances.filter(Board.socket).map(p=>p.id));
+  const leads=result.links.filter(l=>l.kind==='wire' || l.kind==='jumper');
+  const expected=leads.flatMap(l=>[l.a,l.b]).filter(([id])=>boards.has(id)).map(Board.key);
+  assert.deepEqual(plugs,Array.from(expected));
   assert.deepEqual(links,new Set(result.links.filter(l=>l.kind!=='seat').map(l=>l.id)));
   assert.deepEqual(seats,new Set(result.links.filter(l=>l.kind==='seat').map(l=>l.id)));
   assert.deepEqual(pins,new Set(result.index.keys()));
   // Each segment has an outline, a colored line and a wider pointer target.
   assert.equal(segments,3*links.size);
+  return plugs.length;
+}
+function checkWireMoves(P,view) {
+  const d=P.prepare(Board.create(lib)), second=P.add(d,Board.board);
+  d.circuit.states=['run','off'];
+  const hole=no=>['breadboard',no], rail=[second,'L+1'];
+  const id=P.connect(d,hole('A1'),hole('F1'),{state:'run',color:Board.colors[2]});
+  const wire=P.connect(d,hole('A2'),hole('F2'),{kind:'wire',state:'off'});
+  const span=P.connect(d,rail,[second,'L+2'],{kind:'rail'});
+  const always=P.connect(d,hole('A3'),hole('F3'),{});
+  const original=JSON.stringify(d);
+  for (const board of d.circuit.instances.filter(Board.socket)) {
+    for (const no of Object.keys(lib.definitions[Board.board].contacts)) {
+      const ref=[board.id,no];
+      assert.equal(Board.key(P.socketAt(d,P.absolute(d,ref))),Board.key(ref));
+    }
+  }
+  assert.equal(P.socketAt(d,[340,230]),undefined);
+  assert.throws(()=>P.rewire(d,span,'b',hole('A4')),/wire end/);
+  assert.throws(()=>P.rewire(d,id,'a',hole('G1')),/metal clip/);
+  assert.throws(()=>P.rewire(d,id,'a',hole('F1')),/different/);
+  assert.throws(()=>P.rewire(d,id,'a',hole('A3')),/occupied/);
+  assert.throws(()=>P.rewire(d,always,'a',hole('A2')),/occupied in off/);
+  assert.equal(P.rewire(d,id,'b',hole('F1')),d.circuit);
+  check({...d,circuit:P.rewire(d,wire,'b',hole('A1'))}); // mutually exclusive
+  const demo=P.prepare(Board.create(lib,templates.get('electronics_arduino_nano_v3--motor_sg90')));
+  assert.throws(()=>P.rewire(demo,'w1','b',hole('J5')),/wire end/);
+  assert.throws(()=>P.rewire(demo,'w1','a',hole('G5')),/under a component/);
+  assert.throws(()=>P.rewire(demo,P.seats(demo)[0].id,'b',hole('J5')),/wire end/);
+
+  // Drive the actual SVG gesture including capture, pan/zoom conversion,
+  // aborted drags, redraw during a drag and a final release without a move.
+  const plugs=[], edits=[], taps=[];
+  function node() {
+    return {append(){},replaceChildren(){},remove(){},toggleAttribute(){},getBoundingClientRect:()=>({width:9.5}),
+      setAttribute(k,v){this[k]=v;if (k==='data-plug') plugs.push(this);},
+      removeAttribute(k){delete this[k];}};
+  }
+  const doc=Object.assign(new EventTarget(),{createElement:node,createDocumentFragment:node,createElementNS:node});
+  Object.assign(context,{document:doc,window:new EventTarget(),AbortController,setTimeout:()=>0,clearTimeout(){}});
+  const svg=Object.assign(new EventTarget(),node(),{
+    parentElement:node(),focus(){},setPointerCapture(i){this.pointer=i;},hasPointerCapture(i){return this.pointer===i;},
+    releasePointerCapture(){delete this.pointer;},getScreenCTM:()=>({inverse:()=>({})}),
+    getBoundingClientRect:()=>({left:42,top:15,right:450,bottom:650}),
+    createSVGPoint:()=>({matrixTransform(){return {x:(this.x-42)*2,y:(this.y-15)*2};}})
+  });
+  const point=ref=>{const [x,y]=P.absolute(d,ref);return {clientX:42+x/2,clientY:15+y/2,pointerId:7};};
+  const fire=(type,ref)=>svg.dispatchEvent(Object.assign(new Event(type),point(ref)));
+  const draw=mini=>{plugs.length=0;view.draw(svg,d,check(d)[0],{},String,mini);};
+  view.editWires(svg,{apply:c=>edits.push(c),tap:(...args)=>taps.push(args)});
+  draw(true);assert.equal(plugs.length,0);
+  draw(false);assert.equal(plugs.length,4);
+  function down(end) {
+    const plug=plugs.find(n=>n['data-plug']===id && n['data-plug-end']===end);
+    plug.onpointerdown({...point(d.circuit.links[0][end]),isPrimary:true,button:0,stopPropagation(){}});
+  }
+  down('a');fire('pointerup',hole('A1'));
+  assert.deepEqual(taps,[[id,'breadboard/A1']]);
+  for (const abort of ['pointercancel','lostpointercapture','Escape','redraw']) {
+    down('b');fire('pointermove',rail);
+    if (abort==='Escape') doc.dispatchEvent(Object.assign(new Event('keydown'),{key:'Escape'}));
+    else if (abort==='redraw') draw(false);
+    else fire(abort,rail);
+    fire('pointerup',rail);
+    assert.equal(svg.pointer,undefined);
+  }
+  down('a');fire('pointerup',hole('A3'));
+  down('a');fire('pointermove',rail);fire('pointerup',hole('A1'));
+  assert.equal(edits.length,0);
+  down('a');fire('pointermove',hole('B1'));fire('pointerup',rail);
+  down('b');fire('pointerup',hole('J7'));
+  assert.equal(edits.length,2);
+  for (const [i,replacement] of [{a:rail},{b:hole('J7')}].entries()) {
+    const circuit=edits[i];
+    assert.deepEqual(structuredClone(circuit.links[0]),{...d.circuit.links[0],...replacement});
+    check({...d,circuit});
+    P.validate({...d,circuit});
+  }
+  assert.equal(JSON.stringify(d),original);
+  console.log('Verified wire-end dragging, clip and rail targets, multiple boards, state masks and cancellation.');
 }
 function checkBoards() {
   context.DeckBoard=Board;
@@ -102,7 +188,8 @@ function checkBoards() {
   const view=vm.runInContext('DeckBoardView',context);
   for (const bundle of new Set(Object.values(lib.entries).map(item=>item.bundle))) run('circuits/'+bundle);
   assert.equal(templates.size,Object.keys(lib.entries).length);
-  let states=0,removals=0,mounted=0,viaLeads=0;
+  checkWireMoves(P,view);
+  let states=0,removals=0,mounted=0,viaLeads=0,plugs=0;
   for (const [id,doc] of templates) {
     const original=JSON.stringify(doc);
     const data=Store.copy('circuits','Test circuit',Board.create(lib,doc));
@@ -130,7 +217,7 @@ function checkBoards() {
       assert.equal(result.diagnostics.length,0,id);
       assert.deepEqual(nets(result),nets(before[i]),id+' changed connections');
       assert.deepEqual(result.cables,before[i].cables);
-      checkDrawing(view,physical,result);
+      plugs+=checkDrawing(view,physical,result);
       states++;
     }
     const wire=doc.links.find(l=>l.kind==='wire');
@@ -154,7 +241,7 @@ function checkBoards() {
     }
     assert.equal(JSON.stringify(doc),original);
   }
-  console.log('Verified '+templates.size+' circuit templates, '+states+' state drawings and '+removals+' component removals.');
+  console.log('Verified '+templates.size+' circuit templates, '+states+' state drawings, '+plugs+' movable wire ends and '+removals+' component removals.');
   console.log('Board usage · '+mounted+' templates with inserted parts, '+viaLeads+' routed by clip, '+
     (templates.size-mounted-viaLeads)+' external only.');
   for (const key of Object.keys(lib.definitions)) {
@@ -306,6 +393,9 @@ async function exerciseStore() {
     let rejected=false;
     try { await store.remove(stale); } catch (e) { rejected=e.code==='ESTALE'; }
     expect(rejected,'Stale delete');
+    rejected=false;
+    try { await store.update(stale,stale.data); } catch (e) { rejected=e.code==='ESTALE'; }
+    expect(rejected,'Stale wiring edit');
     const copy=await two.copy('Recovered');
     expect(copy.data.id!==id && copy.data.layout.positions['@breadboard'][0]===0,'Independent copy');
     const renamed=await store.rename(updated,'Test µ');
@@ -330,12 +420,35 @@ async function browserChecks() {
     const url=name=>pathToFileURL(path.join(docs,name+'.html')).href;
     const find=selector=>page.locator(selector);
     const click=selector=>find(selector).click();
+    async function checkGallery(kind) {
+      await find('#add-design').waitFor();
+      await page.keyboard.press('/');
+      assert.ok(await find('#query').evaluate(node=>node===document.activeElement));
+      for (const width of [320,375,680,800,801,1024,1060,1280,1440]) {
+        await page.setViewportSize({width,height:940});
+        const layout=await page.evaluate(()=>{
+          const box=selector=>document.querySelector(selector).getBoundingClientRect();
+          const heading=box('#page-title'),count=box('#count'),search=box('#gallery .search');
+          const intro=box('#gallery .library-intro'),sort=box('#sort-designs');
+          return {
+            fits:document.documentElement.scrollWidth<=innerWidth && box('#query').width>=120,
+            aligned:innerWidth<=800 ? search.top>=intro.bottom+10 :
+              search.left>=count.right+18 && Math.abs(heading.y+heading.height/2-search.y-search.height/2)<1,
+            examples:document.querySelector('#try-board') ?
+              ['#try-board','#try-breadboard','#try-motion'].every(selector=>
+                box(selector).top>=Math.max(search.bottom,sort.bottom,intro.bottom)+10) : null
+          };
+        });
+        assert.deepEqual(layout,{fits:true,aligned:true,examples:kind==='circuits'?true:null},kind+' header at '+width);
+      }
+      await page.setViewportSize({width:1280,height:940});
+    }
     const create=async()=>{
       await click('#new-design [type=submit]');
       await page.waitForURL(/\.html\?edit=design-/);
     };
     await page.goto(url('user_circuits'));
-    await find('#add-design').waitFor();
+    await checkGallery('circuits');
     await page.evaluate(exerciseStore);
     await click('#try-motion');
     await create();
@@ -390,6 +503,13 @@ async function browserChecks() {
       }
       await click('#sim-stop');
       await waitForText('#sim-state','Stopped');
+      // Exercise VFS and the editor's restore gate with and without a power model.
+      await click('#sim-save');
+      await find('#sim-restore').waitFor();
+      await page.reload();
+      await click('#sim-restore');
+      await waitForText('#sim-state','Stopped');
+      await waitForText('#sim-instrument-values',device==='electronics_ads1115'?'13200 counts':'55%, 50%');
       await click('#circuit-done');
       await find('#add-design').waitFor();
     }
@@ -572,6 +692,17 @@ async function browserChecks() {
     await page.waitForFunction(()=>parseFloat(document.querySelector('#sim-clock').textContent)>.42);
     await click('#sim-stop');
     await waitForText('#sim-state','Stopped');
+    await click('#sim-observations > summary');
+    await find('#sim-channel').selectOption('pan/angle');
+    assert.match(await find('#sim-channel-value').textContent(),/°$/);
+    assert.match(await find('#sim-channel-line').getAttribute('d'),/^M.*L/);
+    assert.match(await find('#sim-channel-range').textContent(),/Min .*Max /);
+    const csv=page.waitForEvent('download');
+    await click('#sim-channel-export');
+    const download=await csv;
+    assert.equal(download.suggestedFilename(),'simulation-pan-angle.csv');
+    assert.match(fs.readFileSync(await download.path(),'utf8'),/^ms,value\n\d+,-?\d/);
+    await click('#sim-observations > summary');
     await click('#sim-study > summary');
     await click('#study-trials + details summary');
     await find('#study-name').fill('Synthetic fixture');
@@ -763,14 +894,27 @@ async function browserChecks() {
     await click('#sim-release');
     await waitForText('#sim-out','Floating');
     await click('[data-tab=components]');
+    await find('#part-group').selectOption('Controllers');
+    const components=find('#electronics [data-definition]');
+    assert.equal(await components.count(),13);
+    await find('#find-parts').fill('.py');
+    assert.equal(await components.count(),6);
+    await find('#find-parts').fill('.ino');
+    assert.equal(await components.count(),7);
+    await find('#find-parts').fill('');
     await find('#part-group').selectOption('Breadboard parts');
     await click('#electronics [data-definition=electronics_raspberry_pi_pico2]');
+    await waitForText('#component-detail','MicroPython · Pico 2 · .py');
     const pico='[data-end="raspberry_pi_pico2/1"]';
     await find(pico).hover();
     assert.equal(await find('[data-hover]').count(),6);
     await click(pico);
     await click('[data-end="breadboard/A30"]');
     assert.match(await find('[data-link] title').textContent(),/breadboard\/B1 ↔ breadboard\/A30/);
+    await find('[data-socket="breadboard/A30"]').dragTo(find('[data-end="breadboard/A28"]'));
+    await find('[data-socket="breadboard/A28"]').waitFor();
+    await click('#undo');
+    await find('[data-socket="breadboard/A30"]').waitFor();
     await click('#undo');
     await click('[data-tab=wires]');
     assert.equal(await find('[data-seat]').count(),40);
@@ -810,6 +954,7 @@ async function browserChecks() {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Circuit layout at '+width);
     }
     await page.goto(url('user_models'));
+    await checkGallery('models');
     await click('#add-design');
     await click('#new-design .design-tabs button:nth-child(2)');
     await click('.sources [data-source=cube]');
@@ -817,6 +962,16 @@ async function browserChecks() {
     const instances=find('.edit-tools .instance option');
     await instances.first().waitFor({state:'attached'});
     const count=await instances.count();
+    assert.equal(await find('#detail .object-back').innerText(),'← My Models');
+    assert.ok(await find('#detail .object-status').isVisible());
+    await click('#detail .object-fullscreen');
+    await click('.edit-tools [data-action=browse]');
+    await find('#picker[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await find('#picker').waitFor({state:'hidden'});
+    assert.ok(await find('header').isHidden());
+    await page.keyboard.press('Escape');
+    assert.ok(await find('header').isVisible());
     await click('.edit-tools [data-action=duplicate]');
     assert.equal(await instances.count(),count+1);
     await click('.edit-tools [data-action=done]');

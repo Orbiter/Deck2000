@@ -3,24 +3,24 @@
 // One suspended MicroPython VM per bench. The peripheral adapter and
 // program have independent namespaces. Waits never consult wall time.
 async function DeckDuo(spec,image,makeSensor,meter) {
-  let now=0, wake, notify, finished=false, error, failure='', complete=true;
-  const waiting=()=>new Promise(resolve=>{notify=resolve;});
-  const clock={
-    get now(){return now;},
-    sleep(ms) {
-      return new Promise(resolve=>{
-        wake={at:now+ms,resume:resolve};
-        notify();
-      });
-    }
-  };
-  const mp=await DeckLoadMicroPython(clock);
+  let now=0,wake,finished=false,failure='',complete=true;
   const {cycles,scale,fault}=spec;
   const robot=spec.leg?.side==='robot', playback=robot && spec.leg.playback;
   const leg=robot?DeckRobot(spec.fixture,spec.leg,200,meter,spec.terrain):spec.leg?DeckLeg(spec.fixture,spec.leg,200,'midpoint',meter):null;
   const [tof]=spec.sensors;
   const world=DeckEnvironment(spec,()=>robot?leg.rangePose(spec.rangeMount,spec.rangeDir):
     {origin:spec.rangeMount,dir:spec.rangeDir||[0,-1,0]});
+  const scene=world.collisions;
+  if (robot) leg.collisions(scene);
+  let worldTime=0;
+  function advanceScene(ms) {
+    if (!scene || robot && enabled) return;
+    const us=Math.round(ms*1000),fixed=robot?DeckMobileSolids(spec):[];
+    while (worldTime+200<=us) {
+      scene.step(.0002,worldTime,fixed);
+      worldTime+=200;
+    }
+  }
   const events=[];
   const distance=DeckI2CInstrument(tof,world,(us,fn)=>{
     const at=us/1000;
@@ -76,6 +76,7 @@ async function DeckDuo(spec,image,makeSensor,meter) {
         nextCoast+=20;
       }
       while (events[0]?.at===t) {
+        advanceScene(t);
         if (robot) leg.advanceTo(t);
         events.shift().fn();
       }
@@ -105,6 +106,7 @@ async function DeckDuo(spec,image,makeSensor,meter) {
       }
     }
     if (edges.length>192) edges.splice(0,edges.length-192);
+    advanceScene(end);
     leg?.advanceTo(end);
     shafts?.advanceTo(end*1000);
     now=end;
@@ -118,11 +120,21 @@ async function DeckDuo(spec,image,makeSensor,meter) {
     const x=-Math.tan(pitch*Math.PI/180), y=-Math.tan(roll*Math.PI/180);
     const length=Math.hypot(x,y,1);
     return {accel:invalid?[0,0,0]:[x/length,y/length,1/length],gyro:[-rate,0,0]};
-  });
+  },spec.imuBias);
   const reply=addr=>addr===spec.address && spec.bus.every(l=>l.connected) && !(enabled && fault==='loss') &&
     !(robot && fault==='break-sda' && now>=spec.leg.pushMs);
   const rangeConnected=()=>spec.bus.every(l=>l.range===l.upstream) &&
     !(robot && fault==='break-sda' && now>=spec.leg.pushMs);
+  // Observe completed adapter calls without creating bus clock edges or
+  // changing sensor reads, register pointers or the firmware clock.
+  const transactions=[];
+  function transfer(address,register,read,data) {
+    const ack=data!==null;
+    transactions.push({ms:now,address,register,read,ack,id:address===tof.address?tof.id:spec.imuId,
+      bytes:read?[register]:ack?[register,data]:[],data:read && ack?data:[]});
+    if (transactions.length>32) transactions.shift();
+    return read?(ack?data.map(b=>b.toString(16).padStart(2,'0')).join(''):null):ack;
+  }
   const board={
     log,
     begin(port,sda,scl,hz,timeout) {
@@ -132,12 +144,12 @@ async function DeckDuo(spec,image,makeSensor,meter) {
     },
     read(addr,reg,n) {
       if (addr===tof.address) {
-        if (!rangeConnected()) {log('0x29 · NACK');return null;}
+        if (!rangeConnected()) {log('0x29 · NACK');return transfer(addr,reg,true,null);}
         if (!Number.isInteger(n) || n<1 || n>32) throw Error('Read 1–32 bytes.');
         distance.write([reg],now*1000);
-        return distance.read(n,now*1000).map(b=>b.toString(16).padStart(2,'0')).join('');
+        return transfer(addr,reg,true,distance.read(n,now*1000));
       }
-      if (!reply(addr)) { log('0x68 · NACK'); record('NACK'); return null; }
+      if (!reply(addr)) { log('0x68 · NACK'); record('NACK'); return transfer(addr,reg,true,null); }
       if (reg===0x3b && n===14) {
         observed=input.slice();
         if (!enabled) {
@@ -168,17 +180,17 @@ async function DeckDuo(spec,image,makeSensor,meter) {
         log('0x68 · ACK · WHO_AM_I 0x'+identity.toString(16).padStart(2,'0'));
         phase='Calibration';
       }
-      return bytes.map(b=>b.toString(16).padStart(2,'0')).join('');
+      return transfer(addr,reg,true,bytes);
     },
     write(addr,reg,value) {
       if (addr===tof.address) {
-        if (!rangeConnected()) {log('0x29 · NACK');return false;}
+        if (!rangeConnected()) {log('0x29 · NACK');return transfer(addr,reg,false,null);}
         distance.write([reg,value],now*1000);
-        return true;
+        return transfer(addr,reg,false,value);
       }
-      if (!reply(addr)) return false;
+      if (!reply(addr)) return transfer(addr,reg,false,null);
       sensor.write([reg,value],now*1000);
-      return true;
+      return transfer(addr,reg,false,value);
     },
     delay(ms) {
       if (!Number.isInteger(ms) || ms<0 || now+ms>15000) throw Error('DUO tests allow 15 seconds of virtual time.');
@@ -226,15 +238,17 @@ async function DeckDuo(spec,image,makeSensor,meter) {
     },
     failed(message) { failure=message; log(message); record('Fault'); }
   };
-  mp.registerJsModule('_deck',board);
-  await mp.runPython(image.adapter);
+  const session=await DeckPythonSession(board,image.adapter,()=>now,(ms,resume)=>{
+    image.debugSession?.sleeping(now*1000,ms*1000);
+    wake={at:now+ms,resume};
+  });
   if (image.custom && !playback) {
-    await mp.runPython('def bench_print(*items):\n    _deck.log(" ".join(str(item) for item in items))\n'+
+    await session.execute('def bench_print(*items):\n    _deck.log(" ".join(str(item) for item in items))\n'+
       'guest = {"print":bench_print}\nexec(compile('+JSON.stringify(image.source)+', "duo.py", "exec"), guest)\nrun = guest["run"]');
   } else if (spec.guard) {
-    await mp.runPython('def bench_print(*items):\n    _deck.log(" ".join(str(item) for item in items))\nprint = bench_print');
-    await mp.runPython(image.guardSource);
-  } else await mp.runPython(image.source);
+    await session.execute('def bench_print(*items):\n    _deck.log(" ".join(str(item) for item in items))\nprint = bench_print');
+    await session.execute(image.guardSource);
+  } else await session.execute(image.source);
   // Only bounded numeric arguments cross into the fixed Python entry point.
   if (!Number.isInteger(cycles) || cycles<1 || cycles>4 || !(typeof scale==='number' && scale>=0 && scale<=1))
     throw Error('Invalid DUO run settings.');
@@ -242,12 +256,12 @@ async function DeckDuo(spec,image,makeSensor,meter) {
   // times. Calibrate on the real virtual bus and keep observing it, but
   // never use the observed attitude to generate the recorded commands.
   async function reference() {
-    await mp.runPython('from machine import I2C, Pin\nfrom time import sleep_ms\ntry:\n    calibrate(I2C(0, sda=Pin(4), scl=Pin(5), freq=100000, timeout=10000), sleep_ms)\nexcept (ValueError, OSError) as exc:\n    _deck.failed(str(exc))\n');
+    await session.execute('from machine import I2C, Pin\nfrom time import sleep_ms\ntry:\n    calibrate(I2C(0, sda=Pin(4), scl=Pin(5), freq=100000, timeout=10000), sleep_ms)\nexcept (ValueError, OSError) as exc:\n    _deck.failed(str(exc))\n');
     if (failure) return;
     log('Recorded level run · 1 cycle · 25%');
     for (const pin of pins) board.attach(pin,50,0);
     for (const [ms,...widths] of image.reference) {
-      if (ms>now) await clock.sleep(ms-now);
+      if (ms>now) await session.sleep(ms-now);
       if (!widths[0]) break;
       if (ms===4763) phase='Centering';
       else if (ms>1150) {
@@ -259,21 +273,16 @@ async function DeckDuo(spec,image,makeSensor,meter) {
     }
     for (const pin of pins) board.release(pin);
   }
-  const first=waiting();
-  const program=playback?reference():mp.runPython('try:\n    run('+cycles+', '+scale+')\nexcept (ValueError, OSError) as exc:\n    _deck.failed(str(exc))\n');
-  program
-    .then(()=>{
-      if (commands.size) {
-        const warning='Program ended with '+commands.size+' PWM channels still attached.';
-        log(warning);
-        failure=[failure,warning].filter(Boolean).join(' ');
-        phase='Outputs attached';
-      } else phase=failure?(enabled?'Shutdown':'Startup failed'):'Complete';
-      finished=true;
-      notify();
-    },e=>{error=e; notify();});
-  await first;
-  if (error) throw error;
+  const run=playback?reference:()=>session.execute('try:\n    run('+cycles+', '+scale+')\nexcept (ValueError, OSError) as exc:\n    _deck.failed(str(exc))\n');
+  await session.start(run,()=>{
+    if (commands.size) {
+      const warning='Program ended with '+commands.size+' PWM channels still attached.';
+      log(warning);
+      failure=[failure,warning].filter(Boolean).join(' ');
+      phase='Outputs attached';
+    } else phase=failure?(enabled?'Shutdown':'Startup failed'):'Complete';
+    finished=true;
+  });
 
   async function advance(ms) {
     if (!Number.isInteger(ms) || ms<0 || ms>100) throw Error('Invalid DUO time step.');
@@ -284,10 +293,8 @@ async function DeckDuo(spec,image,makeSensor,meter) {
       signals(wake.at);
       const resume=wake.resume;
       wake=null;
-      const next=waiting();
-      resume();
-      await next;
-      if (error) throw error;
+      await resume();
+      if (image.debugSession?.paused) return;
     }
     if (!finished) signals(end);
     else if (coastEnd!==null) signals(Math.min(end,coastEnd));
@@ -315,10 +322,12 @@ async function DeckDuo(spec,image,makeSensor,meter) {
     else complete=false;
   }
   function snapshot(done=false) {
-    return {now,complete,environment:world.snapshot(now*1000),rangeConnected:rangeConnected(),phase:finished && now<coastEnd?'Released':phase,failure,calibration,feedback,interval,identity,invalid,enabled,released,
-      leg:leg?.snapshot(),imuBytes:latest,trace:robot && done?trace:undefined,
+    const environment=world.snapshot(now*1000),mechanics=leg?.snapshot();
+    if (mechanics && environment.collisions) mechanics.collisions=environment.collisions;
+    return {now,complete,environment,rangeConnected:rangeConnected(),phase:finished && now<coastEnd?'Released':phase,failure,calibration,feedback,interval,identity,invalid,enabled,released,
+      inertial:{[spec.imuId]:sensor.snapshot()},leg:mechanics,imuBytes:latest,trace:robot && done?trace:undefined,
       active:commands.size,observed:observed.slice(),input:input.slice(),serial:serial.slice(),
-      readings:[],edges:edges.slice(),voltage:{...voltage},
+      readings:[],transactions:transactions.slice(),edges:edges.slice(),voltage:{...voltage},
       servos:(shafts?.snapshot().servos||servos).map(s=>({...s,command:commands.has(s.pin)?commands.get(s.pin)/1000:null}))};
   }
   function refreshSupply() {

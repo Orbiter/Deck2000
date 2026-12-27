@@ -21,6 +21,11 @@ const WiringDiagrams = (() => {
   }
   const colors={v:'#db323e',g:'#273245',s:'#008764',c:'#2261da',a:'#df6900',b:'#8043bd',
     yellow:'#e5af00',white:'#ffffff',brown:'#81422b',cable:'#576579'};
+  // Keep the full notice on every sheet, including standalone SVG downloads.
+  const warning=[
+    'Verify pin assignments, polarity and electrical ratings against each manufacturer’s original documentation.',
+    'Deck2000 provides this diagram without warranty and accepts no responsibility for any resulting injury or damage.'
+  ].map((line,i)=>`<tspan x="480" y="${566+i*20}">${esc(line)}</tspan>`).join(' ');
   // The compiler supplies the resolved contact keys for each projection.
   function project(h,groups) {
     const boards=new Map();
@@ -214,13 +219,15 @@ const WiringDiagrams = (() => {
       aria-label="${esc(label+' · '+left.name+' to '+right.name)}" stroke="none" stroke-linejoin="round" stroke-linecap="round"
       text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold">
       <rect width="960" height="600" fill="#f8fafc"/>
-      ${text(166,49,left.name,Math.min(24,422/left.name.length))}${text(794,49,right.name,Math.min(24,422/right.name.length))}
-      ${text(480,48,(count>1?(index+1)+' / '+count+'    ·    ':'')+label,18,'#506480')}
+      ${text(166,26,left.name,Math.min(24,422/left.name.length))}${text(794,26,right.name,Math.min(24,422/right.name.length))}
+      ${text(480,25,(count>1?(index+1)+' / '+count+'    ·    ':'')+label,18,'#506480')}
+      <g transform="translate(0 -30)">
       ${diagram}<g transform="translate(26 80)">${left.svg}</g><g transform="translate(654 80)">${right.svg}</g>
       ${jumper}${wires}${junction}${keys.length?'</g>':''}
       ${keys.length?`<g>${railKey}</g>`:'<path d="M32 538H928" stroke="#d7dee5"/>'}
-      ${text(480,keys.length?566:560,note,Math.min(keys.length?16:18,(keys.length?1550:1660)/note.length),'#36485a')}
-      ${text(480,586,'Power off before wiring. Verify pin labels, polarity and ratings. Read the full guide before power-up.',15,'#92400e')}</svg>`;
+      </g>
+      ${text(480,keys.length?536:530,note,Math.min(keys.length?16:18,(keys.length?1550:1660)/note.length),'#36485a')}
+      <text fill="#92400e" font-size="15">${warning}</text></svg>`;
   }
   // The standalone cell has no permitted wiring partners. Show both
   // open terminals without suggesting a connection to a controller.

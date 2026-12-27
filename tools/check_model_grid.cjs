@@ -208,6 +208,10 @@ async function check() {
     await cube.locator('.explode-toggle').click();
     assert.equal(await cube.locator('.explode-toggle').textContent(),'Assemble');
     await cube.locator('.explode-toggle').click();
+    // Keep the 900px-high picking fixture independent of the two navigation rows.
+    const inset=await canvas.evaluate(node=>node.getBoundingClientRect().top);
+    await page.setViewportSize({width:1440,height:900+Math.round(inset)});
+    await page.waitForFunction(()=>document.querySelector('.expanded canvas').clientHeight===900);
     const selected = cube.locator('.parts-list li[aria-current="true"]');
     // At the home pose in this viewport, hit the left post, then two
     // different instances of the same horizontal strut.
@@ -248,6 +252,7 @@ async function check() {
     assert.equal(await selected.count(),0);
     await page.keyboard.press('Escape');
     await page.locator('.expanded').waitFor({state:'detached'});
+    await page.setViewportSize({width:1440,height:900});
     await page.goto(url);
     await card('cyberrack').locator('.wire').click();
     await card('cyberrack').locator('canvas[data-frame="live"]').waitFor();

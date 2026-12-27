@@ -22,6 +22,12 @@ const vfsAceModes = new Set([
 	"markdown", "python", "rust", "sh", "tsx", "typescript", "xml", "yaml"
 ]);
 
+async function loadVfsAce() {
+	const base = "lib/workspace/vendor/ace-1.45.2/";
+	await DeckResources.script(base + "ace.js");
+	await DeckResources.script(base + "ext-modelist.js");
+}
+
 function setVfsAceMode(session, path) {
 	if (/\.(ino|pde)$/i.test(path)) {
 		session.setMode("ace/mode/c_cpp");
@@ -66,8 +72,7 @@ function vfsSourceBytes(text, binary) {
 async function writeVfsSource(vfs, file, text) {
 	if (!file.snapshot) throw new Error("The original changed. Save a copy to keep your draft.");
 	const bytes = vfsSourceBytes(text, file.binary);
-	const mtime = await vfs.fileSystem.write(file.path, bytes, { expectedFile: file.snapshot, returnMtime: true });
-	file.snapshot = { bytes, mtime, fileId: file.snapshot.fileId };
+	file.snapshot = await DeckFiles.commit(vfs, file.path, bytes, file.snapshot);
 	return text;
 }
 
@@ -145,7 +150,7 @@ function createVfsEditor({ onStatus, onSaved }) {
 			if (request !== openRequest) return;
 
 			if (!editor) {
-				await loadWorkspaceScripts("vendor/ace-1.45.2/ace.js", "vendor/ace-1.45.2/ext-modelist.js");
+				await loadVfsAce();
 				if (request !== openRequest) return;
 				editor = createVfsAceEditor(host);
 				editor.commands.addCommand({

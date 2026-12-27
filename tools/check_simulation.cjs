@@ -7,16 +7,16 @@ const vm = require('node:vm');
 const {checkInputs,compile} = require('./simulation/build_nano.cjs');
 const image = checkInputs();
 const context = vm.createContext({structuredClone,TextEncoder,TextDecoder,crypto:require('node:crypto').webcrypto});
-for (const name of ['lib/circuit','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement','circuits/electronics_hc_sr501',
+const modules=require('../docs/lib/simulation/modules.js');
+for (const name of ['lib/workspace/files','lib/circuit','lib/capabilities','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement','circuits/electronics_hc_sr501',
   'circuits/electronics_mb102_breadboard','circuits/display_max7219_8x8',
   'circuits/robots','circuits/electronics_mpu6050_gy521_compact',
-  'lib/simulation/sketch','lib/simulation/source','lib/simulation/environment','lib/simulation/sensors','lib/simulation/sensor-programs','lib/simulation/mobile','lib/simulation/dc-plan','lib/simulation/dc-programs','lib/simulation/drivetrain','lib/simulation/components','lib/simulation/servos','lib/simulation/mechanism','lib/simulation/esp32','lib/simulation/esp8266','lib/simulation/instruments','lib/simulation/fixtures','lib/simulation/interface-plan','lib/simulation/peripherals','lib/simulation/interface-programs','lib/simulation/behaviors','lib/simulation/controller','lib/simulation/mpu6050',
-  'lib/simulation/nano-program','lib/simulation/avr','lib/simulation/breadboard','lib/simulation/network','lib/simulation/power','lib/simulation/recording','lib/simulation/engine']) {
+  ...modules.engine]) {
   const file = path.join(__dirname,'../docs',name+'.js');
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
-const {S,avr,B,lib,guide} = vm.runInContext(`({
-  S:DeckSimulation, avr:DeckAvr, B:DeckBoard, lib:DeckCircuitCatalog,
+const {S,motionRun,avr,B,lib,guide} = vm.runInContext(`({
+  S:DeckSimulation, motionRun:DeckMotionRun, avr:DeckAvr, B:DeckBoard, lib:DeckCircuitCatalog,
   guide:DeckCircuitDocuments.get('electronics_arduino_nano_v3--electronics_hc_sr501')
 })`,context);
 async function check() {
@@ -31,7 +31,7 @@ assert.equal(ready.routing.inputNet,ready.routing.outputNet);
 
 function exercise(test,step=10,program=image) {
   assert.ok(!test.problem,test.problem);
-  const run = S.create(test.routing,program,avr);
+  const run = motionRun(test.routing,program,avr);
   const advance = ms=>{
     while (ms>0) { const delta = Math.min(step,ms); run.advance(delta); ms-=delta; }
   };
@@ -59,7 +59,7 @@ const changed = structuredClone(image);
 changed.sram[0] = 'T'.charCodeAt(0);
 assert.equal(exercise(ready,10,changed).serial[0].text,'Teady');
 assert.throws(()=>avr({...image,entry:0,flash:[0,0]},()=>false,()=>{}).advance(1),/opcode/);
-assert.throws(()=>S.create(ready.routing,image,avr).advance(101),/time step/);
+assert.throws(()=>motionRun(ready.routing,image,avr).advance(101),/time step/);
 
 function floating(test) {
   const open = exercise(test);
@@ -144,8 +144,8 @@ assert.ok(last.done && !tick);
 for (const key of ['serial','edges','actions','now']) assert.deepEqual(last[key],recorded[key]);
 console.log('Verified Nano sketch execution, simulated time, replay, power checks, open wires and breadboard routing.');
 
-const {network,programs,templates,recordings} = vm.runInContext(`({
-  network:DeckNetwork,programs:DeckNanoPrograms,templates:DeckCircuitDocuments,recordings:DeckRecording
+const {network,programs,templates,recordings,experiment} = vm.runInContext(`({
+  network:DeckNetwork,programs:DeckNanoPrograms,templates:DeckCircuitDocuments,recordings:DeckRecording,experiment:DeckExperiment
 })`,context);
 function copy(template) {
   return B.create(lib,templates.get('electronics_arduino_nano_v3--'+template));
@@ -403,13 +403,17 @@ const sensor=api(bus);
 sensor.send([1,-2,250]);
 assert.equal(sensor.after(100).serial.length,0);
 assert.equal(sensor.after(1).serial[0].text,'X Y Z (deg/s)');
-assert.equal(sensor.after(100).reads,0);
+const waiting=sensor.after(100);
+assert.equal(waiting.reads,0);
+assert.equal(bus.channels.read('imu/countsY',waiting),null);
 const first=sensor.after(1);
 assert.deepEqual(first.transactions.map(t=>[t.register,t.read,t.restart,t.stop,t.ack]),[
   [0x6b,false,false,true,true],[0x1b,false,false,true,true],
   [0x43,false,false,false,true],[0x43,true,true,true,true]
 ]);
 assert.deepEqual(first.transactions.at(-1).bytes,[0,131,254,250,127,238]);
+assert.equal(bus.channels.read('imu/gyroY',first),-2);
+assert.equal(bus.channels.read('imu/countsY',first),-262);
 assert.equal(first.serial.at(-1).text,'1.00 -2.00 250.00');
 assert.equal(first.sampled,200580+125);
 for (const l of bus.routing.bus) {
@@ -491,8 +495,8 @@ for (const [p,value,bad] of [[walk,'4','2'],[bus,[-7,41,23],[0,0,-251]]]) {
   for (let i=0;tick && i<20;i++) { await send('displayed'); await tick(); }
   assert.ok(last.done && !tick);
   for (const k of ['serial','edges','actions','now','servos','transactions','gyro']) assert.deepEqual(last[k],log[k]);
-  const id='design-'+'b'.repeat(32);
-  const project={version:1,kind:'simulation',saved:1,snapshot:{circuit:{id},mode},run:log};
+  const id=p.base.document.id;
+  const project={version:1,kind:'simulation',saved:1,snapshot:experiment.capture(p),run:log};
   recordings.validate(project,id);
   assert.throws(()=>recordings.validate({...project,run:{...log,actions:[{ms:1,value:bad}]}},id),/input/);
 }
@@ -563,7 +567,7 @@ await assert.rejects(sources.build('blink','/duo.py',source),/ino/);
 assert.ok(!sources.valid('/demo/../bad.ino','blink'));
 const changedSketch=await sources.build('blink','/test.ino',source.replaceAll('1000','200'));
 assert.notEqual(changedSketch.inputs,await sources.revision('blink','/test.ino',source));
-assert.equal(recordings.inputs(board().circuit,'run',{...plan(board()),program:changedSketch},false).program.revision,changedSketch.inputs);
+assert.equal(experiment.capture({...plan(board()),program:changedSketch}).program.revision,changedSketch.inputs);
 console.log('Verified edited Blink at 1000 and 200 ms, motion, both matrices, STRIDE, IMU, serial output, diagnostics and loop limits.');
 
 // Optional contributor check. Compare the same two source files with AVR
@@ -603,7 +607,7 @@ async function sourceTest() {
       if (options.expectedFile && options.expectedFile.mtime!==current?.mtime) fail('ESTALE');
       const mtime=(current?.mtime||0)+1;
       files.set(path,{mtime,bytes:new TextEncoder().encode(text)});
-      return mtime;
+      return {mtime};
     }
   }};
   const one=sources.open(vfs,id,plan(board())), two=sources.open(vfs,id,plan(board()));
@@ -630,7 +634,7 @@ async function recordingTest() {
   const id='design-'+'a'.repeat(32);
   const data=board();
   data.circuit.id=id;
-  const snapshot=recordings.inputs(data.circuit,'run',plan(data),false);
+  const snapshot=experiment.capture(plan(data));
   let file;
   const vfs={mkdir:async()=>{},fileSystem:{
     async readFile() {
@@ -642,16 +646,24 @@ async function recordingTest() {
       if (file) assert.equal(options.expectedFile.mtime,file.mtime,'stale write');
       else assert.equal(options.exclusive,true);
       file={bytes:new TextEncoder().encode(text),mtime:(file?.mtime||0)+1};
-      return file.mtime;
+      return {mtime:file.mtime};
     }
   }};
   const one=recordings.open(vfs,id), two=recordings.open(vfs,id);
   assert.equal(await one.read(),null);
   const run={now:20,actions:[]};
-  const saved=await one.save(snapshot,run);
+  const record=experiment.finish(snapshot,run);
+  const saved=await one.save(record);
   assert.equal(JSON.stringify(await two.read()),JSON.stringify(saved));
-  await one.save(snapshot,run);
-  await assert.rejects(two.save(snapshot,run),/stale write/);
+  await one.save(record);
+  await assert.rejects(two.save(record),/stale write/);
+  file={bytes:new TextEncoder().encode('{}'),mtime:3};
+  await assert.rejects(two.read(),/Invalid simulation/);
+  await assert.rejects(two.save(record),/unavailable/);
+  file=null;
+  assert.equal(await two.read(),null);
+  await two.save(record);
+  assert.equal((await one.read()).run.now,20);
   assert.throws(()=>recordings.validate({...saved,run:{now:10,actions:[20]}},id),/input/);
   assert.throws(()=>recordings.open(vfs,'../elsewhere'),/ID/);
   console.log('Verified run storage, replay data validation and stale write protection.');

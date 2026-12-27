@@ -22,6 +22,37 @@
               <p id="sim-revision" role="status"></p>
             </div>
             <div id="sim-model-balance" hidden></div>
+            <button class="btn" id="sim-clear-rigid" hidden>Clear rigid body test</button>
+            <details id="sim-rigid" hidden>
+              <summary>Rigid body mechanics</summary>
+              <div id="sim-rigid-overview"></div>
+              <div id="sim-rigid-live" class="rigid-grid"></div>
+              <div class="sim-buttons">
+                <label class="sim-fault"><input type="checkbox" id="sim-rigid-mark"> Show center of mass</label>
+                <span id="sim-rigid-status"></span>
+              </div>
+              <details id="sim-rigid-links">
+                <summary>Rigid links and mass distribution</summary>
+                <div id="sim-rigid-members"></div>
+              </details>
+              <fieldset id="sim-rigid-controls">
+                <legend>Support and applied load</legend>
+                <div class="rigid-grid">
+                  <label>Base<select id="sim-rigid-support"><option value="fixed">Fixed</option><option value="free">Free flight</option></select></label>
+                  <label id="sim-rigid-gravity-field">Gravity (m/s²)<input id="sim-rigid-gravity" type="number" step="any" min="0" max="20" value="0"></label>
+                  <label>Load on<select id="sim-rigid-target"></select></label>
+                  <label>Duration (ms)<input id="sim-rigid-duration" type="number" step="1" min="1" max="60000" value="100"></label>
+                </div>
+                <div id="sim-rigid-vectors"></div>
+                <p id="sim-rigid-help"></p>
+                <p>The point follows the selected part. Force and torque use world axes from the start of the run. For ground and obstacle contact, attach contact spheres under Physical world.</p>
+                <div class="sim-buttons">
+                  <button class="btn primary" id="sim-rigid-apply">Apply test</button>
+                  <button class="btn" id="sim-rigid-reset">Reset to fixed base</button>
+                </div>
+              </fieldset>
+              <p id="sim-rigid-error" role="alert"></p>
+            </details>
             <details id="sim-mapping" hidden><summary id="sim-mapping-title">Device assignments</summary>
               <div id="sim-bindings"></div>
             </details>
@@ -68,9 +99,10 @@
                 </label>
               </div>
               <div class="sim-pair">
-                <label>Body mass (g)<input type="number" step="any" min="0" placeholder="Unknown" id="sim-body-mass"></label>
+                <label>Body mass (g)<input type="number" step="any" min="0" placeholder="Unknown" id="sim-body-mass" aria-describedby="sim-mass-note"></label>
                 <label>Mass source<select id="sim-mass-source"><option value="estimated">Estimated</option><option value="measured">Measured</option></select></label>
               </div>
+              <p id="sim-mass-note"></p>
               <div class="sim-buttons">
                 <button class="btn primary" id="sim-apply-joint">Apply joint and mass</button>
                 <button class="btn" id="sim-revert-joint">Reset draft</button>
@@ -81,6 +113,7 @@
           <p id="sim-problem" role="status">Loading the simulator…</p>
           <button class="btn" id="sim-clear-drives" hidden>Clear saved servo settings</button>
           <button class="btn" id="sim-clear-dc" hidden>Reset drivetrain</button>
+          <button class="btn" id="sim-clear-electrical" hidden>Reset electrical settings</button>
           <button class="btn" id="sim-clear-world" hidden>Reset environment</button>
           <button class="btn" id="sim-clear-mobile" hidden>Reset robot settings</button>
           <button class="btn" id="sim-clear-power" hidden>Reset power settings</button>
@@ -91,6 +124,185 @@
               <button class="btn" id="sim-stop">Stop</button>
               <button class="btn" id="sim-reset">Reset</button>
             </div>
+            <details id="sim-debug" class="sim-instrument" hidden>
+              <summary>Firmware debugger</summary>
+              <div class="sim-buttons">
+                <button class="btn primary" id="sim-debug-start">Start debugging</button>
+                <button class="btn primary" id="sim-debug-resume" hidden>Continue</button>
+                <button class="btn" id="sim-debug-into" hidden>Step into</button>
+                <button class="btn" id="sim-debug-over" hidden>Step over</button>
+                <button class="btn" id="sim-debug-out" hidden>Step out</button>
+                <button class="btn" id="sim-debug-stop" hidden>Stop</button>
+              </div>
+              <p id="sim-debug-status" role="status"></p>
+              <div id="sim-debug-inspector" hidden>
+                <div class="sim-line">
+                  <strong id="sim-debug-location"></strong>
+                  <button class="btn" id="sim-debug-current">Current line</button>
+                </div>
+                <div id="sim-debug-code" aria-label="Arduino source and breakpoints"></div>
+                <div class="sim-line">
+                  <label>Line <input id="sim-debug-line" type="number" step="1" min="1" aria-label="Source line"></label>
+                  <button class="btn" id="sim-debug-go">Go</button>
+                  <button class="btn" id="sim-debug-clear">Clear breakpoints</button>
+                </div>
+                <p id="sim-debug-breaks"></p>
+                <div class="debug-locals">
+                  <label>Call stack<select id="sim-debug-frame"></select></label>
+                  <label>Watch names<input id="sim-debug-watch" placeholder="count, angle" autocomplete="off"></label>
+                </div>
+                <div class="debug-scroll">
+                  <table>
+                    <thead><tr><th>Scope</th><th>Name</th><th>Type</th><th>Value</th></tr></thead>
+                    <tbody id="sim-debug-values"></tbody>
+                  </table>
+                </div>
+                <p id="sim-debug-note"></p>
+              </div>
+              <p id="sim-debug-help"></p>
+            </details>
+            <details id="sim-electrical" class="sim-instrument" hidden>
+              <summary>Electrical transients</summary>
+              <p id="sim-electrical-state"></p>
+              <div id="sim-electrical-live" hidden>
+                <div class="sim-line"><strong id="sim-electrical-focus"></strong><span id="sim-electrical-span"></span></div>
+                <svg id="sim-electrical-chart" viewBox="0 0 480 126" role="img" aria-label="Terminal voltage above and branch current below, sampled every millisecond">
+                  <path stroke="#30455b" d="M0 63H480 M120 0V126 M240 0V126 M360 0V126"/>
+                  <path id="sim-electrical-zero" stroke="#607287" stroke-dasharray="3 4"/>
+                  <path id="sim-electrical-voltage" stroke="#58d9fa"/>
+                  <path id="sim-electrical-current" stroke="#ffc362"/>
+                </svg>
+                <div class="sim-line"><span id="sim-electrical-v"></span><span id="sim-electrical-i"></span></div>
+                <div class="electrical-scroll">
+                  <table>
+                    <thead><tr><th>Branch</th><th>V</th><th>mA</th><th>Peak mA</th><th>Stored mJ</th><th>Loss mW</th></tr></thead>
+                    <tbody id="sim-electrical-rows"></tbody>
+                  </table>
+                </div>
+                <p id="sim-electrical-charge"></p>
+                <p>Positive current flows from pin 1 to 2, + to − or anode to cathode. Peak is absolute. The two traces use independent scales and dashed zero lines.</p>
+              </div>
+              <fieldset id="sim-electrical-settings">
+                <legend>Transient model</legend>
+                <div id="sim-electrical-fields"></div>
+                <p id="sim-electrical-hint"></p>
+                <div class="sim-buttons">
+                  <button class="btn primary" id="sim-electrical-apply">Apply model</button>
+                  <button class="btn" id="sim-electrical-reset">Reset model</button>
+                </div>
+                <p id="sim-electrical-error" role="alert"></p>
+              </fieldset>
+              <p>Check convergence by reducing the step. Fast edges and peaks can be missed. These estimates do not verify hardware safety.</p>
+            </details>
+            <details id="sim-observations" class="sim-instrument" hidden>
+              <summary>Observation channels</summary>
+              <label>Quantity<select id="sim-channel"></select></label>
+              <div class="sim-line">
+                <strong id="sim-channel-value"></strong>
+                <span id="sim-channel-time"></span>
+              </div>
+              <svg id="sim-channel-plot" viewBox="0 0 300 94" role="img" aria-label="Channel history">
+                <path d="M4 5H296M4 47H296M4 89H296" stroke="#334659" stroke-dasharray="3 3"/>
+                <path id="sim-channel-line" stroke="#53dfcb" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div id="sim-channel-range" class="sim-line"></div>
+              <p id="sim-channel-note"></p>
+              <button id="sim-channel-export" class="btn" disabled>Download channel CSV</button>
+            </details>
+            <details id="sim-tolerance" class="sim-instrument" hidden>
+              <summary>Manufacturing tolerances</summary>
+              <p id="sim-tolerance-context"></p>
+              <fieldset id="sim-tolerance-setup">
+                <legend>Build variation</legend>
+                <div class="tolerance-add">
+                  <label>Input<select id="sim-tolerance-pick"></select></label>
+                  <button class="btn" id="sim-tolerance-add">Add input</button>
+                </div>
+                <div id="sim-tolerance-inputs"></div>
+                <p>Bounds are absolute. Use a batch letter to vary parts together, or leave them independent. Suggested ranges are assumptions unless the part specifies a tolerance.</p>
+                <div class="tolerance-grid">
+                  <label>Method<select id="sim-tolerance-method">
+                    <option value="sample">Stratified sampling</option>
+                    <option value="corners">All corners</option>
+                  </select></label>
+                  <label>Builds<input id="sim-tolerance-count" type="number" min="4" max="128" step="1" value="16"></label>
+                  <label>Seed<input id="sim-tolerance-seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
+                </div>
+                <p id="sim-tolerance-method-note"></p>
+                <label>Output<select id="sim-tolerance-output"></select></label>
+                <div class="tolerance-grid">
+                  <label>Compare<select id="sim-tolerance-measure">
+                    <option value="end">End value</option>
+                    <option value="min">Sampled minimum</option>
+                    <option value="max">Sampled maximum</option>
+                  </select></label>
+                  <label>Lower limit<input id="sim-tolerance-low" type="number" step="any" placeholder="Optional"></label>
+                  <label>Upper limit<input id="sim-tolerance-high" type="number" step="any" placeholder="Optional"></label>
+                  <label>Output error ±<input id="sim-tolerance-error" type="number" step="any" min="0" placeholder="Optional"></label>
+                </div>
+                <p>Use an absolute error bound from independent checks. A result whose error interval crosses a limit is inconclusive. Leave blank to compare simulated values alone.</p>
+              </fieldset>
+              <div class="sim-buttons">
+                <button class="btn primary" id="sim-tolerance-run">Run study</button>
+                <button class="btn" id="sim-tolerance-cancel" hidden>Cancel</button>
+                <button class="btn" id="sim-tolerance-save" hidden>Save study</button>
+                <button class="btn" id="sim-tolerance-export" hidden>Export CSV</button>
+              </div>
+              <progress id="sim-tolerance-progress" hidden aria-label="Builds completed"></progress>
+              <p id="sim-tolerance-status" role="status"></p>
+              <div id="sim-tolerance-result"></div>
+              <div class="sim-buttons">
+                <button class="btn" id="sim-tolerance-restore" hidden>Run saved study</button>
+                <button class="btn" id="sim-tolerance-reload">Reload saved setup</button>
+              </div>
+              <p id="sim-tolerance-file"></p>
+              <p>Each study uses the same program and timed inputs. Results describe the simulated builds only. They cannot establish production yield or hardware safety.</p>
+            </details>
+            <details id="sim-opt" class="sim-instrument" hidden>
+              <summary>Engineering optimization</summary>
+              <p id="sim-opt-context"></p>
+              <fieldset id="sim-opt-setup">
+                <legend>Design variables</legend>
+                <div class="tolerance-add">
+                  <label>Variable<select id="sim-opt-pick"></select></label>
+                  <button class="btn" id="sim-opt-add">Add variable</button>
+                </div>
+                <div id="sim-opt-axes"></div>
+                <p>Set a step for discrete options. Leave it at zero for continuous values. Part values change your personal circuit. Mechanical settings change the simulation only.</p>
+                <div class="sim-line"><strong>Goals</strong><button class="btn" id="sim-opt-goal">Add second goal</button></div>
+                <div id="sim-opt-goals"></div>
+                <p>Lower scores rank first. Each goal contributes its worst loss divided by its scale. Use the change worth one point in that channel’s units. A larger scale gives the goal less influence.</p>
+                <div class="sim-line"><strong>Constraints</strong><button class="btn" id="sim-opt-limit">Add constraint</button></div>
+                <div id="sim-opt-limits"></div>
+                <p>Every tested build must meet all limits, including any error bounds you supply. Sampled limits can miss brief peaks.</p>
+                <div class="sim-line">
+                  <strong>Manufacturing variation</strong>
+                  <button class="btn" id="sim-opt-import">Copy tolerance inputs</button>
+                  <button class="btn" id="sim-opt-clear" hidden>Clear variation</button>
+                </div>
+                <div id="sim-opt-variation"></div>
+                <div class="tolerance-grid">
+                  <label>Design budget<input type="number" id="sim-opt-budget" min="4" max="128" step="1"></label>
+                  <label>Search seed<input type="number" id="sim-opt-seed" min="0" max="4294967295" step="1"></label>
+                </div>
+                <p id="sim-opt-cost"></p>
+              </fieldset>
+              <div class="sim-buttons">
+                <button class="btn primary" id="sim-opt-run">Optimize</button>
+                <button class="btn" id="sim-opt-stop" hidden>Cancel</button>
+              </div>
+              <progress id="sim-opt-progress" hidden aria-label="Optimization progress"></progress>
+              <p id="sim-opt-status" role="status"></p>
+              <div id="sim-opt-result"></div>
+              <div class="sim-buttons">
+                <button class="btn" id="sim-opt-save" hidden>Save search</button>
+                <button class="btn" id="sim-opt-export" hidden>Export CSV</button>
+                <button class="btn" id="sim-opt-restore" hidden>Run saved search</button>
+                <button class="btn" id="sim-opt-reload">Reload saved setup</button>
+              </div>
+              <p id="sim-opt-file"></p>
+              <p>Searches test simulated designs. Verify ratings, physical fit and performance independently before building. Applying a design leaves assigned firmware and the shared catalog unchanged.</p>
+            </details>
             <details id="sim-study" class="sim-instrument" hidden>
               <summary>Calibration &amp; optimization</summary>
               <div id="sim-study-body"></div>
@@ -180,6 +392,10 @@
                   <text id="sim-world-scale" x="310" y="168" text-anchor="end" fill="#ccdeee" font-size="10"></text>
                 </svg>
                 <p id="sim-ground-state"></p>
+                <div id="sim-collisions" hidden>
+                  <strong id="sim-impact"></strong>
+                  <div id="sim-moving"></div>
+                </div>
                 <p id="sim-map-note"></p>
                 <details id="sim-terrain">
                   <summary id="sim-terrain-title">Physical world</summary>

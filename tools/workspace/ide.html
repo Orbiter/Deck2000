@@ -23,6 +23,7 @@
       <button class="btn" type="button" id="studio-verify" disabled>Verify</button>
       <button class="btn" type="button" id="studio-compile" disabled>Compile</button>
       <button class="btn primary" type="button" id="studio-run" disabled>Run simulation</button>
+      <button class="btn" type="button" id="studio-debug" disabled>Debug</button>
       <button class="btn" type="button" id="studio-view" aria-controls="bench" aria-expanded="false" disabled>Show bench</button>
     </div>
     <p id="studio-build" role="status">Choose an example to create a personal circuit and its source file.</p>
@@ -69,8 +70,13 @@
     </section>
     <section id="bench" aria-label="Simulation bench" hidden>
       <div class="board-pane">
+        <div class="studio-wiring">
+          <span>Drag wire ends · Autosaves to My Circuits</span>
+          <button type="button" class="btn" id="studio-wire-undo" disabled>Undo wire</button>
+          <button type="button" class="btn" id="studio-wire-redo" disabled>Redo wire</button>
+        </div>
         <div class="board-surface">
-          <svg id="circuit-board" tabindex="0" role="group" aria-label="Circuit preview. Select a contact to probe its net."></svg>
+          <svg id="circuit-board" tabindex="0" role="group" aria-label="Circuit board. Probe contacts or drag a wire end to another hole."></svg>
         </div>
 {{MECHANICS}}
       </div>

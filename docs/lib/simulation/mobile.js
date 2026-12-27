@@ -3,7 +3,8 @@
 // PIP's display has its own USB source adapter and runs independently.
 // Resolve the branching harness on the actual breadboard, including each
 // fuse. Never turn a USB socket, open wire or ground clip into a supply.
-function DeckPipHarness({find,check,host,lib,parts,net,nets,cables,rail,rails,external,occupied}) {
+function DeckPipHarness({find,check,host,lib,resolved,rail,rails,external}) {
+  const {parts,net,nets,occupied}=resolved;
   const one=k=>{
     check(find(k).length===1,'Check the PIP '+k+' connection.');
     return find(k)[0];
@@ -21,7 +22,7 @@ function DeckPipHarness({find,check,host,lib,parts,net,nets,cables,rail,rails,ex
   check(rails[g]===0 && [[buck,3],[buck,4],[adapter,'IN−'],[bridge,7],[bridge,8],[bridge,9],
     [range,2],[imu,2],[imu,7],...servos.map(p=>[p,'GND']),...feeds.map(p=>[p,'−'])].every(([p,k])=>net(p,k)===g),
     'Check the PIP common return, AD0 and both unused bridge inputs.');
-  check(cables.length===1 && [adapter,display].every(p=>[cables[0].a,cables[0].b].some(a=>a[0]===p.id && a[1]==='usb')) &&
+  check(resolved.cables.length===1 && resolved.cabled(adapter,'usb',display,'usb') &&
     ![1,4,5,6].some(k=>occupied.has(net(bridge,k))) && !occupied.has(net(buck,1)) &&
     Object.keys(lib.definitions[display.definition].contacts).every(k=>k==='usb' || !occupied.has(net(display,k))),
     'Leave EN, unused bridge outputs and face data pins open. Cable the independent USB adapter to the face only.');
@@ -48,7 +49,7 @@ function DeckPipHarness({find,check,host,lib,parts,net,nets,cables,rail,rails,ex
     rail(n,n===input || n===net(buck,2)?vin:n===net(supply,'+')?4.8:5);
     external.add(n);
   }
-  const axes=['pan','neck-tilt','head-jaw'].map(id=>servos.find(p=>(p.modelInstance||p.id)===id)?.id);
+  const axes=DeckRobotConfigs.axes.map(({driver:id})=>servos.find(p=>(p.modelInstance||p.id)===id)?.id);
   check(axes.every(Boolean),'Assign all three PIP servos.');
   return {input,output,axes,display:display.id,imu:imu.id,range:range.id,motor:motor.id};
 }
@@ -116,15 +117,14 @@ function DeckMobileValid(o) {
 function DeckMobilePlan(plan,options) {
   const r=plan.routing;
   if (!r || plan.problem) return plan;
-  const assembly=options.assembly,model=assembly?.source;
-  const kind=r.pip?'pip':plan.mode==='stride' && model==='robot-stride'?'stride':
-    r.dc?.rover && (assembly || r.terrain)?'rover':null;
+  const assembly=options.assembly;
+  const kind=DeckRobotConfigs.mobile(plan,assembly);
   if (!kind) return plan;
   try {
     const cfg=options.mobile??DeckMobileDefaults(kind,kind==='pip' || kind==='rover' && !!r.terrain);
     if (!DeckMobileValid(cfg) || cfg.kind!==kind) throw Error('Invalid robot conditions. Reset robot settings.');
     const {bodies,bindings,joints}=r.mechanism||{bodies:[],bindings:[],joints:[]};
-    const sum=list=>list.reduce((g,b)=>g+(b.mass?.grams||0),0);
+    const sum=list=>DeckPhysical.summary(list).grams;
     const total=sum(bodies);
     const mobile={...cfg,grams:total+(cfg.extra||0)+(cfg.head||0)};
     const servo=body=>{
@@ -138,7 +138,7 @@ function DeckMobilePlan(plan,options) {
       return j.pivot;
     };
     if (kind==='stride' && cfg.enabled) {
-      mobile.legs=['front-left','front-right','rear-left','rear-right'].map(name=>{
+      mobile.legs=DeckRobotConfigs.stride.legs.map(name=>{
         const hip=name+'-hip',knee=name+'-knee',link=name+'-link';
         const i=servo(hip),j=servo(knee);
         const h=joint(link,hip,'X',hip),k=joint(name+'-lever',knee,'X',knee);
@@ -160,15 +160,12 @@ function DeckMobilePlan(plan,options) {
         if (mobile.grams<=mobile.headGrams || mobile.grams<250 || mobile.grams>2500)
           throw Error('Check PIP body and head mass. Use 250–2500 g total.');
         if (bodies.length) {
-          if (model!=='chick' || ['pan','neck-tilt','head-jaw'].some((b,i)=>servo(b)!==mobile.axes[i]) ||
+          if (assembly.source!==DeckRobotConfigs.pip.source || DeckRobotConfigs.axes.some(({driver},i)=>servo(driver)!==mobile.axes[i]) ||
               !bindings.some(b=>b.body==='drive' && b.device===r.pip.motor) ||
               !bindings.some(b=>b.body==='range' && b.device===r.pip.range) ||
               !bindings.some(b=>b.body==='imu' && b.device===r.pip.imu))
             throw Error('Restore the PIP assembly and actuator and sensor assignments or remove spring loading.');
-          joint('neck-yoke','pan','Z','pan');
-          joint('head-shell','neck-tilt','X','neck-tilt');
-          joint('beak-jaw','head-jaw','X','head-jaw');
-          joint('cam','drive','Y','drive');
+          for (const {child,driver,axis} of DeckRobotConfigs.pip.hinges) joint(child,driver,axis,driver);
         }
       }
     }
@@ -301,7 +298,16 @@ function DeckHopper(cfg,terrainData) {
     return {gyro:[rates[0]-sample.rate/rad,rates[1],rates[2]],
       accel:[0,-sample.accel*Math.sin(sample.lean),sample.accel*Math.cos(sample.lean)]};
   }
-  return {joints,resistance,step,mount,record,imu,snapshot:()=>({...s})};
+  function collide(scene,dt,us) {
+    // The hop model constrains X and prescribes the ballistic arc. Only
+    // airborne forward momentum is free to change on impact.
+    const up=air<0?0:(launch-g*(time-air))*.001;
+    const axis=(at,d)=>({inv:air<0?0:d[1]**2/mass,
+      speed:()=>d[2]*up-d[1]*s.velocity*.001,
+      push(j){if (air>=0) s.velocity-=1000*j*d[1]/mass;}});
+    scene.step(dt,us,DeckMobileSolids({mobile:cfg},s,axis));
+  }
+  return {joints,resistance,step,mount,record,imu,collide,snapshot:()=>({...s})};
 }
 
 // STRIDE: a floating chassis with compliant unilateral toe contacts.
@@ -389,7 +395,23 @@ function DeckStrideFloor(cfg,terrainData) {
       pitch:a,roll:b,yaw,feet,contacts,failed,status:failed?'Support lost · chassis limit':
       elapsed<.08?'Supported':contacts?'Grounded':'No contact'};
   }
-  return {step,snapshot};
+  function collide(scene,us,dt) {
+    const cx=x*1000,cy=y*1000,cz=80+z*1000;
+    const axis=(at,[i,j,k])=>{
+      const rx=(at[0]-cx)*.001,ry=(at[1]-cy)*.001,rz=(at[2]-cz)*.001;
+      const u=ry*k-rz*j,v=rz*i-rx*k,t=rx*j-ry*i;
+      const held=failed || elapsed<.08;
+      return {inv:held?0:1/mass+u*u/ix+v*v/iy+t*t/iz,
+        speed:()=>held?0:i*vx+j*vy+k*vz+u*wa+v*wb+t*w,
+        push(f) {
+          if (held) return;
+          vx+=i*f/mass;vy+=j*f/mass;vz+=k*f/mass;
+          wa+=u*f/ix;wb+=v*f/iy;w+=t*f/iz;
+        }};
+    };
+    scene.step(dt,us,DeckMobileSolids({mobile:cfg},{x:cx,y:cy,z:z*1000,yaw},axis));
+  }
+  return {step,snapshot,collide};
 }
 
 // Chassis envelope against the exact target and wall seen by the range

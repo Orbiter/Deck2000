@@ -113,7 +113,13 @@ for(const [id,doc] of docs){
     assert.ok(result.links.length,id);
     const again=api.resolve(reordered,catalog,state);
     assert.deepEqual(again.nets,result.nets,id+' changed after reordering');
-    for(const cable of result.cables) assert.notEqual(result.index.get(api.key(cable.a)),result.index.get(api.key(cable.b)));
+    assert.deepEqual(again.connectedNets,result.connectedNets,id+' changed connected nets after reordering');
+    for(const cable of result.cables) {
+      assert.equal(result.peer(cable.a),cable.b);
+      assert.equal(result.peer(cable.b),cable.a);
+      assert.equal(result.cable(cable.a),cable);
+      assert.notEqual(result.net(cable.a),result.net(cable.b));
+    }
     if(doc.scope==='continuity') assert.equal(state,'unpowered');
     if(state.startsWith('verify-')) assert.ok(!result.links.some(l=>[l.a,l.b].some(c=>c[0]==='controller')),id);
   }
@@ -125,7 +131,12 @@ for(const [guide,ids] of guides) {
   assert.equal(html.split('class="circuit-panel" hidden').length,2,guide);
   assert.ok(html.includes('src="../lib/circuit-viewer.js"') && html.includes('href="../lib/circuit.css"'),guide);
   const variants=html.match(/<select data-variant>(.*?)<\/select>/s)[1];
-  assert.deepEqual([...variants.matchAll(/value="([^"]+)"/g)].map(m=>m[1]).sort(),ids.sort(),guide);
+  const options=[...variants.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual([...options].sort(),ids.sort(),guide);
+  const launches=[...html.matchAll(/data-simulate href="([^"]+)">Simulate &amp; Program<\/a>/g)].map(m=>m[1]);
+  const playable=options.filter(id=>!entries[id].fixture && guide.startsWith('wiring/'));
+  assert.ok(!playable.length || playable.length===options.length,'Mixed simulation support on '+guide);
+  assert.deepEqual(launches,playable.length?['../simulation.html?template='+encodeURIComponent(options[0])]:[],guide);
 }
 for(const f of fs.readdirSync(path.join(root,'wiring')).filter(f=>f.includes('-to-') && f.endsWith('.html')))
   assert.ok(guides.has('wiring/'+f),f);
@@ -157,6 +168,8 @@ assert.equal(regulators.length,13);
 assert.deepEqual(definitions.electronics_ams1117.fixedRegulator.outputsV,[1.2,1.5,1.8,2.5,3.3,5]);
 for (const doc of regulators) {
   const graph=api.resolve(doc,catalog);
+  assert.equal(graph.powerSource('ams1117/1'),'power');
+  assert.equal(graph.powerSource('ams1117/2'),undefined);
   const part=(d,id)=>d.instances.find(p=>p.id===id);
   assert.equal(part(doc,'ams1117').parameters.outputV,3.3);
   assert.equal(part(doc,'power').parameters.voltageV,5);

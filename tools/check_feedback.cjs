@@ -3,9 +3,9 @@
 // Independent checks of the sampled source model in the file:// worker.
 // Resistances, currents and thresholds below are synthetic experiments.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,B,R,src,plan,worker,nano,pico,template}=require('./check_components.cjs');
+const {context,load,S,D,B,R,E,src,plan,worker,nano,pico,template}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-for (const name of ['lib/circuit-designer','lib/simulation/duo','lib/simulation/power-view','lib/simulation/study']) load(name);
+for (const name of ['lib/circuit-designer','lib/simulation/power-view']) load(name);
 const {designer,robot,study,view}=vm.runInContext(
   '({designer:DeckCircuitDesigner,robot:DeckRobotSettings,study:DeckStudy,view:DeckPowerPanel})',context);
 const example=id=>designer.clone(designer.sources().find(e=>e.id===id));
@@ -107,16 +107,16 @@ async function servos() {
   near(Math.min(...rail.trace),rail.minV);
   await w.send('pause');
   assert.deepEqual(w.frame.power,sag.power);
-  const run=await w.send('stop'),snapshot=R.inputs(circuit,circuit.states[0],p,false);
+  const run=await w.send('stop'),snapshot=E.capture(p);
   const saved={version:1,kind:'simulation',saved:1,snapshot,run:{actions:[],now:run.now}};
   R.validate(saved,circuit.id);
   const replay=await until(await worker(p,null,run),60);
   assert.deepEqual(run.power,replay.power);
   assert.deepEqual(run.servos,replay.servos);
   const output=study.model(p).outputs.get('feed/power/volts');
-  const measured=await worker(p,null,run,{...output,times:[0,1,7,23,29,60]});
-  near(measured.frame.values.at(-1),rail.volts);
-  near(measured.frame.values[1],4.784);
+  const measured=await worker(p,null,run,{ids:[output.id],times:[0,1,7,23,29,60]});
+  near(measured.frame.series[0].values.at(-1),rail.volts);
+  near(measured.frame.series[0].values[1],4.784);
   const axis=[{id:'feed/power/resistanceOhm'}];
   const settings=study.apply(opt,p,axis,[0]);
   near(settings.power.sources[0].resistanceOhm,0);
@@ -124,16 +124,16 @@ async function servos() {
   // Fit a second, known resistance using terminal samples alone.
   const reference=plan(circuit,study.apply(opt,p,axis,[1]));
   const times=[10,28,40,60];
-  const sample=await worker(reference,null,run,{...output,times});
+  const sample=await worker(reference,null,run,{ids:[output.id],times});
   const trial={...saved,name:'Servo supply',role:'fit',metric:output.id,label:output.label,unit:output.unit,
     feed:'power',volts:4.8,tolerance:.001,notes:'Synthetic input',
-    points:times.map((ms,i)=>[ms,sample.frame.values[i]])};
+    points:times.map((ms,i)=>[ms,sample.frame.series[0].values[i]])};
   const fit=await study.search(p,saved,[trial],{goal:'fit',axes:[{...axis[0],min:0,max:2,count:3}]},
     async(q,run,measure)=>(await worker(q,null,run,measure)).frame);
   near(fit.best.params[0],1);
   near(fit.best.score,0);
   assert.deepEqual((await until(await worker(plan(circuit,settings)),60)).servos,normal.servos);
-  assert.equal(study.matches(snapshot,R.inputs(circuit,circuit.states[0],ideal,false)),false);
+  assert.equal(study.matches(snapshot,E.capture(ideal)),false);
   for (const patch of [{feedback:'yes'},{cutoffV:0},{stopMa:-4},{resistanceOhm:Infinity}]) {
     const record=structuredClone(saved);
     Object.assign(record.snapshot.options.power.sources[0],patch);
@@ -147,7 +147,7 @@ async function servos() {
     assert.ok(result.done && result.complete);
     assert.equal(result.power.trip.reason,reason);
     assert.deepEqual((await until(await worker(test,null,result),ms)).power,result.power);
-    await assert.rejects(worker(test,null,run,{...output,times:[60]}),new RegExp(reason));
+    await assert.rejects(worker(test,null,run,{ids:[output.id],times:[60]}),new RegExp(reason));
   }
   const duo=await example('robot-duo');
   async function gait(r) {

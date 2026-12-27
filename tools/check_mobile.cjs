@@ -3,10 +3,9 @@
 // Exercise the shipping clone path and worker, including sensor feedback,
 // controller code, loads, mechanics and saved input timing.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,src,plan,worker}=require('./check_components.cjs');
+const {context,load,S,D,T,R,E,src,checkPython,plan,worker}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 load('lib/circuit-designer');
-load('lib/simulation/duo');
 const designer=vm.runInContext('DeckCircuitDesigner',context);
 const near=(v,w,tol=1e-7)=>assert.ok(Number.isFinite(v) && Math.abs(v-w)<tol,v+' ≠ '+w);
 async function until(w,t) {
@@ -15,7 +14,7 @@ async function until(w,t) {
   return w.frame;
 }
 async function replay(w,doc,state,p,image) {
-  const run=await w.send('stop'),snapshot=R.inputs(doc,state,p,false);
+  const run=await w.send('stop'),snapshot=E.capture(p);
   const rec={version:1,kind:'simulation',saved:1,snapshot,run};
   R.validate(rec,doc.id);
   const f=await until(await worker(p,image,run),run.now);
@@ -86,8 +85,8 @@ async function pip(doc,opt,p) {
   const heavy=await until(await worker(modified({extra:1000})),1050);
   assert.ok(heavy.mobile.hops && heavy.mobile.peak<m.peak/3);
   const source=p.routing.source.replace('NOD = 12','NOD = -12');
-  src.checkDuo(source,true);
-  const edit=await worker(p,{custom:true,source,adapter:S.program('pico').adapter});
+  checkPython(source,true);
+  const edit=await worker(p,{custom:true,source,id:'pico'});
   assert.ok((await until(edit,1100)).mobile.distance< -5);
   const stand=await until(await worker(modified({enabled:false})),600);
   assert.ok(!stand.mobile && stand.drivetrain.motors[0].rpm>0);

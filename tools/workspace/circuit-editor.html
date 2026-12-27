@@ -3,6 +3,7 @@
     <button class="btn" id="circuit-done">← My circuits</button>
     <div class="bench-name"><h2></h2><small id="save-circuit" role="status">Saved in this browser</small></div>
     <div class="bench-buttons">
+      <button class="btn" id="open-workbench">Workbench</button>
       <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
       <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
       <button class="btn" id="copy-circuit">Save a copy</button>
@@ -23,7 +24,7 @@
         </div>
       </div>
       <div class="board-surface">
-        <svg id="circuit-board" tabindex="0" role="group" aria-label="Circuit canvas. Use the Connections panel to wire contacts by name."></svg>
+        <svg id="circuit-board" tabindex="0" role="group" aria-label="Circuit canvas. Drag wire ends or use the Connections panel to wire contacts by name."></svg>
         <div id="board-hint" aria-live="polite"></div>
       </div>
       <div class="board-footer"><span id="counts"></span><span>Drag to place · Scroll to zoom</span></div>

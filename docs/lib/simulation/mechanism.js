@@ -13,12 +13,15 @@ const DeckMechanism=(()=>{
       owners.set(j.id+'/screw',j.through.instance);
       owners.set(j.id+'/insert',j.seat.instance);
     }
+    // Trigonometric placement can produce -0. JSON stores both signs as 0.
+    // Use the persisted representation from the first planning pass.
+    const coordinate=n=>n===0?0:n;
     const bodies=file.layers.map(({instance})=>{
       const {id,part,helper,variant,position,rotation,color}=instance;
-      const mass=variant?null:pages[part||helper]?.mass;
+      const mass=DeckPhysical.snapshot(instance,pages[part||helper]?.mass);
       return {id,...(part?{part}:{helper}),...(variant?{variant}:{}),...(color?{color}:{}),
         ...(owners.has(id)?{owner:owners.get(id)}:{}),
-        position:[...position],rotation:[...rotation],mass:mass?{grams:mass.grams,status:mass.status}:null};
+        position:position.map(coordinate),rotation:rotation.map(coordinate),mass};
     });
     const assembly={version:1,name:model.name,model:model.id,source,bodies,bindings:[],joints:[]};
     if (file.cover && (file.cover.rat || bodies.some(b=>file.cover.parts.includes(b.id)))) assembly.cover=file.cover;
@@ -29,63 +32,7 @@ const DeckMechanism=(()=>{
       const template=capture(modelCatalog[source],source,[],pages);
       return refresh(template,assembly,parts);
     }
-    // A reference linkage expressed in exactly the same data as user joints.
-    if (model.id==='robot-pan-tilt') {
-      const tilted=new Set(['tilt-horn','pivot','pivot-nut','camera']);
-      const fixed=new Set(['base','pan','left','right']);
-      for (const {id} of model.instances) {
-        if (fixed.has(id)) continue;
-        if (id==='deck' || id==='cradle') {
-          const pan=id==='deck';
-          assembly.joints.push({child:id,parent:pan?'pan':'tilt',kind:'revolute',
-            pivot:pan?[0,0,28.9]:[-27.1,0,68],axis:pan?'Z':'X',driver:pan?'pan':'tilt',travel:90});
-        } else assembly.joints.push({child:id,parent:tilted.has(id)?'cradle':'deck',kind:'fixed'});
-      }
-    }
-    // The horn centers in the neutral assembly define the bearing axes.
-    function hinge(driver,horn,child,axis,travel) {
-      const pivot=bodies.find(b=>b.id===horn).position;
-      assembly.joints.push({child,parent:driver,kind:'revolute',pivot:[...pivot],axis,driver,travel},
-        {child:horn,parent:child,kind:'fixed'});
-    }
-    if (model.id==='robot-twin-gripper') {
-      hinge('servo-a','horn-a','claw-a','Z',90);
-      hinge('servo-b','horn-b','claw-b','Z',-90);
-    }
-    if (model.id==='chick') {
-      // The moving assemblies and pivots match the PIP assembly drawing.
-      const turn=(child,parent,driver,axis,pivot)=>assembly.joints.push(
-        {child,parent,driver,axis,pivot,travel:90,kind:'revolute'});
-      turn('neck-yoke','pan','pan','Z',[0,19,90.9]);
-      turn('head-shell','neck-tilt','neck-tilt','X',[0,17,114]);
-      turn('beak-jaw','head-jaw','head-jaw','X',[0,-25,121.8]);
-      turn('cam','drive','drive','Y',[0,-6.5,27]);
-      for (const {id} of model.instances) {
-        if (['neck-yoke','head-shell','beak-jaw'].includes(id)) continue;
-        const parent=id.startsWith('beak-')?'beak-jaw':id.startsWith('head-')?'head-shell':
-          id.startsWith('neck-')?'neck-yoke':null;
-        if (parent) assembly.joints.push({child:id,parent,kind:'fixed'});
-      }
-    }
-    if (model.id==='robot-stride') for (const leg of ['front-left','front-right','rear-left','rear-right']) {
-      hinge(leg+'-hip',leg+'-hip-horn',leg+'-link','X',90);
-      assembly.joints.push({child:leg+'-knee',parent:leg+'-link',kind:'fixed'});
-      hinge(leg+'-knee',leg+'-knee-horn',leg+'-lever','X',90);
-    }
-    if (['rat01','rat01-mini','rat01-sprint'].includes(model.id)) {
-      const mini=model.id==='rat01-mini';
-      for (const axle of mini?['front-','rear-']:[]) {
-        for (const side of ['left','right']) {
-          const key=axle+side;
-          assembly.joints.push({child:key+'-tire',parent:key+'-rim',kind:'fixed'});
-        }
-      }
-      for (const motor of bodies.filter(b=>['motor_n20','motor_tt_dual_shaft'].includes(b.helper))) {
-        const wheel=bodies.find(b=>b.id===motor.id.replace(/-motor$/,mini?'-rim':'-wheel'));
-        if (wheel) assembly.joints.push({child:wheel.id,parent:motor.id,driver:motor.id,
-          kind:'revolute',pivot:wheel.position.slice(),axis:'X',travel:90});
-      }
-    }
+    DeckRobotConfigs.populate(assembly,model.instances);
     assembly.bindings=associate(assembly,parts);
     return assembly;
   }
@@ -123,6 +70,7 @@ const DeckMechanism=(()=>{
     const bindings=previous.bindings.filter(({body,device})=>parts.some(p=>p.id===device &&
       (body===null || retained.get(body)?.helper===p.definition)));
     const result={...next,joints:[...joints.values()],bindings};
+    if (previous.rigid && retained.has(previous.rigid.target)) result.rigid=structuredClone(previous.rigid);
     result.bindings=associate(result,parts);
     compile(result,parts);
     return result;
@@ -163,10 +111,10 @@ const DeckMechanism=(()=>{
     for (const b of bodies) {
       const hardware=b.owner && valid(b.owner) && /^[a-z0-9][a-z0-9_-]*\/(screw|insert)$/.test(b.id);
       if ((!valid(b.id) && !hardware) || ids.has(b.id) || !valid(b.part||b.helper) || !!b.part===!!b.helper ||
-          !vector(b.position) || !vector(b.rotation) || (b.mass && (!Number.isFinite(b.mass.grams) ||
-          b.mass.grams<=0 || !['measured','estimated'].includes(b.mass.status)))) throw Error('Invalid mechanical body '+b.id+'.');
+          !vector(b.position) || !vector(b.rotation) || (b.mass!=null && !DeckPhysical.validMass(b.mass))) throw Error('Invalid mechanical body '+b.id+'.');
       ids.set(b.id,b);
     }
+    if (assembly.rigid!==undefined) validateLoad(assembly.rigid,ids);
     const bindings=associate(assembly,parts);
     const stops=new Map();
     const links=new Map();
@@ -174,7 +122,7 @@ const DeckMechanism=(()=>{
       if (!ids.has(j.child) || links.has(j.child) || j.parent && !ids.has(j.parent))
         throw Error('Each body needs one valid parent or a fixed base.');
       if (j.kind!=='fixed' && (!['prismatic','revolute'].includes(j.kind) ||
-          !['motor_sg90','motor_rds3218','motor_n20','motor_n20_encoder','motor_n20_m4_55','motor_tt_dual_shaft','motor_jgy370'].includes(ids.get(j.driver)?.helper) || !['X','Y','Z'].includes(j.axis) ||
+          !DeckCapabilities.current(ids.get(j.driver)?.helper)?.joint || !['X','Y','Z'].includes(j.axis) ||
           !vector(j.pivot) || !Number.isFinite(j.travel) || !j.travel || Math.abs(j.travel)>10000))
         throw Error('Check joint type, axis, pivot, travel and actuator body.');
       if (j.limits!==undefined) {
@@ -207,165 +155,147 @@ const DeckMechanism=(()=>{
     const limits=bindings.filter(b=>stops.has(b.body)).map(b=>({id:b.device,degrees:stops.get(b.body)}));
     return {bodies,bindings,joints:sorted,limits};
   }
-  // Columns of Rz Ry Rx, the fixed-axis convention used by placeInstance.
-  function axes(rotation) {
-    const [x,y,z]=rotation.map(v=>v*Math.PI/180);
-    const [a,b,c]=[x,y,z].map(Math.cos),[d,e,f]=[x,y,z].map(Math.sin);
-    return [[b*c,b*f,-e],[c*e*d-a*f,f*e*d+a*c,b*d],[c*e*a+f*d,f*e*a-c*d,b*a]];
+  function validateLoad(test,ids) {
+    const vector=(v,max)=>Array.isArray(v) && v.length===3 && v.every(n=>Number.isFinite(n) && Math.abs(n)<=max);
+    if (!test || test.version!==1 || !ids.has(test.target) || !['free','fixed'].includes(test.support) ||
+        !vector(test.pointMm,1000) || !vector(test.forceN,100) || !vector(test.torqueMNm,5000) ||
+        !Number.isFinite(test.gravity) || test.gravity<0 || test.gravity>20 ||
+        !Number.isInteger(test.durationMs) || test.durationMs<1 || test.durationMs>60000)
+      throw Error('Check the support, load point, force, torque, gravity and duration.');
   }
-  function physical(b) {
-    const key=b.part||b.helper;
-    const shape=b.variant?null:DeckServoShapes[key];
-    const nominal=Object.hasOwn(DeckServoNominal,key)?DeckServoNominal[key]:null;
-    const mass=b.mass || (!b.override && nominal?{grams:nominal,status:'estimated'}:null);
-    return {...b,shape,mass};
-  }
-  // Aggregate in assembly coordinates using the parallel axis theorem.
-  // Never count an unknown body as a measured zero or invent its inertia.
-  function properties(bodies) {
-    const pairs=[[0,0],[1,1],[2,2],[0,1],[0,2],[1,2]];
-    const unknown=[],approximate=[],members=[];
-    let massKg=0;
-    for (const b of bodies) {
-      if (!b.mass) {unknown.push(b.id);continue;}
-      if (!b.shape) approximate.push(b.id);
-      const R=axes(b.rotation),m=b.mass.grams/1000;
-      const p=b.position.map((v,i)=>R.reduce((s,col,k)=>s+col[i]*(b.shape?.[k]||0),v));
-      members.push({R,m,p,shape:b.shape});
-      massKg+=m;
+  // An explicit moving joint starts a link. Every fixed descendant is
+  // integrated once with that link. Retain all instance IDs for picking,
+  // sensors and loads. Independent fixed roots share the base.
+  function links(rig) {
+    const bodies=new Map(rig.bodies.map(b=>[b.id,b])),owner=new Map(),groups=new Map();
+    for (const {child,parent,kind} of rig.joints) {
+      const id=kind==='fixed'?(owner.get(parent)??'@base'):child;
+      owner.set(child,id);
+      if (!groups.has(id)) groups.set(id,[]);
+      groups.get(id).push(bodies.get(child));
     }
-    const centerMm=massKg?[0,1,2].map(i=>members.reduce((s,t)=>s+t.m*t.p[i],0)/massKg):null;
-    const inertiaKgM2=massKg?pairs.map(([i,j])=>members.reduce((sum,{R,m,p,shape})=>{
-      const d=p.map((v,k)=>v-centerMm[k]);
-      const term=(i===j?d.reduce((s,v)=>s+v*v,0):0)-d[i]*d[j];
-      const local=shape?pairs.reduce((s,[u,v],k)=>s+shape[k+3]*
-        (R[u][i]*R[v][j]+(u===v?0:R[v][i]*R[u][j])),0):0;
-      return sum+m*(local+term)*1e-6;
-    },0)):null;
-    return {massKg,centerMm,inertiaKgM2,unknown,approximate};
+    return [...groups].map(([id,members])=>({id,members:members.map(b=>b.id),...DeckPhysical.properties(members)}));
+  }
+  function support(r) {
+    const rig=r.mechanism,test=rig.test;
+    // A mobile base already has its own support and contact dynamics.
+    rig.spatial=!r.dc && !r.leg && r.mode!=='duo' && !r.mobile?.enabled;
+    if (!test) return;
+    if (!rig.spatial) throw Error('Reset the rigid body test before using a drivetrain, floor or dedicated linkage.');
+    if (test.support==='free') {
+      if (r.terrain && !r.terrain.objects.some(o=>o.kind==='contact'))
+        throw Error('Free flight in a scene needs a contact sphere. Add it with the base fixed or reset the scene.');
+      if (r.drives?.some(d=>d.payloadG || d.loadMNm))
+        throw Error('Use assembly masses and body loads in free flight. Remove separate servo tip masses and applied torques.');
+      const [x,y,z,xy,xz,yz]=rig.properties.inertiaKgM2||[];
+      if (!(x>0 && x*y>xy*xy && (x*y-xy*xy)*z+2*xy*xz*yz>x*yz*yz+y*xz*xz))
+        throw Error('Free flight needs known mass with inertia about all three axes.');
+    }
   }
   function prepare(assembly,parts) {
     const rig=compile(assembly,parts);
-    rig.bodies=rig.bodies.map(physical);
-    rig.properties=properties(rig.bodies);
+    rig.bodies=rig.bodies.map(b=>DeckPhysical.resolve(b,DeckPhysicalCatalog));
+    rig.properties=DeckPhysical.properties(rig.bodies);
+    rig.links=links(rig);
+    if (assembly.rigid) rig.test=assembly.rigid;
     return rig;
   }
-  // The circuit remains the project root. Program assignments and trials
-  // are already keyed by its stable design ID, independent of model names.
-  function link(settings,assembly,parts) {
-    const next={...settings};
-    const old=settings?.assembly;
-    if (old?.source!==assembly?.source) {
-      delete next.mobile;
-      delete next.duo;
-    }
-    if (!assembly) {
-      delete next.assembly;
-      delete next.followModel;
-      next.components=!['robot-duo','robot-stride'].includes(old?.source);
-      return next;
-    }
-    compile(assembly,parts);
-    const count=id=>parts.filter(p=>p.definition===id).length;
-    const duo=assembly.source==='robot-duo' && count('electronics_raspberry_pi_pico2')===1 && count('motor_sg90')===6;
-    const stride=assembly.source==='robot-stride' && count('electronics_arduino_nano_v3')===1 && count('motor_sg90')===8;
-    next.assembly=assembly;
-    next.components=!(duo || stride);
-    if (duo && !next.duo) next.duo={cycles:1,scale:.25,leg:DeckRobotSettings.defaults()};
-    if (old?.model!==assembly.model) next.followModel=!!assembly.updated;
-    return next;
+  function attach(assembly,resolved,routing,settings) {
+    const rig=prepare(assembly,resolved.document.instances);
+    rig.bindings=rig.bindings.filter(b=>resolved.active(b.device));
+    settings.assembly=assembly;
+    routing.mechanism=rig;
+    return rig;
   }
-  return {capture,compile,associate,refresh,axes,prepare,properties,link};
+  return {capture,compile,associate,refresh,prepare,attach,support};
 })();
 
-// World-space joint kinematics and rigid body dynamics. Neutral placements
-// are in mm. Jacobians, gravity, moments and accelerations use SI units.
-function DeckKinematics({bodies,bindings,joints},servos,dc,g=9.81) {
-  const rad=Math.PI/180,unit=[[1,0,0],[0,1,0],[0,0,1]],zero=[0,0,0];
-  const add=(a,b,k=1)=>a.map((v,i)=>v+k*b[i]);
-  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-  const rotate=(basis,v)=>basis.reduce((sum,col,i)=>add(sum,col,v[i]),zero);
-  const frame=(index,angle)=>{
-    const a=angle*rad,c=Math.cos(a),s=Math.sin(a);
-    const b=(index+1)%3,d=(index+2)%3;
-    const basis=unit.slice();
-    basis[b]=add(unit[b].map(n=>n*c),unit[d],s);
-    basis[d]=add(unit[d].map(n=>n*c),unit[b],-s);
-    return basis;
-  };
+// Neutral coordinates and pose translations in mm. Generalized rates,
+// accelerations, loads and central inertia tensors use SI units.
+function DeckKinematics(rig,servos,dc,g=9.81) {
+  const {bodies,bindings,joints,test}=rig;
+  const R=DeckRigid();
+  const {zero,unit,add,sub,dot,rotate,cross,scale,arm,point,velocity}=R;
+  const rad=Math.PI/180,n=servos.length,free=test?.support==='free';
   const lookup=new Map(bodies.map(b=>[b.id,b]));
-  const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
-  const scale=(v,s)=>v.map(x=>x*s);
-  const arm=(point,origin)=>scale(add(point,origin,-1),.001);
   const motors=new Map(bindings.map(b=>[b.body,servos.findIndex(p=>p.id===b.device)]));
   const shafts=new Map(bindings.map(b=>[b.body,dc?.shaft(b.device)]));
   const indices=new Map(joints.map((j,i)=>[j.child,i]));
   const sensors=new Map(bindings.map(b=>[b.device,indices.get(b.body)]));
   const nodes=joints.map(j=>{
     const b=lookup.get(j.child);
-    const axes=b.rotation.reduceRight((basis,angle,i)=>frame(i,angle).map(v=>rotate(basis,v)),unit);
-    const local=b.shape?.slice(0,3)||zero;
-    const center=add(b.position,rotate(axes,local));
-    const mass=(b.mass?.grams||0)*.001;
-    const inertia=(b.shape?.slice(3)||[0,0,0,0,0,0]).map(n=>n*mass*1e-6);
-    return {j,b,axes,center,mass,inertia,shaft:shafts.get(j.driver),parent:indices.get(j.parent),motor:motors.get(j.driver)??-1};
+    return {j,b,axes:DeckBodyAxes(b.rotation),shaft:shafts.get(j.driver),
+      parent:indices.get(j.parent),motor:motors.get(j.driver)??-1};
   });
-  const base={basis:unit,offset:zero,rate:zero,alpha:zero,origin:zero,a:zero,path:[]};
-  function acceleration(p,point) {
-    const r=arm(point,p.origin);
-    return add(add(p.a,cross(p.alpha,r)),cross(p.rate,cross(p.rate,r)));
+  // Uncompiled draft poses and standalone shaft tests can also use the
+  // same solver, with one body per link.
+  const links=rig.links?rig.links.map(l=>({id:l.id,index:indices.get(l.members[0]),axes:unit,
+    mass:l.massKg,center:l.centerMm,inertia:l.inertiaKgM2})):nodes.map(({b},index)=>{
+    const {axes,centerMm:center,massKg:mass,localMm2}=DeckBodyFrame(b);
+    return {id:b.id,index,axes,mass,center,inertia:mass?localMm2.map(v=>v*mass*1e-6):null};
+  });
+  const base={basis:unit,offset:zero,rate:zero,alpha:zero,origin:zero,a:zero,velocity:zero,path:[]};
+  const anchor=free?rig.properties.centerMm:zero;
+  const quaternion=[0,0,0,1];
+  let root=base;
+  function floating(basis,origin,speed,rate,a,alpha) {
+    // Translation and spin about a material reference on the base.
+    // These six coordinates share the same matrix as all the joints.
+    const path=Array.from({length:6},(_,k)=>({i:n+k,axis:unit[k%3],origin,rev:k>=3}));
+    return {basis,origin,offset:sub(origin,rotate(basis,anchor)),velocity:speed,rate,a,alpha,path};
   }
-  function solve(q,v,acc) {
+  if (free) root=floating(unit,anchor,zero,zero,zero,zero);
+  const acceleration=(p,x)=>R.acceleration(p.a,p.rate,p.alpha,arm(x,p.origin));
+  function solve(q,v,acc,start=root) {
     const poses=[];
     for (const {j,parent,motor:i,shaft} of nodes) {
-      const p=poses[parent]||base;
+      const p=poses[parent]||start;
       if (j.kind==='fixed' || i<0 && !shaft) {poses.push(p);continue;}
       const k='XYZ'.indexOf(j.axis),rev=j.kind==='revolute';
       const speed=shaft?shaft.w*shaft.sign:v[i];
       const ratio=j.travel/90,value=(shaft?shaft.theta*shaft.sign:q[i])/rad*ratio;
       const axis=scale(p.basis[k],rev?ratio:ratio*.001/rad);
-      let {basis,offset,rate,alpha}=p,origin,a;
+      let {basis,offset,rate,alpha}=p,origin,a,linear;
       if (rev) {
-        origin=add(offset,rotate(basis,j.pivot));
+        origin=point(p,j.pivot);
         a=acceleration(p,origin);
+        linear=velocity(p,origin);
         const spin=scale(axis,speed);
         alpha=add(add(alpha,cross(rate,spin)),axis,acc?.[i]||0);
         rate=add(rate,spin);
-        basis=frame(k,value).map(col=>rotate(p.basis,col));
-        offset=add(origin,rotate(basis,j.pivot),-1);
+        const c=Math.cos(value*rad),s=Math.sin(value*rad);
+        basis=unit.map(col=>rotate(p.basis,R.turn(col,k,c,s)));
+        offset=sub(origin,rotate(basis,j.pivot));
       } else {
         origin=offset=add(offset,basis[k],value);
+        linear=add(velocity(p,origin),axis,speed);
         a=add(add(acceleration(p,origin),cross(rate,axis),2*speed),axis,acc?.[i]||0);
       }
-      poses.push({basis,offset,origin,rate,alpha,a,value,path:shaft?p.path:p.path.concat({i,axis,origin,rev})});
+      poses.push({basis,offset,origin,rate,alpha,a,velocity:linear,value,path:shaft?p.path:p.path.concat({i,axis,origin,rev})});
     }
     return poses;
   }
-  // Apply the local inertia tensor after rotating the body's neutral axes.
-  function tensor(p,node) {
-    const axes=node.axes.map(axis=>rotate(p.basis,axis));
-    const [xx,yy,zz,xy,xz,yz]=node.inertia;
-    return w=>{
-      const [x,y,z]=axes.map(u=>dot(w,u));
-      return rotate(axes,[xx*x+xy*y+xz*z,xy*x+yy*y+yz*z,xz*x+yz*y+zz*z]);
-    };
-  }
-  function load(q,v,M,rhs,gravity) {
-    const poses=solve(q,v);
-    for (let k=0;k<nodes.length;k++) {
-      const p=poses[k],node=nodes[k],mass=node.mass;
+  const axesAt=(p,node)=>node.axes===unit?p.basis:node.axes.map(axis=>rotate(p.basis,axis));
+  const linear=(joint,x)=>joint.rev?cross(joint.axis,arm(x,joint.origin)):joint.axis;
+  const target=test && indices.get(test.target);
+  const application=test && add(nodes[target].b.position,rotate(nodes[target].axes,test.pointMm));
+  let force=zero,couple=zero,appliedAt=zero;
+  function load(q,v,M,rhs,gravity,us=0) {
+    // The IMU retains the previous step's actual acceleration. Only
+    // velocity bias belongs on the right hand side of the next solve.
+    const poses=solve(q,v,null,free?{...root,a:zero,alpha:zero}:root);
+    for (const link of links) {
+      const p=poses[link.index],mass=link.mass;
       if (!mass || !p.path.length) continue;
-      const center=add(p.offset,rotate(p.basis,node.center));
-      const I=tensor(p,node);
-      const torque=add(I(p.alpha),cross(p.rate,I(p.rate)));
-      const bias=acceleration(p,center);
-      const columns=p.path.map(({i,axis,origin,rev})=>{
-        const w=rev?axis:zero;
-        const u=rev?cross(w,arm(center,origin)):axis;
-        return {i,w,u,moment:I(w)};
+      const center=point(p,link.center);
+      const I=R.tensor(axesAt(p,link),link.inertia);
+      const torque=R.torque(I,p.rate,p.alpha),bias=acceleration(p,center);
+      const columns=p.path.map(j=>{
+        const w=j.rev?j.axis:zero;
+        return {i:j.i,w,u:linear(j,center),moment:I(w)};
       });
-      // Jᵀ m J and Jᵀ I J include every moving ancestor. Repeated indices
-      // represent several parts driven by one shaft and sum into one row.
+      // Multiple joints may share a shaft. Retain the cross terms between
+      // their columns, including off-diagonal inertia and nested sliders.
       for (const {i,u,w} of columns) {
         const weight=-g*mass*u[2];
         rhs[i]+=weight-mass*dot(bias,u)-dot(w,torque);
@@ -373,39 +303,144 @@ function DeckKinematics({bodies,bindings,joints},servos,dc,g=9.81) {
         for (const col of columns) M[i][col.i]+=mass*dot(u,col.u)+dot(w,col.moment);
       }
     }
+    if (test) {
+      const p=poses[target],active=us<test.durationMs*1000;
+      appliedAt=point(p,application);
+      force=active?test.forceN:zero;
+      couple=active?scale(test.torqueMNm,.001):zero;
+      for (const j of p.path)
+        rhs[j.i]+=dot(linear(j,appliedAt),force)+(j.rev?dot(j.axis,couple):0);
+    }
+  }
+
+  // Centroidal quantities use the actual moving links. Aggregate angular
+  // momentum is about the moving center of mass, never the assembly origin.
+  function totals(poses,inertia) {
+    let mass=0,sum=zero,momentum=zero,kinetic=0;
+    const bodies=[];
+    for (const link of links) {
+      if (!link.mass) continue;
+      const p=poses[link.index],center=point(p,link.center),v=velocity(p,center);
+      const I=R.tensor(axesAt(p,link),link.inertia),spin=I(p.rate);
+      mass+=link.mass;
+      sum=add(sum,center,link.mass);
+      momentum=add(momentum,v,link.mass);
+      const energy=.5*(link.mass*dot(v,v)+dot(p.rate,spin));
+      kinetic+=energy;
+      bodies.push({id:link.id,center,v,rate:p.rate,mass:link.mass,I,spin,energy});
+    }
+    if (!mass) return null;
+    const center=scale(sum,1/mass),speed=scale(momentum,1/mass);
+    let angular=zero;
+    for (const b of bodies) {
+      const r=arm(b.center,center);
+      angular=add(add(angular,b.spin),cross(r,sub(b.v,speed)),b.mass);
+      if (inertia) for (let j=0;j<3;j++) {
+        const column=add(b.I(unit[j]),cross(r,cross(unit[j],r)),b.mass);
+        for (let i=j;i<3;i++) inertia[i][j]+=column[i];
+      }
+    }
+    return {mass,center,speed,angular,kinetic,bodies};
+  }
+  // Integrate external linear and angular impulse separately. After joint
+  // integration, correct only the six free coordinates for discretization
+  // drift. Internal actuation and stop impulses cannot propel a free robot.
+  const projection=free && DeckMassSystem(3);
+  let centroid=anchor,translation=zero,momentum=zero;
+  function contacts(q,v,system,scene,dt,time,bound) {
+    if (!scene.links.length) return scene.step(dt,time);
+    const poses=solve(q,v);
+    const speeds=free?[...v,...root.velocity,...root.rate]:v;
+    sync(q,v,scene,poses);
+    for (const shape of scene.links) {
+      const pose=poses[indices.get(shape.part)];
+      shape.axis=(at,dir)=>{
+        const row=new Float64Array(speeds.length);
+        for (const j of pose.path) row[j.i]+=dot(linear(j,at),dir);
+        return DeckContactAxis(system,row,speeds,1,free?impulse=>{
+          translation=add(translation,dir,impulse/rig.properties.massKg);
+          momentum=add(momentum,cross(arm(at,centroid),dir),impulse);
+        }:null);
+      };
+    }
+    scene.step(dt,time,null,()=>system.constrain(bound));
+  }
+  function sync(q,v,scene,poses) {
+    if (!scene?.links.length) return;
+    poses??=solve(q,v);
+    for (const shape of scene.links) {
+      const p=poses[indices.get(shape.part)];
+      shape.p=point(p,shape.rest);
+      shape.v=velocity(p,shape.p);
+      shape.spin=p.rate;
+    }
+  }
+  function advance(q,v,delta,dt) {
+    if (!free) return;
+    const a=scale(force,1/rig.properties.massKg);
+    a[2]-=g;
+    momentum=add(momentum,add(couple,cross(arm(appliedAt,centroid),force)),dt);
+    centroid=add(centroid,add(translation,a,.5*dt),dt*1000);
+    translation=add(translation,a,dt);
+    const dv=delta.slice(n,n+3),dw=delta.slice(n+3,n+6);
+    R.integrate(quaternion,add(root.rate,dw,.5),dt,true);
+    const rows=R.rows(quaternion),basis=unit.map(axis=>R.map(rows,axis));
+    const rate=add(root.rate,dw),speed=add(root.velocity,dv);
+    const predicted=floating(basis,centroid,speed,rate,zero,zero);
+    projection.matrix.fill(0);
+    const current=totals(solve(q,v,null,predicted),projection.rows);
+    projection.rhs.set(sub(momentum,current.angular));
+    projection.solve();
+    const omega=add(rate,projection.rhs);
+    const origin=add(centroid,sub(centroid,current.center));
+    const corrected=add(add(speed,sub(translation,current.speed)),cross(projection.rhs,arm(origin,centroid)));
+    if (Math.hypot(...omega)>1000 || Math.hypot(...corrected)>10000)
+      throw Error('Unstable free motion. Reduce the load or check the mass distribution.');
+    root=floating(basis,origin,corrected,omega,scale(sub(corrected,root.velocity),1/dt),scale(sub(omega,root.rate),1/dt));
   }
   const history=[];
   const mounted=bindings.some(b=>lookup.get(b.body)?.helper==='electronics_mpu6050_gy521_compact');
   function remember(us,q,v,acc) {
     if (!mounted) return;
-    history.push({us,q:q.slice(),v:v.slice(),acc:acc.slice()});
-    // The MPU divider can put a sample up to 256 ms in the past.
+    history.push({us,q:q.slice(),v:v.slice(),acc:acc.slice(),root});
     while (history.length>1 && history[1].us<us-256000) history.shift();
   }
   function sample(id,us,rates) {
     const index=sensors.get(id);
     if (index==null) return null;
     const s=history.findLast(sample=>sample.us<=us);
-    const p=s?solve(s.q,s.v,s.acc)[index]:base;
-    const node=nodes[index],axes=node.axes.map(axis=>rotate(p.basis,axis));
-    const force=acceleration(p,add(p.offset,rotate(p.basis,node.b.position)));
-    force[2]+=g;
-    return {gyro:axes.map((axis,i)=>dot(axis,p.rate)/rad+rates[i]),accel:axes.map(axis=>dot(axis,force)/9.81)};
+    const p=s?solve(s.q,s.v,s.acc,s.root)[index]:base;
+    const node=nodes[index],axes=axesAt(p,node);
+    const specific=acceleration(p,point(p,node.b.position));
+    specific[2]+=g;
+    return {gyro:axes.map((axis,i)=>dot(axis,p.rate)/rad+rates[i]),accel:axes.map(axis=>dot(axis,specific)/9.81)};
   }
-  function snapshot(q,v) {
-    return solve(q,v).map((p,i)=>{
+  function snapshot(q,v,poses=solve(q,v)) {
+    return poses.map((p,i)=>{
       const {b,j,motor}=nodes[i];
       return {id:b.id,basis:p.basis,offset:p.offset,value:j.kind==='fixed' || motor<0 && !nodes[i].shaft?0:p.value,
-        rate:scale(p.rate,1/rad),position:add(p.offset,rotate(p.basis,b.position))};
+        rate:scale(p.rate,1/rad),position:point(p,b.position)};
     });
+  }
+  function state(q,v,us) {
+    const poses=solve(q,v),mechanism=snapshot(q,v,poses);
+    if (!rig.spatial) return {mechanism};
+    const body=totals(poses);
+    if (!body) return {mechanism};
+    const {mass,center,speed,angular,kinetic}=body;
+    const active=test && us<test.durationMs*1000;
+    const rigid={center,speed:scale(speed,1000),rate:scale(root.rate,1/rad),angular:scale(angular,1000),
+      kinetic:kinetic*1000,potential:mass*g*center[2],force:active?test.forceN:zero,
+      torque:active?test.torqueMNm:zero,loadPoint:test?point(poses[target],application):null,
+      links:body.bodies.map(b=>({id:b.id,center:b.center,speed:scale(b.v,1000),rate:scale(b.rate,1/rad),kinetic:b.energy*1000}))};
+    return {mechanism,rigid};
   }
   function mount(id,q,v) {
     const index=sensors.get(id);
     if (index==null) return null;
-    const node=nodes[index],p=solve(q,v)[index];
-    const basis=node.axes.map(axis=>rotate(p.basis,axis));
-    return {origin:add(p.offset,rotate(p.basis,node.b.position)),basis,dir:basis[2],
+    const node=nodes[index],p=solve(q,v)[index],basis=axesAt(p,node);
+    return {origin:point(p,node.b.position),basis,dir:basis[2],
       angle:Math.atan2(basis[0][1],basis[0][0])/rad};
   }
-  return {load,remember,sample,snapshot,mount};
+  return {load,advance,contacts,sync,remember,sample,snapshot,state,mount,free};
 }

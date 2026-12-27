@@ -1,0 +1,161 @@
+<div class="wb-heading">
+  <h1>Simulation workbench</h1>
+  <select id="wb-project" aria-label="Personal circuit" disabled><option>Opening workspace…</option></select>
+  <a id="wb-edit" class="btn" href="user_circuits.html">My circuits</a>
+  <a id="wb-assembly" class="btn" href="user_models.html">My models</a>
+  <span id="wb-save" role="status"></span>
+  <button id="wb-keep" class="btn primary" hidden>Save to My Circuits</button>
+</div>
+<noscript>Enable JavaScript to simulate a circuit. Saving requires browser storage.</noscript>
+<p id="wb-error" role="alert" hidden></p>
+<section id="wb-start" hidden>
+  <div class="wb-start-head">
+    <h2 id="wb-welcome">Choose a circuit</h2>
+    <p id="wb-intro"></p>
+    <a class="btn primary" id="wb-create" href="user_circuits.html">Open My Circuits</a>
+  </div>
+  <div id="wb-projects"></div>
+  <div id="wb-examples">
+    <h2>Start with a working example</h2>
+    <p>Each example creates a personal circuit in this browser.</p>
+    <div id="wb-starters"></div>
+  </div>
+</section>
+<div id="bench" hidden>
+  <div class="wb-toolbar">
+    <div id="wb-transport" role="group" aria-label="Simulation controls"></div>
+    <select id="wb-state" aria-label="Circuit state"></select>
+    <div class="wb-toolbar-end">
+      <button class="btn" id="wb-undo" disabled>Undo</button>
+      <button class="btn" id="wb-redo" disabled>Redo</button>
+      <button class="btn" id="wb-layout" aria-expanded="false" aria-controls="wb-options">Layout</button>
+    </div>
+    <div id="wb-options" hidden>
+      <label><input id="wb-navigator" type="checkbox" checked> Project tree</label>
+      <label><input id="wb-properties" type="checkbox" checked> Inspector</label>
+      <label><input id="wb-instruments" type="checkbox" checked> Instruments</label>
+      <button class="btn" id="wb-default">Reset layout</button>
+    </div>
+  </div>
+  <div id="wb-notice"></div>
+  <div class="wb-grid">
+    <aside id="wb-left" class="wb-pane" aria-label="Project tree">
+      <div class="wb-section"><h2>Project</h2><span id="wb-count"></span></div>
+      <input id="wb-find" type="search" placeholder="Find a component" aria-label="Find a component">
+      <div id="wb-tree"></div>
+    </aside>
+    <div id="wb-center">
+      <section id="wb-stage" class="wb-pane" aria-label="Synchronized views">
+        <div class="wb-section">
+          <div class="wb-tabs" role="group" aria-label="Scene layout">
+            <button data-view="board">Breadboard</button>
+            <button data-view="model">3D model</button>
+            <button data-view="split">Split</button>
+          </div>
+          <div id="wb-zoom" class="wb-tabs">
+            <button id="wb-out" aria-label="Zoom out">−</button>
+            <button id="wb-fit">Fit</button>
+            <button id="wb-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div id="wb-views">
+          <div id="wb-model" hidden>
+            <div class="wb-rig">{{MECHANICS}}</div>
+          </div>
+          <div class="board-surface" id="wb-board">
+            <svg id="circuit-board" role="group" aria-label="Circuit board. Drag a wire end to another hole. Choose components and contacts in the project tree and inspector." tabindex="0"></svg>
+          </div>
+        </div>
+        <div id="wb-bar" class="wb-section">
+          <strong id="wb-mode"></strong><span id="wb-focus"></span>
+        </div>
+      </section>
+      <section id="wb-dock" class="wb-pane" aria-label="Instruments and program">
+        <div class="wb-section wb-tabs" role="group" aria-label="Workbench panels">
+          <button data-dock="lab">Lab</button>
+          <button data-dock="electrical">Electrical</button>
+          <button data-dock="world">World</button>
+          <button data-dock="mechanics">Mechanics</button>
+          <button data-dock="measurements">Measurements</button>
+          <button data-dock="signals">Signals</button>
+          <button data-dock="debug">Debug</button>
+          <button data-dock="program">Program</button>
+          <button data-dock="serial">Serial</button>
+          <button data-dock="power">Power</button>
+          <button data-dock="tolerance">Tolerances</button>
+          <button data-dock="opt">Optimize</button>
+          <button data-dock="study">Calibration</button>
+          <button data-dock="twin">Validate DUO</button>
+          <button data-dock="runs">Runs</button>
+        </div>
+        <div class="wb-scroll">
+          {{LABORATORY}}
+          <div id="wb-electrical" hidden></div>
+          <div id="wb-world" hidden></div>
+          <div id="wb-mechanics" hidden></div>
+          {{MEASUREMENTS}}
+          {{TWIN}}
+          <div id="wb-signals" hidden><div id="wb-chart"></div><div id="wb-scope"></div></div>
+          <div id="wb-debug" hidden></div>
+          <div id="wb-program" hidden>
+            <div class="wb-section"><strong id="wb-source-title">Controller program</strong>
+              <button id="wb-write" class="btn" hidden>Edit saved file</button>
+            </div>
+            <div id="wb-experiment" hidden>
+              <div id="wb-code" aria-label="Controller program"></div>
+              <div class="wb-actions">
+                <button class="btn" id="wb-verify">Verify</button>
+                <button class="btn" id="wb-restore">Restore example</button>
+              </div>
+              <span id="wb-result" role="status"></span>
+            </div>
+            <div id="wb-draft" hidden>
+              <textarea id="wb-editor" aria-label="Controller program draft" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+              <div class="wb-actions">
+                <button class="btn primary" id="wb-commit">Verify and save</button>
+                <button class="btn" id="wb-cancel">Cancel</button>
+                <span id="wb-build" role="status"></span>
+              </div>
+            </div>
+            <div id="wb-source"></div>
+          </div>
+          <div id="wb-serial" hidden></div>
+          <div id="wb-power" hidden></div>
+          <div id="wb-tolerance" hidden></div>
+          <div id="wb-opt" hidden></div>
+          <div id="wb-study" hidden></div>
+          <div id="wb-runs" hidden><p>Save the last stopped run or replay a compatible saved run. Saving replaces the previous recording for this circuit.</p></div>
+        </div>
+      </section>
+    </div>
+    <aside id="wb-right" class="inspector" aria-label="Component and simulation settings">
+      <div class="wb-section wb-tabs" role="group" aria-label="Inspector">
+        <button data-side="inspect">Inspector</button>
+        <button data-side="controls">Controls</button>
+      </div>
+      <div class="wb-scroll">
+        <section id="wb-inspector">
+          <h2 id="wb-part"></h2>
+          <p id="wb-kind"></p>
+          <dl id="wb-attributes"></dl>
+          <div id="wb-pin"></div>
+          <div id="wb-values"></div>
+          <button class="btn" id="wb-configure">Simulation controls</button>
+        </section>
+        <div id="wb-controls" hidden>
+{{SIMULATOR}}
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div id="wb-timeline">
+    <b id="wb-status">Idle</b>
+    <output id="wb-clock" for="wb-time">0 ms</output>
+    <button id="wb-prev" aria-label="Previous captured frame" disabled>◀</button>
+    <input id="wb-time" type="range" min="0" max="0" value="0" step="1" disabled aria-label="Review captured simulation frames">
+    <button id="wb-next" aria-label="Next captured frame" disabled>▶</button>
+    <button class="btn" id="wb-latest" disabled>Latest</button>
+    <span id="wb-span">Run or step to capture frames.</span>
+  </div>
+</div>
+<p class="wb-foot">Simulation uses estimated parameters and simplified device models. Check wiring, limits and ratings independently before using real hardware.</p>

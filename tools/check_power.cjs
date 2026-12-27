@@ -3,10 +3,9 @@
 // Independent energy balances and the shipping offline worker, including
 // the same editor clones and source adapters used in Code Studio.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,P,B,src,template,plan,worker,nano,pico}=require('./check_components.cjs');
+const {context,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 load('lib/circuit-designer');
-load('lib/simulation/duo');
 const designer=vm.runInContext('DeckCircuitDesigner',context);
 const esp='electronics_esp32_s3_devkitc_1';
 const near=(v,w,tol=1e-8)=>assert.ok(Number.isFinite(v) && Math.abs(v-w)<tol,v+' ≠ '+w);
@@ -83,13 +82,13 @@ async function pixels() {
   near(feed(p,f,'controller-usb').avg,12.427);
   near(f.power.peak,(panel.ma+12.427)*5);
   near(sum(f.power.history)/110,f.power.avg);
-  const run=await w.send('stop'),snapshot=R.inputs(doc,doc.states[0],p,false);
+  const run=await w.send('stop'),snapshot=E.capture(p);
   const recording={version:1,kind:'simulation',saved:1,snapshot,run};
   R.validate(recording,doc.id);
   assert.deepEqual((await until(await worker(p,null,run),run.now)).power,run.power);
   const source=p.routing.source.replace('level = 0','level = 16');
-  src.checkDuo(source,true);
-  const edit=await worker(p,{custom:true,source,adapter:S.program('pico').adapter});
+  checkPython(source,true);
+  const edit=await worker(p,{custom:true,source,id:'pico'});
   near(feed(p,await until(edit,100),'power').peak,panel.peak);
   const ref={id:'matrix',baseMa:0,fullMa:45,measured:true};
   const power={sources:[{id:'power',capacityMah:.001}],loads:[ref]};
@@ -175,8 +174,8 @@ async function instruments() {
     }[kind];
     if (!change) continue;
     const source=p.routing.source.replace(change[0],change[1]);
-    src.checkDuo(source,true);
-    const w=await worker(p,{custom:true,source,adapter:S.program('pico').adapter});
+    checkPython(source,true);
+    const w=await worker(p,{custom:true,source,id:'pico'});
     const result=loadOf(p,await until(w,200),kind);
     near(result.ma,change[2]);
     if (kind==='range') near(result.mwh*3600000,3.3*(19*33+.006*167));

@@ -349,7 +349,7 @@ window.addEventListener("DOMContentLoaded", () => {
 				return;
 			}
 			const languageHint = extensionToLanguage(fileName);
-			await loadWorkspaceScript("highlight.min.js").catch(() => {});
+			await DeckResources.script("lib/workspace/highlight.min.js").catch(() => {});
 			if (!current()) return;
 			const highlighted = renderHighlighted(contents.slice(0, 100000), languageHint);
 			const languageClass = languageHint ? ` language-${languageHint}` : "";
@@ -681,7 +681,7 @@ window.addEventListener("DOMContentLoaded", () => {
 				if (path.endsWith("/")) {
 					setStatus(`Creating ZIP for ${path}…`);
 					const { name, blob } = await vfs.archive.exportFolder(path);
-					downloadVfsBlob(blob, name);
+					DeckResources.download(name, blob);
 					setStatus(`ZIP ready: ${name}`);
 				} else {
 					await downloadVfsFile(vfs, path);

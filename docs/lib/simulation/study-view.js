@@ -4,6 +4,8 @@ function DeckStudyPanel(el,add,shape,api) {
   const box=el('study'),root=el('study-body'),S=DeckStudy;
   if (!api.change) return {configure(){},draw(){},cancel(){}};
   let plan,model,book,store,design,active,record,job,winner,reading,saving=false;
+  const measurements=api.measurements;
+  let issue='';
   const set=(node,s)=>{if (node.textContent!==s) node.textContent=s;};
   const fmt=v=>Number.isFinite(v)?String(Number(v.toPrecision(5))):'—';
   const id=(node,key)=>{node.id='study-'+key;return node;};
@@ -118,6 +120,7 @@ function DeckStudyPanel(el,add,shape,api) {
   function controls() {
     const busy=!!job || !!reading || saving;
     const locked=busy || active;
+    measurements?.sync({plan,model,book,active,record,busy,issue});
     run.disabled=!!locked || !book || (!record && mode.value!=='fit');
     save.disabled=!!locked || !record || !book;
     reload.disabled=!!locked;
@@ -166,7 +169,7 @@ function DeckStudyPanel(el,add,shape,api) {
     for (const t of book.trials) {
       const row=add(list,'details');
       const linked=S.matches(now,t.snapshot);
-      add(row,'summary','',t.name+' · '+(t.role==='fit'?'Fit':'Check')+(linked?'':' · Different setup'));
+      add(row,'summary','',t.name+(t.capture?' · '+t.label:'')+' · '+(t.role==='fit'?'Fit':'Check')+(linked?'':' · Different setup'));
       add(row,'p','',t.label+' · ±'+fmt(t.tolerance)+' '+t.unit+' · '+t.points.length+' samples · '+t.feed+' '+fmt(t.volts)+' V');
       add(row,'p','',t.notes);
       add(row,'p','',new Date(t.saved).toLocaleString()+' · '+t.run.now+' ms · '+t.run.actions.length+' inputs');
@@ -175,17 +178,19 @@ function DeckStudyPanel(el,add,shape,api) {
       text.readOnly=true;
       text.setAttribute('aria-label',t.name+' readings');
       text.value=t.points.map(p=>p.join(',')).join('\n');
-      const remove=add(row,'button','btn','Remove trial');
+      if (t.capture) add(row,'p','','Physical run · '+t.capture+'. Its channels are stored and removed together.');
+      const remove=add(row,'button','btn',t.capture?'Remove physical run':'Remove trial');
       let confirm=false;
       remove.onclick=async()=>{
         if (!confirm) {confirm=true;set(remove,'Confirm removal');return;}
-        await persist({...book,trials:book.trials.filter(item=>item!==t),report:null,experiment:null},'Trial removed.');
+        await persist(S.remove(book,t),'Removed.');
       };
     }
     controls();
   }
   async function load() {
-    if (!plan || box.hidden || reading || saving) return;
+    if (!plan || (box.hidden && !measurements?.available) || reading || saving || job) return;
+    issue='';
     clear();
     const ticket=reading={};
     controls();
@@ -194,11 +199,12 @@ function DeckStudyPanel(el,add,shape,api) {
       if (ticket!==reading) return;
       store=next;book=data;
       renderTrials();
-    } catch(e) {if (ticket===reading) message(e.message,true);}
+    } catch(e) {if (ticket===reading) {issue=e.message;message(issue,true);}}
     finally {if (ticket===reading) {reading=null;controls();}}
   }
   async function persist(next,note) {
     if (!store || saving) return false;
+    issue='';
     const instance=store;
     saving=true;
     controls();
@@ -210,7 +216,7 @@ function DeckStudyPanel(el,add,shape,api) {
       renderTrials();
       message(note);
       return true;
-    } catch(e) {if (instance===store) message(e.message,true);return false;}
+    } catch(e) {if (instance===store) {issue=e.message;message(issue,true);}return false;}
     finally {saving=false;controls();}
   }
   reload.onclick=load;
@@ -220,12 +226,8 @@ function DeckStudyPanel(el,add,shape,api) {
       const q=model.outputs.get(quantity.value);
       const t={saved:Date.now(),name:name.value.trim(),role:role.value,notes:notes.value.trim(),metric:q.id,
         label:q.label,unit:q.unit,feed:feed.value,volts:parseFloat(volts.value),tolerance:parseFloat(tolerance.value),
-        points:S.points(samples.value,record.now),snapshot:structuredClone(api.inputs()),run:structuredClone(record)};
-      S.trial(t,design);
-      if (book.trials.some(x=>x.metric===t.metric && x.role!==t.role && JSON.stringify(x.points)===JSON.stringify(t.points) &&
-          JSON.stringify(x.run)===JSON.stringify(t.run) && JSON.stringify(x.snapshot)===JSON.stringify(t.snapshot)))
-        throw Error('Use an independent observation for the check trial.');
-      if (await persist({...book,trials:book.trials.concat(t),report:null,experiment:null},'Saved '+t.name+'.')) {
+        points:S.points(samples.value,record.run.now),...record};
+      if (await persist(S.append(book,[t]),'Saved '+t.name+'.')) {
         samples.value=name.value='';
         capture.open=false;
       }
@@ -242,12 +244,17 @@ function DeckStudyPanel(el,add,shape,api) {
     set(help,'');
     if (idValue!==design) {
       design=idValue;
-      book=store=reading=null;
+      book=store=reading=null;issue='';
       name.value=notes.value=samples.value=volts.value=tolerance.value='';
     }
     model=p.routing?.power && !p.problem && !['matrix','chain'].includes(p.mode)?S.model(p):null;
     box.hidden=!model?.fields.size || !model.outputs.size;
-    if (box.hidden) return;
+    if (measurements) measurements.available=!!(model?.outputs.size && model.sources.length);
+    if (box.hidden) {
+      controls();
+      if (measurements?.available && !book) load();
+      return;
+    }
     if (!model.outputs.has(metric.value)) margin.value=target.value='';
     const outputs=[...model.outputs.values()].map(q=>[q.id,q.label+' ('+q.unit+')']);
     for (const pick of [metric,quantity,constrained]) choices(pick,outputs);
@@ -258,11 +265,12 @@ function DeckStudyPanel(el,add,shape,api) {
     if (box.open && !book) load();
   }
   function draw(running,stopped) {
-    if (box.hidden || active===running && record===stopped && help.textContent) return;
+    if (box.hidden && !measurements?.available) return;
+    if (active===running && record===stopped && help.textContent) return;
     active=running;
     record=stopped;
     set(help,active?'Stop to keep the timed inputs for this experiment.':record?
-      'Stopped at '+record.now+' ms · '+record.actions.length+' timed inputs. All candidates use this timeline.':
+      'Stopped at '+record.run.now+' ms · '+record.run.actions.length+' timed inputs. All candidates use this timeline.':
       'Run and stop to add measurements or compare designs. Saved trials can be fitted without another run.');
     controls();
   }
@@ -312,8 +320,7 @@ function DeckStudyPanel(el,add,shape,api) {
     if (fit) {
       note(!checks?'No independent check. Treat the result as provisional.':passed?
         'All '+checks+' independent checks within tolerance.':'Independent check outside tolerance or unavailable.');
-      if (!book.trials.some(t=>t.role==='fit' && S.matches(context.snapshot,t.snapshot) &&
-          JSON.stringify(t.snapshot.options)===JSON.stringify(context.snapshot.options)))
+      if (!book.trials.some(t=>t.role==='fit' && DeckExperiment.matches(t.snapshot,context.snapshot)))
         note('The active settings differ from every fit trial. Verify the estimate in this setup.');
       if (!best.pass) note('At least one fitted sample exceeds its tolerance.');
       if (viable>1) note(viable+' settings meet all fit tolerances. The data do not isolate one setting.');
@@ -395,10 +402,10 @@ function DeckStudyPanel(el,add,shape,api) {
     try {
       const program=await api.program();
       if (job!==current) return;
-      const snapshot=api.inputs();
-      const context={snapshot,run:record};
-      const runner=current.runner=S.runner(plan.mode,program);
-      const data=await S.search(plan,context,book.trials,cfg,runner.evaluate,(n,total)=>{
+      const reference={...plan,program};
+      const context=record||{snapshot:DeckExperiment.capture(reference),run:null};
+      const runner=current.runner=S.runner(reference);
+      const data=await S.search(reference,context,book.trials,cfg,runner.evaluate,(n,total)=>{
         bar.max=total;bar.value=n-1;
         message('Simulating '+n+' / '+total+'…');
       });
@@ -413,7 +420,7 @@ function DeckStudyPanel(el,add,shape,api) {
       book=next;
       archive.hidden=false;
       set(summary,output);
-      if (data.best!==data.base) winner={cfg,params:data.best.params,snapshot};
+      if (data.best!==data.base) winner={cfg,params:data.best.params,snapshot:context.snapshot};
       set(apply,record?'Apply estimate & replay':'Apply estimate');
       message('Finished · '+data.eligible+' eligible settings. Saved locally.');
     } catch(e) {if (job===current) message(e.message,true);}
@@ -426,18 +433,86 @@ function DeckStudyPanel(el,add,shape,api) {
     const pick=winner;
     if (!pick || active || job) return;
     try {
-      await api.program();
-      if (winner!==pick || active || JSON.stringify(api.inputs())!==JSON.stringify(pick.snapshot))
+      const program=await api.program();
+      if (winner!==pick || active || !DeckExperiment.matches(pick.snapshot,DeckExperiment.capture({...plan,program})))
         throw Error('Setup changed. Compare again.');
       const axes=pick.cfg.robust?pick.cfg.axes.slice(0,1):pick.cfg.axes;
       const settings=S.apply(api.settings(),plan,axes,pick.params);
-      const test=DeckSimulation.plan(pick.snapshot.circuit,DeckCircuitCatalog,pick.snapshot.state,false,settings);
-      if (test.problem) throw Error(test.problem);
-      const timeline=record;
+      const test=DeckExperiment.variant(pick.snapshot,program,settings,axes.some(a=>model.fields.get(a.id).control));
+      const replay=record && DeckExperiment.finish(DeckExperiment.capture(test),record.run);
       if (!api.change(settings)) throw Error('Could not update this circuit.');
-      if (timeline) await api.replay(timeline);
+      if (replay) await api.replay(replay);
       message('Applied to this circuit. Undo restores the previous settings.');
     } catch(e) {message(e.message,true);}
   };
+  // One VFS revision and one calibration book across both workbench tabs.
+  measurements?.bind({
+    program:api.program,reload:load,
+    async save(source,trials,expected) {
+      if (!book || book!==expected || active || job || saving || reading) throw Error('Calibration changed. Review the run again.');
+      const next=source?S.append(book,trials,source):S.remove(book,trials[0]);
+      if (!await persist(next,source?'Saved '+source.name+'.':'Physical run removed.'))
+        throw Error(issue || 'Measurement was not saved. Reload the trials.');
+    }
+  });
   return {configure,draw,cancel,refresh(){if (!box.hidden) {layout();renderTrials();}}};
+}
+
+// Both population studies persist only an input recipe and reference, never
+// an executable worker or a patch. A late read cannot cross design IDs.
+function DeckStudyArchive(ui,engine,name,controls,report,message) {
+  let design,store,saved,pending;
+  function draw(busy) {
+    const locked=busy || !!pending;
+    ui('restore').hidden=!saved;
+    ui('restore').disabled=ui('reload').disabled=locked;
+    ui('save').hidden=ui('export').hidden=!report();
+    ui('save').disabled=locked || !store;
+    const label=(saved?'Replace saved ':'Save ')+name;
+    if (ui('save').textContent!==label) ui('save').textContent=label;
+  }
+  async function file(write=false) {
+    if (pending || !design) return;
+    const ticket=pending={},id=design;
+    controls();
+    try {
+      if (write) {
+        const {config,reference}=report();
+        const data={version:1,id,config,record:reference};
+        await store.save(data);
+        if (ticket!==pending) return;
+        saved=data;
+      } else {
+        const current=engine.open(await window.vfsReady,id);
+        const data=await current.read();
+        if (ticket!==pending) return;
+        store=current;saved=data;
+      }
+      const count=saved?.config.axes.length;
+      ui('file').textContent=saved?'Saved locally · '+count+(count===1?' input · ':' inputs · ')+saved.record.run.now+
+        ' ms. Run saved '+name+' restores the setup and timeline.':'No saved '+name+' for this design.';
+    } catch (error) {
+      if (ticket!==pending) return;
+      ui('file').textContent=error.message;
+      store=saved=null;
+    } finally {if (ticket===pending) {pending=null;controls();}}
+  }
+  function configure(id,hidden) {
+    if (design!==id) {
+      design=id;pending=store=saved=null;
+      ui('file').textContent='';
+    }
+    if (!hidden && !store && !pending) file();
+  }
+  ui('reload').onclick=()=>file();
+  ui('save').onclick=()=>file(true);
+  ui('export').onclick=async()=>{
+    try {
+      const {data,config,registry,filename}=report();
+      const rows=engine.exportRows(data,config,registry);
+      if (typeof DeckLab==='undefined') await DeckResources.scripts(['lib/laboratory.js']);
+      DeckResources.download(filename,new Blob([DeckLab.csv(rows)],{type:'text/csv;charset=utf-8'}));
+    } catch (e) {message(e.message,true);}
+  };
+  return {draw,configure,get saved(){return saved;},get id(){return design;}};
 }

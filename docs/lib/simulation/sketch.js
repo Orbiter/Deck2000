@@ -5,6 +5,16 @@
 function DeckCompile(source,mode) {
   const esp=mode==='esp32',wifi=mode==='esp8266' || mode==='esp12e',wide=esp || wifi;
   const tokens=[], instructions=[], functions=new Map(), calls=[], scopes=[new Map()];
+  // Source points refer to real instruction offsets. They never add
+  // instructions, delays or extra API calls to a running sketch.
+  const points=[],symbols=new Map(),controls=[];
+  function mark(t=peek()) {
+    if (points.at(-1)?.pc!==instructions.length)
+      points.push({pc:instructions.length,line:t.line,col:t.col});
+  }
+  function leave() {
+    for (const v of scopes.pop().values()) symbols.get(v).end=instructions.length;
+  }
   const keywords=new Set('void bool byte char int long short unsigned signed uint8_t uint16_t int16_t int32_t uint32_t float double Servo'.split(' '));
   const constants=new Map(Object.entries({LOW:0,HIGH:1,true:1,false:0,INPUT:0,OUTPUT:1,MSBFIRST:1,LSBFIRST:0,PI:Math.PI,DEC:10,HEX:16,OCT:8,BIN:2}));
   if (mode==='nano') constants.set('INPUT_PULLUP',2);
@@ -48,6 +58,7 @@ function DeckCompile(source,mode) {
         ST77XX_BLACK:0,ST77XX_WHITE:65535,ST77XX_RED:63488,ST77XX_GREEN:2016,ST77XX_BLUE:31,
         ST77XX_CYAN:2047,ST77XX_MAGENTA:63519,ST77XX_YELLOW:65504})) constants.set(key,n);
   }
+  if (mode==='nano') builtins.set('analogRead',1);
   if (wifi) {
     constants.set('INPUT_PULLUP',2);
     constants.set('INPUT_PULLDOWN_16',4);
@@ -120,6 +131,8 @@ function DeckCompile(source,mode) {
     if (scope.has(t.value) || constants.has(t.value)) fail(t,'Duplicate name '+t.value);
     const shared=!fn || persistent;
     const v={type,constant,shared,slot:shared?global++:local++,size};
+    symbols.set(v,{name:t.value,owner:fn?.name||'',start:instructions.length,slot:v.slot,
+      type:v.type,shared,depth:scopes.length});
     scope.set(t.value,v);
     return v;
   }
@@ -271,7 +284,7 @@ function DeckCompile(source,mode) {
       if (is('<end>')) fail(peek(),'Expected } at end of block');
       statement();
     }
-    scopes.pop();
+    leave();
   }
   function declaration() {
     const persistent=eat('static'), constant=eat('const'), type=typeName();
@@ -288,7 +301,7 @@ function DeckCompile(source,mode) {
       if (!fn && eat('(')) {
         if (functions.has(t.value)) fail(t,'Duplicate function '+t.value);
         const skip=emit('jump');
-        fn={type,params:[],pc:instructions.length};
+        fn={name:t.value,type,params:[],pc:instructions.length};
         functions.set(t.value,fn);local=0;scopes.push(new Map());
         if (!eat('void')&&!is(')')) do {
           const readOnly=eat('const'),kind=typeName();
@@ -297,7 +310,7 @@ function DeckCompile(source,mode) {
         } while (eat(','));
         take(')');block();
         emit('push',0);emit('return');
-        scopes.pop();fn=null;patch(skip);
+        leave();fn=null;patch(skip);
         return;
       }
       if (type==='void') fail(t,'A variable cannot be void');
@@ -312,7 +325,7 @@ function DeckCompile(source,mode) {
       }
       const v=declare(t,type,constant,persistent,size);
       const skip=persistent?emit('once',[v,0]):null;
-      const init=eat('=');
+      const init=eat('='),start=instructions.length;
       if (constant&&!init) fail(t,'Missing constant initializer');
       if (size && init) take('{');
       let count=0;
@@ -325,19 +338,79 @@ function DeckCompile(source,mode) {
         if (!wide && !['stride','nano'].includes(mode) || init) fail(t,'Declare a Servo object without an initializer on a supported circuit.');
         v.first=servo;servo+=size||1;
       }
+      if (constant && !size && instructions.length===start+1 && instructions[start][0]==='push' &&
+          Number.isInteger(instructions[start][1])) v.literal=instructions[start][1];
       emit('init',[v,count],t);
+      symbols.get(v).start=instructions.length;
       if (persistent) instructions[skip][1][1]=instructions.length;
     } while (eat(','));
     take(';');
   }
   const declared=()=>keywords.has(peek().value)||is('const')||is('static');
+  function body() {
+    if (is('{')) return block();
+    scopes.push(new Map());
+    statement();
+    leave();
+  }
+  function loopBody() {
+    const control={breaks:[],continues:[]};
+    controls.push(control);
+    body();
+    controls.pop();
+    return control;
+  }
+  function closeLoop(control,next,exit) {
+    for (const jump of control.continues) instructions[jump][1]=next;
+    for (const jump of control.breaks) patch(jump);
+    if (exit!=null) patch(exit);
+  }
+  function selection() {
+    take('(');expr();take(')');take('{');
+    const choices={cases:[],fallback:null},control={breaks:[]};
+    emit('choose',choices);
+    controls.push(control);
+    while (!eat('}')) {
+      if (eat('case')) {
+        const sign=eat('-')?-1:1,t=peek();
+        let literal;
+        if (constants.has(t.value) || /^(?:[0-9]|')/.test(t.value)) {
+          primary();
+          literal=instructions.pop()[1];
+        } else literal=variable(name()).literal;
+        const value=sign*literal;
+        if (!Number.isInteger(value)) fail(t,'Expected an integer case label.');
+        if (choices.cases.some(c=>c[0]===value)) fail(t,'Duplicate case label.');
+        choices.cases.push([value,instructions.length]);
+        take(':');
+      } else if (eat('default')) {
+        if (choices.fallback!=null) fail(peek(),'Duplicate default label.');
+        choices.fallback=instructions.length;
+        take(':');
+      } else {
+        if (!choices.cases.length && choices.fallback==null) fail(peek(),'Expected case or default.');
+        if (declared()) fail(peek(),'Put declarations inside a braced case block.');
+        statement();
+      }
+    }
+    controls.pop();
+    choices.fallback??=instructions.length;
+    for (const jump of control.breaks) patch(jump);
+  }
   function statement() {
     if (eat(';')) return;
     if (is('{')) return block();
+    const token=peek();
+    if (!is('do')) mark();
     if (declared()) return declaration();
-    if (eat('if')) {
-      take('(');expr();take(')');const other=emit('no');statement();
-      if (eat('else')) {const end=emit('jump');patch(other);statement();patch(end);}
+    if (eat('break') || eat('continue')) {
+      const jumps=token.value==='break'?controls.at(-1)?.breaks:controls.findLast(c=>c.continues)?.continues;
+      if (!jumps) fail(token,token.value+' has no enclosing '+(token.value==='break'?'loop or switch.':'loop.'));
+      jumps.push(emit('jump',null,token));take(';');
+    } else if (eat('switch')) selection();
+    else if (eat('if')) {
+      take('(');expr();take(')');const other=emit('no');body();
+      if (eat('else')) {const end=emit('jump');patch(other);body();patch(end);}
       else patch(other);
     } else if (eat('for')) {
       scopes.push(new Map());take('(');
@@ -346,21 +419,28 @@ function DeckCompile(source,mode) {
         take(':');const v=byteArray(name());take(')');
         const index={type:'int',slot:local++};
         emit('init',[index,0]);
-        const test=instructions.length;
+        const test=instructions.length;mark(token);
         emit('get',index);emit('push',v.size);emit('binary','<');
         const exit=emit('no');
         emit('inc',[index,1,false]);emit('get',v);emit('init',[item,1]);
-        statement();emit('jump',test);patch(exit);scopes.pop();return;
+        symbols.get(item).start=instructions.length;
+        const loop=loopBody();emit('jump',test);closeLoop(loop,test,exit);leave();return;
       }
       statement();
-      const test=instructions.length;
+      const test=instructions.length;mark(token);
       if (is(';')) emit('push',1); else expr();
       take(';');const exit=emit('no'), body=emit('jump'), update=instructions.length;
       if (!is(')')) {expr();emit('pop');}
-      take(')');emit('jump',test);patch(body);statement();emit('jump',update);patch(exit);scopes.pop();
+      take(')');emit('jump',test);patch(body);
+      const loop=loopBody();emit('jump',update);closeLoop(loop,update,exit);leave();
+    } else if (eat('do')) {
+      const start=instructions.length,loop=loopBody(),test=instructions.length;
+      mark(take('while'));take('(');expr();take(')');take(';');
+      emit('yes',start);closeLoop(loop,test);
     } else if (eat('while')) {
       const test=instructions.length;
-      take('(');expr();take(')');const exit=emit('no');statement();emit('jump',test);patch(exit);
+      take('(');expr();take(')');const exit=emit('no');
+      const loop=loopBody();emit('jump',test);closeLoop(loop,test,exit);
     } else if (eat('return')) {
       if ((fn.type==='void')!==is(';')) fail(peek(),fn.type==='void'?'Unexpected return value':'Missing return value');
       if (is(';')) emit('push',0);else expr();
@@ -380,14 +460,15 @@ function DeckCompile(source,mode) {
   emit('call','setup');emit('pop');
   const loop=instructions.length;
   emit('beginLoop');emit('call','loop');emit('pop');emit('idle');emit('jump',loop);
-  return {runtime:'deck-ino',intBits:wide?32:16,esp8266:wifi,instructions,functions:Object.fromEntries(functions)};
+  return {runtime:'deck-ino',intBits:wide?32:16,esp8266:wifi,instructions,functions:Object.fromEntries(functions),points,symbols:[...symbols.values()]};
 }
 
 // A delay suspends the complete stack, including calls inside setup().
 // Every entry has a bounded instruction budget independent of wall time.
-function DeckSketch(image,api) {
+function DeckSketch(image,api,debug) {
   const {instructions,functions}=image, stack=[], frames=[], globals=[], servos=[];
   let pc=0,locals=[], wait=false, previous=-1, line=1, shift;
+  debug?.bind(image,()=>({frames,globals,locals}));
   function cast(n,type) {
     if (type==='cstring') {
       if (typeof n!=='string') throw Error('Expected a string literal.');
@@ -545,6 +626,7 @@ function DeckSketch(image,api) {
         if (++shift.index===16) shift=null;
         return .5;
       }
+      if (debug?.before(pc,frames.length)) return 0;
       const [op,arg,row]=instructions[pc++];
       line=row;
       const store=arg?.shared?globals:locals;
@@ -591,18 +673,24 @@ function DeckSketch(image,api) {
           if (!Number.isFinite(value)) throw Error('Invalid arithmetic or division by zero');
           stack.push(value);break;
         }
+        case 'choose': {
+          const key=stack.pop();
+          pc=arg.cases.find(([v])=>v===key)?.[1]??arg.fallback;
+          break;
+        }
         case 'jump':pc=arg;break;
         case 'yes':if (stack.pop()) pc=arg;break;
         case 'no':if (!stack.pop()) pc=arg;break;
         case 'call': {
           if (frames.length>=48) throw Error('Call stack limit reached');
           const f=functions[arg];
-          frames.push({pc,locals,type:f.type});
+          frames.push({pc,locals,type:f.type,name:arg,caller:debug?.point});
           pc=f.pc;locals=stack.splice(stack.length-f.params.length).map((v,i)=>cast(v,f.params[i].type));break;
         }
         case 'return': {
           const frame=frames.pop();
           pc=frame.pc;locals=frame.locals;
+          debug?.restore(frame.caller);
           if (frame.type!=='void') stack.push(cast(stack.pop(),frame.type));
           break;
         }
@@ -646,11 +734,12 @@ function DeckSketchCPU(image,read,transmit,write) {
     },
     serialBegin(){},serialAvailable:()=>0,serialRead:()=>-1,
     serialByte:value=>transmit(cycles(),value)
-  });
-  return {advance(end) {
+  },image.debugSession);
+  return {get us(){return us;},advance(end) {
     for (let n=0;cycles()<=end;n++) {
       if (n>100000) throw Error('Sketch exceeded its timing budget.');
       us+=resume(us);
+      if (image.debugSession?.paused) return;
     }
   }};
 }

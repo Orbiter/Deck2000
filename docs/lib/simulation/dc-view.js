@@ -29,7 +29,7 @@ function DeckDCMap(parent,shape,spec) {
 function DeckDCPanel(el,add,shape,change,send) {
   const box=el('dc'),get=k=>el('dc-'+k),fields=new Map(),outputs=new Map();
   const {geometry,fields:motorFields}=DeckDCSettings;
-  let dc,settings,cards,selected,map,sample,running,replay;
+  let dc,channels,settings,cards,selected,map,sample,running,replay;
   const set=(node,s)=>{if (node.textContent!==s) node.textContent=s;};
   const text=(k,s)=>set(get(k),s);
   const event=dc=>send('trigger',{dc});
@@ -85,7 +85,7 @@ function DeckDCPanel(el,add,shape,change,send) {
   get('apply').onclick=()=>save(false);
   get('reset').onclick=()=>save(true);
   function configure(plan,options) {
-    dc=plan.routing?.dc;settings=options;
+    dc=plan.routing?.dc;channels=plan.channels;settings=options;
     box.hidden=!dc;
     el('clear-dc').hidden=!(change && plan.problem && (settings?.drivetrain || settings?.tuning));
     if (!dc) return;
@@ -154,8 +154,8 @@ function DeckDCPanel(el,add,shape,change,send) {
     });
     const body=d?.body||{x:0,y:0,distance:0,speed:0,yaw:0};
     if (dc.rover) {
-      text('travel',body.distance.toFixed(1)+' mm');
-      text('speed',(body.speed*1000).toFixed(0)+' mm/s · '+(body.yaw*180/Math.PI%360).toFixed(1)+'°');
+      text('travel',(channels.read('distance',frame)??0).toFixed(1)+' mm');
+      text('speed',(channels.read('speed',frame)??0).toFixed(0)+' mm/s · '+((channels.read('heading',frame)??0)%360).toFixed(1)+'°');
       text('xy',body.x.toFixed(1)+' / '+body.y.toFixed(1)+' mm');
       if (map) {
         const points=d?.trail||[[0,0]];
@@ -164,14 +164,16 @@ function DeckDCPanel(el,add,shape,change,send) {
         map(d,scale,150-scale*(Math.min(...x)+Math.max(...x))/2,75-scale*(Math.min(...y)+Math.max(...y))/2);
       }
     }
-    const i=dc.channels.findIndex(c=>c.key===selected),c=dc.channels[i],m=d?.motors[i],cfg=dc.cfg.motors[i];
+    const i=dc.channels.findIndex(c=>c.key===selected),c=dc.channels[i],cfg=dc.cfg.motors[i];
     const voltage=frame?.voltage[c.supplyNet]??c.v;
     text('selected',c.label+' · '+Number(voltage.toFixed(3))+' V');
     text('rpm-key','±'+cfg.rpm+' rpm');text('ma-key',cfg.stall+' mA');
     for (const [k,out] of outputs) {
-      out.row.hidden=k==='count' && !c.encoder.length || k==='mm' && c.def!=='motor_n20_m4_55' ||
-        k==='slip' && (!dc.rover || cfg.side==='bench');
-      set(out.value,((m?.[k]||0)*(k==='effort'?100:1)).toFixed(out.precision)+out.units);
+      const id=c.key+'/'+k;
+      out.row.hidden=!channels.outputs.has(id) || k==='slip' && (!dc.rover || cfg.side==='bench');
+      if (out.row.hidden) continue;
+      const value=channels.read(id,frame);
+      set(out.value,value==null?'—':value.toFixed(out.precision)+out.units);
     }
     const scope=d?.scope||[];
     for (const [j,key] of ['rpm','ma'].entries()) {

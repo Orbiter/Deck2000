@@ -3,7 +3,7 @@
 // Each design is a self-contained VFS document. Names can change without
 // moving files, invalidating a bookmark or overwriting another user's copy.
 const DeckDesignStore = (() => {
-  const validId = /^design-[a-f0-9]{32}$/;
+  const files=typeof module==='undefined'?DeckFiles:require('./workspace/files.js');
   function title(value) {
     if (typeof value !== 'string' || !value.trim() || value.trim().length > 120 || /[\u0000-\u001f]/.test(value))
       throw Error('Enter a name between 1 and 120 characters.');
@@ -23,8 +23,7 @@ const DeckDesignStore = (() => {
     if (!['models','circuits'].includes(kind)) throw Error('Unknown gallery');
     const folder = '/user_'+kind+'/';
     function path(id) {
-      if (!validId.test(id)) throw Error('Invalid design ID');
-      return folder+id+'.json';
+      return folder+files.designId(id)+'.json';
     }
     function check(doc,id) {
       if (doc?.version!==1 || doc.id!==id || doc.kind!==kind || !Number.isFinite(doc.updated) ||
@@ -34,25 +33,30 @@ const DeckDesignStore = (() => {
       validate(doc);
     }
     async function read(id) {
-      const file = await vfs.fileSystem.readFile(path(id));
-      const data = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(file.bytes));
-      check(data,id);
-      return {data,file};
+      return files.read(vfs,path(id),data=>check(data,id));
     }
     async function write(data, file) {
       const doc = {...data,updated:Date.now()};
       if (doc.model) doc.model = {...doc.model,name:doc.name};
-      check(doc,doc.id);
-      const text = JSON.stringify(doc,null,2)+'\n';
-      const mtime = await vfs.fileSystem.write(path(doc.id),text,{
-        ...(file ? {expectedFile:file} : {exclusive:true}), returnMtime:true
-      });
-      return {data:doc,file:{bytes:new TextEncoder().encode(text),mtime,fileId:file?.fileId}};
+      return files.write(vfs,path(doc.id),doc,file,next=>check(next,doc.id));
     }
     async function create(name, template) {
-      const data = copy(kind,name,template);
-      await vfs.mkdir(folder);
-      return write(data);
+      return write(copy(kind,name,template));
+    }
+    // The circuit, initial program and its assignment become visible together.
+    // The VFS rolls back the new tree if the related design already exists.
+    async function createWithSimulation(name,template,initialFiles) {
+      if (kind!=='circuits') throw Error('A simulation requires a circuit.');
+      const data={...copy(kind,name,template),updated:Date.now()};
+      check(data,data.id);
+      const parent=files.simulationRoot;
+      const entries=initialFiles(parent+data.id+'/');
+      await vfs.fileSystem.addFolderTree(data.id,entries,{parent,exclusive:true,
+        updates:[{path:path(data.id),update(previous) {
+          if (previous!==undefined) throw Error('This circuit ID is already in use.');
+          return JSON.stringify(data,null,2)+'\n';
+        }}]});
+      return data.id;
     }
     async function list() {
       const filenames = (await vfs.ls(folder)).filter(f=>f.endsWith('.json') && !f.includes('/'));
@@ -84,7 +88,7 @@ const DeckDesignStore = (() => {
             return true;
           } catch (error) {
             failure = error;
-            onStatus('Unsaved · '+(error.code==='ESTALE' ? 'File changed elsewhere. Save a copy.' : error.message),true);
+            onStatus('Unsaved · '+(files.conflict(error) ? 'File changed elsewhere. Save a copy.' : error.message),true);
             return false;
           } finally { writing = null; }
         })();
@@ -102,7 +106,11 @@ const DeckDesignStore = (() => {
         copy:name=>create(name,latest)
       };
     }
-    return {read,list,create,session,
+    return {read,list,create,createWithSimulation,session,
+      update(entry,data) {
+        if (entry.data.id!==data.id) throw Error('Cannot replace a different design.');
+        return write(data,entry.file);
+      },
       rename:(entry,name)=>write({...entry.data,name:title(name)},entry.file),
       remove:entry=>vfs.fileSystem.rm(path(entry.data.id),{expectedFile:entry.file,fileOnly:true})};
   }

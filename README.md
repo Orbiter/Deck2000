@@ -35,11 +35,27 @@ Click the title to read the overview. Each destination has a separate file.
 | Wiring guide | `wiring/arduino-nano-v3-to-hc-sr04-ultrasonic-sensor.html` |
 | Assembly editor | `models/cyberpi-editor.html` |
 
+### Navigation in the viewer and editor
+
+The main menu stays above the model, including while editing. On a
+narrow screen, open **Menu** to change sections. The next row shows the
+object name and available views. For example, switch between **Overview**,
+**3D Model** and **Edit Model**. Use **← Models** or **← My Models** to
+return to the gallery. Within a tab the site can restore the filters and
+the position of the selected card. Direct links work without a prior visit.
+
+**Fullscreen** gives the model more space. **Exit fullscreen** or **Esc**
+restores both rows without reopening the model. If the component picker or
+help is open, close it first. Personal designs finish saving before leaving
+through the menu. If saving fails, stay in the editor and use **Save a copy**.
+
 ### My Designs
 
 The **My Designs** menu opens two personal galleries. Both start empty.
-Search by name or component, sort by name or last edit, and use the final
-tile to create a design. Each copy gets a new file, even if you keep its name.
+Press `/` to search by name or component. Sort by name or last edit, and use
+the final tile to create a design. The simulation examples below the search
+row in **My circuits** are independent of your saved designs. Each copy gets
+a new file, even if you keep its name.
 
 - **Models** (`user_models.html`) opens the existing 3D assembly editor.
   Start with a part, a construction item or an electronic component, or
@@ -60,6 +76,10 @@ tile to create a design. Each copy gets a new file, even if you keep its name.
   enter its first socket in **Parts**. **Show clips** reveals the two banks of
   vertical five-hole strips. Select two contacts on the drawing or by name in
   **Connections**. Selecting a mounted pin uses a free socket on its clip.
+  Drag either breadboard end of a wire to a free hole in **My Circuits**,
+  the simulation workbench or Code Studio. Press **Esc** to cancel. A move
+  resets the run and leaves the controller program unchanged. If you change
+  GPIOs, update the pin number in your sketch too.
   Jumpers stay put when you move or lift a component. External equipment
   connects by leads or cables. Select a wire to change its color, remove it
   or route it through a spare clip. **Checks** lists nets and warnings.
@@ -76,13 +96,289 @@ to preserve your version. Back up these folders before clearing browser data.
 The JSON download buttons export the model or circuit definition. To retain
 the canvas layout and original template information, back up the workspace files.
 
-The gallery and circuit editor templates live in `tools/workspace/`.
-Regenerate both pages with `python3 tools/generate_pages.py`. Keep personal
+The gallery, circuit editor and workbench templates live in `tools/workspace/`.
+Regenerate the pages with `python3 tools/generate_pages.py`. Keep personal
 files out of the public catalogs and sitemap. Run `node tools/check_designs.cjs`
 for catalog, clone and connectivity checks. Add `--browser` with Chrome
 and `playwright-core` installed to exercise offline editing and storage in
 an isolated profile. See [Circuit editing](CIRCUITS.md#personal-circuit-editing)
 for the document format.
+
+### Simulate a wiring guide
+
+Open [Wiring](docs/wiring.html), choose a programmable pairing such as
+[Nano V3 with HC-SR04](docs/wiring/arduino-nano-v3-to-hc-sr04-ultrasonic-sensor.html)
+and select **Simulate & Program**. Shared guides have a **Circuit** selector.
+Connection-only tests have no program to run.
+
+- The temporary workbench opens the selected breadboard and an editable
+  **Guide sketch** when the published Arduino example is supported. Otherwise
+  **Simulation example** uses the simulated controller API and the circuit's
+  pin assignments. Raspberry Pi computers use a virtual MicroPython board.
+- **Run** builds the current text. Use **Controls** to change inputs,
+  **Serial** to inspect output and **Signals** or **Lab** to take readings.
+  Press **Ctrl+Enter** (**⌘+Enter** on Mac) in the editor to run or pause.
+  Editing stops the run. **Verify** checks the draft without running it.
+  **Reset** resets the simulation clock. **Restore example** restores the code.
+- **Save to My Circuits** (**Ctrl+S** or **⌘+S**) creates a personal circuit with its settings and
+  assigned source file in browser storage, then opens the saved workbench.
+  Closing or reloading a temporary experiment discards the draft. The guide
+  stays unchanged. Simulation cannot validate a physical build.
+
+Run `node tools/check_workbench.cjs --full` to start each programmable
+guide state with the selected example. Use `--browser` to exercise the
+offline editor, serial output and save flow in Chrome.
+
+### Try the simulation workbench
+
+Open the [Simulation workbench](docs/simulation.html) from either **My Designs**
+gallery. Use **Workbench** on a saved circuit or in its editor to start with
+that design. On a personal model, **Workbench** finds circuits linked to the
+model and offers to create one if needed. A project runs only when you start it.
+
+1. Choose **Pan and tilt** to create a personal copy. Use **Split** to see
+   the mechanical model and the wiring together. Drag to rotate the model
+   or pan the board. Zoom with the wheel and use **Fit** to recenter the board.
+   Open **Mechanics** to inspect rigid links or [test motion under an
+   external load](#test-rigid-body-motion).
+2. Select **pan** in the project tree, on the board or in the 3D view.
+   Look for the bound servo, its mass and its PWM probe. Select an inspector
+   reading to plot it in **Signals**. Use **Controls** for the test setup.
+3. **Run**, then **Pause**. Move the timeline back and forth to review up to
+   200 recent frames. **Latest** returns to the live instant. **Step** advances
+   the paused run. **Stop** finishes it. Use **Replay** to repeat the inputs
+   or **Runs → Save run** to keep a recording across visits.
+4. Under **Program**, copy the example to the workspace or select a compatible
+   saved file. Stop the worker, choose **Edit saved file**, make a change and
+   use **Verify and save**. The next run uses the saved source. A failed
+   verification leaves the draft open and the file intact. Cancel discards
+   the draft. Saving a shared source affects all circuits assigned to it.
+5. Try [**Rover push** or **Rolling obstacle**](#try-a-collision) to see
+   motion change the load or sensor readings while the program runs.
+   Try **Motion detector** for serial messages or **DUO biped** for the
+   complete robot. Available instruments depend on the circuit. **Layout**
+   remembers which panes to show in this browser.
+
+The workbench shares the [experiment and simulation limits](CIRCUITS.md#simulation-experiments)
+of the editor. Use **Edit circuit** to change wiring. Workbench undo and redo
+cover simulation settings and optimized part values for this visit. They do not undo source
+file edits or changes made in other editors.
+
+### Validate the DUO digital twin
+
+1. Choose **DUO biped → Validate DUO → Run comparison** in the
+   [Simulation workbench](docs/simulation.html). The bundled Pico 2
+   program runs at 25% and 50% gait scale. See the roll plot, foot slip,
+   energy and response time. The checks repeat the first gait and remove
+   the push in a separate control run. Your settings stay unchanged.
+2. **Simulated traces** exports the predictions. **Export report** saves
+   the experiment, results and any local evidence. The
+   [reference report](concepts/circuits/duo-validation.md) describes the
+   measurements still needed. The default verdict is inconclusive.
+3. For an instrumented robot, use **Register the physical test** to freeze
+   the setup, limits, uncertainty and smallest useful roll reduction before
+   examining held-out runs. Use **Blank CSV** for synchronized recordings.
+   Import at least two fresh runs per gait under **Compare independent
+   trials**. Supply the actual instrument and conditions for each.
+4. **Run comparison** again to check the saved evidence after reopening.
+   Use a new circuit copy for another protocol. The
+   [validation rules](CIRCUITS.md#duo-validation) limit the result to
+   the conditions and signals actually checked.
+
+### Try a tolerance study
+
+1. Open the [Simulation workbench](docs/simulation.html) and choose **Voltage
+   divider**. Click **Step**, then **Stop**. Open **Tolerances**. In the
+   circuit editor the same tool is called **Manufacturing tolerances**.
+2. Keep the two 1 kΩ resistors independent. The suggested 950–1050 Ω ranges
+   assume ±5%. Choose **All corners**, use the A5 voltage at the end of
+   the run and set the limits to 2.4 and 2.6 V. Click **Run study**.
+3. The nominal output is 2.5 V. Two corners give 2.5 V and the two mismatched
+   pairs give 2.375 and 2.625 V. Click a build to see its input values and
+   trace. Try an illustrative **Output error ±** of 0.03 V. The two
+   mismatched results are now inconclusive because their error intervals
+   overlap the limits.
+4. Assign both inputs to **Batch A** and run again. Both resistances now
+   move by the same fraction, so the ratio stays fixed at 2.5 V. This is
+   an ideal tracking assumption. Parts from a real batch can still differ.
+5. For a robot, try **Rover push**, run it and stop. Add a body mass or
+   motor speed, choose forward travel and use **Stratified sampling**.
+   Repeat with the same seed. **Save study** keeps the setup and timeline
+   in this browser. **Export CSV** includes every build and its readings.
+
+In My Circuits, enter the marked **Tolerance (%)** on a resistor or
+capacitor to supply a starting range. A measured part weight alone gives
+no evidence about variation between parts. Use measurements across
+specimens or published limits to replace assumed ranges. See
+[how to interpret the results](CIRCUITS.md#uncertainty-and-manufacturing-tolerances).
+
+### Optimize an engineering design
+
+Open the [workbench](docs/simulation.html) and choose **Voltage divider**.
+Press **Step**, then **Stop** and open **Optimize**. My Circuits also
+offers **Engineering optimization** under **Simulate** when the circuit
+has a supported design variable.
+
+1. Keep the first resistor as the variable. Use **Low** 500 Ω, **High**
+   1500 Ω and **Step** 100 Ω. Choose the end voltage at breadboard A5,
+   **Match target** and 2 V. Leave the budget at 16.
+2. Click **Optimize**. The search tests all 11 combinations, including
+   the current design. Changing the first resistor from 1 kΩ to 1.5 kΩ
+   gives 2 V at A5. The other resistor stays at 1 kΩ.
+3. In **Tolerances**, choose **All corners** and keep both resistors
+   independent at their illustrative ±5% bounds. Return to **Optimize**,
+   click **Copy tolerance inputs** and optimize again. Each design now
+   gets five replays. The 1.5 kΩ choice spans about 1.881–2.121 V.
+   Add a constraint on the same voltage of 1.9–2.1 V and search again.
+   None of the 11 designs meets those limits in every build.
+4. Remove the constraint and try **Add second goal**. Minimize branch
+   current alongside voltage error. Set the scale of each goal to the
+   change worth one score point, in that channel’s units. Inspect the
+   tradeoffs in the chart or select a design in the table.
+5. **Save search** keeps the recipe and reference run in this browser.
+   **Export CSV** includes the results. **Verify, apply & replay** reruns
+   the selected design before changing your personal circuit and replaying
+   the nominal case. **Undo** restores the previous settings and part values.
+
+For a robot, try **Rover push** with a stopped run long enough for motion.
+Choose forward PWM, minimize energy and require a minimum forward
+displacement. For **DUO biped**, minimize peak roll while requiring
+progress. Without a travel requirement, a stationary robot may score
+well. Check the motion over a full gait and compare with independent
+measurements before making hardware decisions.
+
+See [search methods and limitations](CIRCUITS.md#automated-engineering-optimization).
+
+### Try transient circuits
+
+Open the [Simulation workbench](docs/simulation.html) and choose a starter.
+Each creates an editable circuit in My Designs. Press **Step** for 10 ms
+of virtual time. The **Electrical** panel plots voltage above current for
+the first capacitor or winding. Read all branches in the table or open
+**Signals** to plot an individual channel. The timeline lets you review
+earlier frames without changing the state of the circuit.
+
+- **RC charging** connects a 1 kΩ resistor and 100 µF capacitor to the
+  virtual 5 V lead. After ten steps, expect about 3.16 V across the
+  capacitor and 1.84 mA through the resistor. In **Controls**, select
+  **Low** to discharge it. Watch current reverse. **Release** instead
+  leaves the capacitor charged in this idealized circuit.
+- **RLC ringing** models a 1 H winding with 30 Ω resistance. Step three
+  times to see about 8 V across the capacitor, above the 5 V input.
+  Reset, increase **Test lead** resistance to 170 Ω and apply the model.
+  Compare the damped response with the original trace.
+- **Nano RC filter** uses the simulated Arduino Nano. Its sketch drives
+  D9 and prints the A0 reading after 100 ms. Expect about 646 counts.
+  Try the following sketch with the same circuit to smooth a PWM signal.
+  After 500 ms A0 should be close to half scale.
+
+```cpp
+void setup() {
+  Serial.begin(115200);
+  analogWrite(9, 128);
+}
+
+void loop() {
+  delay(100);
+  Serial.println(analogRead(A0));
+}
+```
+
+For your own design, place a capacitor and resistor in **My Designs →
+Circuits**. Set capacitance in farads and resistance in ohms under **Parts**.
+The [transient solver](CIRCUITS.md#electrical-transients) starts automatically
+for independent capacitors. To model a winding, enter series inductance
+in mH on a resistor under **Electrical**. The example values are simulation
+inputs. Real component ratings, current limits and protection need separate
+verification.
+
+### Try the virtual laboratory
+
+1. Open the [Simulation workbench](docs/simulation.html) and choose
+   **Voltage divider**. Click **Step**. In **Lab → Multimeter**, probe A
+   reads **2.5 V** at `breadboard/A5`, halfway between the two 1 kΩ resistors.
+   **Current · modeled branch** shows **2.5 mA** through the test lead.
+2. Select **Resistance · A to B**. A5 to A6 reads **1000 Ω** on an isolated
+   copy. Click probe **A**, then click A1 on the board or choose
+   `breadboard/A1` from the contact list. A1 to A6 reads **2000 Ω**.
+   **Continuity** identifies contacts on the same electrical net. Try E6
+   and E9, the two ends of the jumper.
+3. Return A to A5 and B to A6. Press **Stop**, choose **Signal generator**
+   and click **Run burst**. The default ten pulses take 200 ms. **PWM and
+   timing** shows **50 Hz**, **5000 µs** high and **25%** duty. Probe A
+   follows the drive at A1 and B follows the divider at A5. The drive
+   releases at the end. Use **Runs → Save run** to repeat the experiment.
+4. Choose **Oscilloscope** and **Expand**. Compare the 5 V and 2.5 V peaks.
+   Try **5 ms** per division, a **Rising** trigger and **Time cursors**.
+   Switch to **Logic analyzer** and raise the threshold above 2.5 V to see
+   the midpoint stop crossing it. **Restore** brings the board back.
+5. To measure other circuits, assign probes with the contact list, the
+   board or **Use inspector probe**. Try **Bus monitor** on DUO to see
+   I²C transfers. Use **Data logger** to compare up to eight numerical
+   channels through the selected time. **CSV** exports the current
+   instrument's readings.
+
+The [instrument limits](CIRCUITS.md#virtual-laboratory-instruments) explain
+which measurements use transitions, sampled values or device transactions.
+All readings describe the simulation. They cannot establish that a physical
+circuit is safe.
+
+### Compare physical measurements with the simulation
+
+Open the [Simulation workbench](docs/simulation.html) and choose **Voltage
+divider**. Click **Step**, then **Stop**. In **Measurements**, click
+**Expand → Try a sample → Compare with simulation**. The synthetic example
+uses the midpoint at A5. The three readings of 2.48, 2.52 and 2.47 V are
+within 0.05 V of the simulated 2.5 V. Expand **Values and signed errors**
+to inspect each time or download **Comparison CSV**. This example is for
+preview only. **Clear form** removes it.
+
+For your own experiment, use the same circuit, program, load and timed
+inputs in both runs. Stop the simulation after the last observation.
+
+1. **Collect readings**. Enter a table, paste it or open a UTF-8 CSV.
+   The first row can contain column names. A servo log might start like
+   the illustrative data below. The lab accepts commas, tabs and semicolons.
+   Use decimal points. Leave missing measurements empty.
+
+   ```csv
+   seconds,pan_deg,tilt_deg
+   10.000,0.2,0.1
+   10.100,5.1,
+   10.200,9.3,1.4
+   ```
+
+2. **Map columns**. For this example, choose **s** and set **Start in
+   device time** to 10 if that was the instant the program started.
+   The times now correspond to 0, 100 and 200 ms. Use the offset only for
+   a known synchronization delay. The lab never shifts a trace to improve
+   its fit.
+3. On **Pan and tilt**, map `pan_deg` to **pan · shaft angle** in degrees.
+   Use **+ Add channel** for tilt. Select the input units and set an
+   absolute tolerance in each simulation channel's units. Choose tolerances
+   based on instrument accuracy and repeatability before comparing.
+4. **Identify the test**. Record the date, specimen, instrument, supply,
+   measured voltage and conditions. Assign the whole run to **Fitting**
+   or **Independent check**. Use separately acquired data for the check.
+5. **Compare with simulation**. Inspect the overlay, signed bias, maximum
+   absolute error and root mean square error. Confirm the origin of real
+   readings before **Save physical run**. Each channel uses one of 16
+   trial slots. The original log and experiment remain in this browser.
+6. If the circuit has adjustable parameters, open **Calibration** and
+   [fit the measurements](#calibrate-and-optimize-a-simulation). Applying
+   an estimate is a separate action. Return to the saved physical run and
+   choose **Compare again** to see how the current settings perform against
+   the original model and measurements.
+
+**Optional serial capture** uses the browser's
+[Web Serial interface](https://developer.chrome.com/docs/capabilities/serial).
+Choose a baud rate and explicitly select a device that already sends
+newline-terminated, timestamped CSV. **Stop capture** closes the port.
+Deck2000 sends no device commands. Opening a port can
+[restart some boards](https://support.arduino.cc/hc/en-us/articles/4839084114460-If-your-board-runs-the-sketch-twice).
+Use a setup where a restart is safe. If Web Serial is unavailable, the
+file and manual workflows still work offline. See the
+[measurement limits](CIRCUITS.md#physical-measurement-records).
 
 ### Try the breadboard simulator
 
@@ -102,14 +398,34 @@ Switch to **Simulate** and run. The virtual test lead starts on A1 with
 the return on A6. Click E1, then F1. Only E1 shares the driven clip.
 Change the lead to **Low** or **Release** to see a grounded or floating input.
 Choose other holes in the two selectors to move the leads. Use **Connections**
-to wire the board. In **Parts**, choose **Supporting parts** to add LEDs
-and resistors. Set each resistance before running. A DC source with an
+to wire the board. In **Parts**, choose **Supporting parts** to add LEDs,
+resistors and capacitors. Set each resistance and capacitance before running. A DC source with an
 explicit voltage replaces the virtual leads.
 
 **Stop** and **Save run** keep one recording per circuit in the browser.
 Reopen the design and choose **Replay saved run** to repeat the inputs.
-Changing the circuit or program invalidates replay until the matching
-revision is restored. No simulation starts automatically.
+The [experiment](CIRCUITS.md#simulation-experiments) keeps the setup from
+the start of the run. The editor explains when a change to the circuit,
+controller program or simulation settings prevents replay. Restore the
+matching revision or save a new run. No simulation starts automatically.
+
+### Plot a simulation reading
+
+1. In [My Designs → Circuits](docs/user_circuits.html), make a copy of
+   **Pan and tilt · two SG90s**. Open **Simulate** and press **Run**.
+2. Expand **Observation channels**. Under **Servos**, choose **pan · shaft
+   angle**. Watch the current angle, time interval, minimum and maximum.
+   Stop and switch to **pan · load current** under **Power** to examine
+   the same interval. Code Studio has the same panel for a simulated draft.
+3. Choose **Download channel CSV** to save the selected series. The columns
+   are virtual milliseconds and the value in the displayed unit. A blank
+   value or a gap means no reading was available. Zero is a valid sample.
+
+The plot keeps the latest 500 distinct frame times in memory, even while
+collapsed. Resetting the simulation clears it. Short pulses can occur between
+frames. Use the pulse-width channel for servo timing and
+[sampled observations](CIRCUITS.md#numerical-observation-channels) for
+comparisons at specific times.
 
 ### Try the power monitor
 
@@ -321,6 +637,36 @@ describes the data needed to check the estimates.
    assembly and press **Load model**. Check any ambiguous assignments.
    The circuit stores the model snapshot, assignments and joint edits.
 
+### Test rigid body motion
+
+1. In the [simulation workbench](docs/simulation.html), open **Pan and
+   tilt** and select **Mechanics**. Expand **Rigid links and mass
+   distribution**. The 31 parts move in three groups. Check which masses
+   are missing before interpreting the results. **Show center of mass**
+   marks the center of the known masses in the assembled view.
+2. Set **Base** to **Free flight**, leave gravity, force and torque at
+   zero and choose **Apply test**. **Run** and **Pause**. The base turns
+   as the servos move. The center stays put and total angular momentum
+   stays near zero. Inspect earlier frames on the timeline.
+3. **Stop**, enter **9.81** for gravity and apply the test again. Choose
+   **Step 10 ms**. The center drops 0.4905 mm and its Z velocity reaches
+   −98.1 mm/s. A second step gives −196.2 mm/s. The camera follows the
+   center. Use the readings or plot center velocity under **Signals**.
+4. Stop, set gravity back to zero, choose **cradle** under **Load on**,
+   set X force to **0.01 N** and duration to **100 ms**. Leave the local
+   point at the part origin. Apply and step ten times. The known mass
+   of 72.42 g gains about 13.81 mm/s along X. The offset force also spins
+   the assembly. The load ends at 100 ms and the motion continues.
+5. Stop and choose **Reset to fixed base** to remove the test. Changes
+   support **Undo**. A saved run retains its test settings for replay.
+
+For a linked personal assembly, open **Simulate → Robot → Rigid body
+mechanics** in My Circuits. Fixed supports can also carry timed loads.
+Free flight starts without a floor. [Attach contact spheres](#try-a-collision)
+to test landings and impacts in a scene. DUO, active walking contacts and
+drivetrains retain their own support models. See the [solver and channel
+reference](CIRCUITS.md#rigid-body-mechanics) for assumptions and units.
+
 ### Simulate a personal robot
 
 1. Open [My Designs → Models](docs/user_models.html). Save an assembly and
@@ -339,8 +685,10 @@ describes the data needed to check the estimates.
    choose the parent, actuator, axis and signed travel per 90° of shaft rotation.
    For a hinge, click in two views to set all three pivot coordinates.
    Enter both optional stops around zero, then scrub **Preview displacement**.
-   Add a body weight in grams with its provenance. **Apply joint and mass**
-   saves the edit to the circuit. **Reset draft** discards the preview.
+   Enter a weight in grams and choose **Measured** or **Estimated**. The
+   balance panel previews both subtotals, center of mass and inertia. Clear
+   the weight to mark the body unknown. **Apply joint and mass** saves the
+   edit to this circuit. **Reset draft** discards the preview.
 4. Choose a supported program and press **Run**. For a new motorized chassis
    set the left and right drives and wheel geometry in the drivetrain controls.
    Arbitrary assemblies support joint trees and differential drives. Floor
@@ -424,6 +772,190 @@ by board or test, select **Try a simulation…** and create a personal copy. Cho
 See [catalog coverage](CIRCUITS.md#catalog-coverage) for the model limits.
 Run `node tools/check_coverage.cjs --full` after changing device support
 to exercise every catalog state in the offline worker.
+
+### Simulation architecture
+
+Follow a circuit from the editor to the worker in this order.
+
+| Responsibility | Entry point | Boundary |
+|---|---|---|
+| Create a personal project | [DeckRobotProject](docs/lib/simulation/projects.js) | Capture an assembly or initialize a rover. Opening a saved experiment uses the captured placements. |
+| Resolve and plan | [DeckCircuit](docs/lib/circuit.js) and [DeckSimulation](docs/lib/simulation/engine.js) | Resolve one switch state. Pass that view to `planResolved` when the editor already has it. Keep temporary faults separate from the original circuit. |
+| Choose a behavior | [DeckBehaviors](docs/lib/simulation/behaviors.js) | Use the active capability inventory and the common [wiring checks](docs/lib/simulation/breadboard.js) for dedicated and composed circuits. |
+| Prepare a run | [DeckExperiment](docs/lib/simulation/experiment.js) and [DeckFirmware](docs/lib/simulation/firmware.js) | Rebuild routing and select trusted worker code. Only data crosses the worker message port. |
+| Execute and observe | [Device runtime](docs/lib/simulation/devices.js) and [DeckChannels](docs/lib/simulation/channels.js) | Create fresh device state on the virtual clock. Read the same fields and units for plots, CSV and calibration. |
+
+The [script inventory](docs/lib/simulation/modules.js) lists dependencies
+before their consumers, including references inside callbacks. Declare shared
+simulation names at the top level with the `Deck` prefix. Keep headless code
+in `engine` and DOM controls in `editor`. A dependency in both directions
+usually means that a shared operation belongs in an earlier script or that
+the caller should pass data to a lower layer.
+
+Run `node tools/check_architecture.cjs` for a quick check. It checks the
+shared naming and dependency conventions, then rebuilds servo experiments
+in separate JavaScript contexts without a browser or storage. The source
+check covers conventional `Deck` references. Exercise dynamically selected
+paths with the behavioral checks below.
+
+### Simulation invariants
+
+The site checks exercise these rules whenever the simulation changes.
+
+| What must stay true | Regression check |
+|---|---|
+| Each simulation script has one place in the inventory. Planning and restoring a run work independently of the editor. | `node tools/check_architecture.cjs` |
+| Every circuit definition has a capability profile. Changing a contact caption cannot enable a GPIO, change a rail or select a different program. | `node tools/check_coverage.cjs` |
+| Devices have independent state. Shared pins deliver each edge in order. Resetting a device cancels its pending samples. Live input and replay agree on the target. | `node tools/check_behaviors.cjs` |
+| Each controller loads its own firmware adapter. A robot preset creates fresh joints, preserves explicit calibrations and uses mechanical bindings for servo direction. | `node tools/check_runtimes.cjs` |
+| Combining fixed parts preserves inertia and joint loads. In free flight, internal actuation preserves total momentum and an external pulse changes it by the applied impulse. | `node tools/check_rigid.cjs` |
+| Arduino breakpoints, call frames and watch values follow the running sketch. MicroPython pauses at sleep requests. Stepping preserves electrical feedback timing. | `node tools/check_debugger.cjs` |
+| RC, RL and RLC step responses agree with analytical solutions. Branch energy, signed current, replay, Nano PWM and ADC follow actual connections. | `node tools/check_electrical_transients.cjs` |
+| Moving objects affect sensor readings and robot motion. Impacts conserve momentum in isolated tests. Reviewing and replaying frames preserves the same physical positions. | `node tools/check_collisions.cjs` and `node tools/check_world.cjs` |
+| Automated searches use the same timed inputs and variation for each candidate. Only verified nominal choices can be applied. | `node tools/check_optimization.cjs` |
+| Repeating a tolerance study preserves draws, firmware, timed inputs and the nominal design. Failed builds stay visible. | `node tools/check_tolerances.cjs` |
+| A stopped run, its recording and its calibration trials share the same starting conditions and timed inputs. Replay and sampled observations agree at the same virtual time. | `node tools/check_experiments.cjs` and `node tools/check_study.cjs` |
+| Live plots and experiments read the same numerical channel in the same unit. Missing samples stay missing. Inspecting a sensor cannot trigger another conversion. | `node tools/check_channels.cjs` and `node tools/check_sensors.cjs` |
+| Offline scripts load once and failed loads can be retried. Replacing a file invalidates older edits. Cancelling a study releases every pending worker. | `node tools/check_infrastructure.cjs` and `node tools/check_workspace.cjs --logic` |
+| Reordering links or changing display labels preserves device behavior. Active cables determine which supply powers each load. | `node tools/check_coverage.cjs` and `node tools/check_invariants.cjs` |
+| The same pulses and load produce the same servo motion on Nano, Pico 2 and ESP32-S3. Play, pause, step and replay preserve virtual time and events. | `node tools/check_invariants.cjs` |
+| Unknown current and mass stay identifiable. Copying a rover preserves its body masses, payload, axle inertia and motion. | `node tools/check_invariants.cjs` and `node tools/check_personal_robots.cjs` |
+| The viewer placement, neutral mass properties and moving joint solver agree on the center and inertia of a rotated body. | `node tools/check_physical.cjs` |
+| Restoring a saved run reproduces the worker routing and ordered inputs for every catalog state, including connection tests without a power model. | `node tools/check_coverage.cjs` checks all plans. Add `--full` to stop and validate a real worker run for every state. |
+
+Run `node tools/check_designs.cjs --browser` separately with Chrome and
+`playwright-core` to test saving, reloading and restoring through the offline editor.
+Older rover recordings and calibration trials using the previous inertia revision
+remain in storage. Run the rover again before comparing results with the revised
+assembly mass and axle inertia. The chassis and payload allowance still applies
+in addition to the model's measured and estimated masses.
+
+### Component capabilities
+
+In **My Designs → Circuits → Components**, search for `.py`, `.ino`,
+`servo joint` or `motor driver`. Select a component on the board to see
+its simulation model. A controller shows the program type and file extension.
+The available test depends on the active wiring. For example, the USB-C
+PD trigger runs a controller program in **run** and uses a meter in **measure**.
+
+[`DeckCapabilities`](docs/lib/capabilities.js) defines simulation support
+for each circuit catalog ID. Use `device(library.version, id)` to read a
+profile and `inventory(library.version, resolved.parts)` for the active
+components. Each inventory identifies controllers, missing profiles and
+connection tests. The generated example menu describes the first state.
+The editor and Code Studio check the selected state again after edits.
+
+When adding support, keep physical contacts and electrical routes in the
+circuit catalog. Record the simulated GPIO numbers, rails and firmware
+profile on the controller. Give each device its behavior, supported inputs,
+load references and mechanical role where applicable. Keep unknown current
+values as `null`. The planner still checks actual connections, supplies and
+device combinations. A simulation profile cannot establish hardware safety.
+
+Run `python3 tools/generate_pages.py` to validate the profiles and refresh
+the example index, then `node tools/check_coverage.cjs --full` to exercise
+every state, including connection tests, in the offline worker.
+
+### Firmware runtimes and robot configurations
+
+The circuit editor, Code Studio, replay and calibration use the same
+[firmware selection](docs/lib/simulation/firmware.js). A controller profile
+chooses the language, compiler and execution backend. The robot supplies
+the mechanical configuration. For example, the RAT-01 Sprint uses the
+same wheel geometry in its ESP32-S3 and Nano V3 experiments.
+
+- **Add a controller** by selecting an existing backend in
+  [capabilities.js](docs/lib/capabilities.js) and defining its supported pins.
+  Keep language-specific operations in the [Arduino](docs/lib/simulation/arduino.js)
+  or [MicroPython](docs/lib/simulation/micropython.js) adapter. Both use
+  [shared board I/O](docs/lib/simulation/runtime.js). Add a new backend only
+  when the program needs a different execution model.
+- **Add a robot preset** in [robot-configs.js](docs/lib/simulation/robot-configs.js).
+  Use the source model ID and its body IDs. Define the joints, drive defaults
+  and any required contact model there. A personal copy keeps its own joint
+  positions, bindings and calibration. The circuit still determines which
+  pins and devices actually receive signals.
+- **Verify both paths** with `node tools/check_runtimes.cjs` and
+  `node tools/check_personal_robots.cjs`. Exercise the original and a personal
+  copy. Check a mismatched controller, a disconnected device and replay.
+
+The [shared Python session](docs/lib/simulation/python-session.js) controls
+sleep, resume and completion for Pico 2, simulated Pi GPIO and DUO. Run
+`node tools/simulation/build_duo.cjs` after changing that session or the
+virtual machine adapter. It rebuilds the adapter and the DUO program bundle.
+Earlier DUO recordings remain in storage and need a new run before replay
+when the fingerprint changes.
+
+### Adding a simulation behavior
+
+The [device runtime](docs/lib/simulation/devices.js) creates a fresh set of
+devices for each run. Arduino and MicroPython programs reach the same
+devices through their resolved connections. For example, an IMU responds
+to its wired I²C address. A manual rotation targets the IMU by instance ID,
+so two IMUs in one circuit can report different rates.
+
+1. Define the device in [capabilities.js](docs/lib/capabilities.js).
+   For I²C targets, include the default address and the SDA and SCL contact IDs
+   in that order. In the planner, validate power, address selection, bus
+   routing and any required level conversion. Keep the routing data serializable.
+2. Register the behavior during worker setup. Use `devices.reserve` to protect
+   peripheral pins, `onPin` to listen for edges and releases, `onInput` to
+   handle an external event and `observe` to provide a reading. Multiple
+   listeners can share a signal. Each input and reading has one owner.
+3. Use `bus.attach` for I²C devices. The [bus](docs/lib/simulation/runtime.js)
+   handles address conflicts, acknowledgements and transaction history.
+   The device owns its registers. See the [sensor models](docs/lib/simulation/sensors.js)
+   for timed conversions and the [instrument models](docs/lib/simulation/instruments.js)
+   for measurements of the electrical network.
+4. Schedule changes on the virtual clock. Reading a frame must leave the
+   next sample unchanged. Keep mutable state inside the device factory.
+   Add any new top-level worker functions to `DeckDeviceLibrary` and test
+   them with `node tools/check_behaviors.cjs` and the full coverage check.
+
+DUO uses the shared sensor models. After editing `sensors.js`, run
+`node tools/simulation/build_duo.cjs` to refresh its recording fingerprint.
+The editor keeps older recordings in storage and requires a new run when
+the fingerprint changes.
+
+### Resolving a circuit state
+
+Select a contact in **Connections** to see its net and any identifiable
+supply. **Checks** lists problems by state and contact. Opening a switch
+can change both the connected contacts and the supply feeding a load.
+
+The editor, circuit viewer, Code Studio and simulation planners use
+[`DeckCircuit`](docs/lib/circuit.js) for electrical connectivity. Resolve
+once per circuit revision and reuse the read-only view for that state.
+
+```js
+const view = DeckCircuit.resolve(doc, DeckCircuitCatalog, state);
+const plan = DeckSimulation.planResolved(view, DeckCircuitCatalog, false, options);
+```
+
+- `resolveAll(doc, DeckCircuitCatalog)` validates and copies the document once
+  for all states. Each view exposes the active `parts`, `links`, `buses` and
+  `requirements`. Save contact IDs such as `pico/6`. Net numbers are local
+  to a view and may change after an edit or fault.
+- Use `connections(contact)` for direct attachments, `connected(a, b)` for
+  continuity and `group(net(contact))` for all pins and wires on a net.
+  A cable occupies its connectors. Use `peer` or `cabled` to inspect its
+  ends because the internal conductors are unspecified.
+- `powerSource(contact)` identifies a declared USB feed or a DC positive
+  rail, including branches through intact fuses. `fusedNets(n)` lists those
+  branches without merging them. Competing feeds have no unique source.
+  Device models account for loads across converters.
+- `openContact(contact)` and `openSwitch(part)` derive fault views without
+  editing the original. Inspect `plan.resolved` when probing a simulation
+  with a fault. Only serializable routing data goes to the worker.
+- Electrical conflicts block a run. Some signal experiments allow an open
+  path so its effect can be observed. Connection tests require every check
+  to pass. Diagnostics include the rule, severity, state, affected contacts
+  and, when available, nominal voltage and limit. These checks cannot
+  establish hardware safety or predict when a fuse will trip.
+
+Run `node tools/check_circuits.cjs` and `node tools/check_invariants.cjs` after
+changing circuit resolution. Use `node tools/check_coverage.cjs --full` to
+exercise the resulting plans in the worker.
 
 ### Try serial control on a D1 Mini
 
@@ -558,14 +1090,40 @@ experiments. No example establishes a safe stopping distance.
    5 mm and run again to let the beam pass over it.
 5. The circuit saves the layout. **Copy from My Circuits…** copies a saved
    world and its environment values independently of the source robot.
-   Geometry stays fixed during a run. Move the yellow target live and use
+   Edit starting positions while idle. Move the yellow target live and use
    **Save run** to repeat the timed inputs. Selecting a layout replaces the
-   objects and clears the target and wall. **Undo** restores the last edit.
+   objects, target and wall settings. **Undo** restores the last edit.
 
-The [physical world](CIRCUITS.md#physical-world) uses simplified contact
-shapes. Rovers, complete DUO, STRIDE and PIP interact with different parts
-of the scene. Fixed arms can aim sensors at objects. They do not collide
-with or pick them up.
+### Try a collision
+
+Open the [workbench](docs/simulation.html) and choose a starter. The
+**World** tab shows the map, current object heights and speeds, and the
+most recent contact. In My Circuits the same controls are under **Simulate
+→ Environment**. Choose **Physical world** to edit the scene.
+
+- **Rover push** places a 50 g ball in front of a Nano-controlled rover.
+  Run for about a second. Watch the orange ball and compare chassis travel
+  with ball position. Stop, reset and change the mass to 1,000 g. Run the
+  same program and compare the distances at the same time. The 1,500 mm
+  wall gives the range sensor a return above the low ball.
+- **Rolling obstacle** rolls a ball across the Pico 2 distance sensor.
+  The servo turns as the ball passes through the beam and returns when
+  the beam clears. Pause and move the timeline to inspect the reading
+  and servo response together.
+- In **Pan and tilt**, select **World → Physical world → Drop onto a
+  part**. A ball falls onto a blue contact sphere attached to the cradle.
+  Move the sphere using local offsets or choose another part. Add several
+  spheres to approximate a shape. To test a landing, place contact
+  spheres on the underside first, then choose **Mechanics → Free flight**
+  and **Apply test**. The scene supplies gravity.
+- **Two-ball impact** launches one ball at another. Change the launch
+  velocity, grip or bounce and plot velocity, kinetic energy and contact
+  impulse under **Signals → Collisions**. Positive Y velocity points
+  rearward. A ball at rest on the floor has center Z equal to its radius.
+
+Only the designated shapes make contact. Meshes can pass through each
+other. These [collision models](CIRCUITS.md#collision-detection-and-moving-objects)
+are approximations for testing behavior and comparing scenarios.
 
 ### Try the controller and device simulations
 
@@ -608,6 +1166,37 @@ Faults affect only the test. Stop and save a run to replay the same inputs.
 5. To test a real edit, select the OUT wire in **Connections**, choose
    **Route via breadboard**, then rerun the sketch. Jumpers on the same
    five-hole clip preserve the signal. Wiring changes save automatically.
+
+### Debug a controller program
+
+1. Open the [Simulation workbench](docs/simulation.html), create **Nano RC
+   filter** and choose **Debug → Start debugging**. Execution pauses before
+   the first statement in `setup()`. A debug session starts at virtual time
+   zero. Use **Run** separately when you want to make a recording.
+2. In the debugger, click the line number beside `Serial.print("A0 ");` in
+   `loop()`. Click **Continue**. At the breakpoint, expect **100 ms**, the
+   global variable **high** set to true and about **3.16 V** across the
+   capacitor in **Electrical**.
+3. Return to **Debug** and click **Step over** twice. Open **Serial** to see
+   `A0 646`. On the next cycle, D9 goes low and the capacitor discharges.
+   **Continue** stops at the breakpoint again. Click the same line number
+   to remove it.
+4. Use **Step into** to enter a sketch helper, **Step over** to finish its
+   call, or **Step out** to return to its caller. Breakpoints in a helper
+   still stop execution. Select a frame under **Call stack** and type
+   comma-separated variable names under **Watch names** to filter the
+   display. An empty watch field shows all available values.
+
+In **My Circuits**, use **Simulate → Firmware debugger**. For a native
+bundled example, first make a personal source copy under **Controller
+program**. In the workbench, that control is under **Program**. In Code
+Studio, **Debug** uses the active draft and moves the cursor to the
+paused statement. Editing ends the session without overwriting the file.
+
+For MicroPython on the Pico 2, DUO or a simulated Pi, use **Next sleep**
+to advance from one virtual wait to the next. Inspect pins, sensor data,
+serial output and motion at those instants. Python source breakpoints and
+local variable inspection are unavailable. See the [debugger details](CIRCUITS.md#firmware-debugging).
 
 ### Edit and run a controller program
 
@@ -662,19 +1251,48 @@ the original. Both editors use UTF-8 text or hexadecimal bytes. Arduino
 sketches use C++ highlighting. Code Studio also supports the
 [controller workflow](#edit-and-run-a-controller-program) above.
 
-For a new consumer, load `lib/workspace/vfs.js` as a classic script with
-`data-vfs-workspace` and await `window.vfsReady`. Keep file paths absolute.
-Non-path keys hold UI state and stay out of listings and exports. For example,
-the following creates a file once and protects a later edit from stale writes.
+For a new application page, reuse `storageScripts` in
+`tools/generate_pages.cjs`. Set `data-vfs-workspace` on the VFS script and
+await `window.vfsReady`. Keep file paths absolute. Non-path keys hold UI
+state and stay out of listings and exports. The following creates a file
+once and protects a later edit from stale writes.
 
 ```js
 const storage = await window.vfsReady;
 await storage.mkdir("/Blink/");
 const path = "/Blink/Blink.ino";
-await storage.fileSystem.write(path, "void setup() {}\n", { exclusive: true });
-const original = await storage.fileSystem.readFile(path);
-await storage.fileSystem.write(path, "void setup() {}\nvoid loop() {}\n", { expectedFile: original });
+const original = await DeckFiles.commit(storage, path, "void setup() {}\n");
+const saved = await DeckFiles.commit(storage, path, "void setup() {}\nvoid loop() {}\n", original);
 ```
+
+Keep the returned revision for the next save. When opening an existing
+file, obtain the initial revision with `storage.fileSystem.readFile(path)`.
+The [shared file helpers](docs/lib/workspace/files.js) retain the bytes,
+modification time and file identity. The VFS checks these inside its write
+transaction. After a conflict keep the draft available for recovery.
+
+Personal designs use `DeckFiles.read` and `write` with their own validators.
+The [simulation documents](CIRCUITS.md#simulation-experiments) use
+`DeckFiles.simulation` to share the same checks. Read before saving. Only
+a missing file gets a default value. Malformed files stay untouched.
+
+### Offline application dependencies
+
+- Use [DeckResources](docs/lib/resources.js) to load shipped scripts relative
+  to the site root. Use `scripts` for a batch of classic scripts in execution
+  order. Await individual `script` calls when the next request must wait for
+  a successful load. Use `download` for a Blob or `json` for a document.
+- Register a new simulation library in [dependency order](#simulation-architecture).
+  The circuit designer, Code Studio and headless simulation checks use this
+  inventory. Keep MicroPython and model catalogs lazy. A module running
+  inside a worker also needs its trusted definitions in the corresponding
+  [firmware backend](docs/lib/simulation/firmware.js).
+- Use [DeckWorkers](docs/lib/simulation/workers.js) for worker lifetimes.
+  The caller terminates a live worker returned by `start`. The factory
+  terminates single-reply requests on completion, timeout or cancellation.
+  Close the factory to cancel pending requests and release the script URL.
+
+### Maintaining the workspace pages
 
 Edit the content templates in `tools/workspace/explorer.html` and
 `tools/workspace/ide.html`, then regenerate with `python3 tools/generate_pages.py`.
@@ -830,6 +1448,34 @@ Open an estimated part's overview for the calculation. A label ending in
 The [component mass concept](concepts/circuits/component-masses.md) explains
 the density calculation and how simulations use the weights.
 
+### Resolving physical properties
+
+The [shared physical calculations](docs/lib/simulation/physical.js) serve
+the assembly editor, offline workers and DUO fixture compiler. Weight and
+geometry have separate sources. A motor can have a measured weight and
+still use a uniform box to approximate its mass distribution.
+
+- `DeckPhysical.snapshot` copies the catalog weight and status when linking
+  an assembly. `resolve` uses that saved value or a personal override. A
+  simulation estimate can fill an unweighed helper. An explicit blank stays
+  unknown. A variant inherits neither its base shape nor its base weight.
+- `summary` separates measured and estimated contributions and lists omitted
+  bodies. `properties` returns the known mass in kg, center in mm and tensor
+  in kg·m² about that center. The tensor order is XX, YY, ZZ, XY, XZ, YZ.
+  `about` shifts it to another reference point, such as a rover axle.
+- The [shape compiler](tools/simulation/build_shapes.cjs) uses a calibrated
+  body from `docs/parts/mechanics.json` when available. Otherwise it integrates
+  the printed solid or uses the helper's bounding box. The generated
+  `DeckPhysicalCatalog` stores local centers in mm and tensors per unit mass
+  in mm². A measured body without a shape acts as a point at its placement.
+  DUO requires known geometry and weight for every member of its rigid groups.
+
+The DUO fixture now uses the same local tensors as personal models. Its
+simulation revision changed. Older DUO recordings remain in storage. Run
+DUO again to record or calibrate against the new fixture.
+
+### Updating component weights
+
 Add a weighing to [docs/masses.json](docs/masses.json) using a stable part or
 component ID. Use `note` for weighing conditions and `combinations` for
 weighed sets. Keep samples without a confirmed catalog match in `unmatched`
@@ -844,6 +1490,7 @@ node tools/simulation/build_shapes.cjs
 node tools/simulation/build_leg.cjs
 node tools/simulation/build_duo.cjs
 python3 tools/generate_pages.py
+node tools/check_physical.cjs
 python3 tools/generate_pages.py --check
 node tools/check_page_navigation.cjs
 ```
@@ -956,6 +1603,10 @@ and the first 3D interaction separately.
   styling in `docs/lib/library.css`. Running `python3 tools/generate_pages.py`
   also updates the single fallback menu in `docs/lib/menu.html` for visitors
   with JavaScript disabled. A menu design change leaves the page files intact.
+  Keep object links in the generator and the common context bar, fullscreen
+  controls and gallery return handling in `docs/lib/object-navigation.js`.
+  The viewer reuses the article navigation. Keep the main 3D workspace in
+  the page layout and reserve modal dialogs for temporary tasks.
 - The canonical origin comes from `docs/CNAME`. The check compares generated
   files and crawls local HTML links, images, downloads and structured data.
   Run `node tools/check_page_navigation.cjs` and `node tools/check_model_grid.cjs`

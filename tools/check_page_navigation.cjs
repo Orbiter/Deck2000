@@ -241,9 +241,10 @@ async function check(browser,offline,javaScriptEnabled=true) {
   const menu = javaScriptEnabled ? page : page.frameLocator('.menu-frame');
   const current = key=>menu.locator('.sections [data-view="'+key+'"]'+(javaScriptEnabled?'[aria-current]':':target'));
   const section = async key=>{
+    if (javaScriptEnabled && await page.locator('#menu-toggle').isVisible()) await page.locator('#menu-toggle').click();
     await menu.locator('.sections [data-view="'+key+'"]').click();
     await page.waitForURL(url(menuPaths[key]));
-    await current(key).waitFor();
+    await current(key).waitFor({state:'attached'});
     assert.equal(page.url(),url(menuPaths[key]));
     // History navigation must leave the same sharing tags as a fresh visit.
     const head = fs.readFileSync(path.join(docs,menuPaths[key]),'utf8').split('</head>')[0];
@@ -275,6 +276,11 @@ async function check(browser,offline,javaScriptEnabled=true) {
     await section(kind);
     if (javaScriptEnabled) await page.locator('#add-design').waitFor();
     else await page.locator('.design-page noscript').waitFor({state:'attached'});
+    await page.locator('.design-page a[href="simulation.html"]').click();
+    await page.waitForURL(url('simulation.html'));
+    await current('user_circuits').waitFor();
+    assert.equal(await page.locator('h1').innerText(),'Simulation workbench');
+    if (javaScriptEnabled) await page.locator('#wb-starters button').first().waitFor();
   }
   await section('models');
   const notice = page.locator('.library-sidebar > .site-credit a[href="impressum.html"]');
@@ -352,6 +358,16 @@ async function check(browser,offline,javaScriptEnabled=true) {
     await page.waitForURL(viewer);
     await page.locator('.expanded .download:enabled').waitFor();
     assert.equal(await page.locator('.expanded canvas').getAttribute('aria-label'),id);
+    assert.ok(await page.locator('header.site-header').isVisible());
+    assert.equal(await page.locator('#detail .object-nav [aria-current]').innerText(),'3D Model');
+    assert.equal(await page.locator('#detail .object-back').evaluate(a=>a.href),url(menuPaths[key]));
+    assert.equal(await page.locator('dialog[open]').count(),0);
+    await page.locator('.object-fullscreen').click();
+    assert.ok(await page.locator('header').isHidden());
+    assert.equal(await page.locator('.object-fullscreen').innerText(),'Exit fullscreen');
+    await page.keyboard.press('Escape');
+    assert.equal(page.url(),viewer);
+    assert.ok(await page.locator('header').isVisible());
     const viewerTitle = await page.title();
     assert.match(viewerTitle,/3D Model/);
     await page.reload();
@@ -490,7 +506,10 @@ async function check(browser,offline,javaScriptEnabled=true) {
   assert.equal(await visible.count(),1);
   await visible.click();
   assert.equal(page.url(),oledGuide(pi));
+  const launch=page.locator('a[data-simulate]');
+  assert.equal(await launch.innerText(),'Simulate & Program');
   const inspector = page.locator('.circuit-panel');
+  assert.equal(await launch.getAttribute('href'),'../simulation.html?template='+await inspector.locator('[data-variant]').inputValue());
   assert.equal(await page.locator('script[src*="circuits/"]').count(),0);
   await inspector.locator(':scope > summary').click();
   await inspector.getByText('Download circuit JSON').waitFor();
@@ -578,7 +597,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
   assert.equal(page.url(),url('wiring/arduino-nano-v3-to-sg90-servo.html'));
   const lcd = 'electronics/seeed-studio-104020111-grove-16x2-i2c-lcd-white-on-blue';
   await page.goto(url(lcd+'-3d.html'));
-  await page.locator('.expanded .object-nav a[href$="#wiring"]').click();
+  await page.locator('#detail .object-nav a[href$="#wiring"]').click();
   assert.equal(page.url(),url(lcd+'.html#wiring'));
   await page.locator('#wiring a[href*="raspberry-pi-4-to-"]').click();
   assert.equal(page.url(),url('wiring/raspberry-pi-4-to-grove-16x2-lcd-i2c.html'));
@@ -632,10 +651,24 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.goForward();
   await page.locator('.object-nav a[href$="-editor.html"]').click();
   await page.locator('.editing [data-action=download]:enabled').waitFor();
+  assert.equal(await page.locator('.object-bar [aria-current]').innerText(),'Edit Model');
+  assert.ok(await page.locator('#nav-models').isVisible());
+  assert.ok(await page.locator('.object-bar .save-state').isVisible());
   assert.equal(page.url(),url('models/120-mm-cube-frame-editor.html'));
   await page.locator('.editing [data-action=done]').click();
   await page.waitForURL(url('models/120-mm-cube-frame-3d.html'));
   await page.locator('.expanded .mesh-facts').waitFor();
+  await page.locator('.object-back').click();
+  await page.waitForURL(url(menuPaths.models));
+  await page.locator('#query').fill('cube');
+  const filtered=page.url();
+  await page.locator('#list .open[href*="120-mm-cube-frame.html"]').click();
+  await page.locator('.object-bar a[href$="-editor.html"]').click();
+  await page.locator('.editing').waitFor();
+  await page.locator('.object-back').click();
+  await page.waitForURL(filtered);
+  await page.locator('.returned-card').waitFor();
+  assert.equal(await page.locator('#query').inputValue(),'cube');
   await page.goto(url('electronics/l9110s-dual-h-bridge-motor-driver.html'));
   const layouts = page.locator('a[href$="-3d.html#driver=l9110s"]');
   assert.equal(await layouts.count(),4);
@@ -658,6 +691,18 @@ async function check(browser,offline,javaScriptEnabled=true) {
   assert.equal(await motors.count(),1);
   assert(page.url().endsWith('#driver=l9110s'));
   await page.setViewportSize({width:375,height:812});
+  await page.goto(url('models/120-mm-cube-frame-editor.html'));
+  await page.locator('#detail .editing').waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+    document.querySelector('#detail').getBoundingClientRect().top>=document.querySelector('header').getBoundingClientRect().bottom));
+  await page.locator('#menu-toggle').click();
+  assert.ok(await page.locator('#nav-models').isVisible());
+  await page.keyboard.press('Escape');
+  assert.ok(await page.locator('#nav-models').isHidden());
+  await page.locator('.object-fullscreen').click();
+  await page.locator('.object-fullscreen').click();
+  assert.ok(await page.locator('#detail .editing').isVisible());
+  await section('parts');
   for (const dir of ['deck2000_models.html','models/rat-01-modular-robot-rover.html','parts/sg90-servo-motor-mount-30x40x3-mm.html',
     'electronics/sg90-micro-servo-motor.html','wiring.html','wiring/arduino-nano-v3-to-sg90-servo.html',
     'wiring/heltec-wifi-lora-32-v4-to-axial-fan.html']) {

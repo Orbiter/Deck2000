@@ -3,12 +3,12 @@
 // Exercise the same project creation, snapshot, circuit planner and worker
 // as My Designs, without needing a browser or touching any personal files.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,B,R,worker,src,nano,template}=require('./check_components.cjs');
+const {context,load,S,D,B,R,E,worker,src,nano,template}=require('./check_components.cjs');
 const Store=require('../docs/lib/design-store.js');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-for (const name of ['lib/circuit-designer','lib/simulation/duo','lib/simulation/study']) load(name);
-const {M,designer,models,pages,study,leg,whole}=vm.runInContext(
-  '({M:DeckMechanism,designer:DeckCircuitDesigner,models:modelCatalog,pages:DeckPages.entries,'+
+load('lib/circuit-designer');
+const {physical,M,designer,models,pages,study,leg,whole}=vm.runInContext(
+  '({physical:DeckPhysical,M:DeckMechanism,designer:DeckCircuitDesigner,models:modelCatalog,pages:DeckPages.entries,'+
   'study:DeckStudy,leg:DeckLegSettings,whole:DeckRobotSettings})',context);
 const near=(x,y,tol=1e-8)=>assert.ok(Math.abs(x-y)<tol,x+' ≠ '+y);
 function plan(data,settings=data.layout.simulation) {
@@ -22,11 +22,19 @@ async function advance(w,ms) {
 const saved=d=>JSON.parse(JSON.stringify(d));
 function checkMass() {
   const shape=[0,0,0,1,2,3,0,0,0],rotation=[0,0,90];
-  const bodies=[-10,10].map(x=>({shape,rotation,position:[x,0,0],mass:{grams:500}}));
-  const {centerMm,inertiaKgM2:I}=M.properties(bodies);
+  const bodies=[-10,10].map(x=>({shape,rotation,position:[x,0,0],mass:{grams:500,status:'measured'}}));
+  const {centerMm,inertiaKgM2:I}=physical.properties(bodies);
   assert.deepEqual(saved(centerMm),[0,0,0]);
   [2,101,103,0,0,0].forEach((value,i)=>near(I[i]*1e6,value));
-  assert.equal(M.properties([{id:'empty'}]).centerMm,null);
+  const missing={id:'empty'};
+  const unknown=physical.properties([missing]);
+  assert.equal(unknown.centerMm,null);
+  assert.equal(unknown.inertiaKgM2,null);
+  assert.deepEqual(Array.from(unknown.unknown),['empty']);
+  const partial=physical.properties([...bodies,missing]);
+  near(partial.massKg,1);
+  assert.deepEqual(Array.from(partial.unknown),['empty']);
+  assert.deepEqual(saved(partial.inertiaKgM2),saved(I));
 }
 async function project(source) {
   const pick=designer.sources().find(e=>e.id===source || e.image===source && e.group==='Simulation examples');
@@ -42,7 +50,7 @@ async function project(source) {
   assert.equal(p.options.assembly.source,source);
   assert.equal(data.layout.simulation.followModel,true);
   assert.ok(p.routing.mechanism.properties.massKg>0);
-  return {data,record,p};
+  return {data,record,p,template};
 }
 // Exercise the real panel against the template IDs without WebGL. This
 // also covers configuring a mechanism before its wiring passes inspection.
@@ -80,7 +88,7 @@ async function editor(data,record) {
   }
   const el=id=>{assert.ok(controls.has(id),id);return controls.get(id);};
   el('explode').parentElement={insertBefore(){}};
-  const add=parent=>{const e=new Element();parent.append(e);return e;};
+  const add=(parent,tag,style,text)=>{const e=new Element();e.textContent=text;parent.append(e);return e;};
   load('lib/simulation/mechanism-view');
   let updated;
   const panel=vm.runInContext('DeckMechanismPanel',context)(el,add,change=>updated=change);
@@ -94,6 +102,24 @@ async function editor(data,record) {
   const neutral=pose();
   el('child').value='deck';
   el('child').onchange();
+  const stats=()=>el('model-balance').children.map(e=>e.textContent);
+  const balance=stats();
+  assert.match(balance[2],/measured .* g.*estimated .* g.*unknown/);
+  assert.match(el('mass-note').textContent,/Saved catalog weight · uniform printed solid/);
+  const stored=saved(a);
+  el('body-mass').value=110;
+  el('mass-source').value='measured';
+  el('joints').oninput({target:el('body-mass')});
+  assert.match(stats()[0],/Draft/);
+  assert.notEqual(stats()[1],balance[1]);
+  assert.match(el('mass-note').textContent,/Draft weight/);
+  el('body-mass').value='';
+  el('joints').oninput({target:el('body-mass')});
+  assert.match(el('mass-note').textContent,/Unknown weight/);
+  assert.ok(stats().some(line=>line?.includes('deck')));
+  el('revert-joint').onclick();
+  assert.deepEqual(stats(),balance);
+  assert.deepEqual(saved(a),stored);
   assert.equal(el('joint-kind').value,'revolute');
   assert.ok(el('rig-map').children[0].children.length>a.bodies.length);
   el('min').value=-5;
@@ -145,7 +171,7 @@ async function program(data,p) {
     async write(path,text,opts) {
       assert.ok(!opts.exclusive || !files.has(path));
       files.set(path,{bytes:new TextEncoder().encode(text)});
-      return 123;
+      return {mtime:123};
     }
   }};
   const from=src.open(vfs,data.id,p);
@@ -163,7 +189,32 @@ async function program(data,p) {
 }
 async function projects() {
   for (const id of ['rat01','rat01-mini','rat01-sprint','chick','robot-stride','robot-twin-gripper']) {
-    const {p,data}=await project(id);
+    const {p,data,template}=await project(id);
+    if (id.startsWith('rat')) {
+      // Going through My Models and My Circuits changes the storage IDs,
+      // never the physical bodies, payload allowance or axle dynamics.
+      const drive=d=>S.plan(d.circuit,D,'drive-on',false,d.layout.simulation);
+      const original=drive(template),copy=drive(data);
+      for (const test of [original,copy]) assert.ok(!test.problem,test.problem);
+      const a=original.routing,b=copy.routing;
+      assert.deepEqual(saved(a.mechanism.bodies),saved(b.mechanism.bodies),id);
+      assert.equal(a.dc.cfg.mass,b.dc.cfg.mass);
+      assert.equal(original.options.inertiaRevision,copy.options.inertiaRevision);
+      const current=E.capture(original),legacy=saved(current);
+      legacy.options.inertiaRevision=vm.runInContext('DeckPhysicalCatalog.revision',context);
+      assert.ok(!E.matches(legacy,current),'Do not replay older axle dynamics');
+      assert.ok(!study.matches(current,legacy),'Do not mix incompatible calibration trials');
+      for (const r of [a,b]) {
+        near(r.dc.knownMass,r.mechanism.properties.massKg*1000);
+        near(r.mobile.grams,r.dc.knownMass+r.dc.cfg.mass);
+        assert.ok(r.dc.yawInertia>0,id);
+      }
+      near(a.dc.yawInertia,b.dc.yawInertia);
+      const before=await advance(await worker(original),240);
+      const after=await advance(await worker(copy),240);
+      assert.ok(before.drivetrain.body.distance>0,id);
+      assert.deepEqual(after.drivetrain,before.drivetrain,id);
+    }
     if (id==='rat01') {
       const a=data.layout.simulation.assembly;
       const driver=a.bodies.find(b=>b.helper==='electronics_drv8833');
@@ -173,7 +224,6 @@ async function projects() {
     }
     if (id==='robot-twin-gripper') assert.equal(p.routing.mechanism.joints.filter(j=>j.kind==='revolute').length,2);
     else assert.ok(p.routing.mobile.enabled,id);
-    if (id.startsWith('rat')) assert.ok(p.routing.dc.yawInertia>0);
   }
   const {data,record,p}=await project('robot-pan-tilt');
   await editor(data,record);
@@ -288,8 +338,8 @@ async function duo() {
   near(torso.massKg,base.massKg+.0447);
   near(torso.centerMm[0],(base.massKg*base.centerMm[0]+.0447*35-.00175*4)/torso.massKg,1e-5);
   assert.equal(rig.groups.flatMap(g=>g.members).length,75);
-  const snapshot=R.inputs(data.circuit,'run',p,false);
-  const current=R.inputs(updated.circuit,'run',q,false);
+  const snapshot=E.capture(p);
+  const current=E.capture(q);
   assert.equal(study.matches(snapshot,current),false);
   const w=await worker(q);
   const frame=await advance(w,1600);

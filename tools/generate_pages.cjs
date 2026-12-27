@@ -774,7 +774,7 @@ ${rows.map(([a,b])=>'<tr><td>'+escape(a)+'</td><td>'+escape(b)+'</td></tr>').joi
     examples:plan.example ? [codeExample(plan.example)] : []};
   article(page,'electronics',`${navigationBar}
 <h1>${escape(headline)}</h1>
-${wiringChoices(device,dir)}
+<div class="wiring-actions">${circuitPages.launch(guide.circuitIds)}${wiringChoices(device,dir)}</div>
 <p class="notice wiring-notice"><strong>${notice}</strong> ${escape(caution)}</p>
 ${checks}
 <div class="schematics" id="wiring-steps">${figures}</div>
@@ -898,7 +898,8 @@ wiringIndex();
 buildGuides();
 circuitPages.write();
 output.set('lib/breadboard-parts.js',require('./breadboard_parts.cjs')(WiringArt,boardFor,entries));
-const circuitScripts=['lib/pages.js','lib/circuit.js','circuits/catalog.js','lib/board.js','lib/breadboard-parts.js','lib/placement.js','lib/board-view.js','lib/circuit-designer.js'];
+const storageScripts=['lib/resources.js','lib/workspace/vfs.js','lib/workspace/files.js'];
+const circuitScripts=['lib/pages.js','lib/circuit.js','lib/capabilities.js','circuits/catalog.js','lib/board.js','lib/breadboard-parts.js','lib/placement.js','lib/board-view.js','lib/circuit-designer.js'];
 function withSimulator(file,studio=false) {
   const panel=read('../tools/workspace/simulator.html');
   return read('../tools/workspace/'+file)
@@ -917,8 +918,8 @@ for (const [file,tool,name,description] of [
     social:{'og:type':'website','og:site_name':'Deck2000','og:title':title,'og:description':description,
       'og:url':origin+'/'+file,'twitter:card':'summary','twitter:title':title,'twitter:description':description},
     webApp:{className:'workspace',styles:[...(studio?['designs']:[]),'workspace/workspace','workspace/vfs-editor','workspace/'+tool]}};
-  const scripts = ['script-loader','vfs','vfs-browser','vfs-editor',
-    ...(studio?['studio-workspace','studio-state']:[])].map(id=>'lib/workspace/'+id+'.js');
+  const scripts = storageScripts.concat(['vfs-browser','vfs-editor',
+    ...(studio?['studio-workspace','studio-state']:[])].map(id=>'lib/workspace/'+id+'.js'));
   if (studio) scripts.push('lib/design-store.js',...circuitScripts,'lib/workspace/studio-simulation.js');
   scripts.push('lib/workspace/'+tool+'.js');
   const content = withSimulator(file,studio)+scripts.map(script=>
@@ -974,7 +975,10 @@ const copyButton = template.match(/<button class="btn copy-link"[\s\S]*?<\/butto
 const viewerTemplate = template.slice(template.indexOf('<div id="toast"'));
 const viewerControls = viewerTemplate.slice(0,viewerTemplate.indexOf('<script defer src='));
 const controls = '<div hidden><div id="list"></div><div class="filters">'+copyButton+'</div></div>'+viewerControls;
-const scripts = [...viewerTemplate.matchAll(/<script defer src="([^"]+)"/g)].map(match=>match[1]);
+// The grid loads resources.js directly. Article viewers and personal
+// models already loaded it before starting the shared library.
+const scripts = [...viewerTemplate.matchAll(/<script defer src="([^"]+)"/g)]
+  .map(match=>match[1]).filter(file=>file!=='lib/resources.js');
 const [start,createCatalog] = template.match(/mountLibrary\((DeckCatalog\.create\([\s\S]*?\}\))\);/);
 // Personal designs have two stable, offline entry points. No user data goes
 // into the published catalog, structured data or sitemap.
@@ -989,8 +993,8 @@ for (const kind of ['models','circuits']) {
     .replace('{{heading}}',models?'My models':'My circuits')
     .replace('{{intro}}',models?'Start with a component or make a copy of an assembly.':
       'Start with a breadboard or make a copy of a wiring diagram.');
-  const includes = ['lib/workspace/vfs.js','lib/design-store.js','lib/designs.js',
-    ...(models?scripts:circuitScripts)];
+  const includes = [...storageScripts,'lib/design-store.js','lib/designs.js',
+    ...(models?scripts:['lib/object-navigation.js',...circuitScripts])];
   const boot = models ? 'mountLibrary('+createCatalog+',DeckDesigns.models);' : 'DeckDesigns.circuits();';
   const body = main + (models ? viewerControls : withSimulator('circuit-editor.html')) +
     includes.map(file=>'<script defer src="'+file+'"'+(file.endsWith('/vfs.js')?' data-vfs-workspace':'')+'></script>').join('\n')+
@@ -998,6 +1002,22 @@ for (const kind of ['models','circuits']) {
   const html = layout(page,key,body);
   editors.add(page.path);
   register(page.path,html);
+}
+// The workbench belongs to My Circuits. Only the empty application shell
+// is published. A project ID resolves inside this browser's workspace.
+{
+  const page={path:'simulation.html',noindex:true,title:'Simulation workbench | Deck2000',
+    webApp:{className:'design-page workbench',styles:['designs','workspace/vfs-editor','workbench','laboratory']},
+    picture:image('electronics_mb102_breadboard'),
+    description:'Inspect personal circuits, mechanical assemblies, controller programs and virtual instruments together, then review and replay a simulation in this browser.'};
+  const includes=[...storageScripts,'lib/design-store.js',...circuitScripts,'lib/object-navigation.js','lib/workbench-tools.js','lib/laboratory.js','lib/laboratory-view.js','lib/measurement-view.js','lib/twin-view.js','lib/workbench.js'];
+  const body=withSimulator('simulation.html',true)
+    .replace('{{TWIN}}',()=>read('../tools/workspace/twin.html'))
+    .replace('{{MEASUREMENTS}}',()=>read('../tools/workspace/measurements.html'))
+    .replace('{{LABORATORY}}',()=>read('../tools/workspace/laboratory.html'))+includes.map(file=>
+    '<script defer src="'+file+'"'+(file.endsWith('/vfs.js')?' data-vfs-workspace':'')+'></script>').join('\n');
+  editors.add(page.path);
+  register(page.path,layout(page,'user_circuits',body));
 }
 output.set('lib/interactive.js','// Generated by tools/generate_pages.cjs\n'+
   'loadViewer('+JSON.stringify(controls)+','+JSON.stringify(scripts)+',()=>{\n'+start+'});\n');

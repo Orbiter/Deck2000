@@ -5,29 +5,33 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const crypto=require('node:crypto').webcrypto;
 const context=vm.createContext({structuredClone,crypto,TextEncoder,TextDecoder,console});
+const loaded=new Set();
 function load(name) {
+  assert.ok(!loaded.has(name),'Duplicate test dependency '+name);
+  loaded.add(name);
   const file=path.resolve(__dirname,'../docs',name+'.js');
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
-for (const name of ['lib/pages','lib/three.min','lib/assembly','lib/mechanics','lib/catalog','parts/catalog','components/catalog','models/catalog','lib/circuit','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement',
-  ...['nano-program','avr','breadboard','network','esp32','esp8266','instruments','fixtures','power','interface-plan','peripherals','interface-programs','behaviors','environment','sensors','sensor-programs','mobile','dc-plan','dc-programs','drivetrain','components','shapes','servos','runtime','mechanism','duo-leg','leg','robot','duo-plan','duo-program','duo',
-    'vendor/micropython','mpu6050','controller','engine','recording','sketch','source'].map(s=>'lib/simulation/'+s)]) load(name);
-const {S,B,D,T,P,M,R,src,models,pages}=vm.runInContext('({S:DeckSimulation,B:DeckBoard,D:DeckCircuitCatalog,'+
-  'T:DeckCircuitDocuments,P:DeckPlacement,M:DeckMechanism,R:DeckRecording,src:DeckSources,models:modelCatalog,pages:DeckPages.entries})',context);
+const modules=require('../docs/lib/simulation/modules.js');
+for (const name of ['lib/resources','lib/workspace/files','lib/simulation/modules','lib/pages',...modules.models,'lib/circuit','lib/capabilities','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement',
+  modules.python,...modules.engine]) load(name);
+const {S,B,D,T,P,M,R,E,src,checkPython,models,pages}=vm.runInContext('({S:DeckSimulation,B:DeckBoard,D:DeckCircuitCatalog,'+
+  'T:DeckCircuitDocuments,P:DeckPlacement,M:DeckMechanism,R:DeckRecording,E:DeckExperiment,src:DeckSources,checkPython:DeckMicroPython.checkDuo,models:modelCatalog,pages:DeckPages.entries})',context);
 const nano='electronics_arduino_nano_v3',pico='electronics_raspberry_pi_pico2',imu='electronics_mpu6050_gy521_compact';
 for (const bundle of new Set(Object.values(D.entries).map(item=>item.bundle))) load('circuits/'+bundle);
 const template=(board,device)=>P.prepare(B.create(D,T.get(board+'--'+device))).circuit;
 const plan=(doc,options={})=>S.plan(doc,D,doc.states[0],false,options);
-async function worker(p,program,replay,measure) {
+async function worker(p,program,replay,measure,timers=globalThis,debug=false) {
   assert.ok(!p.problem,p.problem);
   let frame;
   const w=vm.createContext({URL,atob,TextDecoder,TextEncoder,console,performance,
-    WorkerGlobalScope:class {},crypto,setTimeout,clearTimeout,setInterval,clearInterval,
+    WorkerGlobalScope:class {},crypto,setTimeout,clearTimeout,
+    setInterval:timers.setInterval,clearInterval:timers.clearInterval,
     postMessage:msg=>{frame=structuredClone(msg);}});
   w.self=w;
   vm.runInContext(S.workerSource(p.mode,!!program),w);
   async function send(type,value) {
-    await w.onmessage({data:structuredClone({type,value,...(type==='start'?{routing:p.routing,step:true,program,replay,measure}:{})})});
+    await w.onmessage({data:structuredClone({type,value,...(type==='start'?{routing:p.routing,step:true,program,replay,measure,traces:p.traces,debug}:{})})});
     if (frame.error) throw Error(frame.error);
     return frame;
   }
@@ -91,7 +95,7 @@ async function check() {
   assert.deepEqual(values.map(t=>[t.id,t.data]),[['left',[0,131]],['right',[1,6]]]);
   const stopped=await run.send('stop');
   p.program=image;
-  const snapshot=R.inputs(doc,'run',p,false);
+  const snapshot=E.capture(p);
   R.validate({version:1,kind:'simulation',saved:1,snapshot,run:stopped},doc.id);
   const replay=await worker(p,image,stopped);
   while (!replay.frame.done) await replay.send('step');
@@ -123,7 +127,7 @@ async function check() {
     const detach=mode==='nano'?
       '#include <Servo.h>\nServo drive;\nvoid setup(){drive.attach(9);drive.writeMicroseconds(1750);delay(120);drive.detach();}\nvoid loop(){delay(100);}':
       'from machine import Pin, PWM\nfrom time import sleep_ms\ndef run():\n    drive = PWM(Pin(6), freq=50, duty_ns=1750000)\n    sleep_ms(120)\n    drive.deinit()\n    sleep_ms(200)\n';
-    if (mode==='pico') src.checkDuo(detach,true);
+    if (mode==='pico') checkPython(detach,true);
     const release=await worker(single,mode==='nano'?await src.build(mode,'/detach.ino',detach):
       {...S.program(mode),source:detach,custom:true});
     const off=(await advance(release,180)).servos[0];
@@ -133,7 +137,7 @@ async function check() {
     assert.equal(off.torque,0);
     for (const device of ['electronics_hc_sr501','electronics_mb102_breadboard',imu]) {
       const prepared=plan(template(board,device),{components:true});
-      if (mode==='pico') src.checkDuo(prepared.routing.source,true);
+      if (mode==='pico') checkPython(prepared.routing.source,true);
       const result=(await worker(prepared)).frame;
       if (device===imu) assert.ok(result.transactions.some(t=>t.read && t.ack));
       else if (device.includes('breadboard')) assert.ok(result.readings[0].lit);
@@ -318,5 +322,5 @@ void loop() { delay(100); }`);
   assert.equal(fixtures,259);
   console.log(T.size+' templates · '+states+' states · '+supported.size+' programmable templates · '+fixtures+' connection tests.');
 }
-module.exports={context,load,S,D,T,R,P,B,src,template,plan,worker,nano,pico};
+module.exports={context,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico};
 if (require.main===module) check().catch(e=>{console.error(e);process.exitCode=1;});

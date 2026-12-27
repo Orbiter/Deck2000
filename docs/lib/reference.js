@@ -3,15 +3,16 @@
 // Load the same viewer and editor as the grid only on demand. Classic
 // scripts work from a checkout without fetch, a server or a second window.
 const viewerRoot = new URL('../',document.currentScript.src);
-function viewerScript(file) {
-  return new Promise((resolve,reject)=>{
-    const script = document.createElement('script');
-    script.src = new URL(file,viewerRoot);
-    script.async = false;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error('Cannot load '+file));
+// Static articles only bootstrap the application when an inspector needs it.
+let resources;
+function viewerResources() {
+  return resources??=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=new URL('lib/resources.js',viewerRoot);
+    script.onload=()=>resolve(DeckResources);
+    script.onerror=()=>reject(Error('Cannot load '+script.src));
     document.head.append(script);
-  });
+  }).catch(error=>{resources=null;throw error;});
 }
 function viewerError(error) {
   console.error(error);
@@ -27,10 +28,16 @@ function loadViewer(controls,scripts,start) {
   style.href = new URL('lib/editor.css',viewerRoot);
   document.head.append(style);
   document.body.insertAdjacentHTML('beforeend',controls);
-  Promise.all(scripts.map(viewerScript)).then(start).catch(viewerError);
+  DeckResources.scripts(scripts).then(start).catch(viewerError);
 }
 if (document.querySelector('.reference[data-mode]')) {
-  viewerScript('lib/interactive.js').catch(viewerError);
+  viewerResources().then(r=>r.script('lib/interactive.js')).catch(viewerError);
+} else if (document.querySelector('.reference .object-nav, #diagrams')) {
+  // The generated links and breadcrumbs work independently of this enhancement.
+  const navigation=document.createElement('script');
+  navigation.src=new URL('lib/object-navigation.js',viewerRoot);
+  navigation.onload=()=>DeckObjectNavigation.reference();
+  document.head.append(navigation);
 }
 
 // The guide already contains the drawings, pin tables and download links.

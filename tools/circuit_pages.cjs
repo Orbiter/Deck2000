@@ -1,16 +1,27 @@
 'use strict';
 const {library}=require('./circuits.cjs');
+const capabilities=require('../docs/lib/capabilities.js');
+const {resolve}=require('../docs/lib/circuit.js');
 const robot=require('./robot_circuits.cjs');
 const generated='// Generated circuit data. See CIRCUITS.md.\n';
 module.exports=function circuitPages(output) {
+  capabilities.validate(library);
   const bundles=new Map(),entries={},excluded=[];
   function register(doc,guide,label){
     const bundle=doc.model?'robots':doc.pairing.device;
     if(entries[doc.id]) throw Error('Duplicate circuit '+doc.id);
-    entries[doc.id]={bundle,guide,label};
+    const view=resolve(doc,library);
+    const fixture=capabilities.inventory(library.version,view.parts).connectionTest(doc.scope);
+    entries[doc.id]={bundle,guide,label,...(fixture?{fixture:true}:{})};
     if(!bundles.has(bundle)) bundles.set(bundle,[]);
     bundles.get(bundle).push(doc);
     return doc.id;
+  }
+  function launch(ids) {
+    const id=ids.find(key=>!entries[key].fixture);
+    if (!id) return '';
+    return '<a class="btn primary" data-simulate href="../simulation.html?template='+
+      encodeURIComponent(id)+'">Simulate &amp; Program</a>';
   }
   function panel(ids){
     const list=ids.map(id=>'<option value="'+id+'">'+entries[id].label.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</option>').join('');
@@ -33,5 +44,5 @@ module.exports=function circuitPages(output) {
       output.set('circuits/'+name+'.js',generated+docs.map(doc=>
         'DeckCircuitDocuments.set('+JSON.stringify(doc.id)+','+JSON.stringify(doc)+');').join('\n')+'\n');
   }
-  return {register,panel,model,write,excluded};
+  return {register,launch,panel,model,write,excluded};
 };

@@ -17,7 +17,7 @@ async function checkModules() {
   const zip = require(path.join(lib,'vendor/zip-2.25.0.min.js'));
   const context = vm.createContext({window:{ace}, zip, TextEncoder, TextDecoder, Uint8Array, Blob, EventTarget,
     WritableStream, TypeError, console});
-  for (const file of ['vfs','vfs-browser','vfs-editor','studio-workspace','studio-state']) {
+  for (const file of ['vfs','files','vfs-browser','vfs-editor','studio-workspace','studio-state']) {
     vm.runInContext(fs.readFileSync(path.join(lib,file+'.js'),'utf8'),context,{filename:file+'.js'});
   }
   // Match the theme at editor creation and respond to DeckHeader's event
@@ -197,6 +197,11 @@ async function checkPages() {
     await ide.waitForFunction(()=>document.querySelector('#studio-path').textContent.endsWith('/Blink.ino') &&
       ace.edit('studio-editor').getValue().includes('delay(1000)'));
     await ide.waitForFunction(()=>document.querySelector('#sim-power-apply')?.disabled);
+    const plug=ide.locator('[data-socket="breadboard/I12"]');
+    await plug.dragTo(ide.locator('[data-end="breadboard/J12"]'));
+    await ide.waitForSelector('[data-socket="breadboard/J12"]');
+    await ide.click('#studio-wire-undo');
+    await plug.waitFor();
     const sketch=await ide.textContent('#studio-path');
     const target=await ide.inputValue('#studio-circuit');
     const original=await ide.evaluate(()=>ace.edit('studio-editor').getValue());
@@ -207,6 +212,14 @@ async function checkPages() {
     await ide.evaluate(text=>ace.edit('studio-editor').setValue(text,-1),edited);
     await ide.click('#studio-compile');
     await ide.waitForFunction(()=>document.querySelector('#studio-build').textContent.includes('Compiled for simulation'));
+    await ide.click('#studio-debug');
+    await ide.waitForFunction(()=>document.querySelector('#sim-debug-location').textContent.includes('setup · Line 5'));
+    assert.equal(await ide.evaluate(()=>ace.edit('studio-editor').getCursorPosition().row),4);
+    await ide.click('#sim-debug-into');
+    await ide.waitForFunction(()=>document.querySelector('#sim-debug-location').textContent.includes('setup · Line 6'));
+    assert.equal(await ide.evaluate(()=>ace.edit('studio-editor').getCursorPosition().row),5);
+    await ide.click('#sim-debug-stop');
+    await ide.waitForFunction(()=>document.querySelector('#sim-state').textContent==='Stopped');
     await ide.click('#studio-run');
     await ide.waitForFunction(()=>document.querySelector('#sim-serial').textContent.includes('0.400 s'));
     assert.ok((await ide.textContent('#sim-power-total')).includes('mWh'));

@@ -79,6 +79,49 @@ const DeckPlacement=(()=>{
       .sort((a,b)=>Math.abs(sockets[a[1]][1]-sockets[no][1])-Math.abs(sockets[b[1]][1]-sockets[no][1]));
   }
   const occupied=d=>new Set(d.circuit.links.filter(l=>l.kind!=='rail').flatMap(l=>[key(l.a),key(l.b)]));
+  // Positions are in drawing coordinates. Include the rail holes, even
+  // where continuity between them has not been established.
+  const holes=Object.entries(sockets);
+  function socketAt(d,[x,y]) {
+    let best, distance=11*11;
+    for (const board of boards(d)) {
+      const [left,top]=pos(d,board.id);
+      for (const [no,[dx,dy]] of holes) {
+        const r=(x-left-dx)**2+(y-top-dy)**2;
+        if (r<distance) {distance=r;best=[board.id,no];}
+      }
+    }
+    return best;
+  }
+  function checkClip(d,a,b) {
+    if (a[0]===b[0] && B.socket(part(d,a[0])) && clips.has(a[1]) && clips.get(a[1])===clips.get(b[1]))
+      throw Error('Those holes already share a metal clip.');
+  }
+  function movable(d,link,end) {
+    return ['wire','jumper'].includes(link?.kind) && ['a','b'].includes(end) &&
+      part(d,link[end][0])?.definition===B.board;
+  }
+  // An endpoint edit keeps the other end, link ID, state mask and color.
+  // Never redirect a drop to a neighboring hole as for a new lead on a post.
+  function rewire(d,id,end,target) {
+    const {circuit}=d, link=circuit.links.find(l=>l.id===id);
+    if (!movable(d,link,end)) throw Error('Choose a wire end on a breadboard.');
+    const board=target && part(d,target[0]);
+    if (board?.definition!==B.board || !Object.hasOwn(sockets,target[1])) throw Error('Drop on a breadboard hole.');
+    if (key(target)===key(link[end])) return circuit;
+    const fixed=link[end==='a'?'b':'a'];
+    if (key(target)===key(fixed)) throw Error('Choose a different contact.');
+    checkClip(d,target,fixed);
+    if (covered(d,target)) throw Error('That hole is under a component.');
+    for (const state of circuit.states) {
+      if (!B.active(link,state)) continue;
+      if (board.disconnectedIn?.includes(state)) throw Error('Board disconnected in '+state+'.');
+      if (circuit.links.some(l=>l!==link && l.kind!=='rail' && B.active(l,state) &&
+          (key(l.a)===key(target) || key(l.b)===key(target))))
+        throw Error(key(target)+' is occupied in '+state+'.');
+    }
+    return {...circuit,links:circuit.links.map(l=>l===link?{...l,[end]:[...target]}:l)};
+  }
   function connect(d,a,b,opts) {
     const used=occupied(d);
     function lead(ref) {
@@ -93,8 +136,7 @@ const DeckPlacement=(()=>{
       return ref;
     }
     const from=lead(a),to=lead(b);
-    if (from[0]===to[0] && B.socket(part(d,from[0])) && clips.has(from[1]) && clips.get(from[1])===clips.get(to[1]))
-      throw Error('Those holes already share a metal clip.');
+    checkClip(d,from,to);
     return B.connect(d,lib,from,to,opts);
   }
   // An existing jumper stays in its socket when a part moves. Only loose
@@ -381,5 +423,5 @@ const DeckPlacement=(()=>{
         throw Error('Keep external components and boards separate.');
     }
   }
-  return {prepare,geometry,anchor,owner,connectedPosts,seats,size,add:addPart,connect,arrange,move,mount,preview,rotate,lift,remove,validate,freeClips,covered};
+  return {prepare,geometry,anchor,owner,connectedPosts,seats,size,add:addPart,connect,movable,rewire,socketAt,absolute,arrange,move,mount,preview,rotate,lift,remove,validate,freeClips,covered};
 })();

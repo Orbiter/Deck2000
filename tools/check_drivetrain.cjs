@@ -3,7 +3,7 @@
 // Exercise the shipping templates, editor examples and actual offline
 // workers. No board, compiler or controller binary is fetched by this test.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,P,B,src,template,plan,worker,nano,pico}=require('./check_components.cjs');
+const {context,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 load('lib/circuit-designer');
 const designer=vm.runInContext('DeckCircuitDesigner',context);
@@ -26,7 +26,7 @@ async function bench(board) {
     const pair=id.startsWith('electronics_');
     assert.equal(dc.channels.length,pair?2:1);
     assert.equal(dc.implicit,id==='electronics_drv8833');
-    if (board===pico) src.checkDuo(p.routing.source,true);
+    if (board===pico) checkPython(p.routing.source,true);
     const w=await worker(p),f=await until(w,100),m=motor(f);
     assert.ok(m.rpm>5 && m.current>0 && m.peak>=m.current && m.effort>.45 && m.effort<.6,id);
     assert.equal(m.status,'Forward');
@@ -136,7 +136,7 @@ async function feedback() {
   }
   const p=plan(P.prepare(data).circuit,{followers:[{id:'as5600',motor:'dual/A'}]});
   const source=p.routing.source.replace('104, 67, 2','104, 59, 14');
-  const w=await worker(p,{custom:true,source,adapter:S.program("pico").adapter});
+  const w=await worker(p,{custom:true,source,id:'pico'});
   const frame=await until(w,500);
   const imu=frame.transactions.at(-2),angle=frame.transactions.at(-1);
   assert.equal(imu.address,104);
@@ -205,7 +205,7 @@ async function rovers() {
     await replay.send('trigger',{world:{distance:360}});
     await until(replay,550);
     const record=await replay.send('stop');
-    const snapshot=R.inputs(doc,'run',p,false);
+    const snapshot=E.capture(p);
     const project={version:1,kind:'simulation',saved:1,snapshot,run:record};
     R.validate(project,doc.id);
     const invalid=structuredClone(project);

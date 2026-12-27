@@ -2,7 +2,7 @@
 
 function jointTools(find,button,stage,draft,refresh,library) {
   const box = find('.joint-box'), bore = find('.bore'), mate = find('.mate');
-  const action = button('fasten');
+  const action = button('fasten'), status = find('.save-state');
   const key = DeckMechanics.portKey;
   let analysis, ports, choices, options, selected;
   let pendingPair;
@@ -16,7 +16,7 @@ function jointTools(find,button,stage,draft,refresh,library) {
     button('joints').querySelector('span').textContent = count + (count===1?' joint':' joints');
     button('joints').classList.toggle('invalid',invalid);
     button('download').disabled = invalid;
-    if (invalid) find('.save-state').textContent = 'Fix or remove misaligned fasteners before export.';
+    if (invalid) status.textContent = 'Fix or remove misaligned fasteners before export.';
     const current = draft.selected;
     if (draft.selection.length !== 1) {
       selected = null;

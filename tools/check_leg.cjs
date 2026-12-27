@@ -6,7 +6,7 @@ const docs=path.resolve(__dirname,'../docs');
 function load(name) {
   vm.runInThisContext(fs.readFileSync(path.join(docs,name),'utf8'),{filename:name});
 }
-for (const name of ['three.min','assembly','catalog','simulation/duo-leg','simulation/servos','simulation/leg','simulation/robot','simulation/leg-view'])
+for (const name of ['resources','three.min','assembly','catalog','simulation/physical','simulation/rigid','simulation/duo-leg','simulation/servos','simulation/leg','simulation/robot','simulation/leg-view'])
   load('lib/'+name+'.js');
 global.document={
   createElement:()=>({remove(){}}),

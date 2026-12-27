@@ -1,4 +1,10 @@
-/* The explorer dialog and the studio use the same local Ace theme. */
+/* Syntax colors are shared by highlighted previews and all Ace editors. */
+.workspace {
+  --keyword:#7146ad; --symbol:#125da1; --string:#13714b; --literal:#994a07; --error:#b63824;
+}
+[data-theme=dark] .workspace {
+  --keyword:#cbbaff; --symbol:#8cc9ff; --string:#87dfb5; --literal:#ffca7b; --error:#ff998b;
+}
 #vfs-editor {
   width:min(1120px,calc(100vw - 28px)); height:min(850px,90dvh);
   max-width:none; padding:clamp(12px,1.8vw,22px);

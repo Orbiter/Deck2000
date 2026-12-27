@@ -16,7 +16,6 @@ const DeckCircuitDesigner = (() => {
   const info = ({circuit:c,layout})=>(layout?.simulation?.assembly?.name?layout.simulation.assembly.name+' · ':'')+
     count(c.instances,'component')+' · '+count(c.links.filter(l=>l.kind!=='seat'),'connection');
   const suffix = {chain:'Chained modules',holder:'Battery holder',bench:'Bench supply',pca:'PCA9685',tb:'TB6612FNG'};
-  const templates = new Map();
   const example = 'electronics_arduino_nano_v3--electronics_hc_sr501';
   const panTilt={id:'simulation-pan-tilt',name:'Pan and tilt · two SG90s',image:'robot-pan-tilt',
     group:'Simulation examples',info:'Nano V3 · camera head with two adjustable joints'};
@@ -42,9 +41,9 @@ const DeckCircuitDesigner = (() => {
   const nativeRovers=['rat01','rat01-mini','rat01-sprint'];
   for (const [i,id] of nativeRovers.entries())
     examples.push({id,label:'ESP32-S3 · '+['RAT-01 with twin LiDAR','RAT-01 Mini · four wheels','RAT-01 Sprint · two wheels'][i]});
-  const espBoards=[['ESP32-S3-DevKitC-1','esp32_s3_devkitc_1'],['Heltec V4.2','heltec_wifi_lora_32_v4']];
-  espBoards.push(['D1 Mini USB-C','d1_mini_esp8266_usb_c'],['D1 Mini Lite','d1_mini_lite_esp8285'],
-    ['NodeMCU LoLin V3','nodemcu_lolin_v3'],['ESP-12E','esp12e_esp8266']);
+  const controllers=DeckCapabilities.controllers;
+  const boardRow=({board})=>[board.short,board.key];
+  const espBoards=controllers.filter(d=>d.board.program.esp).map(boardRow);
   const serialBase='electronics_d1_mini_esp8266_usb_c--motor_sg90';
   const serialServo={id:'simulation-serial-servo',name:'D1 Mini · serial servo control',image:'motor_sg90',
     group:'Simulation examples',info:'Send L, C or R and watch the SG90 move.',bundle:lib.entries[serialBase].bundle};
@@ -55,7 +54,7 @@ const DeckCircuitDesigner = (() => {
     ['Matrix','display_max7219_8x8'],['Matrix chain','display_max7219_8x8--chain']
   ]) examples.push({label:name+' · '+label,id:'electronics_'+board+'--'+device});
 
-  const boards=[['Nano V3','arduino_nano_v3'],['Pico 2','raspberry_pi_pico2'],...espBoards];
+  const boards=controllers.filter(d=>d.kind!=='pi').map(boardRow);
   for (const [label,device] of [
     ['Grove 16×2 LCD','display_grove_lcd_16x2_white_blue'],['OLED bar','display_ssd1306_096'],
     ['ST7789 color bars','display_st7789_130'],['Four-digit clock','electronics_hw069_tm1637'],
@@ -114,19 +113,12 @@ const DeckCircuitDesigner = (() => {
 
   // The catalog is the inventory. Keep the curated labels above, and
   // include every other pairing, including supply variants and bench tests.
-  boards.push(...[['2B','2b'],['3B','3b'],['4B','4b'],['5','5'],['Zero 2 W','zero2w']]
-    .map(([name,id])=>['Raspberry Pi '+name,'raspberry_pi_'+id]));
+  boards.push(...controllers.filter(d=>d.kind==='pi').map(boardRow));
   const guideCandidates=new Set([example,...examples.map(e=>e.id)]);
-  const connectionTests=new Set([
-    'electronics_header_1x20','electronics_header_1x8','electronics_usb_a_2_wire','electronics_3s_18650_holder',
-    'electronics_18650_battery_shield_v3','electronics_18650_battery_shield_v8','electronics_18650_battery_shield_v9',
-    'electronics_lm2596','electronics_mt3608','electronics_d24v50f5','electronics_tp4056_usb_c','electronics_usb_c_pd_trigger_dip',
-    'electronics_ov5647_wide','display_hdmi_9inch_pcb800168','display_hdmi_9inch_pcb800168_compact',
-    'display_raspberry_pi_touch_2_5inch','display_raspberry_pi_touch_2_7inch'
-  ]);
+  for (const item of examples) if (lib.entries[item.id]?.fixture) item.fixture=true;
   for (const id of Object.keys(lib.entries)) {
     if (!id.includes('--') || guideCandidates.has(id)) continue;
-    const [host,device,variant]=id.split('--'),fixture=connectionTests.has(device);
+    const [host,device,variant]=id.split('--'),fixture=lib.entries[id].fixture===true;
     const name=boards.find(([,key])=>host==='electronics_'+key)?.[0]||title(host);
     examples.push({id,fixture,label:name+' · '+title(device)+(variant?' · '+suffix[variant]:'')});
   }
@@ -142,35 +134,23 @@ const DeckCircuitDesigner = (() => {
     return groups;
   }
 
-  const dependencies=new Map();
-  function load(src) {
-    if (!dependencies.has(src)) dependencies.set(src,new Promise((resolve,reject)=>{
-      const script=document.createElement('script');
-      script.async=false;
-      script.onload=resolve;
-      script.onerror=()=>reject(Error('Could not load '+src+'. Check the offline library.'));
-      script.src=src+'.js';
-      document.head.append(script);
-    }));
-    return dependencies.get(src);
-  }
   // Only new catalog examples can use their published sketch directly.
   // Personal rewiring must keep its own pin choices and source assignment.
   async function guideSketch(id) {
     if (!id.includes('--') || !guideCandidates.has(id)) return;
     const [board,device,option]=id.split('--');
-    if (board==='electronics_raspberry_pi_pico2') return;
-    await load('lib/wiring');
+    if (DeckCapabilities.device(lib.version,board)?.board?.program.extension!=='.ino') return;
+    await DeckResources.script('lib/wiring.js');
     const sketch=DeckWiring.profile(device).connect(DeckWiring.profile(board),option).example;
     if (sketch?.title.includes('Arduino')) return sketch.code;
   }
-  function loadModels() {
-    return Promise.all(['lib/three.min','lib/assembly','lib/catalog','lib/mechanics',
-      'parts/catalog','components/catalog','models/catalog'].map(load));
+  // Opening the gallery or editing only wires needs no simulator scripts.
+  async function modules() {
+    await DeckResources.script('lib/simulation/modules.js');
+    return DeckModules;
   }
-  function loadSimulator() {
-    return Promise.all(['nano-program','avr','breadboard','network','power','power-view','esp32','esp8266','instruments','fixtures','interface-plan','peripherals','interface-programs','interface-view','behaviors','duo-leg','servos','leg','robot','leg-view','duo-plan','duo-program','duo','mpu6050','controller','environment','sensors','sensor-programs','mobile','mobile-view','dc-plan','dc-programs','drivetrain','dc-view','components','shapes','runtime','mechanism','mechanism-view','servo-view','environment-view','engine','recording','study','study-view','sketch','source','panel'].map(name=>load('lib/simulation/'+name)));
-  }
+  async function loadSimulator() { return (await modules()).simulator(); }
+  async function loadModels() { return (await modules()).loadModels(); }
 
   function sources() {
     return Object.entries(lib.entries).map(([id,item])=>{
@@ -192,8 +172,9 @@ const DeckCircuitDesigner = (() => {
       data.circuit.instances.find(p=>p.id===power).parameters={voltageV:4.8};
       B.connect(data,lib,[usb,'usb'],[host,'usb']);
       B.connect(data,lib,[power,'−'],[host,'4']);
-      const channels=pair===gripper?[['servo-a','12'],['servo-b','13']]:[['pan','12'],['tilt','13']];
-      for (const [id,no] of channels) {
+      const {channels}=DeckRobotConfigs.get(pair.image);
+      for (const [index,id] of channels.entries()) {
+        const no=DeckCapabilities.current('electronics_arduino_nano_v3').board.pins[9+index];
         data.circuit.instances.push({id,definition:'motor_sg90'});
         data.layout.positions[B.positionKey(id)]=[0,0];
         B.connect(data,lib,[id,'PWM'],[host,no]);
@@ -207,14 +188,7 @@ const DeckCircuitDesigner = (() => {
       ]};
       return P.prepare(data);
     }
-    if (!templates.has(pick.bundle)) templates.set(pick.bundle,new Promise((resolve,reject)=>{
-      const script = document.createElement('script');
-      script.onload = resolve;
-      script.onerror = ()=>{templates.delete(pick.bundle); reject(Error('Could not load this circuit bundle.'));};
-      script.src = 'circuits/'+pick.bundle+'.js';
-      document.head.append(script);
-    }));
-    await templates.get(pick.bundle);
+    await DeckResources.script('circuits/'+pick.bundle+'.js');
     const scene=scenes.find(s=>s.id===pick.id),rover=rovers.find(s=>s.id===pick.id);
     const meter=meters.find(s=>s.id===pick.id);
     const doc = DeckCircuitDocuments.get(pick.id===serialServo.id?serialBase:pick.id===budget.id?budgetBase:scene?.template||rover?.template||meter?.base||pick.id);
@@ -235,23 +209,28 @@ const DeckCircuitDesigner = (() => {
       data.source=meter.id;
       const lcd=B.add(data,lib,meter.image);
       const host=doc.instances.find(p=>p.id==='controller');
-      const labels=lib.definitions[host.definition].contacts;
+      const {scl,sda,five,g}=lib.definitions[host.definition].routes;
       // The Nano's LCD is upstream of the sensor's 3.3 V level converter.
-      const nano=host.definition==='electronics_arduino_nano_v3';
-      const pins=nano?['A5','A4','5V','GND']:['3','4','1','2'];
+      const nano=DeckCapabilities.device(lib.version,host.definition).kind==='nano';
+      const pins=nano?[scl,sda,five,g]:['3','4','1','2'];
       pins.forEach((pad,i)=>{
-        const endpoint=nano?['controller',Object.keys(labels).find(k=>labels[k].label===pad)]:['bh1750_gy302',pad];
+        const endpoint=nano?['controller',pad]:['bh1750_gy302',pad];
         B.connect(data,lib,[lcd,String(i+1)],endpoint);
       });
       data.layout.simulation={components:true};
     }
-    if (nativeRovers.includes(pick.id)) {
-      await Promise.all([loadSimulator(),loadModels()]);
-      return DeckRoverSetup(data,modelCatalog[pick.id],lib);
-    }
-    if (rover) {
-      await Promise.all([loadSimulator(),loadModels()]);
-      return DeckRoverExample(data,rover,modelCatalog[rover.image],lib);
+    if (rover || pick.bundle==='robots' && !scene) {
+      await loadSimulator();
+      const id=rover?.image||pick.id,preset=DeckRobotConfigs.get(id);
+      if (preset?.mobile) {
+        await loadModels();
+        const model=modelCatalog[id];
+        if (rover) return DeckRobotProject.example(data,rover,model,lib);
+        if (preset.rover) return DeckRobotProject.setup(data,model,lib);
+        const mobile=preset.mode?DeckMobileDefaults(preset.mobile,true):undefined;
+        data.layout.simulation={components:!preset.mode,...(mobile?{mobile}:{}),
+          assembly:DeckMechanism.capture(model,id,data.circuit.instances,DeckPages.entries)};
+      }
     }
     if (scene) {
       data.source=scene.id;
@@ -269,12 +248,6 @@ const DeckCircuitDesigner = (() => {
           followers:[{id:sensor.id,servo:motor}]}:{components:true,obstacle:true};
       }
     }
-    if (pick.id==='robot-stride' || pick.id==='chick') {
-      await Promise.all([loadSimulator(),loadModels()]);
-      const mobile=pick.id==='robot-stride'?DeckMobileDefaults('stride',true):undefined;
-      data.layout.simulation={components:pick.id==='chick',...(mobile?{mobile}:{}),assembly:DeckMechanism.capture(
-        modelCatalog[pick.id],pick.id,data.circuit.instances,DeckPages.entries)};
-    }
     return P.prepare(data);
   }
 
@@ -289,7 +262,7 @@ const DeckCircuitDesigner = (() => {
     const settings=data.layout.simulation;
     const previous=settings?.assembly;
     const assembly=previous?.model===model.id?DeckMechanism.refresh(previous,next,parts):next;
-    data.layout.simulation=DeckMechanism.link(settings,assembly,parts);
+    data.layout.simulation=DeckRobotProject.link(settings,assembly,parts);
     return data;
   }
   async function copyProgram(vfs,previous,data) {
@@ -352,17 +325,21 @@ const DeckCircuitDesigner = (() => {
         hint.textContent = text;
         hint.toggleAttribute('data-error',problem);
       }
-      let simulation, loading;
+      $('#open-workbench').onclick=async()=>{
+        if (!await persistence.flush()) return tell('Save your changes before opening the workbench.',true);
+        location.assign('simulation.html?'+new URLSearchParams({circuit:data.id,state:result.state}));
+      };
+      let simulation;
       async function showSimulation() {
         try {
-          loading ??= loadSimulator();
-          await loading;
+          await loadSimulator();
           if ($('#simulate').hidden) return;
-          simulation ??= DeckSimulationPanel(svg,persistence,null,settings=>commit(next=>{
+          simulation ??= DeckSimulationPanel(svg,persistence,null,(settings,circuit)=>commit(next=>{
             next.layout.simulation=settings;
+            if (circuit) next.circuit=structuredClone(circuit);
           }));
-          simulation.inspect(current(),result.state,data.layout.simulation);
-          tell('Select a contact to probe its net. Use Connections to edit wiring.');
+          simulation.inspect(result,data.layout.simulation);
+          tell('Select a contact to probe its net. Drag a wire end to move it.');
         } catch (error) {
           $('#sim-problem').textContent=error.message;
           $('#sim-problem').hidden=false;
@@ -403,7 +380,7 @@ const DeckCircuitDesigner = (() => {
       }
       function draw() {
         geometry = V.draw(svg,data,result,selected,title);
-        simulation?.inspect(current(),result.state,data.layout.simulation);
+        simulation?.inspect(result,data.layout.simulation);
       }
 
       // Validate every state before committing a change. The workspace may
@@ -463,10 +440,22 @@ const DeckCircuitDesigner = (() => {
       }
 
       const group = $('#part-group'), search = $('#find-parts');
-      const options = Object.keys(lib.definitions).map(id=>({
-        id,name:title(id),words:[id,title(id),DeckPages.entries[id]?.name,DeckPages.entries[id]?.aliases].join(' ').toLowerCase(),
-        group:lib.definitions[id].routes?'Controllers':DeckPages.entries[id]?'Devices':'Supporting parts'
-      })).sort((a,b)=>a.name.localeCompare(b.name));
+      const capability=id=>DeckCapabilities.device(lib.version,id);
+      function simulationLabel(id) {
+        const d=capability(id);
+        if (!d) return 'No simulation model';
+        if (lib.definitions[id].isolated) return 'Isolated component';
+        const program=d.board?.program;
+        if (program) return program.description+' · '+program.extension;
+        const role=d.fixture?'Connection test':d.joint==='servo'?'Servo joint':d.joint==='dc'?'DC motor joint':
+          d.bridge?'Motor driver':'';
+        return [d.label,role].filter(Boolean).join(' · ');
+      }
+      const options = Object.keys(lib.definitions).map(id=>{
+        const words=[id,title(id),DeckPages.entries[id]?.name,DeckPages.entries[id]?.aliases,simulationLabel(id)];
+        return {id,name:title(id),words:words.join(' ').toLowerCase(),
+          group:capability(id)?.board?'Controllers':DeckPages.entries[id]?'Devices':'Supporting parts'};
+      }).sort((a,b)=>a.name.localeCompare(b.name));
       for (const t of ['All components','Breadboard parts','Controllers','Devices','Supporting parts']) group.add(new Option(t,t));
       function showLibrary() {
         const container=$('#electronics');
@@ -500,6 +489,7 @@ const DeckCircuitDesigner = (() => {
         const id=p.id, page=DeckPages.entries[p.definition];
         add(detail,'h3',label(p));
         if (page?.massLabel) add(detail,'span',page.massLabel,'part-mass');
+        add(detail,'p','Simulation · '+simulationLabel(p.definition));
         if (page) {
           const link=add(detail,'a','Electronics reference ↗');
           link.href=page.path; link.target='_blank'; link.rel='noopener';
@@ -544,7 +534,10 @@ const DeckCircuitDesigner = (() => {
           values.set('outputV',output);
           add(form,'p','Choose the voltage printed on the installed part. Changing the version leaves the input supply and wiring unchanged. The reference test uses 3.3 V only.');
         }
-        for (const key of new Set([...Object.keys(p.parameters||{}),fields[p.definition]].filter(Boolean))) {
+        const primary=fields[p.definition];
+        const rating=primary==='capacitanceF'?'ratingV':primary==='resistanceOhm'?'powerW':null;
+        if (primary==='capacitanceF') add(form,'p','Enter farads. 100 µF = 0.0001 F, 100 nF = 0.0000001 F. The voltage rating is optional.');
+        for (const key of new Set([...Object.keys(p.parameters||{}),primary,rating,rating?'tolerancePercent':null].filter(Boolean))) {
           if (values.has(key)) continue;
           values.set(key,field(units[key] || key,p.parameters?.[key],true));
         }
@@ -567,6 +560,8 @@ const DeckCircuitDesigner = (() => {
             const target=next.circuit.instances.find(p=>p.id===id);
             if (name.value.trim()) target.label=name.value.trim(); else delete target.label;
             for (const [key,input] of values) {
+              if (key==='tolerancePercent' && input.value && !(Number(input.value)>0 && Number(input.value)<=100))
+                throw Error('Enter a tolerance greater than 0% and at most 100%, or leave it empty.');
               if (input.value) (target.parameters??={})[key]=Number(input.value);
               else if (target.parameters) delete target.parameters[key];
             }
@@ -609,6 +604,12 @@ const DeckCircuitDesigner = (() => {
           if (results.some(r=>r.diagnostics.length)) tell('Connection added. Review the warnings in Checks.',true);
         }
       }
+      V.editWires(svg,{
+        apply:circuit=>commit(next=>{next.circuit=structuredClone(circuit);}),
+        tap(id,pin) {
+          if ($('#simulate').hidden || !simulation?.probe(pin)) selectWire(id);
+        }
+      });
       function selectWire(id) {
         clear(); selected.link=id;
         tab('wires'); draw(); wirePanel();
@@ -646,7 +647,9 @@ const DeckCircuitDesigner = (() => {
           const pin=lib.definitions[part(ref[0]).definition].contacts[ref[1]];
           add(net,'strong',contact(ref));
           if (pin.note || pin.description) add(net,'p',pin.note || pin.description);
-          const points=result.nets[result.index.get(B.key(ref))];
+          const points=result.group(result.net(ref)).pins;
+          const source=result.powerSource(ref);
+          if (source) add(net,'p','Supply · '+label(part(source)));
           if (points.length>1) add(net,'p','Connected net · '+points.join(', '));
           if (start) button(net,'Cancel connection',cancel);
         }
@@ -695,8 +698,7 @@ const DeckCircuitDesigner = (() => {
         add(panel,'p','Checks cover documented nets and requirements. They cannot establish electrical safety or predict circuit behavior.');
         if (current().scope==='continuity') add(panel,'p','Continuity test only. Keep the circuit unpowered.','design-problem');
         for (const issue of issues) {
-          const message = issue.contacts.map(c=>Array.isArray(c)?contact(c):c).join(' ↔ ');
-          const b=button(panel,issue.state+' · '+issue.rule.replaceAll('-',' ')+' · '+message,()=>{
+          const b=button(panel,issue.state+' · '+DeckCircuit.describe(issue,contact),()=>{
             state.value=issue.state;
             clear();
             const endpoint=issue.contacts.find(Array.isArray);
@@ -709,12 +711,11 @@ const DeckCircuitDesigner = (() => {
           add(panel,'h3','Source limitations');
           for (const note of current().limitations) add(panel,'p',note);
         }
-        for (const bus of current().buses) {
+        for (const bus of result.buses) {
           add(panel,'h3',bus.kind.toUpperCase()+' · expected lines');
           for (const l of bus.lines) add(panel,'p',l.role+' · '+l.contacts.map(contact).join(' ↔ '));
         }
-        const used=new Set(B.inUse(result.links,lib).flatMap(l=>[l.a,l.b,l.through].filter(Boolean).map(B.key)));
-        const nets=result.nets.filter(points=>points.length>1 && points.some(p=>used.has(p)));
+        const nets=result.connectedNets;
         add(panel,'h3','Nets in '+result.state+' · '+nets.length);
         for (const points of nets) add(panel,'p',points.join(' · '));
       }
@@ -735,7 +736,7 @@ const DeckCircuitDesigner = (() => {
         if (part(previous)) partChoice.value=previous;
         populatePins(); inspectPart(); wirePanel(); checks(); draw();
         tell(selected.pin?'From '+contact(selected.pin)+' · Choose another contact.':
-          'Select two contacts to connect them. Select a wire to inspect it.');
+          'Select two contacts to connect them. Drag a wire end to move it.');
       }
       function screen(e) {
         const rect=svg.getBoundingClientRect();
@@ -809,10 +810,7 @@ const DeckCircuitDesigner = (() => {
         try { edit((await persistence.copy(name)).data.id); } catch(e) { tell(e.message,true); }
       };
       $('#download-circuit').onclick=()=>{
-        const a=document.createElement('a');
-        a.href=URL.createObjectURL(new Blob([JSON.stringify(current(),null,2)+'\n'],{type:'application/json'}));
-        a.download=data.name.replace(/[\\/:*?"<>|]/g,'-')+'.json';
-        a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+        DeckResources.json(data.name.replace(/[\\/:*?"<>|]/g,'-')+'.json',current());
       };
       $('#undo').onclick=()=>history(undo,redo);
       $('#redo').onclick=()=>history(redo,undo);
@@ -842,7 +840,10 @@ const DeckCircuitDesigner = (() => {
         link.hidden=false; link.href=source.guide; link.target='_blank'; link.rel='noopener';
       }
       persistence.statusNode=$('#save-circuit');
-      $('.bench-name h2').textContent=data.name;
+      $('.bench-name').hidden=true;
+      const nav=DeckObjectNavigation.circuitTabs('?edit='+data.id,$('#open-workbench'),'edit');
+      document.querySelector('main').before(DeckObjectNavigation.bar({section:'user_circuits',id:data.id,
+        title:data.name,nav,status:persistence.statusNode,back:$('#circuit-done')}));
       bench.hidden=false;
       tab(data.layout.simulation?.assembly || data.source===example || examples.some(e=>e.id===data.source)?'simulate':'components');
       showLibrary(); render(); fit();
@@ -856,5 +857,5 @@ const DeckCircuitDesigner = (() => {
         return P.prepare(data);
       })};
   }
-  return {adapter,check,clone,project,copyProgram,sources,examples,example,exampleGroups,guideSketch,loadSimulator,loadModels,load,title};
+  return {adapter,check,clone,project,copyProgram,sources,examples,example,exampleGroups,guideSketch,loadSimulator,loadModels,title};
 })();

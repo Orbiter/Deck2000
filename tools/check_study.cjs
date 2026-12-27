@@ -3,21 +3,21 @@
 // Synthetic readings exercise inference and hold-out isolation. They do
 // not establish the accuracy of any hardware or supply model.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,R,plan,worker,src}=require('./check_components.cjs');
+const {context,load,S,D,E,plan,worker,src}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
-for (const name of ['lib/circuit-designer','lib/simulation/duo','lib/simulation/study']) load(name);
+load('lib/circuit-designer');
 const {designer,A,rig}=vm.runInContext('({designer:DeckCircuitDesigner,A:DeckStudy,rig:DeckRobotSettings})',context);
 const evaluate=async(p,replay,measure)=>(await worker(p,p.program,replay,measure)).frame;
 const near=(x,y,tol=1e-8)=>assert.ok(Number.isFinite(x) && Math.abs(x-y)<tol,x+' ≠ '+y);
 const axis=(id,min,max,count=3)=>({id,min,max,count});
-const capture=(doc,state,p,now,actions=[])=>({snapshot:R.inputs(doc,state,p,false),run:{now,actions}});
+const capture=(p,now,actions=[])=>E.finish(E.capture(p),{now,actions});
 async function setup(id,now=1000,options={},actions=[]) {
   const d=await designer.clone(designer.sources().find(e=>e.id===id));
   designer.check(d);
   const doc=d.circuit,opt={...d.layout.simulation,...options},state=doc.states.at(-1);
   const p=S.plan(doc,D,state,false,opt);
   assert.ok(!p.problem,p.problem);
-  return {doc,p,opt,state,current:capture(doc,state,p,now,actions)};
+  return {doc,p,opt,state,current:capture(p,now,actions)};
 }
 async function replay(id,key,now,opt,actions) {
   const {p,current}=await setup(id,now,opt,actions);
@@ -26,9 +26,9 @@ async function replay(id,key,now,opt,actions) {
   const w=await worker(p,null,current.run);
   while (!w.frame.done) await w.send('step');
   const times=[1,21,Math.floor(now/2),now];
-  const result=await evaluate(p,current.run,{...out,times});
-  near(result.values.at(-1),out.path.reduce((v,k)=>v[k],w.frame)*out.factor);
-  return result.values.at(-1);
+  const result=await evaluate(p,current.run,{ids:[out.id],times});
+  near(result.series[0].values.at(-1),p.channels.read(key,w.frame));
+  return result.series[0].values.at(-1);
 }
 async function calibration() {
   const {doc,state,p,opt,current}=await setup('simulation-pan-tilt');
@@ -37,14 +37,17 @@ async function calibration() {
   // independent settled-angle observations fixed across mass revisions.
   const reference=plan(doc,{...opt,drives:[{...p.routing.drives[0],centerUs:1550}]});
   const times=[100,200,500,850];
-  const trace=await evaluate(reference,current.run,{times,path:['servos',0,'angle'],factor:1});
-  const rows=times.map((ms,i)=>ms+','+trace.values[i].toFixed(4));
+  const trace=await evaluate(reference,current.run,{times,ids:['pan/angle']});
+  const rows=times.map((ms,i)=>ms+','+trace.series[0].values[i].toFixed(4));
   const t={...current,name:'Synthetic A',role:'fit',metric:'pan/angle',label:'Pan',unit:'°',
     points:A.points('ms,value\n'+rows.join('\n'),1000),
     tolerance:.1,volts:4.8,feed:'power',saved:1,notes:'Fixture'};
   const hold={...t,name:'B',role:'check',points:[[300,17.73],[900,-26.68]]};
   const axes=[axis('pan/centerUs',1400,1600,5)];
   const config={goal:'fit',axes};
+  await assert.rejects(A.search(p,current,[t],config,async()=>({
+    series:[{id:t.metric,unit:t.unit,values:[0,null,0,0]}]
+  })),/Missing reading/);
   const calls=[];
   const fit=await A.search(p,current,[hold,t],config,(q,run,m)=>{
     calls.push(m.times.join(','));
@@ -70,7 +73,7 @@ async function calibration() {
   assert.equal(currents.get('pan/idleMa').value,5);
   assert.ok(!currents.has('tilt/idleMa'));
   const second=plan(doc,{...fitted,drives:[{...fitted.drives[0],payloadG:50}]});
-  const loaded={...hold,...capture(doc,state,second,1000),points:[[300,17.7]]};
+  const loaded={...hold,...capture(second,1000),points:[[300,17.7]]};
   let checkLoad=0;
   await A.search(p,current,[t,loaded],config,(q,run,m)=>{
     if (m.times[0]===300) {assert.equal(q.routing.drives[0].payloadG,50);checkLoad++;}
@@ -118,14 +121,14 @@ async function controls() {
   const q=S.plan(doc,D,state,false,applied);
   assert.ok(q.routing.source.includes('else forward = '+result.best.params[0]+';'));
   const measure=A.model(q).outputs.get('energy');
-  near((await evaluate(q,current.run,{...measure,times:[500]})).values[0],result.best.value);
+  near((await evaluate(q,current.run,{ids:[measure.id],times:[500]})).series[0].values[0],result.best.value);
   const custom=await src.build('esp32','/roll.ino',p.routing.source);
   const linked={...p,program:custom};
   assert.ok(!A.model(linked).fields.has(axes[0].id));
-  await assert.rejects(A.search(linked,capture(doc,state,linked,500),[],cfg,evaluate));
+  await assert.rejects(A.search(linked,capture(linked,500),[],cfg,evaluate));
   const edited=await src.build('esp32','/roll.ino',p.routing.source.replace('else forward = 165;', 'else forward = 80;'));
   const assigned={...p,program:edited};
-  const fixed=await A.search(assigned,capture(doc,state,assigned,500),[],{
+  const fixed=await A.search(assigned,capture(assigned,500),[],{
     goal:'max',metric:'forward',axes:[axis('chassis/grip',.6,.8,2)]},evaluate);
   near(fixed.base.value,result.rows.find(r=>r.params[0]===80).scenarios[0].constraint);
   assert.ok(fixed.base.value<result.base.scenarios[0].constraint);
@@ -170,7 +173,7 @@ async function storage(t) {
       if (opts.exclusive && file) fail('EEXIST');
       if (!opts.exclusive && opts.expectedFile.mtime!==file.mtime) fail('ESTALE');
       file={bytes:new TextEncoder().encode(text),mtime:++n};
-      return n;
+      return {mtime:n};
     }
   };
   const db={fileSystem:fs,mkdir:async()=>{}};

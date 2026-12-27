@@ -44,12 +44,12 @@
 </header>
 <main class="wrap design-page"><div id="gallery" data-kind="models">
   <div class="tools">
-    <div class="heading"><h1 id="page-title">My models</h1><span id="count" aria-live="polite"></span></div>
+    <div class="heading"><h1 id="page-title">My models</h1><span id="count" aria-live="polite" hidden></span></div>
+    <p class="library-intro">Start with a component or make a copy of an assembly. Your models are saved in this browser. <a href="simulation.html">Simulation workbench</a></p>
     <div class="filters">
-      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" placeholder="Search my models…" aria-label="Search my models"></label>
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search my models…" aria-label="Search my models" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label>
       <select id="sort-designs" aria-label="Sort designs"><option value="recent">Recently edited</option><option value="name">Name A–Z</option></select>
     </div>
-    <p class="library-intro">Start with a component or make a copy of an assembly. Your models are saved in this browser.</p>
   </div>
   <noscript>Enable JavaScript and browser storage to open your designs.</noscript>
   <p id="design-error" role="alert" hidden></p>
@@ -72,7 +72,7 @@
 </dialog>
 <div id="toast" role="status" hidden></div>
 
-<dialog id="detail"></dialog>
+<section id="detail" hidden></section>
 <dialog id="navigation-help" aria-labelledby="navigation-title" closedby="any">
   <div class="navigation-heading">
     <h2 id="navigation-title">3D navigation</h2>
@@ -437,7 +437,9 @@
     </div>
   </article>
 </template>
+<script defer src="lib/resources.js"></script>
 <script defer src="lib/workspace/vfs.js" data-vfs-workspace></script>
+<script defer src="lib/workspace/files.js"></script>
 <script defer src="lib/design-store.js"></script>
 <script defer src="lib/designs.js"></script>
 <script defer src="lib/pages.js"></script>
@@ -457,6 +459,7 @@
 <script defer src="models/robot-twin-gripper/motion.js"></script>
 <script defer src="models/feetech-st3215/motion.js"></script>
 <script defer src="lib/viewer.js"></script>
+<script defer src="lib/object-navigation.js"></script>
 <script defer src="lib/library.js"></script>
 <script>document.addEventListener("DOMContentLoaded",()=>{mountLibrary(DeckCatalog.create({
     mechanics:typeof mechanicsCatalog === 'undefined' ? undefined : mechanicsCatalog,

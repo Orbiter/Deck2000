@@ -24,6 +24,8 @@ function DeckController(spec,image,makeSensor,meter) {
     rise:null,period:null,width:null,min:null,max:null,count:0
   }));
   const shafts=stride?DeckServoSystem(spec,servos,500,null,meter):null;
+  const scene=stride && spec.terrain && DeckCollisions(spec,DeckTerrain(spec.terrain),spec.environment);
+  if (scene) shafts.collisions(scene);
   let nextPulse=stride?0:Infinity, slot=0, falling=false, frame=0;
   function pulse() {
     const pin=channels[slot], net=spec.gpio[pin];
@@ -51,7 +53,7 @@ function DeckController(spec,image,makeSensor,meter) {
   }
 
   let gyro=[0,0,0], changedAt=0, previous=gyro;
-  const device=stride?null:makeSensor(t=>({gyro:t<changedAt?previous:gyro,accel:[0,0,1]}));
+  const device=stride?null:makeSensor(t=>({gyro:t<changedAt?previous:gyro,accel:[0,0,1]}),spec.imuBias);
   let hz=0, address, tx=[], incoming=[], repeated=false, transactions=[], reads=0;
   const ack=()=>spec.bus.every(line=>line.connected) && address===spec.address;
   if (spec.bus) for (const l of spec.bus) {
@@ -194,7 +196,7 @@ function DeckController(spec,image,makeSensor,meter) {
       if (error!==yieldCall) throw error;
       return {duration:nextCall-us};
     }
-  }])));
+  }])),image.debugSession);
   if (custom) nextPulse=Infinity;
   function invoke() {
     if (custom) {
@@ -226,8 +228,9 @@ function DeckController(spec,image,makeSensor,meter) {
       us=Math.min(nextCall,nextPulse);
       if (us===nextCall) invoke();
       else pulse();
+      if (image.debugSession?.paused) break;
     }
-    us=end;
+    if (!image.debugSession?.paused) us=end;
     shafts?.advanceTo(us);
     // Keep the scope history independent of the worker's step size.
     // The last I²C read remains visible while the sketch is idle.
@@ -250,7 +253,7 @@ function DeckController(spec,image,makeSensor,meter) {
   }
   function snapshot() {
     const common={now:us/1000,complete,voltage:{...voltage},serial:buffer && image?.custom?serial.concat({ms:us/1000,text:buffer}):serial.slice(),readings:[],edges:edges.slice()};
-    return stride?{...common,...shafts.snapshot(),frame:frame/20000}:
+    return stride?{...common,...shafts.snapshot(),...scene?{environment:{values:spec.environment,center:0,sensors:[],collisions:scene.snapshot()}}:{},frame:frame/20000}:
       {...common,gyro:gyro.slice(),transactions:transactions.slice(),reads,halted,sampled:device.sampled};
   }
   function refreshSupply() {

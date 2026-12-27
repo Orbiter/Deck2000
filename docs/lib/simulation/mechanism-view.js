@@ -1,13 +1,14 @@
 'use strict';
 
-function DeckMechanismPanel(el,add,change) {
+function DeckMechanismPanel(el,add,change,selection) {
   const box=el('assembly'),model=el('model'),child=el('child'),kind=el('joint-kind');
   const error=message=>{el('model-error').textContent=message;};
+  const rigid=DeckRigidPanel(el,add,save);
   const choices=new Map(),dims=['x','y','z'];
   let settings,assembly,rig,parts,preview,epoch=0,fields=[],selected,listing=0;
   let plane='XY',lastRevision,editing=false,constrained=false,axle;
   const choice=(select,text,value)=>select.add(new Option(text,value));
-  const personal=()=>/^design-[a-f0-9]{32}$/.test(assembly?.model);
+  const personal=()=>DeckFiles.isDesignId(assembly?.model);
   function revision() {
     const current=choices.get(assembly?.model);
     el('linked').hidden=!change || !personal();
@@ -24,7 +25,7 @@ function DeckMechanismPanel(el,add,change) {
   async function refresh() {
     const request=++listing,version=epoch;
     try {
-      await DeckCircuitDesigner.loadModels();
+      await DeckModules.loadModels();
       const store=DeckDesignStore.open(await window.vfsReady,'models',DeckCatalog.validatePersonalModel);
       const {entries,errors}=await store.list();
       if (request!==listing || version!==epoch) return;
@@ -54,7 +55,7 @@ function DeckMechanismPanel(el,add,change) {
   if (change) window.addEventListener('focus',()=>{if (box.open || personal()) refresh();});
   function save(next) {
     try {
-      change(DeckMechanism.link(settings,next,parts));
+      change(DeckRobotProject.link(settings,next,parts));
     } catch (e) {error(e.message);}
   }
   function attach(pick,update=false) {
@@ -123,6 +124,26 @@ function DeckMechanismPanel(el,add,change) {
     dims.forEach((v,i)=>{el('pivot-'+v).value=(j.pivot||body.position)[i];});
     renderDraft();
   }
+  function balance({bodies,properties},draftMass=false) {
+    const stats=el('model-balance'),{measured,estimated,unknown,grams}=DeckPhysical.summary(bodies);
+    stats.hidden=false;
+    stats.replaceChildren();
+    const label=unknown.length?'Known mass · subtotal':'Assembly mass';
+    add(stats,'strong','',(draftMass?'Draft · ':'')+label);
+    add(stats,'b','',properties.centerMm?grams.toFixed(2)+' g':'Unknown');
+    add(stats,'small','',measured.count+' measured ('+measured.grams.toFixed(2)+' g) · '+
+      estimated.count+' estimated ('+estimated.grams.toFixed(2)+' g) · '+unknown.length+' unknown');
+    if (properties.centerMm) {
+      for (const [label,values,unit] of [['Center of mass',properties.centerMm,'mm'],
+        ['Inertia about center',properties.inertiaKgM2.slice(0,3).map(v=>v*1e7),'g·cm²']]) {
+        add(stats,'strong','',label+' · '+unit);
+        const grid=add(stats,'div','sim-vector');
+        values.forEach((v,i)=>add(grid,'span','','XYZ'[i]+' '+v.toFixed(2)));
+      }
+    }
+    add(stats,'small','','Neutral pose · '+(unknown.length?'Omitted '+unknown.join(', '):'Includes installed hardware')+
+      (properties.approximate.length?' · Point mass for '+properties.approximate.join(', '):''));
+  }
   function renderDraft() {
     const moving=kind.value!=='fixed',linear=kind.value==='prismatic';
     el('actuator').hidden=!moving;
@@ -136,7 +157,8 @@ function DeckMechanismPanel(el,add,change) {
     el('scrub-label').textContent=displacement.toFixed(1)+(linear?' mm':'°');
     let previewRig=rig,poses=[];
     try {
-      const proposed=DeckMechanism.prepare(draft(),parts);
+      const next=draft();
+      const proposed=DeckMechanism.prepare(next,parts);
       const joint=proposed.joints.find(j=>j.child===child.value);
       if (moving) {
         // Preview the draft on an isolated shaft, even before wiring it.
@@ -144,8 +166,19 @@ function DeckMechanismPanel(el,add,change) {
         poses=tree.snapshot([displacement*Math.PI/(2*joint.travel)],[0]);
       }
       previewRig=proposed;
+      const body=proposed.bodies.find(b=>b.id===child.value);
+      const saved=assembly.bodies.find(b=>b.id===body.id);
+      const draftMass=next.bodies.find(b=>b.id===body.id)!==saved;
+      balance(proposed,draftMass);
+      const source=draftMass?'Draft weight':saved.override?'Personal weight':saved.mass?'Saved catalog weight':'Simulation estimate';
+      el('mass-note').textContent=body.mass?source+' · '+DeckPhysical.distribution(body,DeckPhysicalCatalog):
+        'Unknown weight. This body contributes no load to the simulation.';
       error('');
-    } catch (e) {error(e.message);}
+    } catch (e) {
+      balance(rig);
+      el('mass-note').textContent='';
+      error(e.message);
+    }
     el('joint-map-note').textContent=constrained?'DUO keeps its four-bar axes. Use fixed parents for added loads.':
       'Dots select bodies. The cross is the neutral center of mass.'+(kind.value==='revolute'?' Click the grid to place the pivot.':'');
     DeckJointMap(el('rig-map'),plane,previewRig,poses,child.value,id=>{child.value=id;edit();},
@@ -176,14 +209,15 @@ function DeckMechanismPanel(el,add,change) {
     axle=plan.routing?.dc?.rover?plan.routing.dc.cfg.offset:null;
     settings=config;
     assembly=config?.assembly;
+    rigid.configure(assembly,plan,!!change);
     parts=doc.instances;
-    constrained=assembly?.source==='robot-duo' && !settings.components;
-    box.hidden=change?!assembly && !parts.some(p=>DeckBehaviors.component(DeckBehaviors.device(DeckCircuitCatalog.version,p.definition)?.kind)):!assembly;
+    constrained=assembly?.source===DeckRobotConfigs.duo.source && !settings.components;
+    box.hidden=change?!assembly && !parts.some(p=>DeckCapabilities.device(DeckCircuitCatalog.version,p.definition)?.board):!assembly;
     el('preview').hidden=el('model-balance').hidden=el('mapping').hidden=el('joints').hidden=true;
     fields=[];
     editing=false;
     error('');
-    const generic=DeckBehaviors.component(plan.mode);
+    const generic=DeckCapabilities.component(plan.mode);
     el('components').checked=generic;
     el('components').disabled=!!assembly || !change || generic && !config?.components;
     el('model-settings').hidden=!change;
@@ -205,25 +239,9 @@ function DeckMechanismPanel(el,add,change) {
     for (const body of bodies) {
       if (body.owner) continue;
       choice(child,body.id,body.id);
-      if (['motor_sg90','motor_rds3218','motor_n20','motor_n20_encoder','motor_n20_m4_55','motor_tt_dual_shaft','motor_jgy370'].includes(body.helper)) choice(el('driver'),body.id,body.id);
+      if (DeckCapabilities.current(body.helper)?.joint) choice(el('driver'),body.id,body.id);
     }
-    const stats=el('model-balance');
-    stats.hidden=false;
-    stats.replaceChildren();
-    add(stats,'strong','',properties.unknown.length?'Known mass · subtotal':'Assembly mass');
-    add(stats,'b','',(1000*properties.massKg).toFixed(2)+' g');
-    const measured=bodies.filter(b=>b.mass?.status==='measured').length;
-    add(stats,'small','',measured+' measured · '+(bodies.length-measured-properties.unknown.length)+' estimated · '+properties.unknown.length+' unknown');
-    if (properties.centerMm) {
-      for (const [label,values,unit] of [['Center of mass',properties.centerMm,'mm'],
-        ['Inertia about center',properties.inertiaKgM2.slice(0,3).map(v=>v*1e7),'g·cm²']]) {
-        add(stats,'strong','',label+' · '+unit);
-        const grid=add(stats,'div','sim-vector');
-        values.forEach((v,i)=>add(grid,'span','','XYZ'[i]+' '+v.toFixed(2)));
-      }
-    }
-    add(stats,'small','','Neutral pose · '+(properties.unknown.length?'Omitted '+properties.unknown.join(', '):'Includes installed hardware')+
-      (properties.approximate.length?' · Point mass for '+properties.approximate.join(', '):''));
+    balance(rig);
     let count=0,assigned=0;
     for (const p of parts) {
       const candidates=bodies.filter(b=>b.helper===p.definition);
@@ -246,12 +264,11 @@ function DeckMechanismPanel(el,add,change) {
       };
     }
     el('mapping').hidden=false;
-    const unmatched=parts.filter(p=>/^(motor_|electronics_|display_)/.test(p.definition) &&
-      !p.disconnectedIn?.includes(plan.support?.state) && p.definition!=='electronics_mb102_breadboard' &&
+    const unmatched=(plan.resolved?.parts||parts).filter(p=>DeckPages.entries[p.definition] && p.definition!==DeckBoard.board &&
       !bindings.some(b=>b.device===p.id && b.body));
     el('mapping-title').textContent='Assigned devices · '+assigned+' of '+count+' matches'+(unmatched.length?' · Review':'');
     if (unmatched.length) add(el('bindings'),'p','','No body assigned to '+unmatched.map(p=>p.id).join(', ')+'. Check part types and duplicate devices.');
-    const loose=bodies.filter(b=>b.helper?.startsWith('motor_') && !bindings.some(l=>l.body===b.id));
+    const loose=bodies.filter(b=>DeckCapabilities.current(b.helper)?.joint && !bindings.some(l=>l.body===b.id));
     if (loose.length) add(el('bindings'),'p','','Unwired actuators · '+loose.map(b=>b.id).join(', '));
     if (!count) add(el('bindings'),'p','','No matching electronic components. Add matching parts to the model or the circuit.');
     el('joints').hidden=!change;
@@ -261,13 +278,14 @@ function DeckMechanismPanel(el,add,change) {
     // Show the neutral assembly and draft poses while wiring is incomplete.
     // Keep simulation controls inaccessible until the planner accepts it.
     const live=!!plan.routing?.mechanism && !plan.problem;
-    (live?el('power-warning'):el('problem')).after(el('preview'));
+    if (!selection) (live?el('power-warning'):el('problem')).after(el('preview'));
     el('preview').hidden=false;
     el('model-title').textContent=assembly.name+(live?'':' · Preview only');
     const moving=new Set();
     for (const j of joints) if (j.kind!=='fixed' || moving.has(j.parent)) moving.add(j.child);
     const missing=bodies.filter(b=>moving.has(b.id) && !b.mass);
-    el('mass').textContent=(properties.massKg*1000).toFixed(2)+' g known · '+properties.unknown.length+' unknown'+
+    el('mass').textContent=(properties.centerMm?(properties.massKg*1000).toFixed(2)+' g known':'Unknown mass')+
+      ' · '+properties.unknown.length+' unknown'+
       (missing.length?' · Load omitted for '+missing.map(b=>b.id).join(', ')+'.':'');
     el('joint-values').replaceChildren();
     for (const [i,j] of joints.entries()) if (j.kind!=='fixed') {
@@ -277,16 +295,19 @@ function DeckMechanismPanel(el,add,change) {
       fields.push({i,linked,unit:j.kind==='revolute'?'°':' mm',output:add(row,'strong')});
     }
     if (!fields.length) add(el('joint-values'),'p','',constrained?'Enable complete robot simulation for the DUO linkage.':'Fixed assembly. Use the joint editor to define motion.');
-    preview=DeckMechanismPreview(el,assembly,()=>ticket===epoch,plan.routing?.dc?.rover,plan.routing?.mobile,plan.routing?.terrain);
+    preview=DeckMechanismPreview(el,assembly,()=>ticket===epoch,plan.routing?.dc?.rover,plan.routing?.mobile,plan.routing?.terrain,selection,
+      plan.routing?.sensors?.some(s=>['sonar','range','pir'].includes(s.kind)));
     draw();
   }
-  function draw(sample) {
+  function draw(sample,active) {
+    rigid.draw(sample,active);
     for (const {output,i,unit,linked} of fields) output.textContent=linked?
       (sample?.mechanism?.[i].value??0).toFixed(1)+unit:'Assign actuator';
     // A differential drive has a chassis pose even without an obstacle scene.
     const pose=sample?.mobile??(axle!=null && sample?.drivetrain?
       {kind:'rover',offset:axle,...sample.drivetrain.body}:null);
-    preview?.draw(sample?.mechanism,pose,sample?.environment);
+    preview?.draw(sample?.mechanism,pose,sample?.environment,
+      sample?.rigid?.center||rig?.properties?.centerMm);
   }
   return {configure,draw};
 }
@@ -358,9 +379,10 @@ function DeckJointMap(box,plane,rig,poses,id,select,pivot) {
 
 // The preview renders the worker's transforms over preparePart placements.
 // Exploded offsets and the camera are local to the view.
-function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
-  let motion,world,grid,target,wall,identity;
-  const ground=rover?(assembly.source==='rat01-mini'?-4:-8):0;
+function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain,selection,hasTarget) {
+  let motion,world,grid,target,wall,identity,terrainGroup;
+  const preset=DeckRobotConfigs.get(assembly.source);
+  const ground=rover?(preset?.rover?.ground??-8):0;
   // Compose the chassis pose with the existing joint hierarchy. The same
   // matrices drive the WebGL view and the offline body-center fallback.
   function chassis(m) {
@@ -391,6 +413,10 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
   const box=el('model-scene'),button=el('explode'),note=el('model-note');
   let renderer,scene,camera,objects=[],radius,center,poses,drag,angle=-1.05,elevation=.42,exploded=false;
   const bodies=assembly.bodies;
+  const free=assembly.rigid?.support==='free';
+  let centroid,marker;
+  const mark=el('rigid-mark');
+  mark.onchange=()=>draw(poses);
   const lid=document.createElement('button');
   lid.className='btn';
   lid.hidden=true;
@@ -415,9 +441,15 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
     const dot=document.createElementNS(canvas.namespaceURI,'circle');
     dot.setAttribute('r',b.helper?4:6);
     dot.setAttribute('fill',b.color||'#149b91');
+    if (selection) dot.dataset.body=b.id;
     canvas.append(dot);
     return dot;
   });
+  const cross=document.createElementNS(canvas.namespaceURI,'path');
+  cross.setAttribute('d','M-6 0H6M0 -6V6');
+  cross.setAttribute('stroke','#ffb715');
+  cross.setAttribute('stroke-width',2.5);
+  cross.setAttribute('pointer-events','none');
   box.replaceChildren(canvas);
   note.textContent='Loading model geometry…';
   button.textContent='Explode';
@@ -429,13 +461,25 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
     if (Math.hypot(...v)<1) v[2]=i%2?1:-1;
     return v.map(n=>n*size*.48/Math.hypot(...v));
   }
-  function draw(next,body,environment) {
+  function draw(next,body,environment,com) {
     poses=next;
     if (arguments.length>1) {motion=body;world=environment;}
     const base=chassis(motion);
-    const follow=[base?.x||0,base?.y||0,0];
+    if (arguments.length>1) centroid=com;
+    const follow=free && centroid?centroid.map((v,i)=>v-mid[i]):[base?.x||0,base?.y||0,0];
+    const visible=!!centroid && mark.checked && !opened && !exploded && !base;
+    if (marker) {
+      marker.visible=!!visible;
+      if (visible) marker.position.set(...centroid);
+    }
     const byId=new Map(poses?.map(p=>[p.id,p]));
     if (!renderer) {
+      if (visible) {
+        const [x,y,z]=centroid.map((v,k)=>(v-mid[k]-follow[k])*100/size);
+        cross.setAttribute('transform','translate('+(y*Math.cos(angle)-x*Math.sin(angle))+' '+
+          (-z*Math.cos(elevation)+(x*Math.cos(angle)+y*Math.sin(angle))*Math.sin(elevation))+')');
+        canvas.append(cross);
+      } else cross.remove();
       bodies.forEach((b,i)=>{
         const offset=spread(i);
         let pos=byId.get(b.id)?.position||b.position;
@@ -465,9 +509,10 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
     }
     Object.assign(camera,{left:-extent*aspect,right:extent*aspect,top:extent,bottom:-extent});
     const focus=center.clone().add(new THREE.Vector3(...follow));
+    terrainGroup?.userData.update(world?.collisions,exploded || opened);
     if (grid) {
       grid.position.set(Math.round(focus.x/25)*25,Math.round(focus.y/25)*25,ground);
-      const v=world?.values;
+      const v=hasTarget && world?.values;
       target.visible=!!(v?.width && v.height);
       wall.visible=!!v?.wall;
       if (target.visible) {
@@ -498,7 +543,9 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
   box.onpointerup=box.onpointercancel=()=>{drag=null;};
   const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>draw(poses));
   observer?.observe(box);
+  let detach;
   function dispose() {
+    detach?.();
     lid.remove();
     observer?.disconnect();
     scene?.traverse(m=>{if (m.isMesh || m.isLineSegments) {m.geometry.dispose();m.material.dispose();}});
@@ -506,13 +553,13 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
     renderer=null;
   }
   async function load() {
-    await DeckCircuitDesigner.loadModels();
+    await DeckModules.loadModels();
     if (!current()) return;
     const T=THREE;
     if (assembly.cover) {
       const cover=assembly.cover;
       if (cover.rat) {
-        await DeckCircuitDesigner.load('models/rat01/motion');
+        await DeckResources.script('models/rat01/motion.js');
         if (!current()) return;
         const nodes=bodies.map(b=>{const node=new T.Group();placeInstance(node,b);return node;});
         const pose=ratPreviewMotion({group:{children:nodes}},
@@ -535,8 +582,8 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
       lid.hidden=false;
     }
     if (!window.WebGL2RenderingContext) throw Error('WebGL unavailable.');
-    if (assembly.source==='chick') {
-      await DeckCircuitDesigner.load('models/chick/motion');
+    if (preset===DeckRobotConfigs.pip) {
+      await DeckResources.script('models/chick/motion.js');
       if (!current()) return;
     }
     scene=new T.Scene();
@@ -554,7 +601,7 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
       const group=preparePart(cache.get(id).clone(),b).group;
       const material=new T.MeshStandardMaterial({color:b.color||helperCatalog[b.helper]?.color||'#388bc0',side:T.DoubleSide});
       group.traverse(m=>{if (m.isMesh) m.material=material;});
-      if (b.id==='head-screen' && assembly.source==='chick') pipScreen(group,[])('sweet');
+      if (b.id==='head-screen' && preset===DeckRobotConfigs.pip) pipScreen(group,[])('sweet');
       const node=new T.Group();
       node.matrixAutoUpdate=false;
       node.add(group);
@@ -565,7 +612,7 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
     radius=Math.max(1,bounds.getSize(new T.Vector3()).length()/2);
     center=bounds.getCenter(new T.Vector3());
     if (terrain) {
-      const terrainGroup=DeckTerrainMesh(terrain);
+      terrainGroup=DeckTerrainMesh(terrain,assembly);
       terrainGroup.position.z=ground;
       scene.add(terrainGroup);
     }
@@ -588,14 +635,23 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
       wall=obstacle(0x5486a2);
       scene.add(grid,target,wall);
     }
+    marker=new T.LineSegments(undefined,new T.LineBasicMaterial({color:0xffae00,depthTest:false}));
+    marker.geometry.setFromPoints([0,1,2].flatMap(k=>[-1,1].map(sign=>
+      new T.Vector3(...[0,1,2].map(i=>i===k?sign*radius*.09:0)))));
+    marker.renderOrder=10;
+    scene.add(marker);
     camera=new T.OrthographicCamera(-1,1,1,-1,.01,12*radius);
     camera.up.set(0,0,1);
     renderer=new T.WebGLRenderer({antialias:true,alpha:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     draw(poses);
     box.replaceChildren(renderer.domElement);
-    note.textContent=grid?'Drag to rotate · Camera follows travel · 25 mm grid':
+    detach=selection?.attach(renderer.domElement,scene,camera,objects,()=>draw(poses));
+    note.textContent=terrain?.objects.some(o=>o.radius)?
+      'Orange balls · Blue contact spheres · '+(free?'Camera follows the center of mass.':'25 mm grid'):
+      grid?'Drag to rotate · Camera follows travel · 25 mm grid':
       rover?'Drag to rotate · The camera follows the chassis. See the overhead view for travel.':
+      free?'Drag to rotate · Free flight · Camera follows the center of mass. No contacts.':
       'Drag to rotate · Fixed base, gravity and estimated inertia. No collisions.';
   }
   load().catch(e=>{
@@ -606,4 +662,110 @@ function DeckMechanismPreview(el,assembly,current,rover,mobile,terrain) {
     draw(poses);
   });
   return {draw,dispose};
+}
+// The workbench moves this same panel into its instrument dock. Only an
+// applied test enters the assembly snapshot. Readings follow frame review.
+function DeckRigidPanel(el,add,change) {
+  const box=el('rigid'),field=id=>el('rigid-'+id);
+  const vectors={},support=field('support'),target=field('target');
+  const fmt=v=>Number.isFinite(v)?String(Math.abs(v)<1e-10?0:+v.toPrecision(5)):'—';
+  const xyz=v=>v?v.map(fmt).join(' / '):'—';
+  const zero=[0,0,0];
+  const output={};
+  let assembly,rig,spec;
+  for (const [key,label] of [['center','Center · mm'],['speed','Velocity · mm/s'],['rate','Base rate · °/s'],
+    ['angular','Angular momentum · mN·m·s'],['kinetic','Kinetic energy · mJ'],['potential','Gravity energy · mJ']]) {
+    const cell=add(field('live'),'div');
+    add(cell,'span','',label);
+    output[key]=add(cell,'strong');
+  }
+  for (const [key,label] of [['pointMm','Local point (mm)'],['forceN','Force (N)'],['torqueMNm','Torque (mN·m)']]) {
+    const row=add(field('vectors'),'div','rigid-axis');
+    add(row,'strong','',label);
+    vectors[key]=[...'XYZ'].map(axis=>{
+      const wrap=add(row,'label','',axis);
+      const input=add(wrap,'input');
+      input.id='rigid-'+key+'-'+axis;
+      input.type='number';input.step='any';
+      input.setAttribute('aria-label',label+' '+axis);
+      return input;
+    });
+  }
+  function help() {
+    const free=support.value==='free';
+    const scene=spec?.routing?.terrain;
+    field('gravity-field').hidden=!free || !!scene;
+    field('help').textContent=scene?'Gravity follows the scene ('+scene.gravity/100+' m/s²). Only attached contact spheres interact with the floor, balls and obstacles.':free?
+      'Use 0 for weightless motion or 9.81 for gravity toward −Z. The camera follows the falling assembly.':
+      'The support holds the base. Loads on moving links act through the joints. Gravity follows the scene.';
+  }
+  support.onchange=help;
+  function reset() {
+    const next={...assembly};
+    delete next.rigid;
+    change(next);
+  }
+  el('clear-rigid').onclick=field('reset').onclick=reset;
+  field('apply').onclick=()=>{
+    try {
+      const read=input=>input.value.trim()===''?NaN:Number(input.value);
+      const test={version:1,support:support.value,target:target.value,durationMs:read(field('duration')),
+        gravity:support.value==='free'?read(field('gravity')):0};
+      for (const [key,inputs] of Object.entries(vectors)) test[key]=inputs.map(read);
+      const next={...assembly,rigid:test};
+      const draft=DeckMechanism.prepare(next,spec.resolved.document.instances);
+      DeckMechanism.support({...spec.routing,mechanism:draft});
+      change(next);
+    } catch (e) {field('error').textContent=e.message;}
+  };
+  function configure(model,plan,editable) {
+    assembly=model;spec=plan;rig=plan.routing?.mechanism;
+    el('clear-rigid').hidden=!editable || !model?.rigid || !plan.problem;
+    field('error').textContent='';
+    box.hidden=!rig?.spatial || !!plan.problem;
+    if (box.hidden) return;
+    field('controls').hidden=!editable;
+    const {test,links,bodies,properties}=rig;
+    const unknown=properties.unknown.length;
+    field('overview').textContent=links.length+' rigid links · '+bodies.length+' parts · '+
+      (properties.massKg*1000).toFixed(2)+' g known · XYZ in world axes'+
+      (unknown?' · Partial mass. '+unknown+' unknown masses omitted.':'')+
+      (properties.approximate.length?' · '+properties.approximate.length+' point masses.':'');
+    const list=field('members');
+    list.replaceChildren();
+    for (const link of links) {
+      const line=add(list,'details');
+      add(line,'summary','',(link.id==='@base'?'Base':link.id)+' · '+link.members.length+' parts · '+
+        (link.massKg?(link.massKg*1000).toFixed(2)+' g known':'Unknown mass'));
+      add(line,'p','',link.members.join(', '));
+      if (link.massKg) {
+        add(line,'p','','Rest center XYZ (mm) · '+xyz(link.centerMm));
+        add(line,'p','','Central inertia XX, YY, ZZ, XY, XZ, YZ (g·cm²) · '+link.inertiaKgM2.map(v=>fmt(v*1e7)).join(', '));
+      }
+      if (link.unknown.length) add(line,'p','','Omitted masses · '+link.unknown.join(', '));
+    }
+    target.replaceChildren();
+    for (const b of bodies) target.add(new Option(b.id,b.id));
+    target.value=test?.target || links.find(l=>l.id!=='@base')?.id || bodies[0].id;
+    support.value=test?.support||'fixed';
+    field('gravity').value=String(test?.gravity??0);
+    field('duration').value=String(test?.durationMs??100);
+    for (const [key,inputs] of Object.entries(vectors))
+      inputs.forEach((input,i)=>{input.value=String(test?.[key][i]??0);});
+    help();
+    draw();
+  }
+  function draw(sample,active=false) {
+    if (box.hidden) return;
+    const b=sample?.rigid,test=rig.test;
+    field('controls').disabled=active;
+    const status=test?.support==='free'?'Free flight':'Fixed base';
+    field('status').textContent=status+(test && [...test.forceN,...test.torqueMNm].some(Boolean)?
+      ' · '+test.target+(sample?(sample.now<test.durationMs?' · Load active':' · Load ended'):' · '+test.durationMs+' ms'):'');
+    for (const [k,out] of Object.entries(output)) {
+      const value=b?.[k]??(k==='center'?rig.properties.centerMm:null);
+      out.textContent=Array.isArray(value)?xyz(value):fmt(value);
+    }
+  }
+  return {configure,draw};
 }

@@ -1,17 +1,25 @@
 'use strict';
 
+// Signal experiments may observe an open expected path. A connection
+// test must pass every check, and the Nano motion experiment only models
+// a missing OUT signal. No mode can waive a blocking electrical conflict.
+function DeckWiringProblem(resolved,mode) {
+  const issue=resolved.blocking || (mode==='fixture'?resolved.diagnostics[0]:
+    mode==='motion'?resolved.diagnostics.find(d=>d.rule!=='missing-OUT'):null);
+  if (issue) return 'Review wiring in Checks. '+DeckCircuit.describe(issue);
+}
+
 // Translate physical terminals to ephemeral net indices for one selected state.
 // Program selection depends on installed components, never on a template ID.
-function DeckBreadboardPlan(doc,library,state,fault,options,mode) {
+function DeckBreadboardPlan(base,library,fault,options,mode) {
   const nano = DeckNanoProgram.controller, matrix = 'display_max7219_8x8';
-  const parts = doc.instances.filter(p=>!p.disconnectedIn?.includes(state));
-  const all = type=>parts.filter(p=>p.definition===type);
+  const {document:doc,parts,find:all}=base;
   const screens = all(matrix), boards = all(DeckBoard.board), hosts = all(nano);
   const host = hosts[0], supply = all('power')[0];
   const fail = problem=>({mode,problem});
   if (doc.scope==='continuity') return fail('This continuity test must remain unpowered.');
-  const unsupported = parts.find(p=>![nano,DeckBoard.board,'usb','power','resistor','led',matrix].includes(p.definition));
-  if (unsupported) return fail('No simulation model for '+unsupported.id+'. Try a breadboard with LEDs and resistors, the Nano motion sensor or a MAX7219 example.');
+  const unsupported = parts.find(p=>![nano,DeckBoard.board,'usb','power','resistor','led','capacitor','polarized-capacitor',matrix].includes(p.definition));
+  if (unsupported) return fail('No simulation model for '+unsupported.id+'. Try a breadboard with LEDs, resistors and capacitors, the Nano motion sensor or a MAX7219 example.');
   if (hosts.length>1 || screens.length>2 || all('power').length>1)
     return fail('Use at most one Nano, one DC supply and two matrix modules.');
   if (screens.length && (!host || all('led').length))
@@ -25,36 +33,34 @@ function DeckBreadboardPlan(doc,library,state,fault,options,mode) {
     return fail('Set the resistance in ohms for each resistor in Parts.');
   if (all('resistor').length+all('led').length>64) return fail('The DC solver supports up to 64 resistors and LEDs.');
   const endpoint = (p,pin)=>p.id+'/'+pin;
-  const opened = host && endpoint(host,screens.length?'6':'12');
-  const snapshot = fault && opened ? {...doc,links:doc.links.filter(l=>
-    ![l.a,l.b,l.through].some(end=>end && DeckCircuit.key(end)===opened))} : doc;
-  const result = DeckCircuit.resolve(snapshot,library,state);
-  const {index,cables,links,nets} = result;
-  const net = (p,pin)=>index.get(endpoint(p,pin));
-  const group = n=>({pins:nets[n],wires:links.filter(l=>index.get(DeckCircuit.key(l.a))===n).map(l=>l.id)});
+  const board=host && DeckCapabilities.device(library.version,host.definition).board;
+  const opened = host && endpoint(host,board.pins[screens.length?3:9]);
+  const resolved=fault && opened?base.openContact(opened):base;
+  const {net,usedLinks}=resolved;
   const routing = {mode,rails:{},resistors:[],leds:[],panels:[],gpio:{},pulls:{}};
-  const fixed = routing.rails;
+  const fixed = routing.rails,config=options;
   const traces = [];
   function trace(name,part,pin) {
     const id = endpoint(part,pin);
-    traces.push({name,id,net:index.get(id)});
+    traces.push({name,id,net:net(id)});
   }
   if (host) {
     const usb = all('usb')[0];
-    if (!cables.some(l=>[l.a[0],l.b[0]].includes(host.id) && [l.a[0],l.b[0]].includes(usb.id)))
+    if (!resolved.cabled(host,'usb',usb,'usb'))
       return fail('Connect the USB supply to the Nano USB connector.');
-    for (const pin of ['4','29','ICSP.6']) fixed[net(host,pin)] = 0;
-    for (const pin of ['27','ICSP.2']) {
+    const {railPins,pins}=board;
+    for (const pin of railPins[0]) fixed[net(host,pin)] = 0;
+    for (const pin of railPins[5]) {
       const n = net(host,pin);
       if (fixed[n]===0) return fail('Short circuit between Nano 5V and ground.');
       fixed[n] = 5;
     }
-    const pins = screens.length ? {9:'12',10:'13',3:'6'} : {9:'12'};
-    const used = new Set(['usb','4','29','ICSP.6','27','ICSP.2',...Object.values(pins)]);
-    for (const l of DeckBoard.inUse(links,library)) for (const [id,pin] of [l.a,l.b]) {
+    const signals = screens.length ? [9,10,3] : [9];
+    const used = new Set(['usb',...railPins[0],...railPins[5],...signals.map(n=>pins[n])]);
+    for (const l of usedLinks) for (const [id,pin] of [l.a,l.b]) {
       if (id===host.id && !used.has(pin)) return fail('Nano contact '+pin+' is outside the selected sketch.');
     }
-    for (const [pin,no] of Object.entries(pins)) routing.gpio[pin] = net(host,no);
+    for (const n of signals) routing.gpio[n] = net(host,pins[n]);
   }
   if (supply) {
     const positive = net(supply,'+'), negative = net(supply,'−');
@@ -68,8 +74,8 @@ function DeckBreadboardPlan(doc,library,state,fault,options,mode) {
     const sockets = boards.flatMap(p=>Object.keys(library.definitions[p.definition].contacts).map(pin=>endpoint(p,pin)));
     const lead = (id,pin)=>sockets.includes(id)?id:endpoint(boards[0],pin);
     const drive = lead(options.drive,'A1'), ground = lead(options.ground,'A6');
-    routing.drive = index.get(drive);
-    routing.ground = index.get(ground);
+    routing.drive = net(drive);
+    routing.ground = net(ground);
     fixed[routing.ground] = 0;
     traces.push({name:'Test lead',id:drive,net:routing.drive});
     options = {drive,ground};
@@ -97,14 +103,70 @@ function DeckBreadboardPlan(doc,library,state,fault,options,mode) {
       for (const [name,pin] of [['DIN','3'],['CLK','5'],['CS','4']]) trace(name,p,pin);
     }
   } else {
-    if (host) trace('Nano D9',host,'12');
+    if (host) trace('Nano D9',host,board.pins[9]);
     if (supply) trace('DC +',supply,'+');
     for (const p of all('led')) {
       routing.leds.push({id:p.id,a:net(p,'anode'),b:net(p,'cathode')});
       trace(p.id,p,'anode');
     }
   }
-  const problem = result.diagnostics.find(d=>!d.rule.startsWith('missing-') && d.rule!=='open');
-  if (problem) return fail('Resolve “'+problem.rule+'” in Checks before running.');
-  return {mode,routing,traces,index,group,options,controller:host?.id,issues:result.diagnostics.map(d=>d.rule)};
+  // Expose one named contact for each additional DC junction, without
+  // changing the default inspector probes or retaining every empty socket.
+  if (mode==='bench') {
+    routing.testPoints=[];
+    const seen=new Set(traces.map(t=>t.net));
+    for (const {id,a,b} of [...routing.resistors,...routing.leds]) for (const n of [a,b]) {
+      if (seen.has(n) || fixed[n]===0) continue;
+      const pins=resolved.group(n).pins;
+      const pin=pins.find(k=>boards.some(p=>k.startsWith(p.id+'/'))) || pins.find(k=>k.startsWith(id+'/'));
+      if (pin) {seen.add(n);routing.testPoints.push({id:pin,net:n});}
+    }
+  }
+  try {
+    DeckElectrical.attach(routing,resolved,[...all('capacitor'),...all('polarized-capacitor')],config,options);
+  } catch (e) {return fail(e.message);}
+  const problem=DeckWiringProblem(resolved,mode);
+  if (problem) return {mode,problem,resolved};
+  return {mode,routing,traces,resolved,options,controller:host?.id};
+}
+
+function DeckMotionPlan(base,library,fault) {
+  const mode='motion';
+  const {controller,sensor} = DeckNanoProgram;
+  const {document:doc,parts:available,find}=base;
+  const [nano] = find(controller), [pir] = find(sensor);
+  if (doc.scope==='continuity') return {problem:'This continuity test must remain unpowered.'};
+  if (find(controller).length!==1 || find(sensor).length!==1)
+    return {problem:'This first simulation needs one Arduino Nano V3 and one HC-SR501. In My circuits, choose “Try motion sensor” to start with a wired copy.'};
+  const unsupported = available.find(p=>![controller,sensor,'usb',DeckBoard.board].includes(p.definition));
+  if (unsupported) return {problem:'No simulation model for '+unsupported.id+' in this test. Use just the Nano, HC-SR501, USB supply and breadboard.'};
+  const {pins,railPins}=DeckCapabilities.device(library.version,controller).board;
+  const out = pir.id+'/OUT', input = nano.id+'/'+pins[9];
+  const resolved=fault?base.openContact(out):base;
+  const {net,usedLinks}=resolved;
+  const usb = find('usb');
+  if (usb.length!==1 || !resolved.cabled(nano,'usb',usb[0],'usb'))
+    return {problem:'Connect one USB supply to the Nano USB connector with a cable.'};
+  const vcc = net(pir.id+'/VCC'), ground = net(pir.id+'/GND');
+  const powerPins = railPins[5], groundPins = railPins[0];
+  const on = (pins,n)=>pins.some(pin=>net(nano.id+'/'+pin)===n);
+  if (!on(powerPins,vcc) || !on(groundPins,ground))
+    return {problem:'Check sensor power. VCC must reach Nano 5V and GND must reach Nano GND.'};
+  if (powerPins.some(pin=>on(groundPins,net(nano.id+'/'+pin))) ||
+      [net(out),net(input)].some(n=>on(powerPins,n) || on(groundPins,n)))
+    return {problem:'Signal and supply connections overlap. Separate OUT, D9, 5V and GND before running.'};
+  const problem=DeckWiringProblem(resolved,mode);
+  if (problem) return {problem,resolved};
+  const allowed = new Set([pins[9],...powerPins,...groundPins,'usb']);
+  for (const l of usedLinks) for (const [id,pin] of [l.a,l.b]) {
+    if (id===nano.id && !allowed.has(pin))
+      return {problem:'Nano contact '+pin+' is outside this test. The guide sketch reads D9 (contact '+pins[9]+').'};
+  }
+  const rails = {};
+  for (const pin of powerPins) rails[net(nano.id+'/'+pin)] = 5;
+  for (const pin of groundPins) rails[net(nano.id+'/'+pin)] = 0;
+  return {mode,controller:nano.id,out,input,resolved,
+    traces:[{name:'Sensor OUT',id:out,net:net(out)},{name:'Nano D9',id:input,net:net(input)}],
+    rails,
+    routing:{outputNet:net(out),inputNet:net(input)}};
 }

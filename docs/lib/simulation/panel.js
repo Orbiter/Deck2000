@@ -1,11 +1,51 @@
 'use strict';
 
-function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
+// A clip shares voltage across every socket, but only contacts in use
+// get a signal marker. Hover and continuity inspection still use the full net.
+function DeckBoardSignals(plan,probeId) {
+  const {resolved,routing}=plan;
+  const focus=resolved.net(probeId);
+  const nets=new Set([focus,...plan.traces.map(t=>t.net)]);
+  for (const ref of Object.keys(plan.rails || routing.rails)) nets.add(+ref);
+  if (plan.mode!=='motion') {
+    for (const p of [...routing.leds,...routing.resistors,...routing.capacitors||[]]) { nets.add(p.a); nets.add(p.b); }
+    for (const n of Object.values(routing.gpio)) nets.add(n);
+    for (const line of routing.bus||[]) {
+      nets.add(line.upstream);
+      if (line.translated!=null) nets.add(line.translated);
+      if (line.downstream!=null) nets.add(line.downstream);
+    }
+  }
+  const pins=new Map(),wires=new Map();
+  // usedLinks omits lone header pins and retains parts sharing a clip
+  // directly. Whole-connector cables do not conduct a single signal.
+  for (const link of resolved.usedLinks) {
+    if (link.kind==='cable') continue;
+    const net=resolved.net(link.a);
+    if (!nets.has(net)) continue;
+    pins.set(DeckCircuit.key(link.a),net);
+    pins.set(DeckCircuit.key(link.b),net);
+    if (link.through) pins.set(DeckCircuit.key(link.through),net);
+    if (link.kind!=='seat') wires.set(link.id,net);
+  }
+  // Virtual leads and the selected probe can land on otherwise empty holes.
+  for (const id of [probeId,plan.options?.drive,plan.options?.ground]) {
+    if (resolved.index.has(id)) pins.set(id,resolved.net(id));
+  }
+  return {pins,wires,focus};
+}
+
+function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null,workspace=null) {
+  const experiment=DeckExperiment;
+  // A workbench can review a captured frame. The worker always owns the
+  // live clock. Reviewing never sends a command or appends a sample.
+  let latest;
+  const reviewing=()=>!!workspace && sample!==latest;
   const panel = document.getElementById('simulate');
   const controls = new Map([...panel.querySelectorAll('[id]')].map(node=>[node.id,node]));
   const el = name=>controls.get('sim-'+name);
   const fault = el('break');
-  let doc, state, signature, plan, worker, sample, recording, options={}, probeId;
+  let doc, state, base, signature, plan, worker, sample, snapshot, recording, options={}, probeId;
   let markers=[], overlays=[], meters=[], screens=[], traces=[], servos=[];
   const unknown = new Set();
   let storage, saved, saving=false, ready=false;
@@ -13,53 +53,49 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
   const interfaces=DeckInterfaceView(add,shape,send);
   const power=DeckPowerPanel(el,add,shape,changeSettings);
   const mobile=DeckMobilePanel(el,add,changeSettings);
-  const mechanism=DeckMechanismPanel(el,add,changeSettings);
+  const mechanism=DeckMechanismPanel(el,add,studio?null:changeSettings,workspace?.selection);
   const shafts=DeckServoPanel(el,add,changeSettings);
   const drivetrain=DeckDCPanel(el,add,shape,changeSettings,send);
+  const debuggerView=DeckDebugPanel(el,add,studio,debug,send);
+  const electrical=DeckElectricalPanel(el,add,changeSettings);
   const scene=DeckWorldPanel(el,add,shape,changeSettings,send);
-  const study=DeckStudyPanel(el,add,shape,{
-    change:changeSettings,settings:()=>settings,inputs:()=>DeckRecording.inputs(doc,state,plan,fault.checked),
-    program:async()=>{
+  const observations=DeckChannelPanel(el);
+  // A draft may change simulation settings in memory. Study archives,
+  // measurements and calibration need a persistent circuit identity.
+  const studyChange=studio?null:changeSettings;
+  const tolerances=DeckTolerancePanel(el,add,shape,studyChange?()=>currentProgram(true):null);
+  const experimentUI={
+    measurements:workspace?.measurements,change:studyChange,settings:()=>settings,inputs:()=>experiment.capture(plan),
+    program:()=>currentProgram(true),
+    replay:async record=>{
       const current=plan;
       await fetching;
-      if (current!==plan) throw Error('Circuit changed. Start again.');
-      if (!plan.controller) return;
-      if (needsRuntime()) await DeckSources.runtime();
-      const link=DeckSources.open(await window.vfsReady,doc.id,current);
-      const path=await link.read();
-      if (current!==plan || path!==assignment) throw Error('Refresh the controller program before comparing.');
-      if (!path) return;
-      const source=await link.source(path);
-      if (source!==current.program?.source) throw Error('Assigned file changed. Refresh the program and repeat the run.');
-      return current.program.custom?current.program:DeckSources.build(current.mode,path,source);
-    },
-    replay:async timeline=>{
-      const current=plan;
-      await fetching;
-      if (plan===current && !worker) await start(false,timeline);
+      if (plan===current && !worker) await start(false,record);
     }
-  });
-  const components=()=>DeckBehaviors.component(plan.mode);
-  const python=()=>DeckBehaviors.python(plan.mode);
+  };
+  const study=DeckStudyPanel(el,add,shape,experimentUI);
+  const optimizer=DeckOptimizationPanel(el,add,shape,experimentUI,tolerances);
+  const components=()=>DeckCapabilities.component(plan.mode);
+  const python=()=>DeckCapabilities.python(plan.mode);
   const motion = ()=>plan.mode==='motion';
   const stride = ()=>plan.mode==='stride';
   const duo = ()=>plan.mode==='duo';
   function setDuo(leg,cycles=plan.options.cycles,scale=plan.options.scale) {
-    if (changeSettings && settings?.assembly?.source==='robot-duo') {
+    if (changeSettings && (workspace || settings?.duo || settings?.assembly?.source===DeckRobotConfigs.duo.source)) {
       changeSettings({...settings,duo:{cycles,scale,...(leg?{leg}:{})}});
     } else {
       options={...plan.options,leg,cycles,scale};
       rewire();
     }
   }
-  const rig=DeckLegPanel(leg=>setDuo(leg));
+  const rig=DeckLegPanel(leg=>setDuo(leg),workspace?.selection);
   const attitude=['roll','pitch','roll-rate'];
   let loading=false;
-  const needsRuntime=()=>python() && typeof DeckLoadMicroPython==='undefined';
+  const needsRuntime=()=>!DeckFirmware.ready(plan.mode);
   function loadRuntime() {
     if (!needsRuntime() || loading) return;
     loading=true;
-    DeckSources.runtime().then(()=>{
+    DeckFirmware.load(plan.mode).then(()=>{
       loading=false;
       if (python() && !plan.problem) render();
     },error=>{
@@ -69,7 +105,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
   }
   const imu = ()=>plan.mode==='imu';
   const axes=['x','y','z'];
-  const matrix = ()=>['matrix','chain'].includes(plan.mode);
+  const matrix = ()=>!!DeckCapabilities.firmware(plan.mode)?.matrix;
   const format = v=>v===undefined?'Unknown':v===null?'Floating':v.toFixed(2)+' V';
   const text = (node,value)=>{ if (node.textContent!==value) node.textContent=value; };
   function add(parent,tag,style='',label) {
@@ -103,15 +139,13 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
   }
   function reading(net) {
     if (!sample || unknown.has(net)) return;
-    if (motion()) {
-      if (net===plan.routing.outputNet) return sample.out?3.3:0;
-      if (net===plan.routing.inputNet) return null;
+    if (motion() && net!==plan.routing.outputNet && net!==plan.routing.inputNet) {
       const power=plan.routing.power;
       const i=power.owners[net]??power.main;
       const feed=sample.power?.feeds[i];
       return feed && plan.rails[net]>0?plan.rails[net]*feed.volts/power.sources[i].v:plan.rails[net]??null;
     }
-    return sample.voltage[net]??null;
+    return plan.channels.voltage(net,sample);
   }
   function level(value) {
     return value===undefined?'Unknown':value===null?'Floating':value>2.5?'High':value<.8?'Low':'Analog';
@@ -119,24 +153,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
   function markBoard() {
     clearMarkers();
     if (panel.hidden || plan.problem) return;
-    const pins = new Map(), wires = new Map();
-    const focus = plan.index.get(probeId);
-    const nets = new Set([focus,...plan.traces.map(t=>t.net)]);
-    for (const ref of Object.keys(plan.rails || plan.routing.rails)) nets.add(+ref);
-    if (!motion()) {
-      for (const p of [...plan.routing.leds,...plan.routing.resistors]) { nets.add(p.a); nets.add(p.b); }
-      for (const n of Object.values(plan.routing.gpio)) nets.add(n);
-      for (const line of plan.routing.bus||[]) {
-        nets.add(line.upstream);
-        if (line.translated!=null) nets.add(line.translated);
-        if (line.downstream!=null) nets.add(line.downstream);
-      }
-    }
-    for (const net of nets) {
-      const group = plan.group(net);
-      for (const id of group.pins) pins.set(id,net);
-      for (const id of group.wires) wires.set(id,net);
-    }
+    const {pins,wires,focus}=DeckBoardSignals(plan,probeId);
     for (const node of svg.querySelectorAll('[data-end],[data-link]')) {
       const net = pins.get(node.dataset.end) ?? wires.get(node.dataset.link);
       if (net===undefined) continue;
@@ -221,11 +238,11 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
   }
 
   function probe(id) {
-    if (!plan?.index?.has(id)) return false;
+    if (plan?.problem || !plan?.index?.has(id)) return false;
     probeId = id;
     el('probe').value = id;
-    const n=plan.index.get(id);
-    const points=plan.group(n).pins;
+    const n=plan.resolved.net(id);
+    const points=plan.resolved.group(n).pins;
     text(el('path'),points.slice(0,8).join(' · ')+(points.length>8?' +'+(points.length-8):''));
     let first = plan.traces[0];
     const second = plan.traces.find(t=>t.id===id) || {id,name:id,net:n};
@@ -417,8 +434,9 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     interfaces.draw(sample,disabled,replay);
     power.draw(sample,!!worker);
     mobile.draw(sample,!!worker);
-    mechanism.draw(sample);
+    mechanism.draw(sample,!!worker);
     shafts.draw(sample,probeId,!!worker);
+    electrical.draw(sample,!!worker);
     scene.draw(sample,!!worker,replay);
     drivetrain.draw(sample,!!worker,replay);
     for (const input of inputs) input.disabled=disabled;
@@ -470,10 +488,10 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     }
   }
   function render() {
-    const active=!!worker, paused=active && sample?.paused, playing=active && !paused;
-    const replay=active && sample?.replaying;
+    const active=!!worker, paused=active && latest?.paused, playing=active && !paused;
+    const replay=active && latest?.replaying;
     const floating=motion() && plan.routing.inputNet!==plan.routing.outputNet;
-    text(el('state'),sample?.power?.trip?'Power stop':paused?'Paused':replay?'Replaying':active?'Running':sample?'Stopped':'Idle');
+    text(el('state'),reviewing()?'Review':sample?.power?.trip?'Power stop':paused?'Paused':replay?'Replaying':active?'Running':sample?'Stopped':'Idle');
     text(el('clock'),time(sample?.now||0));
     text(el('run'),playing?'Pause':paused?'Resume':'Run');
     el('run').disabled=needsRuntime();
@@ -482,7 +500,10 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     el('reset').disabled=!active && !sample;
     el('trigger').disabled=!active || !!replay || !sample;
     instruments(el('trigger').disabled,replay);
+    debuggerView.draw(plan,sample,active,reviewing(),needsRuntime());
     study.draw(active,recording);
+    tolerances.draw(active,recording);
+    optimizer.draw(active,recording);
     el('replay').disabled=active || !recording;
     el('save').disabled=!ready || saving || active || !recording;
     el('restore').disabled=active || saving || needsRuntime();
@@ -529,7 +550,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     if (plan.program && stride()) tip='Send 1, 4 or x to the sketch and watch pulse widths in µs.';
     if (plan.routing.serialServo && !plan.program) tip='Run and send L, C or R in the Serial monitor. Compare the command with the simulated shaft angle.';
     if (sample?.warning) tip=sample.warning;
-    if (plan.issues?.length) tip+=' · Wiring checks · '+plan.issues.join(', ');
+    if (plan.diagnostics.length) tip+=' · Wiring checks · '+plan.diagnostics.map(d=>DeckCircuit.describe(d)).join(' · ');
     if (sample?.complete===false) tip+=' Input limit reached. This run cannot be saved or replayed.';
     if (components() && sample?.transactions?.at(-1)?.ack===false)
       tip='No response at I²C address 0x'+sample.transactions.at(-1).address.toString(16)+'.';
@@ -548,6 +569,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
         (duo()?'duo.run('+plan.options.cycles+', '+plan.options.scale+')':floating?'Sketch suspended · D9 floating':'Waiting for serial output…');
       if (log.textContent!==output) { text(log,output); log.scrollTop=log.scrollHeight; }
     }
+    workspace?.present({plan,frame:sample,latest,active,probeId,reading,points:observations.visible});
   }
 
   function sendSerial() {
@@ -582,14 +604,14 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
   }
   function useProgram(program) {
     plan.program=program;
-    study.refresh?.();
+    study.refresh?.();optimizer.refresh?.();
     text(el('console-port'),python()?'MicroPython':program || studio?'Virtual serial':'115200 baud');
     text(el('code'),program?.source??(studio?'':DeckSimulation.program(plan.mode,plan.routing)?.source??''));
     el('console').hidden=!(program || motion() || stride() || imu() || duo() || components());
     const info=plan.support;
     if (info) {
       text(el('program-name'),program?.path||(studio?'Active editor tab':info.program)||'Unavailable');
-      text(el('runtime-name'),(program || studio) && !python() && !components()?'Arduino subset · simulation bytecode':info.runtime||'Unavailable');
+      text(el('runtime-name'),DeckFirmware.label(plan.mode,!!(program || studio))||info.runtime||'Unavailable');
     }
     history();
   }
@@ -630,10 +652,11 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       useProgram(program);
       render();
       text(el('file-label'),'Controller program · '+(selected?selected.split('/').at(-1):starter));
-      text(el('assignment'),selected?'Run reads the saved file. Edit it in Code Studio.':'Copy the example or choose a saved '+DeckSources.extension(current.mode)+' file.');
+      text(el('assignment'),selected?(workspace?'Run reads the saved file.':'Run reads the saved file. Edit it in Code Studio.'):'Copy the example or choose a saved '+DeckSources.extension(current.mode)+' file.');
     } catch (error) {
       if (plan!==current) return;
       if (assignment===undefined) el('source').selectedIndex=-1;
+      if (workspace) {useProgram();render();}
       text(el('assignment'),error.message);
       text(el('file-label'),'Controller program · Check assignment');
       el('files').open=true;
@@ -653,23 +676,32 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
   }
 
   function reset() {
-    study.cancel();
+    study.cancel();tolerances.cancel();optimizer.cancel();
+    observations.reset();
     terminate();
-    sample=recording=null;
+    latest=sample=snapshot=recording=null;
     el('problem').hidden=!plan.problem;
     text(el('problem'),plan.problem || '');
     el('test').hidden=!!plan.problem;
     if (!plan.problem) render();
+    else workspace?.present({plan,active:false});
     markBoard();
   }
-  function inspect(circuit,selectedState,config) {
+  function inspect(resolved,config) {
+    const {document:circuit,state:selectedState}=resolved;
+    base=resolved;
     if (doc && doc.id!==circuit.id) {options={};probeId=undefined;}
     if (JSON.stringify(settings)!==JSON.stringify(config)) {
       // Editing a target on DUO shouldn't drop the selected leg or robot.
       const sameRig=JSON.stringify(settings?.duo)===JSON.stringify(config?.duo) &&
         settings?.assembly?.model===config?.assembly?.model;
-      options=sameRig && plan?.mode==='duo' && plan.options && doc?.id===circuit.id && !config?.components?
-        {leg:plan.options.leg,cycles:plan.options.cycles,scale:plan.options.scale}:{};
+      const sameCircuit=doc?.id===circuit.id;
+      // Changing solver settings must not silently move the virtual clips.
+      if (sameCircuit && plan?.mode==='bench' && plan.options?.drive)
+        options={drive:plan.options.drive,ground:plan.options.ground};
+      else if (sameCircuit && sameRig && plan?.mode==='duo' && plan.options && !config?.components)
+        options={leg:plan.options.leg,cycles:plan.options.cycles,scale:plan.options.scale};
+      else options={};
     }
     settings=config;
     doc=circuit;
@@ -688,17 +720,21 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
   }
   function rewire() {
     terminate();
-    sample=recording=null;
-    try { plan=DeckSimulation.plan(doc,DeckCircuitCatalog,state,fault.checked,{...options,...settings}); }
-    catch (error) { plan={problem:error.message}; }
+    latest=sample=snapshot=recording=null;
+    try { plan=DeckSimulation.planResolved(base,DeckCircuitCatalog,fault.checked,{...options,...settings}); }
+    catch (error) { plan={problem:error.message,resolved:base}; }
     rig.configure(plan);
     mechanism.configure(doc,plan,settings);
     shafts.configure(plan,settings);
+    electrical.configure(plan,settings);
     scene.configure(plan,settings);
     drivetrain.configure(plan,settings);
     power.configure(doc,plan,settings);
     mobile.configure(plan,settings);
+    observations.configure(plan);
     study.configure(plan,doc.id);
+    tolerances.configure(plan,doc.id);
+    optimizer.configure(plan,doc.id);
     const info=plan.support;
     el('support').hidden=!info;
     if (info) {
@@ -707,7 +743,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       for (const [heading,value] of [
         ['State',info.state+' · catalog v'+info.catalog],['Connections',info.connectivity||'Unchecked'],
         ['Controller',info.controller],['GPIO · header',info.pins],
-        ['Sketch API',plan.routing?.softwarePWM?'GPIO, software PWM, Serial, SoftwareSerial, Wire and Servo subsets':plan.mode==='esp32'?'GPIO, ADC1, LEDC, Serial, Serial1, Wire and ESP32Servo subsets':''],
+        ['Sketch API',DeckCapabilities.firmware(plan.mode)?.api||''],
         ['Peripherals',info.interfaces],['I²C',info.bus],['Program',info.program||'Unavailable'],['Runtime',info.runtime||'Unavailable'],
         ['Devices',info.devices.join(', ')||'None'],['Unsupported',info.missing.join(', ')],
         ['Hardware accuracy',info.accuracy]
@@ -725,7 +761,7 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       return;
     }
     const titles={nano:'Nano V3 · Components',pico:'Pico 2 · Components',motion:'Nano V3 · HC-SR501',blink:'Nano V3 · Blink D9',matrix:'Nano V3 · MAX7219',chain:'Nano V3 · Two MAX7219s',
-      bench:'Breadboard · DC test',stride:'STRIDE · Nano V3',imu:'Nano V3 · GY-521',duo:'DUO · Pico 2 virtual bench'};
+      bench:plan.routing.electrical?'Breadboard · Transient test':'Breadboard · DC test',stride:'STRIDE · Nano V3',imu:'Nano V3 · GY-521',duo:'DUO · Pico 2 virtual bench'};
     text(el('title'),plan.routing.connectionTest?.title||titles[plan.mode]||plan.support.controller+' · Components');
     text(el('step'),matrix()?'Step 10 µs':'Step 10 ms');
     el('console').hidden=!(motion() || stride() || imu() || duo() || components());
@@ -782,8 +818,8 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     const supportedPins = new Set(duo()?plan.supported:['4','29','ICSP.6','27','ICSP.2',...(plan.supported || (matrix()?['6','12','13']:['12']))]);
     for (const id of contacts) {
       const [part,pin]=id.split('/');
-      if (pin==='usb' || (part===plan.controller && !supportedPins.has(pin))) unknown.add(plan.index.get(id));
-      if (duo() && plan.routing.bus.some(l=>l.upstream===plan.index.get(id))) unknown.add(plan.index.get(id));
+      if (pin==='usb' || (part===plan.controller && !supportedPins.has(pin))) unknown.add(plan.resolved.net(id));
+      if (duo() && plan.routing.bus.some(l=>l.upstream===plan.resolved.net(id))) unknown.add(plan.resolved.net(id));
     }
     for (const name of ['probe','drive','ground']) {
       if (name!=='probe' && el('leads').hidden) continue;
@@ -810,10 +846,12 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       add(figure,'figcaption','',plan.routing.oled.id+' · SSD1306 · virtual 0x3C');
     }
     interfaces.setup(el('displays'),components()?plan.routing:{});
-    meters=[...(plan.routing.leds||[]),...(plan.routing.resistors||[])].map(p=>{
+    meters=[...(plan.routing.leds||[]),...(plan.routing.resistors||[]),...(plan.routing.capacitors||[])].map(p=>{
       const row=add(el('readings'),'div','sim-line');
-      add(row,'span',p.ohm?'':'sim-led',p.id+(p.ohm?' · '+p.ohm+' Ω':''));
-      return {id:p.id,led:!p.ohm,row,value:add(row,'strong','')};
+      const led=!p.ohm && !p.farad;
+      const label=p.farad?Number((p.farad*1e6).toPrecision(6))+' µF':p.ohm?p.ohm+' Ω':'';
+      add(row,'span',led?'sim-led':'',p.id+(led?'':' · '+label));
+      return {id:p.id,led,row,value:add(row,'strong','')};
     });
     const target=stride()?plan.options.failure+'/PWM':plan.routing.drives?plan.routing.drives[0].id+'/PWM':plan.traces[1]?.id || plan.options?.ground || plan.traces[0].id;
     probe(plan.index.has(probeId)?probeId:target);
@@ -831,34 +869,48 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     render();
     studio?.error(message);
   }
-  async function start(step=false,replay=null,expected=plan.program?.inputs) {
+  // The IDE builds its open draft. In My Circuits re-read the assignment
+  // and its saved source for live runs, replay and design comparisons alike.
+  async function currentProgram(compare=false) {
+    if (studio) return studio.build();
+    if (!plan.controller) return;
+    const current=plan,token=epoch;
+    const check=()=>{
+      if (token!==epoch || current!==plan) throw Error('Circuit changed. Start again.');
+    };
+    await fetching;
+    check();
+    if (needsRuntime()) await DeckFirmware.load(current.mode);
+    const link=DeckSources.open(await window.vfsReady,doc.id,current);
+    const path=await link.read();
+    check();
+    if (path!==assignment) throw Error('Program assignment changed. Refresh files before running.');
+    if (!path) return;
+    const source=await link.source(path);
+    check();
+    if (compare && source!==current.program?.source)
+      throw Error('Assigned file changed. Refresh the program and repeat the run.');
+    const program=await DeckSources.build(current.mode,path,source);
+    check();
+    return program;
+  }
+  function debug() {
+    el('debug').open=true;
+    el('debug').scrollIntoView?.({block:'nearest'});
+    return start(false,null,true);
+  }
+  async function start(step=false,replay=null,debug=false) {
     reset();
     if (plan.problem) return;
-    let url;
     const run=epoch;
     try {
-      let program;
-      if (studio) program=await studio.build();
-      else if (plan.controller) {
-        await fetching;
-        if (epoch!==run) return;
-        const link=DeckSources.open(await window.vfsReady,doc.id,plan);
-        const path=await link.read();
-        if (epoch!==run) return;
-        if (path!==assignment) throw Error('Program assignment changed. Refresh files before running.');
-        if (path) {
-          text(el('code'),'');
-          const source=await link.source(path);
-          if (epoch!==run) return;
-          text(el('code'),source);
-          program=await DeckSources.build(plan.mode,path,source);
-        }
-      }
+      const program=await currentProgram();
       if (epoch!==run) return;
-      if (replay && expected!==program?.inputs) throw Error('The program changed. Start a new run.');
       useProgram(program);
-      url=URL.createObjectURL(new Blob([DeckSimulation.workerSource(plan.mode,!!program)],{type:'text/javascript'}));
-      const instance=worker=new Worker(url);
+      const pool=experiment.workers(plan);
+      try { ({worker,snapshot}=pool.start(plan,{step,replay,debug})); }
+      finally { pool.close(); }
+      const instance=worker;
       instance.onmessage=({data})=>{
         if (worker!==instance) return;
         if (data.error) return fail(data.error);
@@ -866,10 +918,19 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
         if (!data.done && !data.paused) guard();
         const changed=!sample || sample.out!==data.out || sample.edges.length!==data.edges.length ||
           sample.edges.at(-1)?.ms!==data.edges.at(-1)?.ms || matrix();
-        sample=data;
+        latest=sample=data;
+        observations.append(data);
         if (data.done) {
           terminate();
-          if (data.complete) recording={actions:data.actions,now:data.now};
+          if (data.debug?.fault) {
+            text(el('problem'),data.debug.fault);
+            el('problem').hidden=false;
+            studio?.error(data.debug.fault);
+          }
+          if (data.complete) {
+            try { recording=experiment.finish(snapshot,data); }
+            catch (error) { return fail(error.message); }
+          }
         }
         render();
         // Display writes can complete without a change on the DC nets.
@@ -877,30 +938,25 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
         if (changed || plan.routing.drives || plan.routing.dc || plan.routing.io || plan.routing.oled) refreshBoard();
         if (!data.done) send('displayed');
       };
-      instance.onerror=e=>{
+      instance.onerror=instance.onmessageerror=e=>{
         if (worker===instance) fail(e.message || 'This browser could not start the local simulation worker.');
       };
-      instance.postMessage({type:'start',routing:plan.routing,step,replay,program});
       guard();
       render();
     } catch (error) { if (epoch===run) fail(error.message); }
-    finally { if (url) URL.revokeObjectURL(url); }
   }
   function send(type,value) {
-    if (type==='step' || type==='resume') guard();
+    if (reviewing() && ['trigger','step','resume','debugStep','breakpoints'].includes(type)) return;
+    if (type==='step' || type==='resume' || type==='debugStep') guard();
     worker?.postMessage({type,value});
   }
   el('push-left').onclick=()=>send('trigger',-1);
   el('push-right').onclick=()=>send('trigger',1);
   el('export-trace').onclick=()=>{
     if (!sample?.trace?.length) return;
-    const data={version:1,inputs:DeckRecording.inputs(doc,state,plan,fault.checked),
+    const data={version:1,inputs:snapshot,
       now:sample.now,failure:sample.failure,actions:sample.actions,rows:sample.trace};
-    const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-    link.download='duo-robot-trace.json';
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    DeckResources.download('duo-robot-trace.json',new Blob([JSON.stringify(data)],{type:'application/json'}));
   };
   el('run').onclick=()=>worker ? send(sample?.paused?'resume':'pause') : start();
   el('stop').onclick=()=>{
@@ -952,38 +1008,18 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     probeId=options.ground;
     rewire();
   };
-  function sameMechanics(snapshot) {
-    const o=snapshot.options;
-    return JSON.stringify(o?.assembly)===JSON.stringify(settings?.assembly) &&
-      o?.activeLow===plan.options?.activeLow &&
-      o?.inertiaRevision===plan.options?.inertiaRevision &&
-      (o?.powerVersion===undefined || o.powerVersion===plan.options?.powerVersion) &&
-      JSON.stringify(o?.power)===JSON.stringify(plan.options?.power) &&
-      o?.mobileVersion===plan.options?.mobileVersion &&
-      JSON.stringify(o?.mobile)===JSON.stringify(plan.options?.mobile) &&
-      JSON.stringify(o?.tuning)===JSON.stringify(plan.options?.tuning) &&
-      o?.dcVersion===plan.options?.dcVersion && o?.stopAtRange===plan.options?.stopAtRange &&
-      JSON.stringify(o?.drivetrain)===JSON.stringify(plan.options?.drivetrain) &&
-      o?.worldVersion===plan.options?.worldVersion &&
-      JSON.stringify(o?.terrain)===JSON.stringify(plan.options?.terrain) &&
-      JSON.stringify(o?.environment)===JSON.stringify(plan.options?.environment) &&
-      JSON.stringify(o?.followers)===JSON.stringify(plan.options?.followers) &&
-      o?.guard===plan.options?.guard && o?.obstacle===plan.options?.obstacle &&
-      o?.serialServo===plan.options?.serialServo &&
-      (snapshot.mode==='duo' && o?.leg || o?.driveVersion===plan.options?.driveVersion &&
-        JSON.stringify(o?.drives)===JSON.stringify(plan.options?.drives));
-  }
   function history() {
     if (!ready || storageId!==doc.id || plan.problem) return;
-    const matches=saved && JSON.stringify(saved.snapshot.circuit)===JSON.stringify(doc) && saved.snapshot.state===state &&
-      saved.snapshot.behaviorVersion===1 && saved.snapshot.mode===plan.mode &&
-      sameMechanics(saved.snapshot) && saved.snapshot.program?.revision===(plan.program||DeckSimulation.program(plan.mode,plan.routing))?.inputs;
-    el('restore').hidden=!matches;
-    text(el('saved'),!saved?'':matches?'Saved '+new Date(saved.saved).toLocaleString():'Saved run uses different wiring, settings or program.');
+    const problem=saved && experiment.restore(saved.snapshot,plan,settings).problem;
+    el('restore').hidden=!saved || !!problem;
+    text(el('saved'),!saved?'':problem?'Saved run unavailable. '+problem:'Saved '+new Date(saved.saved).toLocaleString());
   }
   async function loadSaved() {
     const id=storageId=doc.id;
     ready=false;
+    storage=saved=null;
+    el('restore').hidden=true;
+    text(el('saved'),'');
     try {
       const store=DeckRecording.open(await window.vfsReady,id);
       const project=await store.read();
@@ -993,48 +1029,42 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
       ready=true;
       history();
       if (!plan.problem) render();
-    } catch (error) { text(el('saved'),error.message); }
+    } catch (error) { if (id===storageId) text(el('saved'),error.message); }
   }
   el('save').onclick=async()=>{
-    if (!recording || saving) return;
-    const snapshot=DeckRecording.inputs(doc,state,plan,fault.checked), run=recording;
+    if (!recording || saving || !ready || storageId!==doc.id) return;
+    const record=recording,store=storage;
     saving=true;
     render();
     try {
       if (!await persistence.flush()) throw Error('Save the circuit first.');
-      saved=await storage.save(snapshot,run);
+      const result=await store.save(record);
+      if (store!==storage) return;
+      saved=result;
       history();
     } catch (e) {
-      text(el('saved'),['EEXIST','ESTALE'].includes(e.code)?'Saved run changed elsewhere. Reload before replacing it.':e.message);
+      if (store!==storage) return;
+      text(el('saved'),DeckFiles.conflict(e)?'Saved run changed elsewhere. Reload before replacing it.':e.message);
     } finally { saving=false; if (!plan.problem) render(); }
   };
   el('restore').onclick=async()=>{
-    if (!sameMechanics(saved.snapshot)) {
-      text(el('saved'),'The model or simulation settings changed.');
-      return;
-    }
-    options=components()?{}:saved.snapshot.options;
-    fault.checked=saved.snapshot.fault;
+    if (!saved || storageId!==doc.id || plan.problem) return;
+    const record=saved;
+    const restored=experiment.restore(record.snapshot,plan,settings);
+    if (restored.problem) return history();
+    options=restored.options;
+    fault.checked=restored.fault;
     if (stride() && fault.checked) probeId=options.failure+'/PWM';
     rewire();
-    const current=plan;
-    if (plan.controller) await fetching;
-    if (current!==plan) return;
-    // A recording from before the meter has no power inputs. Rebuild the
-    // display from defaults without altering the file or overriding settings.
-    const expected=saved.snapshot;
-    const comparison=expected.options?.powerVersion===undefined?
-      {...expected,options:{...expected.options,powerVersion:1}}:expected;
-    if (!plan.problem && JSON.stringify(DeckRecording.inputs(doc,state,plan,fault.checked))===JSON.stringify(comparison))
-      start(false,saved.run);
-    else text(el('saved'),'The stored test conditions no longer match.');
+    // start() reads the program again and verifies the entire snapshot.
+    await start(false,record);
   };
   function pause() {
-    if (worker) send('pause');
+    if (worker) { if (!latest?.paused) send('pause'); }
     else epoch++; // A late compile must not start a hidden simulation.
   }
-  function hide() { study.cancel(); rig.hide(); clearMarkers(); pause(); }
-  window.addEventListener('pagehide',()=>{study.cancel();terminate();});
+  function hide() { study.cancel();tolerances.cancel();optimizer.cancel(); rig.hide(); clearMarkers(); pause(); }
+  window.addEventListener('pagehide',()=>{study.cancel();tolerances.cancel();optimizer.cancel();terminate();});
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) pause(); });
   function invalidate() {
     if (!plan) return;
@@ -1042,5 +1072,21 @@ function DeckSimulationPanel(svg,persistence,studio=null,changeSettings=null) {
     reset();
     if (!plan.problem) useProgram();
   }
-  return {inspect,hide,probe,invalidate,run:()=>start()};
+  function review(frame) {
+    if (!workspace || !latest || worker && !latest.paused) return;
+    sample=frame;
+    observations.review(reviewing()?frame.now:undefined);
+    render();
+    refreshBoard();
+  }
+  // The virtual source uses only the existing passive test leads. A burst
+  // is validated and scheduled by exactly the same path as a saved replay.
+  function stimulate(run) {
+    if (!workspace || worker || plan?.problem || plan?.mode!=='bench' ||
+        plan.routing.drive==null || plan.routing.drive===plan.routing.ground)
+      throw Error('Stop the bench and select separate test leads first.');
+    const record=experiment.finish(experiment.capture(plan),run);
+    return start(false,record);
+  }
+  return {inspect,hide,probe,invalidate,review,stimulate,debug,run:()=>start()};
 }

@@ -3,10 +3,10 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const context=vm.createContext({});
-for (const name of ['mechanism','servos','shapes'])
+for (const name of ['physical','rigid','mechanism','servos','shapes'])
   vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../docs/lib/simulation',name+'.js'),'utf8'),context);
 const {system,tree,actuator,settings,shapes}=vm.runInContext('({system:DeckServoSystem,tree:DeckKinematics,'+
-  'actuator:DeckActuator,settings:DeckServoSettings,shapes:DeckServoShapes})',context);
+  'actuator:DeckActuator,settings:DeckServoSettings,shapes:DeckPhysicalCatalog.shapes})',context);
 const close=(v,w,tol=1e-8)=>assert.ok(Math.abs(v-w)<tol,v+' ≠ '+w+' ± '+tol);
 const base=settings.defaults('arm');
 for (const bad of [{gain:0},{rotor:0},{centerUs:Infinity},{delayMs:-1},{loadMNm:NaN},{payloadG:5,armMm:0},

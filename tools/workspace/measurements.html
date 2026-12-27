@@ -1,0 +1,91 @@
+<div id="wb-measurements" hidden>
+  <div class="lab-toolbar">
+    <strong>Physical measurements</strong>
+    <span id="me-run"></span>
+    <button class="btn" id="me-size" aria-pressed="false">Expand</button>
+    <button class="btn" id="me-calibrate">Calibration →</button>
+  </div>
+  <p id="me-state"></p>
+  <div id="me-log"></div>
+  <div class="lab-row">
+    <button class="btn" id="me-reload">Reload records</button>
+    <span id="me-count"></span>
+  </div>
+  <details id="me-entry" open>
+    <summary>New physical run</summary>
+    <p>Repeat the same program and inputs on your physical setup. Use device timestamps. A fresh comparison replays the stopped simulation at the measured times.</p>
+    <fieldset id="me-form">
+      <legend>1 · Collect readings</legend>
+      <div class="lab-row">
+        <button class="btn" id="me-open">Open CSV…</button>
+        <input hidden type="file" id="me-file" accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label="Measurement file">
+        <button class="btn" id="me-template">CSV template</button>
+        <button class="btn" id="me-example">Try a sample</button>
+        <button class="btn" id="me-clear">Clear form</button>
+        <span id="me-source"></span>
+        <button class="btn" id="me-raw" disabled>Save text</button>
+      </div>
+      <label>Enter readings or paste a table
+        <textarea id="me-text" rows="5" spellcheck="false" maxlength="262144" placeholder="ms,angle&#10;0,90&#10;100,91.4"></textarea>
+      </label>
+      <p>1–500 rows. Use commas, tabs or semicolons and a decimal point. Leave missing values empty. An optional first row names the columns. Clear the form before importing another file or starting a serial capture.</p>
+    </fieldset>
+    <details id="me-serial">
+      <summary>Capture from a serial instrument</summary>
+      <p id="me-support">Use a device that sends elapsed time and readings as CSV. The browser will ask you to select a port. Opening a port may restart a controller. Use only a stationary test setup where a restart is safe. Deck2000 reads newline-terminated rows and sends no commands.</p>
+      <div class="lab-row">
+        <label>Baud<select id="me-baud">
+          <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option>
+        </select></label>
+        <button class="btn" id="me-connect">Choose port and read</button>
+        <button class="btn" id="me-disconnect" disabled>Stop capture</button>
+        <span id="me-received"></span>
+      </div>
+    </details>
+    <button class="btn primary" id="me-parse">Map columns</button>
+    <fieldset id="me-map" hidden>
+      <legend>2 · Align with program start</legend>
+      <div class="me-grid">
+        <label>Time column<select id="me-time"></select></label>
+        <label>Time unit<select id="me-unit"><option>ms</option><option>s</option><option>µs</option></select></label>
+        <label>Start in device time<input id="me-zero" type="number" step="any" value="0"></label>
+        <label>Offset (ms)<input id="me-shift" type="number" step="1" value="0"></label>
+      </div>
+      <div class="lab-row">
+        <button class="btn" id="me-first">Start at first reading</button>
+        <span id="me-range"></span>
+      </div>
+      <div id="me-fields"></div>
+      <button class="btn" id="me-add">+ Add channel</button>
+      <p>Set an absolute tolerance in each output unit before comparing. Blank samples stay missing. Only whole simulation milliseconds are supported.</p>
+    </fieldset>
+    <fieldset id="me-context" hidden>
+      <legend>3 · Identify the test</legend>
+      <div class="me-grid">
+        <label>Run name<input id="me-name" maxlength="46" placeholder="Bench run 01"></label>
+        <label>Use for<select id="me-role"><option value="fit">Fitting</option><option value="check">Independent check</option></select></label>
+        <label>Date measured<input type="date" id="me-date"></label>
+        <label>Specimen ID<input id="me-specimen" maxlength="96" placeholder="Servo 04"></label>
+        <label>Instrument<input id="me-instrument" maxlength="96" placeholder="Model, unit or log ID"></label>
+        <label>Observed supply<select id="me-feed"></select></label>
+        <label>Measured voltage (V)<input id="me-volts" type="number" min="0" step="any"></label>
+      </div>
+      <label>Conditions and uncertainty<input id="me-notes" maxlength="240" placeholder="Load, surface, support, instrument accuracy, repeatability…"></label>
+      <p>Use a separate physical run for an independent check. All channels from this run stay together. The measured supply is recorded without changing the model.</p>
+      <button id="me-preview" class="btn primary">Compare with simulation</button>
+    </fieldset>
+  </details>
+  <p id="me-message" role="status"></p>
+  <button class="btn" id="me-cancel" hidden>Cancel comparison</button>
+  <div id="me-review" hidden>
+    <div class="lab-row">
+      <strong id="me-title"></strong>
+      <button class="btn" id="me-export">Comparison CSV</button>
+    </div>
+    <div id="me-results"></div>
+    <div id="me-confirm">
+      <label><input id="me-real" type="checkbox"> These are physical observations from this test setup and input sequence.</label>
+      <button class="btn primary" id="me-save" disabled>Save physical run</button>
+    </div>
+  </div>
+</div>

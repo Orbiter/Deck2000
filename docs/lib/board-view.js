@@ -117,13 +117,121 @@ const DeckBoardView = (() => {
     }
     return path;
   }
+  // The host owns history and persistence. A drag is only a preview until
+  // pointerup, and any redraw cancels it before replacing the SVG contents.
+  const editors=new WeakMap();
+  function editWires(svg,{apply,tap,disabled}) {
+    const editor={start};
+    editors.set(svg,editor);
+    let hint,timer;
+    function message(value,error=false) {
+      if (!hint) {
+        hint=document.createElement('div');
+        hint.className='wire-hint';
+        hint.setAttribute('role','status');
+        svg.parentElement.append(hint);
+      }
+      clearTimeout(timer);
+      hint.hidden=!value;
+      hint.textContent=value;
+      hint.toggleAttribute('data-error',error);
+      if (error) timer=setTimeout(()=>{hint.hidden=true;},3000);
+    }
+    function start(event,{data,link,end,plug,tip,group,color,fixed}) {
+      if (event.button!==0 || !event.isPrimary || editor.cancel) return;
+      event.stopPropagation();
+      svg.focus({preventScroll:true});
+      const {pointerId,clientX,clientY}=event;
+      // Even at fit-to-screen scale a one-hole move must exceed the tap threshold.
+      const threshold=Math.min(4,plug.getBoundingClientRect().width*.4);
+      const listeners=new AbortController(), options={signal:listeners.signal};
+      let preview,outline,lead,ring,circuit,problem,previous;
+      const cancel=()=>{
+        listeners.abort();
+        editor.cancel=null;
+        if (svg.hasPointerCapture(pointerId)) svg.releasePointerCapture(pointerId);
+        preview?.remove();
+        group.removeAttribute('visibility');
+        plug.removeAttribute('visibility');
+        tip.removeAttribute('visibility');
+        if (hint) message('');
+      };
+      function update(e) {
+        if (!preview) {
+          if (Math.hypot(e.clientX-clientX,e.clientY-clientY)<threshold) return;
+          const reason=disabled?.();
+          if (reason) {cancel();message(reason,true);return;}
+          svg.onpointerleave?.();
+          group.setAttribute('visibility','hidden');
+          plug.setAttribute('visibility','hidden');
+          tip.setAttribute('visibility','hidden');
+          preview=shape(svg,'g',{'pointer-events':'none',fill:'none','stroke-linecap':'round'});
+          outline=shape(preview,'path',{stroke:'#fafafae0','stroke-width':7});
+          lead=shape(preview,'path',{stroke:color,'stroke-width':4});
+          ring=shape(preview,'circle',{r:9,fill:'#fff9','stroke-width':3});
+        }
+        const point=svg.createSVGPoint(), rect=svg.getBoundingClientRect();
+        point.x=e.clientX; point.y=e.clientY;
+        const {x,y}=point.matrixTransform(svg.getScreenCTM().inverse());
+        const inside=point.x>=rect.left && point.y>=rect.top && point.x<=rect.right && point.y<=rect.bottom;
+        const target=inside && P.socketAt(data,[x,y]);
+        const xy=target?P.absolute(data,target):[x,y];
+        const d=wire(fixed(),xy,0,link.kind,[],[],[]);
+        outline.setAttribute('d',d);
+        lead.setAttribute('d',d);
+        ring.setAttribute('cx',xy[0]);
+        ring.setAttribute('cy',xy[1]);
+        const key=target?B.key(target):'';
+        if (previous===key) return;
+        previous=key;
+        circuit=problem=null;
+        try {circuit=P.rewire(data,link.id,end,target);}
+        catch (error) {problem=error.message;}
+        if (problem) message(problem);
+        else {
+          const posts=P.connectedPosts(data,target).map(([id,no])=>{
+            const part=data.circuit.instances.find(p=>p.id===id);
+            return id+'/'+pinText(no,lib.definitions[part.definition].contacts[no]);
+          });
+          message([key,...posts].join(' · '));
+        }
+        hint.toggleAttribute('data-low',point.y-rect.top<60);
+        ring.setAttribute('stroke',problem?'#c23933':'#00866c');
+      }
+      function finish(e) {
+        if (e.pointerId!==pointerId) return;
+        update(e);
+        if (!editor.cancel) return;
+        cancel();
+        if (!preview) tap(link.id,B.key(link[end]));
+        else if (problem) message(problem,true);
+        else if (circuit!==data.circuit) {
+          const reason=disabled?.();
+          if (reason) message(reason,true);
+          else apply(circuit);
+        }
+      }
+      svg.setPointerCapture(pointerId);
+      editor.cancel=cancel;
+      svg.addEventListener('pointermove',e=>{if (e.pointerId===pointerId) update(e);},options);
+      svg.addEventListener('pointerup',finish,options);
+      for (const type of ['pointercancel','lostpointercapture'])
+        svg.addEventListener(type,e=>{if (e.pointerId===pointerId) cancel();},options);
+      window.addEventListener('blur',cancel,options);
+      document.addEventListener('keydown',e=>{
+        if (e.key==='Escape') {e.stopPropagation();e.preventDefault();cancel();}
+      },{...options,capture:true});
+    }
+  }
+
   function draw(svg,data,result,selection,name,mini=false) {
+    const editor=editors.get(svg);
+    editor?.cancel?.();
     const {layout,circuit} = data;
     const groups=new Map(), points=new Map(), lines=[], nets=new Map();
     const selected=selection.pin || selection.probe || result.links.find(l=>l.id===selection.link)?.a;
-    const net=selected && result.index.get(B.key(selected));
-    const hot=ref=>net!==undefined && result.index.get(B.key(ref))===net;
-    const used=new Set(result.links.flatMap(l=>[l.a,l.b,l.through].filter(Boolean).map(B.key)));
+    const net=selected && result.net(selected);
+    const hot=ref=>net!==undefined && result.net(ref)===net;
     const main=document.createDocumentFragment();
     const bodies=shape(main,'g',{}), paths=shape(main,'g',{}), tips=shape(main,'g',{});
     const parts=[...circuit.instances].sort((a,b)=>Number(B.socket(b))-Number(B.socket(a)));
@@ -142,7 +250,7 @@ const DeckBoardView = (() => {
       const top=shape(root,'g',board?{}:{'data-grip':p.id});
       groups.set(p.id,[root]);
       position(p.id,positions.get(p.id));
-      if (!mini) shape(body,'title',{},[p.label||name(p.definition),p.id,'Drag to move'].join(' · '));
+      if (!mini) shape(body,'title',{},[p.label||name(p.definition),p.id,selection.readOnly?'Select to inspect':'Drag to move'].join(' · '));
       if (board) breadboard(body,p);
       else if (!attached) {
         box(body,0,0,art.w,art.h,'transparent');
@@ -161,7 +269,7 @@ const DeckBoardView = (() => {
       let extra=0;
       for (const [no,pin] of Object.entries(lib.definitions[p.definition].contacts)) {
         const ref=[p.id,no], key=B.key(ref);
-        const focus=hot(ref),connected=used.has(key),seat=installed.get(key);
+        const focus=hot(ref),connected=result.connections(key).length>0,seat=installed.get(key);
         if (attached || !pins[no] && !connected) {
           if (!mini) shape(top,'g',{'data-end':key,display:'none'});
           continue;
@@ -180,7 +288,7 @@ const DeckBoardView = (() => {
         const label=[p.id,pinText(no,pin),seat && 'in '+B.key(seat.b),pin.description,pin.note];
         shape(g,'title',{},label.filter(Boolean).join(' · '));
         if (seat) g.setAttribute('data-seat',seat.id);
-        const n=result.index.get(key);
+        const n=result.net(key);
         if (!nets.has(n)) nets.set(n,[]);
         nets.get(n).push(g);
         const radius=board?9:art.posts.includes(no)?8:5;
@@ -219,9 +327,22 @@ const DeckBoardView = (() => {
       const stroke=shape(group,'path',{stroke:color,'stroke-width':focus?5:4});
       if (l.kind==='rail'||l.kind==='switch') stroke.setAttribute('stroke-dasharray','4 4');
       const hit=mini?null:shape(group,'path',{stroke:'transparent','stroke-width':10});
-      const ends=[l.a,l.b].map(ref=>{
+      const ends=['a','b'].map(end=>{
+        const ref=l[end];
         const tip=shape(tips,'circle',{r:4.7,fill:color,stroke:'#293440','stroke-width':1.4,'pointer-events':'none'});
-        return ()=>{ const [x,y]=absolute(ref);tip.setAttribute('cx',x);tip.setAttribute('cy',y); };
+        let plug;
+        if (!mini && editor && P.movable(data,l,end)) {
+          plug=shape(tips,'circle',{class:'wire-plug','data-plug':l.id,'data-plug-end':end,'data-socket':B.key(ref),r:9.5,fill:'transparent'});
+          const other=l[end==='a'?'b':'a'];
+          shape(plug,'title',{},'Drag to move '+B.key(ref)+' · Other end '+B.key(other));
+          const fixed=()=>absolute(other);
+          plug.onpointerdown=e=>editor.start(e,{data,link:l,end,plug,tip,group,color,fixed});
+        }
+        return ()=>{
+          const [x,y]=absolute(ref);
+          tip.setAttribute('cx',x);tip.setAttribute('cy',y);
+          if (plug) {plug.setAttribute('cx',x);plug.setAttribute('cy',y);}
+        };
       });
       lines.push((boxes,tracks,boards)=>{
         const d=wire(absolute(l.a),absolute(l.b),i,l.kind,boxes,tracks,boards);
@@ -240,7 +361,10 @@ const DeckBoardView = (() => {
         hover=n;
         for (const node of nets.get(n)||[]) node.setAttribute('data-hover','true');
       };
-      svg.onpointerover=e=>highlight(result.index.get(e.target.closest('[data-end]')?.dataset.end));
+      svg.onpointerover=e=>{
+        const target=e.target.closest('[data-end],[data-socket]')?.dataset;
+        highlight(result.net(target?.end || target?.socket));
+      };
       svg.onpointerleave=()=>highlight();
     }
     return (id,hit)=>{
@@ -258,5 +382,5 @@ const DeckBoardView = (() => {
       redraw();
     };
   }
-  return {draw,bounds,pinText};
+  return {draw,bounds,pinText,editWires};
 })();

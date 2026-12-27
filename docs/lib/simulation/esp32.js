@@ -1,20 +1,5 @@
 'use strict';
 
-// Bench allowlists for the reviewed headers only. Keep boot straps, USB,
-// console, memory, onboard control and shared radio signals out of the model.
-// Board defaults are deliberately not inferred from a selected wiring guide.
-const DeckESP32={
-  electronics_esp32_s3_devkitc_1:{
-    label:'ESP32-S3-DevKitC-1 v1.1',
-    pins:[1,2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,21,39,40,41,42,47,48],
-    supply:'J1.1',wire:[8,9]
-  },
-  electronics_heltec_wifi_lora_32_v4:{
-    label:'Heltec WiFi LoRa 32 V4.2',
-    pins:[2,4,5,6,15,16,33,47,48],supply:'J3.2'
-  }
-};
-
 // Pin-based Arduino-ESP32 LEDC subset. Every edge goes through the same
 // GPIO path as digitalWrite. Latch duty changes at the next period, even
 // when the sketch is sleeping. Stale callbacks cannot drive reused pins.
@@ -66,15 +51,15 @@ function DeckLEDC(clock,configure,drive,release,motors) {
 
 // The RAT circuits use two fused feeds and a real series switch. Resolve
 // both sides even with an open switch. Never make a floating VM a source.
-function DeckSwitchedSupply({find,check,net,pin,rails,external,rail,links,caps}) {
+function DeckSwitchedSupply({find,check,resolved,pin,rails,external,rail,caps}) {
+  const {net}=resolved;
   const switches=find('switch'),sw=switches[0],sources=find('dc'),fuses=find('fuse');
   const drivers=find('drv'),motors=find('motor'),filters=new Set(find('bulk'));
   check(switches.length===1 && sources.length===2 && fuses.length===2 && drivers.length &&
     motors.length===2*drivers.length && !find('usb').length && !find('tb').length && !find('l9110').length,
     'Use separate fused logic and switched motor supplies with DRV8833 drivers. Disconnect USB.');
   const input=net(sw,'tab0'),output=net(sw,'tab1'),logic=pin('J1.21');
-  const closed=links.some(l=>l.kind==='switch' && l.a[0]===sw.id && l.b[0]===sw.id &&
-    new Set([l.a[1],l.b[1]]).size===2);
+  const closed=resolved.switchClosed(sw);
   check(closed===(input===output),'Check the switch contacts for a bypass.');
   const takeFeed=target=>{
     const i=fuses.findIndex(f=>net(f,'2')===target);

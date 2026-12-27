@@ -1,5 +1,6 @@
 'use strict';
 
+const {validMass}=require('../docs/lib/simulation/physical.js');
 const input=require('../docs/masses.json');
 const prints=require('./print_masses.cjs').calculate(input);
 const masses={...input,items:prints.items};
@@ -7,8 +8,7 @@ const masses={...input,items:prints.items};
 // Only the set itself can inherit the measured status of a combined weighing.
 function validate(data,ids) {
   function check(mass,label) {
-    if (!Number.isFinite(mass?.grams) || mass.grams<=0 ||
-        !['measured','estimated'].includes(mass.status))
+    if (!validMass(mass))
       throw Error('Expected positive grams and measured or estimated status for '+label);
     if (mass.note!==undefined && (typeof mass.note!=='string' || !mass.note.trim()))
       throw Error('Expected a nonempty measurement note for '+label);

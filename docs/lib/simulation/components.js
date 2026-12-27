@@ -32,41 +32,35 @@ const DeckComponents=(()=>{
     }
     return buffers;
   }
-  function plan(doc,lib,state,options,registry) {
-    const parts=doc.instances.filter(p=>!p.disconnectedIn?.includes(state));
-    const find=kind=>parts.filter(p=>registry.get(p.definition)?.kind===kind);
-    const hosts=parts.filter(p=>DeckBehaviors.component(registry.get(p.definition)?.kind)),host=hosts[0];
-    const mode=registry.get(host?.definition)?.kind,esp8266=DeckESP8266[host?.definition];
-    const esp=esp8266||DeckESP32[host?.definition],bare=esp8266?.bare;
-    const pico=mode==='pico',pi=mode==='pi',low=!!esp || pico || pi;
-    const missing=parts.filter(p=>!registry.has(p.definition)).map(p=>p.id);
-    const devices=parts.filter(p=>!hosts.includes(p)).map(p=>registry.get(p.definition)?.label).filter(Boolean);
-    const support={state,catalog:lib.version,controller:registry.get(host?.definition)?.label,missing,
+  function plan(resolved,lib,options,inventory) {
+    const {document:doc,state,parts,net,nets,occupied}=resolved;
+    const {hosts,missing,get,kind,find}=inventory,[host]=hosts;
+    const profile=get(host),mode=profile?.kind,board=profile?.board;
+    const program=board?.program,esp=program?.esp,esp8266=program?.softwarePWM,bare=board?.bare;
+    const spec=lib.definitions[host?.definition];
+    const pico=mode==='pico',pi=mode==='pi',low=spec?.logicV===3.3;
+    const devices=parts.filter(p=>!hosts.includes(p)).map(p=>get(p)?.label).filter(Boolean);
+    const support={state,catalog:lib.version,controller:profile?.label,missing,
       devices:[...new Set(devices)],program:'Generated from wiring',connectivity:'Blocked',
-      accuracy:'Ideal signals · uncalibrated',runtime:pi?'BCM GPIO · virtual MicroPython board':esp8266?'Arduino-ESP8266 subset · simulation bytecode':esp?'Arduino-ESP32 subset · simulation bytecode':pico?'MicroPython · WebAssembly':'Arduino subset · simulation bytecode'};
+      accuracy:'Ideal signals · uncalibrated',runtime:program?.runtime};
     function check(ok,msg) { if (!ok) throw Error(msg); }
     try {
       check(hosts.length===1,'Connect one supported Nano, Pico 2, ESP32-S3, ESP8266, ESP8285 or Raspberry Pi controller.');
       check(doc.scope!=='continuity','Keep a continuity test unpowered.');
       check(!missing.length,'No simulation model for '+missing.join(', ')+'.');
-      check(!(pico || pi) || typeof WebAssembly!=='undefined','MicroPython requires WebAssembly.');
-      const {index,nets,links,cables,diagnostics}=DeckCircuit.resolve(doc,lib,state);
-      const issues=[...new Set(diagnostics.map(d=>d.rule))];
-      const bad=issues.find(rule=>!rule.startsWith('missing-') && rule!=='open');
-      check(!bad,'Resolve “'+bad+'” in Checks before running.');
-      const key=DeckCircuit.key;
-      const group=n=>({pins:nets[n],wires:links.filter(l=>index.get(key(l.a))===n).map(l=>l.id)});
-      const net=(p,no)=>index.get(p.id+'/'+no);
+      check(!program.python || typeof WebAssembly!=='undefined','MicroPython requires WebAssembly.');
+      const problem=DeckWiringProblem(resolved,mode);
+      if (problem) return {mode,problem,support};
       const pin=no=>net(host,no);
       const usb=find('usb'),sw=find('switch')[0],switched=!!sw && !usb.length && !bare;
-      check(!switched || host.definition==='electronics_esp32_s3_devkitc_1','The switched supply model needs an ESP32-S3-DevKitC-1.');
-      check(!find('bulk').length || switched!==!!find('pixels').length,'Check the bulk capacitor load.');
+      check(!switched || board.switchedDrive,'The switched supply model needs an ESP32-S3-DevKitC-1.');
+      const bulk=switched || find('pixels').length;
+      check(!find('bulk').length || !(switched && find('pixels').length),'Check the bulk capacitor load.');
       const pip=find('buck').length || find('adapter').length;
       if (!switched && !pip) {
-        const feeds=new Set(usb.map(p=>p.id+'/usb'));
+        const feeds=new Set(usb.map(p=>p.id));
         for (const board of [...(bare?[]:[host]),...find('cyd'),...find('pd')]) {
-          const cable=cables.find(l=>[l.a,l.b].some(a=>key(a)===board.id+'/usb'));
-          check(cable && [cable.a,cable.b].some(a=>feeds.delete(key(a))),'Connect one USB supply to '+board.id+'.');
+          check(feeds.delete(resolved.powerSource(board,'usb')),'Connect one USB supply to '+board.id+'.');
         }
         check(!feeds.size,'Check the USB supply count.');
       }
@@ -74,7 +68,7 @@ const DeckComponents=(()=>{
       if (pi && find('stsBridge').length) supported.push('host');
       const names=new Map(),claimed=new Map();
       const routing={mode,rails,gpio,contacts,labels,leds:[],resistors:[],servos:[],pirs:[],sensors:[],panels:[],
-        pulls:{},imus:[],bus:[],outputs:[],logic:low?3.3:5,python:pico||pi,wireDefaults:esp?.wire,softwarePWM:!!esp8266};
+        pulls:{},imus:[],bus:[],outputs:[],logic:spec.logicV,python:!!program.python,wireDefaults:board.wire,softwarePWM:!!esp8266};
       const trace=(p,no,name)=>traces.push({name,id:p.id+'/'+no,net:net(p,no)});
       function claim(n,label,shared=false) {
         check(n!=null && !(n in rails) && (!claimed.has(n) || shared && claimed.get(n)===label),
@@ -85,15 +79,11 @@ const DeckComponents=(()=>{
         check(n!=null && (!(n in rails)||rails[n]===v),'Supply rails overlap. Check power and return paths.');
         rails[n]=v;
       }
-      for (const [no,{label}] of Object.entries(lib.definitions[host.definition].contacts)) {
+      for (const no of Object.keys(spec.contacts)) {
         const n=pin(no);
-        if (pi && !(Number(no)<=40)) continue;
-        if (label==='GND') rail(n,0);
-        else if (label==='5V' || label==='VBUS' || esp8266 && label==='VU') rail(n,5);
-        else if (label==='3V3') rail(n,3.3);
-        else if (pi?/^GPIO\d+$/.test(label) && Number(label.slice(4))>=2:esp?/^GPIO\d+$/.test(label) && esp.pins.includes(Number(label.slice(4))):pico?/^GP\d+$/.test(label) && Number(no)<=40:/^(D([2-9]|1[0-3])|A[0-5])$/.test(label)) {
-          const number=Number(label.replace(/\D/g,''))+(label.startsWith('A')?14:0);
-          if (esp8266) check(esp8266.pads[no]===number,'GPIO map differs from the selected board at '+no+'.');
+        if (Object.hasOwn(board.rails,no)) rail(n,board.rails[no]);
+        else if (Object.hasOwn(board.gpio,no)) {
+          const number=board.gpio[no],label=DeckCapabilities.gpioLabel(mode,number);
           gpio[number]=n;
           contacts[number]=no;
           labels[number]=label;
@@ -102,23 +92,18 @@ const DeckComponents=(()=>{
         supported.push(no);
       }
       if (pip) supported.push('39');
-      const used=DeckBoard.inUse(links,lib);
-      const role=new Map(parts.map(p=>[p.id,registry.get(p.definition).kind]));
-      const occupied=new Set();
-      const unused={range:['5','6'],angle:['2','7'],pressure:['1'],compass:['5'],rain:['1'],vibration:['J2.2','J1.L','J1.R']};
-      for (const l of used) for (const [id,no] of [l.a,l.b,...(l.through?[l.through]:[])]) {
-        occupied.add(index.get(key([id,no])));
-        check(role.get(id)!=='meter','Disconnect meter leads during the controller run.');
+      for (const l of resolved.usedLinks) for (const [id,no] of [l.a,l.b,...(l.through?[l.through]:[])]) {
+        check(kind(id)!=='meter','Disconnect meter leads during the controller run.');
         if (id===host.id) check(supported.includes(no),'Controller contact '+no+' ('+lib.definitions[host.definition].contacts[no].label+') is outside the simulated GPIO and supply set.');
-        if (role.get(id)==='imu') check(!['5','6','8'].includes(no),'Unsupported GY-521 contact '+no+'.');
-        if (role.get(id)==='range' && (esp || pi) && no==='6') continue;
-        check(!unused[role.get(id)]?.includes(no),'Unsupported sensor contact '+id+'/'+no+'.');
+        if (kind(id)==='range' && (esp || pi) && no==='6') continue;
+        check(!get(id).unused.includes(no),kind(id)==='imu'?'Unsupported GY-521 contact '+no+'.':
+          'Unsupported sensor contact '+id+'/'+no+'.');
       }
-      const motorCircuit=['drv','tb','l9110','motor','pair'].some(k=>find(k).length);
+      const motorCircuit=parts.some(p=>get(p).bridge || get(p).joint==='dc' || kind(p)==='pair');
       const implicit=new Set(),caps=new Set(find('bypass'));
-      if (pip) routing.pip=DeckPipHarness({find,check,host,lib,parts,net,nets,cables,rail,rails,external,occupied});
+      if (pip) routing.pip=DeckPipHarness({find,check,host,lib,resolved,rail,rails,external});
       if (switched) {
-        routing.supply=DeckSwitchedSupply({find,check,net,pin,rails,external,rail,links,caps});
+        routing.supply=DeckSwitchedSupply({find,check,resolved,pin,rails,external,rail,caps});
         if (!routing.supply.closed) {
           check(!names.has(routing.supply.output),'Keep unpowered VM separate from GPIO.');
           claim(routing.supply.output,'Switched VM');
@@ -152,29 +137,26 @@ const DeckComponents=(()=>{
         rail(n,v);
         external.add(n);
       }
-      // Propagate intact fuses only from a known supply, rejecting loops,
-      // bypasses and multiple feeds instead of silently shorting contacts.
-      const fuses=switched || pip?[]:find('fuse').map(p=>[net(p,'1'),net(p,'2')]);
-      while (fuses.length) {
-        const i=fuses.findIndex(pair=>pair.some(n=>external.has(n)));
-        check(i>=0,'A fuse has no supply path.');
-        const pair=fuses.splice(i,1)[0],next=pair.find(n=>!(n in rails));
-        check(next!=null,'A fuse is bypassed or has multiple feeds.');
-        rail(next,rails[pair.find(n=>external.has(n))]);
-        external.add(next);
+      if (!switched && !pip) {
+        for (const n of [...external]) for (const next of resolved.fusedNets(n)) {
+          if (next===n) continue;
+          check(!(next in rails),'A fuse is bypassed or has multiple feeds.');
+          rail(next,rails[n]);
+          external.add(next);
+        }
+        check(resolved.fuses.every(f=>external.has(f.a)),'A fuse has no supply path.');
       }
-      if (bare) routing.controllerSupply=DeckESP12Harness({find,pin,net,nets,check,rails,external,caps,role});
+      if (bare) routing.controllerSupply=DeckESP12Harness({find,pin,net,nets,check,rails,external,caps,kind});
       else check(!find('console').length,'The ESP-12E serial console requires the bare module.');
       if (sw && !switched) {
         check(find('switch').length===1,'Use a single grounded switch.');
         // Verify the input with the contact opened first. A coincidental
         // short to ground must never authorize an output in the closed state.
-        const open=DeckCircuit.resolve({...doc,links:doc.links.filter(l=>l.kind!=='switch')},lib,state).index;
-        const pad=no=>open.get(sw.id+'/'+no);
-        const io=Object.keys(contacts).find(k=>open.get(host.id+'/'+contacts[k])===pad('tab0'));
-        const ground=Object.entries(lib.definitions[host.definition].contacts).some(([no,c])=>
-          c.label==='GND' && open.get(host.id+'/'+no)===pad('tab1'));
-        const closed=links.some(l=>l.kind==='switch' && l.a[0]===sw.id && l.b[0]===sw.id);
+        const open=resolved.openSwitch(sw);
+        const pad=no=>open.net(sw,no);
+        const io=Object.keys(contacts).find(k=>open.net(host,contacts[k])===pad('tab0'));
+        const ground=Object.entries(board.rails).some(([no,v])=>v===0 && open.net(host,no)===pad('tab1'));
+        const closed=resolved.switchClosed(sw);
         check(io && (!esp8266 || io!=='16') && ground && pad('tab0')!==pad('tab1') &&
           (closed?rails[gpio[io]]===0:!(gpio[io] in rails)),'Connect switch tab 0 to a free GPIO and tab 1 to ground.');
         routing.button={id:sw.id,pin:Number(io),closed};
@@ -244,24 +226,29 @@ const DeckComponents=(()=>{
       check(!dividers.size,'Connect the ECHO divider to a 3.3 V controller.');
       const translators=find('translator'),busDevices=[];
       const addresses=new Set();
+      function attachI2C(p,address=get(p).i2c.address) {
+        const {pads,direct}=get(p).i2c;
+        check(!addresses.has(address),'Duplicate I²C address 0x'+address.toString(16)+' · check '+p.id+'.');
+        addresses.add(address);
+        busDevices.push({p,pads,direct});
+        return address;
+      }
       for (const p of find('oled')) {
         check(!routing.oled,'Use one SSD1306 at 0x3C.');
         power(p,'2','1',3.3);
-        routing.oled={id:p.id,address:60};
-        addresses.add(60);
-        busDevices.push({p,pads:['4','3']});
+        routing.oled={id:p.id,address:attachI2C(p)};
       }
-      for (const [kind,base] of [['imu',104],['range',41],['angle',54],['light',35],['pressure',119],['compass',13]]) {
+      for (const kind of ['imu','range','angle','light','pressure','compass']) {
         for (const p of find(kind)) {
           const angle=kind==='angle';
           power(p,kind==='pressure'?'5':'1',angle?'3':'2',kind==='imu'?5:3.3);
-          let address=base,xshut;
+          let address=get(p).i2c.address,xshut;
           if (kind==='range' && occupied.has(net(p,'6'))) {
             xshut=signal(net(p,'6'),p.id+' XSHUT');
             trace(p,'6',p.id+' XSHUT');
-            const target=doc.buses?.find(b=>b.kind==='i2c')?.targets?.find(t=>t.instance===p.id);
+            const target=resolved.buses.find(b=>b.kind==='i2c' && b.targets?.some(t=>t.instance===p.id))?.targets.find(t=>t.instance===p.id);
             address=target?.address7??48+routing.sensors.filter(s=>s.xshut!=null).length;
-            check(Number.isInteger(address) && address>=8 && address<=119 && address!==41,'Check the configured range address.');
+            check(Number.isInteger(address) && address>=8 && address<=119 && address!==get(p).i2c.address,'Check the configured range address.');
           }
           if (kind==='imu') {
             const ad=rails[net(p,'7')];
@@ -273,11 +260,9 @@ const DeckComponents=(()=>{
             if (rails[n]===3.3) address=92;
             else check(!occupied.has(n) || rails[n]===0,'Check the light sensor ADDR reference.');
           }
-          check(!addresses.has(address),'Duplicate I²C address 0x'+address.toString(16)+' · check '+p.id+'.');
-          addresses.add(address);
+          attachI2C(p,address);
           const input={id:p.id,address,kind,xshut};
           (kind==='imu'?routing.imus:routing.sensors).push(input);
-          busDevices.push({p,pads:angle?['6','5']:['4','3']});
         }
       }
 
@@ -289,10 +274,10 @@ const DeckComponents=(()=>{
           channels.push([net(p,c.output),net(p,c.input)]);
       }
       const buffers=bufferOutputs({find,check,net,names,occupied,claim,rails,external,lib,caps});
-      DeckInterfacePlan({r:routing,find,check,net,names,signal,claim,trace,occupied,rails,
-        power,channels,buffers,caps,busDevices,addresses});
-      DeckInstrumentPlan({r:routing,find,host,check,net,names,signal,claim,trace,occupied,rails,rail,external,
-        power,buffers,caps,busDevices,addresses,cables,settings,options});
+      DeckInterfacePlan({r:routing,get,find,check,net,names,signal,claim,trace,occupied,rails,
+        power,channels,buffers,caps,attachI2C});
+      DeckInstrumentPlan({r:routing,get,find,host,check,net,names,signal,claim,trace,occupied,rails,rail,external,
+        power,buffers,caps,attachI2C,cable:resolved.cabled,settings,options});
       if (channels.length) {
         const lines=channels.flat();
         check(new Set(lines).size===lines.length && lines.every(n=>!(n in rails)) &&
@@ -320,7 +305,9 @@ const DeckComponents=(()=>{
         }
       }
       check(!channels.length || channels.some(c=>c.used),'Connect the level converter to a supported interface.');
-      check(!caps.size,'Check the bypass capacitor connections.');
+      // Required device bypasses have already been checked and consumed
+      // by the harness. Only independent branches enter the nodal model.
+      const independent=[...caps,...(bulk?[]:find('bulk'))];
       const matrixPins=new Map();
       for (const p of find('matrix')) {
         const input=(k,name)=>{
@@ -373,22 +360,24 @@ const DeckComponents=(()=>{
         routing.leds.push({id:p.id,a:net(p,'anode'),b:net(p,'cathode')});
         trace(p,'anode',p.id);
       }
-      if (motorCircuit) DeckDCPlan({find,check,net,names,occupied,claim,signal,trace,rails,external,lib,routing,options,settings,implicit,buffers});
+      if (motorCircuit) DeckDCPlan({get,find,check,net,names,occupied,claim,signal,trace,rails,external,routing,options,settings,implicit,buffers});
       check(!buffers.size,'Connect each enabled buffer to a supported load.');
+      DeckElectrical.attach(routing,resolved,independent,options,settings);
+      for (const p of routing.capacitors||[]) {
+        check(![p.a,p.b].some(n=>claimed.has(n)),'Keep '+p.id+' off dedicated device signals.');
+      }
       for (const n of names.keys()) {
         if (claimed.has(n) || n in rails) continue;
-        if ([...routing.resistors,...routing.leds].some(p=>n===p.a || n===p.b)) {
-          routing.outputs.push(number(n));
+        if ([...routing.resistors,...routing.leds,...routing.capacitors||[]].some(p=>n===p.a || n===p.b)) {
+          const pin=number(n);
+          if (routing.electrical && routing.mode==='nano' && pin>=14 && pin<=19)
+            (routing.adcInputs??=[]).push(pin);
+          else routing.outputs.push(pin);
           trace(host,contacts[number(n)],names.get(n));
         }
       }
-      if (!traces.length) trace(host,esp?esp.supply:pi?'1':pico?'36':'27','Controller supply');
-      if (options.assembly) {
-        routing.mechanism=DeckMechanism.prepare(options.assembly,doc.instances);
-        const active=new Set(parts.map(p=>p.id));
-        routing.mechanism.bindings=routing.mechanism.bindings.filter(b=>active.has(b.device));
-        settings.assembly=options.assembly;
-      }
+      if (!traces.length) trace(host,low?spec.routes.v:spec.routes.five,'Controller supply');
+      if (options.assembly) DeckMechanism.attach(options.assembly,resolved,routing,settings);
       if (pico && options.obstacle && routing.servos[0]?.pin!=null && routing.sensors.some(d=>d.kind==='range')) {
         routing.obstacleServo=routing.servos[0].pin;
         settings.obstacle=true;
@@ -414,21 +403,21 @@ const DeckComponents=(()=>{
           [routing.oled,io.lcd,io.cyd,...(routing.instruments||[])].filter(Boolean).map(d=>' · '+d.id+' 0x'+d.address.toString(16).toUpperCase()).join('');
       }
       if (esp8266 && !routing.serialServo) support.program=bare?'Generated from wiring · ESP-12E run harness':'Generated from wiring · ESP8266 core 3.x';
-      const intro=pi?'# '+support.controller+' · BCM numbers, simulation-only machine API.\n':esp?'// '+esp.label+' · virtual GPIO numbers. Simulation only.\n':'';
+      const intro=pi?'# '+support.controller+' · BCM numbers, simulation-only machine API.\n':esp?'// '+profile.label+' · virtual GPIO numbers. Simulation only.\n':'';
       if (pico && routing.io?.pixels && options.pixelSweep===true) settings.pixelSweep=routing.pixelSweep=true;
       if (routing.dc) DeckControlSettings(routing,options,settings);
       if (pip) {
         check(new Set(routing.servos.map(s=>s.pin)).size===3,'Give the PIP servos independent signals.');
         support.program='PIP · simulated range stop';
       }
-      routing.source=pip?DeckPipProgram(routing):intro+starter(routing,options.assembly?.source==='robot-twin-gripper');
-      support.connectivity=issues.length?'Check wiring':'Resolved';
-      return {mode,controller:host.id,support,routing,supported,index,group,issues,traces,options:settings};
+      routing.source=pip?DeckPipProgram(routing):intro+starter(routing,DeckRobotConfigs.get(options.assembly?.source)?.sweep);
+      support.connectivity=resolved.diagnostics.length?'Check wiring':'Resolved';
+      return {mode,controller:host.id,support,routing,supported,traces,options:settings};
     } catch (e) {return {mode,problem:e.message,support};}
   }
 
   // Assemble an editable example from the resolved pin and address map.
-  function starter(r,gripper) {
+  function starter(r,[low,high]=[1250,1750]) {
     const pins=[...new Set(r.servos.filter(s=>s.pin!=null).map(s=>s.pin))];
     if (r.python) {
       const init=['from machine import Pin, PWM, I2C','from time import sleep_ms','','def run():','    high = False'];
@@ -436,7 +425,7 @@ const DeckComponents=(()=>{
       for (const pin of pins) {
         init.push('    motor'+pin+' = PWM(Pin('+pin+'), freq=50, duty_ns=1500000)');
         if (r.servos.some(s=>s.pin===pin && s.rds)) loop.push('        motor'+pin+'.duty_ns(1550000 if high else 1450000)');
-        else if (r.obstacleServo!==pin) loop.push('        motor'+pin+'.duty_ns('+(gripper?'1625000 if high else 1375000':'1750000 if high else 1250000')+')');
+        else if (r.obstacleServo!==pin) loop.push('        motor'+pin+'.duty_ns('+(high*1000)+' if high else '+(low*1000)+')');
       }
       if (r.button) {
         init.push('    switch = Pin('+r.button.pin+', Pin.IN, Pin.PULL_UP)');
@@ -481,7 +470,7 @@ const DeckComponents=(()=>{
           "  if (key == 'L' || key == 'C' || key == 'R') {",
           '    Serial.print("Command (us) ");','    Serial.println(motor'+pin+'.readMicroseconds());','  }','}');
       } else if (r.servos.some(s=>s.pin===pin && s.rds)) loop.push('motor'+pin+'.writeMicroseconds(1450 + 100 * high);');
-      else loop.push('motor'+pin+'.writeMicroseconds('+(gripper?'1375 + 250':'1250 + 500')+' * high);');
+      else loop.push('motor'+pin+'.writeMicroseconds('+low+' + '+(high-low)+' * high);');
     }
     for (const {pin} of r.pirs) {
       init.push('pinMode('+pin+', INPUT);');
@@ -502,6 +491,15 @@ const DeckComponents=(()=>{
     for (const pin of r.outputs) {
       init.push('pinMode('+pin+', OUTPUT);');
       loop.push('digitalWrite('+pin+', high);');
+    }
+    if (r.adcInputs) {
+      // Read the filter at a known phase on the passive Nano bench.
+      if (!r.dc && !r.servos.length && !r.sensors.length && !r.io) loop.push('delay(100);');
+      for (const pin of r.adcInputs) {
+        const name='A'+(pin-14);
+        init.push('pinMode('+name+', INPUT);');
+        loop.push('Serial.print("'+name+' ");','Serial.println(analogRead('+name+'));');
+      }
     }
     const outputs=new Set();
     for (const {data,load,clock,count} of r.chains) {

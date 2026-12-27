@@ -3,10 +3,9 @@
 // Exercise the shipping templates, planner, blob worker and both language
 // runtimes. No files outside the offline site are needed to run a program.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,P,B,src,template,plan,worker,nano,pico}=require('./check_components.cjs');
+const {context,load,S,D,T,R,E,P,B,src,checkPython,template,plan,worker,nano,pico}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 load('lib/circuit-designer');
-load('lib/simulation/duo');
 const CD=vm.runInContext('DeckCircuitDesigner',context);
 const examples=CD.sources().filter(x=>x.template);
 async function scene(id,options={}) {
@@ -31,7 +30,7 @@ async function checkTemplates(board) {
   const values={distance:200,lux:750,north:90,angle:90,pressure:700,temperature:15};
   for (const id of ids) {
     const p=input(board,id,values);
-    if (isPico) src.checkDuo(p.routing.source,true);
+    if (isPico) checkPython(p.routing.source,true);
     const run=await worker(p),frame=await until(run,250);
     const data=sensor(frame);
     assert.ok(data.count && frame.serial.length,id);
@@ -48,6 +47,9 @@ async function checkTemplates(board) {
       assert.ok(Math.abs(sensor(await until(run,370)).value-42)<.5);
     } else if (id==='bmp180_gy68') {
       assert.match(log(frame),/Temperature C 15.*Pressure hPa 700/);
+      const prefix=p.routing.sensors[0].id+'/';
+      assert.equal(p.channels.read(prefix+'temperature',frame),15);
+      assert.equal(p.channels.read(prefix+'pressure',frame),700);
       const raw=frame.transactions.filter(t=>t.read).slice(-2);
       assert.deepEqual(raw[0].data,[108,250]);
       assert.deepEqual(raw[1].data,[93,47]);
@@ -58,6 +60,7 @@ async function checkTemplates(board) {
       assert.deepEqual(frame.transactions.at(-1).data.slice(0,6),[0,0,104,16,160,246]);
       await edit(run,{field:240});
       assert.match(log(await until(run,670)),/Overflow/);
+      assert.equal(p.channels.read(p.routing.sensors[0].id+'/fieldY',run.frame),null);
     } else if (id==='vl53l0x') {
       assert.equal(data.value,200);
       assert.match(log(frame),/Distance mm 200/);
@@ -66,6 +69,7 @@ async function checkTemplates(board) {
       const missed=await until(run,600);
       assert.match(log(missed),/No return/);
       assert.equal(sensor(missed).value,null);
+      assert.equal(p.channels.read(p.routing.sensors[0].id+'/range',missed),null);
     } else if (id==='hc_sr04') {
       const {pin,out,trig}=p.routing.sensors[0];
       const edges=net=>frame.edges.filter(e=>e.net===net);
@@ -220,7 +224,7 @@ async function check() {
   await edit(test,{width:220,sweep:220,scatter:5});
   await until(test,780);
   const stopped=await test.send('stop');
-  const snapshot=R.inputs(gate.doc,'run',gate.p,false);
+  const snapshot=E.capture(gate.p);
   const project={version:1,kind:'simulation',saved:1,snapshot,run:stopped};
   R.validate(project,gate.doc.id);
   const broken=structuredClone(project);

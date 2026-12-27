@@ -1,60 +1,38 @@
 'use strict';
 // Compile the leg and whole-robot fixtures from the offline viewer assets.
-// Fixture-only fallbacks stay separate from the shared mass catalog.
+// Use exactly the same local tensors, mass precedence and placement as a personal copy.
 const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
 const assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../../docs');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const ctx=vm.createContext({});
-for (const file of ['lib/three.min','lib/assembly','parts/catalog','components/catalog'])
+for (const file of ['parts/catalog','components/catalog'])
   vm.runInContext(read(file+'.js'),ctx);
-const {T,prepare,parts,helpers}=vm.runInContext('({T:THREE,prepare:preparePart,parts:partCatalog,helpers:helperCatalog})',ctx);
+const {parts,helpers}=vm.runInContext('({parts:partCatalog,helpers:helperCatalog})',ctx);
 const model=JSON.parse(read('models/robot-duo/model.json'));
 const library=JSON.parse(read('parts/mechanics.json'));
-const {bodies}=library;
 const {masses}=require('../masses.cjs');
-const massRecord=instance=>instance.variant?undefined:masses.items[instance.part||instance.helper];
-const {pairs,solid,nominal}=require('./moments.cjs');
-const meshes=new Map();
+const physical=require('../../docs/lib/simulation/physical.js');
+const catalog=require('../../docs/lib/simulation/shapes.js');
 
-function properties(instance) {
-  const name=instance.part || instance.helper;
-  if (!meshes.has(name)) meshes.set(name,new T.OBJLoader().parse(read((instance.part?'parts/':'components/')+name+'.obj')));
-  const {group,size}=prepare(meshes.get(name).clone(),instance);
-  const record=massRecord(instance);
-  if (!bodies[name] && instance.part) return solid(T,group,record);
-  // A full inertia tensor is calibrated to its own mass. Do not silently
-  // substitute a new weight while retaining a conflicting tensor.
-  if (bodies[name] && record)
-    assert.ok(Math.abs(bodies[name].massKg-record.grams/1000)<1e-10,'Review mechanics and mass for '+name);
-  const massKg=bodies[name]?.massKg??(record?.grams??nominal[name])/1000;
-  assert.ok(massKg>0,name);
-  const lengths=size.toArray();
-  const tensor=bodies[name]?.inertiaKgM2??pairs.map(([a,b])=>a!==b?0:
-    massKg*(lengths[(a+1)%3]**2+lengths[(a+2)%3]**2)/12e6);
-  const centerMm=new T.Vector3().fromArray(bodies[name]?.centerMm||[0,0,0])
-    .applyQuaternion(group.quaternion).add(group.position).toArray();
-  const R=[0,1,2].map(i=>new T.Vector3().setComponent(i,1).applyQuaternion(group.quaternion).toArray());
-  const inertiaKgM2=pairs.map(([i,j])=>pairs.reduce((v,[a,b],k)=>
-    v+tensor[k]*(R[a][i]*R[b][j]+(a===b?0:R[b][i]*R[a][j])),0));
-  const source=record?name+' · '+record.grams+' g '+record.status+' · uniform bounding box':'Estimated mass · uniform bounding box';
-  return {massKg,centerMm,inertiaKgM2,source:bodies[name]?.source||source};
-}
 function combine(group) {
-  const members=group.members.map(p=>properties(p.instance));
-  const massKg=members.reduce((m,p)=>m+p.massKg,0);
-  const centerMm=[0,1,2].map(i=>members.reduce((x,p)=>x+p.centerMm[i]*p.massKg,0)/massKg);
-  const inertiaKgM2=pairs.map(([i,j],k)=>members.reduce((x,p)=>{
-    const d=p.centerMm.map((v,n)=>v-centerMm[n]);
-    const shift=(i===j?d.reduce((a,b)=>a+b*b,0):0)-d[i]*d[j];
-    return x+p.inertiaKgM2[k]+p.massKg*shift*1e-6;
-  },0));
-  return {...group,massKg,centerMm,inertiaKgM2,sources:[...new Set(members.map(p=>p.source))]};
+  const bodies=group.members.map(({instance,mass})=>
+    physical.resolve({...instance,mass:physical.snapshot(instance,mass)},catalog));
+  const {massKg,centerMm,inertiaKgM2,unknown,approximate}=physical.properties(bodies);
+  assert.deepEqual([...unknown,...approximate],[],'Incomplete physical data for '+group.id);
+  const sources=bodies.map((b,i)=>{
+    const name=b.part||b.helper;
+    if (catalog.sources[name]) return catalog.sources[name];
+    const label=b.part?b.mass.status+' mass':
+      group.members[i].mass?name+' · '+b.mass.grams+' g '+b.mass.status:'Estimated mass';
+    return label+' · '+physical.distribution(b,catalog);
+  });
+  return {...group,massKg,centerMm,inertiaKgM2,sources:[...new Set(sources)]};
 }
 function member(instance) {
   const encoded=instance.part?parts[instance.part+'.obj']:helpers[instance.helper].obj;
   assert.ok(encoded.src && encoded.key);
-  return {instance,encoded,mass:massRecord(instance)};
+  return {instance,encoded,mass:instance.variant?undefined:masses.items[instance.part||instance.helper]};
 }
 function fixture(side) {
   const sign=side==='left'?-1:1, x=sign*23.5;

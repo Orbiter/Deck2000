@@ -2,18 +2,15 @@
 
 // Resolve the physical terminals once. Only net IDs and validated parameters
 // cross into the worker. Supply-only and unpowered tests live in fixtures.js.
-function DeckInstrumentPlan({r,find,host,check,net,names,signal,claim,trace,occupied,rails,rail,external,
-    power,buffers,caps,busDevices,addresses,cables,settings,options}) {
+function DeckInstrumentPlan({r,get,find,host,check,net,names,signal,claim,trace,occupied,rails,rail,external,
+    power,buffers,caps,attachI2C,cable,settings,options}) {
   const one=kind=>{
     const list=find(kind);
     check(list.length<=1,'Use one '+kind+' per simulated bench.');
     return list[0];
   };
-  function add(p,kind,address,pads=['4','3']) {
-    check(!addresses.has(address),'Duplicate I²C address 0x'+address.toString(16)+'. Separate the devices.');
-    addresses.add(address);
-    busDevices.push({p,pads});
-    const item={kind,id:p.id,address};
+  function add(p) {
+    const item={kind:get(p).kind,id:p.id,address:attachI2C(p)};
     (r.instruments??=[]).push(item);
     return item;
   }
@@ -22,10 +19,6 @@ function DeckInstrumentPlan({r,find,host,check,net,names,signal,claim,trace,occu
     check(!names.has(n),'Isolate '+label+' from controller pins.');
     claim(n,label);
   };
-  function cable(a,ap,b,bp) {
-    return cables.some(l=>[l.a,l.b].some(x=>x[0]===a.id && x[1]===ap) &&
-      [l.a,l.b].some(x=>x[0]===b.id && x[1]===bp));
-  }
   const adc=one('adc'),divider=one('dividerADC');
   check(!!adc===!!divider,'Connect the ADC divider and ADS1115 together.');
   if (adc) {
@@ -37,7 +30,7 @@ function DeckInstrumentPlan({r,find,host,check,net,names,signal,claim,trace,occu
     passive(mid,'ADC tap');
     for (const n of [v,g]) check(find('resistor').some(q=>between(q,n,mid) &&
       q.parameters?.resistanceOhm>=1000),'Use two divider resistors of at least 1 kΩ.');
-    add(adc,'adc',72).input=a0;
+    add(adc).input=a0;
     trace(adc,'7','ADS1115 · A0');
   }
   const ina=one('shunt'),load=one('load'),ldo=one('ldo');
@@ -57,7 +50,7 @@ function DeckInstrumentPlan({r,find,host,check,net,names,signal,claim,trace,occu
       r.ldo={id:ldo.id,input:net(ldo,'1'),output:pos,dropout:1.2};
     } else check(external.has(pos) && rails[pos]===5,'Connect the separate 5 V test supply to VIN+.');
     r.resistors.push({id:ina.id+' shunt',a:pos,b:neg,ohm:.1},{id:load.id,a:neg,b:g,ohm});
-    Object.assign(add(ina,'shunt',64),{pos,neg});
+    Object.assign(add(ina),{pos,neg});
     trace(ina,'8','VIN+');trace(ina,'7','VIN−');
   }
   const pd=one('pd');
@@ -65,7 +58,7 @@ function DeckInstrumentPlan({r,find,host,check,net,names,signal,claim,trace,occu
     power(pd,'VIN','GND',3.3);
     check(pd.parameters?.outputV===5 && ['+','−'].every(k=>!occupied.has(net(pd,k))) &&
       find('usb').some(u=>cable(pd,'usb',u,'usb')),'Use the unloaded 5 V HUSB238 test with a separate USB source.');
-    add(pd,'pd',8,['SDA','SCL']);
+    add(pd);
   }
 
   const pca=one('pca'),channels=new Map();
@@ -77,7 +70,7 @@ function DeckInstrumentPlan({r,find,host,check,net,names,signal,claim,trace,occu
     passive(bus,'PCA9685 servo rail');
     rail(bus,v);
     r.pca={supply,bus,outputs:[]};
-    add(pca,'pca',64,['L4','L3']);
+    add(pca);
     for (let i=0;i<16;i++) {
       const n=net(pca,'CH'+i+'.P');
       if (!occupied.has(n)) continue;
@@ -86,7 +79,7 @@ function DeckInstrumentPlan({r,find,host,check,net,names,signal,claim,trace,occu
     }
   }
   for (const p of [...find('servo'),...find('rds')]) {
-    const input=net(p,'PWM'),rds=p.definition==='motor_rds3218',v=rds?5:4.8;
+    const input=net(p,'PWM'),rds=get(p).kind==='rds',v=get(p).servo.v;
     const channel=channels.get(input);
     power(p,'+','GND',v,channel==null);
     if (channel!=null) {
@@ -145,115 +138,151 @@ function DeckInstrumentPlan({r,find,host,check,net,names,signal,claim,trace,occu
 
 // I²C devices consume actual bus transfers. Inputs come from the solved DC
 // network. All conversion and output times use the same clock as the sketch.
-function DeckInstruments(r,clock,network,bus,pulses,meter) {
-  const values={},volts=n=>network.voltage[n];
+function DeckInstruments({spec:r,clock,network,pulses,meter,devices},bus) {
+  // Keep the conversion result at full precision. Only the device card
+  // rounds it for display. Reading a channel never performs an I²C transfer.
+  const values=new Map(),volts=n=>network.voltage[n];
   const word=n=>[n>>8&255,n&255];
-  for (const {id,address,kind,input,pos,neg} of r.instruments||[]) {
-    let reg=0,config=0x8583,conversion=0,cal=0,version=0;
-    const pwm=new Uint8Array(256);
-    pwm[0]=1;pwm[254]=30;
-    function frame() {
-      if (!(pwm[0]&16)) for (const {index,channel,input} of r.pca.outputs) {
-        const i=6+4*channel;
-        const on=pwm[i]+256*pwm[i+1],off=pwm[i+2]+256*pwm[i+3];
-        const high=!(off&4096) && (on&4096 || on!==off);
-        const step=(pwm[254]+1)/25;
-        function set(v) {
-          network.driveNet(input,v?3.3:0,clock.now);
-          pulses[index].edge(v,clock.us);
+  // Each target gets its own pointer and model state. Unsupported transfers
+  // fail here, before a controller can mistake an absent register for zero.
+  const models={
+    adc({id,input},later) {
+      let config=0x8583,conversion=0;
+      const {schedule}=DeckConversion(later);
+      return {
+        write(reg,bytes,us) {
+          if (reg!==1 || bytes.length!==3 || wordValue(bytes)!==0xc383) return;
+          config=0x4383;
+          schedule(us,1e6/128,false,()=>{
+            const v=volts(input);
+            if (!Number.isFinite(v) || v<0 || v>3.30001) throw Error('ADS1115 A0 is outside the simulated input range.');
+            conversion=Math.round(v/.000125);
+            config|=32768;
+            values.set(id,{counts:conversion,volts:conversion*.000125});
+          });
+          return reg;
+        },
+        read(reg,count) {
+          if (count===2 && reg<=1) return word(reg?config:conversion);
         }
-        if (!high || on&4096) set(!!high);
-        else {
-          clock.after(step*on,()=>set(true));
-          clock.after(step*off,()=>set(false));
+      };
+    },
+    shunt({id,pos,neg}) {
+      let cal=0;
+      return {
+        write(reg,bytes) {
+          if (reg!==5 || bytes.length!==3 || wordValue(bytes)<=1) return;
+          cal=wordValue(bytes)&65534;
+          return reg;
+        },
+        read(reg,count) {
+          if (count!==2 || reg>5) return;
+          const v=volts(neg),drop=Math.round((volts(pos)-v)*1e5);
+          const ma=drop/10,current=Math.trunc(drop*cal/4096);
+          values.set(id,{volts:v,ma,mw:v*ma});
+          return word([0x399f,drop,(Math.round(v/.004)<<3)|2,Math.trunc(current*v/20),current,cal][reg]);
         }
-      }
-      clock.after(4096*(pwm[254]+1)/25,frame);
-    }
-    if (kind==='pca') clock.after(0,frame);
-    function write(bytes) {
-      reg=bytes[0];
-      if (bytes.length===1) return;
-      const n=bytes[1]*256+bytes[2];
-      if (kind==='adc' && reg===1 && bytes.length===3 && n===0xc383) {
-        config=n&32767;
-        const ticket=++version;
-        clock.after(1e6/128,()=>{
-          if (ticket!==version) return;
-          const v=volts(input);
-          if (!Number.isFinite(v) || v<0 || v>3.30001) throw Error('ADS1115 A0 is outside the simulated input range.');
-          conversion=Math.round(v/.000125);
-          config|=32768;
-          values[id]=conversion+' counts · '+(conversion*.000125).toFixed(4)+' V';
-        });
-        return;
-      }
-      if (kind==='shunt' && reg===5 && bytes.length===3 && n>1) {cal=n&65534;return;}
-      if (kind==='pca') {
-        for (const b of bytes.slice(1)) {
-          if (reg===254 && (!(pwm[0]&16) || b<3)) throw Error('Set PCA9685 prescale while asleep.');
-          if (reg!==0 && reg!==254 && (reg<6 || reg>69)) throw Error('Unsupported PCA9685 register.');
-          pwm[reg]=b;
-          if (pwm[0]&32) reg++;
-        }
-        values[id]='PWM · '+(25e6/(4096*(pwm[254]+1))).toFixed(2)+' Hz';
-        return;
-      }
-      throw Error('Unsupported '+id+' register write. Start with the generated program.');
-    }
-    function read(count) {
-      if (kind==='adc' && count===2 && reg<=1) return word(reg?config:conversion);
-      if (kind==='shunt' && count===2 && reg<=5) {
-        const v=volts(neg),drop=Math.round((volts(pos)-v)*1e5);
-        const ma=drop/10,current=Math.trunc(drop*cal/4096);
-        values[id]=v.toFixed(3)+' V · '+ma.toFixed(1)+' mA · '+(v*ma).toFixed(1)+' mW';
-        return word([0x399f,drop,(Math.round(v/.004)<<3)|2,Math.trunc(current*v/20),current,cal][reg]);
-      }
-      if (kind==='pd' && !reg && count===1) {
-        values[id]='5 V contract · fixed simulation';
+      };
+    },
+    pd({id}) {
+      return {read(reg,count) {
+        if (reg!==0 || count!==1) return;
+        values.set(id,{volts:5});
         return [16];
+      }};
+    },
+    pca({id}) {
+      const pwm=new Uint8Array(256);
+      pwm[0]=1;pwm[254]=30;
+      function frame() {
+        if (!(pwm[0]&16)) for (const {index,channel,input} of r.pca.outputs) {
+          const i=6+4*channel;
+          const on=pwm[i]+256*pwm[i+1],off=pwm[i+2]+256*pwm[i+3];
+          const high=!(off&4096) && (on&4096 || on!==off);
+          const step=(pwm[254]+1)/25;
+          function set(v) {
+            network.driveNet(input,v?3.3:0,clock.now);
+            pulses[index].edge(v,clock.us);
+          }
+          if (!high || on&4096) set(!!high);
+          else {
+            clock.after(step*on,()=>set(true));
+            clock.after(step*off,()=>set(false));
+          }
+        }
+        clock.after(4096*(pwm[254]+1)/25,frame);
       }
-      if (kind==='pca' && count===1 && (reg===0 || reg===254 || reg>=6 && reg<=69)) return [pwm[reg]];
-      throw Error('Unsupported '+id+' register or read length.');
+      clock.after(0,frame);
+      const supported=reg=>reg===0 || reg===254 || reg>=6 && reg<=69;
+      return {
+        write(reg,bytes) {
+          for (const b of bytes.slice(1)) {
+            if (reg===254 && (!(pwm[0]&16) || b<3)) throw Error('Set PCA9685 prescale while asleep.');
+            if (!supported(reg)) throw Error('Unsupported PCA9685 register.');
+            pwm[reg]=b;
+            if (pwm[0]&32) reg++;
+          }
+          values.set(id,{frequency:25e6/(4096*(pwm[254]+1))});
+          return reg;
+        },
+        read(reg,count) {
+          if (count===1 && supported(reg)) return [pwm[reg]];
+        }
+      };
     }
-    bus.sensors.set(address,{id,chip:{write,read,get register(){return reg;}}});
-  }
+  };
+  function wordValue(bytes) {return bytes[1]*256+bytes[2];}
+  for (const target of r.instruments||[]) bus.attach(target,later=>{
+    const {id,kind}=target;
+    if (!Object.hasOwn(models,kind)) throw Error('Unsupported instrument '+kind+'.');
+    const model=models[kind](target,later);
+    let reg=0;
+    return {
+      get register(){return reg;},
+      write(bytes,us) {
+        const next=bytes.length===1?bytes[0]:model.write?.(bytes[0],bytes,us);
+        if (next==null) throw Error('Unsupported '+id+' register write. Start with the generated program.');
+        reg=next;
+      },
+      read(count) {
+        const data=model.read(reg,count);
+        if (!data) throw Error('Unsupported '+id+' register or read length.');
+        return data;
+      }
+    };
+  });
 
   const {relay,fan,sts}=r;
+  if (sts && !sts.usb) for (const pin of [sts.rx,sts.tx]) devices.reserve(pin,'Reserved ST adapter pin.');
   let duty=0,speed=0,previous=0;
-  function spin() {
-    speed=duty+(speed-duty)*Math.exp(-(clock.us-previous)/250000);
-    previous=clock.us;
-  }
+  // Evaluate motion from the previous command. Drawing a frame must not
+  // move the integration origin or change the next controller reading.
+  const speedAt=()=>duty+(speed-duty)*Math.exp(-(clock.us-previous)/250000);
   function fanCommand(pin,hz,fraction) {
     if (pin!==fan?.pin || hz!==25000 || !(fraction>=0 && fraction<=1))
       throw Error('Use 25 kHz on the buffered fan input and a valid duty.');
-    spin();duty=fraction;
+    speed=speedAt();previous=clock.us;duty=fraction;
     network.driveNet(r.gpio[pin],fraction*r.logic,clock.now);
     network.driveNet(fan.out,fraction*5,clock.now);
     meter?.activity(fan.id,clock.now,fraction);
   }
-  function edge(pin,high) {
-    if (fan && fan.pin===pin) fanCommand(pin,25000,Number(high));
-    if (relay && relay.pin===pin) {
+  if (fan) devices.onPin(fan.pin,(pin,high)=>fanCommand(pin,25000,Number(high)));
+  if (relay) {
+    function relayEdge(pin,high) {
       const energized=high!==relay.activeLow;
       network.driveNet(relay.out,high?5:0,clock.now);
       meter?.activity(relay.id,clock.now,Number(energized));
-      values[relay.id]=(high?'HIGH':'LOW')+' · '+(energized?'COM–NO':'COM–NC')+
-        (relay.activeLow?' · assumed active low':' · assumed active high');
+      values.set(relay.id,{high,energized:Number(energized)});
     }
+    devices.onPin(relay.pin,relayEdge);
+    relayEdge(relay.pin,false);
   }
-  if (relay) edge(relay.pin,false);
 
   // One virtual STS device. Accept ID 1 ping, present-position and supply
   // reads and a two-byte goal. No configuration or EEPROM writes.
   let pins,opened=false,position=2048,goal=2048,last=0,next=0,errors=0;
   const packet=[],queue=[];
-  function move() {
-    const delta=clock.us-last;
-    position+=Math.sign(goal-position)*Math.min(Math.abs(goal-position),delta*.002);
-    last=clock.us;
-  }
+  const positionAt=()=>position+Math.sign(goal-position)*Math.min(Math.abs(goal-position),(clock.us-last)*.002);
   function byte(b) {
     if (packet.length<2 && b!==255) {errors++;packet.length=0;return;}
     packet.push(b);
@@ -263,7 +292,7 @@ function DeckInstruments(r,clock,network,bus,pulses,meter) {
     const data=packet.splice(0).slice(2);
     const [id,n,op,reg,a,c]=data;
     if (id!==1 || (data.reduce((s,v)=>s+v,0)&255)!==255) {errors++;return;}
-    move();
+    position=positionAt();last=clock.us;
     let reply=[];
     if (op===2 && n===4 && reg===56 && a===2) reply=word(Math.round(position)).reverse();
     else if (op===2 && n===4 && reg===62 && a===1) reply=[Math.round(volts(sts.supply)*10)];
@@ -295,21 +324,34 @@ function DeckInstruments(r,clock,network,bus,pulses,meter) {
     return 1;
   }
   function snapshot() {
-    if (fan) {
-      spin();
-      values[fan.id]='25 kHz · '+(100*duty).toFixed(0)+'% duty · '+(100*speed).toFixed(1)+'% relative speed';
-    }
-    if (sts) {
-      move();
-      values[sts.id]='ID 1 · '+Math.round(position)+' / 4095 · goal '+goal+' · '+errors+' packet error'+(errors===1?'':'s');
-    }
-    if (r.ldo) {
-      const {id,input,output,dropout}=r.ldo;
-      values[id]=volts(input).toFixed(3)+' V → '+volts(output).toFixed(3)+' V · '+dropout+' V dropout trial';
-    }
-    return {...values};
+    const data=Object.fromEntries(values);
+    if (fan) data[fan.id]={duty:100*duty,speed:100*speedAt()};
+    if (sts) data[sts.id]={position:Math.round(positionAt()),goal,errors};
+    if (r.ldo) data[r.ldo.id]={input:volts(r.ldo.input),output:volts(r.ldo.output)};
+    return data;
   }
-  return {edge,uart,fanCommand,snapshot};
+  return {uart,fanCommand,snapshot};
+}
+
+function DeckInstrumentLabels(r,data) {
+  const format={
+    adc:v=>v.counts+' counts · '+v.volts.toFixed(4)+' V',
+    shunt:v=>v.volts.toFixed(3)+' V · '+v.ma.toFixed(1)+' mA · '+v.mw.toFixed(1)+' mW',
+    pd:v=>v.volts+' V contract · fixed simulation',
+    pca:v=>'PWM · '+v.frequency.toFixed(2)+' Hz',
+    relay:v=>(v.high?'HIGH':'LOW')+' · '+(v.energized?'COM–NO':'COM–NC')+
+      (r.relay.activeLow?' · assumed active low':' · assumed active high'),
+    fan:v=>'25 kHz · '+v.duty.toFixed(0)+'% duty · '+v.speed.toFixed(1)+'% relative speed',
+    sts:v=>'ID 1 · '+v.position+' / 4095 · goal '+v.goal+' · '+v.errors+' packet error'+(v.errors===1?'':'s'),
+    ldo:v=>v.input.toFixed(3)+' V → '+v.output.toFixed(3)+' V · '+r.ldo.dropout+' V dropout trial'
+  };
+  const labels={};
+  for (const {id,kind} of r.instruments||[]) if (data[id]) labels[id]=format[kind](data[id]);
+  for (const kind of ['relay','fan','sts','ldo']) if (r[kind]) {
+    const {id}=r[kind];
+    labels[id]=format[kind](data[id]);
+  }
+  return labels;
 }
 
 // Generated examples exercise the same register and packet paths as edits.

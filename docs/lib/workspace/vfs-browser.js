@@ -76,17 +76,6 @@ function vfsImageType(path) {
 	if (format) return format === "svg" ? "image/svg+xml" : "image/" + (format === "jpg" ? "jpeg" : format);
 }
 
-function downloadVfsBlob(blob, name) {
-	const url = URL.createObjectURL(blob);
-	const link = document.createElement("a");
-	link.href = url;
-	link.download = name;
-	document.body.appendChild(link);
-	link.click();
-	link.remove();
-	setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 async function vfsDownloadBlob(vfs, path) {
 	const contents = await vfs.getasync(path);
 	const type = typeof contents === "string" ? "text/plain" : "application/octet-stream";
@@ -94,7 +83,7 @@ async function vfsDownloadBlob(vfs, path) {
 }
 
 async function downloadVfsFile(vfs, path) {
-	downloadVfsBlob(await vfsDownloadBlob(vfs, path), vfs.baseName(path));
+	DeckResources.download(vfs.baseName(path), await vfsDownloadBlob(vfs, path));
 }
 
 async function importDroppedVfsFolder(vfs, parent, directory) {

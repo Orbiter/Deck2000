@@ -107,7 +107,10 @@
   display:grid; min-width:0; margin:0; gap:10px; min-height:0;
   grid-template-rows:minmax(180px,40%) minmax(0,1fr);
 }
-#code-studio #bench .board-pane { grid-template-rows:1fr; height:auto }
+#code-studio #bench .board-pane { grid-template-rows:auto minmax(0,1fr); height:auto }
+.studio-wiring { display:flex; align-items:center; gap:5px; padding:4px 8px; color:var(--secondary); font-size:12px }
+.studio-wiring span { flex:1 }
+.studio-wiring .btn { flex:none; height:28px; padding:0 6px; font-size:12px }
 #code-studio #circuit-board,#code-studio .part-body { cursor:default; touch-action:auto }
 #code-studio #bench .inspector { display:block; padding:12px; overflow:auto; max-height:none }
 #code-studio #bench :is(input,select) { max-width:100%; min-width:0 }

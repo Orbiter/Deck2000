@@ -5,16 +5,8 @@ const DeckEditor = (() => {
   const lib = typeof document!=='undefined' && document.currentScript?.src;
   let storage;
   async function modelStorage() {
-    for (const file of ['workspace/vfs.js','design-store.js']) {
-      if (file==='workspace/vfs.js' ? typeof VirtualFileSystem!=='undefined' : typeof DeckDesignStore!=='undefined') continue;
-      await new Promise((resolve,reject)=>{
-        const script = document.createElement('script');
-        script.src = new URL(file,lib);
-        script.onload = resolve;
-        script.onerror = () => reject(Error('Could not load local storage.'));
-        document.head.append(script);
-      });
-    }
+    if (typeof DeckDesignStore==='undefined')
+      await DeckResources.scripts(['lib/workspace/vfs.js','lib/workspace/files.js','lib/design-store.js']);
     return DeckDesignStore.open(await VirtualFileSystem.open(),'models',DeckCatalog.validatePersonalModel);
   }
 
@@ -131,6 +123,7 @@ const DeckEditor = (() => {
 
     let current = {data, selection:[data.instances[0].id]};
     const undo = [], redo = [];
+    let unsaved=false;
     function save() {
       if (assembly.persistence) {
         assembly.persistence.save(current.data);
@@ -139,7 +132,11 @@ const DeckEditor = (() => {
       try {
         localStorage.setItem(key,JSON.stringify(current.data));
         status = 'Draft saved in this browser';
-      } catch { status = 'Session only · download to keep edits'; }
+        unsaved=false;
+      } catch {
+        unsaved=true;
+        status = 'Session only · download to keep edits';
+      }
     }
     function append(items,item) {
       const base = item.id || item.part || item.helper;
@@ -160,6 +157,7 @@ const DeckEditor = (() => {
 
     const session = {
       get data() { return current.data; },
+      get unsaved() { return unsaved; },
       get status() { return assembly.persistence?.status || status; },
       get selection() { return current.selection; },
       get selected() { return current.data.instances.find(item => item.id === current.selection.at(-1)); },
@@ -394,6 +392,10 @@ const DeckEditor = (() => {
     el.append(ui);
     find('h2').textContent = item.name;
     const state = find('.save-state');
+    const beforeUnload=event=>{
+      if (draft.unsaved) { event.preventDefault(); event.returnValue=true; }
+    };
+    if (!assembly.persistence) window.addEventListener('beforeunload',beforeUnload);
     const copy = document.createElement('button');
     copy.className = 'btn primary';
     copy.textContent = assembly.persistence ? 'Save a copy' : 'Save to My Designs';
@@ -450,7 +452,8 @@ const DeckEditor = (() => {
           members.append(unselect);
         }
       }
-      find('.save-state').textContent = draft.status;
+      state.textContent = draft.status;
+      state.toggleAttribute('data-error',draft.unsaved || !!assembly.persistence?.failed);
       for (const {input, field, axis} of fields) {
         input.disabled = !active;
         input.value = !active ? '' : field==='rotation' ? draft.rotation[axis] : active.position[axis];
@@ -473,7 +476,7 @@ const DeckEditor = (() => {
       stage.update([...instances,...resolved.pieces].map(assembly.layer),draft.selection).then(ready=>{
         if (ready) layout.ready();
       }).catch(error => {
-        find('.save-state').textContent = 'Could not load a mesh. Check the catalogs.';
+        state.textContent = 'Could not load a mesh. Check the catalogs.';
         console.error(error);
       });
     }
@@ -530,6 +533,7 @@ const DeckEditor = (() => {
     button('done').onclick = done;
     refresh();
     return () => {
+      window.removeEventListener('beforeunload',beforeUnload);
       el.classList.remove('editing','testing');
       layout.remove();
       ui.remove();

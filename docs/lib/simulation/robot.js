@@ -24,7 +24,7 @@ const DeckRobotSettings=(()=>{
   function defaults() {
     const both=['left','right'].map(s=>DeckLegSettings.defaults(s));
     return {side:'robot',support:'spring',playback:false,centers:both.flatMap(s=>s.centers),
-      gains:both.flatMap(s=>s.gains),grams:[Math.round(DeckTorso.massKg*1e5)/100,...both.flatMap(s=>s.grams)],
+      gains:both.flatMap(s=>s.gains),grams:[DeckPhysical.groupGrams(DeckTorso),...both.flatMap(s=>s.grams)],
       ...Object.fromEntries(Object.entries(fields).map(([id,f])=>[id,f[3]]))};
   }
   function massBounds(i) {
@@ -44,12 +44,9 @@ const DeckRobotSettings=(()=>{
 
 // Sensor position relative to the hip reference, in body axes. The mounted
 // GY-521 X points forward (-Y), Y to the right (+X), as in duo.py.
-function DeckRobotIMU(r,omega,alpha,specific) {
-  const [x,y,z]=omega, [u,v,w]=alpha;
-  const dot=x*r[0]+y*r[1]+z*r[2], k=x*x+y*y+z*z;
-  const ax=specific[0]+v*r[2]-w*r[1]+x*dot-k*r[0];
-  const ay=specific[1]+w*r[0]-u*r[2]+y*dot-k*r[1];
-  const az=specific[2]+u*r[1]-v*r[0]+z*dot-k*r[2];
+function DeckRobotIMU(r,omega,alpha,specific,rigid=DeckRigid()) {
+  const [x,y,z]=omega;
+  const [ax,ay,az]=rigid.acceleration(specific,omega,alpha,r);
   return {accel:[-ay/9.81,ax/9.81,az/9.81],gyro:[-y,x,z].map(n=>n*180/Math.PI)};
 }
 
@@ -62,20 +59,15 @@ function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
   if (![100,200,250].includes(stepUs)) throw Error('Invalid robot step.');
   const dt=stepUs/1e6, rad=Math.PI/180, drive=DeckDrive(fixture,settings,meter);
   const {gravity,friction}=settings;
-  const zero=[0,0,0], unit=[[1,0,0],[0,1,0],[0,0,1]];
-  const plus=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
-  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
-  const scale=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
-  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const rigid=DeckRigid();
+  const {zero,unit,add:plus,sub,scale,cross,dot,map}=rigid;
   const meters=p=>scale(p,.001), local=p=>meters(sub(p,fixture.hips));
   const links=fixture.links.map(meters), imu=local(fixture.imu), anchor=meters(fixture.hips);
   const bodies=fixture.groups.map((g,i)=>{
-    const mass=settings.grams[i]*.001;
+    const {massKg:mass,inertiaKgM2}=DeckGroupLoad(g,settings.grams[i]);
     const arm=g.pivot?meters(sub(g.centerMm,g.pivot)):null;
-    const [x,y,z,xy,xz,yz]=g.inertiaKgM2.map(a=>a*mass/g.massKg);
     return {mass,arm,axis:g.axis,stage:g.stages,center:local(g.centerMm),
-      inertia:[[x,xy,xz],[xy,y,yz],[xz,yz,z]]};
+      inertia:rigid.matrix(inertiaKgM2)};
   });
   const load=[settings.offsetMm*.001,0,.056];
   if (settings.payloadG) bodies.push({mass:settings.payloadG*.001,center:load,stage:0,axis:null});
@@ -84,13 +76,8 @@ function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
   const pos=anchor.slice(), velocity=zero.slice(), omega=zero.slice(), quat=[0,0,0,1];
   const angles=q.slice(), sines=q.slice();
   let R=unit, shifts=[zero,zero,zero,zero,zero];
-  const map=(mat,v)=>[dot(mat[0],v),dot(mat[1],v),dot(mat[2],v)];
-  const world=v=>map(R,v);
-  const body=v=>[0,1,2].map(j=>R[0][j]*v[0]+R[1][j]*v[1]+R[2][j]*v[2]);
-  const turn=(r,i)=>{
-    const [x,y,z]=r, c=angles[i], s=sines[i];
-    return i%3===2?[c*x+s*z,y,c*z-s*x]:[x,c*y-s*z,s*y+c*z];
-  };
+  const world=v=>map(R,v),body=v=>rigid.rotate(R,v);
+  const turn=(r,i)=>rigid.turn(r,i%3===2?1:0,angles[i],sines[i]);
   const timeSeries=[], slip=[0,0], normal=[0,0], slipRate=[0,0];
   let time=null, unlock=Infinity, stopped=false, force=0, peakForce=0, peakError=0;
   let fallen=false, supportN=0, supportMoment=0, push=0, pushUntil=0, manual=0, chassis=0;
@@ -109,10 +96,7 @@ function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
   }
   const derivatives=[], second=[];
   function kinematics() {
-    const [x,y,z,w]=quat;
-    R=[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],
-      [2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],
-      [2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]];
+    R=rigid.rows(quat);
     for (let i=0;i<6;i++) {
       angles[i]=Math.cos(q[i]); sines[i]=Math.sin(q[i]);
       if (i%3===2) continue;
@@ -151,7 +135,7 @@ function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
     }
     for (let i=0;i<3;i++) J[i+3]=cross(unit[i],point);
   }
-  const M=new Float64Array(144), rhs=new Float64Array(12);
+  const system=DeckMassSystem(12),{matrix:M,rhs}=system;
   function addForce(f) {
     for (let a=0;a<count;a++) rhs[active[a]]+=dot(f,J[active[a]]);
   }
@@ -176,7 +160,7 @@ function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
     }
     const spin=axis===null?zero:scale(axes[axis],rate[axis]);
     const w=plus(omega,spin);
-    const torque=plus(cross(w,map(I,w)),map(I,cross(omega,spin)));
+    const torque=rigid.torque(v=>map(I,v),w,cross(omega,spin));
     for (let i=0;i<3;i++) {
       rhs[i+3]-=torque[i];
       for (let j=0;j<=i;j++) M[12*(3+i)+3+j]+=I[i][j];
@@ -219,58 +203,35 @@ function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
       slipRate[b.foot]+=vt*load;
     }
   }
-  function solve() {
-    // In-place symmetric LDLᵀ factorization and triangular solves.
-    for (let i=0;i<12;i++) {
-      for (let j=0;j<=i;j++) {
-        let v=M[12*i+j];
-        for (let k=0;k<j;k++) v-=M[12*i+k]*M[12*j+k]*M[13*k];
-        if (j===i) {
-          if (!(v>0)) throw Error('Invalid robot mass matrix.');
-          M[13*i]=v;
-        } else {
-          M[12*i+j]=v/M[13*j];
-          rhs[i]-=M[12*i+j]*rhs[j];
-        }
-      }
-    }
-    for (let i=11;i>=0;i--) {
-      rhs[i]/=M[13*i];
-      for (let j=i+1;j<12;j++) rhs[i]-=M[12*j+i]*rhs[j];
-    }
+  function bound(k,accel) {
+    if (k<6) return;
+    const i=k-6, predicted=q[i]+dt*(rate[i]+dt*accel);
+    if (Math.abs(predicted)>drive.limit)
+      return ((Math.sign(predicted)*drive.limit-q[i])/dt-rate[i])/dt;
   }
-  const freeMatrix=new Float64Array(144), freeForces=new Float64Array(12);
-  function constrainedSolve() {
-    // Impose an inelastic stop on the whole system. Merely clamping a
-    // linkage after solving can inject energy into the free base.
-    freeMatrix.set(M);
-    freeForces.set(rhs);
-    let locked=0;
-    for (;;) {
-      solve();
-      let changed=false;
-      for (let i=0;i<6;i++) {
-        if (locked & (1<<i)) continue;
-        const k=i+6, predicted=q[i]+dt*(rate[i]+dt*rhs[k]);
-        if (Math.abs(predicted)<=drive.limit) continue;
-        const acc=((Math.sign(predicted)*drive.limit-q[i])/dt-rate[i])/dt;
-        for (let j=0;j<12;j++) {
-          const index=12*Math.max(j,k)+Math.min(j,k);
-          freeForces[j]-=freeMatrix[index]*acc;
-          freeMatrix[index]=0;
-        }
-        freeForces[k]=acc;
-        freeMatrix[13*k]=1;
-        locked|=1<<i;
-        stopped=changed=true;
-      }
-      if (!changed) return;
-      M.set(freeMatrix); rhs.set(freeForces);
-    }
+  let scene;
+  const collisionSpec={leg:settings,fixture};
+  function collide(v) {
+    // The chassis and each foot transmit an impact to the floating base
+    // and the corresponding carriage. The foot envelope omits the ankle tilt.
+    const pose={position:scale(pos,1000),basis:unit.map(world),shifts:shifts.map(a=>scale(a,1000))};
+    const rates=[...v,...omega,...rate];
+    const axis=(at,dir,stage)=>{
+      const center=sub(body(sub(meters(at),pos)),shifts[stage]);
+      locate({center,stage});
+      const row=new Float64Array(12),d=body(dir);
+      for (let k=0;k<count;k++) row[active[k]]=dot(d,J[active[k]]);
+      return DeckContactAxis(system,row,rates,dt);
+    };
+    scene.step(dt,time,DeckMobileSolids(collisionSpec,pose,axis),()=>system.constrain(bound));
   }
   function step() {
     drive.latch(time,q);
-    if (time<unlock) { time+=stepUs; return; }
+    if (time<unlock) {
+      if (scene) scene.step(dt,time,DeckMobileSolids(collisionSpec));
+      time+=stepUs;
+      return;
+    }
     const down=scale(R[2],-gravity), v=body(velocity);
     M.fill(0); rhs.fill(0);
     for (const b of bodies) dynamics(b,down);
@@ -304,9 +265,10 @@ function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
       }
     }
     drive.saturated=limited;
-    constrainedSolve();
+    if (system.solve(bound)) stopped=true;
+    if (scene) collide(v);
     const accel=[rhs[0],rhs[1],rhs[2]], alpha=[rhs[3],rhs[4],rhs[5]];
-    const sample=DeckRobotIMU(imu,omega,alpha,sub(accel,down));
+    const sample=DeckRobotIMU(imu,omega,alpha,sub(accel,down),rigid);
     // Causal first-order smoothing. The trial time constant is unmeasured.
     for (const key of ['accel','gyro']) for (let i=0;i<3;i++)
       reading[key][i]+=dt/(.008+dt)*(sample[key][i]-reading[key][i]);
@@ -315,14 +277,8 @@ function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
       velocity[i]+=dt*a[i]; pos[i]+=dt*velocity[i];
       omega[i]+=dt*alpha[i];
     }
-    const [x,y,z,w]=quat,[u,vv,r]=omega;
-    quat[0]+=.5*dt*(w*u+y*r-z*vv);
-    quat[1]+=.5*dt*(w*vv+z*u-x*r);
-    quat[2]+=.5*dt*(w*r+x*vv-y*u);
-    quat[3]-=.5*dt*(x*u+y*vv+z*r);
-    const length=Math.hypot(...quat);
-    if (!Number.isFinite(length+pos[2])) throw Error('Unstable DUO motion.');
-    for (let i=0;i<4;i++) quat[i]/=length;
+    if (!Number.isFinite(pos[2])) throw Error('Unstable DUO motion.');
+    rigid.integrate(quat,omega,dt);
     for (let i=0;i<6;i++) {
       rate[i]+=dt*rhs[i+6]; q[i]+=dt*rate[i];
       if (Math.abs(q[i])>drive.limit) q[i]=Math.sign(q[i])*drive.limit;
@@ -363,7 +319,7 @@ function DeckRobot(fixture,settings,stepUs=200,meter,terrainData) {
   function rangePose(position,dir=[0,-1,0]) {
     return {origin:scale(plus(pos,world(local(position))),1000),dir:world(dir)};
   }
-  return {receive:drive.receive,advanceTo,snapshot,rangePose,
+  return {receive:drive.receive,advanceTo,snapshot,rangePose,collisions:c=>{scene=c;},
     start(ms){time=ms*1000; unlock=time+100000;},
     release(ms){advanceTo(ms); drive.release(ms);},
     shove(n){if (time>=unlock) {manual=n; pushUntil=time+120000;}},

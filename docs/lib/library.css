@@ -127,7 +127,7 @@ article:not(.expanded) :is(.drive-toggle,.wall-toggle), .editing :is(.drive-togg
 .search input::placeholder { color:var(--subtle) }
 kbd { font:12px var(--mono); line-height:19px; text-align:center; width:19px; border:1px solid var(--line); border-radius:4px; color:var(--subtle); background:var(--page) }
 .library { display:grid; grid-template-columns:clamp(188px,15vw,244px) minmax(0,1fr); gap:clamp(14px,1.35vw,24px); align-items:start }
-.library-sidebar { display:flex; flex-direction:column; position:sticky; top:20px; max-height:calc(100dvh - 40px) }
+.library-sidebar { display:flex; flex-direction:column; position:sticky; top:calc(var(--site-height,0px) + 20px); max-height:calc(100dvh - var(--site-height,0px) - 40px) }
 .library-sidebar .site-credit { flex:none; text-align:center }
 .library-sidebar .site-credit a { padding:6px 12px }
 .surface,.facets { background:var(--surface); border:1px solid var(--border); border-radius:13px; box-shadow:0 2px 4px #0e162008 }
@@ -173,7 +173,14 @@ h2 { font:600 clamp(12px,1.03vw,16px)/1.4 var(--mono); letter-spacing:-.3px; ove
   background-position:center; background-size:28px 28px,28px 28px,100% 100%;
 }
 
-body:has(.expanded) { overflow:hidden }
+/* Let the workspace use exactly the viewport left below the real header. */
+body[data-viewing] { display:grid; height:100dvh; overflow:hidden; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) }
+body[data-viewing] > :is(main,footer) { display:none }
+body[data-fullscreen] > header { display:none }
+body[data-fullscreen] { grid-template-rows:minmax(0,1fr) }
+#detail { display:grid; grid-template-rows:auto minmax(0,1fr); min-width:0; min-height:0; background:var(--surface) }
+#detail > .expanded { min-height:0 }
 canvas { display:block; width:100%; height:100%; touch-action:pan-y; cursor:grab; filter:drop-shadow(0 3px 2px #1b253231) drop-shadow(0 9px 7px #26344032) }
 .expanded canvas { touch-action:none }
 canvas:active { cursor:grabbing }
@@ -353,8 +360,6 @@ canvas:focus-visible { outline-offset:-4px }
 .open:hover { text-decoration:underline; text-underline-offset:3px }
 .specs { white-space:normal }
 .extra,.references { display:none }
-#detail { padding:0; border:0; margin:0; max-width:none; max-height:none; width:100%; height:100dvh; background:var(--surface); color:var(--ink) }
-#detail::backdrop { background:var(--page) }
 .expanded { height:100%; display:grid; grid-template-columns:minmax(0,1fr) clamp(315px,29vw,440px); grid-template-rows:minmax(0,1fr); border:0; border-radius:0 }
 .expanded .preview { min-width:0; height:100%; border:0 }
 .expanded .info { padding:clamp(20px,2.1vw,36px); border-left:1px solid var(--border); overflow:auto; justify-content:safe center; gap:18px }
@@ -502,3 +507,104 @@ canvas:focus-visible { outline-offset:-4px }
   font-size:14px; font-weight:550; line-height:1.55;
 }
 .collection-links a { white-space:normal }
+
+/* Only the live header collapses. The fallback menu remains fully expanded. */
+#menu-toggle { display:none }
+@media screen {
+  :root:has(.site-header) { --site-height:74px; scroll-padding-top:var(--site-height) }
+  :root:has(body > .object-bar) { scroll-padding-top:calc(var(--site-height) + var(--object-height)) }
+  .site-header { position:sticky; top:0; z-index:12 }
+  .site-header .wrap { height:var(--site-height) }
+  .object-bar { position:sticky; top:var(--site-height); z-index:10 }
+  #detail .object-bar { position:relative; top:auto; z-index:2 }
+}
+@media screen and (min-width:981px) and (max-width:1220px) and (min-height:541px) {
+  :root:has(.site-header) { --site-height:66px }
+  .site-header .wrap { grid-template-columns:auto 1fr auto; grid-template-rows:1fr; gap:14px }
+  .site-header .brand { font-size:21px; flex-wrap:nowrap }
+  .site-header .brand-info { display:none }
+  .site-header .sections { grid-area:auto; border:0 }
+  .site-header .head-actions { gap:12px }
+}
+@media screen and (max-width:1080px) {
+  .site-header .sections svg { display:none }
+}
+@media screen and (max-width:980px), screen and (max-height:540px) {
+  :root:has(.site-header) { --site-height:52px }
+  .site-header .wrap { grid-template-columns:1fr auto auto; grid-template-rows:1fr; gap:14px; padding-inline:14px }
+  .site-header .brand { flex-wrap:nowrap; font-size:clamp(18px,5.6vw,21px) }
+  .site-header .brand svg { width:27px; height:27px; margin-right:7px }
+  .site-header .brand-info,.site-header .sections { display:none }
+  .site-header .head-actions { gap:12px }
+  .site-header #menu-toggle { display:inline-flex; height:35px; border:1px solid #525962; border-radius:7px;
+    padding:0 12px; font-size:14px; font-weight:600 }
+  #menu-toggle::after { content:""; width:6px; height:6px; border-right:2px solid; border-bottom:2px solid;
+    transform:translateY(-2px) rotate(45deg) }
+  #menu-toggle[aria-expanded=true] { color:var(--yellow) }
+  #menu-toggle[aria-expanded=true]::after { transform:translateY(2px) rotate(225deg) }
+  .site-header[data-menu-open] .sections { display:grid; grid-template-columns:repeat(4,auto);
+    position:absolute; inset:100% 0 auto; padding:6px 12px 12px; margin:0; justify-content:stretch;
+    background:#181b1e; box-shadow:0 12px 18px #0003; max-height:calc(100dvh - var(--site-height)); overflow:auto }
+  .site-header .section-group { grid-template-rows:22px 44px }
+}
+@media screen and (max-width:755px) {
+  .site-header[data-menu-open] .sections { grid-template-columns:1fr 1fr }
+  .site-header .sections a { padding-inline:2px; gap:4px }
+}
+@media screen and (max-width:480px) {
+  .site-header .wrap { gap:8px; padding-inline:10px }
+  .site-header .github-link { display:none }
+  .site-header #menu-toggle { padding-inline:9px }
+}
+
+:root { --object-height:50px }
+.object-bar { display:flex; align-items:center; gap:16px; height:var(--object-height); padding:0 clamp(14px,2vw,40px);
+  min-width:0; background:var(--surface); color:var(--ink); border-bottom:1px solid var(--border);
+  box-shadow:0 2px 6px #10172008; font-size:14px }
+.object-bar .object-back { color:var(--secondary); font-weight:600; flex:none; height:34px;
+  padding:0 16px 0 0; border:0; border-right:1px solid var(--border); border-radius:0; background:none; box-shadow:none }
+.object-bar .object-back:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px }
+.object-title,.object-status { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.object-title { min-width:0; flex:1; font-weight:650; letter-spacing:-.25px }
+.object-bar .object-status { font:500 12px system-ui,sans-serif; margin:0; color:var(--secondary); max-width:32% }
+.object-status[data-error] { text-decoration:underline #cc7000 2px; text-underline-offset:3px }
+.object-bar .object-nav { display:flex; align-items:stretch; align-self:stretch; min-width:0; flex-wrap:nowrap;
+  gap:4px; margin:0; border:0; overflow-x:auto; scrollbar-width:thin }
+.object-bar .object-nav :is(a,button) { display:inline-flex; flex:none; white-space:nowrap; padding:0 12px;
+  border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--secondary); background:none; box-shadow:none;
+  font:600 14px/1.2 system-ui,sans-serif; height:auto }
+.object-bar .object-nav :is(a,button):hover { background:var(--hover); color:var(--ink) }
+.object-bar .object-nav [aria-current] { border-color:var(--yellow); color:var(--ink) }
+.object-bar .object-nav :focus-visible { outline-offset:-4px }
+.object-fullscreen { border:1px solid var(--border); height:32px; border-radius:7px; padding:0 11px; font-size:13px;
+  font-weight:600; flex:none; color:var(--ink) }
+.object-fullscreen:hover { background:var(--hover) }
+.object-fullscreen::before { content:""; width:14px; height:14px; color:inherit;
+  background:linear-gradient(currentColor 0 0) top left,linear-gradient(currentColor 0 0) top right,
+    linear-gradient(currentColor 0 0) bottom left,linear-gradient(currentColor 0 0) bottom right;
+  background-size:5px 5px; background-repeat:no-repeat;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); mask-composite:exclude; padding:2px; box-sizing:border-box }
+.object-fullscreen[aria-pressed=true]::before { content:"×"; background:none; mask:none; padding:0; font-size:18px; line-height:13px }
+.returned-card { outline:3px solid var(--yellow); outline-offset:3px }
+@media (max-width:1000px) {
+  .object-bar { gap:10px; padding-inline:12px }
+  .object-bar .object-back { padding-right:10px }
+  .object-bar .object-nav :is(a,button) { padding-inline:8px; font-size:13px }
+}
+@media (max-width:840px) and (orientation:portrait), (max-width:640px) {
+  :root { --object-height:84px }
+  .object-bar { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:42px minmax(0,1fr);
+    gap:0 10px; font-size:13px }
+  .object-title { grid-column:2/-1 }
+  .object-bar:has(.object-fullscreen) .object-title { grid-column:2 }
+  .object-fullscreen { grid-area:1/3; height:30px }
+  .object-fullscreen[aria-pressed=false] { font-size:0; gap:0; width:36px }
+  .object-bar .object-nav { grid-row:2; grid-column:1/-1 }
+  .object-bar:has(.object-status) .object-nav { grid-column:1/3 }
+  .object-bar .object-status { grid-area:2/3; max-width:100px; font-size:11px; line-height:1.2;
+    white-space:normal; overflow-wrap:anywhere; max-height:36px; text-align:right }
+}
+body[data-fullscreen] .object-bar { display:flex; height:38px; gap:12px; font-size:13px }
+body[data-fullscreen] .object-bar :is(.object-nav,.object-back) { display:none }
+body[data-fullscreen] .object-bar .object-status { max-width:33% }
+@media print { .object-bar { display:none } }

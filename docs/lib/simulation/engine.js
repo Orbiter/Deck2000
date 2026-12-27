@@ -4,149 +4,82 @@ const DeckSimulation = (() => {
   // Compile a snapshot from actual contact groups, never from guide identity
   // or expected bus lines. Keep the editor and its saved circuit untouched.
   function plan(doc,library,state,fault=false,options={}) {
-    // An applied DUO experiment supplies the initial rig. Transient bench
-    // controls (including explicitly disabling mechanics) still take priority.
-    if (options.duo) options={...options, ...Object.fromEntries(['leg','cycles','scale']
-      .filter(k=>!Object.hasOwn(options,k)).map(k=>[k,options.duo[k]]))};
-    const result=DeckBehaviors.plan(doc,library,state??doc.states[0],fault,options,standardPlan);
-    const plan=result.routing?.servos?.length?DeckServoSettings.configure(result,options,doc.instances):result;
+    let resolved;
+    try { resolved=DeckCircuit.resolve(doc,library,state); }
+    catch (error) { return {problem:error.message}; }
+    return planResolved(resolved,library,fault,options);
+  }
+  // The editor already resolved this exact revision for Checks and drawing.
+  // Keep the host-side view separate from the serializable worker routing.
+  function planResolved(base,library,fault=false,options={}) {
+    const result=compile(base,library,fault,options);
+    const resolved=result.resolved||base;
+    // A temporary fault can remove links from resolved. Keep the original
+    // circuit and state for the experiment so replay applies the fault once.
+    const channels=result.problem?null:DeckChannels(result.routing,result.traces);
+    return {...result,channels,base,fault,resolved,index:resolved.index,group:resolved.group,diagnostics:resolved.diagnostics};
+  }
+  function compile(base,library,fault,options) {
+    options=DeckRobotConfigs.options(options);
+    const result=DeckBehaviors.plan(base,library,fault,options);
+    const plan=result.routing?.servos?.length?DeckServoSettings.configure(result,options):result;
+    if (plan.problem) return plan;
+    if (options.electrical!==undefined && !plan.routing?.electrical)
+      return {problem:'This simulation uses a dedicated circuit. Reset the electrical settings first.'};
+    if (plan.routing?.electrical && plan.support) {
+      plan.support.accuracy='Transient network · '+plan.routing.electrical.stepUs+' µs · modeled component values';
+      if (plan.mode==='bench') {
+        plan.support.program='Transient test';
+        plan.support.runtime='Transient nodal solver';
+      }
+    }
     if (plan.mode==='fixture') return plan;
+    if (!plan.routing.electrical) for (const b of plan.routing.resistors||[]) {
+      const watts=base.parts.find(p=>p.id===b.id)?.parameters?.powerW;
+      if (watts>0) b.watts=watts;
+    }
     const rig=plan.routing?.mechanism;
     if (rig) {
-      plan.options.inertiaRevision=DeckServoInertiaRevision;
+      const dc=plan.routing.dc;
+      // Older rover trials could use a different subtotal and a rectangular
+      // inertia approximation. Keep them out of replay and calibration.
+      plan.options.inertiaRevision=DeckPhysicalCatalog.revision+(dc?.rover?'-axle-v2':'');
       for (const {id,degrees} of rig.limits) {
         const motor=plan.routing.drives?.find(m=>m.id===id);
         if (motor && Math.max(motor.minDeg,degrees[0])>=Math.min(motor.maxDeg,degrees[1]))
           return {mode:plan.mode,problem:'Joint stops conflict with the shaft limits on '+id+'.'};
       }
-      const dc=plan.routing.dc;
-      if (dc && options.assembly.model?.startsWith('design-')) {
-        const drivers=['electronics_drv8833','electronics_tb6612fng','electronics_l9110s'];
-        const mounted=rig.bodies.filter(b=>drivers.includes(b.helper));
-        const wired=doc.instances.filter(p=>drivers.includes(p.definition) && !p.disconnectedIn?.includes(state??doc.states[0]));
+      if (dc) {
+        const bridge=id=>DeckCapabilities.device(library.version,id)?.bridge;
+        const mounted=rig.bodies.filter(b=>bridge(b.helper));
+        const wired=base.parts.filter(p=>bridge(p.definition));
         if (mounted.length && wired.some(p=>!rig.bindings.some(b=>b.device===p.id && b.body)))
           return {mode:plan.mode,problem:'Match each wired motor driver to the installed driver type and assign its body.'};
-        const {massKg,centerMm,inertiaKgM2}=rig.properties;
+        const {massKg,centerMm}=rig.properties;
         dc.knownMass=massKg*1000;
+        if (!Number.isFinite(dc.knownMass)) return {mode:plan.mode,problem:'Check body masses in the mechanical model.'};
         // The extra chassis load stays centered at the drive axle. The
         // assembly tensor is about its own center, so shift it to that axle.
-        if (centerMm) dc.yawInertia=inertiaKgM2[2]+massKg*1e-6*
-          (centerMm[0]**2+(centerMm[1]-dc.cfg.offset)**2);
+        if (centerMm) dc.yawInertia=DeckPhysical.about(rig.properties,[0,dc.cfg.offset,centerMm[2]])[2];
       }
     }
     const scene=plan.routing?.sensors?.length || plan.routing?.dc?.rover || rig || options.terrain?
       DeckWorldPlan(plan,options):plan;
     const mobile=DeckMobilePlan(scene,options);
+    if (mobile.routing?.mechanism && !mobile.problem) {
+      try {DeckMechanism.support(mobile.routing);}
+      catch (error) {return {mode:mobile.mode,problem:error.message};}
+    }
     if (mobile.routing?.terrain && !mobile.problem) {
       const issue=DeckTerrainStart(mobile.routing,mobile.routing.terrain);
       if (issue) return {mode:mobile.mode,problem:issue+' Undo the change or reset the scene.'};
     }
-    return DeckPowerPlan(doc,library,state??doc.states[0],mobile,options);
+    return DeckPowerPlan(mobile.resolved||base,library,mobile,options);
   }
-  function standardPlan(doc,library,state,fault,options,mode) {
-    if (mode!=='motion') return DeckBreadboardPlan(doc,library,state,fault,options,mode);
-    const {controller,sensor} = DeckNanoProgram;
-    const available = doc.instances.filter(p=>!p.disconnectedIn?.includes(state));
-    const find = definition=>available.filter(p=>p.definition===definition);
-    const [nano] = find(controller), [pir] = find(sensor);
-    if (doc.scope==='continuity') return {problem:'This continuity test must remain unpowered.'};
-    if (find(controller).length!==1 || find(sensor).length!==1)
-      return {problem:'This first simulation needs one Arduino Nano V3 and one HC-SR501. In My circuits, choose “Try motion sensor” to start with a wired copy.'};
-    const unsupported = available.find(p=>![controller,sensor,'usb',DeckBoard.board].includes(p.definition));
-    if (unsupported) return {problem:'No simulation model for '+unsupported.id+' in this test. Use just the Nano, HC-SR501, USB supply and breadboard.'};
-    const out = pir.id+'/OUT', input = nano.id+'/12';
-    const key = DeckCircuit.key;
-    // A test fault opens the source terminal only. Recompute the remaining
-    // path so the floating side still includes any intermediate jumpers.
-    const snapshot = fault ? {...doc,links:doc.links.filter(l=>
-      ![l.a,l.b,l.through].some(end=>end && key(end)===out))} : doc;
-    const resolved = DeckCircuit.resolve(snapshot,library,state);
-    const {index,nets,cables,links,diagnostics} = resolved;
-    const net = contact=>index.get(contact);
-    const usb = find('usb');
-    if (usb.length!==1 || !cables.some(l=>{
-      const ends = [key(l.a),key(l.b)];
-      return ends.includes(nano.id+'/usb') && ends.includes(usb[0].id+'/usb');
-    })) return {problem:'Connect one USB supply to the Nano USB connector with a cable.'};
-    const vcc = net(pir.id+'/VCC'), ground = net(pir.id+'/GND');
-    const powerPins = ['27','ICSP.2'], groundPins = ['4','29','ICSP.6'];
-    const on = (pins,n)=>pins.some(pin=>net(nano.id+'/'+pin)===n);
-    if (!on(powerPins,vcc) || !on(groundPins,ground))
-      return {problem:'Check sensor power. VCC must reach Nano 5V and GND must reach Nano GND.'};
-    if (powerPins.some(pin=>on(groundPins,net(nano.id+'/'+pin))) ||
-        [net(out),net(input)].some(n=>on(powerPins,n) || on(groundPins,n)))
-      return {problem:'Signal and supply connections overlap. Separate OUT, D9, 5V and GND before running.'};
-    const issue = diagnostics.find(d=>d.rule!=='missing-OUT');
-    if (issue) return {problem:'Resolve “'+issue.rule+'” in Checks before running.'};
-    const allowed = new Set(['12',...powerPins,...groundPins,'usb']);
-    for (const l of DeckBoard.inUse(links,library)) for (const [id,pin] of [l.a,l.b]) {
-      if (id===nano.id && !allowed.has(pin))
-        return {problem:'Nano contact '+pin+' is outside this test. The guide sketch reads D9 (contact 12).'};
-    }
-    const rails = {};
-    for (const pin of powerPins) rails[net(nano.id+'/'+pin)] = 5;
-    for (const pin of groundPins) rails[net(nano.id+'/'+pin)] = 0;
-    const group = n=>({
-      pins:nets[n],
-      wires:links.filter(l=>net(key(l.a))===n).map(l=>l.id)
-    });
-    return {mode:'motion',controller:nano.id,out,input,index,group,
-      traces:[{name:'Sensor OUT',id:out,net:net(out)},{name:'Nano D9',id:input,net:net(input)}],
-      rails,
-      routing:{outputNet:net(out),inputNet:net(input)}};
-  }
-
-  // Pure virtual-time runner shared by the worker and headless tests.
-  // A command at t follows any automatic release at t, before the next
-  // instruction. Rendering frequency and wall time never enter this clock.
-  function create(routing,image,processor,meter) {
-    const {inputNet,outputNet} = routing;
-    const nets = new Map([[outputNet,false]]);
-    const serial = [], edges = [], actions = [];
-    let now = 0, release = Infinity, buffer = '', complete = true;
-    function transmit(cycle,byte) {
-      if (byte===10) {
-        serial.push({ms:cycle*1000/image.clockHz,text:buffer});
-        if (serial.length>100) serial.shift();
-        buffer = '';
-      } else if (byte!==13 && buffer.length<2048) buffer += String.fromCharCode(byte);
-    }
-    // A floating input has no deterministic logic value. Do not silently
-    // substitute zero. Keep the sensor running so both probes can be seen.
-    const cpu = nets.has(inputNet) ? processor(image,()=>nets.get(inputNet),transmit) : null;
-    function drive(level) {
-      if (nets.get(outputNet)===level) return;
-      nets.set(outputNet,level);
-      if (meter) meter.activity(routing.power.loads.find(l=>l.kind==='pir').id,now,Number(level));
-      edges.push({ms:now,level});
-      if (edges.length>256) edges.shift();
-    }
-    function trigger() {
-      if (actions.length<4096) actions.push(now);
-      else complete = false;
-      drive(true);
-      release = now+1000;
-    }
-    function advance(ms) {
-      if (!Number.isInteger(ms) || ms<0 || ms>100) throw Error('Invalid simulation time step');
-      const target = now+ms;
-      while (now<target) {
-        now = Math.min(target,release);
-        cpu?.advance(now*image.clockHz/1000);
-        if (now===release) { drive(false); release = Infinity; }
-      }
-    }
-    function snapshot() {
-      return {now,out:nets.get(outputNet),input:nets.get(inputNet) ?? null,
-        edges:edges.slice(),serial:buffer && image?.custom?serial.concat({ms:now,text:buffer}):serial.slice(),complete};
-    }
-    return {advance,trigger,snapshot,actions,get now(){return now;}};
-  }
-
   // The blob worker works from file:// without fetching scripts from a
   // local origin. Source and compiled data arrive by structured clone.
-  function worker(create,processor,image) {
-    let run, timer, replay, cursor, paused, pending, matrix, meter;
+  function worker(create,processor,image,target) {
+    let run, timer, replay, cursor, paused, pending, matrix, meter, debug, nextTick;
     // Keep controls ordered even when MicroPython suspends and resumes.
     let queue=Promise.resolve();
     function guard(action) {
@@ -156,9 +89,10 @@ const DeckSimulation = (() => {
       });
       return queue;
     }
-    function update(done=false) {
+    function update(done=false,fault) {
       pending = true;
       postMessage({...run.snapshot(done),power:meter?.snapshot(run.now),paused,done,replaying:!!replay,
+        ...(debug?{debug:{...debug.snapshot(paused||done),fault},complete:false}:{}),
         actions:done ? run.actions : undefined});
     }
     // Close the supply loop on a virtual grid common to play, step,
@@ -168,9 +102,14 @@ const DeckSimulation = (() => {
       const quantum=matrix ? .01 : 1;
       while (run.now<to && !meter.trip && !run.finished) {
         const before=run.now;
-        const end=Math.min(to,Math.round((before+quantum)*1e6)/1e6);
-        await run.advance(end-before);
-        if (run.now<=before) break;
+        // A debugger can suspend *inside* the supply interval, including
+        // halfway through a group of coincident events. Retain its deadline.
+        const end=debug?Math.min(to,nextTick):Math.min(to,Math.round((before+quantum)*1e6)/1e6);
+        await run.advance(Math.max(0,end-before));
+        if (debug?.paused) break;
+        if (debug && run.now+1e-8<nextTick) break;
+        if (debug) nextTick=Math.round((nextTick+quantum)*1e6)/1e6;
+        else if (run.now<=before) break;
         if (meter.tick(run.now)) run.refreshSupply?.(run.now);
       }
     }
@@ -188,9 +127,11 @@ const DeckSimulation = (() => {
     }
     // Same controller, solver clock and event order as Replay, without
     // waiting for animation frames or posting whole scenes for each point.
-    async function measure({times,path,factor,limit}) {
-      const values=[];
-      let constraint;
+    async function measure({times,ids},routing,traces) {
+      if (!replay || !DeckObservationTimes(times,replay.now)) throw Error('Invalid experiment observation times.');
+      const channels=DeckChannels(routing,traces);
+      const series=channels.select(ids).map(({id,unit})=>({id,unit,values:[]}));
+      let power,warning;
       for (const to of times) {
         do {
           const start=run.now;
@@ -199,29 +140,36 @@ const DeckSimulation = (() => {
           if (run.now<to && (run.finished || run.now<=start)) throw Error('Program ended before the observation.');
           if (run.now<to) meter?.snapshot(run.now);
         } while (run.now<to);
-        const frame=run.snapshot(),power=meter?.snapshot(run.now);
+        const frame=run.snapshot();
+        power=meter?.snapshot(run.now);
         if (frame.failure || frame.mobile?.failed || frame.leg?.fallen || frame.halted || frame.complete===false)
           throw Error(frame.failure || 'Lost support or interrupted run.');
-        const read=keys=>keys.reduce((v,k)=>v?.[k],{...frame,power});
-        const value=read(path);
-        if (limit) {
-          const bounded=read(limit.path);
-          if (!Number.isFinite(bounded)) throw Error('Missing constraint reading.');
-          constraint=bounded*limit.factor;
-        }
-        if (!Number.isFinite(value)) throw Error('No reading at '+to+' ms.');
-        values.push(value*factor);
+        warning ||= frame.warning;
+        const sample={...frame,power};
+        for (const row of series) row.values.push(channels.read(row.id,sample));
       }
-      const power=meter?.snapshot(run.now);
-      postMessage({values,constraint,over:!!power?.feeds.some(s=>s.overMs>0),partial:!!power?.feeds.some(s=>s.unknown)});
+      postMessage({series,...(warning?{warning}:{}),over:!!power?.feeds.some(s=>s.overMs>0),partial:!!power?.feeds.some(s=>s.unknown)});
     }
     async function advance(step) {
+      try { await execute(step); }
+      catch (error) {
+        if (!debug) throw error;
+        // Keep the halted frame available for inspection. A fault cannot
+        // resume and debug frames never become replayable measurements.
+        clearInterval(timer);
+        paused=true;
+        update(true,error.message||String(error));
+      }
+    }
+    async function execute(step) {
       if (matrix) step = .01;
+      if (debug?.paused) {clearInterval(timer);paused=true;update();return;}
       if (replay) {
         const to = Math.min(Math.round((run.now+step)*1e6)/1e6,replay.now);
         await seek(to);
         if (run.finished || to===replay.now) { clearInterval(timer); update(true); return; }
       } else await advanceTo(Math.round((run.now+step)*1e6)/1e6);
+      if (debug?.paused) {clearInterval(timer);paused=true;}
       if (meter?.trip || run.finished || (matrix && run.now>=.5)) { clearInterval(timer); update(true); return; }
       update();
     }
@@ -241,54 +189,47 @@ const DeckSimulation = (() => {
       switch (data.type) {
         case 'displayed': pending = false; break;
         case 'start':
-          matrix = ['matrix','chain'].includes(data.routing.mode);
-          const program=data.program||image;
-          if (data.program?.custom && data.routing.leg?.playback) throw Error('Choose live feedback to run an edited controller.');
+          const program=DeckFirmwareImage(target,image,data.routing,data.program);
+          matrix=target.matrix;
+          nextTick=matrix ? .01 : 1;
+          if (data.debug && (data.measure || data.replay || !program || data.routing.leg?.playback ||
+              !target.python && !target.component && !target.edited))
+            throw Error('Debug a live sketch or a MicroPython program. Copy native examples first.');
+          debug=data.debug?DeckFirmwareDebug(target.python):null;
           meter=data.routing.power?DeckPower(data.routing.power):null;
-          run = await create(data.routing,program,processor,meter);
+          run=await create(data.routing,debug?{...program,debugSession:debug}:program,processor,meter,target);
           cursor = 0;
           replay = data.replay;
-          if (data.measure) return measure(data.measure);
+          if (data.measure) return measure(data.measure,data.routing,data.traces);
           paused = data.step;
           if (!paused) play();
           await advance(paused?10:20);
           break;
         case 'trigger': if (!replay) { run.trigger(data.value); update(); } break;
-        case 'step': if (paused) await advance(10); break;
+        case 'breakpoints':
+          if (!debug || !paused) throw Error('Pause a debugging session before changing breakpoints.');
+          debug.breakpoints(data.value);
+          update();
+          break;
+        case 'debugStep':
+          if (!debug || !paused) break;
+          debug.resume(data.value);
+          play();
+          await advance(20);
+          break;
+        case 'step':
+          if (paused) {debug?.resume('continue');await advance(10);}
+          break;
         case 'pause': clearInterval(timer); paused = true; update(); break;
-        case 'resume': play(); update(); break;
+        case 'resume': debug?.resume('continue');play();update();break;
         case 'stop': clearInterval(timer); update(true); break;
       }
     });
   }
-  function program(mode,routing) {
-    if (DeckBehaviors.component(mode)) return {id:mode,inputs:'components-v4-'+mode,
-      clockHz:mode==='nano'?16000000:undefined,source:routing?.source,
-      adapter:DeckBehaviors.python(mode)?DeckDuoProgram.adapter:undefined};
-    if (mode==='duo' && routing?.guard)
-      return {...DeckDuoProgram,source:DeckDuoProgram.guardSource,inputs:DeckDuoProgram.inputs+'-guard'};
-    return mode==='duo'?DeckDuoProgram:DeckNanoPrograms[mode];
+  function workerSource(mode='motion',edited=false) {
+    const {target,library,run,processor=null,image=null}=DeckFirmware.worker(mode,edited);
+    return [DeckFirmwareImage,DeckChannels,DeckObservationTimes,DeckFirmwareDebug,...library].map(String).join('\n')+'\n('+worker+')('+run+','+processor+','+
+      JSON.stringify(image)+','+JSON.stringify(target)+');';
   }
-  function workerSource(mode='motion',custom=false) {
-    if (mode==='fixture') return '('+worker+')('+DeckFixtureRun+',null,null);';
-    const image=program(mode);
-    const dynamics=[DeckStrideFloor,DeckActuator,DeckServoSystem,DeckKinematics];
-    if (DeckBehaviors.component(mode) || ['duo','stride'].includes(mode)) dynamics.push(DeckTerrain,DeckWorldVector);
-    if (DeckBehaviors.component(mode) || mode==='duo') dynamics.push(DeckWorldFields,DeckWorldValid,DeckEnvironment,DeckPressureCurve,DeckI2CInstrument);
-    if (DeckBehaviors.component(mode)) {
-      const library=[DeckPower,DeckHopper,DeckRoverContact,DeckClock,DeckSerialInput,DeckBMP085,DeckInstruments,DeckNetwork,DeckTextDisplay,DeckOLED,DeckVisualDevices,DeckCommunication,DeckPeripheralInput,DeckPulse,DeckMPU6050,DeckDeviceBus,DeckSignalSensors,DeckDCInput,DeckDrivetrain,...dynamics,
-        ...(DeckBehaviors.python(mode)?[DeckLoadMicroPython,DeckPicoProgram,DeckPicoInterfaces]:[DeckCompile,DeckSketch]),
-        ...(mode==='esp32'?[DeckLEDC]:['esp8266','esp12e'].includes(mode)?[DeckSoftPWM]:[])];
-      return library.map(String).join('\n')+'\n('+worker+')('+DeckComponentRun+',null,'+JSON.stringify(image)+');';
-    }
-    const api=image?.runtime==='arduino-api';
-    const duo=mode==='duo';
-    const runner=duo?DeckDuo:api?DeckController:mode==='motion'?create:DeckNetwork;
-    const processor=api || duo?DeckMPU6050:custom?DeckSketchCPU:DeckAvr;
-    const runtime=duo?[DeckLoadMicroPython,DeckDrive,DeckLeg,DeckRobotIMU,DeckRobot].map(f=>f.toString()).join('\n')+'\n':
-      custom?DeckSketch.toString()+'\n':'';
-    const motion=duo || mode==='stride'?dynamics.map(String).join('\n')+'\n':'';
-    return DeckPower.toString()+'\n'+motion+runtime+'('+worker.toString()+')('+runner.toString()+','+processor.toString()+','+JSON.stringify(image||null)+');';
-  }
-  return {plan,create,workerSource,program};
+  return {plan,planResolved,workerSource,program:DeckFirmware.program};
 })();

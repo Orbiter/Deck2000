@@ -341,7 +341,7 @@ const DeckViewer = (() => {
   function controls(view) {
     const {panel,canvas} = view;
     function showNavigationHelp() {
-      // Cards move between the grid, detail dialog and editor. Check the
+      // Cards move between the grid, detail page and editor. Check the
       // active controls each time, even when the canvas is reused.
       const mode = view.session ? (view.session.inspect ? 'model' : 'editor') :
         panel.closest('.expanded') ? 'object' : 'grid';
@@ -462,46 +462,6 @@ const DeckViewer = (() => {
     return model;
   }
 
-  // Testing the triangle depth works in both renderers
-  // and lets the user reach parts through holes in the front mesh.
-  function pick(view,x,y) {
-    let hit, depth = Infinity, through = false;
-    const bounds = new T.Box3();
-    const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
-    view.model.group.updateMatrixWorld();
-    for (const mesh of view.model.meshes) {
-      if (!mesh.visible || !mesh.parent.visible || mesh.parent.parent?.visible === false) continue;
-      // Prefer a solid part behind a faded cover. If every hit is faded,
-      // keep the nearest one selectable, including in the all-parts view.
-      const faded = view.session.transparent?.has(mesh.userData.instanceId);
-      if (hit && !through && faded) continue;
-      const matrix = view.projection.clone().multiply(mesh.matrixWorld);
-      // Zoom at the pointer also picks on every wheel event. Skip whole
-      // components outside the pointer before testing individual triangles.
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      bounds.copy(mesh.geometry.boundingBox).applyMatrix4(matrix);
-      if (x < bounds.min.x || x > bounds.max.x || y < bounds.min.y || y > bounds.max.y) continue;
-      const points = mesh.geometry.attributes.position;
-      for (let i=0; i<points.count; i+=3) {
-        a.fromBufferAttribute(points,i).applyMatrix4(matrix);
-        b.fromBufferAttribute(points,i+1).applyMatrix4(matrix).sub(a);
-        c.fromBufferAttribute(points,i+2).applyMatrix4(matrix).sub(a);
-        const det = b.x*c.y - c.x*b.y;
-        if (Math.abs(det)<1e-12) continue;
-        const u = ((x-a.x)*c.y - (y-a.y)*c.x)/det;
-        const v = ((y-a.y)*b.x - (x-a.x)*b.y)/det;
-        if (u<0 || v<0 || u+v>1) continue;
-        const z = a.z + u*b.z + v*c.z;
-        if ((through && !faded) || z < depth || (z === depth && mesh.userData.instanceId === view.session.selected?.name)) {
-          through = faded;
-          depth = z;
-          hit = mesh.userData.instanceId;
-        }
-      }
-    }
-    return hit && {id:hit,depth};
-  }
-
   // Use the live assembly and the editor's camera without opening a draft.
   function inspect(view,highlight) {
     // One instance can have several finishes, or reuse a material across
@@ -523,7 +483,7 @@ const DeckViewer = (() => {
         highlight(id);
       }
     };
-    const detach = DeckControls.attach(view,null,{pick,change,redraw});
+    const detach = DeckControls.attach(view,null,{pick:pickAssembly,change,redraw});
     return () => {
       detach();
       session.inspect();
@@ -537,7 +497,7 @@ const DeckViewer = (() => {
     const cache = new Map();
     const session = {revision:0,handles:moveHandles(view.panel),transparent:editor.transparent};
     view.session = session;
-    const detach = DeckControls.attach(view,editor,{pick,change,redraw});
+    const detach = DeckControls.attach(view,editor,{pick:pickAssembly,change,redraw});
     const previousState = view.state && {...view.state};
     function release({promise,encoded}) {
       promise.then(piece => {

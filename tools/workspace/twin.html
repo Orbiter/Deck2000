@@ -1,0 +1,56 @@
+<div id="wb-twin" hidden>
+  <div class="lab-toolbar">
+    <strong>DUO · Digital twin validation</strong>
+    <button class="btn primary" id="twin-run">Run comparison</button>
+    <button class="btn" id="twin-cancel" hidden>Stop</button>
+    <button class="btn" id="twin-reload">Reload evidence</button>
+    <button class="btn" id="twin-export" disabled>Export report</button>
+  </div>
+  <p>One spring-supported cycle with a 0.18 N lateral push at 2,300 ms. Compare A (25% gait) and B (50%) with the same robot settings. Separate workers check replay and repeat A without the push. Your circuit stays unchanged.</p>
+  <div id="twin-state" role="status"></div>
+  <p id="twin-message" role="alert"></p>
+  <div id="twin-result"></div>
+  <details id="twin-protocol">
+    <summary>1 · Register the physical test</summary>
+    <p>Set limits before examining the independent trials. Use the smallest useful difference and prior instrument and repeatability data. Enter a positive uncertainty bound for each signal, including alignment and sampling. Timing needs at least 10 ms.</p>
+    <fieldset id="twin-form">
+      <legend>Acceptance criteria</legend>
+      <label>Specimen, firmware, support, supply, surface and push setup
+        <textarea id="twin-setup" rows="2" maxlength="500"></textarea>
+      </label>
+      <label>Calibration sources, repeatability and basis for limits
+        <textarea id="twin-basis" rows="2" maxlength="500"></textarea>
+      </label>
+      <div id="twin-limits"></div>
+      <button class="btn" id="twin-lock">Freeze protocol for this circuit</button>
+    </fieldset>
+    <p id="twin-locked"></p>
+    <p>Registration preserves the circuit, program, predictions and limits locally. Use a new circuit copy for another protocol. Measurements entered here stay separate from calibration.</p>
+  </details>
+  <details id="twin-evidence">
+    <summary>2 · Compare independent trials</summary>
+    <p>Use at least two fresh physical runs of each gait. Fill the template with synchronized readings from 1,450 through 6,360 ms in 10 ms steps from program start. All columns are required. Use degrees, °/s, newtons, cumulative slip in mm and servo supply current in mA.</p>
+    <div class="lab-row">
+      <button class="btn" id="twin-template">Blank CSV</button>
+      <button class="btn" id="twin-trace" disabled>Simulated traces</button>
+    </div>
+    <details><summary>Signal definitions</summary>
+      <p>Measure six signed shaft angles relative to mechanical zero and track torso roll independently of the IMU. Use the last sampled MPU roll and roll rate. Report left and right normal forces and cumulative load-weighted tangential slip since startup.</p>
+      <p>Response is the first 0.5° change of the left roll shaft from its 1,550 ms position through 2,300 ms. Contact requires more than 0.05 N. Without a transition the test only checks sustained contact. A shorter event can fall between samples.</p>
+    </details>
+    <fieldset id="twin-import" disabled>
+      <legend>Held-out measurement</legend>
+      <div class="me-grid">
+        <label>Gait<select id="twin-gait"><option value="">Choose…</option><option value="A">A · 25%</option><option value="B">B · 50%</option></select></label>
+        <label>Unique run ID<input id="twin-name" maxlength="64"></label>
+        <label>Measurement date<input id="twin-date" type="date"></label>
+        <label>Instrument and conditions<input id="twin-notes" maxlength="240"></label>
+      </div>
+      <label>Physical recording<input id="twin-file" type="file" accept=".csv,.tsv,text/csv"></label>
+      <label class="twin-check"><input id="twin-real" type="checkbox"> I measured this independent run after registration under the frozen conditions and did not use it for tuning.</label>
+      <button class="btn" id="twin-trial">Record and compare</button>
+    </fieldset>
+    <div id="twin-log"></div>
+  </details>
+  <p>Exploratory simulation. These checks cover only the recorded conditions. They cannot establish safe hardware limits, free walking or manufacturing variation.</p>
+</div>

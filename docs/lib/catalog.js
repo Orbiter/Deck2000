@@ -671,24 +671,7 @@ const DeckCatalog = (() => {
 
   // Script tags work offline where fetch() of a neighboring file is blocked.
   // Concurrent requests for different meshes in one bundle share a single load.
-  const bundles = new Map();
-  function loadBundle(src) {
-    if (!bundles.has(src)) {
-      const promise = new Promise((resolve,reject) => {
-        const script = document.createElement('script');
-        script.onload = script.onerror = () => {
-          script.remove();
-          if (script.meshes) resolve(script.meshes);
-          else reject(new Error('Could not load '+src));
-        };
-        script.src = root ? new URL(src,root) : src;
-        document.head.append(script);
-      });
-      bundles.set(src,promise);
-      promise.catch(() => bundles.delete(src));
-    }
-    return bundles.get(src);
-  }
+  const loadBundle=src=>DeckResources.script(src,true);
 
   async function unpack(encoded) {
     if (!encoded) throw new Error('Missing mesh data');

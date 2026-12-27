@@ -1,24 +1,8 @@
 'use strict';
 
-// Values are simulation inputs in mA, never component limits. The sources
-// and simplifying assumptions for the defaults are listed in CIRCUITS.md.
-// [supply terminal, current at rest, current at full activity, activity].
+// Static load profiles live with their catalog capabilities.
 const DeckPowerSettings=(()=>{
-  const profiles={
-    adc:['1',null],shunt:['1',null],ldo:['1',null],pd:['VIN',null],pca:['L5',null],
-    relay:['VCC',null,null,'energized'],fan:['+',null,null,'full speed'],stsBridge:['DC +',null],
-    pi:[null,null],nano:[null,19],pico:[null,12.427],esp32:[null,60],esp8266:[null,null],esp12e:[null,null],cyd:[null,null],
-    imu:['1',3.9],range:['1',.006,19,'ranging'],light:['1',.00001,.12,'converting'],sonar:['1',15],pir:['VCC',.05,.2,'triggered'],
-    angle:['1',6.5],pressure:['5',.0001,.65,'converting'],compass:['1',.003,.85,'200 Hz at OSR 512'],
-    sound:['VCC',null],rain:['4',null],vibration:['J2.3',null],
-    oled:['2',1,39,'all pixels'],lcd:['3',null],tft:['2',null],
-    matrix:['1',.15,155,'max intensity'],digits:['3',1,40,'all segments'],
-    pixels:['+5V',1,60,'white per pixel'],
-    radioTX:['2',0,20,'DATA high'],radioRX:['1',null],gnss:['1',29],
-    player:['1',null,null,'playing'],amp:['6',null,null,'playing'],
-    encoder:['4',null],drv:['10',1.7],tb:['1',null],tbLogic:['2',1.1],l9110:['3',null]
-  };
-  const servo={idleMa:4,freeMa:50,stallMa:550};
+  const servo=DeckCapabilities.current('motor_sg90').servo.current;
   const sourceFields={limitMa:['Current budget (mA)',1e6],capacityMah:['Usable capacity (mAh)',1e8],
     resistanceOhm:['Series resistance (Ω)',10000],cutoffV:['Stop below (V)',1000],stopMa:['Stop above (mA)',1e6]};
   function validate(cfg,parts) {
@@ -32,11 +16,11 @@ const DeckPowerSettings=(()=>{
       for (const row of rows) {
         if (typeof row?.id!=='string') throw Error('Missing power setting ID.');
         const part=parts.find(p=>p.id===row.id || kind==='loads' &&
-          p.definition==='electronics_tb6612fng' && p.id+'/logic'===row.id);
+          DeckCapabilities.current(p.definition)?.loads.some(l=>l.suffix && p.id+l.suffix===row.id));
         if (kind==='sources') {
           if (!validKeys(row,['id','feedback',...Object.keys(sourceFields)]) ||
               'feedback' in row && typeof row.feedback!=='boolean' ||
-              row.id!=='@lead' && !['power','usb'].includes(part?.definition))
+              row.id!=='@lead' && !DeckCapabilities.current(part?.definition)?.supply)
             throw Error('Unknown power source.');
           for (const [k,[label,max]] of Object.entries(sourceFields)) if (k in row &&
               (!bounded(row[k],max) || !row[k] && k!=='resistanceOhm'))
@@ -51,19 +35,18 @@ const DeckPowerSettings=(()=>{
         s.idleMa>s.freeMa || !s.freeMa || s.freeMa>=s.stallMa))
       throw Error('Use 0 ≤ idle ≤ moving < stalled ≤ 5000 mA, with a positive moving current.');
   }
-  return {profiles,sourceFields,servo,validate};
+  return {sourceFields,servo,validate};
 })();
 
 // Follow the already validated, state-specific power nets. Equal voltages
 // are not grounds for merging sources. A fuse passes one source identity.
-function DeckPowerPlan(doc,lib,state,plan,options) {
+function DeckPowerPlan(resolved,lib,plan,options) {
   if (plan.problem || !plan.routing) return plan;
   try {
     const cfg=options.power===undefined?{}:options.power,r=plan.routing,rails=r.rails||plan.rails;
+    const {document:doc,parts,net,fusedNets}=resolved;
     DeckPowerSettings.validate(cfg,doc.instances);
-    const parts=doc.instances.filter(p=>!p.disconnectedIn?.includes(state));
     const host=parts.find(p=>p.id===plan.controller);
-    const net=(p,k)=>plan.index.get(p.id+'/'+k);
     const sources=[],loads=[],owners={},usb=new Map();
     function supply(id,label,v,assumed=false) {
       if (!(Number.isFinite(v) && v>0)) throw Error('Power source voltage missing at '+id+'.');
@@ -73,25 +56,22 @@ function DeckPowerPlan(doc,lib,state,plan,options) {
     }
     if (r.drive!=null) owners[r.drive]=supply('@lead','Test lead',5);
     for (const p of parts) {
-      if (p.definition==='power') {
+      const kind=DeckCapabilities.device(lib.version,p.definition).kind;
+      if (kind==='dc') {
         const n=net(p,'+');
-        owners[n]=supply(p.id,p.label||p.id,rails[n],p.parameters?.voltageV==null);
+        const feed=supply(p.id,p.label||p.id,rails[n],p.parameters?.voltageV==null);
+        for (const branch of fusedNets(n)) owners[branch]=feed;
       }
-      if (p.definition==='usb') {
-        const cable=doc.links.find(l=>l.kind==='cable' && [l.a,l.b].some(a=>a[0]===p.id));
-        const board=cable && [cable.a,cable.b].find(a=>a[0]!==p.id)?.[0];
+      if (kind==='usb') {
+        const board=resolved.peer(p,'usb')?.[0];
+        if (!board) throw Error('Connect the USB supply '+p.id+'.');
         usb.set(board,supply(p.id,board===host?.id?'Controller USB':r.instruments?.some(d=>d.id===board)?'PD source':'Display USB',5));
       }
     }
     const labels=sources.map(s=>s.label);
     for (const s of sources) if (labels.indexOf(s.label)!==labels.lastIndexOf(s.label)) s.label+=' · '+s.id;
-    const fuses=parts.filter(p=>p.definition==='fuse').map(p=>[net(p,1),net(p,2)]);
-    for (let pass=0;pass<fuses.length;pass++) for (const [a,b] of fuses) {
-      if (a in owners) owners[b]=owners[a];
-      else if (b in owners) owners[a]=owners[b];
-    }
     if (r.supply && !r.supply.closed) {
-      const sw=parts.find(p=>p.definition==='electronics_kcd1');
+      const sw=parts.find(p=>DeckCapabilities.device(lib.version,p.definition).kind==='switch');
       const feed=owners[net(sw,'tab0')];
       owners[r.supply.output]=feed;
       sources[feed].switchOpen=true;
@@ -99,8 +79,7 @@ function DeckPowerPlan(doc,lib,state,plan,options) {
     if (r.pip) {
       // The four 5 V branches, independent face and Pico VSYS share a
       // lossless regulator. Only the servo bank has its own source.
-      owners[r.pip.output]=owners[r.pip.input];
-      for (const [a,b] of fuses) if (a===r.pip.output) owners[b]=owners[a];
+      for (const n of fusedNets(r.pip.output)) owners[n]=owners[r.pip.input];
     }
     const main=r.controllerSupply!=null?owners[r.controllerSupply]:r.pip?owners[r.pip.input]:host?(usb.get(host.id)??owners[net(host,'J1.21')]):0;
     if (r.pca) owners[r.pca.bus]=owners[r.pca.supply];
@@ -112,8 +91,7 @@ function DeckPowerPlan(doc,lib,state,plan,options) {
       loads.push({id,label,feed,v,kind,...values});
     }
     const unpowered=n=>!!r.supply && !r.supply.closed && r.supply.output===n;
-    function reference(p,id,label,kind) {
-      const [pin,baseMa,fullMa,activity]=DeckPowerSettings.profiles[kind];
+    function reference(p,id,label,{kind,pin,baseMa,fullMa,activity}) {
       const n=pin?net(p,pin):null,feed=pin?owners[n]:usb.get(p.id)??main;
       const v=r.pip && !pin?5:rails[n]??sources[feed]?.v;
       const idle=kind==='tbLogic' && v===5?1.5:baseMa;
@@ -125,21 +103,22 @@ function DeckPowerPlan(doc,lib,state,plan,options) {
       return feed;
     }
     for (const p of parts) {
-      const device=DeckBehaviors.device(lib.version,p.definition);
+      const device=DeckCapabilities.device(lib.version,p.definition);
       // The Hall sensors take logic power independently of the winding.
-      const kind=p.definition==='motor_n20_encoder'?'encoder':device.kind;
+      const [primary,logic]=device.loads;
+      const kind=primary?.kind??device.kind;
       const label=kind==='encoder'?'Hall encoder':kind==='cyd'?
         (r.pip?'Independent face · USB':'ESP32 display · I²C text firmware'):p.label||device.label;
-      if (DeckPowerSettings.profiles[kind]) {
-        const feed=reference(p,p.id,kind==='tb'?label+' · VM':label,kind);
-        if (kind==='tb') reference(p,p.id+'/logic',label+' · VCC','tbLogic');
+      if (primary) {
+        const feed=reference(p,p.id,logic?label+' · VM':label,primary);
+        if (logic) reference(p,p.id+logic.suffix,label+' · VCC',logic);
         if (kind==='matrix') owners[net(p,8)]=feed;
         if (kind==='sonar') owners[net(p,3)]=feed;
-      } else if (kind==='servo' || kind==='rds') {
+      } else if (device.joint==='servo') {
         const custom=r.drives?.find(d=>d.id===p.id && d.stallMa);
-        const {idleMa,freeMa,stallMa}=custom||(kind==='rds'?{idleMa:null}:cfg.servo||DeckPowerSettings.servo);
+        const {idleMa,freeMa,stallMa}=custom||(device.servo.current?cfg.servo||device.servo.current:{idleMa:null});
         const omitted=r.leg && !r.fixture.motors.includes(p.id);
-        add(p.id,p.id,owners[net(p,'+')],kind==='rds'?5:4.8,kind,{baseMa:omitted?null:idleMa,freeMa,stallMa,
+        add(p.id,p.id,owners[net(p,'+')],device.servo.v,kind,{baseMa:omitted?null:idleMa,freeMa,stallMa,
           origin:omitted?'Outside leg model':custom?'Servo settings':kind==='rds'?'Unknown':cfg.servo?'User estimate':'Trial SG90'});
       } else if (kind==='buffer' || kind==='lvc') {
         for (const channel of lib.definitions[p.definition].channels)
@@ -152,8 +131,8 @@ function DeckPowerPlan(doc,lib,state,plan,options) {
       add('@motor/'+ch.key,ch.key,feed,ch.v,'motor',{baseMa:0,off:unpowered(ch.supplyNet),origin:'Motor model'});
     }
     // Account for branch current only at driven boundaries, once per feed.
-    if (r.resistors?.length || r.leds?.length || r.pulls && Object.keys(r.pulls).length || r.button || plan.mode==='esp32' || plan.mode==='pi' || r.softwarePWM) {
-      sources.forEach(({v},i)=>add('@dc'+i,'LEDs & resistors',i,v,'network',{baseMa:0,origin:'DC solver'}));
+    if (r.electrical || r.resistors?.length || r.leds?.length || r.pulls && Object.keys(r.pulls).length || r.button || plan.mode==='esp32' || plan.mode==='pi' || r.softwarePWM) {
+      sources.forEach(({v},i)=>add('@dc'+i,r.electrical?'Transient network':'LEDs & resistors',i,v,'network',{baseMa:0,origin:r.electrical?'Transient solver':'DC solver'}));
     }
     for (const row of cfg.loads||[]) if (parts.some(p=>p.id===row.id.split('/')[0]) &&
         !loads.some(l=>l.editable && l.id===row.id)) throw Error('No current reference for '+row.id+'.');
@@ -219,10 +198,10 @@ function DeckPower(spec) {
   function dc(t,fixed,values,branches,leds) {
     if (!circuits.length) return;
     const draws=new Map(),ma=inputs.map(()=>0),slopes=inputs.map(()=>0);
-    for (const {a,b,ohm} of branches.concat(leds)) {
+    for (const {a,b,ohm,ma:current} of branches.concat(leds)) {
       const dv=values[a]-values[b];
       if (!Number.isFinite(dv)) continue;
-      const i=ohm?1000*dv/ohm:100*Math.max(0,dv-2);
+      const i=current??(ohm?1000*dv/ohm:100*Math.max(0,dv-2));
       if (fixed[a]>0) draws.set(a,(draws.get(a)||0)+i);
       if (fixed[b]>0) draws.set(b,(draws.get(b)||0)-i);
       // Bound the incremental conductance seen at each driven boundary.

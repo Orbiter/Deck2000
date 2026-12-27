@@ -3,7 +3,7 @@
 // Exercise the shipping offline worker, including editor clones and the
 // Code Studio compiler. Expected contacts are independent of the planner.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,load,S,D,T,R,P,B,src,template,plan,worker}=require('./check_components.cjs');
+const {context,load,S,D,T,R,E,P,B,src,template,plan,worker}=require('./check_components.cjs');
 vm.runInContext('var DeckBoardView={};var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
 load('lib/circuit-designer');
 const designer=vm.runInContext('DeckCircuitDesigner',context);
@@ -179,7 +179,7 @@ async function rovers() {
     await w.send('trigger',{world:{distance:280}});
     assert.ok((await until(w,860)).drivetrain.motors.every(m=>m.status==='Brake'));
     const record=await w.send('stop');
-    const snapshot=R.inputs(doc,'drive-on',run,false);
+    const snapshot=E.capture(run);
     R.validate({version:1,kind:'simulation',saved:1,snapshot,run:record},doc.id);
     const replay=await until(await worker(run,null,record),record.now);
     for (const key of ['serial','mechanism','drivetrain','environment','oled','actions'])

@@ -355,7 +355,7 @@ async function mountStudio(workspace) {
 
 	async function ensureEditor() {
 		if (editor) return;
-		await loadWorkspaceScripts("vendor/ace-1.45.2/ace.js", "vendor/ace-1.45.2/ext-modelist.js");
+		await loadVfsAce();
 		if (editor) return;
 		editor = createVfsAceEditor(host);
 		emptySession = editor.session;

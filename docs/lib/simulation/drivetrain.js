@@ -23,7 +23,7 @@ function DeckDrivetrain(spec,clock,network,meter) {
   const state={grip:cfg.grip,lift:false,lock:null},rx=[];
   if (spec.dc.steering) state.steer='F';
   const body={x:0,y:0,yaw:0,speed:0,rate:0,distance:0,accel:0};
-  let contact;
+  let contact,collisions;
   // Resolve the ground plane at the tire patches. The longitudinal
   // component of gravity resists climbing and assists the descent.
   function groundPose(b) {
@@ -96,6 +96,7 @@ function DeckDrivetrain(spec,clock,network,meter) {
   // A divided IMU sample may be up to 256 ms older than the read. Keep
   // a ring on the fixed 100 µs grid, independent of PWM transition times.
   const history=rover && spec.imus.length?new Array(2600):null;
+  const rigid=history && DeckRigid();
   function inertial(sample,us,mount) {
     const index=Math.floor(us/100);
     const slot=history[index%history.length];
@@ -105,8 +106,7 @@ function DeckDrivetrain(spec,clock,network,meter) {
     const dt=(prev?10:now.tick)*.0001;
     const a=(now.speed-(prev?.speed||0))/dt,alpha=(now.rate-(prev?.rate||0))/dt;
     const x=(mount?.origin[0]||0)/1000,y=mount?(mount.origin[1]-cfg.offset)/1000:0;
-    const ax=now.speed*now.rate-alpha*y-x*now.rate**2;
-    const ay=-a+alpha*x-y*now.rate**2;
+    const [ax,ay]=rigid.acceleration([now.speed*now.rate,-a,0],[0,0,now.rate],[0,0,alpha],[x,y,0]);
     const basis=mount?.basis||[[1,0,0],[0,1,0],[0,0,1]];
     if (terrain) {
       // The sensor already includes vertical gravity in chassis axes.
@@ -167,12 +167,24 @@ function DeckDrivetrain(spec,clock,network,meter) {
       if (c.u) c.powered+=dt;
       if (brake) c.braking+=dt;
     }
-    if (!rover) return;
+    if (!rover) {
+      if (collisions && hopper) hopper.collide(collisions,dt,t);
+      return;
+    }
     // Planar differential drive with longitudinal tire slip. No lateral
     // translation in the body frame. Positive yaw turns towards +X.
     body.accel=force/mass;
     body.speed+=dt*body.accel;
     body.rate=(body.rate+dt*moment/inertia)/(1+dt*(wheels>2?4:.5));
+    if (collisions) {
+      const s=Math.sin(body.yaw),c=Math.cos(body.yaw);
+      const axis=([x,y],dir)=>{
+        const u=s*dir[0]-c*dir[1],a=((x-body.x)*dir[1]-(y-body.y)*dir[0])*.001;
+        return {inv:u*u/mass+a*a/inertia,speed:()=>u*body.speed+a*body.rate,
+          push(j){body.speed+=u*j/mass;body.rate+=a*j/inertia;}};
+      };
+      collisions.step(dt,t,DeckMobileSolids(spec,body,axis));
+    }
     const yaw=body.yaw+body.rate*dt/2,travel=body.speed*dt*1000;
     const next={x:body.x+Math.sin(yaw)*travel,y:body.y-Math.cos(yaw)*travel,yaw:body.yaw+body.rate*dt};
     if (terrain) groundPose(next);
@@ -247,6 +259,7 @@ function DeckDrivetrain(spec,clock,network,meter) {
         count:c.ch.encoder.length?c.count:null,stallMs:c.stalled}))};
   }
   function scene(world) {
+    collisions=world?.collisions;
     if (spec.mobile?.kind==='rover' && spec.mobile.enabled && world) contact=DeckRoverContact(spec,world);
   }
   return {change,edge,pwm,hopper,body,scene,mobile:()=>hopper?.snapshot()||contact?.snapshot(body),snapshot,inertial,rx,shaft:id=>units.find(u=>u.m.key===id),cancel:pin=>commands.delete(pin)};

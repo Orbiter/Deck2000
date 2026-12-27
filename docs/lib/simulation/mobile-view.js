@@ -23,44 +23,48 @@ function DeckMobilePanel(el,add,change) {
     controls=[];
     outputs=[];
     const stats=add(box,'div','mobile-stats');
-    function metric(key,label,unit,digits=1,factor=1) {
+    function metric(key,label,id=key,digits=1,suffix) {
       const row=add(stats,'div');
       add(row,'span','',label);
       const value=add(row,'strong');
       value.id='sim-mobile-'+key;
-      outputs.push(m=>{value.textContent=m?(m[key]*factor).toFixed(digits)+unit:'—';});
+      const unit=plan.channels.outputs.get(id).unit;
+      outputs.push(frame=>{
+        const n=plan.channels.read(id,frame);
+        value.textContent=n==null?'—':n.toFixed(digits)+(suffix??(unit==='°'?unit:' '+unit));
+      });
     }
     if (enabled) {
       if (kind==='pip') {
-        metric('hops','Hops','',0);
-        metric('flight','Height',' mm');
-        metric('peak','Peak',' mm');
-        metric('distance','Forward',' mm');
-        metric('lean','Lean','°',1,180/Math.PI);
-        metric('phase','Cam','°',0);
-        metric('lift','Lift',' mm');
-        metric('work','Stored',' mJ');
-        metric('load','Cam load',' mN·m');
+        metric('hops','Hops','pip/hops',0,'');
+        metric('flight','Height','pip/flight');
+        metric('peak','Peak','pip/peak');
+        metric('distance','Forward','forward');
+        metric('lean','Lean','pip/lean');
+        metric('phase','Cam','pip/phase',0);
+        metric('lift','Lift','pip/lift');
+        metric('work','Stored','pip/work');
+        metric('load','Cam load','pip/load');
       } else if (kind==='stride') {
-        metric('distance','Forward',' mm');
-        metric('x','Right',' mm');
-        metric('contacts','Feet down',' / 4',0);
-        for (const key of ['pitch','roll','yaw']) metric(key,key[0].toUpperCase()+key.slice(1),'°',1,180/Math.PI);
+        metric('distance','Forward','forward');
+        metric('x','Right','right');
+        metric('contacts','Feet down','contacts',0,' / 4');
+        for (const key of ['pitch','roll','yaw']) metric(key,key[0].toUpperCase()+key.slice(1));
         const toes=add(box,'div','mobile-feet');
         ['Front left','Front right','Rear left','Rear right'].forEach((label,i)=>{
           const row=add(toes,'div');
           add(row,'span','',label);
-          const value=add(row,'strong');
-          outputs.push(m=>{
-            const f=m?.feet[i];
-            row.classList.toggle('loaded',!!f?.force);
-            value.textContent=f?f.force.toFixed(2)+' N · '+f.slip.toFixed(1)+' mm':'—';
+          const value=add(row,'strong'),id=cfg.legs[i].name;
+          outputs.push(frame=>{
+            const force=plan.channels.read(id+'/force',frame),slip=plan.channels.read(id+'/slip',frame);
+            row.classList.toggle('loaded',!!force);
+            value.textContent=force==null || slip==null?'—':force.toFixed(2)+' N · '+slip.toFixed(1)+' mm';
           });
         });
       } else {
-        metric('x','Right',' mm');
-        metric('y','Forward',' mm',1,-1);
-        metric('blocked','Blocked',' s',2);
+        metric('x','Right','right');
+        metric('y','Forward','forward');
+        metric('blocked','Blocked','blocked',2);
       }
     }
     warning=add(box,'p','mobile-warning');
@@ -104,7 +108,7 @@ function DeckMobilePanel(el,add,change) {
     for (const control of controls) control.disabled=!!active || !change;
     const m=sample?.mobile;
     status.textContent=cfg.enabled?m?.status||'Ready':cfg.kind==='rover'?'Sensors only':'On stand';
-    for (const show of outputs) show(m);
+    for (const show of outputs) show(sample);
     warning.textContent=m?.kind==='pip' && m.lift>.05 && (m.status==='At rest' || !active)?
       'Stopped with '+m.lift.toFixed(2)+' mm of spring compression above preload.':
       m?.failed?'Support lost. Reset to test another gait.':'';
