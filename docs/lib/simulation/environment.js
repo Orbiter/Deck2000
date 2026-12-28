@@ -33,6 +33,21 @@ function DeckWorldValid(values) {
     Object.keys(values).length>0 && Object.entries(values).every(([key,v])=>
       Object.hasOwn(fields,key) && Number.isInteger(v) && v>=fields[key][2] && v<=fields[key][3]);
 }
+function DeckFlatFloor() {
+  return {version:1,gravity:981,grip:100,objects:[]};
+}
+
+// Keep the start clear for IMU calibration. Oblique ridges load the two
+// soles at different times. Widen the lane farther out to allow for drift.
+// These are ordinary editable world objects, also used in saved runs.
+function DeckWalkingTrack() {
+  const objects=Array.from({length:4},(_,i)=>({
+    id:i+1,kind:'ramp',x:0,y:-(154+i*212),yaw:(i%2?1:-1)*(i<2?12:9),
+    height:1,width:i<2?260:770,depth:98,grip:100
+  }));
+  return {...DeckFlatFloor(),objects};
+}
+
 function DeckWorldPlan(plan,options) {
   const r=plan.routing;
   if (!r || plan.problem) return plan;
@@ -43,7 +58,9 @@ function DeckWorldPlan(plan,options) {
   if (!r.sensors?.length && !spatial) return plan;
   r.sensors??=[];
   r.spatial=!!spatial;
-  if (options.terrain && spatial) r.terrain=plan.options.terrain=options.terrain;
+  const walking=r.duo && r.leg?.side==='robot' && !r.leg.playback;
+  const terrain=options.terrain??(walking?DeckWalkingTrack():null);
+  if (terrain && spatial) r.terrain=plan.options.terrain=terrain;
   const fields=DeckWorldFields(),config=options.environment;
   if (!r.sensors.some(d=>d.kind==='angle')) delete fields.agc;
   const values=Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f[4]]));
@@ -205,6 +222,7 @@ function DeckTerrain(data) {
     return {...o,c,s,w,d,h,grade,label,planes};
   });
   const solids=objects.filter(o=>o.height);
+  const ceiling=Math.max(0,...solids.map(o=>o.h));
   function ray(origin,dir,max) {
     let hit=null;
     for (const o of solids) {
@@ -238,6 +256,7 @@ function DeckTerrain(data) {
   // Point contact at the nearest exterior face. At steps this gives
   // a lateral reaction rather than teleporting the foot onto the top.
   function contact(x,y,z) {
+    if (z>=ceiling) return null;
     const ground=surface(x,y);
     if (z>=ground.height) return null;
     let normal=ground.normal,depth=(ground.height-z)*normal[2];
@@ -248,7 +267,7 @@ function DeckTerrain(data) {
         if (d<depth) {normal=n;depth=d;}
       }
     }
-    return {normal,depth,grip:ground.grip,label:ground.label};
+    return {normal,depth,height:ground.height,grip:ground.grip,label:ground.label};
   }
   // Oriented rectangular footprint against vertical-sided blocks.
   // Signed penetration on the two local axes of each rectangle.

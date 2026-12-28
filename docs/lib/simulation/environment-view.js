@@ -10,6 +10,11 @@ function DeckWorldPanel(el,add,shape,change,send) {
   const terrain=DeckTerrainEditor(el,add,shape,change,(value,patch)=>{
     change({...config,terrain:value,environment:{...draft,...patch}});
   });
+  const track=el('track');
+  track.onchange=()=>{
+    if (!change || track.disabled || !['ridges','flat'].includes(track.value)) return;
+    change({...config,terrain:track.value==='ridges'?DeckWalkingTrack():DeckFlatFloor()});
+  };
   const sliders=new Map(),rows=new Map(),links=new Map();
   const set=(node,label)=>{if (node.textContent!==label) node.textContent=label;};
   function save(reset=false) {
@@ -66,8 +71,15 @@ function DeckWorldPanel(el,add,shape,change,send) {
     el('map').hidden=!spec.spatial;
     if (spec.spatial) {
       terrain.configure(spec,plan.mode);
+      if (spec.duo && spec.leg?.side==='robot') {
+        track.value=!spec.terrain || DeckExperiment.same(spec.terrain,DeckFlatFloor())?'flat':
+          DeckExperiment.same(spec.terrain,DeckWalkingTrack())?'ridges':'custom';
+        set(el('track-hint'),track.value==='custom'?'Edit the existing terrain under Physical world.':
+          spec.leg.playback?'Recorded commands do not react to the IMU.':
+          'Use Continuous to walk. Compare contact heights and roll correction below the robot. Edit individual ramps under Physical world.');
+      }
       const note=spec.dc?.rover?'Set solid contact under Robot settings. Ramps and grip zones affect the wheels.':
-        plan.mode==='duo'?'Use complete robot mode for foot and body contact. Gravity is set under mechanical settings.':
+        DeckCapabilities.isDuo(plan.mode)?'Use complete robot mode for foot and body contact. Gravity is set under mechanical settings.':
         spec.mobile?.kind==='stride'?'Enable walking for toe contact.':spec.pip?'Hops use the surface under the foot.':
         spec.mechanism?.spatial?'Add contact spheres where parts should touch the scene. The rest of the model passes through.':
         'Balls and obstacles can cross the sensor beam.';
@@ -86,7 +98,7 @@ function DeckWorldPanel(el,add,shape,change,send) {
         dot=shape(g,'circle',{r:4.5,fill:'#fff',stroke:'#182437'});
       }
       rows.set(id,{reading,note,line,dot});
-      if (!spec.pip && spec.mode!=='duo' && ['angle','range','sonar','compass','pir'].includes(kind) && (spec.servos.length || spec.dc)) {
+      if (!spec.pip && !spec.duo && ['angle','range','sonar','compass','pir'].includes(kind) && (spec.servos.length || spec.dc)) {
         const label=add(row,'label','','Follow shaft');
         const select=add(label,'select');
         const mounted=spec.mechanism?.bindings.find(b=>b.device===id)?.body;
@@ -112,14 +124,14 @@ function DeckWorldPanel(el,add,shape,change,send) {
       more.open=!!expanded;
       add(more,'summary','',spatial?'Target, wall & measurement':'Bench orientation');
       if (spatial) for (const name of ['width','height','sweep','wall']) slider(more,name);
-      if (!spec.pip && spec.mode!=='duo') for (const name of ['yaw','pitch']) slider(more,name);
+      if (!spec.pip && !spec.duo) for (const name of ['yaw','pitch']) slider(more,name);
       if (has('range','sonar')) slider(more,'scatter');
       if (spatial) add(more,'p','','Zero width removes the target. Set wall distance to zero to remove the wall. Sweep repeats every 4 s. '+
         (spec.mobile?.kind==='rover' && spec.mobile.enabled?'The chassis stops at the wall or target.':'Balls and contact spheres hit the wall and target.'));
     }
     const notes=[];
     if (spec.guard) notes.push('Obstacle stop centers DUO below 300 mm or on no return.');
-    else if (spec.mode==='duo') notes.push('The original DUO gait leaves the distance sensor idle. Try DUO · Obstacle stop to use it.');
+    else if (spec.duo) notes.push('The original DUO gait leaves the distance sensor idle. Try DUO · Obstacle stop to use it.');
     if (spec.obstacleServo!=null) notes.push('The generated program moves the servo below 300 mm.');
     if (has('sound','vibration','rain')) notes.push('Digital threshold at 50% of simulated input.');
     if (has('range')) notes.push('Virtual register subset only. Use hardware-specific initialization on a real sensor.');
@@ -127,7 +139,7 @@ function DeckWorldPanel(el,add,shape,change,send) {
     notes.push(change?'Edit the starting scene while idle. Changes during a run are recorded.':'Run to change inputs. Edit the starting scene in My Circuits.');
     set(el('world-help'),notes.join(' '));
     el('world-actions').hidden=!change;
-    mount=plan.mode==='duo'?()=>({origin:spec.rangeMount,dir:spec.rangeDir||[0,-1,0]}):
+    mount=DeckCapabilities.isDuo(plan.mode)?()=>({origin:spec.rangeMount,dir:spec.rangeDir||[0,-1,0]}):
       spec.mechanism?DeckServoSystem(spec,spec.servos).mount:null;
     preview=DeckEnvironment(spec,mount);
     for (const {input} of sliders.values()) if (input.id===focused) input.focus({preventScroll:true});
@@ -136,6 +148,7 @@ function DeckWorldPanel(el,add,shape,change,send) {
     if (box.hidden) return;
     active=running;
     locked=review || !!replay || !active && (!change || !!sample);
+    track.disabled=!change || running || review || !!replay || track.value==='custom';
     terrain.lock(locked || active);
     for (const {input} of sliders.values()) input.disabled=locked;
     for (const select of links.values()) select.disabled=review || running || !change;
@@ -263,7 +276,7 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
   const error=message=>{el('terrain-error').textContent=message;};
   const names={block:'Block',ramp:'Ramp',patch:'Grip zone',ball:'Ball',contact:'Contact sphere'};
   const colors={block:'#ef8966',ramp:'#60cbbc',patch:'#8398ec',ball:'#fb794d',contact:'#55cffa'};
-  const defaults=()=>({version:1,gravity:981,grip:100,objects:[]});
+  const defaults=DeckFlatFloor;
   let data=defaults(),selected=0,mode,current,locked=true,version=0;
   const item=()=>data.objects.find(o=>o.id===selected);
   const number=(parent,id,label,lo,hi,step=1)=>{
@@ -280,7 +293,7 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
   const layout=add(add(fields,'label','','Start with a scene'),'select');
   layout.id='sim-terrain-layout';
   for (const [k,v] of [['','Choose a layout…'],['clear','Clear floor'],['course','Obstacle course'],
-    ['hill','Ramp crossing'],['split','Split grip'],['steps','Small steps'],
+    ['ridges','DUO · Low ridges (1 mm)'],['hill','Ramp crossing'],['split','Split grip'],['steps','Small steps'],
     ['impact','Two-ball impact'],['cross','Rolling obstacle'],['push','Rover push'],['drop','Drop onto a part']]) layout.add(new Option(v,k));
   const floorSettings=pair(fields);
   const gravity=number(floorSettings,'gravity','Gravity (m/s²)',1,20,.01);
@@ -404,6 +417,12 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
   layout.onchange=()=>{
     if (!layout.value) return;
     data=defaults();
+    if (layout.value==='ridges') {
+      data=DeckWalkingTrack();
+      layout.value='';selected=0;
+      save();
+      return;
+    }
     if (layout.value==='impact') {
       ball(-150,-270,35,35,{vx:550,grip:0,bounce:90});
       ball(100,-270,35,35,{grip:0,bounce:90});
@@ -496,6 +515,7 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
     const canAttach=!!current.mechanism?.spatial;
     createButtons.contact.hidden=!canAttach;
     for (const option of layout.children) {
+      if (option.value==='ridges') option.hidden=!spec.duo;
       if (option.value==='push') option.hidden=!spec.dc?.rover;
       if (option.value==='drop') option.hidden=!canAttach;
     }
@@ -503,7 +523,7 @@ function DeckTerrainEditor(el,add,shape,change,commit) {
     if (canAttach) for (const b of current.mechanism.bodies) part.add(new Option(b.id,b.id));
     list.hidden=true;
     fields.hidden=!change;
-    gravity.parentElement.hidden=mode==='duo';
+    gravity.parentElement.hidden=DeckCapabilities.isDuo(mode);
     gravity.value=data.gravity/100;
     friction.value=data.grip;
     pick.replaceChildren();
@@ -652,6 +672,12 @@ function DeckTerrainMesh(data,assembly) {
     const material=new T.MeshStandardMaterial({color:ramp?0x60cbbc:patch?0x8398ec:0xef8966,
       side:T.DoubleSide,transparent:true,opacity:patch?.52:.76});
     mesh.traverse(m=>{if (m.isMesh) m.material=material;});
+    if (ramp) {
+      // Mark the crest without exaggerating a shallow slope in the model.
+      const ridge=new T.LineSegments(undefined,new T.LineBasicMaterial({color:0xbffff5}));
+      ridge.geometry.setFromPoints([new T.Vector3(-w,0,h),new T.Vector3(w,0,h)]);
+      mesh.add(ridge);
+    }
     mesh.position.set(o.x,o.y,0);
     mesh.quaternion.setFromAxisAngle(new T.Vector3(0,0,1),o.yaw*Math.PI/180);
     group.add(mesh);

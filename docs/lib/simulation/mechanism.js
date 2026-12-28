@@ -4,44 +4,158 @@
 // original assembly cannot silently change a recording. All units are mm,
 // degrees and grams. A fastener joint alone never implies a movable axis.
 const DeckMechanism=(()=>{
-  function capture(model,source,parts,pages) {
-    // Resolve the same installed hardware and cover as the model viewer.
-    // The source ID selects the variant namespace for personal copies.
-    const file=DeckCatalog.personalModel({...model,id:source},null).files.json;
-    const owners=new Map();
-    for (const j of model.mechanics?.joints||[]) {
-      owners.set(j.id+'/screw',j.through.instance);
-      owners.set(j.id+'/insert',j.seat.instance);
+  // Model pivots belong to the drive. The solver and the two inspectors
+  // use the neutral assembly axes and absolute mm, including in old files.
+  function localPivot(body,point) {
+    return DeckBodyAxes(body.rotation).map(col=>col.reduce((s,n,i)=>s+n*(point[i]-body.position[i]),0));
+  }
+  function worldPivot(body,local) {
+    const axes=DeckBodyAxes(body.rotation);
+    return body.position.map((v,i)=>axes.reduce((s,col,k)=>s+col[i]*local[k],v));
+  }
+  function fields(record,keys) {
+    return record && typeof record==='object' && !Array.isArray(record) &&
+      Object.keys(record).every(key=>keys.includes(key));
+  }
+  // Also called by the catalog builder. Never accept device assignments,
+  // generated screws or experimental loads as part of the model document.
+  function validateModel({id,instances,mechanism:m}) {
+    if (!fields(m,['version','joints','masses']) || m.version!==1 || !Array.isArray(m.joints) ||
+        !Array.isArray(m.masses)) throw Error('Invalid model mechanism.');
+    const ids=new Map(instances.map(b=>[b.id,b])),weighed=new Set();
+    for (const w of m.masses) {
+      if (!fields(w,['body','grams','status']) || !ids.has(w.body) || weighed.has(w.body) || !DeckPhysical.validMass(w))
+        throw Error('Each mass needs a unique component, positive grams and measured or estimated status.');
+      weighed.add(w.body);
     }
+    const joints=m.joints.map(j=>{
+      const keys=['child','parent','kind'];
+      if (j?.kind!=='fixed') keys.push('axis','driver','pivotLocal','travel','limits');
+      if (!fields(j,keys) || typeof j.parent!=='string') throw Error('Invalid model joint.');
+      if (j.kind==='fixed') return {...j};
+      const {pivotLocal,...joint}=j;
+      if (!ids.has(j.driver) || !Array.isArray(pivotLocal) || pivotLocal.length!==3 ||
+          !pivotLocal.every(n=>Number.isFinite(n) && Math.abs(n)<1e6))
+        throw Error('Check the drive and its local pivot.');
+      return {...joint,pivot:worldPivot(ids.get(j.driver),pivotLocal)};
+    });
+    compile({version:1,source:id,bodies:instances,joints,bindings:[]},[]);
+    const links=new Map(joints.map(j=>[j.child,j]));
+    for (const j of joints) {
+      for (let body=j.driver;body;body=links.get(body)?.parent)
+        if (body===j.child) throw Error('The drive cannot be part of the link it moves.');
+    }
+    return structuredClone(joints);
+  }
+  function modelJoint(j,bodies,original) {
+    const {child,parent,kind,driver,axis,pivot,travel,limits}=j;
+    const link={child,parent,kind};
+    if (kind!=='fixed') {
+      const motor=bodies.get(driver);
+      if (!motor || !Array.isArray(pivot) || pivot.length!==3 || !pivot.every(Number.isFinite))
+        throw Error('Check the drive and pivot.');
+      // Do not round-trip an unchanged pivot through floating point rotations.
+      const unchanged=original?.driver===driver &&
+        worldPivot(motor,original.pivotLocal).every((v,i)=>pivot[i]===v);
+      Object.assign(link,{driver,axis,travel,pivotLocal:unchanged?[...original.pivotLocal]:localPivot(motor,pivot)});
+      if (limits!==undefined) link.limits=structuredClone(limits);
+    }
+    return link;
+  }
+  // An experiment may have different placements. Convert using its own
+  // drive frames, then let validation project onto the current model.
+  function definition(neutral,snapshot) {
+    const {model,sourceId}=neutral;
+    if (!Array.isArray(snapshot?.bodies) || !Array.isArray(snapshot.joints))
+      throw Error('This circuit has no usable mechanism.');
+    compile({version:snapshot.version,source:snapshot.source,bodies:snapshot.bodies,joints:snapshot.joints,bindings:[]},[]);
+    const bodies=new Map(snapshot.bodies.filter(b=>!b.owner).map(b=>[b.id,b]));
+    if (snapshot.model!==model.id || snapshot.source!==sourceId ||
+        bodies.size!==model.instances.length || model.instances.some(b=>!DeckCatalog.sameGeometry(b,bodies.get(b.id))))
+      throw Error('The source model, component IDs or geometry have changed.');
+    const joints=[];
+    for (const j of snapshot.joints) {
+      if (!bodies.has(j.child)) {
+        if (snapshot.bodies.some(b=>b.owner && b.id===j.child && j.kind==='fixed' && b.owner===j.parent)) continue;
+        throw Error('Unknown joint component '+j.child+'.');
+      }
+      joints.push(modelJoint(j,bodies));
+    }
+    const mechanism={version:1,joints,masses:structuredClone(model.mechanism?.masses||[])};
+    validateModel({...model,mechanism});
+    return mechanism;
+  }
+  // A first edit captures the compatible preset. Later edits update one
+  // link and leave all other local coordinates and masses untouched.
+  function editModel(neutral,draft,id,resetMass) {
+    const {model}=neutral;
+    const bodies=new Map(draft.bodies.filter(b=>!b.owner).map(b=>[b.id,b]));
+    const body=bodies.get(id),selected=draft.joints.find(j=>j.child===id);
+    if (!body || !selected) throw Error('Select one component to edit.');
+    const mechanism=model.mechanism?structuredClone(model.mechanism):definition(neutral,draft);
+    if (model.mechanism) {
+      const byId=new Map(mechanism.joints.map(j=>[j.child,j]));
+      byId.set(id,modelJoint(selected,bodies,byId.get(id)));
+      mechanism.joints=[...byId.values()];
+    }
+    if (resetMass || body.override) {
+      mechanism.masses=mechanism.masses.filter(w=>w.body!==id);
+      if (!resetMass && body.mass) mechanism.masses.push({body:id,...body.mass});
+    }
+    validateModel({...model,mechanism});
+    return mechanism;
+  }
+  function capture(model,source,parts,pages) {
+    return captureResolved(DeckCatalog.resolveModel(model,source),parts,pages);
+  }
+  // An open model session can supply the exact revision already on screen.
+  // The resulting simulation snapshot must remain independently editable.
+  function captureResolved(neutral,parts,pages,compatible) {
+    const {model,sourceId:source,layers,cover}=neutral;
     // Trigonometric placement can produce -0. JSON stores both signs as 0.
     // Use the persisted representation from the first planning pass.
     const coordinate=n=>n===0?0:n;
-    const bodies=file.layers.map(({instance})=>{
+    const bodies=layers.map(({instance})=>{
       const {id,part,helper,variant,position,rotation,color}=instance;
-      const mass=DeckPhysical.snapshot(instance,pages[part||helper]?.mass);
+      const info=neutral.describe(id,pages);
+      const mass=info.modelMass?{...info.mass}:DeckPhysical.snapshot(instance,info.mass);
       return {id,...(part?{part}:{helper}),...(variant?{variant}:{}),...(color?{color}:{}),
-        ...(owners.has(id)?{owner:owners.get(id)}:{}),
+        ...(info.modelMass?{modelMass:true}:{}),
+        ...(info.joint?{owner:info.owner}:{}),
         position:position.map(coordinate),rotation:rotation.map(coordinate),mass};
     });
     const assembly={version:1,name:model.name,model:model.id,source,bodies,bindings:[],joints:[]};
-    if (file.cover && (file.cover.rat || bodies.some(b=>file.cover.parts.includes(b.id)))) assembly.cover=file.cover;
+    if (cover) assembly.cover=structuredClone(cover);
     for (const b of bodies) if (b.owner) assembly.joints.push({child:b.id,parent:b.owner,kind:'fixed'});
-    // Personal copies keep the original rig where the same bodies still
-    // exist. The copy's ID and placements always remain its own.
-    if (source!==model.id && Object.hasOwn(modelCatalog,source)) {
-      const template=capture(modelCatalog[source],source,[],pages);
-      return refresh(template,assembly,parts);
-    }
-    DeckRobotConfigs.populate(assembly,model.instances);
-    assembly.bindings=associate(assembly,parts);
-    return assembly;
+    let result=assembly;
+    if (Object.hasOwn(model,'mechanism')) {
+      assembly.joints.push(...validateModel(model));
+    } else if (Object.hasOwn(modelCatalog,source) && model!==modelCatalog[source]) {
+      // A clone or draft can have the catalog ID but different geometry.
+      const target=new Map(bodies.map(b=>[b.id,b]));
+      const original=DeckCatalog.resolveModel(modelCatalog[source],source);
+      const template=captureResolved(original,[],pages,b=>DeckCatalog.sameGeometry(b,target.get(b.id)));
+      result=refresh(template,assembly,parts);
+    } else DeckRobotConfigs.populate(assembly,model.instances,compatible);
+    result.bindings=associate(result,parts);
+    // Compare against the last capture on an explicit update. Earlier
+    // experiments have no baseline, so keep all their compatible joints.
+    if (model!==modelCatalog[source])
+      result.modelJoints=structuredClone(result.joints.filter(j=>!j.child.includes('/')));
+    return result;
+  }
+  function sameJoint(a,b) {
+    // Field order changes when the circuit inspector writes a mass edit.
+    return a && ['child','parent','kind','axis','driver','travel'].every(k=>a[k]===b[k]) &&
+      ['pivot','limits'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
   }
   function refresh(previous,next,parts) {
+    next={...next,bodies:next.bodies.map(b=>({...b}))};
     const old=new Map(previous.bodies.map(b=>[b.id,b]));
     const retained=new Map();
     for (const b of next.bodies) {
       const was=old.get(b.id);
-      if (!was || b.part!==was.part || b.helper!==was.helper || b.variant!==was.variant) continue;
+      if (!DeckCatalog.sameGeometry(was,b)) continue;
       retained.set(b.id,b);
       if (was.override) {
         b.mass=was.mass && {...was.mass};
@@ -51,19 +165,20 @@ const DeckMechanism=(()=>{
     // New bodies inherit applicable presets. Explicit user joints win for
     // retained bodies. A removed parent or drive cannot be reused by name.
     const joints=new Map(next.joints.map(j=>[j.child,j]));
+    const baseline=new Map((previous.modelJoints||[]).map(j=>[j.child,j]));
     for (const j of previous.joints) {
+      if (sameJoint(baseline.get(j.child),j)) continue;
       const child=retained.get(j.child);
       if (!child || child.owner) continue;
       if (j.parent && !retained.has(j.parent) || j.driver && !retained.has(j.driver)) {
-        joints.delete(j.child);
         continue;
       }
-      const updated={...j};
+      const updated=structuredClone(j);
       if (j.kind!=='fixed') {
-        // Pivots are in neutral assembly axes. Translate the axis with
-        // its motor, retaining the manually placed offset from that body.
         const before=old.get(j.driver),after=retained.get(j.driver);
-        updated.pivot=j.pivot.map((v,i)=>v+(after.position[i]-before.position[i]));
+        updated.pivot=before.rotation.every((v,i)=>v===after.rotation[i]) ?
+          j.pivot.map((v,i)=>v+(after.position[i]-before.position[i])) :
+          worldPivot(after,localPivot(before,j.pivot));
       }
       joints.set(j.child,updated);
     }
@@ -116,7 +231,6 @@ const DeckMechanism=(()=>{
     }
     if (assembly.rigid!==undefined) validateLoad(assembly.rigid,ids);
     const bindings=associate(assembly,parts);
-    const stops=new Map();
     const links=new Map();
     for (const j of joints) {
       if (!ids.has(j.child) || links.has(j.child) || j.parent && !ids.has(j.parent))
@@ -125,18 +239,6 @@ const DeckMechanism=(()=>{
           !DeckCapabilities.current(ids.get(j.driver)?.helper)?.joint || !['X','Y','Z'].includes(j.axis) ||
           !vector(j.pivot) || !Number.isFinite(j.travel) || !j.travel || Math.abs(j.travel)>10000))
         throw Error('Check joint type, axis, pivot, travel and actuator body.');
-      if (j.limits!==undefined) {
-        const bounds=j.limits;
-        if (j.kind==='fixed' || !Array.isArray(bounds) || bounds.length!==2 ||
-            !bounds.every(n=>Number.isFinite(n) && Math.abs(n)<=10000) ||
-            bounds[0]>0 || bounds[1]<0 || bounds[0]>=bounds[1])
-          throw Error('Joint stops must include the neutral position with lower < upper.');
-        const degrees=bounds.map(v=>v*90/j.travel);
-        const [min,max]=stops.get(j.driver)||[-Infinity,Infinity];
-        const interval=[Math.max(min,Math.min(...degrees)),Math.min(max,Math.max(...degrees))];
-        if (interval[0]>=interval[1]) throw Error('Conflicting stops on '+j.driver+'.');
-        stops.set(j.driver,interval);
-      }
       links.set(j.child,j);
     }
     const sorted=[],visiting=new Set(),seen=new Set();
@@ -152,8 +254,27 @@ const DeckMechanism=(()=>{
     }
     for (const id of ids.keys()) visit(id);
     // Intersect all joint stops on the same physical output shaft.
+    const stops=driveLimits(joints);
     const limits=bindings.filter(b=>stops.has(b.body)).map(b=>({id:b.device,degrees:stops.get(b.body)}));
     return {bodies,bindings,joints:sorted,limits};
+  }
+  function driveLimits(joints) {
+    const stops=new Map();
+    for (const j of joints) {
+      if (j.limits!==undefined) {
+        const bounds=j.limits;
+        if (j.kind==='fixed' || !Array.isArray(bounds) || bounds.length!==2 ||
+            !bounds.every(n=>Number.isFinite(n) && Math.abs(n)<=10000) ||
+            bounds[0]>0 || bounds[1]<0 || bounds[0]>=bounds[1])
+          throw Error('Joint stops must include the neutral position with lower < upper.');
+        const degrees=bounds.map(v=>v*90/j.travel);
+        const [min,max]=stops.get(j.driver)||[-Infinity,Infinity];
+        const interval=[Math.max(min,Math.min(...degrees)),Math.min(max,Math.max(...degrees))];
+        if (interval[0]>=interval[1]) throw Error('Conflicting stops on '+j.driver+'.');
+        stops.set(j.driver,interval);
+      }
+    }
+    return stops;
   }
   function validateLoad(test,ids) {
     const vector=(v,max)=>Array.isArray(v) && v.length===3 && v.every(n=>Number.isFinite(n) && Math.abs(n)<=max);
@@ -179,7 +300,7 @@ const DeckMechanism=(()=>{
   function support(r) {
     const rig=r.mechanism,test=rig.test;
     // A mobile base already has its own support and contact dynamics.
-    rig.spatial=!r.dc && !r.leg && r.mode!=='duo' && !r.mobile?.enabled;
+    rig.spatial=!r.dc && !r.leg && !r.duo && !r.mobile?.enabled;
     if (!test) return;
     if (!rig.spatial) throw Error('Reset the rigid body test before using a drivetrain, floor or dedicated linkage.');
     if (test.support==='free') {
@@ -207,7 +328,7 @@ const DeckMechanism=(()=>{
     routing.mechanism=rig;
     return rig;
   }
-  return {capture,compile,associate,refresh,prepare,attach,support};
+  return {capture,captureResolved,validateModel,definition,editModel,compile,driveLimits,associate,refresh,prepare,attach,support};
 })();
 
 // Neutral coordinates and pose translations in mm. Generalized rates,
@@ -443,4 +564,32 @@ function DeckKinematics(rig,servos,dc,g=9.81) {
       angle:Math.atan2(basis[0][1],basis[0][0])/rad};
   }
   return {load,advance,contacts,sync,remember,sample,snapshot,state,mount,free};
+}
+
+// A mechanical coordinate belongs to a shaft, including when several links
+// share the drive. Omitted shafts stay locked at their neutral positions.
+function DeckShafts(rig,allowed=()=>true) {
+  const limits=DeckMechanism.driveLimits(rig.joints);
+  const shafts=[...new Set(rig.joints.filter(j=>j.kind!=='fixed' && allowed(j.driver)).map(j=>j.driver))];
+  const bindings=shafts.map(body=>({body,device:body}));
+  const tree=(test,g)=>DeckKinematics({...rig,bindings,test},shafts.map(id=>({id})),undefined,g);
+  function range(joint) {
+    const bounds=limits.get(joint.driver)||[-90,90];
+    return bounds.map(v=>v*joint.travel/90).sort((a,b)=>a-b);
+  }
+  return {shafts,tree,range,limits};
+}
+
+// Prescribed displacement, independent of wiring, mass, loads and time.
+function DeckPrescribedMotion(rig) {
+  const axes=DeckShafts(rig);
+  const {shafts,range}=axes,tree=axes.tree();
+  const zero=shafts.map(()=>0);
+  function sample(joint,value) {
+    if (!Number.isFinite(value)) throw Error('Enter a finite joint position.');
+    const [min,max]=range(joint);
+    const radians=Math.max(min,Math.min(max,value))*Math.PI/(2*joint.travel);
+    return tree.snapshot(shafts.map(id=>id===joint.driver?radians:0),zero);
+  }
+  return {range,sample};
 }

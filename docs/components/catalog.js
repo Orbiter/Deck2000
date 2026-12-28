@@ -13916,6 +13916,113 @@ const helperCatalog = {
       "key": "74fc47dd26a4b0dd6dc75474"
     }
   },
+  "pcb_perfboard_020_080_01p6": {
+    "name": "Prototyping PCB \u00b7 20 \u00d7 80 mm",
+    "description": "Use this 2 \u00d7 8 cm perfboard replica to check clearance and hole alignment. The 6 \u00d7 28 grid has 168 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, \u00d81 mm grid holes and \u00d82 mm corner holes on 16 \u00d7 76 mm centers. Check these dimensions against your board. The pads are visual details. The bare board has not been weighed.",
+    "credit": "Deck2000 \u00b7 Original geometry based on reference photographs and nominal board dimensions.",
+    "source": "https://github.com/Orbiter/Deck2000/blob/main/tools/perfboard.py",
+    "license": "Mesh notes",
+    "licenseId": "pcb_perfboard",
+    "changes": "Use the colored OBJ for placement and the STL for a plastic fit check. No electrical connections are defined.",
+    "spec": "20 \u00d7 80 \u00d7 1.6 mm",
+    "facet": "pcb",
+    "facetName": "Prototyping PCBs",
+    "fitSample": "components/fit/pcb_perfboard_020_080_01p6.stl",
+    "obj": {
+      "src": "components/mesh-pcb.js",
+      "key": "3f882c4e9b945e4160504074"
+    }
+  },
+  "pcb_perfboard_030_070_01p6": {
+    "name": "Prototyping PCB \u00b7 30 \u00d7 70 mm",
+    "description": "Use this 3 \u00d7 7 cm perfboard replica to check clearance and hole alignment. The 10 \u00d7 24 grid has 240 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, \u00d81 mm grid holes and \u00d82 mm corner holes on 26 \u00d7 66 mm centers. Check these dimensions against your board. The pads are visual details. The measured weight is for one bare PCB.",
+    "credit": "Deck2000 \u00b7 Original geometry based on reference photographs and nominal board dimensions.",
+    "source": "https://github.com/Orbiter/Deck2000/blob/main/tools/perfboard.py",
+    "license": "Mesh notes",
+    "licenseId": "pcb_perfboard",
+    "changes": "Use the colored OBJ for placement and the STL for a plastic fit check. No electrical connections are defined.",
+    "spec": "30 \u00d7 70 \u00d7 1.6 mm",
+    "facet": "pcb",
+    "facetName": "Prototyping PCBs",
+    "fitSample": "components/fit/pcb_perfboard_030_070_01p6.stl",
+    "obj": {
+      "src": "components/mesh-pcb.js",
+      "key": "42308dedff92f627fbe8712e"
+    }
+  },
+  "pcb_perfboard_040_060_01p6": {
+    "name": "Prototyping PCB \u00b7 40 \u00d7 60 mm",
+    "description": "Use this 4 \u00d7 6 cm perfboard replica to check clearance and hole alignment. The 14 \u00d7 20 grid has 280 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, \u00d81 mm grid holes and \u00d82 mm corner holes on 36 \u00d7 56 mm centers. Check these dimensions against your board. The pads are visual details. The grid and pad layout are provisional. The measured weight is for one bare PCB.",
+    "credit": "Deck2000 \u00b7 Original geometry based on reference photographs and nominal board dimensions.",
+    "source": "https://github.com/Orbiter/Deck2000/blob/main/tools/perfboard.py",
+    "license": "Mesh notes",
+    "licenseId": "pcb_perfboard",
+    "changes": "Use the colored OBJ for placement and the STL for a plastic fit check. No electrical connections are defined.",
+    "spec": "40 \u00d7 60 \u00d7 1.6 mm",
+    "facet": "pcb",
+    "facetName": "Prototyping PCBs",
+    "fitSample": "components/fit/pcb_perfboard_040_060_01p6.stl",
+    "obj": {
+      "src": "components/mesh-pcb.js",
+      "key": "ebd7112cc2b3d8927d710018"
+    }
+  },
+  "pcb_perfboard_050_070_01p6": {
+    "name": "Prototyping PCB \u00b7 50 \u00d7 70 mm",
+    "description": "Use this 5 \u00d7 7 cm perfboard replica to check clearance and hole alignment. The 18 \u00d7 24 grid has 432 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, \u00d81 mm grid holes and \u00d82 mm corner holes on 46 \u00d7 66 mm centers. Check these dimensions against your board. The pads are visual details. The measured weight is for one bare PCB.",
+    "credit": "Deck2000 \u00b7 Original geometry based on reference photographs and nominal board dimensions.",
+    "source": "https://github.com/Orbiter/Deck2000/blob/main/tools/perfboard.py",
+    "license": "Mesh notes",
+    "licenseId": "pcb_perfboard",
+    "changes": "Use the colored OBJ for placement and the STL for a plastic fit check. No electrical connections are defined.",
+    "spec": "50 \u00d7 70 \u00d7 1.6 mm",
+    "facet": "pcb",
+    "facetName": "Prototyping PCBs",
+    "fitSample": "components/fit/pcb_perfboard_050_070_01p6.stl",
+    "obj": {
+      "src": "components/mesh-pcb.js",
+      "key": "765c3f92525fc7a7df6b8e24"
+    }
+  },
+  "resistor": {
+    "name": "Axial Resistor",
+    "facet": "passive",
+    "facetName": "Passive components",
+    "spec": "Configurable \u00b7 resistance, tolerance and power rating",
+    "description": "Choose a preset or enter your own resistance in \u03a9, k\u03a9 or M\u03a9. The circuit editor shows the matching color bands and lets you set the tolerance and power rating for each resistor.",
+    "source": "https://www.vishay.com/docs/20143/colorcod.pdf",
+    "credit": "Deck2000 \u00b7 Original generic geometry. The band colors follow the Vishay color code chart.",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -12,
+      0,
+      18
+    ],
+    "changes": "The 3D example shows a 10 k\u03a9 \u00b15% resistor with a 6.4 \u00d7 2.4 mm body and leads bent to a 10.16 mm span. Dimensions are illustrative. Check the actual package and ratings.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": 0.7,
+      "pinHoleDiameter": 1,
+      "holes": [],
+      "pitch": 2.54,
+      "pins": [
+        {
+          "name": "1",
+          "x": -5.08,
+          "y": 0
+        },
+        {
+          "name": "2",
+          "x": 5.08,
+          "y": 0
+        }
+      ]
+    },
+    "obj": {
+      "src": "components/mesh-hardware.js",
+      "key": "11d1228c46337f7236e349db"
+    }
+  },
   "screw_m1p6_04_pan": {
     "name": "M1.6 \u00d7 4 micro pan head screw",
     "facet": "screw",

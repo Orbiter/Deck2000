@@ -1,12 +1,13 @@
 'use strict';
 
-// One suspended MicroPython VM per bench. The peripheral adapter and
-// program have independent namespaces. Waits never consult wall time.
+// One controller per bench. Both firmware runtimes share virtual time,
+// the electrical nets, peripheral state, PWM edges and body mechanics.
 async function DeckDuo(spec,image,makeSensor,meter) {
   let now=0,wake,finished=false,failure='',complete=true;
   const {cycles,scale,fault}=spec;
   const robot=spec.leg?.side==='robot', playback=robot && spec.leg.playback;
-  const leg=robot?DeckRobot(spec.fixture,spec.leg,200,meter,spec.terrain):spec.leg?DeckLeg(spec.fixture,spec.leg,200,'midpoint',meter):null;
+  const continuous=spec.continuous===true && !playback;
+  const leg=robot?DeckRobot(spec.fixture,spec.leg,200,meter,spec.terrain,continuous):spec.leg?DeckLeg(spec.fixture,spec.leg,200,'midpoint',meter):null;
   const [tof]=spec.sensors;
   const world=DeckEnvironment(spec,()=>robot?leg.rangePose(spec.rangeMount,spec.rangeDir):
     {origin:spec.rangeMount,dir:spec.rangeDir||[0,-1,0]});
@@ -27,7 +28,9 @@ async function DeckDuo(spec,image,makeSensor,meter) {
     const i=events.findIndex(e=>e.at>at);
     events.splice(i===-1?events.length:i,0,{at,fn:()=>fn(us)});
   },meter);
-  const trace=[];
+  // A stopped live run exports the latest events in chronological order.
+  const trace=[],traceCapacity=10000;
+  let traceCount=0;
   let latest=[], nextCoast=Infinity;
   let coastEnd=null;
   const actions=[], serial=[], edges=[], voltage={...spec.rails};
@@ -36,9 +39,9 @@ async function DeckDuo(spec,image,makeSensor,meter) {
     if (serial.length>150) serial.shift();
   };
   let input=[0,0,0], calibration=0, feedback=0, enabled=0, released=0;
-  let identity=null, phase='Startup', lastControl=null, interval=null, missed=false;
+  let identity=null, phase='Startup', lastControl=null, interval=null, missed=false, startPose;
   let observed=[0,0,0], invalid=false;
-  const pins=Object.keys(spec.gpio).map(Number);
+  const {outputs:pins,port,wire}=spec.duo;
   const commands=new Map();
   const servos=spec.servos.map(({id,input})=>({
     id,input,pin:pins.find(pin=>spec.gpio[pin]===input)??null,
@@ -48,13 +51,13 @@ async function DeckDuo(spec,image,makeSensor,meter) {
   const motors=robot?spec.fixture.motors.map(id=>servos.find(s=>s.id===id)):[];
   function record(event,ms=now) {
     if (!robot) return;
-    if (trace.length>=10000) throw Error('DUO trace limit reached.');
     const s=leg.snapshot(false);
-    trace.push({ms,event,rangeMm:world.snapshot(ms*1000).sensors[0].value??null,sampledUs:sensor.sampled,imuBytes:latest,
+    trace[traceCount++%traceCapacity]={ms,event,rangeMm:world.snapshot(ms*1000).sensors[0].value??null,sampledUs:sensor.sampled,imuBytes:latest,
       outputUs:pins.map(pin=>commands.has(pin)?commands.get(pin)/1000:null),
       receivedUs:motors.map(m=>commands.has(m.pin)?m.width:null),targetDeg:s.command,angleDeg:s.angle,torqueMNm:s.torque,
       hipMm:s.position,orientation:s.quaternion,rollPitchDeg:s.attitude,feetN:s.normal,slipMm:s.slip,
-      chassisN:s.chassis,supportN:s.supportN,supportNm:s.supportMoment,pushN:s.push,fallen:s.fallen});
+      groundMm:s.groundMm,clearanceMm:s.clearanceMm,trimDeg:s.trimDeg,
+      chassisN:s.chassis,supportN:s.supportN,supportNm:s.supportMoment,pushN:s.push,fallen:s.fallen};
   }
   function drive(pin,value,ms) {
     const net=spec.gpio[pin];
@@ -64,7 +67,7 @@ async function DeckDuo(spec,image,makeSensor,meter) {
   }
   // Synchronous 50 Hz frame starts. Latch duty at the rising edge, measure
   // completed pulses at the routed input. A release can abort a partial pulse.
-  let frame=Infinity;
+  let frame=Infinity,periodMs=20;
   const falls=new Map();
   function signals(end) {
     while (true) {
@@ -102,7 +105,7 @@ async function DeckDuo(spec,image,makeSensor,meter) {
             s.rise=t;
           }
         }
-        frame+=20;
+        frame+=periodMs;
       }
     }
     if (edges.length>192) edges.splice(0,edges.length-192);
@@ -135,12 +138,16 @@ async function DeckDuo(spec,image,makeSensor,meter) {
     if (transactions.length>32) transactions.shift();
     return read?(ack?data.map(b=>b.toString(16).padStart(2,'0')).join(''):null):ack;
   }
+  let pendingTrim=null;
   const board={
     log,
+    trim(value) {
+      if (Number.isFinite(value)) pendingTrim=value;
+    },
     begin(port,sda,scl,hz,timeout) {
-      if (port!==0 || sda!==4 || scl!==5 || hz!==100000 || timeout!==10000)
+      if (port!==spec.duo.port || sda!==wire[0] || scl!==wire[1] || hz!==100000 || timeout!==10000)
         throw Error('Unsupported I²C configuration.');
-      log('I²C0 · GP4 / GP5 · 100 kHz');
+      log('I²C'+port+' · '+(spec.duo.kind==='pico'?'GP4 / GP5':wire.join(' / '))+' · 100 kHz');
     },
     read(addr,reg,n) {
       if (addr===tof.address) {
@@ -193,10 +200,12 @@ async function DeckDuo(spec,image,makeSensor,meter) {
       return transfer(addr,reg,false,value);
     },
     delay(ms) {
-      if (!Number.isInteger(ms) || ms<0 || now+ms>15000) throw Error('DUO tests allow 15 seconds of virtual time.');
+      if (!Number.isInteger(ms) || ms<0 || ms>15000) throw Error('Use a sleep of 0 to 15000 ms.');
+      if (!continuous && now+ms>15000) throw Error('DUO tests allow 15 seconds of virtual time.');
       if (ms===17 && !feedback && !missed) {
         phase='Feedback';
         lastControl=now;
+        if (robot && continuous) startPose={ms:now,y:leg.snapshot(false).position[1]};
         if (fault==='deadline') { missed=true; interval=61; return 61; }
       }
       if (ms===400 && feedback) phase='Centering';
@@ -218,7 +227,11 @@ async function DeckDuo(spec,image,makeSensor,meter) {
       if (!commands.has(pin) || !Number.isInteger(ns) || ns<=0 || ns>=20000000)
         throw Error('Invalid PWM command.');
       commands.set(pin,ns);
-      if (robot && pin===11) record(playback?'Reference':'Controller');
+      if (robot && pin===pins.at(-1)) {
+        leg.reportTrim(pendingTrim);
+        pendingTrim=null;
+        record(playback?'Reference':'Controller');
+      }
     },
     release(pin) {
       if (!commands.delete(pin)) throw Error('Unexpected PWM release.');
@@ -236,45 +249,40 @@ async function DeckDuo(spec,image,makeSensor,meter) {
         log(released+' PWM channels released');
       }
     },
+    releaseAll() {
+      for (const pin of commands.keys()) board.release(pin);
+    },
+    // The external adapter uses six edge-aligned PCA9685 channels. The
+    // register model sets both the attainable widths and the actual period.
+    expander(bank,bytes) {
+      const ack=spec.duo.bridge && rangeConnected();
+      transactions.push({ms:now,address:0x40,register:bytes[0],read:false,ack,id:'duo-pwm',bytes,data:[]});
+      if (transactions.length>32) transactions.shift();
+      if (!ack) return false;
+      bank.write(bytes[0],bytes);
+      const pwm=bank.pwm;
+      if (pwm[0]&16) {
+        for (const pin of commands.keys()) commands.set(pin,0);
+      } else if (bytes[0]>=6) {
+        const pin=(bytes[0]-6)/4;
+        if (!pins.includes(pin) || bytes.length!==5 || pwm[254]!==121 || bytes[1] || bytes[2])
+          throw Error('Use DUO channels 0–5 with an edge-aligned 50 Hz pulse.');
+        if (!commands.has(pin)) board.attach(pin,50,0);
+        const stepNs=(pwm[254]+1)*40;
+        periodMs=4096*stepNs/1e6;
+        const width=pwm[bytes[0]+2]+256*pwm[bytes[0]+3];
+        if (!width || width&4096) commands.set(pin,0);
+        else board.pulse(pin,width*stepNs);
+      }
+      return true;
+    },
     failed(message) { failure=message; log(message); record('Fault'); }
   };
-  const session=await DeckPythonSession(board,image.adapter,()=>now,(ms,resume)=>{
-    image.debugSession?.sleeping(now*1000,ms*1000);
+  function schedule(ms,resume) {
+    if (image.runtime!=='deck-ino') image.debugSession?.sleeping(now*1000,ms*1000);
     wake={at:now+ms,resume};
-  });
-  if (image.custom && !playback) {
-    await session.execute('def bench_print(*items):\n    _deck.log(" ".join(str(item) for item in items))\n'+
-      'guest = {"print":bench_print}\nexec(compile('+JSON.stringify(image.source)+', "duo.py", "exec"), guest)\nrun = guest["run"]');
-  } else if (spec.guard) {
-    await session.execute('def bench_print(*items):\n    _deck.log(" ".join(str(item) for item in items))\nprint = bench_print');
-    await session.execute(image.guardSource);
-  } else await session.execute(image.source);
-  // Only bounded numeric arguments cross into the fixed Python entry point.
-  if (!Number.isInteger(cycles) || cycles<1 || cycles>4 || !(typeof scale==='number' && scale>=0 && scale<=1))
-    throw Error('Invalid DUO run settings.');
-  // Open-loop comparison uses the independently recorded desktop command
-  // times. Calibrate on the real virtual bus and keep observing it, but
-  // never use the observed attitude to generate the recorded commands.
-  async function reference() {
-    await session.execute('from machine import I2C, Pin\nfrom time import sleep_ms\ntry:\n    calibrate(I2C(0, sda=Pin(4), scl=Pin(5), freq=100000, timeout=10000), sleep_ms)\nexcept (ValueError, OSError) as exc:\n    _deck.failed(str(exc))\n');
-    if (failure) return;
-    log('Recorded level run · 1 cycle · 25%');
-    for (const pin of pins) board.attach(pin,50,0);
-    for (const [ms,...widths] of image.reference) {
-      if (ms>now) await session.sleep(ms-now);
-      if (!widths[0]) break;
-      if (ms===4763) phase='Centering';
-      else if (ms>1150) {
-        phase='Reference';
-        if (!feedback) lastControl=1550;
-        if (!board.read(0x68,0x3b,14)) {board.failed('No reply from IMU at 0x68'); break;}
-      }
-      pins.forEach(pin=>board.pulse(pin,widths[pin-6]*1000));
-    }
-    for (const pin of pins) board.release(pin);
   }
-  const run=playback?reference:()=>session.execute('try:\n    run('+cycles+', '+scale+')\nexcept (ValueError, OSError) as exc:\n    _deck.failed(str(exc))\n');
-  await session.start(run,()=>{
+  function finish() {
     if (commands.size) {
       const warning='Program ended with '+commands.size+' PWM channels still attached.';
       log(warning);
@@ -282,14 +290,62 @@ async function DeckDuo(spec,image,makeSensor,meter) {
       phase='Outputs attached';
     } else phase=failure?(enabled?'Shutdown':'Startup failed'):'Complete';
     finished=true;
-  });
+  }
+  // The recorded reference bypasses feedback commands on every target
+  // after its own controller has calibrated on the live bus.
+  function calibrated() {
+    if (!playback || failure) return finish();
+    log('Recorded level run · 1 cycle · 25%');
+    for (const pin of pins) board.attach(pin,50,0);
+    let index=0;
+    function next() {
+      const [ms,...widths]=image.reference[index];
+      if (ms>now) return schedule(ms-now,next);
+      if (widths[0]) {
+        if (ms===4763) phase='Centering';
+        else if (ms>1150) {
+          phase='Reference';
+          if (!feedback) lastControl=1550;
+          if (!board.read(0x68,0x3b,14)) board.failed('No reply from IMU at 0x68');
+        }
+        if (!failure) {
+          pins.forEach((pin,i)=>board.pulse(pin,widths[i]*1000));
+          index++;
+          return next();
+        }
+      }
+      board.releaseAll();
+      finish();
+    }
+    next();
+  }
+  if (!Number.isInteger(cycles) || cycles<1 || cycles>4 || !(typeof scale==='number' && scale>=0 && scale<=1))
+    throw Error('Invalid DUO run settings.');
+  if (image.runtime==='deck-ino') {
+    DeckDuoArduino(spec,image,board,()=>now,schedule,calibrated);
+  } else {
+    const session=await DeckPythonSession(board,image.adapter,()=>now,schedule);
+    const {source,live}=DeckDuoSource(image,spec,continuous);
+    if (continuous) log(live?'Continuous gait · Pause or Stop to interrupt.':'Live run · custom program controls when it ends.');
+    if (image.custom && !playback) {
+      await session.execute('def bench_print(*items):\n    _deck.log(" ".join(str(item) for item in items))\n'+
+        'guest = {"print":bench_print}\nexec(compile('+JSON.stringify(source)+', "duo.py", "exec"), guest)\nrun = guest["run"]');
+    } else if (spec.guard) {
+      await session.execute('def bench_print(*items):\n    _deck.log(" ".join(str(item) for item in items))\nprint = bench_print');
+      await session.execute(source);
+    } else await session.execute(source);
+    const init=playback?'from machine import I2C, Pin\nfrom time import sleep_ms\n':'';
+    const call=playback?'calibrate(I2C('+port+', sda=Pin('+wire[0]+'), scl=Pin('+wire[1]+'), freq=100000, timeout=10000), sleep_ms)':
+      'run('+cycles+', '+scale+')';
+    await session.start(()=>session.execute(init+'try:\n    '+call+'\nexcept (ValueError, OSError) as exc:\n    _deck.failed(str(exc))\n'),calibrated);
+  }
 
   async function advance(ms) {
     if (!Number.isInteger(ms) || ms<0 || ms>100) throw Error('Invalid DUO time step.');
     const end=now+ms;
     let budget=200;
     while (!finished && wake.at<=end) {
-      if (!budget--) throw Error('MicroPython exceeded its event budget.');
+      if (!budget--) throw Error('DUO program exceeded its event budget.');
       signals(wake.at);
       const resume=wake.resume;
       wake=null;
@@ -323,9 +379,13 @@ async function DeckDuo(spec,image,makeSensor,meter) {
   }
   function snapshot(done=false) {
     const environment=world.snapshot(now*1000),mechanics=leg?.snapshot();
+    if (startPose && now>startPose.ms)
+      mechanics.meanForwardMmS=(startPose.y-mechanics.position[1])*1000/(now-startPose.ms);
     if (mechanics && environment.collisions) mechanics.collisions=environment.collisions;
-    return {now,complete,environment,rangeConnected:rangeConnected(),phase:finished && now<coastEnd?'Released':phase,failure,calibration,feedback,interval,identity,invalid,enabled,released,
-      inertial:{[spec.imuId]:sensor.snapshot()},leg:mechanics,imuBytes:latest,trace:robot && done?trace:undefined,
+    const offset=traceCount%traceCapacity;
+    const rows=robot && done?(traceCount>traceCapacity?trace.slice(offset).concat(trace.slice(0,offset)):trace):undefined;
+    return {now,complete,continuous,environment,rangeConnected:rangeConnected(),phase:finished && now<coastEnd?'Released':phase,failure,calibration,feedback,interval,identity,invalid,enabled,released,
+      inertial:{[spec.imuId]:sensor.snapshot()},leg:mechanics,imuBytes:latest,trace:rows,traceOmitted:traceCount-trace.length,
       active:commands.size,observed:observed.slice(),input:input.slice(),serial:serial.slice(),
       readings:[],transactions:transactions.slice(),edges:edges.slice(),voltage:{...voltage},
       servos:(shafts?.snapshot().servos||servos).map(s=>({...s,command:commands.has(s.pin)?commands.get(s.pin)/1000:null}))};

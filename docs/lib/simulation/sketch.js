@@ -2,7 +2,7 @@
 
 // Single-file Arduino C++ subset. Compile to data, never JavaScript. No
 // access to browser globals, dynamic property lookup or executable strings.
-function DeckCompile(source,mode) {
+function DeckCompile(source,mode,duo=false) {
   const esp=mode==='esp32',wifi=mode==='esp8266' || mode==='esp12e',wide=esp || wifi;
   const tokens=[], instructions=[], functions=new Map(), calls=[], scopes=[new Map()];
   // Source points refer to real instruction offsets. They never add
@@ -30,6 +30,12 @@ function DeckCompile(source,mode) {
   }));
   // One resolved device of each class. Constructors bind an explicit
   // hardware endpoint and method calls are compiled against this small API.
+  if (duo) {
+    for (const name of ['duoFinish','duoWalk','duoCell','duoHighStep','duoRecorded','duoScale','duoCycles','duoContinuous','duoGuard'])
+      builtins.set(name,0);
+    builtins.set('duoFail',1);
+    builtins.set('duoTrim',1);
+  }
   const classes=new Set(),objects=new Map(),headers=['Arduino','math',esp?'ESP32Servo':'Servo','Wire'];
   if (wide || mode==='nano') {
     for (const [i,name] of ['ULTRALOWPOWER','STANDARD','HIGHRES','ULTRAHIGHRES'].entries())
@@ -167,7 +173,7 @@ function DeckCompile(source,mode) {
       if (['UART.write','Wire.write'].includes(key) && types.length===2 && types[0]!=='bytes')
         fail(t,'Use write(byte) or write(byteArray, count).');
       if (key==='Adafruit_NeoPixel.setPixelColor' && types.length===3) fail(t,'Use packed RGB or three color components.');
-      if (types.some((type,i)=>type==='string' && (i!==0 || !['F','Serial.print','Serial.println','Wire.write'].includes(key))))
+      if (types.some((type,i)=>type==='string' && (i!==0 || !['F','Serial.print','Serial.println','Wire.write','duoFail'].includes(key))))
         fail(t,'Unexpected string in '+key);
       if (!wide && mode!=='nano' && (key==='analogWrite' || key==='pulseIn' || key.startsWith('Wire.') && mode!=='imu' || key.startsWith('Servo.') && mode!=='stride' ||
           key==='digitalRead' && mode!=='motion' ||
@@ -177,7 +183,7 @@ function DeckCompile(source,mode) {
       if (!wide && mode!=='nano' && ['pinMode','digitalWrite'].includes(key) && typeof pin==='number' && !(['matrix','chain'].includes(mode)?[9,10,3]:[9]).includes(pin))
         fail(t,'D'+pin+' is outside this circuit profile.');
       emit('api',{key,types},t);
-      if (key==='Adafruit_BMP085.readTemperature') return 'float';
+      if (key==='Adafruit_BMP085.readTemperature' || key==='duoScale') return 'float';
       if (key==='map' || key==='Adafruit_BMP085.readPressure' || key==='Adafruit_BMP085.readRawPressure') return 'long';
       if (['cos','sin','acos','atan2','sqrt','radians','degrees'].includes(key)) return 'float';
       if (['min','max','constrain','abs','F'].includes(key)) return types[0];
@@ -513,6 +519,7 @@ function DeckSketch(image,api,debug) {
   function invoke(key,types,args,us) {
     const [a,b,c,d]=args;
     if (math.has(key)) return math.get(key)(...args);
+    if (key.startsWith('duo') && api.duo) return api.duo(key,a);
     if (types[0]==='bytes') {
       if (!Number.isInteger(b) || b<0 || b>a.length) throw Error('Byte count exceeds the array bounds.');
       for (let i=0;i<b;i++) {

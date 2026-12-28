@@ -122,7 +122,7 @@ function DeckServoSystem(spec,inputs,stepUs=500,dc,meter) {
     direction:0,reversals:0,current:null,status:'Waiting',torque:0,gravity:0,limited:false,trace:[]
   }));
   const test=spec.mechanism?.test;
-  const g=spec.terrain && spec.mode!=='duo'?spec.terrain.gravity/100:test?.support==='free'?test.gravity:9.81;
+  const g=spec.terrain && !spec.duo?spec.terrain.gravity/100:test?.support==='free'?test.gravity:9.81;
   const tree=spec.mechanism?DeckKinematics(spec.mechanism,inputs,dc,g):null;
   const floor=spec.mobile?.kind==='stride' && spec.mobile.enabled?DeckStrideFloor(spec.mobile,spec.terrain):null;
   const zeros=()=>Array(n).fill(0);

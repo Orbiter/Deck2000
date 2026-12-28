@@ -335,12 +335,15 @@ async function editParts(host,id,path) {
   const definitions=Object.keys(run('DeckCircuitCatalog.definitions')).sort();
   assert.deepEqual(items().sort(),definitions);
   for (const [key,page] of Object.entries(run('DeckPages.entries')))
-    if (page.path.startsWith('electronics/')) assert.ok(items().includes(key),page.name);
+    if (page.path.startsWith('electronics/'))
+      assert.equal(items().includes(key),!key.startsWith('pcb_perfboard_'),page.name);
   assert.equal(filter('Controllers').length,13);
   assert.deepEqual(filter('Controllers','nano .ino'),['electronics_arduino_nano_v3']);
   assert.ok(filter('Breadboard parts').includes('led'));
   assert.ok(!items().includes('motor_sg90'));
-  assert.ok(filter('Supporting parts').includes('resistor'));
+  assert.ok(filter('Supporting parts').includes('capacitor'));
+  for (const group of ['Devices','Configurable','Breadboard parts'])
+    assert.deepEqual(filter(group,'axial resistor'),['resistor']);
   assert.deepEqual(filter('Configurable','potentiometer'),['electronics_potentiometer']);
   assert.equal(filter('All components','no-such-part').length,0);
   assert.equal(filter('All components').length,definitions.length);
@@ -600,6 +603,7 @@ async function perspectives() {
     const instrument=tool=>{el('lab-tool').value=tool;el('lab-tool').emit('change');};
     const samples=()=>Number(el('lab-results').firstChild.lastChild.firstChild.lastChild.textContent);
     function verify(frame,signal) {
+      assert.equal(el('wb-frame').textContent,el('sim-clock').textContent);
       assert.equal(el('sim-clock').textContent,(frame.now/1000).toFixed(3)+' s');
       assert.equal(el('lab-right').textContent,frame.now+' ms');
       assert.equal(el('lab-error').textContent,'');
@@ -619,6 +623,12 @@ async function perspectives() {
     press(projection,body('pan'));
     scene.emit('pointerup',pointer);
     assert.ok('data-current' in part('pan'));
+    assert.equal(el('wb-body').value,'pan');
+    assert.equal(el('sim-probe').value,'pan/PWM');
+    el('wb-body').value='tilt';
+    el('wb-body').emit('change');
+    assert.equal(el('sim-probe').value,'tilt/PWM');
+    assert.ok('data-current' in part('tilt'));
     press(svg,part('tilt'));
     assert.ok('data-current' in body('tilt') && !('data-current' in body('pan')));
     if (file==='ide.html') await el('wb-instrument-toggle').click();
@@ -700,6 +710,31 @@ async function robotReview() {
   const {el,workers,until,window}=host;
   const view=name=>el('bench').querySelectorAll('[data-view]').find(b=>b.dataset.view===name).click();
   assert.ok(!el('leg-stage').hidden && el('sim-robot').checked);
+  assert.equal(design.layout.simulation.duo.cycles,1);
+  assert.equal(el('sim-cycles').value,'continuous','Open existing one-cycle circuits in live mode');
+  const gait=el('sim-gait');
+  assert.equal(gait.value,'high');
+  assert.match(el('sim-fast-walk').textContent,/High step/);
+  gait.value='fast';
+  await gait.emit('change');
+  assert.match(el('sim-fast-walk').textContent,/Fast walk/);
+  gait.value='high';
+  await gait.emit('change');
+  assert.equal(gait.value,'high');
+  const track=el('sim-track');
+  assert.equal(track.value,'ridges');
+  assert.equal(el('sim-world-objects').children.length,4);
+  assert.ok(!track.disabled);
+  track.value='flat';
+  await track.emit('change');
+  assert.equal(el('sim-world-objects').children.length,0);
+  assert.equal(track.value,'flat');
+  track.value='ridges';
+  await track.emit('change');
+  assert.equal(el('sim-world-objects').children.length,4);
+  assert.ok(el('sim-cell').checked && !el('sim-cell-label').hidden);
+  assert.match(el('sim-leg-mass').textContent,/269\.65 g moving · 44\.7 g cell/);
+  assert.match(el('sim-code').textContent,/def walk\(stance, u, v, scale\):/);
   assert.equal(el('wb-views').dataset.layout,'split');
   await el('wb-robot').click();
   assert.equal(el('wb-robot')['aria-pressed'],'true');
@@ -718,7 +753,14 @@ async function robotReview() {
   await el('sim-run').click();
   const last=await deliver('pause');
   assert.ok(!last.leg.held);
+  assert.ok(gait.disabled);
+  const clearance=state=>'Clearance L / R '+state.leg.clearanceMm.map(n=>n.toFixed(1)).join(' / ')+' mm';
+  assert.equal(el('robot-clearance').textContent,clearance(last));
+  assert.ok(track.disabled);
+  assert.match(el('robot-trim').textContent,/Roll correction [+-]?\d+\.\d+°/);
+  assert.ok(el('robot-correction').d.length>30);
   const height=()=>el('robot-height').textContent,trace=()=>el('leg-angle').d;
+  const distance=()=>el('leg-range').textContent.split(' · ')[0];
   const moving=trace();
   assert.ok(moving.length>100);
   assert.equal(height(),last.leg.position[2].toFixed(1)+' mm');
@@ -728,7 +770,11 @@ async function robotReview() {
   await view('split');
   assert.equal(el('sim-state').textContent,'Review');
   assert.equal(el('robot-support').textContent,'Held');
+  assert.equal(el('robot-clearance').textContent,clearance(first));
+  assert.equal(el('robot-trim').textContent,'Roll correction —');
+  assert.equal(el('robot-correction').d,'');
   assert.equal(height(),first.leg.position[2].toFixed(1)+' mm');
+  assert.equal(distance(),'Forward 0.0 mm');
   assert.notEqual(trace(),moving);
   assert.equal(el('lab-right').textContent,first.now+' ms');
   await el('bench').querySelectorAll('[data-dock]').find(b=>b.dataset.dock==='world').click();
@@ -741,8 +787,95 @@ async function robotReview() {
   assert.equal(el('sim-world-state').textContent,'Paused');
   assert.equal(height(),last.leg.position[2].toFixed(1)+' mm');
   assert.equal(workers.length,1);
+  await el('sim-run').click();
+  let resumed=await deliver('resume');
+  assert.equal(resumed.now,last.now);
+  while (resumed.now<6600) resumed=await deliver('tick');
+  assert.equal(el('sim-state').textContent,'Running');
+  assert.equal(resumed.active,6);
+  assert.equal(resumed.calibration,100);
+  assert.ok(-resumed.leg.position[1]>40);
+  assert.match(el('leg-range').textContent,/Mean [\d.]+ mm\/s/);
+  assert.equal(distance(),'Forward '+(-resumed.leg.position[1]).toFixed(1)+' mm');
+  await el('sim-stop').click();
+  const stopped=await deliver('stop');
+  assert.ok(stopped.done && stopped.continuous && workers[0].stopped);
+  assert.equal(stopped.now,resumed.now);
+  assert.equal(el('sim-state').textContent,'Stopped');
+  await until(()=>!el('sim-save').disabled);
+  await el('sim-save').click();
+  const record=await host.run('DeckRecording').open(host.vfs,data.id).read();
+  assert.equal(record.run.continuous,true);
+  assert.equal(record.run.now,stopped.now);
+  el('sim-cycles').value='1';
+  el('sim-cycles').emit('change');
+  await el('sim-run').click();
+  await until(()=>workers[1]?.onmessage);
+  const finite=await workerDriver(workers[1]);
+  assert.equal((await finite('start')).continuous,false);
+  await el('sim-stop').click();
+  await finite('stop');
+  assert.equal(el('sim-restore').hidden,false);
+  await el('sim-restore').click();
+  await until(()=>workers[2]?.onmessage);
+  const replay=await workerDriver(workers[2]);
+  let frame=await replay('start');
+  assert.equal(el('sim-cycles').value,'continuous');
+  while (!frame.done && frame.now<=stopped.now) frame=await replay('tick');
+  assert.ok(frame.done && frame.replaying);
+  assert.equal(frame.now,stopped.now);
+  assert.deepEqual(frame.leg,stopped.leg);
+  assert.equal(distance(),'Forward '+(-stopped.leg.position[1]).toFixed(1)+' mm');
+  assert.equal(el('sim-cycles').value,'1','Restore the next live choice after replay');
+  await el('sim-fast-walk').click();
+  assert.equal(el('sim-cycles').value,'continuous');
+  assert.equal(el('sim-scale').value,'1');
+  const select=el('sim-duo-target');
+  assert.equal(select.options.length,13);
+  assert.equal(select.value,'electronics_raspberry_pi_pico2');
+  const switchTo=async (id,source)=>{
+    select.value='electronics_'+id;
+    await select.emit('change');
+    await until(()=>el('sim-code').textContent.includes(source) && !el('sim-run').disabled && !el('sim-copy-source').disabled);
+    assert.equal(el('sim-scale').value,'1');
+    assert.equal(el('sim-cycles').value,'continuous');
+    assert.ok(el('sim-cell').checked);
+  };
+  await switchTo('arduino_nano_v3','void setup()');
+  await el('sim-copy-source').click();
+  await until(()=>el('sim-source').value.endsWith('.ino'));
+  const saved=el('sim-source').value;
+  await switchTo('esp32_s3_devkitc_1','Wire.begin(8, 9)');
+  assert.equal(el('sim-source').value,'');
+  await switchTo('d1_mini_lite_esp8285','EXPANDER = true');
+  assert.ok(el('sim-duo-adapter').textContent.includes('PCA9685'));
+  await switchTo('raspberry_pi_4b','I2C(1, sda=Pin(2)');
+  await switchTo('arduino_nano_v3','void setup()');
+  assert.equal(el('sim-source').value,saved);
+  await el('sim-run').click();
+  await until(()=>workers[3]?.onmessage);
+  const nano=await workerDriver(workers[3]);
+  let live=await nano('start');
+  assert.ok(select.disabled);
+  assert.ok(track.disabled && track.value==='ridges');
+  while (live.now<3450) live=await nano('tick');
+  assert.equal(live.active,6);
+  assert.ok(live.leg.clearanceMm[0]>10 && live.leg.clearanceMm[1]<.5);
+  assert.equal(el('robot-clearance').textContent,clearance(live));
+  assert.match(el('robot-ground').textContent,/Ramp 1/);
+  assert.ok(el('robot-raised').d.length>0);
+  while (live.now<5500) live=await nano('tick');
+  assert.ok(live.leg.meanForwardMmS>50 && live.feedback>90);
+  await el('sim-stop').click();
+  await nano('stop');
+  assert.ok(!track.disabled && !gait.disabled);
+  await switchTo('raspberry_pi_pico2','def walk(');
+  assert.equal(el('sim-source').value,'');
+  el('sim-cell').checked=false;
+  el('sim-cell').emit('change');
+  assert.match(el('sim-leg-mass').textContent,/224\.95 g moving/);
   window.emit('pagehide');
-  console.log('DUO · reviewed stand release, joint history, hip height and scope on the Pico clock.');
+  console.log('DUO · review, pause, continuous walking, manual stop, saved timeline and bounded cycle selection.');
 }
 
 // A pair of floating dials produces no voltage edges. The board and bar
@@ -1253,36 +1386,26 @@ function remount(file,data) {
   assert.equal(zoomIn.listeners.get('click').size,0);
 }
 
-// A model shortcut must never guess which circuit to edit. Offer creation
-// with no match, open the sole matching project, or list only its matches.
-async function modelNavigation() {
+// Standalone navigation selects a specific circuit. Model-scoped discovery
+// is exercised through the model workspace in check_model_electronics.
+async function circuitNavigation() {
   const db=database(),seed=offline('user_circuits.html','',db);
   const model='design-'+'a'.repeat(32);
-  const open=async ready=>{
-    const host=offline('simulation.html','?model='+model,db);
-    host.load('lib/workbench.js');
-    await host.until(()=>ready(host.el));
-    assert.equal(host.el('wb-error').textContent,'');
-    assert.equal(host.workers.length,0);
-    return host;
-  };
-  const chooser=async ids=>{
-    const {el,window}=await open(el=>!el('wb-start').hidden);
-    assert.ok(el('bench').hidden && el('wb-examples').hidden);
-    assert.equal(el('wb-create').href,new URL('user_circuits.html?model='+model,root).href);
-    assert.deepEqual(el('wb-projects').children.map(row=>new URL(row.href).searchParams.get('circuit')).sort(),ids.sort());
-    window.emit('pagehide');
-  };
   const templates=seed.run('DeckCircuitTemplates');
   await seed.store.create('Unrelated',templates.blank());
-  await chooser([]);
   const design=await templates.starter('simulation-pan-tilt');
   design.layout.simulation.assembly.model=model;
   const create=async name=>(await seed.store.create(name,design)).data.id;
   const first=await create('First rig');
-  const {el,window}=await open(el=>!el('bench').hidden && el('sim-state').textContent==='Idle');
+  await create('Second rig');
+  const host=offline('simulation.html','?circuit='+first,db);
+  host.load('lib/workbench.js');
+  const {el,window}=host;
+  await host.until(()=>!el('bench').hidden && el('sim-state').textContent==='Idle');
+  assert.equal(el('wb-error').textContent,'');
+  assert.equal(host.workers.length,0);
   assert.equal(el('wb-project').value,first);
-  assert.equal(el('wb-assembly').href,new URL('user_models.html?edit='+model,root).href);
+  assert.equal(el('wb-assembly').href,new URL('user_models.html?edit='+model+'#from='+first,root).href);
   assert.equal(el('wb-views').dataset.layout,'split');
   await el('wb-design').click();
   assert.ok(el('wb-model').hidden && !el('wb-board').hidden);
@@ -1296,8 +1419,7 @@ async function modelNavigation() {
   await el('wb-design').click();
   assert.equal(el('wb-design')['aria-current'],'location');
   window.emit('pagehide');
-  await chooser([first,await create('Second rig')]);
-  console.log('Model navigation · create, resume or choose a linked circuit without starting a worker.');
+  console.log('Standalone navigation opened the requested circuit and linked model without starting a worker.');
 }
 
 // The first navigation after the guide must be the deliberate save. Run
@@ -1392,7 +1514,7 @@ async function completeWorkflow() {
 
 async function check() {
   await completeWorkflow();
-  await modelNavigation();
+  await circuitNavigation();
   await independentDials();
   await switchInput();
   await perspectives();

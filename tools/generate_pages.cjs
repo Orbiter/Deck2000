@@ -13,7 +13,8 @@ const {publishPinouts} = require('./pinout_pages.cjs');
 const {categories,wiringCategories} = require('./categories.cjs');
 const docs = path.join(__dirname,'../docs');
 const read = file => fs.readFileSync(path.join(docs,file),'utf8');
-const template = read('../tools/library.html');
+const jointFields = prefix => read('../tools/workspace/joint-fields.html').trim().replaceAll('{{prefix}}',prefix);
+const template = read('../tools/library.html').replace('{{JOINT_FIELDS}}',()=>jointFields('model'));
 const {paths:menuPaths,markup:menuMarkup,repository} = require('../docs/lib/site-header.js');
 const origin = 'https://'+read('CNAME').trim();
 const identity = {
@@ -25,9 +26,9 @@ const identity = {
     Patreon:'https://www.patreon.com/orbiterlab'
   }
 };
-const {catalog,diagrams,boardFor,WiringArt,THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath,modelOptions} = vm.runInNewContext([
+const {catalog,diagrams,boardFor,WiringArt,THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath,modelOptions,simulationLink} = vm.runInNewContext([
   ...['lib/three.min','lib/assembly','lib/mechanics','parts/catalog','components/catalog',
-    'models/catalog','models/previews','lib/catalog','lib/wiring','lib/wiring-art',
+    'models/catalog','models/previews','lib/catalog','lib/wiring','lib/axial-resistor','lib/wiring-art',
     'lib/wiring-diagrams'].map(file=>read(file+'.js')),
   `({catalog:DeckCatalog.create({files:partCatalog,descriptions:partDescriptions,
     assemblies:modelCatalog,mechanics:mechanicsCatalog,variants:variantCatalog,
@@ -37,7 +38,8 @@ const {catalog,diagrams,boardFor,WiringArt,THREE,preparePart,partPreviewPose,com
       spec.layout==='breakout' ? WiringArt.module(id.replace(/^(electronics|display)_/,''),spec.name,true) :
       spec.layout==='single' ? WiringArt.module(id.replace(/^electronics_/,''),spec.name) :
       WiringArt.controller({...DeckWiring.profile(id),pinout:true}),
-    THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath:DeckCatalog.resourcePath,modelOptions:DeckCatalog.modelOptions})`
+    THREE,preparePart,partPreviewPose,componentPreviewPose,resourcePath:DeckCatalog.resourcePath,modelOptions:DeckCatalog.modelOptions,
+    simulationLink:DeckCatalog.simulationLink})`
 ].join('\n'));
 
 const sections = {
@@ -282,6 +284,9 @@ function collectionLinks(dir,list) {
   return '<span class="collection-links">'+list.map(({path,label})=>link(dir,path,label)).join('')+'</span>';
 }
 
+function simulateModel(dir,viewer) {
+  return link(dir,simulationLink(viewer),'Simulate',' class="btn primary simulate-model"');
+}
 function collectionCard(dir,{id,spec,description,assembly}) {
   const {name,path,viewer,wiring} = entries[id];
   const note = assembly ? assembly.model.description.split(/(?<=\.)\s/)[0] : spec || description;
@@ -290,7 +295,8 @@ function collectionCard(dir,{id,spec,description,assembly}) {
     '<a class="still" href="'+prefix(dir)+viewer+'"><img loading="lazy" decoding="async" width="1200" height="1200" src="'+
     prefix(dir)+image(id)+'" alt="View '+escape(name)+' in 3D"></a>'+
     '<h2>'+link(dir,path,name)+'</h2>'+
-    (name.endsWith(note) ? '' : '<p>'+escape(note)+'</p>')+diagrams+'</article>';
+    (name.endsWith(note) ? '' : '<p>'+escape(note)+'</p>')+diagrams+
+    (assembly?simulateModel(dir,viewer):'')+'</article>';
 }
 
 function publishCollections() {
@@ -348,7 +354,7 @@ function grid(key) {
     return `<article class="static-card"><a class="static-preview" href="${viewer}">
 <img loading="lazy" src="${image(id)}" alt="${escape(name)} 3D model" width="1200" height="1200"></a>
 <a class="static-title" href="${path}"><strong>${escape(key==='parts' ? name : short)}</strong></a>
-${massLabel(id)}<span>${escape(cardSummary(assembly?.model.description || description))}</span>${pinBadge}${badge}</article>`;
+${massLabel(id)}<span>${escape(cardSummary(assembly?.model.description || description))}</span>${pinBadge}${badge}${assembly?simulateModel(page.path,viewer):''}</article>`;
   }).join('\n');
   page.picture = image(library.entries[0].id);
   page.schema = schema({...page,items:library.entries.map(({id})=>entries[id])});
@@ -462,7 +468,8 @@ function detail(key,item) {
   const page = {path:dir,item,title:objectTitle(id,entries[id],key),picture:image(id),
     description:overviewDescription(key,entries[id],item,entries[exampleModel]),
     crumbs:[[catalog[key].label,sections[key].path]]};
-  const buttons = [link(dir,entries[id].viewer,'View in 3D',' class="btn primary"')];
+  const buttons = [link(dir,entries[id].viewer,'View in 3D',model?' class="btn"':' class="btn primary"')];
+  if (model) buttons.push(simulateModel(dir,entries[id].viewer));
   if (wiring?.configurable) {
     const example=wiring.preferred+'--'+id;
     if (!connections.get(id).some(c=>pairPages.get(c.path)?.circuitIds.includes(example)))
@@ -475,6 +482,7 @@ function detail(key,item) {
     .find(file=>fs.existsSync(path.join(docs,file)));
   const files = part ? ['stl','obj'].map(ext=>['parts/'+id+'.'+ext,ext.toUpperCase()]) :
     model ? [['models/'+id+'/model.json','JSON']] : [[obj,'OBJ']];
+  if (item.fitSample) files.unshift([item.fitSample,'STL']);
   page.files = files;
   for (const [file,format] of files) buttons.push(link(dir,file,'Download '+format,' class="btn" download'));
   const related = new Set(), resources = [];
@@ -549,7 +557,8 @@ ${paragraphs(chunks.shift())}</div></div>`;
 
 // One canonical guide for both directions. Different fan sizes and display
 // layouts share a guide only when their plans and drawings actually match.
-const electronics = catalog.electronics.entries;
+// Blank prototyping boards describe placement only. They have no fixed circuit.
+const electronics = catalog.electronics.entries.filter(item=>item.group!=='pcb');
 const hosts = electronics.filter(item=>item.wiring.host);
 const devices = electronics.filter(item=>!item.wiring.host);
 const connections = new Map(electronics.map(item=>[item.id,[]]));
@@ -619,7 +628,7 @@ function pair(host,device,input) {
 // Display the connection used in the guide. Some profile labels describe
 // voltage or a product feature instead of the interface.
 function connectionType({id,group,wiring},plan) {
-  if (id==='electronics_potentiometer') return plan.monitor?'I²C':'Analog input';
+  if (id==='electronics_potentiometer' || id==='resistor') return plan.monitor?'I²C':'Analog input';
   if (plan.driver==='electronics_pca9685') return 'I²C';
   const {type} = wiring;
   if (type.includes('I²C')) return 'I²C';
@@ -907,9 +916,9 @@ circuitPages.write();
 output.set('lib/breadboard-parts.js',require('./breadboard_parts.cjs')(WiringArt,boardFor,entries));
 const storageScripts=['lib/resources.js','lib/workspace/vfs.js','lib/workspace/files.js'];
 const designScripts=['lib/design-store.js','lib/design-recovery.js'];
-const circuitScripts=['lib/pages.js','lib/circuit.js','lib/capabilities.js','circuits/catalog.js','lib/board-geometry.js','lib/circuit-connections.js','lib/axial-resistor.js','lib/potentiometer.js','lib/component-generators.js','lib/component-configurator.js','lib/board.js','lib/breadboard-parts.js','lib/placement.js','lib/edit-history.js','lib/circuit-session.js','lib/board-contacts.js','lib/board-view.js','lib/board-canvas.js','lib/circuit-templates.js','lib/circuit-creation.js'];
+const circuitScripts=['lib/pages.js','lib/circuit.js','lib/capabilities.js','circuits/catalog.js','lib/board-geometry.js','lib/circuit-connections.js','lib/axial-resistor.js','lib/potentiometer.js','lib/component-generators.js','lib/component-configurator.js','lib/board.js','lib/breadboard-parts.js','lib/placement.js','lib/edit-history.js','lib/circuit-session.js','lib/board-contacts.js','lib/board-view.js','lib/board-canvas.js','lib/model-simulations.js','lib/circuit-templates.js','lib/circuit-creation.js'];
 circuitScripts.push('lib/circuit-wires.js','lib/circuit-tools.js','lib/circuit-parts.js','lib/circuit-inspector.js',
-  'lib/workbench-tools.js','lib/laboratory.js','lib/laboratory-view.js','lib/circuit-perspectives.js','lib/circuit-workspace.js');
+  'lib/model-session.js','lib/workbench-tools.js','lib/laboratory.js','lib/laboratory-view.js','lib/circuit-perspectives.js','lib/circuit-workspace.js');
 // Compile page-specific panels into the same offline board. Slot contents
 // are trusted source fragments, never read from a project or a URL.
 function withSimulator(file) {
@@ -933,7 +942,7 @@ function withSimulator(file) {
     return '';
   });
   const page=takeSlots(source);
-  const simulator=takeSlots(fragment('simulator.html'));
+  const simulator=takeSlots(fragment('simulator.html').replace('{{JOINT_FIELDS}}',()=>jointFields('sim')));
   for (const name of ['MODEL_PREVIEW','RIGID','WORLD'])
     if (!slots[name]) throw Error('Missing simulator slot '+name);
   const board=shell.replace(/\{\{(\w+)\}\}/g,(_,name)=>slots[name]??'').replace(/^[ \t]+$/gm,'');
@@ -1032,6 +1041,12 @@ const workbench=heading=>withSimulator('simulation.html')
   .replaceAll('{{HEADING}}',heading)
   .replace('{{TWIN}}',()=>read('../tools/workspace/twin.html'))
   .replace('{{MEASUREMENTS}}',()=>read('../tools/workspace/measurements.html'));
+// The optional model panel is shipped as a classic script for file://.
+// Compile it from the very same controls and dependencies as My Circuits.
+output.set('lib/model-bench.js','// Generated by tools/generate_pages.cjs'+'\nconst DeckModelBench='+JSON.stringify({
+  html:workbench('h2'),styles:workbenchStyles,provided:scripts,
+  storage:[...storageScripts.slice(1),...designScripts],scripts:workbenchScripts
+})+';\n');
 // Personal designs have two stable, offline entry points. No user data goes
 // into the published catalog, structured data or sitemap.
 for (const kind of ['models','circuits']) {

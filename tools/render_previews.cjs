@@ -33,8 +33,8 @@ async function generate() {
         document.body.append(card);
         const view = DeckViewer.create(panel,()=>{});
         view.select(file,format);
-        while (!file.loading) await frame();
-        const model = await file.loading;
+        while (!view.loading) await frame();
+        const model = await view.loading;
         await frame();
         await frame();
         const canvas = panel.querySelector('canvas');

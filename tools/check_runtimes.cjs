@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const crypto=require('node:crypto').webcrypto;
 const {resolveObjectURL}=require('node:buffer');
-const {context,S,D,T,plan,template,worker,nano,pico}=require('./check_components.cjs');
+const {context,S,D,T,E,src,plan,template,worker,nano,pico}=require('./check_components.cjs');
 const {firmware:F,robots,settings,models,pages,mechanism:M,profiles}=vm.runInContext(
   '({firmware:DeckFirmware,robots:DeckRobotConfigs,settings:DeckServoSettings,models:modelCatalog,'+
   'pages:DeckPages.entries,mechanism:DeckMechanism,profiles:DeckCapabilities})',context);
@@ -42,6 +42,88 @@ function targets() {
     assert.throws(()=>S.workerSource(mode,true),/cannot run/);
   }
   for (const mode of ['__proto__','constructor','typo']) assert.throws(()=>S.workerSource(mode),/Unsupported/);
+}
+
+// Run every controller in the real DUO worker. A profile name or a change
+// in the editor alone does not demonstrate a working feedback loop.
+async function duoTargets() {
+  const doc=T.get('robot-duo'),leg=vm.runInContext('DeckRobotSettings.defaults()',context);
+  const before=JSON.stringify(doc),modes=new Set();
+  const prepare=(id,settings={...leg,highStep:false})=>plan(doc,{duo:{duoTarget:id,leg:settings,cycles:1,scale:1}});
+  const motors=doc.instances.filter(p=>p.definition==='motor_sg90').map(p=>p.id);
+  const observe=async(p,program)=>{
+    const run={now:4270,actions:[],continuous:true};
+    const ids=['duo/calibration','duo/feedback','forward','left-roll/period','duo/trim','ground/0','ground/1',...motors.map(id=>id+'/width')];
+    const {message}=E.prepare({...p,program},{observation:{times:[1550,3250,4270],ids,run}});
+    const session=await worker({...p,routing:message.routing},program,message.replay,message.measure);
+    const series=session.frame.series;
+    if (!program) {
+      assert.ok(series.some(s=>s.id.startsWith('ground/') && s.values.some(h=>h>0 && h<=1)));
+      const trim=series.find(s=>s.id==='duo/trim').values;
+      assert.equal(trim[0],null);
+      assert.ok(trim.slice(1).every(n=>Number.isFinite(n) && Math.abs(n)<=2) && trim[1]!==trim[2]);
+    }
+    return series.filter(s=>!s.id.startsWith('ground/') && s.id!=='duo/trim').map(s=>s.values.at(-1));
+  };
+  for (const {id,kind,board} of profiles.controllers) {
+    const p=prepare(id);
+    assert.ok(!p.problem,p.problem);
+    assert.equal(p.routing.duo.id,id);
+    assert.equal(src.extension(p.mode),board.program.python?'.py':'.ino');
+    assert.equal(p.support.controller,profiles.current(id).label);
+    modes.add(p.mode);
+    const pins=kind==='pico'?[6,7,8,9,10,11]:kind==='nano'?[2,3,4,5,6,7]:
+      kind==='pi'?[17,27,22,23,24,25]:kind==='esp32'?
+        (id.includes('heltec')?[4,5,6,2,33,15]:[4,5,6,7,15,16]):[0,1,2,3,4,5];
+    assert.deepEqual([...p.routing.duo.outputs],pins);
+    pins.forEach((pin,i)=>assert.equal(p.routing.gpio[pin],p.index.get(motors[i]+'/PWM')));
+    const snapshot=E.capture(p);
+    const saved=E.finish(snapshot,{now:4270,actions:[],continuous:true});
+    assert.equal(E.rebuild(saved.snapshot).mode,p.mode);
+    if (id!==pico) {
+      assert.throws(()=>E.prepare(prepare(pico),{replay:saved}),/changed/);
+      assert.throws(()=>E.finish({...snapshot,options:{...snapshot.options,duoTarget:pico}},saved.run),/controller/);
+    }
+    const [cal,count,forward,period,...widths]=await observe(p);
+    assert.equal(cal,100);
+    assert.equal(count,160);
+    assert.ok(forward>165 && widths.every(n=>n>=1250 && n<=1750));
+    const bridge=kind==='esp8266'||kind==='esp12e';
+    assert.ok(Math.abs(period-(bridge?19988.48:20000))<1e-5);
+    // Sample the default gait above the first ridge on both swings.
+    const high=prepare(id,leg);
+    const run={now:4210,actions:[],continuous:true};
+    const observation={times:[3450,4210],ids:['clearance/0','clearance/1'],run};
+    const {message}=E.prepare(high,{observation});
+    const test=await worker({...high,routing:message.routing},undefined,message.replay,message.measure);
+    for (const i of [0,1]) {
+      const {values}=test.frame.series.find(row=>row.id==='clearance/'+i);
+      assert.ok(values[i]>10 && values[1-i]<.5,id+' foot '+i+' gaps '+values);
+    }
+    if (kind==='nano') {
+      const source=S.program(p.mode,p.routing).source.replace('float scale = duoScale() * ramp;', 'float scale = 0;')
+        .replace('duoScale() ? trim','0 ? trim');
+      const image=await src.build(p.mode,'/neutral.ino',source);
+      assert.ok(Math.abs((await observe(p,image))[2])<1);
+      await assert.rejects(worker(prepare(pico),image),/firmware target/);
+    }
+  }
+  assert.equal(modes.size,13);
+  assert.equal(JSON.stringify(doc),before);
+  assert.match(prepare('motor_sg90').problem,/controller/);
+  // Faults must reach the running sketch, including over the external
+  // adapter. Both a rejected startup and an active shutdown leave PWM off.
+  for (const duoTarget of [nano,'electronics_esp12e_esp8266','electronics_raspberry_pi_4b']) {
+    const fault=failure=>S.plan(doc,D,'run',true,{duoTarget,leg,failure});
+    const open=await worker(fault('sda'));
+    assert.ok(open.frame.done && open.frame.failure && !open.frame.enabled);
+    const tilted=await worker(fault('tilt'));
+    for (let i=0;i<165 && !tilted.frame.released;i++) await tilted.send('step');
+    assert.match(tilted.frame.failure,/Tilt or rate limit/);
+    assert.equal(tilted.frame.active,0);
+    assert.equal(tilted.frame.released,6);
+  }
+  console.log('DUO · all 13 controller profiles drove six outputs under live feedback with a loaded torso.');
 }
 
 function presets() {
@@ -110,7 +192,7 @@ async function editor() {
     vm.runInContext(fs.readFileSync(file,'utf8'),offline,{filename:file});
   }
   for (const file of ['lib/resources','lib/workspace/files','lib/pages','lib/circuit','lib/capabilities','circuits/catalog','lib/board-geometry','lib/circuit-connections','lib/axial-resistor','lib/potentiometer','lib/component-generators','lib/component-configurator','lib/board','lib/breadboard-parts',
-    'lib/placement','lib/edit-history','lib/circuit-session','lib/circuit-templates','lib/circuit-creation']) load(file+'.js');
+    'lib/placement','lib/edit-history','lib/circuit-session','lib/model-simulations','lib/circuit-templates','lib/circuit-creation']) load(file+'.js');
   const templates=vm.runInContext('DeckCircuitTemplates',offline);
   assert.ok(![...loaded].some(name=>name.startsWith('lib/simulation/')));
   await Promise.all([templates.loadSimulator(),templates.loadSimulator()]);
@@ -146,6 +228,7 @@ async function editor() {
 (async()=>{
   targets();
   presets();
+  await duoTargets();
   await editor();
   console.log('Verified 13 firmware profiles, robot presets, personal drive bindings, lazy loading, compiler isolation and MicroPython suspension.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

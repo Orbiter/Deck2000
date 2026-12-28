@@ -386,7 +386,12 @@ const DeckComponents=(()=>{
         if (claimed.has(n) || n in rails) continue;
         if ([...routing.resistors,...routing.leds,...routing.capacitors||[]].some(p=>n===p.a || n===p.b)) {
           const pin=number(n);
-          if ((routing.electrical || taps.has(n)) && routing.mode==='nano' && pin>=14 && pin<=19)
+          // A passive divider on a Nano analog pin is an input even when
+          // transient analysis is off. Never generate an output to drive it.
+          const divider=voltage=>routing.resistors.some(b=>
+            b.a===n && rails[b.b]===voltage || b.b===n && rails[b.a]===voltage);
+          if (routing.mode==='nano' && pin>=14 && pin<=19 &&
+              (routing.electrical || taps.has(n) || divider(0) && (divider(5) || divider(3.3))))
             (routing.adcInputs??=[]).push(pin);
           else routing.outputs.push(pin);
           trace(host,contacts[number(n)],names.get(n));

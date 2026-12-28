@@ -30,7 +30,6 @@ const DeckCapabilities=(()=>{
   for (const mode of ['esp8266','esp12e'])
     program(mode,mode.toUpperCase(),'Arduino-ESP8266 subset','Arduino-ESP8266 subset · simulation bytecode',
       'arduino',{component:true,esp:true,softwarePWM:true,api:'GPIO, software PWM, Serial, SoftwareSerial, Wire and Servo subsets'});
-  program('duo','duo','MicroPython · DUO profile','MicroPython · WebAssembly','micropython');
   for (const [mode,name] of Object.entries({blink:'Blink',motion:'Motion',matrix:'Matrix',chain:'Chain'}))
     program(mode,name,'Arduino subset','AVR subset','avr',{matrix:mode==='matrix' || mode==='chain'});
   for (const [mode,name] of Object.entries({stride:'STRIDE',imu:'Gyro'}))
@@ -227,12 +226,35 @@ const DeckCapabilities=(()=>{
     devices.set(id,entry);
     if (board) controllers.push(entry);
   }
+  // Logical targets for the virtual DUO socket. Only the Pico occupies
+  // the reference assembly. A missing output list means a simulated
+  // external PWM bank, never extra GPIOs on the controller.
+  const duoPorts={
+    raspberry_pi_pico2:[[4,5],[6,7,8,9,10,11]],
+    arduino_nano_v3:[[18,19],[2,3,4,5,6,7]],
+    esp32_s3_devkitc_1:[[8,9],[4,5,6,7,15,16]],
+    heltec_wifi_lora_32_v4:[[47,48],[4,5,6,2,33,15]],
+    pi:[[2,3],[17,27,22,23,24,25]],
+    esp8266:[[4,5]],esp12e:[[4,5]]
+  };
+  const isDuo=mode=>!!firmware(mode)?.duo;
   for (const [key,mode,short,label,header,...examples] of boards) {
     // Dedicated sketches select only their own signals from the same map.
     const pins=Object.fromEntries(Object.entries(header.gpio).map(([id,n])=>[n,id]));
     const railPins={};
     for (const [id,v] of Object.entries(header.rails)) (railPins[v]??=[]).push(id);
-    register('electronics_'+key,mode,label,examples,{board:{key,short,...header,pins,railPins,program:firmware(mode)}});
+    const id='electronics_'+key,base=firmware(mode);
+    const ports=duoPorts[key]||duoPorts[mode];
+    let duo;
+    if (ports) {
+      const [wire,outputs]=ports;
+      const target=mode==='pico'?'duo':'duo-'+key;
+      duo={id,mode:target,kind:mode,short,wire,port:mode==='pi'?1:0,
+        outputs:outputs||[0,1,2,3,4,5],bridge:!outputs};
+      program(target,target,mode==='pico'?'MicroPython · DUO profile':base.description+' · DUO',
+        base.runtime,base.backend,{duo,clockHz:base.clockHz});
+    }
+    register(id,mode,label,examples,{board:{key,short,...header,pins,railPins,program:base,duo}});
   }
   for (const [id,kind,label,...examples] of entries) register(id,kind,label,examples);
   for (const [rows,cols] of [[8,8],[8,32],[16,16]]) {
@@ -291,6 +313,13 @@ const DeckCapabilities=(()=>{
           !Object.hasOwn(gpio,spec.routes.sda) || !Object.hasOwn(gpio,spec.routes.scl))
         throw Error('Inconsistent controller routes for '+id);
       const numbers=Object.values(gpio);
+      if (d.board.duo) {
+        const {wire:[sda,scl],outputs,bridge}=d.board.duo;
+        const used=[sda,scl,...(bridge?[]:outputs)];
+        if (sda!==gpio[spec.routes.sda] || scl!==gpio[spec.routes.scl] ||
+            outputs.length!==6 || new Set(used).size!==used.length || used.some(n=>!numbers.includes(n)))
+          throw Error('Invalid virtual DUO routing for '+id);
+      }
       if (!program?.component || new Set(numbers).size!==numbers.length || !numbers.length ||
           numbers.some(n=>!Number.isInteger(n) || n<0) || wire?.some(n=>!numbers.includes(n)))
         throw Error('Invalid controller profile '+id);
@@ -304,6 +333,6 @@ const DeckCapabilities=(()=>{
     for (const id of devices.keys()) if (!Object.hasOwn(library.definitions,id))
       throw Error('Orphan component profile '+id);
   }
-  return Object.freeze({version,device,current,controllers,firmware,component,python,gpioLabel,bridgeKinds,inventory,validate});
+  return Object.freeze({version,device,current,controllers,firmware,component,python,isDuo,gpioLabel,bridgeKinds,inventory,validate});
 })();
 if (typeof module!=='undefined') module.exports=DeckCapabilities;

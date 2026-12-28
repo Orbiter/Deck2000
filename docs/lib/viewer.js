@@ -1,333 +1,13 @@
 'use strict';
 
 const DeckViewer = (() => {
-  function isDark() {
-    return document.documentElement.dataset.theme === 'dark';
-  }
-
-  // A single WebGL context serves all the previews. Only visible cards need canvas buffers.
   const T = THREE;
-  const selectionColor = '#00c6ba';
-  const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera();
-  const key = new T.DirectionalLight(0xfffaf2, 2.15);
-  key.position.set(-2,-4,7);
-  const rim = new T.DirectionalLight(0xf0f6ff, 1.65);
-  rim.position.set(1,5,3);
-  scene.add(key, rim, new T.HemisphereLight(0xffffff,0x8995ac,1.22));
-  let renderer;
-  // Geometry is immutable. Share the in-flight parse and the expensive edge
-  // extraction, but keep transforms, tints and selection local to each copy.
-  const sources = new Map(), outlines = new WeakMap();
-  async function instanceFor({encoded,instance},blob) {
-    const key = encoded?.key || encoded;
-    let source = sources.get(key);
-    if (!source) {
-      const ready = (async () => {
-        const data = blob || await DeckCatalog.unpack(encoded);
-        return new T.OBJLoader().parse(await data.text());
-      })();
-      source = {ready,count:0};
-      sources.set(key,source);
-      ready.catch(() => sources.delete(key));
-    }
-    source.count++;
-    const piece = meshFor((await source.ready).clone(),'obj',instance);
-    piece.source = source;
-    return piece;
-  }
-
-  // Match Three's 28° outlines on flat triangle lists. Weld at 0.0001 mm,
-  // then key directed edges by vertex IDs instead of pairs of XYZ strings.
-  // This avoids allocating a normal and long property names per edge.
-  function outline(geometry) {
-    const p = geometry.getAttribute('position'), n = p.count;
-    if (geometry.index || p.itemSize !== 3 || n*n > Number.MAX_SAFE_INTEGER)
-      return new T.EdgesGeometry(geometry,28);
-    const vertices = new Map(), pending = new Map(), lines = [];
-    const normals = new Float64Array(n);
-    const threshold = Math.cos(28*Math.PI/180);
-    const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
-    function id(v) {
-      const key = Math.round(v.x*1e4)+','+Math.round(v.y*1e4)+','+Math.round(v.z*1e4);
-      let index = vertices.get(key);
-      if (index === undefined) {
-        index = vertices.size;
-        vertices.set(key,index);
-      }
-      return index;
-    }
-    function emit(i) {
-      const j = i%3===2 ? i-2 : i+1;
-      lines.push(p.getX(i),p.getY(i),p.getZ(i),p.getX(j),p.getY(j),p.getZ(j));
-    }
-    function edge(from,to,i) {
-      const back = to*n+from, other = pending.get(back);
-      if (other >= 0) {
-        const k = other-other%3;
-        if (c.x*normals[k]+c.y*normals[k+1]+c.z*normals[k+2] <= threshold) emit(i);
-        pending.set(back,-1);
-      } else if (!pending.has(from*n+to)) pending.set(from*n+to,i);
-    }
-    for (let i=0;i<n;i+=3) {
-      const x = id(a.fromBufferAttribute(p,i));
-      const y = id(b.fromBufferAttribute(p,i+1));
-      const z = id(c.fromBufferAttribute(p,i+2));
-      if (x===y || y===z || z===x) continue;
-      c.sub(b).cross(a.sub(b)).normalize().toArray(normals,i);
-      edge(x,y,i);
-      edge(y,z,i+1);
-      edge(z,x,i+2);
-    }
-    for (const i of pending.values()) if (i>=0) emit(i);
-    return new T.EdgesGeometry().setAttribute('position',new p.constructor(new Float32Array(lines),3));
-  }
-
-  function meshFor(model, format, instance, preview = {}) {
-    const obj = format === 'obj';
-    const metal = instance?.fastener;
-    const {group, size} = preparePart(model, instance);
-    const material = new T.MeshStandardMaterial({
-      color:instance ? (instance.color || instance.defaultColor || '#566473') : 0xffb608,
-      metalness:metal ? .4 : .24, roughness:metal ? .32 : .53, side:T.DoubleSide,
-      polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1
-    });
-    const edgeMaterial = new T.LineBasicMaterial({color:instance ? 0x21364a : obj ? 0xd7e3ef : 0xffef94, transparent:true, opacity:metal ? .12 : instance ? .68 : obj ? .32 : .48});
-    const meshes = [];
-    model.traverse(child => {
-      if (!child.isMesh) return;
-      if (!outlines.has(child.geometry)) {
-        child.geometry.computeVertexNormals();
-        outlines.set(child.geometry,outline(child.geometry));
-      }
-      child.material = material;
-      // Uniform OBJ vertex colors per object also work in the canvas renderer.
-      const tint = child.geometry.getAttribute('color');
-      if (instance && tint && tint.array.every((v,i) => v === tint.array[i % 3])) {
-        child.material = material.clone();
-        child.userData.tint = new T.Color().fromBufferAttribute(tint,0);
-        if (!instance.color) child.material.color.copy(child.userData.tint);
-      }
-      // Painted face groups share the same vertices as the rest of the print.
-      const finish = /^finish_([0-9a-f]{6})$/i.exec(child.name);
-      if ((instance || preview.showFinish) && finish) {
-        child.material = material.clone();
-        child.userData.tint = new T.Color('#'+finish[1]);
-        if (!instance?.color) child.material.color.copy(child.userData.tint);
-      }
-      // Only the named sheet is translucent. Keep the outline selectable.
-      if (instance && child.name === 'clear_sheet') {
-        child.material = child.material.clone();
-        Object.assign(child.material,{side:T.FrontSide,transparent:true,opacity:.16,depthWrite:false});
-      }
-      meshes.push(child);
-    });
-    if (!meshes.length) throw Error('No faces found');
-    const edges = meshes.map(mesh => {
-      const lines = new T.LineSegments(outlines.get(mesh.geometry), edgeMaterial);
-      mesh.add(lines);
-      return lines;
-    });
-    if (instance?.helper === 'electronics_esp32_2432s028r' && instance.id === 'head-screen') {
-      group.userData.screen = pipScreen(group,meshes);
-      group.userData.screen('sweet');
-    }
-    if (instance) {
-      for (const mesh of meshes) mesh.userData.instanceId = instance.id;
-      return {group, edges, meshes};
-    }
-    const {extent,initial} = partPreviewPose(group,size,preview);
-    return {group, extent, initial, material, edges, meshes, layered:preview.showFinish};
-  }
-
-  function axes(view) {
-    const colors = isDark() ? ['#ff8279','#57da9f','#70b8ff'] : ['#d34844','#299565','#357ad3'];
-    const matrix = camera.matrixWorldInverse.elements;
-    const origin = '<circle r="2.7" fill="var(--muted)" stroke="none"/>';
-    view.axes.innerHTML = ['X','Y','Z'].map((axis,i) => {
-      const unit = new T.Vector3().setComponent(i,1).applyQuaternion(view.model.group.quaternion);
-      const x = unit.x*matrix[0]+unit.y*matrix[4]+unit.z*matrix[8];
-      const y = -unit.x*matrix[1]-unit.y*matrix[5]-unit.z*matrix[9];
-      return '<g stroke="'+colors[i]+'" fill="'+colors[i]+'"><path d="M0 0 L'+(x*21)+' '+(y*21)+'"/><text x="'+(x*29)+'" y="'+(y*29)+'">'+axis+'</text></g>';
-    }).join('') + origin;
-  }
-
-  function render(view) {
-    const {canvas, model, state} = view;
-    if (!model || !view.visible || !canvas.clientWidth || (model.image && !model.image.naturalWidth)) return;
-    const ratio = Math.min(model.image ? 2 : 2.5, Math.max(1.5, devicePixelRatio));
-    const w = Math.round(canvas.clientWidth*ratio), h = Math.round(canvas.clientHeight*ratio);
-    const {extent, initial, group, material, edges} = model;
-    const {angle, elevation, zoom} = state;
-    const wide = Math.max(extent.x,extent.y), short = Math.min(extent.x,extent.y);
-    const projectedWidth = wide*Math.cos(.59) + short*Math.sin(.59);
-    const projectedHeight = (wide*Math.sin(.59) + short*Math.cos(.59))*Math.sin(initial.elevation) + extent.z*Math.cos(initial.elevation);
-    const scale = Math.min(w*.76/projectedWidth,h*.74/projectedHeight)*zoom;
-    const distance = 2*extent.length();
-    // Keep the requested scale at the orbit center in every view.
-    camera.aspect = w/h;
-    camera.fov = 360/Math.PI*Math.atan(h/(2*scale*distance));
-    const x = Math.cos(angle), y = Math.sin(angle), z = Math.sin(elevation), r = Math.cos(elevation);
-    camera.position.set(x*r,y*r,z).multiplyScalar(distance);
-    // Keep an unambiguous screen up direction in the exact top and bottom views.
-    camera.up.set(-x*z,-y*z,r);
-    // Scale the near plane with the orbit to preserve thin surface details.
-    camera.near = distance*.05;
-    camera.far = 2*distance;
-    camera.updateProjectionMatrix();
-    camera.lookAt(0,0,0);
-    camera.updateMatrixWorld();
-    if (view.session?.ready) {
-      view.projection = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse);
-      view.renderZoom = zoom;
-      view.session.navigation.render(camera.matrixWorldInverse.elements);
-      view.session.handles?.render(view.session.probe ? null : view.session.selected?.position, group.position, view.projection);
-      // The detail view can show a saved preview while its meshes load.
-      view.session.pendingPick?.();
-    }
-    axes(view);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0,0,w,h);
-    if (model.image) {
-      // The reference is square. Match the live camera's scale even on
-      // very wide cards, keeping the transparent background and axes.
-      const size = Math.min(w*.76/projectedWidth,h*.74/projectedHeight) /
-        Math.min(.76/projectedWidth,.74/projectedHeight);
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(model.image,(w-size)/2,(h-size)/2,size,size);
-      return;
-    }
-    if (renderer === undefined) {
-      try { renderer = new T.WebGLRenderer({antialias:true, alpha:true}); }
-      catch { renderer = null; }
-    }
-    if (!renderer) {
-      paintTriangles(view, ctx);
-      view.session?.probe?.draw(ctx,view.projection,group.position,ratio);
-      return;
-    }
-    if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w,h,false);
-    if (material && view.format === 'obj') material.color.setHex(isDark() ? 0xb6c8df : 0x535e6c);
-    for (const mesh of model.meshes) mesh.material.wireframe = view.wire;
-    const darkEditor = view.session && isDark();
-    for (const edge of edges) {
-      edge.visible = !view.wire;
-      if (view.session?.transparent) {
-        const faded = view.session.transparent.has(edge.parent.userData.instanceId);
-        edge.material.color.setHex(faded && darkEditor ? 0xb9cddd : 0x21364a);
-      }
-    }
-    // Front fill keeps the chick's visor and fine facial details readable.
-    key.intensity = view.file?.json?.id === 'chick' ? 3.65 : 2.15;
-    scene.add(group);
-    renderer.render(scene,camera);
-    scene.remove(group);
-    ctx.drawImage(renderer.domElement,0,0);
-    view.session?.probe?.draw(ctx,view.projection,group.position,ratio);
-  }
-
-  // A depth buffer prevents long triangles on one object from covering closer
-  // objects in a multi-mesh assembly when WebGL is unavailable.
-  function softwareSurface(ctx) {
-    const {width:w, height:h} = ctx.canvas;
-    const image = ctx.createImageData(w,h);
-    const pixels = image.data;
-    const depth = new Float32Array(w*h).fill(Infinity);
-    function draw([a,b,c], color, intensity, opacity) {
-      for (const point of [a,b,c]) {
-        point.x = (1 + point.x) * w/2 - .5;
-        point.y = (1 - point.y) * h/2 - .5;
-      }
-      const bx = b.x-a.x, by = b.y-a.y, cx = c.x-a.x, cy = c.y-a.y;
-      const det = bx*cy - cx*by;
-      if (Math.abs(det) < 1e-8) return;
-      const left = Math.max(0,Math.ceil(Math.min(a.x,b.x,c.x)));
-      const right = Math.min(w-1,Math.floor(Math.max(a.x,b.x,c.x)));
-      const top = Math.max(0,Math.ceil(Math.min(a.y,b.y,c.y)));
-      const bottom = Math.min(h-1,Math.floor(Math.max(a.y,b.y,c.y)));
-      const [r,g,blue] = color.map(channel => channel*intensity);
-      for (let y=top; y<=bottom; y++) {
-        for (let x=left; x<=right; x++) {
-          const u = ((x-a.x)*cy - (y-a.y)*cx)/det;
-          const v = ((y-a.y)*bx - (x-a.x)*by)/det;
-          if (u<0 || v<0 || u+v>1) continue;
-          const i = y*w+x, z = a.z + u*(b.z-a.z) + v*(c.z-a.z);
-          if (z >= depth[i]) continue;
-          if (opacity < 1) {
-            const under = (1-opacity)*pixels[4*i+3]/255;
-            const alpha = opacity+under;
-            pixels[4*i] = (r*opacity+pixels[4*i]*under)/alpha;
-            pixels[4*i+1] = (g*opacity+pixels[4*i+1]*under)/alpha;
-            pixels[4*i+2] = (blue*opacity+pixels[4*i+2]*under)/alpha;
-            pixels[4*i+3] = 255*alpha;
-            continue;
-          }
-          depth[i] = z;
-          pixels[4*i] = r;
-          pixels[4*i+1] = g;
-          pixels[4*i+2] = blue;
-          pixels[4*i+3] = 255;
-        }
-      }
-    }
-    return {draw, finish:() => ctx.putImageData(image,0,0)};
-  }
-
-  // A software preview keeps the catalog usable on systems without WebGL 2.
-  function paintTriangles(view, ctx) {
-    const {model} = view;
-    const {width:w, height:h} = ctx.canvas;
-    const surface = model.layered && !view.wire ? softwareSurface(ctx) : null;
-    const triangles = [];
-    const baseColor = view.format === 'stl' ? [255,183,12] : isDark() ? [170,188,210] : [78,89,102];
-    const light = new T.Vector3(-.2,-.55,1).normalize();
-    const highlight = model.fastener && camera.position.clone().normalize().add(light).normalize();
-    const normal = new T.Vector3(), edge = new T.Vector3();
-    view.model.group.updateMatrixWorld();
-    // Opaque faces fill the depth buffer first. Blend the remaining triangles
-    // back to front without letting a transparent wall hide another layer.
-    for (const mesh of model.meshes) {
-      if (!mesh.visible || !mesh.parent.visible || mesh.parent.parent?.visible === false) continue;
-      const color = model.layered ? mesh.material.color.getHexString().match(/../g).map(v => parseInt(v,16)) : baseColor;
-      const points = mesh.geometry.attributes.position;
-      for (let i=0; i<points.count; i+=3) {
-        const p = [i,i+1,i+2].map(j => new T.Vector3().fromBufferAttribute(points,j).applyMatrix4(mesh.matrixWorld));
-        normal.subVectors(p[1],p[0]).cross(edge.subVectors(p[2],p[0])).normalize();
-        if (!view.wire && normal.dot(camera.position) < normal.dot(p[0])) continue;
-        const diffuse = Math.max(0,light.dot(normal));
-        const intensity = highlight ? .42 + .69*diffuse + .38*Math.max(0,highlight.dot(normal))**24 :
-          .65 + diffuse*(model.layered ? .42 : .65);
-        for (const v of p) v.project(camera);
-        const opacity = mesh.material.opacity;
-        if (surface && opacity === 1) surface.draw(p,color,intensity,opacity);
-        else triangles.push({p, color, depth:p[0].z+p[1].z+p[2].z, intensity, opacity});
-      }
-    }
-    triangles.sort((a,b) => b.depth-a.depth);
-    for (const {p,intensity,color,opacity} of triangles) {
-      if (surface) {
-        surface.draw(p,color,intensity,opacity);
-        continue;
-      }
-      ctx.globalAlpha = opacity;
-      ctx.beginPath();
-      for (const v of p) ctx.lineTo((v.x+1)*w/2,(1-v.y)*h/2);
-      ctx.closePath();
-      ctx.strokeStyle = ctx.fillStyle = 'rgb('+color.map(c => Math.min(255,Math.round(c*intensity))).join(',')+')';
-      if (!view.wire) ctx.fill();
-      ctx.stroke();
-    }
-    if (surface) surface.finish();
-    else ctx.globalAlpha = 1;
-  }
-
   function redraw(view) {
     if (view.pending) return;
-    view.pending = requestAnimationFrame(() => { view.pending = 0; render(view); });
+    view.pending = requestAnimationFrame(() => {
+      view.pending = 0;
+      if (!view.borrowed) DeckModelScene.render(view);
+    });
   }
   function change(view, dx=0, dy=0, factor=1) {
     if (!view.state) return;
@@ -341,9 +21,8 @@ const DeckViewer = (() => {
   function controls(view) {
     const {panel,canvas} = view;
     function showNavigationHelp() {
-      // Cards move between the grid, detail page and editor. Check the
-      // active controls each time, even when the canvas is reused.
-      const mode = view.session ? (view.session.inspect ? 'model' : 'editor') :
+      // A single canvas follows the card into the workspace.
+      const mode = view.session ? (view.session.inspect ? 'select' : 'move') :
         panel.closest('.expanded') ? 'object' : 'grid';
       const help = document.getElementById('navigation-help');
       for (const entry of help.querySelectorAll('[data-views]')) {
@@ -358,37 +37,37 @@ const DeckViewer = (() => {
       const [a,b] = pointers.values();
       return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
     };
-    canvas.onpointerdown = e => {
-      if (view.session) return;
+    function start(e) {
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId,e);
-    };
-    canvas.onpointermove = e => {
+    }
+    function move(e) {
       const prev = pointers.get(e.pointerId);
       if (!prev) return;
       const before = pointers.size === 2 ? distance() : 0;
       pointers.set(e.pointerId,e);
       if (before) change(view,0,0,distance()/before);
       else change(view,(e.clientX-prev.clientX)*.012,(e.clientY-prev.clientY)*.012);
-    };
-    canvas.onlostpointercapture = e => pointers.delete(e.pointerId);
-    canvas.addEventListener('wheel', e => {
-      if (view.session) return;
+    }
+    function finish(e) { pointers.delete(e.pointerId); }
+    function wheel(e) {
       if (document.activeElement !== canvas && !e.ctrlKey && !panel.closest('.expanded')) return;
       e.preventDefault();
       change(view,0,0,Math.exp(-Math.sign(e.deltaY)*Math.min(.2,Math.abs(e.deltaY)*.002)));
-    }, {passive:false});
-    canvas.onkeydown = e => {
-      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        return showNavigationHelp();
-      }
-      if (view.session) return;
+    }
+    function help(e) {
+      if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return false;
+      e.preventDefault();
+      showNavigationHelp();
+      return true;
+    }
+    function keys(e) {
+      if (help(e)) return;
       const keys = {ArrowUp:[0,-.12],ArrowDown:[0,.12],ArrowLeft:[-.12],ArrowRight:[.12],'+':[0,0,1.15],'-':[0,0,1/1.15]};
       if (!Object.hasOwn(keys,e.key)) return;
       e.preventDefault();
       change(view,...keys[e.key]);
-    };
+    }
     const wire = panel.querySelector('.wire');
     wire.onclick = () => {
       activate(view);
@@ -396,225 +75,222 @@ const DeckViewer = (() => {
       wire.setAttribute('aria-pressed',view.wire);
       redraw(view);
     };
-    canvas.ondblclick = () => { if (!view.session || view.session.inspect) reset(); };
     panel.querySelector('.reset').onclick = reset;
     function reset() {
       if (!view.model) return;
       view.resetDiscs?.();
-      if (view.model.layered && view.file.layers) fit(view.model);
-      view.state = {...view.model.initial};
+      if (view.model.bodies) DeckModelScene.fit(view.model);
+      Object.assign(view.state,view.model.initial);
       change(view);
     }
-  }
-
-
-  async function build(file, format, onComment) {
-    if (!file.layers) {
-      const data = format === 'obj' ? await file.blob.text() : await file.blob.arrayBuffer();
-      if (file.editable && !file.preview) onComment(file, data);
-      const mesh = format === 'obj' ? new T.OBJLoader().parse(data) : new T.Mesh(new T.STLLoader().parse(data));
-      return meshFor(mesh, format, undefined, file);
-    }
-    const pieces = await Promise.all(file.layers.map(layer =>
-      instanceFor(layer,layer.encoded === file.encoded ? file.blob : undefined)));
-    const model = assemble(pieces);
-    if (file.layers.length === 1 && file.layers[0].instance.fastener) {
-      model.fastener = true;
-      model.initial = componentPreviewPose(true);
-    }
-    if (file.json?.id === 'chick') {
-      model.initial = {angle:-1.30,elevation:.12,zoom:1.16};
-    }
-    if (file.json?.id === 'feetech-st3215') model.initial = {angle:1.04,elevation:.34,zoom:1.19};
-    if (file.json?.id === 'rds3218') model.initial = {angle:.23,elevation:.24,zoom:1.13};
-    if (file.json?.id === 'robot-duo') model.initial = {angle:-.81,elevation:.32,zoom:1.13};
-    if (file.json?.id === 'robot-stride') model.initial = {angle:-.88,elevation:.32,zoom:1.26};
-    if (file.cover?.rat) model.initial = {angle:-1.19, elevation:.59, zoom:1.13};
-    return model;
-  }
-
-  function fit(model) {
-    model.group.position.set(0,0,0);
-    const box = new T.Box3().setFromObject(model.group);
-    model.group.position.sub(box.getCenter(new T.Vector3()));
-    model.extent = box.getSize(new T.Vector3());
-  }
-
-  function assemble(pieces) {
-    const group = new T.Group(), edges = [], meshes = [];
-    for (const piece of pieces) {
-      group.add(piece.group);
-      meshes.push(...piece.meshes);
-      edges.push(...piece.edges);
-    }
-    const model = {group, edges, meshes, layered:true};
-    fit(model);
-    const {extent} = model;
-    let initial = componentPreviewPose(false);
-    if (pieces.length > 1) {
-      // Shallow panels are most useful with their front face in view.
-      if (extent.z < .24*Math.min(extent.x,extent.y)) {
-        initial = {angle:-1.27,elevation:1.09,zoom:1.1};
-      } else initial = extent.z < extent.x * .6 ?
-        {angle:-1.15,elevation:.42,zoom:1.16} : {angle:-1.17,elevation:.78,zoom:1.1};
-    }
-    model.initial = initial;
-    return model;
-  }
-
-  // Use the live assembly and the editor's camera without opening a draft.
-  function inspect(view,highlight) {
-    // One instance can have several finishes, or reuse a material across
-    // meshes. Remember each original color once, including OBJ tints.
-    const colors = new Map();
-    const session = view.session = {
-      get ready() { return !!view.model?.meshes; },
-      inspect(id) {
-        session.pendingPick = null;
-        for (const [material,color] of colors) material.color.copy(color);
-        colors.clear();
-        session.selected = id && view.model.group.children.find(group => group.name === id);
-        session.selected?.traverse(node => {
-          if (!node.isMesh || colors.has(node.material)) return;
-          colors.set(node.material,node.material.color.clone());
-          node.material.color.set(selectionColor);
-        });
-        redraw(view);
-        highlight(id);
+    // Gallery gestures belong to the card only while it owns the surface.
+    function preview(enabled) {
+      if (!enabled) {
+        for (const id of pointers.keys()) if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id);
+        pointers.clear();
       }
-    };
-    const detach = DeckControls.attach(view,null,{pick:pickAssembly,change,redraw});
-    return () => {
-      detach();
-      session.inspect();
-      view.session = view.projection = null;
-    };
+      const method=enabled?'addEventListener':'removeEventListener';
+      for (const [type,handler] of Object.entries({pointerdown:start,pointermove:move,lostpointercapture:finish,
+        wheel,keydown:keys,dblclick:reset})) canvas[method](type,handler,{passive:false});
+    }
+    preview(true);
+    return {preview,help,reset};
   }
 
-  // The draft owns its meshes. Reuse them across selections and transforms,
-  // and keep the preview center fixed until the user resets the camera.
+  function stopPreview(view) {
+    view.resetAssembly?.();
+    if (view.clock?.active) view.clock.reset();
+    view.resetPip?.();
+  }
+
+  function detachPip(view) {
+    if (!view.resetPip) return;
+    view.resetPip = null;
+    view.panel.closest('article').querySelector('.pip-controls')?.remove();
+  }
+
+  function display(view,model) {
+    view.model = model;
+    view.state ??= {...model.initial};
+    const {resolved} = model;
+    if (!resolved?.model) return;
+    const {sourceId} = resolved;
+    for (const key of ['lid','drive','walls']) if (view[key]) view[key].disabled = !model.inspections[key];
+    const options=[];
+    const pip=sourceId==='chick';
+    const named=view.animation || pip;
+    const issue=named && DeckModelPlayback.problem(resolved);
+    const play=view.panel.querySelector('.motion-toggle');
+    const warning=issue ? (pip?'PIP':view.animation.label)+' unavailable. '+issue : '';
+    if (play) {
+      play.disabled=!!issue;
+      play.title=warning;
+    }
+    if (!issue && view.animation) options.push(DeckModelPlayback.demonstration(model,view.animation));
+    if (!issue && pip) {
+      view.resetPip=pipControls(view.panel.closest('article'),model,()=>redraw(view),()=>view.state,view.scene.cutaway,view.clock);
+      options.push(...view.resetPip.actions);
+    }
+    const sweeps=view.session?.motion?.sweeps(resolved);
+    view.clock.install(options.concat(sweeps?.sources || []),warning || sweeps?.warning);
+  }
+
+  // The card lends the workspace its mounted scene. Only a card that was
+  // already live needs its published assembly back after the workspace closes.
   function startSession(view,editor) {
-    const cache = new Map();
-    const session = {revision:0,handles:moveHandles(view.panel),transparent:editor.transparent};
-    view.session = session;
-    const detach = DeckControls.attach(view,editor,{pick:pickAssembly,change,redraw});
+    const scene = view.scene ??= DeckModelScene.create();
+    const live = !!view.loading;
     const previousState = view.state && {...view.state};
-    function release({promise,encoded}) {
-      promise.then(piece => {
-        const last = --piece.source.count === 0;
-        if (last) sources.delete(encoded.key || encoded);
-        for (const node of [...piece.edges,...piece.meshes]) {
-          if (last || (node.isMesh && !outlines.has(node.geometry))) node.geometry.dispose();
-          node.material.dispose();
-        }
-      }, () => {});
-    }
-    function getPiece({encoded,instance}) {
-      const cached = cache.get(instance.id);
-      if (cached && cached.encoded === encoded) return cached.promise;
-      if (cached) release(cached);
-      const promise = instanceFor({encoded,instance});
-      cache.set(instance.id,{encoded,promise});
-      return promise;
-    }
-    function fade(piece,owner) {
-      const active = session.transparent.has(owner);
-      if (active === !!piece.originalMaterials) return;
-      // Materials belong to one instance, but several meshes can share one.
-      // Preserve the original sheet opacity, sidedness and outline settings.
-      if (active) {
-        piece.originalMaterials = new Map();
-        for (const node of [...piece.meshes,...piece.edges]) {
-          const m = node.material;
-          if (piece.originalMaterials.has(m)) continue;
-          const {opacity,transparent,depthWrite,side} = m;
-          piece.originalMaterials.set(m,{opacity,transparent,depthWrite,side});
-          m.transparent = true;
-          m.depthWrite = false;
-          m.opacity = opacity * (node.isMesh ? .24 : .22);
-          if (node.isMesh) m.side = T.FrontSide;
-          m.needsUpdate = true;
-        }
-      } else {
-        for (const [material,original] of piece.originalMaterials) {
-          Object.assign(material,original);
-          material.needsUpdate = true;
-        }
-        delete piece.originalMaterials;
+    const restore = view.model?.bodies && DeckModelScene.framing(view.model,view.state);
+    view.loading = null;
+    const session = {
+      revision:0,handles:moveHandles(view.panel),download:editor.download,
+      assembled:()=>{ if (!previewing()) editor.assembled(session.resolved); },
+      get inspect() { return !session.probe && (!editor.moving() || previewing()); },
+      pick(id,toggle) {
+        session.pendingPick = null;
+        editor.select(id ? [id] : [],toggle);
       }
-    }
+    };
+    function previewing() { return !!(view.previewing || view.clock.active || view.resetPip?.active()); }
+    view.session = session;
+    view.overlay = (ctx,camera,ratio)=>{
+      if (!session.ready) return;
+      const offset = view.model.group.position;
+      session.navigation.render(camera.matrixWorldInverse.elements);
+      const pivot = session.probe || previewing() ? null : session.selected?.position;
+      session.handles.render(pivot,offset,view.projection,editor.moving());
+      session.probe?.draw(ctx,view.projection,offset,ratio);
+      session.motion?.project();
+      session.pendingPick?.();
+    };
+    view.inputs.preview(false);
+    const controls = DeckControls.attach(view,editor,{pick:DeckModelScene.pick,change,redraw});
+    view.download.disabled = true;
     return {
+      connectMotion(find,modelSession) {
+        session.motion=DeckModelMotion(view,find,modelSession);
+        session.motion.update();
+      },
+      testState(changes) { session.motion?.testState(changes); },
+      suspendMotion() { return session.motion?.suspend(); },
+      lend() {
+        if (view.session!==session || !session.ready || view.borrowed) throw Error('Wait for the assembly to finish loading.');
+        controls.pause();
+        stopPreview(view);
+        const {canvas,model,state}=view;
+        const position=model.group.position.clone(),extent=model.extent.clone();
+        const label=canvas.getAttribute('aria-label'),title=canvas.title;
+        const description=canvas.getAttribute('aria-description');
+        canvas.removeAttribute('aria-description');
+        const slot=document.createComment('model canvas');
+        canvas.before(slot);
+        view.borrowed=true;
+        canvas.title='Drag to orbit · Scroll to zoom · Space to run or pause';
+        scene.highlight();
+        scene.opacity(new Set());
+        const surface=session.surface={canvas,scene,state:{...state},transport:session.motion.transport.lend(),restore(){
+          if (surface.closed) return;
+          surface.closed=true;
+          surface.transport.restore();
+          session.surface=null;
+          slot.replaceWith(canvas);
+          if (description!==null) canvas.setAttribute('aria-description',description);
+          if (label===null) canvas.removeAttribute('aria-label');
+          else canvas.setAttribute('aria-label',label);
+          canvas.title=title;
+          model.group.quaternion.identity();
+          model.group.position.copy(position);
+          model.extent.copy(extent);
+          view.borrowed=false;
+          controls.resume();
+          // A controller may still be parsing a mesh. Reinstalling the
+          // neutral revision supersedes that request on disconnect.
+          if (editor.driven()) session.resolved=null;
+        }};
+        return surface;
+      },
+      experiment(record,report) { return session.motion.experiment(record,report); },
       updateTransparency() {
-        for (const {piece,instance} of session.bodies || []) fade(piece,instance.owner || instance.id);
+        scene.opacity(editor.transparent);
         redraw(view);
       },
       guide(...args) { session.handles.guide(...args); redraw(view); },
       bounds(selected,connections) {
-        return DeckLayout.bounds(session.bodies,selected,connections,view.model.group.position);
+        return DeckLayout.bounds(view.model.bodies,selected,connections,view.model.group.position);
       },
       probe(tool) {
+        if (tool) stopPreview(view);
         session.setProbe(tool);
         if (tool) session.handles.guide([]);
         redraw(view);
       },
       pose(apply) {
-        for (const {instance,piece} of session.bodies || []) {
-          placeInstance(piece.group,instance);
-          const color = apply(instance,piece.group);
-          for (const mesh of piece.meshes) mesh.material.color.set(color);
-        }
+        scene.pose(apply);
         redraw(view);
       },
-      async update(layers, selected) {
+      get previewing() { return previewing(); },
+      pointer() {
+        if (session.probe) session.probe.exit();
+        session.setProbe(null);
+        redraw(view);
+      },
+      async update(draft,event) {
+        const {resolved,physicalRevision,reviewing} = draft;
         const revision = ++session.revision;
-        const pieces = await Promise.all(layers.map(getPiece));
-        if (session !== view.session || revision !== session.revision) return;
-        const active = new Set(layers.map(layer => layer.instance.id));
-        for (const [id,entry] of cache) {
-          if (active.has(id)) continue;
-          cache.delete(id);
-          release(entry);
+        if (session.resolved && session.resolved!==resolved && !reviewing && !session.reviewing &&
+            session.physicalRevision===physicalRevision) {
+          scene.presentation(resolved);
+          session.resolved=resolved;
+        } else if (session.resolved!==resolved || session.reviewing!==reviewing) {
+          if (session.requested!==resolved || event==='review' || event==='return') session.pendingPick=null;
+          session.requested=resolved;
+          stopPreview(view);
+          detachPip(view);
+          view.clock.install([]);
+          session.ready = false;
+          session.resolved = null;
+          view.download.disabled = true;
+          const model = await scene.mount(resolved);
+          if (!model || session!==view.session || revision!==session.revision) return;
+          display(view,model);
+          session.physicalRevision=physicalRevision;
+          session.reviewing=reviewing;
+          session.resolved = resolved;
+          session.ready = true;
+        } else if (event!=='selection' && !previewing()) {
+          scene.resetPose();
         }
-        const model = session.ready ? view.model : assemble(pieces);
-        model.group.clear();
-        model.meshes = [];
-        model.edges = [];
-        session.selected = null;
-        session.moving = [];
-        session.bodies = [];
-        pieces.forEach((piece,index) => {
-          const {instance} = layers[index];
-          session.bodies.push({piece,instance});
-          placeInstance(piece.group,instance);
-          if (instance.id === selected.at(-1)) session.selected = piece.group;
-          const owner = instance.owner || instance.id;
-          fade(piece,owner);
-          const highlighted = selected.includes(owner);
-          if (highlighted) session.moving.push({instance,group:piece.group});
-          for (const mesh of piece.meshes) {
-            mesh.userData.instanceId = owner;
-            mesh.material.color.set(highlighted ? selectionColor : instance.color || mesh.userData.tint || '#566473');
-          }
-          model.group.add(piece.group);
-          model.meshes.push(...piece.meshes);
-          model.edges.push(...piece.edges);
-        });
-        view.model = model;
-        view.state ??= {...model.initial};
-        session.ready = true;
+        view.download.disabled = editor.download().disabled;
+        Object.assign(session,scene.highlight(draft.selection,draft.focusedId));
+        scene.opacity(editor.transparent);
         session.probe?.paint?.();
+        session.motion?.selection();
         redraw(view);
         return true;
       },
       close() {
-        detach();
+        if (view.session!==session) return;
+        session.surface?.restore();
+        stopPreview(view);
+        detachPip(view);
+        view.clock.install([]);
+        session.motion?.close();
+        controls.dispose();
         session.handles.remove();
-        view.session = null;
+        view.session = view.overlay = view.projection = null;
+        view.inputs.preview(true);
+        restore?.();
         view.model = null;
         view.state = previousState;
-        view.projection = null;
-        load(view);
-        cache.forEach(release);
+        if (live) load(view,true);
+        else {
+          scene.dispose();
+          if (view.visible && view.file.preview) {
+            showPreview(view,view.file);
+            view.download.disabled = false;
+          } else if (view.visible) load(view);
+        }
       }
     };
   }
@@ -630,177 +306,105 @@ const DeckViewer = (() => {
     for (const entry of entries) {
       const view = views.get(entry.target);
       view.visible = entry.isIntersecting;
-      if (view.visible) load(view);
+      if (view.visible) {
+        if (view.session) redraw(view);
+        else load(view);
+      }
       else {
-        view.canvas.width = view.canvas.height = 1;
+        if (!view.session) view.clock?.pause();
+        if (!view.borrowed) view.canvas.width = view.canvas.height = 1;
         // Release decoded stills after scrolling past them. Keep live poses.
-        if (view.model?.image && !view.file.loading) view.model = null;
+        if (view.model?.image && !view.loading) view.model = null;
       }
     }
   },{rootMargin:'220px 0px'});
 
-  // Only preview nodes move. The draft, model JSON and cached source meshes
-  // always use assembled placements. Take a fresh baseline on each mode change.
-  function assemblyControls(view,tools,animation) {
-    const lid = tools.querySelector('.lid-toggle');
+  // One inspection at a time, with the same cancellation and restoration
+  // rules for slider changes, staged covers and isolated RAT assemblies.
+  function assemblyControls(view,tools) {
+    const {panel,drive,walls,lid} = view;
     const explode = tools.querySelector('.explode-toggle');
     const play = tools.querySelector('.motion-toggle');
     const spacing = tools.querySelector('label');
     const slider = spacing.querySelector('input');
+    const separate = panel.querySelector('.drive-spacing');
+    const range = separate?.querySelector('input');
     const openLabel = lid?.textContent;
-    let active, pose, frame, phase = 0, request = 0;
-    function pressed(button) {
-      active = button;
+    let active, inspection, phase = 0, request = 0;
+    function pressed(mode) {
+      active = mode;
+      view.previewing = !!mode;
       if (lid) {
-        lid.setAttribute('aria-pressed',active === lid);
-        lid.textContent = active === lid ? 'Close ' + view.file.cover.label : openLabel;
+        lid.setAttribute('aria-pressed',mode==='lid');
+        lid.textContent = mode==='lid' ? 'Close '+view.model.resolved.cover.label : openLabel;
       }
-      if (play) {
-        play.setAttribute('aria-pressed',active === play);
-        play.textContent = active === play ? 'Stop' : animation.label;
+      explode.setAttribute('aria-pressed',mode==='explode');
+      explode.textContent = mode==='explode' ? 'Assemble' : 'Explode';
+      spacing.hidden = mode!=='explode';
+      if (drive) {
+        for (const [key,label] of [['drive','Motor mount'],['walls','Wall screws']]) {
+          view[key].textContent = key===mode ? 'Full model' : label;
+          view[key].setAttribute('aria-pressed',key===mode);
+        }
+        tools.hidden = mode==='walls' || mode==='drive';
+        separate.hidden = !tools.hidden;
+        range.setAttribute('aria-label',mode==='walls' ? 'Separate walls and screws' : 'Separate motor mounting parts');
       }
-      explode.setAttribute('aria-pressed',active === explode);
-      explode.textContent = active === explode ? 'Assemble' : 'Explode';
-      spacing.hidden = active !== explode;
     }
     function apply(amount) {
       phase = amount;
-      pose(amount);
-      fit(view.model);
-      if (active === explode) slider.value = Math.round(100*amount);
+      inspection.apply(amount);
+      if (active==='explode') slider.value = Math.round(100*amount);
+      if (active==='drive' || active==='walls') range.value = Math.round(100*amount);
       redraw(view);
     }
     function reset() {
       request++;
-      cancelAnimationFrame(frame);
-      if (pose) apply(0);
-      pose = null;
+      view.clock.cancelTransition();
+      if (!inspection) return;
+      inspection.restore();
+      inspection = null;
+      phase = 0;
       pressed(null);
+      view.session?.assembled();
+      redraw(view);
     }
-    function movement(button) {
-      const {model,file} = view;
-      if (button === lid && file.cover.rat) return ratPreviewMotion(model,file);
-      const offsets = button === explode ? explodedOffsets(model,file) : coverOffsets(file);
-      const nodes = model.group.children;
-      const home = nodes.map(node=>node.position.clone());
-      // Side screws must clear the tabs before lifting the deck. Park them
-      // outside the frame until the deck is fully seated again.
-      const withdraw = button === lid && file.cover.withdraw;
-      if (withdraw) nodes.forEach((node,i) => {
-        if (node.name.endsWith('/screw') && offsets[i].lengthSq())
-          offsets[i].set(0,0,-withdraw).applyQuaternion(node.quaternion);
-      });
-      // Reveal rear covers and shallow stacks from the default camera.
-      // As soon as the user orbits, leave their direction alone.
-      const {angle,elevation} = model.initial;
-      const yaw = button === lid ? (file.cover.angle ?? angle)-angle : 0;
-      const tilt = button === explode ? Math.min(.61,Math.max(.4,elevation))-elevation : 0;
-      let lastAngle = angle, lastElevation = elevation;
-      let follow = true;
-      return amount => {
-        const travel = withdraw ? Math.max(0,(amount-.25)/.75) : amount;
-        nodes.forEach((node,i) => {
-          const progress = withdraw && node.name.endsWith('/screw') ? Math.min(1,4*amount) : travel;
-          node.position.copy(home[i]).addScaledVector(offsets[i],progress);
-        });
-        if (view.state.angle !== lastAngle || view.state.elevation !== lastElevation) follow = false;
-        if (follow) {
-          view.state.angle = lastAngle = angle+yaw*amount;
-          view.state.elevation = lastElevation = elevation+tilt*amount;
-        }
-      };
-    }
-    function coverOffsets(file) {
-      const {parts,travel} = file.cover;
-      const moving = new Set(parts);
-      // A joint's insert stays in its seat even when the screw moves away.
-      const seats = new Map((file.json.mechanics?.joints || []).map(j=>[j.id+'/insert',j.seat.instance]));
-      return file.layers.map(({instance}) => {
-        const owner = seats.get(instance.id) || instance.owner || instance.id;
-        return moving.has(owner) ? new T.Vector3(...travel) : new T.Vector3();
-      });
-    }
-    async function toggle(button) {
+    async function toggle(mode,button) {
+      if (button.disabled || (view.session && !view.session.ready)) return;
       const ticket = ++request;
-      if (!view.model?.meshes) await load(view,true);
-      if (ticket !== request || !view.model?.meshes || view.assembly || view.session?.handles) return;
-      const closing = active === button;
-      cancelAnimationFrame(frame);
-      if (button === play) {
-        reset();
-        if (closing) return;
-        const {motion,period,ramp} = animation;
-        const step = motion(view.model);
-        const start = performance.now();
-        // Keep the frame fixed throughout the cycle. Only refit on reset.
-        pose = () => step(0,0);
-        pressed(play);
-        function tick(now) {
-          const elapsed = Math.max(0,now-start);
-          step(elapsed/period,ramp ? Math.min(1,elapsed/ramp) : 1);
-          redraw(view);
-          frame = requestAnimationFrame(tick);
-        }
-        tick(start);
+      if (view.session) view.session.probe?.exit();
+      else if (!view.model?.meshes) await load(view,true);
+      if (ticket!==request || !view.model?.meshes || button.disabled) return;
+      if (mode==='play') {
+        if (view.clock.playing && view.clock.source?.id==='demo') view.clock.reset();
+        else view.clock.play('demo');
         return;
       }
+      const closing = active===mode;
       if (!closing) {
         reset();
-        view.resetPip?.();
-        pose = movement(button);
-        view.state.zoom = view.model.initial.zoom;
-        pressed(button);
-      } else pressed(null);
-      const from = phase, target = closing ? 0 : 1;
-      const start = performance.now();
-      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 :
-        (button === lid && view.file.cover.rat ? 1550 : 720)*Math.abs(target-from);
-      function animate(now) {
-        const t = duration ? Math.min(1,Math.max(0,now-start)/duration) : 1;
-        apply(from+(target-from)*t*t*(3-2*t));
-        if (t < 1) frame = requestAnimationFrame(animate);
-        else if (closing) pose = null;
+        view.clock.pause();
+        view.resetPip?.beforeInspection();
+        pressed(mode);
       }
-      animate(start);
+      if (!closing) inspection = DeckModelScene.inspection(view.model,view.state,mode);
+      if (mode==='drive' || mode==='walls') return closing ? reset() : apply(1);
+      const from = phase, target = closing ? 0 : 1;
+      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 :
+        (mode==='lid' && view.model.resolved.cover.rat ? 1550 : 720)*Math.abs(target-from);
+      view.clock.transition(duration,t=>{
+        apply(from+(target-from)*t*t*(3-2*t));
+        if (closing && t===1) reset();
+      });
     }
-    slider.oninput = () => {
-      cancelAnimationFrame(frame);
-      apply(slider.valueAsNumber/100);
+    for (const input of [slider,range]) if (input) input.oninput = ()=>{
+      if (!inspection || (input===slider ? active!=='explode' : active!=='drive' && active!=='walls')) return;
+      view.clock.cancelTransition();
+      apply(input.valueAsNumber/100);
     };
-    for (const button of [explode,lid,play]) if (button) button.onclick = () => toggle(button);
+    for (const [mode,button] of Object.entries({explode,lid,play,drive,walls}))
+      if (button) button.onclick = ()=>toggle(mode,button);
     return reset;
-  }
-
-  function showMount(view, mode) {
-    view.resetAssembly?.();
-    view.session?.inspect?.();
-    const {panel,drive,walls} = view;
-    const active = !!mode;
-    const slider = panel.querySelector('.drive-spacing');
-    if (active) {
-      view.assembly ??= {model:view.model,state:view.state};
-      view.model = ratDrivePreview(view.file,view.assembly.model,assemble,fit,mode === walls);
-      view.state = {...view.model.initial};
-      const range = slider.querySelector('input');
-      range.setAttribute('aria-label',mode === walls ? 'Separate walls and screws' : 'Separate motor mounting parts');
-      range.value = 100;
-      range.oninput = () => {
-        view.model.separate(range.valueAsNumber/100);
-        redraw(view);
-      };
-      range.oninput();
-    } else {
-      Object.assign(view,view.assembly);
-      view.assembly = null;
-      slider.querySelector('input').oninput = null;
-    }
-    for (const [button,label] of [[drive,'Motor mount'],[walls,'Wall screws']]) {
-      button.textContent = button === mode ? 'Full model' : label;
-      button.setAttribute('aria-pressed',button === mode);
-    }
-    panel.querySelector('.assembly-views').hidden = active;
-    slider.hidden = !active;
-    redraw(view);
   }
 
   // A grid card needs the initial pose only. Keep the same canvas and
@@ -820,7 +424,7 @@ const DeckViewer = (() => {
   }
 
   function activate(view) {
-    if (view.model?.image && !view.file.loading && (!view.session || view.session.inspect)) load(view,true);
+    if (view.model?.image && !view.loading && !view.session) load(view,true);
   }
 
   // Only the standalone preview changes. The kit download and editor keep both discs.
@@ -851,37 +455,49 @@ const DeckViewer = (() => {
   }
 
   async function load(view,live=false) {
-    const {file, format, panel} = view;
-    if (!file) return;
-    try {
-      if (file.preview && !file.loading && !live && !view.session) {
-        showPreview(view,file);
-        if (!panel.closest('.expanded')) {
-          view.download.disabled = false;
-          return;
-        }
+    const {file,format,panel} = view;
+    if (!file || view.session) return;
+    if (file.preview && !view.loading && !live) {
+      showPreview(view,file);
+      if (!panel.closest('.expanded')) {
+        view.download.disabled = false;
+        return;
       }
-      file.loading ??= (async () => {
-        file.blob ??= await DeckCatalog.read(file);
-        return build(file, format, view.onComment);
-      })();
-      const model = await file.loading;
-      if (view.file !== file) return;
+    }
+    const loading = view.loading ??= (async ()=>{
+      const scene = file.layers && (view.scene ??= DeckModelScene.create());
+      if (file.neutral) return scene.mount(file.neutral);
+      file.blob ??= await DeckCatalog.read(file);
+      if (file!==view.file || (scene && scene!==view.scene)) return;
+      if (file.layers) return scene.mount(file,file.blob);
+      // Reusing a part card across OBJ/STL switches should not parse
+      // the same geometry or reinitialize its comment editor twice.
+      const parts = view.parts ??= new WeakMap();
+      if (!parts.has(file)) {
+        const mesh = DeckModelScene.part(file,format,view.onComment);
+        parts.set(file,mesh);
+        mesh.catch(()=>parts.delete(file));
+      }
+      return parts.get(file);
+    })();
+    try {
+      const model = await loading;
+      if (!model || view.loading!==loading || view.session) return;
       panel.querySelector('.warning').textContent = '';
       panel.querySelector('.actions').hidden = false;
-      if (view.assembly) return redraw(view);
-      if (view.drive) view.walls.disabled = view.drive.disabled = false;
-      if (file.json?.id === 'chick') {
-        view.resetPip ??= pipControls(panel.closest('article'),model,() => redraw(view),() => view.state);
+      if (view.model!==model) {
+        if (file.neutral) {
+          view.scene.opacity(new Set());
+          view.scene.highlight();
+        }
+        display(view,model);
+        if (file.discs) view.resetDiscs = discControls(view);
       }
-      if (!view.session?.ready || view.session.inspect) view.model = model;
-      view.state ??= {...model.initial};
-      if (file.discs) view.resetDiscs ??= discControls(view);
       view.download.disabled = false;
       redraw(view);
     } catch (error) {
-      if (view.file !== file) return;
-      file.loading = null;
+      if (view.loading!==loading || view.session) return;
+      view.loading = null;
       panel.querySelector('.warning').textContent = 'Could not load ' + file.name + '.';
       panel.querySelector('.actions').hidden = true;
       console.error(error);
@@ -890,16 +506,30 @@ const DeckViewer = (() => {
 
   function create(panel, onComment, onDownload, animation) {
     const canvas = panel.querySelector('canvas'), download = panel.querySelector('.download');
-    const view = {panel, canvas, download, axes:panel.querySelector('.axes'), onComment};
-    controls(view);
+    const view = {panel, canvas, download, axes:panel.querySelector('.axes'), onComment, animation};
+    view.inputs=controls(view);
     const tools = panel.querySelector('.assembly-views');
-    if (tools) view.resetAssembly = assemblyControls(view,tools,animation);
+    view.lid = tools?.querySelector('.lid-toggle');
     view.drive = panel.closest('article')?.querySelector('.drive-toggle');
     view.walls = panel.closest('article')?.querySelector('.wall-toggle');
-    for (const button of [view.drive,view.walls]) {
-      if (button) button.onclick = () => showMount(view,button.getAttribute('aria-pressed') === 'true' ? null : button);
-    }
+    const play=tools?.querySelector('.motion-toggle');
+    if (tools) view.clock=DeckModelPlayback.create(()=>{
+      view.session?.probe?.exit();
+      view.resetAssembly?.();
+    },()=>{
+      if (play) {
+        const running=view.clock.playing && view.clock.source?.id==='demo';
+        play.setAttribute('aria-pressed',running);
+        const label=running?'Stop':animation.label;
+        if (play.textContent!==label) play.textContent=label;
+      }
+      view.resetPip?.sync();
+      view.session?.motion?.update();
+      if (view.model) redraw(view);
+    });
+    if (tools) view.resetAssembly = assemblyControls(view,tools);
     download.onclick = async () => {
+      if (view.session) return view.session.download().click();
       const file = view.file;
       download.disabled = true;
       try {
@@ -909,24 +539,32 @@ const DeckViewer = (() => {
         panel.querySelector('.warning').textContent = 'Could not download '+file.name+'.';
         console.error(error);
       } finally {
-        if (view.file === file) download.disabled = false;
+        if (view.file === file && !view.session) download.disabled = false;
       }
     };
     views.set(panel,view);
     resize.observe(panel);
     observer.observe(panel);
     return {
+      get loading() { return view.loading; },
+      closeInspection() {
+        if (!view.previewing) return false;
+        view.resetAssembly();
+        return true;
+      },
       restoreAssembly() {
-        view.resetAssembly?.();
+        stopPreview(view);
         view.resetDiscs?.();
-        view.resetPip?.();
-        if (view.assembly) showMount(view,null);
       },
       select(file, format) {
         if (view.file === file) return;
         this.restoreAssembly();
+        detachPip(view);
+        view.clock?.install([]);
+        view.scene?.dispose();
+        view.scene = null;
+        view.loading = view.state = null;
         view.resetDiscs = null;
-        view.session?.inspect?.();
         view.projection = null;
         if (view.drive) view.walls.disabled = view.drive.disabled = true;
         view.format = format;
@@ -941,8 +579,8 @@ const DeckViewer = (() => {
         panel.querySelector('.actions').hidden = false;
         if (view.visible) load(view);
       },
-      inspect(highlight) { return inspect(view,highlight); },
-      edit(editor) {
+      mountWorkspace(editor) {
+        if (view.session) throw Error('The model workspace is already open.');
         this.restoreAssembly();
         return startSession(view,editor);
       },

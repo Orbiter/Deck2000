@@ -102,8 +102,8 @@ const DeckCircuitWorkspace=(()=>{
       recovery=null;
       if (!edits) return;
       unsubscribe();
-      perspectives?.reset();
       panel?.detach();
+      perspectives?.reset();
       canvas.detach();
       tools.reset();
       parts.reset();
@@ -169,6 +169,7 @@ const DeckCircuitWorkspace=(()=>{
       get inspector(){return inspector;},
       get session(){return edits;},
       get panel(){return panel;},
+      get modelSession(){return perspectives?.model.session;},
       get perspectives(){return perspectives;},
       get config(){return config??=DeckComponentConfigurator.circuit(DeckBoard.generators(DeckCircuitCatalog),title);}};
     function showConnections() {

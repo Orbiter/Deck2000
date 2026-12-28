@@ -173,7 +173,13 @@
         </div>
         <div id="wb-views">
           <div id="wb-model" hidden>
-            <section id="leg-stage" hidden aria-label="DUO mechanical simulation">
+            <div id="wb-binding">
+              <select id="wb-body" aria-label="Select a model component"></select>
+              <span id="wb-revision"></span>
+              <output id="wb-frame" aria-label="Model time"></output>
+            </div>
+            <div id="wb-display">
+              <section id="leg-stage" hidden aria-label="DUO mechanical simulation">
         <div class="leg-toolbar">
           <strong id="leg-title"></strong>
           <button class="btn" id="leg-reset" hidden>Reset view</button>
@@ -200,6 +206,17 @@
           <div id="robot-push" hidden></div>
         </div>
         <div id="leg-telemetry">
+          <div class="leg-summary" id="robot-feedback" hidden>
+            <span id="robot-ground" title="Highest loaded corner under each foot. A dash means no contact."></span>
+            <span id="robot-clearance" title="Smallest vertical gap between each sole’s four corners and the surface beneath them."></span>
+            <span id="robot-trim" title="Roll correction reported by the running program, before pulse rounding."></span>
+            <svg viewBox="0 0 200 26" width="200" height="26" role="img" aria-label="Roll correction over two seconds. Shading indicates contact above floor level.">
+              <title>Roll correction over 2 s (±2°). Shaded while either foot bears weight above floor level.</title>
+              <path id="robot-raised" fill="#28736e"></path>
+              <path d="M0 13H200" stroke="#ffffff55"></path>
+              <path id="robot-correction" stroke="#ffda69" stroke-width="1.5" fill="none"></path>
+            </svg>
+          </div>
           <div class="leg-summary"><span id="leg-state"></span><span id="leg-range"></span></div>
           <div class="leg-instruments">
             <table aria-label="Joint angles relative to assembly and servo torque">
@@ -217,13 +234,14 @@
           </div>
         </div>
       </section>
-            <div id="sim-preview" class="sim-instrument" hidden>
+              <div id="sim-preview" class="sim-instrument" hidden>
   <div class="sim-line"><h3 id="sim-model-title"></h3><button class="btn" id="sim-explode" aria-pressed="false">Explode</button></div>
   <div id="sim-model-scene" role="img" aria-label="Mechanical pose at simulation time"></div>
   <div id="sim-joint-values"></div>
   <p id="sim-mass"></p>
   <p id="sim-model-note"></p>
 </div>
+            </div>
           </div>
           <div class="board-surface" id="wb-board">
             <svg id="circuit-board" tabindex="0" role="group" aria-label="Breadboard" aria-description="V selects, W wires, P probes and H pans. In Select, drag a wire end to a hole or terminal. Space runs or pauses. Scroll or press plus and minus to zoom. Home fits the circuit. Escape cancels."></svg>
@@ -525,42 +543,42 @@
               </div>
               <p id="sim-joint-map-note">Choose a body in the drawing. The cross shows the center of mass.</p>
               <div class="sim-pair">
-                <label>Parent<select id="sim-parent"></select></label>
-                <label>Joint<select id="sim-joint-kind">
-                  <option value="fixed">Fixed</option>
-                  <option value="revolute">Rotational</option>
-                  <option value="prismatic">Linear</option>
-                </select></label>
-              </div>
-              <div id="sim-actuator">
-                <label>Actuator body<select id="sim-driver"></select></label>
-                <div class="sim-pair">
-                  <label>Axis<select id="sim-axis"><option>X</option><option>Y</option><option>Z</option></select></label>
-                  <label><span id="sim-travel-unit">Travel (°)</span><input type="number" step="any" id="sim-travel"></label>
-                </div>
-                <div id="sim-pivot">
-                  <p>Pivot in assembly coordinates (mm)</p>
-                  <div class="sim-vector">
-                    <label>X<input type="number" step="any" id="sim-pivot-x"></label>
-                    <label>Y<input type="number" step="any" id="sim-pivot-y"></label>
-                    <label>Z<input type="number" step="any" id="sim-pivot-z"></label>
-                  </div>
-                </div>
-                <p>Travel at +90° of shaft rotation. Negative travel reverses direction.</p>
-                <div class="sim-pair">
-                  <label><span id="sim-min-unit">Lower stop (°)</span><input id="sim-min" type="number" step="any" max="0" placeholder="Optional"></label>
-                  <label><span id="sim-max-unit">Upper stop (°)</span><input id="sim-max" type="number" step="any" min="0" placeholder="Optional"></label>
-                </div>
-                <p>Leave both stops empty for shaft limits only. Joint stops apply to every joint on the same shaft.</p>
-                <label>Preview displacement <output id="sim-scrub-label"></output>
+  <label>Parent<select id="sim-parent"></select></label>
+  <label>Joint<select id="sim-joint-kind">
+    <option value="fixed">Fixed</option>
+    <option value="revolute">Rotational</option>
+    <option value="prismatic">Linear</option>
+  </select></label>
+</div>
+<div id="sim-actuator">
+  <label>Actuator body<select id="sim-driver"></select></label>
+  <div class="sim-pair">
+    <label>Axis<select id="sim-axis"><option>X</option><option>Y</option><option>Z</option></select></label>
+    <label><span id="sim-travel-unit">Travel (°)</span><input type="number" step="any" id="sim-travel"></label>
+  </div>
+  <div id="sim-pivot">
+    <p>Pivot in assembly coordinates (mm)</p>
+    <div class="sim-vector">
+      <label>X<input type="number" step="any" id="sim-pivot-x"></label>
+      <label>Y<input type="number" step="any" id="sim-pivot-y"></label>
+      <label>Z<input type="number" step="any" id="sim-pivot-z"></label>
+    </div>
+  </div>
+  <p>Travel at +90° of shaft rotation. Negative travel reverses direction.</p>
+  <div class="sim-pair">
+    <label><span id="sim-min-unit">Lower stop (°)</span><input id="sim-min" type="number" step="any" max="0" placeholder="Optional"></label>
+    <label><span id="sim-max-unit">Upper stop (°)</span><input id="sim-max" type="number" step="any" min="0" placeholder="Optional"></label>
+  </div>
+  <p>Leave both stops empty for shaft limits only. Joint stops apply to every joint on the same shaft.</p>
+</div>
+<div class="sim-pair">
+  <label>Body mass (g)<input type="number" step="any" min="0" placeholder="Unknown" id="sim-body-mass" aria-describedby="sim-mass-note"></label>
+  <label>Mass source<select id="sim-mass-source"><option value="estimated">Estimated</option><option value="measured">Measured</option></select></label>
+</div>
+<p id="sim-mass-note"></p>
+              <label id="sim-displacement">Preview displacement <output id="sim-scrub-label"></output>
                   <input type="range" id="sim-scrub" min="-90" max="90" value="0" step="any">
                 </label>
-              </div>
-              <div class="sim-pair">
-                <label>Body mass (g)<input type="number" step="any" min="0" placeholder="Unknown" id="sim-body-mass" aria-describedby="sim-mass-note"></label>
-                <label>Mass source<select id="sim-mass-source"><option value="estimated">Estimated</option><option value="measured">Measured</option></select></label>
-              </div>
-              <p id="sim-mass-note"></p>
               <div class="sim-buttons">
                 <button class="btn primary" id="sim-apply-joint">Apply joint and mass</button>
                 <button class="btn" id="sim-revert-joint">Reset draft</button>
@@ -595,6 +613,7 @@
                 <div class="sim-line">
                   <label>Line <input id="sim-debug-line" type="number" step="1" min="1" aria-label="Source line"></label>
                   <button class="btn" id="sim-debug-go">Go</button>
+                  <button class="btn" id="sim-debug-toggle" disabled>Toggle breakpoint</button>
                   <button class="btn" id="sim-debug-clear">Clear breakpoints</button>
                 </div>
                 <p id="sim-debug-breaks"></p>
@@ -844,6 +863,8 @@
               </div>
             </div>
             <div id="sim-duo" hidden>
+              <label>Virtual controller<select id="sim-duo-target"></select></label>
+              <p id="sim-duo-adapter"></p>
               <div id="sim-rig" hidden>
                 <label class="sim-fault"><input type="checkbox" id="sim-robot">Complete robot simulation</label>
                 <label class="sim-fault"><input type="checkbox" id="sim-mechanics">Mechanical simulation · one leg</label>
@@ -854,6 +875,16 @@
                   </div>
                   <div id="sim-world" hidden>
                     <label>Drive source<select id="sim-control"><option value="live">Live IMU feedback</option><option value="recorded">Recorded · 1 cycle at 25%</option></select></label>
+                    <label>Continuous gait<select id="sim-gait">
+                      <option value="high">High step</option>
+                      <option value="fast">Fast walk · Low lift</option>
+                    </select></label>
+                    <label>Walking surface<select id="sim-track">
+                      <option value="ridges">Low ridges · 1 mm</option>
+                      <option value="flat">Flat floor</option>
+                      <option value="custom" disabled>Custom scene · edit in World</option>
+                    </select></label>
+                    <p id="sim-track-hint"></p>
                     <div class="sim-pair" id="sim-push-fields"></div>
                     <p id="sim-push-hint"></p>
                     <div class="sim-buttons">
@@ -865,6 +896,7 @@
                   </div>
                   <div class="sim-line">
                     <label class="sim-fault" id="sim-floor-label"><input type="checkbox" id="sim-floor">Floor</label>
+                    <label class="sim-fault" id="sim-cell-label" hidden><input type="checkbox" id="sim-cell">Simulate 18650 cell in V3 holder</label>
                   </div>
                   <p id="sim-leg-mass"></p>
                   <details>
@@ -883,12 +915,17 @@
                 </div>
               </div>
               <div class="sim-pair">
-                <label>Cycles<select id="sim-cycles"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+                <label>Run length<select id="sim-cycles">
+                  <option value="continuous">Continuous</option>
+                  <option value="1">1 cycle</option><option value="2">2 cycles</option>
+                  <option value="3">3 cycles</option><option value="4">4 cycles</option>
+                </select></label>
                 <label>Gait scale<select id="sim-scale">
                   <option value="0">Neutral</option><option value="0.25">25%</option>
                   <option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option>
                 </select></label>
               </div>
+              <button class="btn" id="sim-fast-walk" hidden>Continuous at 100%</button>
               <div id="sim-duo-status">
                 <div class="sim-line"><b id="sim-phase"></b><span id="sim-pwm"></span></div>
                 <progress id="sim-imu-progress" max="100" value="0" aria-label="Calibration samples"></progress>
@@ -1069,12 +1106,14 @@
 <script defer src="lib/board-contacts.js"></script>
 <script defer src="lib/board-view.js"></script>
 <script defer src="lib/board-canvas.js"></script>
+<script defer src="lib/model-simulations.js"></script>
 <script defer src="lib/circuit-templates.js"></script>
 <script defer src="lib/circuit-creation.js"></script>
 <script defer src="lib/circuit-wires.js"></script>
 <script defer src="lib/circuit-tools.js"></script>
 <script defer src="lib/circuit-parts.js"></script>
 <script defer src="lib/circuit-inspector.js"></script>
+<script defer src="lib/model-session.js"></script>
 <script defer src="lib/workbench-tools.js"></script>
 <script defer src="lib/laboratory.js"></script>
 <script defer src="lib/laboratory-view.js"></script>

@@ -59,6 +59,8 @@ function DeckChannels(r,traces=[]) {
         add(name,'Body '+name,'°',f=>f.leg?.attitude?.[i]);
         add('slip/'+i,(i?'Right':'Left')+' foot slip','mm',f=>f.leg?.slip?.[i]);
         add('normal/'+i,(i?'Right':'Left')+' foot load','N',f=>f.leg?.normal?.[i]);
+        add('ground/'+i,(i?'Right':'Left')+' foot contact height','mm',f=>f.leg?.groundMm?.[i]);
+        add('clearance/'+i,(i?'Right':'Left')+' foot clearance','mm',f=>f.leg?.clearanceMm?.[i]);
       }
       add('forward','Forward position','mm',f=>f.leg?.position?.[1],-1);
       add('height','Torso height','mm',f=>f.leg?.position?.[2]);
@@ -68,11 +70,12 @@ function DeckChannels(r,traces=[]) {
       for (const k of ['travel','lift','stroke']) add('leg/'+k,'Foot '+k,'mm',f=>f.leg?.[k]);
     }
   }
-  if (r.mode==='duo') for (const [i,label] of ['roll','pitch','roll rate'].entries())
+  if (r.duo) for (const [i,label] of ['roll','pitch','roll rate'].entries())
     add('imu/'+i,'IMU · '+label,i===2?'°/s':'°',f=>f.invalid || !f.calibration && !f.feedback?null:f.observed?.[i]);
 
-  if (r.mode==='duo') {
+  if (r.duo) {
     group='DUO controller';
+    if (r.leg?.side==='robot') add('duo/trim','Program roll correction','°',f=>f.leg?.trimDeg);
     add('duo/calibration','Calibration samples','samples',f=>f.calibration);
     add('duo/feedback','Feedback samples','samples',f=>f.feedback);
     add('duo/released','Released PWM channels','channels',f=>f.released);

@@ -34,7 +34,7 @@ function DeckDeviceLibrary() {
     DeckClock,DeckDeviceSet,DeckDeviceInput,DeckSerialInput,DeckComponentDevices,
     DeckPower,DeckTransient,DeckNetwork,DeckOperatingInput,DeckTrackSplit,DeckSetTrack,
     DeckPulse,DeckDCInput,DeckDrivetrain,DeckHopper,DeckRoverContact,
-    DeckI2CBus,DeckDeviceBus,DeckBoardIO,DeckMPU6050,DeckInstruments,DeckInstrumentLabels,DeckMotionSensors,DeckSignalSensors,
+    DeckI2CBus,DeckDeviceBus,DeckBoardIO,DeckMPU6050,DeckPwmBank,DeckInstruments,DeckInstrumentLabels,DeckMotionSensors,DeckSignalSensors,
     DeckTextDisplay,DeckOLED,DeckVisualDevices,DeckCommunication,DeckPeripheralInput
   ];
 }

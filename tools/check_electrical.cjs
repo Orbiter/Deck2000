@@ -68,6 +68,23 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
     assert.ok(plan.blocks[block].rows.some(r=>r[0]===a && r[1]===b),key+' table '+a+' → '+b);
   }
   function power(i,pos,neg) { circuit(i,['+',pos],['−',neg]); }
+  if (id==='resistor') {
+    assert.equal(pages.length,h.nano?1:2,key);
+    const pins=pages.at(-1).right.pins;
+    assert.ok(pins.high.y<pins.mid.y && pins.mid.y<pins.low.y,key);
+    assert.match(plan.steps.join(' '),/10 kΩ ±5%.*0.25 W/,key);
+    if (h.nano) {
+      circuit(0,['5V','high'],['A0','mid'],['GND','low']);
+      assert.match(plan.example.code,/analogRead\(A0\)/);
+    } else {
+      assert.equal(plan.monitor,'electronics_ads1115');
+      circuit(0,[h.v,'VDD'],[h.g,'GND'],[h.scl,'SCL'],[h.sda,'SDA'],[h.g,'ADDR']);
+      circuit(1,['VDD','high'],['A0','mid'],['GND','low']);
+      assert.equal(pages[0].right,pages[1].left);
+      assert.match(plan.example.code,/0x48/);
+    }
+    row(h.nano?0:1,'A0','R1 · lead 2 and R2 · lead 1');
+  }
   if (id==='electronics_potentiometer') {
     assert.equal(pages.length,h.nano?1:2,key);
     const pins=pages.at(-1).right.pins;

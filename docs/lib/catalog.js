@@ -83,12 +83,6 @@ const DeckCatalog = (() => {
       const id = match[1], format = match[2].toLowerCase();
       if (!entries.has(id)) {
         const entry = {id, name:partNames[id] || id, spec:dimensions(id), description:descriptions[id], files:{}};
-        if (id.startsWith('pcb_perfboard_')) {
-          const [width,length] = id.split('_').slice(2,4).map(Number);
-          entry.facetName = 'PCBs';
-          entry.keywords = ['perfboard','prototyping board','PCB '+width/10+'x'+length/10,
-            'PCB '+width/10+'×'+length/10+' cm',width+'x'+length+' mm'];
-        }
         if (id === 'mount_sg90_pan_090_040_03') entry.keywords = ['Pan and tilt · SG90 pan deck'];
         if (id === 'mount_sg90_tilt_040_049_015') entry.keywords = ['Pan and tilt · SG90 tilt stand'];
         if (id === 'plate_face-c_vent_040_110_02') entry.keywords = ['Deck 9 · Full-width front vent','Reversible vent plate · 110 mm'];
@@ -106,10 +100,6 @@ const DeckCatalog = (() => {
       }
       const file = {name, encoded, editable:format === 'obj'};
       if (file.editable) file.comment = descriptions[id];
-      if (id.startsWith('pcb_perfboard_')) {
-        file.showFinish = format === 'obj';
-        file.initial = {angle:-.72,elevation:1.04,zoom:1.1};
-      }
       if (id.startsWith('decor_pip_')) {
         file.initial = {angle:-1.55,elevation:1.28,zoom:1.1};
       }
@@ -123,10 +113,13 @@ const DeckCatalog = (() => {
     return [...entries.values()];
   }
 
-  const electronicGroups = new Set(['connector','displays','power','controllers','motor','electronics','fan','emitter']);
+  const electronicGroups = new Set(['connector','displays','power','controllers','motor','electronics','fan','emitter','passive','pcb']);
 
   function helperFile(id, item) {
     const encoded = item.kitObj || item.detailObj || item.obj;
+    // Show flat, painted perfboards from the same angle as their fit samples.
+    if (item.facet === 'pcb') return {name:id+'.obj',encoded,showFinish:true,
+      initial:{angle:-.72,elevation:1.04,zoom:1.1}};
     const instance = {id, position:[0,0,0], rotation:item.previewRotation || [0,0,0],
       color:item.color, defaultColor:'#bc793e'};
     if (item.detailObj || (item.facet || id.split('_')[0]) === 'screw') {
@@ -148,7 +141,7 @@ const DeckCatalog = (() => {
   function helpers(records, wiring) {
     return Object.entries(records).map(([id, item]) => ({
       id, name:item.name, spec:item.spec || dimensions(id), description:item.description,
-      wiring:wiring?.profile(id),
+      wiring:wiring?.profile(id), fitSample:item.fitSample,
       group:item.facet || id.split('_')[0], facetName:item.facetName, keywords:Object.keys(item.articles || {}),
       details:[item.credit, item.changes],
       links:[[item.primary ? 'Article ' + item.primary : 'Source',item.source],
@@ -327,15 +320,87 @@ const DeckCatalog = (() => {
         ...instances.filter(i=>i.helper==='screw_m2p5_06_small').map(i=>i.id)]};
   }
 
+  const ratModels = ['rat01','rat01-pack','rat01-sprint','rat01-mini'];
+  const ratCover = Object.freeze({label:'lid',rat:true});
+  function coverFor(id,instances) {
+    // Only removable assemblies have a second, selective inspection view.
+    // Travel is in model coordinates, independent of the current camera.
+    let cover;
+    if (ratModels.includes(id)) return ratCover;
+    else if (id === 'robot-stride') cover = {label:'deck',travel:[0,0,40],parts:['deck']};
+    else if (id === 'robot-duo') cover = duoCover(instances);
+    else if (id === 'deck9-case') cover = {label:'lid',travel:[0,80,100],
+        parts:['left','right','upper','lower','tray','monitor','nameplate']};
+    else if (id === 'chick') cover = {label:'cover',travel:[0,90,0],angle:.95,
+        parts:instances.filter(i=>i.id.startsWith('head-cover')).map(i=>i.id)};
+    else if (id === 'cyberpi4') cover = {label:'rear',travel:[0,80,0],angle:.92,parts:['rear']};
+    else if (id.startsWith('matrix-') && instances.some(i=>i.id==='guard'))
+        cover = {label:'guard',travel:[0,116,0],parts:['guard']};
+    if (cover?.parts.some(key=>instances.some(p=>p.id===key))) return cover;
+  }
+
+  // Catalog builds, personal copies, drafts and simulation captures all use
+  // the same neutral placements. Rendering and file caches stay outside them.
+  const sameGeometry=(a,b)=>a && b && a.part===b.part && a.helper===b.helper && a.variant===b.variant;
+  function meshLayer(instance,sourceId,files,variants,references) {
+    return {
+      instance:!instance.color && references[instance.helper]?.color ?
+        {...instance,color:references[instance.helper].color} : instance,
+      encoded:instance.helper ? references[instance.helper]?.obj :
+        instance.variant ? variants[sourceId + '/' + instance.variant] : files[instance.part + '.obj']
+    };
+  }
+
+  // Worker snapshots already include the installed hardware. Resolve only
+  // shipped geometry and finishes, keeping the recorded owners and poses.
+  function snapshot({model,source,bodies,cover}) {
+    const layers=bodies.map(b=>meshLayer(b,source,partCatalog,variantCatalog,helperCatalog));
+    return {sourceId:source,model:{id:model},layers,cover};
+  }
+
+  function assemblyDefinition(model,sourceId,files,variants,references,mechanics) {
+    const layer = instance => meshLayer(instance,sourceId,files,variants,references);
+    function resolve(data) {
+      // Assemblies without installed joints need a port index only when
+      // a tool requests it. Keep this work out of gallery startup.
+      let analysis, bill, index, connections, masses;
+      function analyze() {
+        return analysis ??= mechanics ? DeckMechanics.resolve(data,mechanics) :
+          {connections:[],pieces:[],issues:[],warnings:[]};
+      }
+      const hardware = data.mechanics ? analyze().pieces : [];
+      const layers = [...data.instances,...hardware].map(layer);
+      const cover = coverFor(sourceId,data.instances);
+      function describe(id,pages) {
+        if (!id) return;
+        index ??= new Map(layers.map(l=>[l.instance.id,l]));
+        const entry = index.get(id);
+        if (!entry) return;
+        const {instance} = entry;
+        const [key,role] = id.split('/');
+        if (role) connections ??= new Map(analyze().connections.map(j=>[j.id,j]));
+        const joint = role && connections.get(key);
+        // The screw leaves with the through part. The insert stays in its seat.
+        const owner = joint ? (role==='insert'?joint.seat:joint.through).instance : id;
+        if (data.mechanism) masses ??= new Map(data.mechanism.masses.map(({body,...m})=>[body,m]));
+        const modelMass = masses?.get(id);
+        const mass = modelMass || !instance.variant && pages?.[instance.part || instance.helper]?.mass || null;
+        return {instance,owner,joint,role,mass,modelMass:!!modelMass};
+      }
+      return {model:data,sourceId,layers,cover,describe,
+        get analysis() { return analyze(); },
+        get bill() { return bill ??= billOfMaterials(sourceId,layers,files,references); }};
+    }
+    return {model,sourceId,layer,mechanics,references,resolve,neutral:resolve(model)};
+  }
+
+  function resolveModel(model,sourceId=model.id) {
+    return assemblyDefinition(model,sourceId,partCatalog,variantCatalog,helperCatalog,mechanicsCatalog).neutral;
+  }
+
   function models(records, files, variants, references, mechanics, helperAliases, previews, sourceId) {
     return Object.values(records).map(model => {
       const {id, name, description = '', instances} = model;
-      const layer = instance => ({
-        instance:!instance.color && references[instance.helper]?.color ?
-          {...instance,color:references[instance.helper].color} : instance,
-        encoded:instance.helper ? references[instance.helper]?.obj :
-          instance.variant ? variants[(sourceId || id) + '/' + instance.variant] : files[instance.part + '.obj']
-      });
       const links = [['Model JSON','models/' + id + '/model.json']];
       if (id === 'robot-duo') links.unshift(['Build guide & balance control','guide:robot-duo']);
       if (id === 'robot-stride') links.unshift(['Build guide & gait','guide:robot-stride']);
@@ -347,38 +412,35 @@ const DeckCatalog = (() => {
         links.unshift(['Compact enclosure','#view=models&model=deck9-case']);
       if (id === 'deck9-case') links.unshift(['Inside view without floor','models/deck9-case/rear.png'],
         ['Open frame instructions','#view=models&model=deck9']);
-      const rat = ['rat01','rat01-pack','rat01-sprint','rat01-mini'].includes(id);
+      const rat = ratModels.includes(id);
       const layout = rat && references.electronics_l9110s && l9110sLayout(id);
-      // Only removable assemblies have a second, selective inspection view.
-      // Travel is in model coordinates, independent of the current camera.
-      let cover;
-      if (rat) cover = {label:'lid',rat:true};
-      else if (id === 'robot-stride') cover = {label:'deck',travel:[0,0,40],parts:['deck']};
-      else if (id === 'robot-duo') cover = duoCover(instances);
-      else if (id === 'deck9-case') cover = {label:'lid',travel:[0,80,100],
-        parts:['left','right','upper','lower','tray','monitor','nameplate']};
-      else if (id === 'chick') cover = {label:'cover',travel:[0,90,0],angle:.95,
-        parts:instances.filter(i=>i.id.startsWith('head-cover')).map(i=>i.id)};
-      else if (id === 'cyberpi4') cover = {label:'rear',travel:[0,80,0],angle:.92,parts:['rear']};
-      else if (id.startsWith('matrix-') && instances.some(i=>i.id==='guard'))
-        cover = {label:'guard',travel:[0,116,0],parts:['guard']};
       if (rat) {
         const guide = ['rat01-sprint','rat01-mini'].includes(id) ? id : 'rat01';
         const page = 'guide:' + guide;
         links.unshift(['Build guide and full parts list',page],['Motor mounting',page+'#drive'],['Decor by color',page+'#decor']);
         if (layout) links.push(['L9110S fit and limits',page+'#l9110s']);
       }
-      const resolved = model.mechanics && DeckMechanics.resolve(model,mechanics);
-      const hardware = resolved?.pieces || [];
-      const warning = resolved?.warnings?.length ?
-        'The M3 × 5.7 mm inserts are shown for layout only. The current seats need modification before installation.' : '';
-      function configuration(data, suffix = '') {
-        const layers = [...data.instances,...hardware].map(layer);
+      function configuration(data, {blank=false,lidar='',l9110s=false}={}) {
+        const suffix=(blank?'-blank':'')+(lidar?'-lidar-'+lidar:'')+(l9110s?'-l9110s':'');
+        const build=buildOptions({blank,lidar,l9110s});
+        // Alternate builds can remove parts or substitute a different mesh
+        // under the same ID. Only transfer definitions for retained bodies.
+        if (suffix && data.mechanism) {
+          const base = new Map(instances.map(b=>[b.id,b]));
+          const kept = new Set(data.instances.filter(b=>sameGeometry(base.get(b.id),b)).map(b=>b.id));
+          data = {...data,mechanism:{...data.mechanism,
+            joints:data.mechanism.joints.filter(j=>[j.child,j.parent,j.driver].every(id=>!id || kept.has(id))),
+            masses:data.mechanism.masses.filter(m=>kept.has(m.body))}};
+        }
+        const assembly = assemblyDefinition(data,sourceId || id,files,variants,references,mechanics);
+        const {neutral} = assembly;
+        const warning = data.mechanics && neutral.analysis.warnings.length ?
+          'The M3 × 5.7 mm inserts are shown for layout only. The current seats need modification before installation.' : '';
         return {
           description:[warning,data.description].filter(Boolean).join(' '),
-          assembly:{model:data, layer, mechanics, references, helperAliases, draftId:id+suffix},
-          bill:billOfMaterials(id, layers, files, references),
-          files:{json:{name:id+suffix+'.json', json:data, layers, cover}}
+          assembly:{...assembly,helperAliases,draftId:id+suffix,build},
+          bill:neutral.bill,
+          files:{json:{name:id+suffix+'.json',json:data,layers:neutral.layers,cover:neutral.cover,neutral}}
         };
       }
       const original = configuration(model);
@@ -394,7 +456,7 @@ const DeckCatalog = (() => {
         const alternate = instances.filter(i => ![prefix+'-display',prefix+'-bezel'].includes(i.id))
           .map(i => i === pod ? {...i, part:'plate_blank_044_034_008', position:[x,y,z-6]} : i);
         blank = configuration({...model, name:name+' · Blank plate', instances:alternate,
-          description:'Reinforced 44 × 34 × 8 mm blanking plate on the 36 mm mounting centers of the OLED cradle.'}, '-blank');
+          description:'Reinforced 44 × 34 × 8 mm blanking plate on the 36 mm mounting centers of the OLED cradle.'}, {blank:true});
       }
       const summary = ({count,modified,helperCount:refs}) =>
         [count + (count === 1 ? ' part' : ' parts'), modified && modified + ' modified',
@@ -409,7 +471,7 @@ const DeckCatalog = (() => {
         for (const mode of ['front','rear','none']) {
           const omitted = ['front','rear'].filter(end => end !== mode);
           const title = mode === 'none' ? 'No LiDAR' : mode === 'front' ? 'Front LiDAR' : 'Rear LiDAR';
-          function swap(base, suffix) {
+          function swap(base, blank=false) {
             const data = base.assembly.model;
             const parts = data.instances.flatMap(i => {
               const end = omitted.find(e => i.id.startsWith(e+'-lidar'));
@@ -422,18 +484,18 @@ const DeckCatalog = (() => {
             });
             const note = title + '. Fit an orange upper grille at each unused sensor position.';
             const build = configuration({...data,instances:parts,name:data.name+' · '+title,
-              description:note + (suffix ? ' '+data.description : '')},suffix+'-lidar-'+mode);
+              description:note + (blank ? ' '+data.description : '')},{blank,lidar:mode});
             build.spec = summary(build.bill);
             return build;
           }
-          lidar[mode] = swap(original,'');
-          if (blank) lidar[mode].blank = swap(blank,'-blank');
+          lidar[mode] = swap(original);
+          if (blank) lidar[mode].blank = swap(blank,true);
         }
       }
       // Apply the driver choice last, so display and LiDAR changes survive
       // and the grid doesn't build a second set of layers for every option.
       function withL9110S(base) {
-        const {model:data,draftId} = base.assembly;
+        const {model:data,build:options} = base.assembly;
         const parts = data.instances.map(i => {
           if (i.helper !== 'electronics_drv8833') return i;
           const [x,y,z,angle] = layout[i.id];
@@ -443,7 +505,7 @@ const DeckCatalog = (() => {
         const fit = id==='rat01-mini' ? 'Two L9110S boards, one per axle.' : 'One L9110S board for both TT motors.';
         const note = fit+' Mechanical fit only. Keep power disconnected. The wiring, program and circuit simulation assume DRV8833 drivers. Check the L9110S fit and limits before redesigning the drive.';
         const build = configuration({...data,name,instances:parts,
-          description:note+(data===model ? '' : ' '+data.description)},draftId.slice(id.length)+'-l9110s');
+          description:note+(data===model ? '' : ' '+data.description)},{...parseBuild(options),l9110s:true});
         return {...build,name,spec:summary(build.bill)};
       }
       const spec = description.match(/\d+(?:\.\d+)?(?:\s*×\s*\d+(?:\.\d+)?){2}\s*mm/)?.[0];
@@ -736,11 +798,59 @@ const DeckCatalog = (() => {
     return file.fromOBJ ? variantSTL(await blob.text()) : blob;
   }
 
-  // The catalog refers to an assembly ID. The generated list supplies
-  // its published build-guide filename in both the static and live views.
+  // Keep the build selection separate from any inspection or return
+  // parameters. Only the build itself belongs in copies and snapshots.
+  function buildOptions({blank,lidar,l9110s}) {
+    return [blank && 'panel=blank',lidar && lidar!=='both' && 'lidar='+lidar,l9110s && 'driver=l9110s'].filter(Boolean).join('&');
+  }
+  function parseBuild(options) {
+    const keys=String(options||'').split('&');
+    return {blank:keys.includes('panel=blank'),lidar:keys.find(k=>/^lidar=(front|rear|none)$/.test(k))?.slice(6),
+      l9110s:keys.includes('driver=l9110s')};
+  }
+  // Earlier snapshots saved the exact catalog build name. Resolve it
+  // against the available variants once, without touching the old file
+  // or guessing a motor driver from the remaining bodies of an edit.
+  const buildNames=new Map();
+  function snapshotBuild({model,build,name}) {
+    if (build || !ratModels.includes(model) || !name) return build||'';
+    const original=modelCatalog[model];
+    if (!original || name===original.name) return '';
+    if (!buildNames.has(model)) {
+      const [item]=models([original],partCatalog,variantCatalog,helperCatalog,mechanicsCatalog);
+      const names=new Map();
+      for (const base of [item,...Object.values(item.lidar||{})]) {
+        for (const choice of [base,base.blank].filter(Boolean)) {
+          for (const {assembly} of [choice,item.withL9110S?.(choice)].filter(Boolean))
+            names.set(assembly.model.name,assembly.build);
+        }
+      }
+      buildNames.set(model,names);
+    }
+    return buildNames.get(model).get(name)||'';
+  }
+  // Snapshot provenance is data, never a destination URL. Only use a known
+  // editor path, a personal ID and the same options as the build controls.
+  function modelLink(assembly,pages,from) {
+    const id=assembly?.model;
+    const personal=DeckFiles.isDesignId(id);
+    const path=personal?'user_models.html?edit='+id:pages[id]?.editor;
+    if (!path) return;
+    const build=personal?'':snapshotBuild(assembly);
+    if (build && (!ratModels.includes(id) || build!==buildOptions(parseBuild(build)) ||
+        build.includes('lidar=') && !['rat01','rat01-pack'].includes(id))) return;
+    const hash=[build,DeckFiles.isDesignId(from) && 'from='+from].filter(Boolean).join('&');
+    return path+(hash?'#'+hash:'');
+  }
   function modelOptions(params) {
     return ['panel','lidar','driver'].filter(key=>params.has(key)).map(key=>key+'='+params.get(key)).join('&');
   }
+  // Open the existing model surface. Personal files already contain their build.
+  function simulationLink(viewer,build) {
+    return viewer+'#'+(build?build+'&':'')+'simulate=1';
+  }
+  // The catalog refers to an assembly ID. The generated list supplies
+  // its published build-guide filename in both the static and live views.
   function resourcePath(entries,target) {
     return target.replace(/^guide:([^#]+)/,(_,id)=>{
       const guide = entries[id]?.guide;
@@ -756,6 +866,15 @@ const DeckCatalog = (() => {
     return {model:{version:1,units:'mm',instances}};
   }
 
+  // A saved fit sample can predate its classification as reference hardware.
+  // Keep the instance ID, pose and any references to it in the assembly.
+  function resolveFitSample(item,references) {
+    if (typeof item?.part==='string' && !item.variant && !item.helper && references[item.part]?.fitSample) {
+      item.helper = item.part;
+      delete item.part;
+    }
+  }
+
   function validatePersonalModel({model,source,name}) {
     if (model.version!==1 || model.units!=='mm' || model.name!==name ||
         (model.description!==undefined && typeof model.description!=='string') ||
@@ -763,6 +882,7 @@ const DeckCatalog = (() => {
         (model.mechanics && !DeckMechanics.validFormat(model.mechanics))) throw Error('Invalid assembly');
     const ids = new Set();
     for (const p of model.instances) {
+      resolveFitSample(p,helperCatalog);
       const known = typeof p.helper==='string' ? !p.part && !p.variant && Object.hasOwn(helperCatalog,p.helper) :
         !p.helper && typeof p.part==='string' && Object.hasOwn(partCatalog,p.part+'.obj') &&
           (!p.variant || Object.hasOwn(variantCatalog,source+'/'+p.variant));
@@ -772,22 +892,21 @@ const DeckCatalog = (() => {
         throw Error('Invalid component '+p.id);
       ids.add(p.id);
     }
+    if (Object.hasOwn(model,'mechanism')) DeckMechanism.validateModel(model);
   }
 
   // Keep the original variant namespace and optional lid motion. Recompute
   // the bill, resolved hardware and visible layers from the user's instances.
   function personalModel(model,source) {
-    const [item] = models([model],partCatalog,variantCatalog,helperCatalog,mechanicsCatalog,
+    // The session freezes its source. Leave the storage record independent.
+    const [item] = models([structuredClone(model)],partCatalog,variantCatalog,helperCatalog,mechanicsCatalog,
       source?.assembly.helperAliases,null,source?.id);
     item.links = [];
     item.personal = true;
     item.blank = item.lidar = null;
-    const cover = source?.files.json.cover;
-    if (cover?.rat || cover?.parts.some(id=>model.instances.some(p=>p.id===id)))
-      item.files.json.cover = cover;
     item.files.json.sourceId = source?.id;
     item.spec = model.instances.length+' component'+(model.instances.length===1?'':'s');
     return item;
   }
-  return {create, read, unpack, previewKey, resourcePath, modelOptions, personalModel, validatePersonalModel, firstComponent, duoCover};
+  return {create, resolveModel, snapshot, sameGeometry, read, unpack, previewKey, resourcePath, modelOptions, parseBuild, snapshotBuild, modelLink, simulationLink, personalModel, validatePersonalModel, resolveFitSample, firstComponent, duoCover};
 })();

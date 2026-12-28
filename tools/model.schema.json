@@ -14,6 +14,26 @@
     "name": { "type": "string", "pattern": "\\S" },
     "description": { "type": "string" },
     "units": { "const": "mm" },
+    "mechanism": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "joints", "masses"],
+      "properties": {
+        "version": {"const": 1},
+        "joints": {"type": "array", "items": {"$ref": "#/$defs/link"}},
+        "masses": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["body", "grams", "status"],
+            "properties": {
+              "body": {"$ref": "#/$defs/id"},
+              "grams": {"type": "number", "exclusiveMinimum": 0},
+              "status": {"enum": ["estimated", "measured"]}
+            }
+          }
+        }
+      }
+    },
     "mechanics": {
       "type": "object",
       "additionalProperties": false,
@@ -36,6 +56,33 @@
       "minItems": 3,
       "maxItems": 3,
       "items": { "type": "number" }
+    },
+    "link": {
+      "type": "object", "additionalProperties": false,
+      "required": ["child", "parent", "kind"],
+      "properties": {
+        "child": {"$ref": "#/$defs/id"},
+        "parent": {"oneOf": [{"const": ""}, {"$ref": "#/$defs/id"}]},
+        "kind": {"enum": ["fixed", "revolute", "prismatic"]},
+        "driver": {"$ref": "#/$defs/id"},
+        "axis": {"enum": ["X", "Y", "Z"]},
+        "pivotLocal": {
+          "$ref": "#/$defs/vector",
+          "items": {"exclusiveMinimum": -1000000, "exclusiveMaximum": 1000000}
+        },
+        "travel": {"type": "number", "minimum": -10000, "maximum": 10000, "not": {"const": 0}},
+        "limits": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "prefixItems": [
+            {"type": "number", "minimum": -10000, "maximum": 0},
+            {"type": "number", "minimum": 0, "maximum": 10000}
+          ],
+          "not": {"const": [0, 0]}
+        }
+      },
+      "if": {"properties": {"kind": {"const": "fixed"}}},
+      "then": {"maxProperties": 3},
+      "else": {"required": ["driver", "axis", "pivotLocal", "travel"]}
     },
     "endpoint": {
       "type": "object", "additionalProperties": false, "required": ["instance", "port"],

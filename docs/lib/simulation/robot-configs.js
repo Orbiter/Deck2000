@@ -1,5 +1,36 @@
 'use strict';
 
+// Share the editable gait with the VM. Only the worker opts into live
+// timing. A custom controller keeps its own trajectory and exit conditions.
+function DeckDuoSource(image,spec,continuous=false) {
+  let source=(spec?.guard && !image.custom?image.guardSource:image.source).replaceAll('\r\n','\n');
+  const loop=continuous && image.liveLoops.find(({timed})=>source.includes(timed));
+  const robot=spec?.leg?.side==='robot';
+  // Upgrade intact bench copies in memory without shadowing user code.
+  if (robot && (!image.custom || loop) && !/^(?:def walk\(|WALK_MODE\s*=)/m.test(source) &&
+      source.includes(image.walk.bench)) {
+    source=source.replace(image.walk.bench,image.walk.robot)
+      .replace('            _, angles = targets(phase, amplitude, trim if scale else 0)',
+        '            correction = trim if scale else 0\n            _, angles = targets(phase, amplitude, correction)\n            duo_trim(correction)');
+  }
+  if (loop) {
+    let timing=loop.live;
+    if (robot && source.includes('goal, stride, lift = walk(stance, u, v, scale)')) {
+      const mode=spec.leg.support==='spring'?1:2;
+      source=source.replace(/^WALK_MODE = 0$/m,'WALK_MODE = '+mode);
+      const loaded=spec.fixture?.cell && spec.leg.cell!==false;
+      const high=spec.leg.highStep!==false && source.includes('HIGH_STEP = 0');
+      if (high) source=source.replace(/^HIGH_STEP = 0$/m,'HIGH_STEP = 1');
+      if ((high || loaded) && source.includes('def walk_period():')) {
+        if (loaded) source=source.replace(/^CELL_LOAD = 0$/m,'CELL_LOAD = 1');
+        timing=loop.walking;
+      }
+    }
+    source=source.replace(loop.timed,timing);
+  }
+  return {source,live:!!loop};
+}
+
 // Reference assemblies are presets, never evidence of a connected device.
 // Each capture creates ordinary, editable joints in the personal snapshot.
 // The wiring planners still verify active parts, pins, supplies and fuses.
@@ -21,12 +52,30 @@ const DeckRobotConfigs=(()=>{
     return record;
   }
   const get=source=>bySource.get(source);
-  const forMode=mode=>byMode.get(mode);
+  const forMode=mode=>byMode.get(DeckCapabilities.isDuo(mode)?'duo':mode);
   const duo=define('robot-duo',{
     mode:'duo',controller:'electronics_raspberry_pi_pico2',outputs:[6,7,8,9,10,11],
     defaults:{cycles:1,scale:.25},
-    program:routing=>routing?.guard?
-      {...DeckDuoProgram,source:DeckDuoProgram.guardSource,inputs:DeckDuoProgram.inputs+'-guard'}:DeckDuoProgram,
+    program(routing,profile) {
+      const {id:controller,mode:id,wire,port,kind,outputs,bridge,short}=profile.duo;
+      const {arduino,arduinoInputs,...base}=DeckDuoProgram;
+      const revision='-'+id+(routing?.guard?'-guard':'');
+      if (!profile.python) {
+        const source=arduino.replace('DUO virtual bench',short+' · DUO virtual bench')
+          .replace('Wire.begin();',kind==='nano'?'Wire.begin();':'Wire.begin('+wire.join(', ')+');')
+          .replace('Servo.h',kind==='esp32'?'ESP32Servo.h':'Servo.h')
+          .replace('EXPANDER = false','EXPANDER = '+bridge)
+          .replace('PINS[] = {2, 3, 4, 5, 6, 7}', 'PINS[] = {'+outputs.join(', ')+'}');
+        return {id,controller,source,inputs:arduinoInputs+revision,reference:base.reference};
+      }
+      if (kind==='pi') {
+        for (const key of ['source','guardSource']) base[key]=base[key]
+          .replace('Pico 2 MicroPython',short+' virtual BCM GPIO')
+          .replace('PINS = (6, 7, 8, 9, 10, 11)','PINS = ('+outputs.join(', ')+')')
+          .replace('I2C(0, sda=Pin(4), scl=Pin(5)','I2C('+port+', sda=Pin('+wire[0]+'), scl=Pin('+wire[1]+')');
+      }
+      return {...base,id,controller,source:DeckDuoSource(base,routing).source,inputs:base.inputs+revision};
+    },
     servo(body) {
       const fixture=Object.values(DeckLegFixtures).find(f=>f.motors.includes(body));
       if (fixture) return {gain:fixture.gains[fixture.motors.indexOf(body)],minDeg:-25,maxDeg:25};
@@ -105,7 +154,7 @@ const DeckRobotConfigs=(()=>{
   rover('rat01-sprint',300,tt);
   rover('rat01-mini',240,{motor:'motor_n20',volts:6,axles:['front-','rear-'],rim:true,wheel:'tire_sport_048_048_014',ground:-4});
 
-  function populate(assembly,instances) {
+  function populate(assembly,instances,compatible) {
     const {source,bodies,joints}=assembly;
     const fixed=(child,parent)=>joints.push({child,parent,kind:'fixed'});
     function turn(child,driver,axis,pivot,travel=90) {
@@ -114,6 +163,7 @@ const DeckRobotConfigs=(()=>{
     function horn(driver,id,child,axis,travel) {
       const bearing=bodies.find(b=>b.id===id);
       if (!bearing) throw Error('Missing reference horn '+id+'.');
+      if (compatible && !compatible(bearing)) return;
       turn(child,driver,axis,bearing.position,travel);
       fixed(id,child);
     }
@@ -147,8 +197,8 @@ const DeckRobotConfigs=(()=>{
   // disabling mechanics, takes priority without changing the saved design.
   function options(settings) {
     if (!settings.duo) return settings;
-    const {leg,cycles,scale}=settings.duo;
-    return {leg,cycles,scale,...settings};
+    const {leg,cycles,scale,duoTarget}=settings.duo;
+    return {leg,cycles,scale,duoTarget,...settings};
   }
   return Object.freeze({get,forMode,options,duo,stride,pip,axes,populate,dedicated,drive,mobile});
 })();

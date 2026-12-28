@@ -3,6 +3,10 @@
 // Project creation can call the planner and capture catalog geometry.
 // Planning an existing circuit never constructs or edits its project.
 const DeckRobotProject=(()=>{
+  function duo({leg,...options}={}) {
+    return {...DeckRobotConfigs.duo.defaults,...options,leg:{...DeckRobotSettings.defaults(),...leg}};
+  }
+
   // The circuit remains the project root. Program assignments and trials
   // are already keyed by its stable design ID, independent of model names.
   function link(settings,assembly,parts) {
@@ -23,7 +27,7 @@ const DeckRobotProject=(()=>{
     next.assembly=assembly;
     next.components=!preset;
     if (preset===DeckRobotConfigs.duo && !next.duo)
-      next.duo={...preset.defaults,leg:DeckRobotSettings.defaults()};
+      next.duo=duo();
     if (old?.model!==assembly.model) next.followModel=!!assembly.updated;
     return next;
   }
@@ -80,5 +84,35 @@ const DeckRobotProject=(()=>{
     prepared.layout.simulation={...options,drivetrain:cfg};
     return prepared;
   }
-  return Object.freeze({link,setup,example});
+  function identify(snapshot,{build,updated,modelFile}) {
+    if (build) snapshot.build=build;
+    if (updated) snapshot.updated=updated;
+    if (modelFile) snapshot.modelFile={...modelFile};
+  }
+  function sourceState(snapshot,current) {
+    if (!current) return 'missing';
+    const before=snapshot.modelFile,after=current.modelFile;
+    if (snapshot.source!==current.source || before && before.id!==after?.id ||
+        current.updated<snapshot.updated || before && current.updated===snapshot.updated && before.mtime!==after?.mtime)
+      return 'conflict';
+    return current.updated===snapshot.updated?'current':'changed';
+  }
+  function lostBindings(before,after) {
+    const assigned=new Map(after.bindings.map(b=>[b.device,b.body]));
+    return before.bindings.filter(b=>b.body && assigned.get(b.device)!==b.body)
+      .map(b=>b.device+' → '+b.body);
+  }
+  function losses(before,after) {
+    const changes=lostBindings(before,after);
+    for (const j of before.joints) {
+      if ((j.parent || j.driver) && !j.child.includes('/') && !after.joints.some(k=>
+          k.child===j.child && k.driver===j.driver && k.parent===j.parent && k.kind===j.kind))
+        changes.push('joint '+j.child);
+    }
+    for (const b of before.bodies)
+      if (b.override && !after.bodies.some(next=>next.id===b.id && next.override)) changes.push('mass override '+b.id);
+    if (before.rigid && !after.rigid) changes.push('load test '+before.rigid.target);
+    return changes;
+  }
+  return Object.freeze({link,duo,setup,example,identify,sourceState,lostBindings,losses});
 })();

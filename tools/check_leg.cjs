@@ -6,16 +6,38 @@ const docs=path.resolve(__dirname,'../docs');
 function load(name) {
   vm.runInThisContext(fs.readFileSync(path.join(docs,name),'utf8'),{filename:name});
 }
-for (const name of ['resources','three.min','assembly','catalog','simulation/physical','simulation/rigid','simulation/duo-leg','simulation/servos','simulation/leg','simulation/robot','simulation/leg-view'])
+for (const name of ['resources','three.min','assembly','catalog','model-scene','simulation/physical','simulation/rigid','simulation/duo-leg','simulation/servos','simulation/leg','simulation/robot','simulation/robot-view','simulation/leg-view'])
   load('lib/'+name+'.js');
+for (const name of ['lib/mechanics','parts/catalog','components/catalog','models/catalog']) load(name+'.js');
 global.document={
   createElement:()=>({remove(){}}),
+  createElementNS:()=>({setAttribute(key,value){this[key]=String(value);}}),
   head:{append(script) {
     document.currentScript=script;
     load(script.src);
     script.onload();
   }}
 };
+// Exercise the WebGL-free renderer with the same solver frames as the
+// meshes. Locate landmarks by their projected coordinates, independent of
+// the order of the SVG paths, their colors and their stroke widths.
+function projection(draw,fixture,settings) {
+  const paths=[];
+  const svg={replaceChildren(){paths.length=0;},append(node){paths.push(node);},
+    setAttribute(key,value){this[key]=value;}};
+  const update=draw(svg,fixture,settings);
+  assert.match(svg['aria-label'],/DUO/);
+  return (pose,x,y)=>{
+    update(pose);
+    const lines=paths.filter(p=>p.d);
+    assert.ok(lines.length>=10);
+    for (const {d} of lines) assert.doesNotMatch(d,/NaN|Infinity|undefined/);
+    assert.ok(lines.some(({d})=>{
+      const [a,b]=d.slice(1).split('L')[0].split(',').map(Number);
+      return Math.hypot(a-x,b-y)<1e-6;
+    }),'Missing projected landmark '+[x,y]);
+  };
+}
 function close(actual,expected,tol=1e-8) {
   assert.ok(Math.abs(actual-expected)<tol,actual+' differs from '+expected+' by more than '+tol);
 }
@@ -131,14 +153,15 @@ async function geometry(f) {
   const rig=bench(free,200,'midpoint',f);
   f.motors.forEach((id,i)=>rig.receive(id,[1600,1450,1560][i],0));
   const model=await DeckLegAssembly(f);
+  const project=projection(DeckLegProjection,f,{...DeckLegSettings.defaults(f.side),...free});
   const group=model.group;
   const node=id=>group.getObjectByName(f.side+'-'+id);
   const homes=new Map(group.children.map(n=>[n.name,n.position.clone()]));
   for (const t of [10,70,200,600]) {
     const s=at(rig,t);
-    model.pose(s,true);
+    model.frame(s,'explode');
     assert.ok(node('foot').position.distanceTo(homes.get(node('foot').name))>35);
-    model.pose(s,false);
+    model.frame(s);
     for (const [prefix,level] of [['upper','top'],['lower','toe']]) {
       for (const [part,end] of [['crank','drive'],['rod','idler']]) {
         const bar=node(prefix+'-'+part), bolt=node(level+'-'+end+'-bolt');
@@ -155,17 +178,33 @@ async function geometry(f) {
     close(ankle.z,21+s.lift);
     close(ankle.y,homes.get(node('roll-horn').name).y+s.travel);
     close(ankle.x,f.ankle[0]);
+    // The leg side view is centered at -35 mm. The sole extends 29.5 mm
+    // forward of the ankle and its centerline is 18.5 mm below it.
+    project(s,-35-29.5+ankle.y-homes.get(node('roll-horn').name).y,18.5-ankle.z);
     assert.ok(s.angle[2]<0 && (f.side==='left'?s.angle[0]>0:s.angle[0]<0));
   }
-  model.pose(DeckLeg(f,DeckLegSettings.defaults(f.side)).snapshot(),false);
+  model.frame(DeckLeg(f,DeckLegSettings.defaults(f.side)).snapshot());
   for (const n of group.children) close(n.position.distanceTo(homes.get(n.name)),0);
 }
 async function robot() {
+  load('lib/simulation/shapes.js');
   const f=DeckRobotSettings.fixture(), o=DeckRobotSettings.defaults();
   const ids=f.groups.flatMap(g=>g.members.map(m=>m.instance.id));
   assert.equal(new Set(ids).size,74);
   assert.equal(ids.length,74);
   assert.deepEqual(f.imu,[25.4,-23.91,203.124]);
+  const charged=DeckRobotSettings.withCell(f);
+  const initial=DeckRobot(charged,o).snapshot();
+  close(initial.massG,269.65);
+  close(DeckRobot(charged,{...o,cell:false}).snapshot().massG,224.95);
+  projection(DeckRobotProjection,charged,o)(initial,.92*(4+23.5)+.39*23,-207.2);
+  const bare=structuredClone(f);
+  const holder=bare.groups[0].members.find(m=>m.instance.id==='battery');
+  holder.instance.rotation=[0,0,90];
+  const moved=DeckRobotSettings.withCell(bare).cell.instance;
+  moved.position.forEach((v,i)=>close(v,[-4,31,207.2][i]));
+  bare.groups[0].members=bare.groups[0].members.filter(m=>m!==holder);
+  assert.ok(!DeckRobotSettings.withCell(bare).cell);
   // Independent checks for offset accelerations, handedness and units.
   const offset=[.0254,-.02391,.039124], zero=[0,0,0], g=[0,0,9.81];
   const rest=DeckRobotIMU(offset,zero,zero,g);
@@ -199,23 +238,29 @@ async function robot() {
     close(a.force,b.force,.01);
   }
   const pose=trial(0,200,'free');
-  const visual=await DeckLegAssembly(f);
+  const visual=await DeckLegAssembly(f,o);
   const {group}=visual;
   const point=name=>group.getObjectByName(name).getWorldPosition(new THREE.Vector3());
-  visual.pose(pose,false,o);
+  visual.frame(pose);
   const installed=point('imu');
   const expected=new THREE.Vector3(...offset).multiplyScalar(1000).applyQuaternion(group.quaternion)
     .add(new THREE.Vector3(...pose.position));
   close(installed.distanceTo(expected),0);
-  visual.pose(pose,true,o);
+  const [x,y]=pose.position;
+  const project=projection(DeckRobotProjection,f,o);
+  project(pose,.92*(installed.x-x)+.39*(installed.y-y)+Math.max(-30,Math.min(30,x)),-installed.z);
+  visual.frame(pose,'explode');
   assert.ok(point('imu').distanceTo(installed)>10);
-  visual.pose(pose,false,o);
+  visual.frame(pose);
   close(point('imu').distanceTo(installed),0);
   const hip=point('hips');
-  visual.pose(pose,false,o,true);
+  const insert=point('deck-front-left/insert'),screw=point('deck-front-left/screw');
+  visual.frame(pose,'lid');
+  close(point('deck-front-left/insert').distanceTo(insert),0);
+  close(point('deck-front-left/screw').distanceTo(screw),16);
   close(point('imu').distanceTo(installed),54);
   close(point('hips').distanceTo(hip),0);
-  visual.pose(pose,false,o);
+  visual.frame(pose);
   close(point('imu').distanceTo(installed),0);
   for (const [i,side] of ['left','right'].entries()) {
     const horn=point(side+'-roll-horn');
@@ -228,5 +273,5 @@ async function robot() {
 (async()=>{
   for (const f of Object.values(DeckLegFixtures)) await geometry(f);
   await robot();
-  console.log('Verified DUO joint dynamics, load, contact, convergence, offline meshes, loop closure and reversible explosion.');
+  console.log('Verified DUO joint dynamics, load, contact, convergence, offline meshes, SVG projections, loop closure and reversible explosion.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

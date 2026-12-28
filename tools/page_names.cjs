@@ -63,7 +63,6 @@ const families = {
   'mount_usb-a':'USB Type-A mounting plate', mount_vl53l0x:'VL53L0X sensor mount',
   mount_ws2812b_16x16:'WS2812B 16×16 matrix carrier', mount_ws2812b_8x32:'WS2812B 8×32 matrix carrier',
   mount_ws2812b_8x8:'WS2812B 8×8 matrix carrier',
-  pcb_perfboard:'Prototyping PCB',
   plate:'Enclosure panel', 'plate_face-a':'Plain type A faceplate',
   'plate_face-a_cable':'Cable access panel', 'plate_face-a_rim-a':'Type A faceplate with rim A',
   'plate_face-a_rim-b':'Type A faceplate with rim B', 'plate_face-a_vent':'Vented type A faceplate',

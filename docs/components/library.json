@@ -8023,6 +8023,89 @@
     "licenseId": "rat_drive",
     "changes": "Nominal fit envelope. Thread, surface and drive details simplified. Check purchased hardware."
   },
+  "pcb_perfboard_020_080_01p6": {
+    "name": "Prototyping PCB · 20 × 80 mm",
+    "description": "Use this 2 × 8 cm perfboard replica to check clearance and hole alignment. The 6 × 28 grid has 168 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, Ø1 mm grid holes and Ø2 mm corner holes on 16 × 76 mm centers. Check these dimensions against your board. The pads are visual details. The bare board has not been weighed.",
+    "credit": "Deck2000 · Original geometry based on reference photographs and nominal board dimensions.",
+    "source": "https://github.com/Orbiter/Deck2000/blob/main/tools/perfboard.py",
+    "license": "Mesh notes",
+    "licenseId": "pcb_perfboard",
+    "changes": "Use the colored OBJ for placement and the STL for a plastic fit check. No electrical connections are defined.",
+    "spec": "20 × 80 × 1.6 mm",
+    "facet": "pcb",
+    "facetName": "Prototyping PCBs"
+  },
+  "pcb_perfboard_030_070_01p6": {
+    "name": "Prototyping PCB · 30 × 70 mm",
+    "description": "Use this 3 × 7 cm perfboard replica to check clearance and hole alignment. The 10 × 24 grid has 240 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, Ø1 mm grid holes and Ø2 mm corner holes on 26 × 66 mm centers. Check these dimensions against your board. The pads are visual details. The measured weight is for one bare PCB.",
+    "credit": "Deck2000 · Original geometry based on reference photographs and nominal board dimensions.",
+    "source": "https://github.com/Orbiter/Deck2000/blob/main/tools/perfboard.py",
+    "license": "Mesh notes",
+    "licenseId": "pcb_perfboard",
+    "changes": "Use the colored OBJ for placement and the STL for a plastic fit check. No electrical connections are defined.",
+    "spec": "30 × 70 × 1.6 mm",
+    "facet": "pcb",
+    "facetName": "Prototyping PCBs"
+  },
+  "pcb_perfboard_040_060_01p6": {
+    "name": "Prototyping PCB · 40 × 60 mm",
+    "description": "Use this 4 × 6 cm perfboard replica to check clearance and hole alignment. The 14 × 20 grid has 280 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, Ø1 mm grid holes and Ø2 mm corner holes on 36 × 56 mm centers. Check these dimensions against your board. The pads are visual details. The grid and pad layout are provisional. The measured weight is for one bare PCB.",
+    "credit": "Deck2000 · Original geometry based on reference photographs and nominal board dimensions.",
+    "source": "https://github.com/Orbiter/Deck2000/blob/main/tools/perfboard.py",
+    "license": "Mesh notes",
+    "licenseId": "pcb_perfboard",
+    "changes": "Use the colored OBJ for placement and the STL for a plastic fit check. No electrical connections are defined.",
+    "spec": "40 × 60 × 1.6 mm",
+    "facet": "pcb",
+    "facetName": "Prototyping PCBs"
+  },
+  "pcb_perfboard_050_070_01p6": {
+    "name": "Prototyping PCB · 50 × 70 mm",
+    "description": "Use this 5 × 7 cm perfboard replica to check clearance and hole alignment. The 18 × 24 grid has 432 holes on a 2.54 mm pitch. The model assumes a 1.6 mm thickness, Ø1 mm grid holes and Ø2 mm corner holes on 46 × 66 mm centers. Check these dimensions against your board. The pads are visual details. The measured weight is for one bare PCB.",
+    "credit": "Deck2000 · Original geometry based on reference photographs and nominal board dimensions.",
+    "source": "https://github.com/Orbiter/Deck2000/blob/main/tools/perfboard.py",
+    "license": "Mesh notes",
+    "licenseId": "pcb_perfboard",
+    "changes": "Use the colored OBJ for placement and the STL for a plastic fit check. No electrical connections are defined.",
+    "spec": "50 × 70 × 1.6 mm",
+    "facet": "pcb",
+    "facetName": "Prototyping PCBs"
+  },
+  "resistor": {
+    "name": "Axial Resistor",
+    "facet": "passive",
+    "facetName": "Passive components",
+    "spec": "Configurable · resistance, tolerance and power rating",
+    "description": "Choose a preset or enter your own resistance in Ω, kΩ or MΩ. The circuit editor shows the matching color bands and lets you set the tolerance and power rating for each resistor.",
+    "source": "https://www.vishay.com/docs/20143/colorcod.pdf",
+    "credit": "Deck2000 · Original generic geometry. The band colors follow the Vishay color code chart.",
+    "license": "Mesh notes",
+    "previewRotation": [
+      -12,
+      0,
+      18
+    ],
+    "changes": "The 3D example shows a 10 kΩ ±5% resistor with a 6.4 × 2.4 mm body and leads bent to a 10.16 mm span. Dimensions are illustrative. Check the actual package and ratings.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": 0.7,
+      "pinHoleDiameter": 1,
+      "holes": [],
+      "pitch": 2.54,
+      "pins": [
+        {
+          "name": "1",
+          "x": -5.08,
+          "y": 0
+        },
+        {
+          "name": "2",
+          "x": 5.08,
+          "y": 0
+        }
+      ]
+    }
+  },
   "screw_m1p6_04_pan": {
     "name": "M1.6 × 4 micro pan head screw",
     "facet": "screw",

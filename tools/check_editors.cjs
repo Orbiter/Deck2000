@@ -16,6 +16,15 @@ function check(name,...flags) {
 const browser=options.has('--browser')?['--browser']:[];
 const full=options.has('--full')?['--full']:[];
 check('architecture');
+check('model_workspace');
+check('model_mechanics');
+check('model_playback');
+check('model_dynamics');
+check('model_sync');
+check('robot_view');
+check('model_simulations');
+check('model_electronics');
+check('model_recovery');
 check('generators');
 check('configurator');
 check('axial_resistor');

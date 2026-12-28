@@ -1,5 +1,6 @@
 // The saved pose is 16° open per side. Close to 2° and open to 30°,
 // keeping the fingers just clear of each other at the end of the stroke.
+const twinGripDegrees = 14;
 function twinGripperMotion(model) {
   const axis = new THREE.Vector3(0,0,1);
   const moving = [];
@@ -17,7 +18,7 @@ function twinGripperMotion(model) {
     track(shaft,shaft.parent.worldToLocal(horn.getWorldPosition(new THREE.Vector3())),sign);
   }
   return phase => {
-    const angle = 14*Math.PI/180*Math.sin(2*Math.PI*phase);
+    const angle = twinGripDegrees*Math.PI/180*Math.sin(2*Math.PI*phase);
     for (const {node,pivot,sign,home,orientation} of moving) {
       node.position.copy(home);
       node.quaternion.copy(orientation);

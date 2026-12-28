@@ -1,6 +1,6 @@
 'use strict';
 
-function jointTools(find,button,stage,draft,refresh,library) {
+function jointTools(find,button,stage,draft,library) {
   const box = find('.joint-box'), bore = find('.bore'), mate = find('.mate');
   const action = button('fasten'), status = find('.save-state');
   const key = DeckMechanics.portKey;
@@ -9,8 +9,8 @@ function jointTools(find,button,stage,draft,refresh,library) {
   button('joints').hidden = !library;
 
   function resolve() {
-    if (!library) return {pieces:[],issues:[]};
-    analysis = DeckMechanics.resolve(draft.data,library);
+    analysis = draft.resolved.analysis;
+    if (!library) return analysis;
     const count = draft.data.mechanics?.joints.length || 0;
     const invalid = !!analysis.issues.length;
     button('joints').querySelector('span').textContent = count + (count===1?' joint':' joints');
@@ -30,7 +30,7 @@ function jointTools(find,button,stage,draft,refresh,library) {
     batch.hidden = aligned.length < 2;
     const layout = choices.some(c => c.layoutOnly && aligned.includes(c.joint));
     batch.textContent = (layout ? 'Preview ' : 'Install ') + aligned.length + ' aligned fasteners';
-    batch.onclick = () => { draft.fasten(aligned); refresh(); };
+    batch.onclick = () => { draft.fasten(aligned); };
     const nearest = choices.find(c => pendingPair && c.through.label === pendingPair.through.label &&
       c.seat.label === pendingPair.seat.label) || choices[0];
     const keep = selected === current && bore.value;
@@ -54,11 +54,11 @@ function jointTools(find,button,stage,draft,refresh,library) {
         info.textContent += ' · Invalid';
         info.className = 'invalid';
       }
-      info.onclick = () => { draft.select(joint.through.instance); refresh(); };
+      info.onclick = () => { draft.select(joint.through.instance); };
       remove.className = 'btn';
       remove.textContent = 'Remove';
       remove.setAttribute('aria-label','Remove ' + joint.id);
-      remove.onclick = () => { draft.unfasten(joint.id); refresh(); };
+      remove.onclick = () => { draft.unfasten(joint.id); };
       row.append(info,remove);
       list.append(row);
     }
@@ -124,7 +124,6 @@ function jointTools(find,button,stage,draft,refresh,library) {
       pendingPair = c;
       draft.move(selected.position.map((n,i) => Number((n+c.delta.getComponent(i)).toFixed(8))));
     }
-    refresh();
   };
   return {box,resolve,preview,library};
 }

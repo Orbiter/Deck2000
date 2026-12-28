@@ -8,7 +8,8 @@ const {assert,near,evaluate,sample,robot,E}=require('./simulation/study_fixtures
 const T=vm.runInContext('DeckTwin',context);
 
 async function main() {
-  const p=await sample('robot-duo',{duo:{cycles:1,scale:.25,leg:robot.defaults()}});
+  // The published reference CSV is the original empty-holder experiment.
+  const p=await sample('robot-duo',{duo:{cycles:1,scale:.25,leg:{...robot.defaults(),cell:false}}});
   const before=JSON.stringify(E.capture(p));
   const result=await T.run(p,evaluate);
   const {A,B,control}=result;
@@ -34,7 +35,17 @@ async function main() {
   assert.deepEqual([result.mass.placements,result.mass.measured,result.mass.overrides],[74,26,0]);
   near(result.mass.modelG,224.95);
   near(result.mass.measuredG,128.59);
+  const loaded=await T.run(await sample('robot-duo',{duo:{cycles:1,scale:.25,leg:robot.defaults()}}),evaluate);
+  assert.deepEqual([loaded.mass.placements,loaded.mass.measured],[75,27]);
+  near(loaded.mass.modelG,269.65);
+  near(loaded.mass.measuredG,173.29);
+  assert.equal(loaded.control.afterMs,2332);
+  assert.notEqual(loaded.control.after['left-roll/command'],loaded.A.after['left-roll/command']);
+  const floor={...p.options.terrain,objects:[]};
+  T.setup({...p,options:{...p.options,terrain:floor}});
   for (const patch of [{fault:true},{program:{custom:true}},{options:{...p.options,scale:.5}},
+    {options:{...p.options,terrain:{...floor,grip:40}}},
+    {options:{...p.options,terrain:{...floor,objects:p.options.terrain.objects.slice(1)}}},
     {options:{...p.options,leg:{...p.options.leg,playback:true}}}])
     assert.throws(()=>T.setup({...p,...patch}),/starter/);
   const csv=T.csv(result);

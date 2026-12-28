@@ -6,6 +6,7 @@ function DeckLegPanel(change,selection) {
   const stage=$('leg-stage'), toggle=$('sim-mechanics'), floor=$('sim-floor');
   const side=$('sim-leg-side'), reset=$('sim-leg-defaults');
   const whole=$('sim-robot'), suspension=$('sim-suspension'), control=$('sim-control');
+  const cell=$('sim-cell'), gait=$('sim-gait');
   let config, robot=false;
   const fields=[], jointNames=['Upper','Lower','Roll'];
   const joints=['L','R'].flatMap(side=>jointNames.map(name=>side+' '+name));
@@ -74,6 +75,8 @@ function DeckLegPanel(change,selection) {
   suspension.onchange=()=>change({...settings,support:suspension.value});
   control.onchange=()=>change({...settings,playback:control.value==='recorded'});
   floor.onchange=()=>change({...settings,floor:floor.checked});
+  cell.onchange=()=>change({...settings,cell:cell.checked});
+  gait.onchange=()=>change({...settings,highStep:gait.value==='high'});
   reset.onclick=()=>change(config.defaults(settings.side));
   side.onchange=()=>{
     const next=remembered[side.value]||config.defaults(side.value);
@@ -95,29 +98,38 @@ function DeckLegPanel(change,selection) {
     $('sim-leg-error').textContent='';
     $('sim-world').hidden=$('sim-support-kind').hidden=$('sim-mounted').hidden=!robot;
     $('sim-fixed').hidden=$('sim-manual').hidden=$('sim-floor-label').hidden=robot;
+    const battery=robot && plan.routing.fixture.cell;
+    $('sim-cell-label').hidden=!battery;
+    cell.checked=!!battery && settings.cell!==false;
     $('leg-metrics').hidden=robot;
     $('robot-metrics').hidden=!robot;
+    $('robot-feedback').hidden=!robot;
     $('robot-push').hidden=true;
     stage.dataset.mode=robot?'robot':'leg';
-    if (!settings) { visible(false); return; }
+    if (!settings) { visible(false); scene.dispose(); return; }
     remembered[settings.side]=settings;
     const type=robot?DeckRobotSettings:DeckLegSettings;
     if (config!==type) {config=type;buildFields();}
     if (robot) {
       suspension.value=settings.support;
+      gait.value=settings.highStep===false?'fast':'high';
       control.value=settings.playback?'recorded':'live';
       $('sim-push-hint').textContent='120 ms push at the deck. Positive pushes right, negative pushes left. Set 0 N for no timed push. Buttons apply 0.4 N.';
     } else {
       side.value=settings.side;
       floor.checked=settings.floor;
     }
+    const support=robot && settings.support==='spring'?
+      'The springs slide freely along the walking direction in Continuous mode and stay anchored in timed tests. ':'';
     $('sim-rig-note').textContent='Servo reference at 4.8 V. '+(robot?'The stand releases at 1.25 s. Body motion drives the IMU. ':
-      'The hip stays fixed and the IMU uses your inputs. ')+'Changing settings clears the current run.';
+      'The hip stays fixed and the IMU uses your inputs. ')+support+'Changing settings clears the current run.';
     fields.forEach(f=>f.update());
     initial=(robot?DeckRobot:DeckLeg)(plan.routing.fixture,settings).snapshot();
     const outputs=Object.values(plan.routing.gpio);
     open=plan.routing.fixture.motors.map(id=>!outputs.includes(plan.routing.servos.find(s=>s.id===id).input));
-    $('sim-leg-mass').textContent=initial.massG.toFixed(1)+' g moving · '+settings.payloadG+(robot?' g of deck load included':' g of ankle load included');
+    $('sim-leg-mass').textContent=initial.massG.toFixed(2)+' g moving · '+
+      (cell.checked?battery.instance.mass.grams+' g cell (measured, mechanical load only) · ':'')+
+      settings.payloadG+(robot?' g of deck load included':' g of ankle load included');
     $('leg-title').textContent=robot?'DUO · '+(settings.support==='free'?'Free-standing':'Spring support'):'DUO · '+(settings.side==='left'?'Left':'Right')+' leg · Fixed hip';
     scene.configure(plan.routing.fixture,settings,robot?plan.routing.terrain:null);
   }
@@ -141,12 +153,35 @@ function DeckLegPanel(change,selection) {
     }
   }
   $('leg-trace').onchange=plot;
+  function feedback(s) {
+    const height=s.groundMm.map(n=>n===null?'—':n.toFixed(2)).join(' / ');
+    const raised=s.surfaces?.filter(name=>name!=='Floor').join(' + ');
+    $('robot-ground').textContent=(raised||'Ground')+' · L / R '+height+' mm';
+    $('robot-clearance').textContent='Clearance L / R '+s.clearanceMm.map(n=>n.toFixed(1)).join(' / ')+' mm';
+    const trim=s.trimDeg;
+    $('robot-trim').textContent='Roll correction '+(trim==null?'—':(trim>0?'+':'')+trim.toFixed(2)+'°');
+    // History is sampled every 10 ms in the solver. Use the reviewed
+    // snapshot's own timestamps, including after a pause or seek.
+    const end=s.history.at(-1)?.[0];
+    let band='',path='',drawing=false;
+    for (const row of s.history) {
+      const x=200-(end-row[0])/10;
+      const [left,right,correction]=row.slice(-3);
+      if (left>0 || right>0) band+='M'+(x-1)+' 0h1v26h-1Z';
+      if (correction==null) {drawing=false;continue;}
+      path+=(drawing?'L':'M')+x+' '+(13-6*Math.max(-2,Math.min(2,correction))).toFixed(2);
+      drawing=true;
+    }
+    $('robot-raised').setAttribute('d',band);
+    $('robot-correction').setAttribute('d',path);
+  }
   function paint() {
     const s=current;
     const format=(n,unit)=>n===null?'—':n.toFixed(1)+unit;
     let state=s.held?(robot?'On stand':'Held until PWM starts'):s.released?'Released':open.some(Boolean)?'Open servo input':
       s.saturated?'Torque limited':s.command.some(a=>a===null)?'Waiting for pulses':'Driven';
     if (robot) {
+      feedback(s);
       if (s.fallen) state='Fallen · '+state;
       $('robot-roll').textContent=format(s.attitude[0],'°');
       $('robot-pitch').textContent=format(s.attitude[1],'°');
@@ -156,7 +191,8 @@ function DeckLegPanel(change,selection) {
       $('robot-support').textContent=s.held?'Held':s.supportN.toFixed(2)+' N';
       $('robot-push').hidden=!s.push;
       $('robot-push').textContent=(s.push<0?'← ':'→ ')+Math.abs(s.push).toFixed(2)+' N';
-      $('leg-range').textContent='Slip L / R · '+s.slip.map(n=>n.toFixed(1)).join(' / ')+' mm';
+      const speed=Number.isFinite(s.meanForwardMmS)?' · Mean '+format(s.meanForwardMmS,' mm/s'):'';
+      $('leg-range').textContent='Forward '+format(-s.position[1],' mm')+speed+' · Slip L / R '+s.slip.map(n=>n.toFixed(1)).join(' / ')+' mm';
     } else {
       for (const key of ['travel','lift']) $('leg-'+key).textContent=format(s[key],' mm');
       $('leg-force').textContent=s.force.toFixed(2)+' N';
@@ -174,7 +210,8 @@ function DeckLegPanel(change,selection) {
     scene.draw(s);
   }
   function render(sample,active,hidden) {
-    toggle.disabled=whole.disabled=suspension.disabled=control.disabled=active;
+    toggle.disabled=whole.disabled=suspension.disabled=control.disabled=cell.disabled=active;
+    gait.disabled=active || !!settings?.playback;
     if (!settings) return;
     side.disabled=floor.disabled=reset.disabled=active;
     for (const {input} of fields) input.disabled=active;
@@ -234,23 +271,50 @@ function DeckLegProjection(svg,fixture,settings) {
 }
 
 // Project the same floating pose without relying on a graphics context.
-function DeckRobotProjection(svg,fixture,settings) {
+function DeckRobotProjection(svg,fixture,settings,terrain) {
   svg.replaceChildren();
   svg.setAttribute('viewBox','-180 -255 360 295');
-  svg.setAttribute('aria-label','DUO robot with two articulated legs and floor');
+  const cell=settings.cell!==false && fixture.cell?.instance;
+  svg.setAttribute('aria-label','DUO robot with two articulated legs and floor'+(cell?', 18650 cell fitted':''));
   function line(color,width) {
     const node=document.createElementNS('http://www.w3.org/2000/svg','path');
     for (const [k,v] of Object.entries({stroke:color,'stroke-width':width,'stroke-linecap':'round',fill:'none'}))
       node.setAttribute(k,v);
     svg.append(node);
-    return points=>node.setAttribute('d','M'+points.map(p=>p.join(',')).join('L'));
+    return points=>node.setAttribute('d',points.map((p,i)=>p?(points[i-1]?'L':'M')+p.join(','):'').join(''));
   }
   line('currentColor',1)([[-180,0],[180,0]]);
+  const field=terrain?.objects.some(o=>o.kind==='ramp') && DeckTerrain(terrain);
+  const profile=field && line('#60cbbc',2);
+  // The projection follows the hips in Y. Keep the floor ticks fixed to
+  // the world so the fallback shows the same travel as the 3D grid.
+  const ticks=Array.from({length:25},()=>line('currentColor',1));
   const hips=line('#748aa0',17), deck=line('#337d98',25), sensor=line('#57ceae',10);
+  // The rounded ends add one radius each to the 65 mm cell silhouette.
+  const sleeve=cell && line('#8d68b3',18);
+  const axis=cell && DeckPhysical.axes(cell.rotation)[0];
+  const ends=cell && [-23.5,23.5].map(d=>cell.position.map((v,i)=>v+d*axis[i]));
   const load=line('#dca137',12);
   const legs=fixture.ankles.map(()=>[line('#e7692b',8),line('#4487b0',8),line('#738297',14),line('#dca137',6)]);
   return s=>{
     const [x,y,z,w]=s.quaternion;
+    const offset=s.position[1],first=Math.round(offset/40)-12;
+    if (profile) {
+      // Cut through the terrain along the current line of travel. Project
+      // world Y with the same factor as the floor ticks and moving feet.
+      const lateral=Math.max(-30,Math.min(30,s.position[0]));
+      const points=[];
+      for (let u=-180;u<=180;u+=2) {
+        const height=field.surface(s.position[0],offset+(u-lateral)/.39).height;
+        if (height>0) points.push([u,-height]);
+        else if (points.at(-1)) points.push([u,0],null);
+      }
+      profile(points);
+    }
+    ticks.forEach((draw,i)=>{
+      const station=first+i,at=.39*(station*40-offset);
+      draw([[at,0],[at,station%5===0?10:5]]);
+    });
     function project(a,b,c,stage=0) {
       const shift=s.shifts[stage];
       a+=shift[0]; b+=shift[1]; c+=shift[2]-fixture.hips[2];
@@ -261,6 +325,7 @@ function DeckRobotProjection(svg,fixture,settings) {
     }
     hips([project(-33,0,164),project(33,0,164)]);
     deck([project(-47,0,193),project(47,0,193)]);
+    if (cell) sleeve(ends.map(p=>project(...p)));
     sensor([project(...fixture.imu),project(...fixture.imu)]);
     if (settings.payloadG) load([project(settings.offsetMm-6,0,220),project(settings.offsetMm+6,0,220)]);
     legs.forEach(([upper,lower,knee,foot],i)=>{
@@ -274,233 +339,84 @@ function DeckRobotProjection(svg,fixture,settings) {
   };
 }
 
-// Keep all mesh transforms in assembly millimeters. The view and the solver
-// both use the same group membership, pivots and stage translations.
-async function DeckLegAssembly(fixture) {
-  const T=THREE;
-  const group=new T.Group(), layers=[], meshes=new Map();
-  const axis=[new T.Vector3(1,0,0),new T.Vector3(1,0,0),new T.Vector3(0,1,0)];
-  if (fixture.personal) await DeckModules.loadModels();
-  for (const g of fixture.groups) for (const member of g.members) {
-    const {instance}=member;
-    // Resolve only the offline catalog, never a URL from a personal file.
-    const encoded=fixture.personal?(instance.helper?helperCatalog[instance.helper]?.obj:
-      partCatalog[instance.part+'.obj']):member.encoded;
-    if (!encoded) throw Error('Missing DUO geometry for '+instance.id+'.');
-    const key=encoded.src+'/'+encoded.key;
-    if (!meshes.has(key)) {
-      const obj=new T.OBJLoader().parse(await (await DeckCatalog.unpack(encoded)).text());
-      meshes.set(key,obj);
+// DUO closes its own four-bar loops. Convert each solved group into the
+// same absolute assembly-space positions and basis columns as other rigs.
+function DeckLegPoses(fixture,s) {
+  const {unit,turn,add,sub,rotate}=DeckRigid();
+  const poses=[];
+  for (const {pivot,axis,stages,members} of fixture.groups) {
+    const a=s.angle[axis]*Math.PI/180;
+    const basis=pivot?unit.map(v=>turn(v,axis%3===2?1:0,Math.cos(a),Math.sin(a))):unit;
+    const shift=s.shifts[stages];
+    for (const {instance:{id,position}} of members) {
+      const point=pivot?add(pivot,rotate(basis,sub(position,pivot))):position;
+      poses.push({id,position:add(point,shift),basis});
     }
-    const node=preparePart(meshes.get(key).clone(),instance).group;
-    const material=new T.MeshStandardMaterial({color:instance.color||'#387bc0',side:T.DoubleSide,roughness:.65});
-    node.traverse(m=>{if (m.isMesh) m.material=material;});
-    group.add(node);
-    layers.push({instance,node,home:node.position.clone(),orientation:node.quaternion.clone(),
-      pivot:g.pivot && new T.Vector3().fromArray(g.pivot),g});
   }
-  const extent=new T.Box3().setFromObject(group).getSize(new T.Vector3());
-  const offsets=explodedOffsets({group,extent},{layers,json:{id:'robot-duo'}});
-  let marker;
-  if (fixture.side==='robot') {
-    marker=new T.OBJLoader().parse('v -10 -10 0\nv 10 -10 0\nv 10 10 0\nv -10 10 0\nv 0 0 14\nf 1 2 5\nf 2 3 5\nf 3 4 5\nf 4 1 5\nf 4 3 2 1');
-    marker.traverse(m=>{if (m.isMesh) m.material=new T.MeshStandardMaterial({color:'#ffbd25',side:T.DoubleSide});});
-    group.add(marker);
-  }
-  const cover=DeckCatalog.duoCover(layers.map(l=>l.instance));
-  const lift=new T.Vector3(...cover.travel);
-  function pose(s,exploded,settings,opened=false) {
-    if (s.robot) {
+  return poses;
+}
+
+async function DeckLegAssembly(fixture,settings={},terrain,surface) {
+  const robot=fixture.side==='robot',source='robot-duo';
+  // The full published model knows which inserts stay in the seat when
+  // lifting the deck. A personal fixture must use its recorded bodies.
+  if ((robot || fixture.personal) && typeof modelCatalog==='undefined') await DeckModules.loadModels();
+  let resolved;
+  const cell=settings.cell!==false && fixture.cell?.instance;
+  if (fixture.personal) {
+    const bodies=fixture.groups.flatMap(g=>g.members.map(m=>m.instance));
+    if (cell) bodies.push(cell);
+    const cover=robot?DeckCatalog.duoCover(bodies):null;
+    resolved=DeckCatalog.snapshot({source,model:source,bodies,cover});
+  } else if (robot) {
+    const model=modelCatalog[source];
+    resolved=DeckCatalog.resolveModel(cell?{...model,instances:[...model.instances,cell]}:model);
+  } else resolved={sourceId:source,model:{id:source},layers:fixture.groups.flatMap(g=>g.members)};
+  if (cell) resolved.cover.parts.push(cell.id);
+  const mounted=await DeckRobotAssembly(resolved,surface);
+  const {group,scene}=mounted;
+  const overlays={terrain,payload:robot,grid:robot?{step:20,span:200}:{step:10,span:100}};
+  function frame(s,mode) {
+    scene.frame(DeckLegPoses(fixture,s),mode);
+    const world=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(group.quaternion).add(group.position);
+    if (robot) {
       group.quaternion.fromArray(s.quaternion);
-      group.position.fromArray(s.position).sub(new T.Vector3().fromArray(fixture.hips).applyQuaternion(group.quaternion));
-      marker.visible=!!settings?.payloadG && !exploded;
-      if (marker.visible) marker.position.set(settings.offsetMm,0,215);
+      group.position.fromArray(s.position).sub(new THREE.Vector3(...fixture.hips).applyQuaternion(group.quaternion));
     }
-    const shifts=s.shifts.map(r=>new T.Vector3().fromArray(r));
-    layers.forEach(({node,g,pivot,home,orientation},i)=>{
-      const p=node.position.copy(home);
-      node.quaternion.copy(orientation);
-      if (pivot) {
-        const a=s.angle[g.axis]*Math.PI/180;
-        p.sub(pivot).applyAxisAngle(axis[g.axis%3],a).add(pivot);
-        node.rotateOnWorldAxis(axis[g.axis%3],a);
-      }
-      p.add(shifts[g.stages]);
-      if (exploded) p.add(offsets[i]);
-      else if (opened) {
-        const {id,owner}=layers[i].instance;
-        if (cover.parts.includes(owner||id)) {
-          if (id.endsWith('/screw')) p.add(new T.Vector3(0,0,-cover.withdraw).applyQuaternion(orientation));
-          else p.add(lift);
-        }
-      }
-    });
+    const expanded=mode==='explode';
+    return {
+      focus:robot?world(0,0,106):new THREE.Vector3(fixture.side==='left'?-20:20,-7,85),
+      width:expanded?470:robot?316:205,height:expanded?555:mode==='lid'?400:robot?285:249,distance:400,
+      collisions:s.collisions,floorZ:robot?0:settings.floor?-settings.gapMm:null,
+      load:robot && settings.payloadG?{position:world(settings.offsetMm,0,215),orientation:group.quaternion}:null
+    };
   }
-  return {group,pose,layers};
+  return {...mounted,frame,overlays};
 }
 
 function DeckLegScene($,selection) {
-  let detach,observer;
-  const box=$('leg-scene'), svg=$('leg-projection'), caption=$('leg-caption');
-  const explode=$('leg-explode'), reset=$('leg-reset'),deck=$('leg-deck');
-  let fixture,settings,projection,current,model,renderer,scene,camera,grid;
-  let azimuth,elevation,zoom,exploded=false,opened=false,drag,width,height;
-  const assemblies=new WeakMap();
-  let terrain,terrainGroup;
-  function home() { azimuth=fixture.side==='robot'?1.1:.56; elevation=.16; zoom=1; }
-  function redraw() {
-    if (!model || !current || $('leg-stage').hidden) return;
-    const w=box.clientWidth, h=box.clientHeight;
-    if (!w || !h) return;
-    model.pose(current,exploded,settings,opened);
-    terrainGroup?.userData.update(current.collisions,exploded || opened);
-    const sign=fixture.side==='left'?-1:1, robot=current.robot;
-    const center=robot?new THREE.Vector3(0,0,106).applyQuaternion(model.group.quaternion).add(model.group.position):
-      new THREE.Vector3(sign*20,-7,85);
-    const {x,y,z}=center;
-    const scale=Math.min(w/(exploded?470:robot?316:205),h/(exploded?555:opened?400:robot?285:249))*zoom;
-    camera.left=-(camera.right=w/(2*scale));
-    camera.bottom=-(camera.top=h/(2*scale));
-    camera.updateProjectionMatrix();
-    camera.position.set(x+sign*400*Math.cos(azimuth)*Math.cos(elevation),
-      y-400*Math.sin(azimuth)*Math.cos(elevation),z+400*Math.sin(elevation));
-    camera.lookAt(x,y,z);
-    grid.visible=(robot || settings.floor) && !exploded;
-    grid.scale.setScalar(robot?2:1);
-    grid.position.set(Math.round(x/20)*20,Math.round(y/20)*20,robot?0:-settings.gapMm);
-    if (width!==w || height!==h) {
-      renderer.setSize(w,h,false);
-      width=w;
-      height=h;
-    }
-    renderer.render(scene,camera);
-  }
-  function setup() {
-    const T=THREE;
-    scene=new T.Scene();
-    camera=new T.OrthographicCamera(-1,1,1,-1,.1,1200);
-    camera.up.set(0,0,1);
-    scene.add(new T.HemisphereLight(0xffffff,0x8999af,1.9));
-    for (const sign of [-1,1]) {
-      const light=new T.DirectionalLight(0xffffff,1.65);
-      light.position.set(sign*140,-80,200);
-      scene.add(light);
-    }
-    let obj='';
-    for (let i=-100;i<=100;i+=10)
-      obj+='v '+i+' -100 0\nv '+i+' 100 0\nl -2 -1\nv -100 '+i+' 0\nv 100 '+i+' 0\nl -2 -1\n';
-    grid=new T.OBJLoader().parse(obj);
-    grid.traverse(m=>{ if (m.material) m.material=new T.LineBasicMaterial({color:0x8192a3,transparent:true,opacity:.48}); });
-    scene.add(grid);
-    renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-    const canvas=renderer.domElement;
-    canvas.setAttribute('aria-label','DUO mechanism in 3D. Drag to rotate and scroll to zoom.');
-    canvas.onpointerdown=e=>{
-      drag=[e.clientX,e.clientY,azimuth,elevation];
-      canvas.setPointerCapture(e.pointerId);
-    };
-    canvas.onlostpointercapture=()=>{drag=null;};
-    canvas.onpointermove=e=>{
-      if (!drag) return;
-      azimuth=drag[2]+(e.clientX-drag[0])*.009;
-      elevation=Math.max(-1.48,Math.min(1.48,drag[3]+(e.clientY-drag[1])*.009));
-      redraw();
-    };
-    canvas.addEventListener('wheel',e=>{
-      e.preventDefault();
-      zoom=Math.min(5,Math.max(.5,zoom*Math.exp(-e.deltaY*.001)));
-      redraw();
-    },{passive:false});
-    box.append(canvas);
-    observer=new ResizeObserver(redraw);
-    observer.observe(box);
-  }
-  reset.onclick=()=>{home(); redraw();};
-  function inspect(explodeView,openView) {
-    exploded=explodeView;
-    opened=openView;
-    deck.textContent=opened?'Close deck':'Open deck';
-    deck.setAttribute('aria-pressed',String(opened));
-    explode.textContent=exploded?'Assemble':'Explode';
-    explode.setAttribute('aria-pressed',String(exploded));
-    zoom=1;
-    redraw();
-  };
-  explode.onclick=()=>inspect(!exploded,false);
-  deck.onclick=()=>inspect(false,!opened);
-  async function load(f) {
-    if (!window.WebGL2RenderingContext) return;
-    try {
-      await DeckModules.load(DeckModules.geometry);
-      if (!assemblies.has(f)) assemblies.set(f,DeckLegAssembly(f));
-      const next=await assemblies.get(f);
-      if (fixture!==f || model===next) return;
-      if (!renderer) setup();
-      model=next;
-      scene.add(model.group);
-      if (terrain) {
-        terrainGroup=DeckTerrainMesh(terrain);
-        scene.add(terrainGroup);
-      }
-      renderer.domElement.hidden=false;
-      redraw();
-      detach=selection?.attach(renderer.domElement,model.group,camera,
-        model.layers.map(({node,instance})=>({id:instance.id,node})),redraw);
-      svg.style.display='none';
-      explode.hidden=reset.hidden=false;
-      deck.hidden=f.side!=='robot';
-      caption.textContent='Drag to rotate · Scroll to zoom';
-    } catch (error) {
-      if (fixture!==f) return;
-      console.warn('Using DUO projections',error);
-      if (renderer) renderer.domElement.hidden=true;
-      model=null;
-      caption.textContent='Schematic · 3D unavailable';
-    }
-  }
-  function clear() {
-    if (terrainGroup) {
-      scene.remove(terrainGroup);
-      terrainGroup.traverse(m=>{if (m.isMesh) {m.geometry.dispose();m.material.dispose();}});
-      terrainGroup=null;
-    }
-    if (model) {
-      detach?.();
-      scene.remove(model.group);
-      if (fixture.personal) {
-        assemblies.delete(fixture);
-        model.group.traverse(m=>{if (m.isMesh) {m.geometry.dispose();m.material.dispose();}});
-      }
-    }
-    if (renderer) renderer.domElement.hidden=true;
-    model=current=drag=null;
-    fixture=terrain=detach=undefined;
-  }
-  function dispose() {
-    clear();
-    observer?.disconnect();
-    renderer?.domElement.remove();
-    renderer?.dispose();
-    renderer=observer=scene=grid=camera=projection=settings=width=height=undefined;
-  }
-  function configure(f,o,world) {
-    settings=o;
-    projection=(f.side==='robot'?DeckRobotProjection:DeckLegProjection)(svg,f,settings);
-    if (fixture===f && terrain===world) return;
-    clear();
-    terrain=world;
-    fixture=f;
-    home();
+  const box=$('leg-scene'),svg=$('leg-projection'),caption=$('leg-caption');
+  let surface,side,state;
+  function configure(fixture,settings,terrain) {
+    surface?.dispose();
+    const robot=fixture.side==='robot';
+    const angle=robot ? -1.1 : fixture.side==='left' ? .56-Math.PI : -.56;
+    const home={angle,elevation:.16,zoom:1};
+    if (side!==fixture.side) state={...home};
+    side=fixture.side;
+    const project=(robot?DeckRobotProjection:DeckLegProjection)(svg,fixture,settings,terrain);
     svg.style.display='';
-    inspect(false,false);
-    deck.hidden=explode.hidden=reset.hidden=true;
-    caption.textContent=f.side==='robot'?'DUO · Schematic':'Side / front';
-    load(f);
+    caption.textContent=robot?'DUO · Schematic':'Side / front';
+    surface=DeckRobotView({
+      box,svg,caption,selection,home,state,project,cover:robot?'deck':'',
+      explode:$('leg-explode'),reset:$('leg-reset'),lid:$('leg-deck'),
+      available:()=>!$('leg-stage').hidden,
+      prepare:()=>window.WebGL2RenderingContext?DeckModules.load(DeckModules.geometry):null,
+      build:surface=>DeckLegAssembly(fixture,settings,terrain,surface),
+      label:robot?'DUO robot in 3D':'DUO '+side+' leg in 3D',
+      caption3D:'Drag to rotate · Scroll to zoom',caption2D:()=>'Schematic · 3D unavailable'
+    });
+    return surface.ready;
   }
-  return {configure,dispose,draw(s) {
-    current=s;
-    if (model) redraw();
-    else projection(s);
-  }};
+  return {configure,dispose(){surface?.dispose();surface=state=side=null;},draw(s){surface?.draw(s);}};
 }

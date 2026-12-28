@@ -9,6 +9,9 @@ const DeckSources = (() => {
     return !!extension(mode) && DeckFiles.canonical(path) && path.toLowerCase().endsWith(extension(mode));
   }
   const assignment=(controller,mode,path)=>({version:1,controller,mode,path});
+  // Keep the original program when comparing virtual controllers on the
+  // same socket. Each target has its own assignment and can be restored.
+  const manifestName=mode=>DeckCapabilities.isDuo(mode) && mode!=='duo'?'source-'+mode.replaceAll('_','-'):'source';
   function initialFiles(dir,{controller,mode},program) {
     if (!controller || !extension(mode) || !program.custom || program.id!==mode)
       throw Error('Verify the program for this controller before saving.');
@@ -21,12 +24,17 @@ const DeckSources = (() => {
       throw Error('Choose a program for this controller.');
     const name=DeckCapabilities.firmware(mode).name+extension(mode);
     const manifest=assignment(controller,mode,dir+name);
-    return [{path:name,value:source},{path:'source.json',value:JSON.stringify(manifest,null,2)+'\n'}];
+    return [{path:name,value:source},{path:manifestName(mode)+'.json',value:JSON.stringify(manifest,null,2)+'\n'}];
+  }
+  function example({controller,mode,routing}) {
+    const source=DeckFirmware.program(mode,routing)?.source;
+    if (typeof source!=='string') throw Error('There is no editable example for this controller.');
+    return {mode,controller,path:'/'+DeckCapabilities.firmware(mode).name+extension(mode),source,generated:true};
   }
   function open(vfs,id,{controller,mode,routing}) {
     if (!controller || !DeckCapabilities.firmware(mode)) throw Error('Select a supported personal circuit.');
     const fs=vfs.fileSystem;
-    const store=DeckFiles.simulation(vfs,id,'source',{
+    const store=DeckFiles.simulation(vfs,id,manifestName(mode),{
       empty:()=>({version:1,path:''}),
       validate(data) {
         if (data?.version!==1 || typeof data.path!=='string') throw Error('Invalid source assignment.');
@@ -58,15 +66,13 @@ const DeckSources = (() => {
     async function checkout(program) {
       const path=await read();
       if (!path && !program) {
-        const source=DeckFirmware.program(mode,routing)?.source;
-        if (typeof source!=='string') throw Error('There is no editable example for this controller.');
-        const name='/'+DeckCapabilities.firmware(mode).name+extension(mode);
+        const starter=example({controller,mode,routing});
         async function save(image) {
-          if (!image?.custom || image.id!==mode || image.path!==name)
+          if (!image?.custom || image.id!==mode || image.path!==starter.path)
             throw Error('Verify the program for this controller before saving.');
           return copy(image.source);
         }
-        return {mode,controller,path:name,source,generated:true,save,saveDraft};
+        return {...starter,save,saveDraft};
       }
       if (!path || path!==program?.path) throw Error('The controller assignment changed. Refresh files before editing.');
       const assignment=store.revision();
@@ -134,5 +140,5 @@ const DeckSources = (() => {
     const digest=await crypto.subtle.digest('SHA-256',bytes);
     return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
   }
-  return {open,valid,extension,normalize,build,revision,initialFiles,initialCopy};
+  return {open,example,valid,extension,normalize,build,revision,initialFiles,initialCopy};
 })();

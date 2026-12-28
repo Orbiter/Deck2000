@@ -21,7 +21,7 @@ function DeckInstrumentPlan({r,get,find,host,check,net,names,signal,claim,trace,
   };
   const adc=one('adc'),divider=one('dividerADC');
   const pot=adc && find('potentiometer').find(p=>net(p,'2')===net(adc,'7'));
-  check(!!adc===!!(divider||pot),'Connect the ADC divider or potentiometer wiper to ADS1115 A0.');
+  check(!divider || adc,'Connect the ADC divider to ADS1115 A0.');
   if (adc) {
     power(adc,'1','2',3.3);
     const v=net(adc,'1'),g=net(adc,'2'),a0=net(adc,'7');
@@ -33,8 +33,10 @@ function DeckInstrumentPlan({r,get,find,host,check,net,names,signal,claim,trace,
         'Connect the potentiometer ends to ADS1115 VDD and GND. Disconnect the fixed divider.');
       passive(a0,'ADC tap');
     } else {
-      const mid=net(divider,'mid');
-      check(net(divider,'high')===v && net(divider,'low')===g && (a0===mid || a0===g),
+      // A pair of discrete resistors can feed A0 directly. The ADS1115
+      // test fixture also has separate high, low and midpoint terminals.
+      const mid=divider?net(divider,'mid'):a0;
+      check(!divider || net(divider,'high')===v && net(divider,'low')===g && (a0===mid || a0===g),
         'Check ADDR, A0, divider and unused ADS1115 pins.');
       passive(mid,'ADC tap');
       for (const n of [v,g]) check(find('resistor').some(q=>between(q,n,mid) &&
@@ -146,6 +148,29 @@ function DeckInstrumentPlan({r,get,find,host,check,net,names,signal,claim,trace,
 }
 
 
+// The component bench and the DUO adapter share the PCA9685 register
+// file. Each owns its clock and delivers the resulting pulses to its nets.
+function DeckPwmBank(changed) {
+  const pwm=new Uint8Array(256);
+  pwm[0]=1;pwm[254]=30;
+  const supported=reg=>reg===0 || reg===254 || reg>=6 && reg<=69;
+  return {pwm,
+    write(reg,bytes) {
+      for (const b of bytes.slice(1)) {
+        if (reg===254 && (!(pwm[0]&16) || b<3)) throw Error('Set PCA9685 prescale while asleep.');
+        if (!supported(reg)) throw Error('Unsupported PCA9685 register.');
+        pwm[reg]=b;
+        if (pwm[0]&32) reg++;
+      }
+      changed?.(25e6/(4096*(pwm[254]+1)));
+      return reg;
+    },
+    read(reg,count) {
+      if (count===1 && supported(reg)) return [pwm[reg]];
+    }
+  };
+}
+
 // I²C devices consume actual bus transfers. Inputs come from the solved DC
 // network. All conversion and output times use the same clock as the sketch.
 function DeckInstruments({spec:r,clock,network,pulses,meter,devices},bus) {
@@ -202,8 +227,7 @@ function DeckInstruments({spec:r,clock,network,pulses,meter,devices},bus) {
       }};
     },
     pca({id}) {
-      const pwm=new Uint8Array(256);
-      pwm[0]=1;pwm[254]=30;
+      const bank=DeckPwmBank(frequency=>values.set(id,{frequency})),pwm=bank.pwm;
       function frame() {
         if (!(pwm[0]&16)) for (const {index,channel,input} of r.pca.outputs) {
           const i=6+4*channel;
@@ -223,22 +247,7 @@ function DeckInstruments({spec:r,clock,network,pulses,meter,devices},bus) {
         clock.after(4096*(pwm[254]+1)/25,frame);
       }
       clock.after(0,frame);
-      const supported=reg=>reg===0 || reg===254 || reg>=6 && reg<=69;
-      return {
-        write(reg,bytes) {
-          for (const b of bytes.slice(1)) {
-            if (reg===254 && (!(pwm[0]&16) || b<3)) throw Error('Set PCA9685 prescale while asleep.');
-            if (!supported(reg)) throw Error('Unsupported PCA9685 register.');
-            pwm[reg]=b;
-            if (pwm[0]&32) reg++;
-          }
-          values.set(id,{frequency:25e6/(4096*(pwm[254]+1))});
-          return reg;
-        },
-        read(reg,count) {
-          if (count===1 && supported(reg)) return [pwm[reg]];
-        }
-      };
+      return bank;
     }
   };
   function wordValue(bytes) {return bytes[1]*256+bytes[2];}

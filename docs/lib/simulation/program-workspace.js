@@ -73,7 +73,6 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
     describe();
   }
   function focus() {
-    showProgram?.();
     ui('editor').scrollIntoView?.({block:'nearest'});
     editor.ace.resize(true);
     editor.ace.focus();
@@ -87,7 +86,7 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
     ui('language').textContent=draft.language;
     ui('save').textContent=trial?'Save to My Circuits':file.generated?'Save and assign':'Verify and save';
     ui('restore').textContent=trial || file.generated?'Restore example':'Revert';
-    ui('cancel').hidden=!!trial;
+    ui('cancel').hidden=!!trial && !trial.blank;
     ui('editor').hidden=false;
     describe();
   }
@@ -105,7 +104,12 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
       if (saving || draft.dirty && !window.confirm('Discard your changes to this program?')) return;
       close();
       controls();
-      reload();
+      if (personal) reload();
+      else {
+        reset();
+        if (!target().problem) {use();render();}
+        showProgram?.(false);
+      }
     };
     ui('editor').addEventListener('keydown',event=>event.stopPropagation(),{signal});
   }
@@ -151,9 +155,13 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
     };
   }
   async function edit() {
-    if (draft) return focus();
-    if (!personal || opening || !target()?.controller) return;
+    if (draft) {
+      showProgram?.();
+      return focus();
+    }
+    if ((!personal && !trial?.blank) || !target()?.controller) return;
     showProgram?.();
+    if (opening) return;
     const valid=sources.current(),current=target();
     opening=true;
     controls();
@@ -161,13 +169,16 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
       await fetching;
       if (!valid()) return;
       if (sourceError) throw Error(sourceError);
-      const link=DeckSources.open(await window.vfsReady,current.base.document.id,current);
-      const source=await link.checkout(current.program);
+      // An initially empty model board acquires its controller through
+      // the parts editor. Its first draft has no saved assignment yet.
+      const source=trial?{...DeckSources.example(current),states:[current.resolved.state]}:
+        await DeckSources.open(await window.vfsReady,current.base.document.id,current).checkout(current.program);
       if (!valid()) return;
       await mount(source,valid);
       if (!valid() || !draft) return;
       el('files').hidden=true;
-      focus();
+      // Loading a saved file can outlive the user's visit to Program.
+      if (!ui('editor').closest('[hidden]')) focus();
       render();
     } catch (error) {
       if (valid()) {
@@ -291,6 +302,7 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
     requireCurrent();
     if (!DeckFirmware.ready(current.mode)) await DeckFirmware.load(current.mode);
     requireCurrent();
+    if (trial) return;
     const link=DeckSources.open(await window.vfsReady,current.base.document.id,current);
     const path=await link.read();
     requireCurrent();
@@ -305,7 +317,7 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
     return program;
   }
   async function example(keep) {
-    await mount(trial,()=>true);
+    if (!trial.blank) await mount(trial,()=>true);
     ui('save').onclick=()=>keep.click();
   }
   function detach() {
@@ -314,7 +326,9 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
     enabled=debugging=false;
     controls();
   }
-  return {update,configure,cancel,detach,check,reload,resolve,example,
+  return {update,configure,cancel,detach,check,reload,resolve,example,edit,
+    get exampleTarget(){return trial && (file||trial);},
+    get writing(){return saving || copying;},
     get ready(){return fetching;},get draft(){return buffer();},get blocked(){return unavailable();},
     get persistable(){return personal && (!draft || !file.generated && !draft.dirty && !stale);},
     error:message=>buffer()?.error(message),locate:(...args)=>buffer()?.locate?.(...args)};

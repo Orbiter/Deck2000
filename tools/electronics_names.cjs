@@ -71,6 +71,8 @@ const products = {
   electronics_ina219:part('INA219','I²C Current and Power Monitor',{
     maker:'Adafruit',number:'904',short:'INA219 Current Monitor',urlRole:'Current Sensor'}),
   electronics_kcd1:part('KCD1-101','SPST Rocker Switch'),
+  resistor:part('Axial','Resistor',{wire:'Resistor Divider',
+    aliases:'fixed resistors passive through-hole ohm kΩ MΩ color bands colour code voltage divider configurable'}),
   electronics_potentiometer:part('Linear Rotary','Potentiometer',{
     short:'Rotary Potentiometer',aliases:'poti pot variable resistor voltage divider knob linear taper generic configurable'}),
   electronics_l76k_gnss:part('L76K','UART GNSS Receiver',{short:'L76K GNSS Receiver',aliases:'GPS BDS module'}),
@@ -132,6 +134,14 @@ for (const [version,cells] of [[3,'Single'],[8,'Dual'],[9,'Quad']]) {
 }
 
 function electronicsName(item) {
+  const pcb = /^pcb_perfboard_(\d+)_(\d+)_(\d+p\d+)$/.exec(item.id);
+  if (pcb) {
+    const [,w,l,t] = pcb;
+    const size = Number(w)+' × '+Number(l), cm = w/10+'x'+l/10;
+    return part('Prototyping PCB','· '+size+' × '+Number(t.replace('p','.'))+' mm',{
+      short:'Prototyping PCB · '+size+' mm',
+      aliases:'perfboard prototyping board PCB '+cm+' PCB '+cm.replace('x','×')+' cm '+Number(w)+'x'+Number(l)+' mm'});
+  }
   if (/^fan_\d+_\d+_\d+$/.test(item.id)) {
     const dimensions = item.id.split('_').slice(1).map(Number);
     const [width,height,depth] = dimensions;

@@ -25,6 +25,17 @@
           <div id="robot-push" hidden></div>
         </div>
         <div id="leg-telemetry">
+          <div class="leg-summary" id="robot-feedback" hidden>
+            <span id="robot-ground" title="Highest loaded corner under each foot. A dash means no contact."></span>
+            <span id="robot-clearance" title="Smallest vertical gap between each sole’s four corners and the surface beneath them."></span>
+            <span id="robot-trim" title="Roll correction reported by the running program, before pulse rounding."></span>
+            <svg viewBox="0 0 200 26" width="200" height="26" role="img" aria-label="Roll correction over two seconds. Shading indicates contact above floor level.">
+              <title>Roll correction over 2 s (±2°). Shaded while either foot bears weight above floor level.</title>
+              <path id="robot-raised" fill="#28736e"></path>
+              <path d="M0 13H200" stroke="#ffffff55"></path>
+              <path id="robot-correction" stroke="#ffda69" stroke-width="1.5" fill="none"></path>
+            </svg>
+          </div>
           <div class="leg-summary"><span id="leg-state"></span><span id="leg-range"></span></div>
           <div class="leg-instruments">
             <table aria-label="Joint angles relative to assembly and servo torque">

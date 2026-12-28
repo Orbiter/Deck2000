@@ -10,14 +10,14 @@ const DeckModules=(()=>{
     'physical','rigid','collisions','shapes','channels','environment','nano-program','duo-leg','duo-program',
     'avr','electrical','network','power','esp32','esp8266','mpu6050','peripherals','sensors','sketch',
     'machine-adapter','python-session','workers','arduino','micropython','runtime','instruments',
-    'robot-configs','mechanism','mobile','drivetrain','servos','controller','leg','robot','duo','devices',
+    'robot-configs','mechanism','mobile','drivetrain','servos','controller','leg','robot','duo-arduino','duo','devices',
     'breadboard','fixtures','interface-plan','interface-programs','sensor-programs','dc-plan','dc-programs',
     'components','duo-plan','debug','firmware','behaviors','engine',
     'source','experiment','recording','measurements','study','tolerance','optimization','twin','projects'
   ]);
   const editor=paths([
     'power-view','electrical-view','operating-view','interface-view','mobile-view','dc-view','environment-view',
-    'mechanism-view','leg-view','servo-view','channel-view','study-view','tolerance-view','optimization-view','debug-view','sync','program-session','program-view','program-workspace','panel'
+    'joint-fields','robot-view','mechanism-view','leg-view','servo-view','channel-view','study-view','tolerance-view','optimization-view','debug-view','sync','program-session','program-view','program-workspace','panel'
   ]);
   const geometry=Object.freeze(['lib/three.min','lib/assembly','lib/catalog']);
   const models=Object.freeze([...geometry,'lib/mechanics','parts/catalog','components/catalog','models/catalog']);

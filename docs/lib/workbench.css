@@ -99,21 +99,21 @@
   #wb-center { flex:none; min-height:0 }
   #wb-stage { flex:none; height:480px; min-height:0 }
   #wb-stage:has([data-layout=split]) { height:825px }
-  #wb-dock { flex-basis:330px }
   #wb-right { flex:auto; max-height:65dvh }
   #wb-stage .wb-section { flex-wrap:wrap; padding:5px }
 }
 
-/* The active source and breadboard stay side by side when there is room. */
+/* A mounted editor reserves the same space even while another tab covers it. */
 #wb-program:has(#program-editor:not([hidden])) { display:flex; flex-direction:column; height:100%; min-height:415px }
 #wb-program:has(#program-editor:not([hidden])) > .wb-section { display:none }
 #wb-source:has(#program-editor:not([hidden])),#wb-source #program-editor { flex:1; display:flex; flex-direction:column; min-height:0 }
 #wb-source #program-code { flex:1; height:auto; min-height:195px }
 @media (min-width:1091px) {
-  #wb-center:has(#wb-program:not([hidden]) #program-editor:not([hidden])) { flex-direction:row }
-  #wb-dock:has(#wb-program:not([hidden]) #program-editor:not([hidden])) { flex-basis:49% }
+  #wb-center:has(#program-editor:not([hidden])) { flex-direction:row; --wb-dock-size:49% }
 }
 @media (max-width:1090px) {
-  #wb-dock:has(#wb-program:not([hidden]) #program-editor:not([hidden])) { flex-basis:clamp(440px,65dvh,650px) }
-  #wb-center:has(#wb-program:not([hidden]) #program-editor:not([hidden])) #wb-stage { min-height:310px; height:clamp(310px,43dvh,450px); flex:none }
+  #wb-center:has(#wb-dock:not([hidden]) #program-editor:not([hidden])) {
+    --wb-dock-size:clamp(440px,65dvh,650px) }
+  #wb-center:has(#wb-dock:not([hidden]) #program-editor:not([hidden])) #wb-stage {
+    min-height:310px; height:clamp(310px,43dvh,450px); flex:none }
 }

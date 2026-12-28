@@ -1232,6 +1232,23 @@ const WiringArt = (() => {
         }
       }
       text(27,261,'0',10);text(42,261,'1',10);text(250,261,'15',10);break;
+    case 'resistor-divider':{
+      const {svg}=DeckAxialResistor.generate({resistanceOhm:10000,tolerancePercent:5}).visual;
+      box(14,48,252,344,'#e7edf4',14);
+      line(109,86,109,354,pcb,4);
+      for(const [i,y] of [153,287].entries()){
+        add('<g transform="translate(109 '+y+') rotate(90) scale(1.6) translate(-50 -9)">'+svg+'</g>');
+        text(185,y-12,'R'+(i+1),18,pcb);
+        text(185,y+12,'10 kΩ ±5%',15,pcb);
+      }
+      for(const [k,y,label,c] of [['high',86,'R1 · 1',red],['mid',220,'Midpoint','#008764'],['low',354,'R2 · 2',black]]){
+        line(39,y,109,y,c,4);
+        dot(109,y,5,c);
+        pad(k,39,y,label,8);
+      }
+      text(185,220,'R1 · 2 + R2 · 1',15,pcb);
+      break;
+    }
     case 'potentiometer':
       box(31,83,218,263,'#126ca8',12,pcb);
       dot(140,193,101,silver,pcb,3);

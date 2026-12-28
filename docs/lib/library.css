@@ -90,16 +90,15 @@ h1 { font-size:clamp(28px,2.6vw,36px); letter-spacing:-.045em; font-weight:700; 
 .assembly-views label { display:flex; align-items:center; gap:8px; border-radius:8px }
 .assembly-views input { width:clamp(90px,14cqw,170px); margin:0; accent-color:var(--yellow) }
 .assembly-views button:hover { background:var(--yellow); color:#191c20 }
-.expanded .assembly-views { left:9px; right:175px }
-.expanded .assembly-views :is(button,label) { height:40px; padding:0 12px }
-article:not(.expanded) .assembly-views label, .editing .assembly-views,
-article:not(.expanded) :is(.drive-toggle,.wall-toggle), .editing :is(.drive-toggle,.wall-toggle),
+.model-workspace .assembly-views { left:9px; right:106px }
+.model-workspace .assembly-views :is(button,label) { height:34px }
+.model-workspace .assembly-views :is(button,label):disabled { opacity:.5 }
+article:not(.expanded) .assembly-views label, .testing .assembly-views,
+article:not(.expanded) :is(.drive-toggle,.wall-toggle),
 .expanded:has(.assembly-views [aria-pressed=true]) .pip-controls { display:none }
 :is(.drive-toggle,.wall-toggle,.lid-toggle,.explode-toggle,.motion-toggle)[aria-pressed=true] { border-color:var(--yellow); background:var(--badge) }
 @container (max-width:590px) {
-  .expanded .panel .copy-link span { display:none }
-  .expanded .assembly-views { right:106px }
-  .expanded .assembly-views label { position:absolute; top:88px; left:110px }
+  .model-workspace .assembly-views label { position:absolute; top:88px; left:110px }
 }
 @container (max-width:315px) {
   .panel .index { display:none }
@@ -460,7 +459,7 @@ canvas:focus-visible { outline-offset:-4px }
 .edit-model svg { width:16px; height:16px }
 .expanded .model-actions { margin:0 }
 .pip-controls { display:none }
-.expanded:not(.editing) .pip-controls {
+.expanded .pip-controls {
   display:grid; gap:12px; padding:12px; border:1px solid var(--border);
   background:var(--stage); border-radius:12px; font:600 13px var(--mono);
 }
@@ -477,9 +476,7 @@ canvas:focus-visible { outline-offset:-4px }
 .instrument button { flex:1; padding:9px 3px; border:0; border-radius:6px; background:transparent; color:var(--secondary); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer }
 .instrument button[aria-pressed=true] { background:var(--yellow); color:#191c20; font-weight:700 }
 .instrument button:hover { text-decoration:underline; text-underline-offset:3px }
-.expanded .edit-model { font-size:14px }
-.expanded .show-parts,article:not(.expanded) .parts-list { display:none }
-.expanded:has(.parts-list) .references { align-items:center }
+.model-workspace .references { align-items:center }
 .parts-list h3 { margin:0; display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:5px; font-size:17px; scroll-margin-top:12px }
 .parts-list h3 span { color:var(--muted); font:12px var(--mono) }
 .parts-list .pick-hint { margin:6px 0 0; color:var(--secondary); font-size:13px; line-height:1.45 }
@@ -489,8 +486,6 @@ canvas:focus-visible { outline-offset:-4px }
   box-shadow:inset 4px 0 var(--yellow);
 }
 .parts-list li[aria-current] .quantity { color:#191c20; background:var(--yellow) }
-.expanded:has(.parts-list) .index { display:none }
-.expanded:not(.editing) .panel:has(.assembly-views) .camera-tools { top:54px }
 .parts-list ul { margin:10px 0 0; padding:0; list-style:none }
 .parts-list ul + h3 { margin-top:22px }
 .parts-list li { display:grid; grid-template-columns:max-content minmax(0,1fr) max-content; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); font:12px/1.5 var(--mono); overflow-wrap:anywhere }
@@ -502,12 +497,8 @@ canvas:focus-visible { outline-offset:-4px }
 .parts-list strong:not([hidden]) + a { color:var(--secondary) }
 .parts-list .get-stl { padding:0 9px; height:34px; font:600 12px var(--mono); gap:6px }
 .get-stl svg { width:15px; height:15px }
-@media(min-width:761px) {
-  .expanded:has(.parts-list):not(.editing) { grid-template-columns:minmax(0,1fr) clamp(380px,35vw,510px) }
-}
 @media(max-width:760px) and (orientation:portrait) {
   .expanded { grid-template-columns:minmax(0,1fr); grid-template-rows:58% minmax(0,1fr) }
-  .expanded:has(.parts-list):not(.editing) { grid-template-rows:43% minmax(0,1fr) }
   .expanded .info { border-left:0; border-top:1px solid var(--border); padding:18px; justify-content:flex-start; gap:12px }
   .expanded .details { gap:8px }
 }
@@ -554,6 +545,7 @@ canvas:focus-visible { outline-offset:-4px }
 .static-card strong,.static-card span { padding-inline:15px; line-height:1.5 }
 .static-card span { color:var(--secondary); font-size:14px }
 .static-card:hover strong { text-decoration:underline }
+.static-card .simulate-model { margin:auto 15px 0 }
 .library:has(.static-card) .facets,.tools:has(+ .library .static-card) .filters { display:none }
 .library:has(.static-card) .library-sidebar { display:contents }
 .library:has(.static-card) { grid-template-columns:1fr }

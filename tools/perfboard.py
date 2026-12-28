@@ -1,4 +1,4 @@
-"""Printable PCB fit samples in mm. See README for the assumed dimensions."""
+"""Prototyping PCB references and printable fit samples in mm. See README for the assumed dimensions."""
 from collections import defaultdict
 
 import numpy as np
@@ -102,7 +102,7 @@ def export(width, length, columns, rows, end_count, end_pitch, weight_note, lege
             f'The {columns} × {rows} grid has {columns*rows} holes on a 2.54 mm pitch. The model assumes a '
             f'{THICKNESS} mm thickness, Ø1 mm grid holes and Ø2 mm corner holes on {width-4} × {length-4} mm '
             f'centers. Check these dimensions against your board. The pads are visual details. {weight_note}')
-    path = DOCS / 'parts' / (part + '.obj')
+    path = DOCS / 'components' / (part + '.obj')
     with path.open('w', encoding='utf-8', newline='\n') as obj:
         print('#', note, file=obj)
         for xyz in vertices:
@@ -111,7 +111,9 @@ def export(width, length, columns, rows, end_count, end_pitch, weight_note, lege
             print('g finish_' + color, file=obj)
             for i,j,k in group:
                 print('f %d %d %d' % (i+1, j+1, k+1), file=obj)
-    save_stl(path.with_suffix('.stl'), solid, part)
+    samples = path.parent / 'fit'
+    samples.mkdir(exist_ok=True)
+    save_stl(samples / (part + '.stl'), solid, part)
 
 
 if __name__ == '__main__':

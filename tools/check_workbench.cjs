@@ -280,6 +280,7 @@ async function projects() {
 }
 
 function pick() {
+  load('lib/model-scene');
   load('lib/workbench-tools');
   const {THREE:T,selection}=vm.runInContext('({THREE,selection:DeckWorkbenchTools.selection})',context);
   const scene=new T.Group(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,10);
@@ -294,7 +295,14 @@ function pick() {
   const canvas={addEventListener(k,f){this[k]=f;},removeEventListener(k){delete this[k];},
     getBoundingClientRect:()=>({left:10,top:15,width:100,height:100})};
   const clicks=[],picker=selection(id=>clicks.push(id));
-  const detach=picker.attach(canvas,scene,camera,layers,()=>{});
+  camera.updateMatrixWorld();
+  const meshes=layers.map(({id,node})=>{
+    const mesh=node.children[0];
+    mesh.userData.instanceId=id;
+    return mesh;
+  });
+  const projection=camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse);
+  const detach=picker.attach(canvas,{model:{group:scene,meshes},projection},()=>{});
   function click(dx=0) {
     canvas.pointerdown({button:0,clientX:60,clientY:65});
     canvas.pointerup({clientX:60+dx,clientY:65});
@@ -411,6 +419,33 @@ async function wiring() {
   console.log(launched+' wiring variants · '+sketches+' guide sketches · '+runs+' worker starts · atomic circuit and source save.');
 }
 
+// Exercise the actual layout, including tabs that used to resize the dock
+// and the stacked layout on narrow screens.
+async function checkDockLayout(page) {
+  const original=page.viewportSize();
+  await page.locator('#program-code .ace_content').waitFor();
+  const bounds=()=>page.evaluate(()=>['wb-stage','wb-board','wb-dock','wb-right'].map(id=>{
+    const {x,y,width,height}=document.getElementById(id).getBoundingClientRect();
+    return {x,y,width,height};
+  }));
+  for (const size of [original,{width:960,height:850},{width:390,height:844}]) {
+    await page.setViewportSize(size);
+    await page.locator('#wb-dock > .wb-tabs').evaluate(el=>el.scrollIntoView({block:'center'}));
+    const before=await bounds(),[stage,board,dock]=before;
+    assert.ok(board.width>0 && board.height>0);
+    assert.ok(size.width>1090?dock.x>=stage.x+stage.width:dock.y>=stage.y+stage.height);
+    const tabs=await page.locator('[data-dock]:visible').evaluateAll(nodes=>nodes.map(b=>b.dataset.dock));
+    assert.ok(['program','serial','lab','signals'].every(id=>tabs.includes(id)));
+    for (const id of [...tabs.filter(id=>id!=='program'),'program']) {
+      await page.locator('[data-dock="'+id+'"]').click();
+      assert.equal(await page.locator('#wb-'+id).getAttribute('hidden'),null);
+      assert.deepEqual(await bounds(),before,'Panel moved on '+id+' at '+size.width+'px');
+    }
+  }
+  await page.setViewportSize(original);
+  await page.evaluate(()=>window.scrollTo(0,0));
+}
+
 // A synthetic pointer event addressed straight to a plug cannot catch an
 // overlay stealing the hit, an incorrect viewBox, or a stale screen transform.
 // Aim at the visible contact centres in CSS pixels after fitting and zooming.
@@ -437,6 +472,7 @@ async function checkPlugHits(page,root,status) {
   await status('Idle');
   await find('#sim-step').click();
   await status('Paused');
+  await checkDockLayout(page);
   await find('#fit').click();
   // Use the CSS coordinates of the rotated/scaled dial. Turning it
   // must leave the saved half-travel setting and the clock alone.
@@ -733,6 +769,17 @@ async function browser() {
     await click('#sim-step');
     await status('Paused');
     const first=await find('#sim-clock').textContent();
+    const surface=find('#sim-model-scene');
+    await page.waitForFunction(()=>!document.getElementById('sim-model-note').textContent.includes('Loading model geometry'));
+    if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'))) {
+      await surface.locator('canvas').waitFor();
+      assert.equal(await surface.locator('canvas').count(),1);
+    } else await surface.locator('svg').waitFor();
+    await click('#sim-explode');
+    assert.equal(await find('#sim-explode').getAttribute('aria-pressed'),'true');
+    await click('#sim-explode');
+    assert.equal(await find('#sim-explode').getAttribute('aria-pressed'),'false');
+    assert.equal(await find('#sim-clock').textContent(),first);
     await click('#sim-step');
     await page.waitForFunction(()=>!document.getElementById('wb-prev').disabled);
     const last=await find('#sim-clock').textContent();

@@ -52,6 +52,17 @@ const DeckObjectNavigation=(()=>{
     });
   }
 
+  // A model link requests one launch. Retain the build, gallery history
+  // and any return circuit when the workspace takes over the request.
+  function consumeSimulation() {
+    const url=new URL(location.href), params=new URLSearchParams(url.hash.slice(1));
+    if (params.get('simulate')!=='1') return false;
+    params.delete('simulate');
+    url.hash=params;
+    try {history.replaceState(history.state,'',url);} catch {} // Restricted file origins.
+    return true;
+  }
+
   function bindSearch(input) {
     document.addEventListener('keydown',e=>{
       if (e.key!=='/' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
@@ -122,17 +133,28 @@ const DeckObjectNavigation=(()=>{
     byId('detail').querySelector('.object-fullscreen').click();
   },true);
 
+  // The model and an embedded circuit can both own queued writes.
+  // One handler must wait for all of them before following a page link.
+  const writers=new Set();
+  async function follow(e) {
+    const link=e.target.closest('a[href]');
+    if (!link || !primary(e) || link.target || link.hasAttribute('download') ||
+        !link.closest('.site-header,.object-bar')) return;
+    const pending=[...writers].filter(session=>session.guarded);
+    if (!pending.length) return;
+    const target=link.href;
+    e.preventDefault();
+    await Promise.all(pending.map(session=>session.flush()));
+    if (pending.every(session=>writers.has(session)) && ![...writers].some(session=>session.guarded))
+      location.assign(target);
+  }
   function protect(session) {
-    async function follow(e) {
-      const link=e.target.closest('a[href]');
-      if (!link || !primary(e) || link.target || link.hasAttribute('download') ||
-          !session.dirty || !link.closest('.site-header,.object-bar')) return;
-      const target=link.href;
-      e.preventDefault();
-      if (await session.flush()) location.assign(target);
-    }
-    document.addEventListener('click',follow);
-    return ()=>document.removeEventListener('click',follow);
+    writers.add(session);
+    if (writers.size===1) document.addEventListener('click',follow);
+    return ()=>{
+      writers.delete(session);
+      if (!writers.size) document.removeEventListener('click',follow);
+    };
   }
 
   function reference() {
@@ -172,5 +194,5 @@ const DeckObjectNavigation=(()=>{
     const crumbs=main.querySelector('.crumbs');
     if (!wiring && crumbs && !crumbs.querySelector('a[href$="pinouts.html"]')) crumbs.hidden=true;
   }
-  return {bar,tabs,bindSearch,remember,returning,returnToGallery,restore,protect,reference};
+  return {bar,tabs,bindSearch,remember,returning,returnToGallery,restore,consumeSimulation,protect,reference};
 })();

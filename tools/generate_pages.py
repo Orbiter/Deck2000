@@ -326,7 +326,8 @@ def check_object(page, data):
         file = DOCS / urlsplit(target).path.lstrip("/")
         assert media["encodingFormat"] == formats[file.suffix], url
         assert media["contentSize"] == f"{file.stat().st_size} bytes", url
-    expected = {".stl", ".obj"} if "/parts/" in url else {".obj"} if physical else {".json"}
+    fit_sample = "/electronics/prototyping-pcb-" in url
+    expected = {".stl", ".obj"} if "/parts/" in url or fit_sample else {".obj"} if physical else {".json"}
     assert {Path(m["contentUrl"]).suffix for m in model["encoding"]} == expected, url
 
 
@@ -514,7 +515,7 @@ def check_site():
             assert {"gallery", "list", "new-design", "sort-designs"} <= page.ids, url
             assert all(page.scripts["lib/" + script + ".js"] for script in ("workspace/vfs", "design-store", "designs")), url
             if page.section == "user_models":
-                assert {"picker", "edit-tools", "detail", "row"} <= page.ids and page.scripts["lib/library.js"], url
+                assert {"picker", "model-workspace", "detail", "row"} <= page.ids and page.scripts["lib/library.js"], url
             else:
                 assert {"bench", "circuit-board", "electronics", "checks", "links", "show-clips",
                         "simulate", "sim-run", "sim-trigger", "sim-serial", "sim-serial-input", "sim-serial-send", "sim-break",
@@ -525,7 +526,7 @@ def check_site():
                         "sim-duo", "sim-cycles", "sim-scale", "sim-roll", "sim-phase", "sim-calibration", "sim-reason",
                         "sim-mechanics", "sim-leg-side", "sim-floor", "leg-stage", "leg-joints", "leg-angle",
                         "leg-explode", "wb-scenes", "leg-projection", "leg-force", "sim-robot", "sim-control",
-                        "sim-suspension", "sim-push-left", "sim-push-right", "sim-export-trace",
+                        "sim-suspension", "sim-gait", "robot-clearance", "sim-push-left", "sim-push-right", "sim-export-trace",
                         "robot-roll", "robot-left", "robot-right", "sim-raw", "sim-source", "sim-copy-source"} <= page.ids, url
         elif path.parent == DOCS or data["@type"] == "CollectionPage":
             assert data["@type"] == "CollectionPage", url
@@ -589,7 +590,10 @@ def check_site():
     assert scripts["lib/resources.js"] and not any(src.startswith(("lib/workspace/", "lib/simulation/")) for src in scripts)
     for grid in ("deck2000_parts", "construction", "electronics"):
         assert pages[ORIGIN + "/" + grid + ".html"].scripts == scripts, grid
-    assert not {"models/previews.js", "lib/wiring.js", "lib/editor.js", "lib/edit-history.js",
+    assert list(scripts).index("lib/model-scene.js") < list(scripts).index("lib/model-playback.js") < list(scripts).index("lib/viewer.js")
+    assert not {"lib/navigation.js", "lib/editor-controls.js", "models/previews.js", "lib/wiring.js", "lib/editor.js", "lib/edit-history.js",
+                "lib/model-session.js", "lib/model-drafts.js", "lib/model-workspace.js", "lib/model-motion.js",
+                "lib/model-dynamics.js", "lib/model-tests.js",
                 "lib/board-canvas.js", "lib/axial-resistor.js", "lib/potentiometer.js", "lib/component-generators.js", "lib/component-configurator.js",
                 "lib/mounts.js"}.intersection(scripts)
     assert all((deferred or src == "lib/site-header.js") and "/mesh-" not in src

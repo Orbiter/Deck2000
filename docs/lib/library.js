@@ -27,7 +27,9 @@ function mountLibrary(catalogs, personal) {
   if (!local && !article && !personal) for (const link of document.querySelectorAll('.sections a')) {
     if (!catalogs[link.dataset.view]) continue;
     link.addEventListener('click',event => {
-      if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      // Use the ordinary document navigation and unload protection while
+      // an embedded controller program or trial circuit may have edits.
+      if (workspace?.connected || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
       if (location.href !== link.href) {
         history.pushState(null,'',link.href);
@@ -35,7 +37,7 @@ function mountLibrary(catalogs, personal) {
       }
     });
   }
-  let section, library, format, expanded, stopEditing, toastTimer;
+  let section, library, format, expanded, workspace, toastTimer;
   let rows = [], editingSearch = false;
 
   if (!personal && !article) list.addEventListener('click',e=>{
@@ -43,7 +45,7 @@ function mountLibrary(catalogs, personal) {
     const card=e.target.closest('article');
     const title=card?.querySelector('h2 .open');
     if (title && (!e.target.closest('button,a,input,select,form') ||
-        e.target.closest('.open,.edit-model,.expand,.show-parts,.open-wiring,.open-pinout')))
+        e.target.closest('.open,.edit-model,.simulate-model,.expand,.show-parts,.open-wiring,.open-pinout')))
       navigation.remember(section,title.pathname,card);
   },true);
 
@@ -273,12 +275,15 @@ function mountLibrary(catalogs, personal) {
     const open = add(el.querySelector('.model-actions'),'button',
       'Parts list · '+bill.count+(bill.parts.some(row=>row.decor) ? ' total' : bill.count===1 ? ' part' : ' parts'),
       'btn show-parts');
-    open.onclick = () => location.assign(el.querySelector('h2 .open').href+'#bill-of-materials');
+    open.onclick = () => {
+      const link = el.querySelector('h2 .open');
+      if (personal) return link.click();
+      location.assign(link.href+'#bill-of-materials');
+    };
   }
 
-  function addPartsList(el, bill) {
+  function addPartsList(info, bill) {
     const rows = new Map();
-    const info = el.querySelector('.info');
     const section = $('#parts-list').content.firstElementChild.cloneNode(true);
     const parts = section.querySelector('.print-parts');
     const decor = section.querySelector('.decor-parts');
@@ -350,12 +355,12 @@ function mountLibrary(catalogs, personal) {
     }
     info.append(section);
     let current;
-    return id => {
+    return (id,scroll=true) => {
       current?.removeAttribute('aria-current');
       current = rows.get(id);
       if (!current) return;
       current.setAttribute('aria-current','true');
-      current.scrollIntoView({block:'nearest',inline:'nearest'});
+      if (scroll) current.scrollIntoView({block:'nearest',inline:'nearest'});
     };
   }
 
@@ -397,11 +402,14 @@ function mountLibrary(catalogs, personal) {
     const lidarButtons = item.lidar && group('LiDAR',
       [['both','Both'],['front','Front'],['rear','Rear'],['none','None']],
       mode => row.selectBuild(row.blank,mode,row.l9110s));
-    row.selectBuild = (blank,mode,l9110s) => {
+    row.selectBuild = (blank,mode,l9110s,restoring=false) => {
       if (!item.withL9110S) l9110s = false;
       if (!item.blank) blank = false;
       if (!Object.hasOwn(item.lidar || {},mode)) mode = 'both';
       if (row.blank === blank && row.lidar === mode && row.l9110s === l9110s) return;
+      const active = expanded===row && workspace;
+      active?.close?.();
+      if (active && !restoring) rememberCircuit();
       row.blank = blank;
       row.lidar = mode;
       row.l9110s = l9110s;
@@ -412,6 +420,7 @@ function mountLibrary(catalogs, personal) {
       const base = blank ? build.blank : build;
       const selected = l9110s ? item.withL9110S(base) : base;
       row.item = selected === item ? item : {...item,...selected};
+      row.simulationLink();
       const facts = el.querySelector('.mesh-facts');
       if (facts) facts.hidden = selected !== item;
       const file = row.item.files.json;
@@ -425,9 +434,11 @@ function mountLibrary(catalogs, personal) {
       el.querySelector('.comment').textContent = row.item.description;
       el.querySelector('.show-parts').remove();
       addPartsButton(el,row.item.bill);
-      el.querySelector('.parts-list')?.remove();
-      row.highlight = expanded === row ? addPartsList(el,row.item.bill) : null;
       view.select(file,'json');
+      if (active) {
+        workspace = openWorkspace(row,active.moving);
+        workspace.panel(active.displayed);
+      }
     };
     row.blank = false;
     row.lidar = 'both';
@@ -436,13 +447,6 @@ function mountLibrary(catalogs, personal) {
     panelButtons?.(false);
     lidarButtons?.('both');
   }
-
-  const animations = {
-    'robot-stride':{label:'Walk',motion:strideMotion,period:1600,ramp:450},
-    'robot-duo':{label:'Walk',motion:duoMotion,period:3200,ramp:800},
-    'feetech-st3215':{label:'Swing',motion:feetechJointMotion,period:3600},
-    'robot-twin-gripper':{label:'Grip',motion:twinGripperMotion,period:3200}
-  };
 
   function featuredDiagram(wiring) {
     let choice;
@@ -492,7 +496,8 @@ function mountLibrary(catalogs, personal) {
     const name = page?.name || item.name;
     // The grid already has a separate dimensions row.
     title.textContent = page?.short || name;
-    if (page) {
+    if (item.personal) title.href = '?view='+item.id;
+    else if (page) {
       item.search = searchText([item.search,name,page.short,page.number,page.aliases,page.massLabel,item.spec].join(' '));
       title.href = pageURL(page.path);
       title.title = 'Open '+name+' details';
@@ -516,6 +521,11 @@ function mountLibrary(catalogs, personal) {
       extra.append(p);
     }
     const links = el.querySelector('.references');
+    if (item.fitSample) {
+      const sample = add(links,'a','Download fit-check STL');
+      sample.href = new URL(item.fitSample,root);
+      sample.download = '';
+    }
     const related = document.createElement('nav');
     related.className = 'references related';
     related.setAttribute('aria-label','Related components');
@@ -544,7 +554,7 @@ function mountLibrary(catalogs, personal) {
       add(options,'button','Show rear','flip-servo').disabled = true;
       add(options,'button','Hide discs','hide-discs').disabled = true;
     }
-    const animation = animations[item.id];
+    const animation = item.assembly && DeckModelPlayback.preset(item.assembly.sourceId);
     if (item.assembly) {
       const tools = $('#assembly-views').content.firstElementChild.cloneNode(true);
       const lid = tools.querySelector('.lid-toggle');
@@ -553,7 +563,7 @@ function mountLibrary(catalogs, personal) {
       else lid.remove();
       if (animation) {
         const play = document.createElement('button');
-        play.className = 'btn motion-toggle '+animation.label.toLowerCase()+'-toggle';
+        play.className = 'btn motion-toggle';
         play.textContent = animation.label;
         play.setAttribute('aria-pressed','false');
         tools.prepend(play);
@@ -599,8 +609,15 @@ function mountLibrary(catalogs, personal) {
     if (item.blank || item.withL9110S) instrumentSelector(row);
     if (item.assembly) {
       const edit = el.querySelector('.edit-model');
+      const simulate = el.querySelector('.simulate-model');
+      row.simulationLink = () => {
+        simulate.href = item.personal ? DeckCatalog.simulationLink('?view='+item.id) :
+          DeckCatalog.simulationLink(pageURL(page.viewer),row.item.assembly.build);
+      };
+      row.simulationLink();
       el.querySelector('.model-actions').hidden = false;
       edit.onclick = () => {
+        if (item.personal) return location.assign('?edit='+item.id);
         if (page) {
           const target = new URL(page.editor,root);
           if (article) target.hash = location.hash;
@@ -615,6 +632,7 @@ function mountLibrary(catalogs, personal) {
     expand.onclick = () => {
       if (picker.active()) return picker.preview(row);
       if (expanded) return closeDetail();
+      if (item.personal) return title.click();
       if (page) {
         const target = new URL(page.viewer,root);
         const state = buildParams(row);
@@ -627,7 +645,7 @@ function mountLibrary(catalogs, personal) {
       displayDetail(row);
       updateURL();
     };
-    title.onclick = event => {
+    if (!item.personal) title.onclick = event => {
       if (!picker.active() && page) return;
       event.preventDefault();
       expand.click();
@@ -664,41 +682,70 @@ function mountLibrary(catalogs, personal) {
     return row;
   }
 
-  // Classic scripts can be loaded on demand even in a file:// checkout.
-  // Only a direct editor page or an editor bookmark needs these tools.
-  function loadEditor() {
-    return DeckResources.scripts(['mounts','handles','mount-tools','joint-tools','load-test',
-      'lift-tools','layout','layout-tools','edit-history','editor'].map(name=>'lib/'+name+'.js'));
+  // The grid needs neither a session nor the editing and storage tools.
+  function loadModel() {
+    return DeckResources.scripts(['model-session','model-simulations','model-setup','model-perspectives','navigation','editor-controls','mounts','handles','mount-tools','joint-tools','load-test',
+      'lift-tools','layout','layout-tools','edit-history','model-drafts','editor',
+      'capabilities','simulation/physical','simulation/rigid','simulation/shapes','simulation/robot-configs','simulation/mechanism',
+      'simulation/joint-fields','model-mechanics','model-motion','model-dynamics','model-tests','model-workspace'].map(name=>'lib/'+name+'.js'));
   }
 
-  // Reuse the live canvas and editor session. Only component pickers and
+  function returnCircuit() {
+    return new URLSearchParams(location.hash.slice(1)).get('from');
+  }
+  function rememberCircuit(id) {
+    const target=new URL(location.href);
+    const params=new URLSearchParams(target.hash.slice(1));
+    if (id) params.set('from',id);
+    else params.delete('from');
+    target.hash=params;
+    try {history.replaceState(history.state,'',target);} catch {} // Some file origins restrict history.
+  }
+  function openWorkspace(row,move) {
+    return DeckModelWorkspace.open(row,{move,bar,from:returnCircuit(),remember:rememberCircuit,browse:picker.open,download,done:closeDetail,
+      partsList:addPartsList,notify});
+  }
+
+  // Wait until the requested build has its own mounted workspace.
+  function simulateFromLink() {
+    if (!workspace || !navigation.consumeSimulation()) return false;
+    workspace.simulate();
+    return true;
+  }
+
+  // Reuse the live canvas and model session. Only component pickers and
   // help need a modal layer. Ordinary page navigation stays interactive.
   const spacer = document.createElement('div');
   let bar,scroll;
-  function objectBar(row,editing) {
+  function objectBar(row) {
     const {item}=row;
     const entry=DeckPages.entries[item.id];
     const key=personal?'user_models':section;
     let nav;
     if (personal) {
-      nav=navigation.tabs([['3D Model','?view='+item.id,!editing],['Edit Model','?edit='+item.id,editing],
-        ['Simulate','simulation.html?model='+item.id]]);
+      nav=navigation.tabs([['Model workspace',location.href,true]]);
     } else if (article) {
       nav=$('.reference .object-nav');
-    } else {
-      nav=navigation.tabs([['Overview',pageURL(entry.path)],['3D Model',pageURL(entry.viewer),!editing],
-        ...(entry.editor?[['Edit Model',pageURL(entry.editor),editing]]:[])]);
-    }
-    if (!personal) {
-      // Carry the current variant and presentation controls when switching tools.
-      for (const link of nav.querySelectorAll('a[href$="-3d.html"],a[href$="-editor.html"]')) {
-        const sync=()=>{
-          const params=buildParams(row,article?new URLSearchParams(location.hash.slice(1)):new URLSearchParams());
-          link.hash=params.toString();
-        };
-        sync();
-        link.addEventListener('click',sync);
+      // Both static entry links lead to this same surface. Keep the
+      // current URL and the other destinations (overview, build guide).
+      if (item.assembly) {
+        nav.querySelector('a:is([href$="-3d.html"],[href$="-editor.html"]):not([aria-current])')?.remove();
+        nav.querySelector('[aria-current]').textContent='Model workspace';
       }
+    } else {
+      nav=navigation.tabs([['Overview',pageURL(entry.path)],
+        [item.assembly?'Model workspace':'3D Model',pageURL(entry.viewer),true],
+        ...(entry.guide?[['Build Guide',pageURL(entry.guide)]]:[])]);
+    }
+    if (item.assembly) {
+      const current = nav.querySelector('[aria-current]');
+      current.onclick = event => {
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          event.preventDefault();
+          if (workspace?.connected) workspace.focusPerspective();
+          else row.view.focus();
+        }
+      };
     }
     const result=navigation.bar({section:key,title:entry?.name||item.name,nav,fullscreen:true,
       id:personal?item.id:new URL(entry.path,root).pathname});
@@ -709,23 +756,24 @@ function mountLibrary(catalogs, personal) {
     };
     return result;
   }
-  function displayDetail(row, editing = false) {
-    if (editing && typeof DeckEditor === 'undefined') {
+  function displayDetail(row, move = false) {
+    if (row?.item.assembly && typeof DeckModelWorkspace==='undefined') {
       // Re-read the current URL in case the user navigated while loading.
-      loadEditor().then(article ? restoreArticle : restoreNavigation).catch(error=>{
+      loadModel().then(article ? restoreArticle : restoreNavigation).catch(error=>{
         console.error(error);
-        notify('Could not load the editor. Reload the page to try again.');
+        notify('Could not load the model tools. Reload the page to try again.');
       });
       return;
     }
-    if (expanded === row && !!stopEditing === editing) return;
+    if (expanded === row) {
+      workspace?.linkCircuit(returnCircuit());
+      return;
+    }
     if (expanded) {
       picker.close();
-      const wasEditing = !!stopEditing;
-      stopEditing?.();
-      stopEditing = null;
-      expanded.stopInspecting?.();
-      expanded.stopInspecting = null;
+      const wasMoving = workspace?.moving;
+      workspace?.close();
+      workspace = null;
       const {el} = expanded;
       expanded.view.restoreAssembly();
       document.body.removeAttribute('data-fullscreen');
@@ -737,16 +785,15 @@ function mountLibrary(catalogs, personal) {
       spacer.replaceWith(el);
       setExpandButton(el,false);
       window.scrollTo(0,scroll);
-      el.querySelector(wasEditing ? '.edit-model' : '.expand').focus({preventScroll:true});
+      el.querySelector(wasMoving ? '.edit-model' : '.expand').focus({preventScroll:true});
     }
     expanded = row;
     if (!row) return;
     const {el,item,view} = row;
-    if (item.bill) row.highlight ??= addPartsList(el,item.bill);
     // Keep even a partly visible card in place when opening from the grid.
     if (!el.classList.contains('click-to-expand')) el.scrollIntoView({block:'nearest'});
     scroll=window.scrollY;
-    bar=objectBar(row,editing);
+    bar=objectBar(row);
     spacer.style.height = el.offsetHeight + 'px';
     el.replaceWith(spacer);
     el.classList.add('expanded');
@@ -758,14 +805,7 @@ function mountLibrary(catalogs, personal) {
     detail.hidden=false;
     document.body.setAttribute('data-viewing','');
     el.querySelector('.info').scrollTop = 0;
-    if (editing) {
-      stopEditing = DeckEditor.open(row,picker.open,download,closeDetail);
-      const status=el.querySelector('.save-state');
-      status.classList.add('object-status');
-      bar.querySelector('.object-nav').before(status);
-    } else if (item.bill) {
-      row.stopInspecting = view.inspect(id => row.highlight(id));
-    }
+    if (item.assembly) workspace = openWorkspace(row,move);
     view.focus();
     view.redraw();
   }
@@ -779,17 +819,18 @@ function mountLibrary(catalogs, personal) {
     const helper = open && el.classList.contains('helper-card');
     button.title = open ? 'Exit expanded view' : 'Expand view';
     if (helper) button.title = 'Close and return to ' + catalogs[el.dataset.catalog].label;
-    if (open && article) button.title = article.mode==='edit' ? 'Return to 3D model' : 'Return to overview';
+    if (open && article) button.title = 'Return to overview';
     button.setAttribute('aria-label',button.title);
     button.querySelector('path').setAttribute('d',helper ? 'M6 6 18 18M6 18 18 6' : open ?
       'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5' : 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
   }
 
   function closeDetail() {
+    if (workspace?.connected) return workspace.disconnect();
     if (personal) return expanded.item.assembly.persistence.leave();
     if (article) {
       const entry = DeckPages.entries[article.item];
-      return location.assign(stopEditing ? pageURL(entry.viewer)+location.hash : pageURL(entry.path));
+      return location.assign(pageURL(entry.path));
     }
     if (history.state?.expanded) return history.back();
     displayDetail(null);
@@ -814,22 +855,18 @@ function mountLibrary(catalogs, personal) {
   }
 
   function buildParams(row,params = new URLSearchParams()) {
-    if (row?.blank) params.set('panel','blank');
-    else params.delete('panel');
-    if (row?.lidar && row.lidar!=='both') params.set('lidar',row.lidar);
-    else params.delete('lidar');
-    if (row?.l9110s) params.set('driver','l9110s');
-    else params.delete('driver');
+    const build=new URLSearchParams(row?.item.assembly?.build);
+    for (const key of ['panel','lidar','driver']) {
+      if (build.has(key)) params.set(key,build.get(key));
+      else params.delete(key);
+    }
     return params;
   }
 
   function restoreBuild(row,params) {
     if (!row?.selectBuild) return;
-    const blank = params.get('panel')==='blank', mode = params.get('lidar') || 'both';
-    const l9110s = params.get('driver')==='l9110s';
-    if (stopEditing && expanded === row && (row.blank !== blank || row.lidar !== mode || row.l9110s !== l9110s))
-      displayDetail(null);
-    row.selectBuild(blank,mode,l9110s);
+    const {blank,lidar,l9110s}=DeckCatalog.parseBuild(DeckCatalog.modelOptions(params));
+    row.selectBuild(blank,lidar||'both',l9110s,true);
   }
 
   function updateURL(replace = false) {
@@ -840,9 +877,12 @@ function mountLibrary(catalogs, personal) {
       return;
     }
     const params = gridParams();
-    if (expanded) params.set(library.param,expanded.item.id);
+    if (expanded) {
+      params.set(library.param,expanded.item.id);
+      if (returnCircuit()) params.set('from',returnCircuit());
+    }
     buildParams(expanded,params);
-    if (stopEditing) params.set('edit','1');
+    if (workspace?.moving) params.set('edit','1');
     const url = new URL(location.href);
     url.hash = params.size === 1 && defaultSection()===section ? '' : params.toString();
     if (url.href === location.href) return;
@@ -888,6 +928,7 @@ function mountLibrary(catalogs, personal) {
   // The filename determines the object and tool. Only optional controls
   // (assembly variants, exploded view and file format) need saved state.
   function restoreArticle() {
+    if (workspace?.connected) return leaveElectronics(restoreArticle);
     const params = new URLSearchParams(location.hash.slice(1));
     section = article.section;
     library = catalogs[section];
@@ -920,12 +961,29 @@ function mountLibrary(catalogs, personal) {
     showFiles(rows,library.formats.includes(format) ? format : library.formats[0]);
     restoreBuild(row,params);
     displayDetail(row,article.mode==='edit');
-    for (const option of ['explode','lid']) {
-      if (params.get(option)==='1') row.el.querySelector('.'+option+'-toggle[aria-pressed=false]')?.click();
-    }
+    if (expanded!==row) return; // Finish loading the model tools before applying inspection options.
+    if (simulateFromLink()) return;
+    const active = workspace;
+    active?.ready.then(()=>{
+      if (active!==workspace || params.toString()!==new URLSearchParams(location.hash.slice(1)).toString()) return;
+      for (const option of ['explode','lid']) {
+        if (params.get(option)==='1') row.el.querySelector('.'+option+'-toggle[aria-pressed=false]')?.click();
+      }
+    });
   }
 
+  // A fragment change can switch the entire build without unloading
+  // the document. Resolve edits before letting it replace the canvas.
+  function leaveElectronics(restore) {
+    const current=workspace;
+    current.disconnect().then(left=>{
+      if (workspace!==current) return;
+      if (left) restore();
+      else updateURL(true);
+    });
+  }
   function restoreNavigation() {
+    if (workspace?.connected) return leaveElectronics(restoreNavigation);
     let params = new URLSearchParams(location.hash.slice(1));
     editingSearch = false;
     // Keep old editor bookmarks working without a second model library.
@@ -1022,6 +1080,7 @@ function mountLibrary(catalogs, personal) {
     if (row?.item.section && !expanded) row.el.scrollIntoView({block:'nearest'});
     restoreBuild(row,params);
     displayDetail(row,!!row?.item.assembly && params.get('edit') === '1');
+    if (row && expanded===row) simulateFromLink();
     if (replacement) notify(replacement.message);
   }
 
@@ -1044,18 +1103,10 @@ function mountLibrary(catalogs, personal) {
         const row = createCard(item,rows.length);
         rows.push(row);
         showFiles([row],'json');
-        const link = row.el.querySelector('h2 .open');
-        link.href = '?view='+item.id;
-        link.onclick = null;
-        row.el.querySelector('.expand').onclick = () => expanded ? closeDetail() : link.click();
-        row.el.querySelector('.edit-model').onclick = () => location.assign('?edit='+item.id);
-        row.el.querySelector('.show-parts').onclick = () => {
-          if (!expanded) return link.click();
-          row.el.querySelector('.parts-list').scrollIntoView({block:'nearest'});
-        };
-        row.open = async editing => {
-          if (editing) await loadEditor();
-          displayDetail(row,editing);
+        row.open = async move => {
+          await loadModel();
+          displayDetail(row,move);
+          simulateFromLink();
         };
         return row;
       }

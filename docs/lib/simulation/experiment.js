@@ -81,7 +81,7 @@ const DeckExperiment=(()=>{
     const {mode,base}=current, {fault,options:o}=saved;
     const options={};
     if (mode==='bench') Object.assign(options,{drive:o.drive,ground:o.ground});
-    if (mode==='duo') Object.assign(options,{leg:o.leg,cycles:o.cycles,scale:o.scale});
+    if (DeckCapabilities.isDuo(mode)) Object.assign(options,{leg:o.leg,cycles:o.cycles,scale:o.scale,duoTarget:o.duoTarget});
     if (current.faults) options.failure=o.failure;
     try {
       const next=DeckSimulation.planResolved(base,DeckCircuitCatalog,fault,{...options,...settings});
@@ -129,7 +129,9 @@ const DeckExperiment=(()=>{
     // Use the active controller's profile, just as the planner does.
     const host=inventory.get(snapshot.controller);
     if (program ? typeof snapshot.controller!=='string' || inventory.hosts.length!==1 || !host?.board ||
-        (host.board.program!==program && !host.examples.includes(snapshot.mode)) ||
+        (program.duo ? host.id!==DeckRobotConfigs.duo.controller ||
+          program.duo.id!==(snapshot.options?.duoTarget??host.id) :
+          host.board.program!==program && !host.examples.includes(snapshot.mode)) ||
         typeof snapshot.program?.source!=='string' ||
         typeof snapshot.program.revision!=='string' || (snapshot.program.path!==undefined &&
           !DeckSources.valid(snapshot.program.path,snapshot.mode)) :
@@ -172,8 +174,11 @@ const DeckExperiment=(()=>{
         throw Error('Invalid servo calibration in recording.');
       drives.forEach(DeckServoSettings.validate);
     }
-    const robot=snapshot.mode==='duo' && snapshot.options?.leg?.side==='robot';
-    if (snapshot.mode==='duo') {
+    const robot=DeckCapabilities.isDuo(snapshot.mode) && snapshot.options?.leg?.side==='robot';
+    if (run.continuous!==undefined && (typeof run.continuous!=='boolean' || !DeckCapabilities.isDuo(snapshot.mode) ||
+        run.continuous && snapshot.options.leg?.playback))
+      throw Error('Invalid continuous run.');
+    if (DeckCapabilities.isDuo(snapshot.mode)) {
       const o=snapshot.options;
       // Runs saved before the wear controls can still be opened and
       // replaced. The program fingerprint gates actual replay.
@@ -181,7 +186,7 @@ const DeckExperiment=(()=>{
       if (!o || ![1,2,3,4].includes(o.cycles) || ![0,.25,.5,.75,1].includes(o.scale) ||
           typeof o.failure!=='string' || typeof snapshot.fault!=='boolean' ||
           (o.leg!==undefined && !(robot?DeckRobotSettings:DeckLegSettings).valid(leg)) || (robot && o.leg.playback && (o.cycles!==1 || o.scale!==.25)) ||
-          run.now>(robot?16200:o.leg?15400:15000))
+          (!run.continuous && run.now>(robot?16200:o.leg?15400:15000)))
         throw Error('Invalid DUO recording.');
     }
     // Resolve only recordings that contain live controls. A switch ID on
@@ -206,14 +211,14 @@ const DeckExperiment=(()=>{
         snapshot.options?.dcVersion===1 && kind==='dc' &&
           (value.dc?.steer===undefined || sketch && snapshot.options.stopAtRange) &&
           DeckDCInput(snapshot.options.drivetrain,value.dc) ||
-        (components || snapshot.mode==='duo') && snapshot.options?.worldVersion===1 &&
+        (components || DeckCapabilities.isDuo(snapshot.mode)) && snapshot.options?.worldVersion===1 &&
           kind==='world' && DeckWorldValid(value.world) ||
         components && (kind==='motion' || kind==='gyro') && inventory.get(value.id)?.input===kind ||
         snapshot.mode==='fixture' && kind==='touch' && inputs.has(kind) ||
         snapshot.mode==='bench' && [true,false,null].includes(value) ||
         snapshot.mode==='stride' && ['1','4','x'].includes(value) ||
         robot && [-1,1].includes(value) ||
-        !robot && snapshot.mode==='duo' && Array.isArray(value) && value.length===3 &&
+        !robot && DeckCapabilities.isDuo(snapshot.mode) && Array.isArray(value) && value.length===3 &&
           value.every((n,i)=>Number.isFinite(n) && Math.abs(n)<=(i===2?150:30)) ||
         snapshot.mode==='imu' && Array.isArray(value) && value.length===3 &&
           value.every(n=>Number.isFinite(n) && Math.abs(n)<=250);
@@ -226,13 +231,14 @@ const DeckExperiment=(()=>{
   function finish(snapshot,frame) {
     if (frame.complete===false || frame.done===false) throw Error('Incomplete simulation timeline.');
     const run={now:frame.now,actions:frame.actions};
+    if (frame.continuous!==undefined) run.continuous=frame.continuous;
     validate({snapshot,run},snapshot.circuit.id);
     return Object.freeze({snapshot,run:copy(run)});
   }
 
   // Exact replay checks the entire setup. An observation intentionally
   // reuses the reference timeline on a separately planned study candidate.
-  function prepare(plan,{step=false,replay,observation,debug=false}={}) {
+  function prepare(plan,{step=false,replay,observation,debug=false,continuous=false}={}) {
     if (debug && (replay || observation || !plan.controller || plan.routing.leg?.playback ||
         !DeckCapabilities.firmware(plan.mode)?.python && !DeckCapabilities.component(plan.mode) && !plan.program))
       throw Error('Debug a live controller program. Make a source copy of a native example first.');
@@ -253,7 +259,12 @@ const DeckExperiment=(()=>{
       plan.channels.select(ids);
       measure={times,ids};
     }
-    return {snapshot,message:{type:'start',routing:plan.routing,program,step,...(debug?{debug:true}:{}),replay:timeline,measure,
+    // Run length belongs to the timeline. Replay and measurement must use
+    // the recorded gait even when the live controls have since changed.
+    const live=timeline?timeline.continuous:continuous;
+    const routing=live && DeckCapabilities.isDuo(plan.mode) && !plan.routing.leg?.playback?
+      {...plan.routing,continuous:true}:plan.routing;
+    return {snapshot,message:{type:'start',routing,program,step,...(debug?{debug:true}:{}),replay:timeline,measure,
       traces:measure?plan.traces:undefined}};
   }
 

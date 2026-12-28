@@ -37,7 +37,8 @@ function objectTitle(id,entry,kind) {
     case 'models': return title(subject,'Assembly & Parts List','Parts List');
     case 'parts': return title(subject,'STL & OBJ Downloads','STL & OBJ');
     case 'construction': return title(subject,'Dimensions & 3D Model','Dimensions');
-    case 'electronics': return entry.wiring?.isolation ? title(subject,'Mass, Dimensions & 3D Model') :
+    case 'electronics': return !entry.wiring ? title(subject,'STL & OBJ Fit Models','Dimensions & 3D Model') :
+      entry.wiring.isolation ? title(subject,'Mass, Dimensions & 3D Model') :
       title(subject,'Wiring Diagrams & 3D Model','Wiring & 3D Model');
     case 'viewer': return entry.editor
       ? title(subject,'3D Model & Exploded View','3D Model')
@@ -53,7 +54,7 @@ function collectionTitle(section,label) {
     case 'models': return title(label,'3D Models & Parts Lists');
     case 'parts': return title(label,'3D Printable STL & OBJ Files');
     case 'construction': return title(label,'Dimensions & 3D Models');
-    case 'electronics': return title(label,'Wiring Diagrams & 3D Models');
+    case 'electronics': return title(label,label==='Prototyping PCBs'?'Sizes & 3D Models':'Wiring Diagrams & 3D Models');
     case 'wiring': return title(label,'Pin Connections');
     default: throw Error('Missing collection title for '+section);
   }

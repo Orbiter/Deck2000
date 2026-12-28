@@ -19,6 +19,21 @@ const hill=world(object('ramp',{y:-240,depth:400,height:20}));
 const step=world(object('block',{x:40,y:0,width:72,depth:160,height:3}));
 const ice=world(object('patch',{x:-150,y:0,width:300,depth:1900,grip:0}));
 function shapes() {
+  const track=vm.runInContext('DeckWalkingTrack()',context);
+  assert.ok(valid(track));
+  const lane=make(track);
+  assert.equal(lane.solids.length,4);
+  for (const x of [-42.5,-4.5,4.5,42.5]) for (const y of [-27,27]) near(lane.surface(x,y).height,0);
+  for (const y of [-154,-366,-578,-790]) {
+    near(lane.surface(0,y).height,1);
+    near(lane.contact(0,y,.5).height,1);
+    assert.notEqual(lane.surface(-23.5,y+20).height,lane.surface(23.5,y+20).height);
+  }
+  near(lane.surface(0,-920).height,0);
+  const terrain=mesh(track);
+  assert.equal(terrain.children.length,4);
+  near(terrain.children[0].position.y,-154);
+  near(terrain.children[0].quaternion.z,Math.sin(-6*Math.PI/180));
   const box=object('block',{yaw:90}),second=object('block',{id:2,y:-750});
   const data=world(second,box);
   assert.ok(valid(data));
@@ -252,6 +267,11 @@ async function editor() {
     const p=plan(circuit,{...layout.simulation,terrain:hill,...(id==='robot-duo'?{leg:robot.defaults()}:{})});
     assert.ok(!p.problem,p.problem);
     panel.configure(p,p.options);panel.draw(null,false,false);
+    if (id==='robot-duo') {
+      assert.equal(el('track').value,'custom');
+      assert.ok(el('track').disabled);
+      assert.deepEqual(p.routing.terrain,hill);
+    }
     assert.equal(el('map').hidden,false);
     assert.equal(el('world-objects').children.length,1);
   }

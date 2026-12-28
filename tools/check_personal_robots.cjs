@@ -51,7 +51,7 @@ async function project(source) {
   assert.ok(p.routing.mechanism.properties.massKg>0);
   return {data,record,p,template};
 }
-// Exercise the real panel against the template IDs without WebGL. This
+// Exercise the real panel against the generated IDs without WebGL. This
 // also covers configuring a mechanism before its wiring passes inspection.
 async function editor(data,record) {
   class Element {
@@ -78,7 +78,7 @@ async function editor(data,record) {
       }
     }}};
   const settled=()=>new Promise(resolve=>setImmediate(resolve));
-  const template=require('node:fs').readFileSync(__dirname+'/workspace/simulator.html','utf8');
+  const template=require('node:fs').readFileSync(__dirname+'/../docs/simulation.html','utf8');
   const controls=new Map();
   for (const [,id] of template.matchAll(/id="sim-([^"]+)"/g)) {
     assert.ok(!controls.has(id),'Duplicate simulator control '+id);
@@ -87,12 +87,17 @@ async function editor(data,record) {
   const el=id=>{assert.ok(controls.has(id),id);return controls.get(id);};
   el('explode').parentElement={insertBefore(){}};
   const add=(parent,tag,style,text)=>{const e=new Element();e.textContent=text;parent.append(e);return e;};
+  load('lib/simulation/joint-fields');
+  load('lib/model-scene');
+  load('lib/simulation/robot-view');
   load('lib/simulation/mechanism-view');
   let updated;
   const panel=vm.runInContext('DeckMechanismPanel',context)(el,add,change=>updated=change);
   const a=M.capture(models['robot-pan-tilt'],'robot-pan-tilt',data.circuit.instances,pages);
   panel.configure(data.circuit,{problem:'draft'},{assembly:a});
-  assert.match(template,/<template data-slot="MODEL_PREVIEW">\s*<div id="sim-preview"/);
+  const slots=require('node:fs').readFileSync(__dirname+'/workspace/simulator.html','utf8');
+  assert.match(slots,/<template data-slot="MODEL_PREVIEW">\s*<div id="sim-preview"/);
+  assert.match(template,/<div id="sim-preview"/);
   assert.ok(!el('preview').hidden);
   assert.match(el('model-title').textContent,/Preview only/);
   const scene=el('model-scene').children[0];
@@ -226,6 +231,21 @@ async function projects() {
   await editor(data,record);
   await program(data,p,record);
   const a=data.layout.simulation.assembly;
+  // New model-owned stops and measured masses must reach the running
+  // circuit. Updating a copy must leave the previous experiment unchanged.
+  const linked=saved(record),before=saved(a);
+  const neutral=vm.runInContext('DeckCatalog',context).resolveModel(linked.model,linked.source);
+  const mechanism=linked.model.mechanism=M.definition(neutral,a);
+  mechanism.joints.find(j=>j.child==='deck').limits=[-2,2];
+  mechanism.masses.push({body:'camera',grams:10.45,status:'measured'});
+  linked.updated++;
+  const changed=plan(await templates.project(data,linked));
+  assert.ok(!changed.problem,changed.problem);
+  assert.equal(changed.routing.mechanism.bodies.find(b=>b.id==='camera').mass.grams,10.45);
+  const result=await advance(await worker(changed),220);
+  const displaced=result.mechanism.find(b=>b.id==='deck').value;
+  assert.ok(displaced>1 && displaced<=2,displaced);
+  assert.deepEqual(saved(a),before);
   const joint=a.joints.find(j=>j.child==='deck');
   joint.limits=[-3,4];
   const tilt=a.joints.find(j=>j.child==='cradle');
@@ -305,9 +325,9 @@ async function personalMeshes(fixture,leg) {
   const added=view.group.getObjectByName('extra');
   assert.ok(added);
   assert.deepEqual(saved(added.position.toArray()),[35,0,220]);
-  view.pose(leg,true);
+  view.frame(leg,'explode');
   assert.notDeepEqual(saved(added.position.toArray()),[35,0,220]);
-  view.pose(leg,false);
+  view.frame(leg);
   assert.deepEqual(saved(added.position.toArray()),[35,0,220]);
 }
 async function duo() {
@@ -315,6 +335,7 @@ async function duo() {
   const original=whole.fixture();
   assert.equal(p.mode,'duo');
   assert.equal(p.routing.fixture.groups.length,15);
+  assert.equal(p.routing.fixture.cell.instance.mass.grams,44.7);
   for (const [i,g] of p.routing.fixture.groups.entries()) {
     const expected=original.groups[i];
     near(g.massKg,expected.massKg);
@@ -329,6 +350,7 @@ async function duo() {
   const updated=await templates.project(data,record);
   const q=plan(updated),rig=q.routing.fixture;
   assert.ok(!q.problem,q.problem);
+  assert.ok(!rig.cell,'Do not add another cell to a personal assembly that already includes one');
   near(q.routing.rangeDir[0],1);
   near(rig.imu[0],original.imu[0]-4);
   const torso=rig.groups[0],base=original.groups[0];

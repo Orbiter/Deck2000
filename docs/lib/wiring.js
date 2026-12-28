@@ -357,7 +357,7 @@ void setup() {
   Wire.setClock(100000);
 }
 
-bool readA0(int16_t &raw) {
+bool printA0() {
   Wire.beginTransmission(addr);
   Wire.write(0x01);  // Config register
   Wire.write(0xC3);  // A0 against GND, ±4.096 V, single shot
@@ -369,22 +369,55 @@ bool readA0(int16_t &raw) {
   if (Wire.endTransmission()) return false;
   if (Wire.requestFrom(addr, uint8_t(2)) != 2) return false;
   uint16_t highByteValue = uint16_t(Wire.read()) << 8;
-  raw = int16_t(highByteValue | Wire.read());
+  int16_t raw = int16_t(highByteValue | Wire.read());
+  Serial.print("A0 ");
+  Serial.print(raw * 0.000125, 4);
+  Serial.println(" V");
   return true;
 }
 
 void loop() {
-  int16_t raw;
-  if (readA0(raw)) {
-    Serial.print("A0 ");
-    Serial.print(raw * 0.000125, 4);
-    Serial.println(" V");
-  } else {
+  if (!printA0()) {
     Serial.println("Check wiring and address");
   }
   delay(500);
 }`};
   }
+  const nanoAnalogTest={title:'Arduino · Serial Monitor at 115200 baud',code:`void setup() {
+  Serial.begin(115200);
+  pinMode(A0, INPUT);
+}
+
+void loop() {
+  Serial.println(analogRead(A0));
+  delay(100);
+}`};
+  devices.resistor = {
+    name:'Axial resistor',type:'Passive · voltage divider',preferred:'electronics_arduino_nano_v3',configurable:true,
+    summary:'Two fixed resistors form a voltage divider. Equal resistances give half the supply voltage at A0. Reduce R1 to raise the reading or reduce R2 to lower it.',
+    connect(h) {
+      const guide='With power off, check both resistors separately with a meter. Use two 10 kΩ ±5% parts rated for 0.25 W (brown, black, orange, gold). Either lead can face the supply.';
+      const docs=[['Vishay resistor color codes','https://www.vishay.com/docs/20143/colorcod.pdf']];
+      const caution='Use only the indicated supply. Keep A0 as an input. Check current and both power ratings before substituting other values. Disconnect power before changing parts.';
+      if (h.nano) return {
+        caution:caution+' Use the classic 5 V Nano with its default ADC reference. Leave AREF open.',
+        steps:[guide,'Connect R1 from 5V to an unused breadboard strip. Connect R2 from that strip to GND. Connect A0 to the shared strip.',
+          'Power the Nano by USB. Upload the example and open Serial Monitor at 115200 baud. Expect a reading near 512. The nominal divider current is 0.25 mA.'],
+        example:nanoAnalogTest,
+        docs:[...docs,['Arduino Nano pinout','https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf'],
+          ['Arduino analog input example','https://docs.arduino.cc/built-in-examples/basics/ReadAnalogVoltage']]};
+      return {
+        monitor:'electronics_ads1115',
+        caution:caution+' Use a 3.3 V ADS1115 breakout with 3.3 V pull-ups. Keep A0 between GND and VDD.',
+        steps:[guide,'Connect the ADS1115 and ground ADDR for 0x48. Leave ALRT and A1–A3 open. '+i2c,
+          'Connect R1 from the 3.3 V VDD rail to an unused breadboard strip. Connect R2 from that strip to GND. Connect ADS1115 A0 to the shared strip.',
+          h.bus+' Check for 0x48.'+(h.pi?' Install python3-smbus2.':''),
+          'Run the example. Expect about 1.65 V on A0. The nominal divider current is 0.165 mA.'],
+        example:ads1115Test(h),
+        docs:[...docs,['ADS1115-M board drawing','https://www.hestore.eu/en/prod_getfile.php?id=16090#page=2'],
+          ['TI ADS1115 datasheet','https://www.ti.com/lit/ds/symlink/ads1115.pdf']]};
+    }
+  };
   devices.electronics_potentiometer = {
     name:'Rotary potentiometer',type:'Analog · linear taper',preferred:'electronics_arduino_nano_v3',configurable:true,
     summary:'Adjustable voltage divider. The example uses a 10 kΩ linear track. The Nano reads A0 directly. The other guides use a 3.3 V ADS1115 converter on I²C.',
@@ -396,15 +429,7 @@ void loop() {
         caution:caution+' Use the classic 5 V Nano with its default ADC reference only.',
         steps:[guide,'Connect pin 1 to GND, 2 to A0 and 3 to 5V. Leave AREF unconnected. Set the knob halfway.',
           'Power the Nano by USB. Upload the example and open Serial Monitor at 115200 baud. Expect about 512 halfway and a sweep from near 0 to near 1023.'],
-        example:{title:'Arduino · Serial Monitor at 115200 baud',code:`void setup() {
-  Serial.begin(115200);
-  pinMode(A0, INPUT);
-}
-
-void loop() {
-  Serial.println(analogRead(A0));
-  delay(100);
-}`},
+        example:nanoAnalogTest,
         docs:[...docs,['Arduino analog input example','https://docs.arduino.cc/built-in-examples/basics/ReadAnalogVoltage']]};
       return {
         monitor:'electronics_ads1115',

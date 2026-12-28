@@ -33,7 +33,7 @@ const DeckDesigns = (() => {
       (e.message || String(e))+' Reload to read the current files.');
   }
 
-  function creation(adapter, original, example, robot) {
+  function creation(adapter, original, example) {
     const box = $('#new-design'), form = box.querySelector('form');
     const find = s=>form.querySelector(s);
     const tabs = find('.design-tabs'), filters = find('.source-filters'), choices = find('.sources');
@@ -48,7 +48,6 @@ const DeckDesigns = (() => {
       [model?'Deck2000 models':'Wiring diagrams',library,'Choose a design to copy. The published original stays unchanged.'],
       [model?'My models':'My circuits',own,'Start from a saved design. Each copy keeps its own changes.']
     ];
-    if (robot) sets[2][2]='Copy the wiring and any compatible assigned program. Recordings and calibration trials stay with the original circuit.';
     let selected,mode,limit,lastName;
     function select(option) {
       selected = option;
@@ -110,8 +109,7 @@ const DeckDesigns = (() => {
       form.inert = true;
       message(problem,'');
       try {
-        const {id,warning}=await adapter.create(name.value,pick,robot);
-        if (warning) alert('Circuit saved without the program. '+warning);
+        const {id}=await adapter.create(name.value,pick);
         edit(id);
       } catch (e) { message(problem,e.message); }
       finally { form.inert = writing = false; }
@@ -124,7 +122,7 @@ const DeckDesigns = (() => {
     };
     find('[data-cancel]').onclick = ()=>box.close();
     box.oncancel = event=>{ if (writing) event.preventDefault(); };
-    find('#create-heading').textContent = robot?'Simulate '+robot.name:'Add a '+noun;
+    find('#create-heading').textContent = 'Add a '+noun;
     name.value = '';
     message(problem,'');
     tabs.replaceChildren();
@@ -139,14 +137,6 @@ const DeckDesigns = (() => {
       render();
       select(option);
     }
-    if (robot) {
-      name.value=(robot.name+' · simulation').slice(0,120);
-      lastName=null;
-      find('.start-description').textContent=robot.model.instances.some(p=>p.helper==='electronics_l9110s')?
-        'Choose or build a circuit with matching L9110S drivers. Verify the motor assignments before running.':
-        'Choose wiring for this model. Verify device assignments before running.';
-    }
-    name.select();
   }
 
   function gallery(adapter,errors) {
@@ -192,10 +182,6 @@ const DeckDesigns = (() => {
       const stamp = new Date(data.updated);
       const time = add(actions,'time',stamp.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}));
       time.title = stamp.toLocaleString();
-      if (model) {
-        add(actions,'a','Simulate','btn primary').href='simulation.html?model='+data.id;
-        add(actions,'a','New circuit','btn').href='user_circuits.html?model='+data.id;
-      }
       button(actions,'Clone',()=>creation(adapter,data));
       button(actions,'Rename',async()=>{
         const name = prompt('Rename '+noun,data.name);
@@ -252,11 +238,9 @@ const DeckDesigns = (() => {
   }
 
   async function leave() {
-    if (session?.dirty && !await session.flush()) {
-      if (!recovery.confirmDiscard()) return;
-      recovery.dispose();
-      recovery=null;
-    }
+    if (recovery && !await recovery.leave()) return;
+    recovery?.dispose();
+    recovery=null;
     DeckObjectNavigation.returnToGallery(section,session?.data.id);
     location.replace(galleryURL);
   }
@@ -265,6 +249,8 @@ const DeckDesigns = (() => {
       const adapter=await application;
       const storage = await window.vfsReady;
       if (!storage) throw Error('Browser storage is unavailable.');
+      // A gallery read validates model mechanisms before opening an editor.
+      if (model) await DeckResources.scripts(['lib/capabilities.js','lib/simulation/physical.js','lib/simulation/robot-configs.js','lib/simulation/mechanism.js']);
       store = DeckDesignStore.open(storage,kind,adapter.validate);
       const params = new URLSearchParams(location.search);
       const id = model && (params.get('edit') || params.get('view'));
@@ -272,6 +258,7 @@ const DeckDesigns = (() => {
         const entry = await store.read(id);
         session=store.session(entry);
         const persistence={
+          get revision(){return session.revision;},
           get status(){return session.status;},
           get failed(){return session.failed;},
           bind(status,copyButton,before) {
@@ -282,7 +269,7 @@ const DeckDesigns = (() => {
             });
           },
           save:value=>session.save({...session.data,model:value}),
-          copy:session.copy,flush:session.flush,leave
+          copy:session.copy,flush:session.flush,verify:session.verify,leave
         };
         document.title=entry.data.name+' | Deck2000';
         await adapter.open(entry.data,persistence,params.has('edit'));
@@ -290,13 +277,6 @@ const DeckDesigns = (() => {
         const result = await store.list();
         entries = result.entries;
         gallery(adapter,result.errors);
-        if (!model && params.has('model')) {
-          await adapter.loadModels();
-          const models=DeckDesignStore.open(storage,'models',DeckCatalog.validatePersonalModel);
-          const {data}=await models.read(params.get('model'));
-          creation(adapter,null,adapter.forModel(data)?.id,data);
-          history.replaceState(null,'',galleryURL);
-        }
       }
       window.addEventListener('pageshow',event=>{ if (event.persisted && !recovery) location.reload(); });
     } catch (e) {
@@ -319,7 +299,7 @@ const DeckDesigns = (() => {
         if (!item.withL9110S) return [source];
         return [{...source,info:'DRV8833 · '+spec},
           {id:id+'-l9110s',image:id,name:source.name+' · L9110S',info:'Mechanical fit only · Requires new wiring',
-            data:{source:id,model:item.withL9110S(item).assembly.model}}];
+            data:{source:id,build:'driver=l9110s',model:item.withL9110S(item).assembly.model}}];
       }),
       async create(name,pick) {
         const template=pick.data || {source:pick.id,model:modelCatalog[pick.id]};
@@ -331,6 +311,7 @@ const DeckDesigns = (() => {
       async open(data,persistence,editing) {
         const design = item(data);
         design.assembly.persistence = persistence;
+        design.assembly.build = data.build;
         const row = ui.card(design);
         list.append(row.el);
         await row.open(editing);

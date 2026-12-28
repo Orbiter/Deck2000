@@ -191,7 +191,7 @@ for(const [id,def] of Object.entries(definitions)){
   // Footprint labels alone cannot assign alternate pads to a guide lead.
   def.unassignedPads=[];
   for(const {name,x,y} of pads){
-    if(['electronics_hc_sr501','electronics_potentiometer'].includes(id)) def.contacts[name].xyMm=[x,y];
+    if(['electronics_hc_sr501','electronics_potentiometer','resistor'].includes(id)) def.contacts[name].xyMm=[x,y];
     else def.unassignedPads.push({label:name,xyMm:[x,y]});
   }
 }

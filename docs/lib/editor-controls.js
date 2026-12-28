@@ -39,7 +39,7 @@ const DeckControls = (() => {
 
   function attach(view,editor,{pick,change,redraw}) {
     const {canvas,panel,session} = view;
-    const listeners = new AbortController();
+    let listeners;
     const on = (target,type,fn) => target.addEventListener(type,fn,{signal:listeners.signal,passive:false});
     const title = canvas.title, description = canvas.getAttribute('aria-description');
     session.setProbe = tool => {
@@ -48,10 +48,10 @@ const DeckControls = (() => {
         cancel();
       }
       session.probe = tool;
-      canvas.title = tool ? 'Pick a point · Esc returns to editing' :
+      canvas.title = tool ? 'Pick a point · Esc returns to editing' : session.inspect ?
+        'Click a part to select · Drag to orbit · Middle drag to pan' :
         'Shift-click to toggle selection · Drag a box to select · Delete to remove';
-      canvas.setAttribute('aria-description',canvas.title + (tool ? ' · F frames the model' :
-        ' · Arrow keys move the selection · F frames it'));
+      canvas.setAttribute('aria-description',canvas.title+' · Scroll to zoom · F frames the part or model');
     };
     const contacts = new Map();
     const marquee = document.createElement('div');
@@ -59,10 +59,7 @@ const DeckControls = (() => {
     marquee.hidden = true;
     panel.append(marquee);
     let drag;
-    if (session.inspect) {
-      canvas.title = 'Click to find a part · Right or Ctrl-drag to orbit · Middle or Shift + right drag to pan';
-      canvas.setAttribute('aria-description',canvas.title + ' · Scroll or use + / − to zoom · F frames the part or model');
-    } else session.setProbe(null);
+    session.setProbe(null);
     const axes = point => DeckNavigation.basis(view.projection,canvas.clientWidth,canvas.clientHeight,point);
     session.navigation = DeckNavigation.attach(view,change,focusSelection);
 
@@ -103,44 +100,8 @@ const DeckControls = (() => {
     }
 
     function focusSelection() {
-      const box = new THREE.Box3();
-      if (session.inspect && session.selected) {
-        box.setFromObject(session.selected);
-      } else if (session.moving?.length && !session.probe) {
-        for (const {group} of session.moving) box.expandByObject(group);
-      } else box.setFromObject(view.model.group);
-      const center = box.getCenter(new THREE.Vector3());
-      view.model.group.position.sub(center);
-      box.translate(center.negate()).applyMatrix4(view.projection);
-      const span = Math.max(box.max.x,box.max.y,-box.min.x,-box.min.y);
-      if (Number.isFinite(span) && span > 0) change(view,0,0,.775/span);
-    }
-
-    // Test the projected geometry just once, when the rectangle is complete.
-    // This also selects enclosed parts behind other parts in either renderer.
-    function enclosed(bounds) {
-      const rect = canvas.getBoundingClientRect();
-      const inside = new Set(), outside = new Set();
-      const vertex = new THREE.Vector3();
-      view.model.group.updateMatrixWorld();
-      for (const mesh of view.model.meshes) {
-        const id = mesh.userData.instanceId;
-        if (outside.has(id)) continue;
-        const matrix = view.projection.clone().multiply(mesh.matrixWorld);
-        const points = mesh.geometry.attributes.position;
-        inside.add(id);
-        for (let i=0; i<points.count; i++) {
-          vertex.fromBufferAttribute(points,i).applyMatrix4(matrix);
-          const x = rect.left+(1+vertex.x)*rect.width/2;
-          const y = rect.top+(1-vertex.y)*rect.height/2;
-          if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) {
-            inside.delete(id);
-            outside.add(id);
-            break;
-          }
-        }
-      }
-      return [...inside];
+      const factor = DeckModelScene.focus(view);
+      if (factor) change(view,0,0,factor);
     }
 
     function start(e) {
@@ -161,7 +122,7 @@ const DeckControls = (() => {
       if (contacts.size > 1) return cancel();
       // Only a release without a drag or second contact identifies a part.
       if (inspecting) {
-        drag = {mode:'inspect',x:e.clientX,y:e.clientY};
+        drag = {mode:'inspect',x:e.clientX,y:e.clientY,toggle:e.shiftKey};
         return;
       }
       const rect = canvas.getBoundingClientRect();
@@ -186,11 +147,11 @@ const DeckControls = (() => {
         }
         // Defer removing a member until release, so dragging any selected
         // object moves the entire selection, including Shift-constrained drags.
-        if (editor.includes(id)) click = {id,toggle:e.shiftKey};
+        if (editor.includes(id)) click = {id:hit.componentId || id,toggle:e.shiftKey};
         else {
           // A second finger can turn a touch on a part into a camera gesture.
           if (e.pointerType === 'touch') priorSelection = editor.selection();
-          editor.select([id],e.shiftKey);
+          editor.select([hit.componentId || id],e.shiftKey);
         }
       }
       const axis = handle ? Number(handle.dataset.axis ?? handle.dataset.turn) : null;
@@ -198,7 +159,10 @@ const DeckControls = (() => {
         session.selected.position.clone().add(view.model.group.position) : undefined);
       drag = {mode,axis,axes:axes(mode==='position' ? point : undefined),x:e.clientX,y:e.clientY,copy:e.altKey,click,priorSelection};
       if (mode === 'pan') drag.depth = depthScale(hitAt(e.clientX,e.clientY)?.point);
-      if (mode === 'rotation' || mode === 'position') drag.start = mode==='rotation' ? editor.rotation() : editor.current().position;
+      if (mode === 'rotation' || mode === 'position') {
+        drag.start = mode==='rotation' ? editor.rotation() : editor.current().position;
+        drag.revision=editor.revision();
+      }
       if (mode === 'rotation') {
         const origin = session.selected.position.clone().add(view.model.group.position).applyMatrix4(view.projection);
         drag.cx = rect.left+(1+origin.x)*rect.width/2;
@@ -232,6 +196,7 @@ const DeckControls = (() => {
         return;
       }
       if (!drag) return;
+      if (drag.start && drag.revision!==editor.revision()) return cancel();
       if (drag.mode === 'inspect') {
         if (Math.hypot(e.clientX-drag.x,e.clientY-drag.y) < 3) return;
         drag.mode = 'orbit';
@@ -277,20 +242,10 @@ const DeckControls = (() => {
         value = start.map((n,i) => Number((n+Math.round(delta[i]/step)*step).toFixed(6)));
         value = editor.snap(value,axis,e.shiftKey || drag.copy);
       }
-      // Keep the original visible during an Alt drag. The next stage update
-      // replaces this temporary group, sharing its geometry with the source.
-      for (const {instance,group} of session.moving) {
-        if (instance.owner && (drag.copy || mode==='rotation') && !editor.internal(instance)) continue;
-        if (drag.copy && !drag.value) {
-          const original = group.clone();
-          view.model.group.add(original);
-          original.traverse(node => {
-            if (node.isMesh) view.model.meshes.push(node);
-            if (node.isLineSegments) view.model.edges.push(node);
-          });
-        }
-        placeInstance(group,{...instance,...editor.project(instance,mode,value)});
-      }
+      view.scene.drag(session.moving,drag.copy && !drag.value,instance=>{
+        if (instance.owner && (drag.copy || mode==='rotation') && !editor.internal(instance)) return;
+        return editor.project(instance,mode,value);
+      });
       drag.value = value;
       editor.preview(mode,value);
       redraw(view);
@@ -300,47 +255,63 @@ const DeckControls = (() => {
       marquee.hidden = true;
       if (drag?.mode === 'probe') drag.action?.(0);
       if (drag?.mode === 'rotation') session.handles.turn();
-      if (drag?.priorSelection) editor.select(drag.priorSelection);
-      else if (drag?.value) editor.refresh();
+      const current=drag?.start && drag.revision===editor.revision();
+      if (current && drag.priorSelection) editor.select(drag.priorSelection);
+      const restore=drag?.value;
       drag = null;
+      if (restore) editor.refresh();
+      if (current) editor.cancelMove?.();
     }
     function finish(e) {
       if (!contacts.delete(e.pointerId)) return;
-      if (e.type !== 'pointerup') return cancel();
+      if (e.type !== 'pointerup' || drag?.start && drag.revision!==editor.revision()) return cancel();
       if (drag?.mode === 'inspect' && Math.hypot(e.clientX-drag.x,e.clientY-drag.y) < 3) {
         const {clientX,clientY} = e;
-        const select = () => session.inspect(hitAt(clientX,clientY)?.id);
+        const {toggle} = drag;
+        const select = () => {
+          const hit = hitAt(clientX,clientY);
+          session.pick(hit?.componentId || hit?.id,toggle);
+        };
         if (session.ready && view.projection) select();
         else session.pendingPick = select;
       }
       if (drag?.mode === 'rotation') session.handles.turn();
       if (drag?.mode === 'box') {
-        editor.select(marquee.hidden ? [] : enclosed(marquee.getBoundingClientRect()),drag.toggle);
+        editor.select(marquee.hidden ? [] : DeckModelScene.enclosed(view,marquee.getBoundingClientRect()),drag.toggle);
         marquee.hidden = true;
       } else if (drag?.value) editor.commit(drag.mode,drag.value,drag.copy);
       else if (drag?.click) editor.select([drag.click.id],drag.click.toggle);
       drag = null;
     }
     function keys(e) {
-      if (session.probe && e.key === 'Escape') {
-        e.preventDefault();
-        session.probe.exit();
-        return;
-      }
       if (e.defaultPrevented || e.isComposing || e.target.matches('input,select,textarea,[contenteditable]')) return;
-      if (e.key === 'Escape' && contacts.size) {
+      if (e.target===canvas && view.inputs.help(e)) return;
+      if (e.key === 'Escape') {
+        // Unwind one action per press. Only an unhandled Escape reaches
+        // the page's gallery navigation.
+        if (e.repeat) return;
+        if (contacts.size) cancel();
+        else if (session.probe) session.probe.exit();
+        else if (!editor.escape()) {
+          if (!editor.selection().length) return;
+          editor.command('clear');
+        }
         e.preventDefault();
-        cancel();
         return;
       }
       if (e.altKey || !session.ready || !view.projection) return;
       const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
+      if (e.target===canvas && !ctrl && key===' ' && !session.probe) {
+        e.preventDefault();
+        if (!contacts.size && !e.repeat) session.motion?.transport.toggle();
+        return;
+      }
       const command = ctrl ? ({a:'all',d:'duplicate'}[key] || editor?.historyShortcut(e)) :
-        {delete:'remove',backspace:'remove',escape:'clear',d:'drop',l:'align',r:'measure',c:'connected'}[key];
+        {delete:'remove',backspace:'remove',d:'drop',l:'align',r:'measure',c:'connected'}[key];
       const arrow = ['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].indexOf(e.key);
       const zoom = !ctrl && ['+','=','-'].includes(key);
       const focus = !ctrl && key === 'f';
-      if (session.inspect && !zoom && !focus) return;
+      if (session.inspect && !zoom && !focus && !command) return;
       if (!command && !zoom && !focus && (arrow < 0 || (ctrl && arrow < 2))) return;
       e.preventDefault();
       if (contacts.size) return;
@@ -361,28 +332,47 @@ const DeckControls = (() => {
         editor.commit('position',value,false);
       }
     }
-    on(panel,'wheel',wheel);
-    on(panel,'mousedown',e => { if (e.button === 1) e.preventDefault(); });
-    on(panel,'pointerdown',start);
-    on(canvas,'pointermove',move);
-    for (const type of ['pointerup','pointercancel','lostpointercapture']) on(canvas,type,finish);
-    on(panel,'contextmenu',e => e.preventDefault());
-    on(panel,'auxclick',e => e.preventDefault());
-    on(panel.closest('article'),'keydown',keys);
-    // Re-snap a stationary pointer as soon as Shift changes.
-    for (const type of ['keydown','keyup']) on(window,type,e => {
-      if (e.key !== 'Shift' || e.repeat || drag?.mode !== 'rotation') return;
-      if (drag.value) move(contacts.values().next().value,e.shiftKey);
-      else showTurn(e.shiftKey);
-    });
-    on(window,'blur',() => { contacts.clear(); cancel(); });
-    return () => {
+    function resume() {
+      if (listeners) return;
+      listeners=new AbortController();
+      on(canvas,'dblclick',()=>{ if (session.inspect) view.inputs.reset(); });
+      on(panel,'wheel',wheel);
+      on(panel,'mousedown',e => { if (e.button === 1) e.preventDefault(); });
+      on(panel,'pointerdown',start);
+      on(canvas,'pointermove',move);
+      for (const type of ['pointerup','pointercancel','lostpointercapture']) on(canvas,type,finish);
+      on(panel,'contextmenu',e => e.preventDefault());
+      on(panel,'auxclick',e => e.preventDefault());
+      on(panel.closest('article'),'keydown',keys);
+      // Re-snap a stationary pointer as soon as Shift changes.
+      for (const type of ['keydown','keyup']) on(window,type,e => {
+        if (e.key !== 'Shift' || e.repeat || drag?.mode !== 'rotation') return;
+        if (drag.value) move(contacts.values().next().value,e.shiftKey);
+        else showTurn(e.shiftKey);
+      });
+      on(window,'blur',() => { contacts.clear(); cancel(); });
+    }
+    function detach() {
+      if (!listeners) return;
       listeners.abort();
+      listeners=null;
+      session.pendingPick=null;
+      for (const id of contacts.keys()) if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id);
+      contacts.clear();
+    }
+    resume();
+    return {resume,pause() {
+      detach();
+      cancel();
+    },dispose() {
+      detach();
+      drag=null;
       session.navigation.remove();
       marquee.remove();
       canvas.title = title;
-      canvas.setAttribute('aria-description',description);
-    };
+      if (description===null) canvas.removeAttribute('aria-description');
+      else canvas.setAttribute('aria-description',description);
+    }};
   }
   return {attach,translation,rotationSnap};
 })();

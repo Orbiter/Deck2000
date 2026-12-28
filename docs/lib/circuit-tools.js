@@ -171,19 +171,25 @@ const DeckCircuitTools=(()=>{
       if (!session() || event.defaultPrevented || event.isComposing || event.altKey ||
           event.target?.isContentEditable || event.target?.closest?.('input,textarea,select,[contenteditable],dialog,.ace_editor')) return;
       const key=event.key.toLowerCase(),board=event.target===svg;
+      const model=event.target && event.target===workspace.perspectives?.selection.surface?.canvas;
+      if (model && (event.ctrlKey || event.metaKey || key!==' ')) return;
       if (event.ctrlKey || event.metaKey) {
         if (canvas.dragging) return;
         if (saveShortcut && key==='s') {event.preventDefault();session().save();}
         else canvas.shortcut(event);
         return;
       }
-      if (!board && key!=='escape') return;
+      if (!board && !model && key!=='escape') return;
       const tool=Object.keys(modes).find(id=>modes[id][0]===key);
       if (key==='escape') cancel();
       else if (tool) use(tool);
       else if (canvas.dragging) return;
       else if (key===' ') {
-        if (!event.repeat && !el('sim-run').disabled) el('sim-run').click();
+        if (!event.repeat) {
+          const transport=workspace.perspectives?.transport;
+          if (transport) transport.toggle();
+          else if (!el('sim-run').disabled) el('sim-run').click();
+        }
       } else if (mode==='select' && !event.repeat && key==='enter' && selected.part) configure(selected.part);
       else if (mode==='select' && !event.repeat && key==='delete' && (selected.link || selected.part)) {
         const {link,part}=selected;

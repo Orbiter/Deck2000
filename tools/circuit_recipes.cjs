@@ -161,18 +161,25 @@ module.exports = function recipe(id,h,device,plan) {
     sheet('I²C · 0x36',host,board(),[...i2c(),g(h.g,'DIR')],
       'Use 3.3 V with R1 fitted. Ground DIR for clockwise increase. Center a diametric magnet over the chip.');
     break;
-  case 'potentiometer':{
-    const pot=board();
-    pot.parameters={resistanceOhm:10000,wiperPercent:50};
-    if(h.nano){
-      sheet('Analog input',host,pot,[g(h.g,'1'),link(h.analog,'2'),v(h.five,'3')],
-        'Classic 5 V Nano only. Use a 10 kΩ linear potentiometer. A0 must remain an input.');
+  case 'resistor':case 'potentiometer':{
+    const reader=h.nano?host:board('ads1115','ADS1115');
+    if(!h.nano) sheet('I²C · 0x48',host,reader,[...i2c('VDD'),g(h.g,'ADDR')],
+      'Use 3.3 V. Ground ADDR for 0x48. Leave ALRT and A1–A3 open.');
+    const [high,input,low]=h.nano?[h.five,h.analog,h.g]:['VDD','A0','GND'];
+    if(key==='resistor'){
+      const fixed=label=>({...part(key,label),parameters:{resistanceOhm:10000,tolerancePercent:5,powerW:.25}});
+      const r1=fixed('R1'),r2=fixed('R2');
+      const divider={...part('resistor-divider','Resistor divider'),
+        terminals:{high:[r1,'1'],mid:[r1,'2'],low:[r2,'2']}};
+      sheet('Analog input',reader,divider,[v(high,'high'),link(input,'mid'),g(low,'low')],
+        h.nano?'Classic 5 V Nano only. Join R1 and R2 on the same strip as A0. Keep A0 as an input.':
+          'Keep the I²C wiring in place. Use the ADS1115 supply and connect the midpoint to ADS1115 A0.');
     }else{
-      const adc=board('ads1115','ADS1115');
-      sheet('I²C · 0x48',host,adc,[...i2c('VDD'),g(h.g,'ADDR')],
-        'Use 3.3 V. Ground ADDR for 0x48. Leave ALRT and A1–A3 open.');
-      sheet('Analog input',adc,pot,[g('GND','1'),link('A0','2'),v('VDD','3')],
-        'Keep the first connections in place. Use the same 3.3 V and ground rails. A0 is on the ADS1115.');
+      const pot=board();
+      pot.parameters={resistanceOhm:10000,wiperPercent:50};
+      sheet('Analog input',reader,pot,[g(low,'1'),link(input,'2'),v(high,'3')],
+        h.nano?'Classic 5 V Nano only. Use a 10 kΩ linear potentiometer. A0 must remain an input.':
+          'Keep the first connections in place. Use the same 3.3 V and ground rails. A0 is on the ADS1115.');
     }
     break;
   }

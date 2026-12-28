@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const docs = path.join(__dirname, '../docs');
 const read = name => fs.readFileSync(path.join(docs,name),'utf8');
-const diagrams = vm.runInNewContext([read('lib/wiring-art.js'),read('lib/wiring-diagrams.js'),'WiringDiagrams'].join('\n'));
+const diagrams = vm.runInNewContext([read('lib/axial-resistor.js'),read('lib/wiring-art.js'),read('lib/wiring-diagrams.js'),'WiringDiagrams'].join('\n'));
 const references = JSON.parse(read('components/library.json'));
 const catalog = vm.runInNewContext([
   read('lib/assembly.js'), read('parts/catalog.js'), read('lib/wiring.js'), read('lib/catalog.js'),
@@ -27,7 +27,13 @@ for (const {id,description} of [...catalog.parts.entries,...equipment]) {
 const hosts = [], devices = [];
 for (const item of equipment) {
   const {id,group,wiring} = item;
-  const electrical = ['electronics','connector','power','controllers','displays','motor','fan','emitter'].includes(group);
+  if (group==='pcb') {
+    assert.match(id,/^pcb_perfboard_/);
+    assert.equal(item.section,'electronics',id);
+    assert.ok(!wiring,id+' has no predefined circuit');
+    continue;
+  }
+  const electrical = ['electronics','connector','power','controllers','displays','motor','fan','emitter','passive'].includes(group);
   assert.equal(item.section,electrical ? 'electronics' : 'construction',id+' catalog');
   assert.equal(!!wiring,electrical,id+' electrical guide');
   if (!electrical) continue;
@@ -36,6 +42,11 @@ for (const item of equipment) {
   (wiring.host ? hosts : devices).push(item);
 }
 assert.ok(hosts.length && devices.length);
+const axial=devices.find(d=>d.id==='resistor');
+assert.equal(axial.group,'passive');
+assert.equal(axial.facetName,'Passive components');
+assert.ok(axial.wiring.configurable && axial.wiring.preferred==='electronics_arduino_nano_v3');
+assert.deepEqual(devices.filter(d=>d.group==='electronics' && d.facetName!=='Sensors'),[]);
 assert.equal(devices.find(d=>d.id==='electronics_hw069_tm1637').facetName,'Emitter');
 const ampId='electronics_hw104_pam8403';
 const angleId='electronics_as5600';

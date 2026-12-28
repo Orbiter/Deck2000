@@ -10,7 +10,8 @@
 #wb-scenes button { white-space:nowrap }
 #bench #wb-instrument-toggle[aria-expanded=true] { border-color:var(--ink); background:var(--stage) }
 #wb-center { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:var(--gap,10px) }
-#wb-dock { flex:0 0 clamp(206px,28vh,360px); container-type:inline-size }
+/* All instrument tabs share the same space. Only an explicit Expand changes it. */
+#wb-dock { flex:0 0 var(--wb-dock-size,clamp(288px,38vh,465px)); container-type:inline-size }
 .wb-tabs { display:flex; align-items:center; min-width:0; gap:3px; overflow:auto; justify-content:flex-start; scrollbar-width:thin }
 .wb-tabs button,#wb-timeline>button:not(.btn) { border-radius:7px; font-size:13px; font-weight:600; padding:7px 10px; color:var(--secondary) }
 .wb-tabs button[aria-pressed=true] { background:var(--yellow); color:#191c20 }
@@ -23,6 +24,12 @@
 #wb-board .part-body,#wb-model [data-body] { cursor:pointer }
 #wb-model [data-body][data-current] { stroke:#ffce24; stroke-width:3 }
 #wb-model { position:relative; min-width:0; min-height:0; overflow:hidden }
+#wb-model:not([hidden]) { display:grid; grid-template-rows:auto minmax(0,1fr) }
+#wb-display { position:relative; min-height:0; min-width:0; overflow:auto }
+#wb-binding { display:flex; align-items:center; gap:7px; padding:6px 9px; border-bottom:1px solid var(--border); font-size:12px }
+#wb-body { min-width:0; flex:1; max-width:48%; height:30px; text-overflow:ellipsis }
+#wb-revision { color:var(--secondary); min-width:0; text-overflow:ellipsis; white-space:nowrap; overflow:hidden }
+#wb-frame { margin-left:auto; font:11px var(--mono); white-space:nowrap }
 #wb-model #sim-preview { display:flex; flex-direction:column; padding:7px 10px; height:100%; margin:0; border:0;
   background:var(--surface); overflow:auto; font-size:12px; overflow-wrap:anywhere }
 #wb-model #sim-model-scene { flex:1 0 150px; height:auto; background:var(--stage); border-radius:7px }
@@ -45,6 +52,7 @@
   .bench-layout:has(#wb-dock:not([hidden])) { min-height:640px }
 }
 @media (max-width:1090px) {
+  #wb-center { --wb-dock-size:370px }
   #wb-timeline { position:sticky; bottom:4px; z-index:4 }
 }
 @media (max-width:780px) {
@@ -57,7 +65,6 @@
 }
 
 /* The lab shares the workbench clock, inspector and instrument dock. */
-#wb-center[data-lab] #wb-dock { flex-basis:clamp(288px,38vh,465px) }
 #wb-center[data-lab-expanded] #wb-stage { display:none }
 #wb-center[data-lab-expanded] #wb-dock { flex:1 1 auto }
 #wb-dock:has(#wb-lab:not([hidden])) .wb-scroll { padding:8px 11px }
@@ -103,7 +110,6 @@
 #wb-lab #lab-note,#wb-lab #lab-error { margin:6px 0 0; color:var(--secondary); font-size:12px }
 #wb-lab #lab-error { padding-left:8px; border-left:3px solid #e08b29 }
 @media (max-width:1090px) {
-  #wb-center[data-lab] #wb-dock { flex-basis:370px }
   #wb-center[data-lab-expanded] #wb-dock { flex:1 1 70dvh }
 }
 @container (max-width:550px) {

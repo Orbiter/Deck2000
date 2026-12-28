@@ -37,8 +37,8 @@ const DeckCircuitGallery = (() => {
       return row;
     }
     return {validate:check,sources:templates.sources,info,card,example:templates.motion,
-      exampleGroups:templates.exampleGroups,forModel:templates.forModel,loadModels:templates.loadModels,
-      create:async(name,pick,robot)=>DeckCircuitCreation.personal(await window.vfsReady,name,pick,robot),
+      exampleGroups:templates.exampleGroups,
+      create:async(name,pick)=>DeckCircuitCreation.personal(await window.vfsReady,name,pick),
       search:data=>data.circuit.instances.map(p=>title(p.definition)+' '+(p.label||'')).join(' ')};
   }
   return {adapter};

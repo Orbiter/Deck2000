@@ -11,6 +11,7 @@ function DeckLabView(workspace,revealBoard) {
   const time=ms=>ms>0 && ms<1?fmt(ms*1000,'µs'):ms>=1000?fmt(ms/1000,'s'):fmt(ms,'ms');
   const hex=n=>Number.isInteger(n)?'0x'+n.toString(16).padStart(2,'0').toUpperCase():'—';
   const pins=Array(8).fill('');
+  let previousTool;
   let live,plan,resolved,contacts,visible=false,picking=-1,expanded=false,logged=[],csv,activeCount=0,ohms;
   function add(parent,kind,text) {
     const node=document.createElement(kind);
@@ -52,10 +53,17 @@ function DeckLabView(workspace,revealBoard) {
     picking=i;
     $('picker').hidden=i<0;
     if (i>=0) {
+      previousTool??=tools.mode;
       revealBoard();
       tools.use('probe');
       $('pin').value=pins[i];
       enlarge(false);
+    } else if (previousTool) {
+      // Arming a clip temporarily borrows the pointer. Do not leave a
+      // breadboard in probe mode when the user returns to editing.
+      const restore=previousTool;
+      previousTool=undefined;
+      if (tools.mode==='probe') tools.use(restore);
     }
     probes.forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
   }
@@ -65,6 +73,17 @@ function DeckLabView(workspace,revealBoard) {
     arm(-1);
     setup();
     draw();
+  }
+  // An explicit inspector action replaces probe A only. Opening Lab via
+  // navigation leaves every assignment and instrument choice intact.
+  function measure(id) {
+    if (!visible || !plan.index.has(id)) return;
+    if (!activeCount) {
+      $('tool').value='meter';
+      $('mode').value='volts';
+    }
+    picking=0;
+    assign(id);
   }
   $('pin').onchange=()=>{
     const id=$('pin').value;
@@ -425,5 +444,5 @@ function DeckLabView(workspace,revealBoard) {
     $('results').replaceChildren();
     $('plot').replaceChildren();
   }
-  return {present,pick:assign,reset};
+  return {present,pick:assign,measure,reset};
 }

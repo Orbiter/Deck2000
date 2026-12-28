@@ -50,7 +50,30 @@ async function checkMobile(browser) {
     assert.equal(await page.locator('#list .parts-list').count(),0);
     await cards.last().scrollIntoViewIfNeeded();
     await cards.last().locator('canvas[data-still]').waitFor();
-    assert.deepEqual(requests.filter(src=>/\/mesh-|\/models\/previews\.js|\/lib\/(editor|wiring|mounts)\.js/.test(src)),[]);
+    assert.deepEqual(requests.filter(src=>/\/mesh-|\/models\/previews\.js|\/lib\/(navigation|editor-controls|editor|model-session|model-perspectives|model-drafts|model-workspace|model-mechanics|model-motion|model-dynamics|model-tests|model-electronics|model-bench|circuit-workspace|simulation\/joint-fields|simulation\/mechanism|wiring|mounts)\.js/.test(src)),[]);
+    if (key==='models') {
+      // Start on a real card after measuring lazy loading. A change of
+      // pointer tool or fullscreen state must keep the original canvas.
+      await page.locator('#list canvas[aria-label="cube.json"]').tap();
+      const mounted=page.locator('#detail .model-workspace');
+      await mounted.locator('[data-action=download]:enabled').waitFor();
+      const canvas=await mounted.locator('canvas').elementHandle();
+      const destination=page.url();
+      await mounted.locator('[data-action=move]').tap();
+      await mounted.locator('[data-action=tree]').tap();
+      await mounted.locator('[data-instance="front-top"]').tap();
+      assert.equal(await mounted.locator('.instance').inputValue(),'front-top');
+      await mounted.locator('[data-action=select]').tap();
+      await page.locator('.object-fullscreen').tap();
+      await page.locator('.object-fullscreen').tap();
+      assert.equal(page.url(),destination);
+      assert(await canvas.evaluate(c=>c===document.querySelector('.model-workspace canvas')));
+      assert.equal(await mounted.locator('.instance').inputValue(),'front-top');
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.locator('.object-back').tap();
+      await page.waitForURL(new URL(menuPaths.models,root).href);
+      await page.locator('#list .returned-card').waitFor();
+    }
     assert.deepEqual(errors,[]);
   }
   await page.close();
@@ -104,6 +127,7 @@ async function check() {
     const ids = await page.evaluate(()=>Object.keys(modelCatalog));
     for (const id of ids) {
       assert.equal(await card(id).locator('.explode-toggle').count(),1,id);
+      assert.match(await card(id).locator('.simulate-model').getAttribute('href'),/-3d\.html#simulate=1$/);
       await card(id).scrollIntoViewIfNeeded();
       await card(id).locator('canvas[data-frame="still"]').waitFor();
     }
@@ -111,7 +135,8 @@ async function check() {
     assert.equal(JSON.parse(fs.readFileSync(await download.path())).id,'rat01');
     assert.deepEqual(bundles,[],'Browsing and downloading JSON should not build meshes');
 
-    for (const [id,label] of [['robot-twin-gripper','Grip'],['feetech-st3215','Swing']]) {
+    for (const [id,label] of [['robot-twin-gripper','Grip'],['feetech-st3215','Swing'],
+      ['robot-stride','Walk'],['robot-duo','Walk']]) {
       const joint = card(id);
       const play = joint.locator('.motion-toggle');
       assert.equal(await play.textContent(),label);
@@ -130,14 +155,274 @@ async function check() {
       assert.equal(await play.getAttribute('aria-pressed'),'false');
       await joint.locator('.expand').click();
       await page.locator('.expanded .download:enabled').waitFor();
-      await play.click();
+      assert(await page.evaluate(()=>typeof DeckModelWorkspace==='object' && typeof DeckModelSession==='object'));
+      const bar=joint.locator('.model-transport');
+      const run=bar.locator('[data-motion=play]');
+      assert(await play.isHidden() && await run.isVisible());
+      if (id==='robot-twin-gripper') {
+        const before=page.url();
+        const original=await joint.locator('canvas').elementHandle();
+        await joint.locator('[data-instance="claw-a"]').click();
+        const time=bar.locator('.motion-time input');
+        await run.click();
+        assert.equal(await play.textContent(),'Stop');
+        await run.click();
+        assert.equal(await play.textContent(),'Grip');
+        await time.press('Home');
+        await bar.locator('[data-motion=step]').click();
+        assert(Math.abs(Number(await time.inputValue())-1000/60)<.001);
+        const source=bar.locator('.motion-source');
+        await source.selectOption('sweep/claw-a');
+        await time.press('End');
+        await joint.locator('.motion-handle').press('ArrowRight');
+        assert.equal(await bar.locator('.motion-travel output').textContent(),'1.0°');
+        await bar.locator('[data-motion=reset]').click();
+        assert.equal(await time.inputValue(),'0');
+        await source.selectOption('demo');
+        const field=joint.locator('input[aria-label="Y position"]');
+        const y=Number(await field.inputValue());
+        await run.click();
+        await run.click();
+        await joint.locator('[data-action=move]').click();
+        await field.fill(String(y+1));
+        await field.press('Enter');
+        await joint.locator('[data-action=undo]:enabled').waitFor();
+        await run.click();
+        assert.equal(await play.textContent(),'Stop');
+        await run.click();
+        await joint.locator('[data-action=undo]').click();
+        assert.equal(await field.inputValue(),String(y));
+        assert.equal(await joint.locator('.instance').inputValue(),'claw-a');
+        assert.equal(page.url(),before);
+        assert(await original.evaluate(canvas=>canvas===document.querySelector('.model-workspace canvas')));
+        await joint.locator('[data-action=select]').click();
+      }
+      await run.click();
       await joint.locator('.explode-toggle').click();
       assert.equal(await play.textContent(),label);
       await joint.locator('.explode-toggle[aria-pressed=true]').waitFor();
       await page.keyboard.press('Escape');
+      await joint.locator('.explode-toggle[aria-pressed=false]').waitFor();
+      await joint.locator('[data-action=done]').click();
       await page.locator('.expanded').waitFor({state:'detached'});
       await page.goto(url);
     }
+
+    const head=card('robot-pan-tilt');
+    await head.locator('.expand').click();
+    await head.locator('[data-action=download]:enabled').waitFor();
+    await head.locator('[data-instance="camera"]').click();
+    await head.locator('[data-action=test]').click();
+    await head.locator('[data-action=dynamics]').click();
+    assert.equal(await head.locator('.dynamics-target select').inputValue(),'camera');
+    assert.equal(await head.locator('.dynamics-mode').inputValue(),'drive/cradle');
+    await head.locator('.dynamics-partial input').check();
+    await head.locator('.dynamics-drive input').fill('30');
+    await head.locator('[data-action=run-test]').click();
+    await head.locator('.dynamics-report').waitFor();
+    await head.locator('.motion-time input').press('End');
+    await head.locator('.motion-time input').press('Home');
+    await head.locator('[data-motion=step]').click();
+    assert.equal(await head.locator('.motion-time input').inputValue(),'10');
+    await head.locator('.motion-marker.mass-center').waitFor();
+    await head.locator('[data-action=move]').click();
+    assert.match(await head.locator('.motion-state').textContent(),/Editing at rest/);
+    await head.locator('[data-action=select]').click();
+    assert.equal(await head.locator('.motion-time input').inputValue(),'10');
+    await head.locator('[data-action=test]').click();
+    await head.locator('[data-action=replay-test]').click();
+    await head.locator('.motion-state').filter({hasText:'Read-only replay'}).waitFor();
+    assert(await head.locator('.dynamics-drive input').isDisabled());
+    assert(await head.locator('[data-action=undo]').isDisabled());
+    await head.locator('[data-action=test]').click();
+    await head.locator('[data-action=test]:enabled').waitFor();
+    assert(await head.locator('.dynamics-drive input').isEnabled());
+    await head.locator('[data-action=test]').click();
+    assert.equal(await head.locator('.instance').inputValue(),'camera');
+    const mounted=await head.locator('canvas').elementHandle();
+    const shared=await head.locator('.model-transport').elementHandle();
+    const transport=head.locator('.model-transport');
+    const motion=id=>transport.locator('[data-motion='+id+']');
+    assert(await page.evaluate(()=>typeof DeckCircuitWorkspace==='undefined'));
+    await head.locator('[data-instance="pan"]').click();
+    const perspectives=page.getByRole('navigation',{name:'Model perspectives'});
+    const perspective=name=>perspectives.getByRole('button',{name,exact:true});
+    await perspective('Model').focus();
+    await page.keyboard.press('ArrowRight');
+    assert(await perspective('Simulate').evaluate(button=>button===document.activeElement));
+    await page.keyboard.press('Enter');
+    const stage=page.locator('#detail .model-workspace[data-model-stage]');
+    await stage.locator('.model-bench #bench').waitFor();
+    assert(await stage.locator('#wb-board').isHidden());
+    assert(await stage.locator('.circuit-toolbar').isHidden());
+    assert(await stage.locator('#sim-run').isHidden());
+    assert(await stage.locator('#wb-timeline').isHidden());
+    assert(await shared.evaluate(node=>node===document.querySelector('.model-workspace .model-transport')));
+    assert(await motion('play').isVisible() && await transport.locator('.motion-speed').isHidden());
+    assert(await stage.locator('#wb-inspector').isVisible());
+    assert(await stage.locator('.model-toolbar').isHidden());
+    assert.equal(await page.locator('.model-connect').count(),0);
+    await page.waitForFunction(()=>!document.getElementById('sim-model-note').textContent.includes('Loading model geometry'));
+    if (await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')))
+      assert(await mounted.evaluate(canvas=>canvas===document.querySelector('#sim-model-scene canvas')));
+    assert.equal(await page.locator('#sim-probe').inputValue(),'pan/PWM');
+    const tree=stage.locator('.model-tree');
+    if (!await tree.isVisible()) await stage.locator('[data-action=tree]').click();
+    await tree.locator('[data-instance="tilt"]').click();
+    assert.equal(await page.locator('#wb-body').inputValue(),'tilt');
+    assert.equal(await page.locator('#sim-probe').inputValue(),'tilt/PWM');
+    assert.equal(await page.locator('.model-bench .object-nav').count(),0);
+    await stage.locator('[data-side=controls]').click();
+    assert(await stage.locator('#wb-controls .model-setup').isVisible());
+    await stage.locator('[data-side=mechanics]').click();
+    assert(await stage.locator('#sim-rigid-controls').isVisible());
+    await stage.locator('[data-side=world]').click();
+    assert(await stage.locator('#wb-right #sim-world-map').isVisible());
+    assert(await stage.locator('#wb-model').isVisible());
+    await stage.locator('[data-side=inspect]').click();
+    await stage.getByRole('button',{name:'Measure on probe A'}).click();
+    await page.locator('#wb-lab').waitFor();
+    assert.match(await page.locator('#lab-probes button').first().getAttribute('title'),/tilt/i);
+    await page.locator('#lab-tool').selectOption('pwm');
+    for (const [view,target] of [['Wiring','#wb-board'],['Program','#wb-program'],['Lab','#wb-lab'],['Analysis','#wb-signals'],['Simulate','#wb-model']]) {
+      await perspective(view).click();
+      await page.locator(target).waitFor();
+      assert.equal(await perspectives.locator('[aria-current]').textContent(),view);
+      assert.equal(await page.locator('#sim-probe').inputValue(),'tilt/PWM');
+      if (view==='Lab') {
+        assert.equal(await page.locator('#lab-tool').inputValue(),'pwm');
+        assert(await page.locator('#wb-model').isVisible());
+        assert(await page.locator('#wb-right').isHidden());
+        assert(await page.locator('#wb-dock [data-dock=power]').isHidden());
+        await page.locator('#lab-probes button').first().click();
+        await page.locator('#wb-board').waitFor();
+        await page.locator('#lab-close').click();
+        assert.equal(await page.locator('#circuit-board').getAttribute('data-tool'),'select');
+      } else if (view==='Analysis') {
+        assert(await page.locator('#wb-dock [data-dock=lab]').isHidden());
+        await page.locator('#wb-dock [data-dock=power]').click();
+        await page.locator('#wb-power').waitFor();
+      }
+      if (view==='Wiring') {
+        const wiring=page.locator('.model-workspace[data-controller-view=wiring]');
+        await wiring.locator('#wb-board #circuit-board').waitFor();
+        assert(await wiring.locator('#wb-dock').isHidden());
+        assert(await wiring.locator('#tool-wire').isVisible());
+        assert(await wiring.locator('#add-component').isVisible());
+        await wiring.locator('[data-view=split]').click();
+        assert(await wiring.locator('#wb-model').isVisible());
+        assert(await wiring.locator('#wb-board').isVisible());
+        assert.equal(await perspectives.locator('[aria-current]').textContent(),'Wiring');
+      }
+      if (view==='Program') {
+        const program=page.locator('.model-workspace[data-controller-view=program]');
+        const editor=program.locator('#program-code');
+        await editor.waitFor();
+        await program.locator('#wb-serial').waitFor();
+        assert(await program.locator('#wb-model').isVisible());
+        assert(await program.locator('#wb-board').isHidden());
+        const position=await editor.boundingBox();
+        assert(position.width>400 && position.height>180);
+        assert(position.x+position.width<=(await program.locator('#wb-model').boundingBox()).x);
+        await program.locator('[data-dock=debug]').click();
+        await program.locator('#wb-debug').waitFor();
+        assert.deepEqual(await editor.boundingBox(),position);
+        await program.locator('#program-debug').click();
+        await program.locator('#sim-debug-location').filter({hasText:'Line'}).waitFor();
+        await program.locator('#program-code .deck-execution-line').waitFor();
+        assert(await program.locator('#sim-debug-code').isHidden());
+        await program.locator('[data-dock=serial]').click();
+        assert(await editor.isVisible());
+        await motion('reset').click();
+        assert.equal(await program.locator('#sim-state').textContent(),'Idle');
+      }
+    }
+    await motion('step').click();
+    await transport.locator('.motion-state').filter({hasText:'Paused'}).waitFor();
+    await motion('step').click();
+    await motion('prev').click();
+    await transport.locator('.motion-state').filter({hasText:'Review'}).waitFor();
+    assert(await motion('play').isDisabled() && await motion('latest').isEnabled());
+    assert.equal(await transport.locator('.motion-time output').textContent(),await page.locator('#sim-clock').textContent());
+    assert.equal(await page.locator('#wb-frame').textContent(),await page.locator('#sim-clock').textContent());
+    await page.locator('.model-perspectives [data-action=perspective-model]').click();
+    await head.locator('[data-action=download]:enabled').waitFor();
+    assert(await mounted.evaluate(canvas=>canvas===document.querySelector('.model-workspace canvas')));
+    assert(await shared.evaluate(node=>node===document.querySelector('.model-workspace .model-transport')));
+    assert(await transport.locator('.motion-speed').isVisible() && await motion('latest').isHidden());
+    assert.equal(await head.locator('.instance').inputValue(),'tilt');
+    assert.equal(await page.locator('#bench').count(),0);
+    assert.equal(await head.locator('.model-toolbar [data-action=tree]').count(),1);
+    assert.equal(await head.locator('[data-action=electronics],[data-action=return-circuit]').count(),0);
+    const setup=page.getByRole('combobox',{name:'Simulation setup'});
+    await setup.selectOption('pan-tilt');
+    await page.locator('#wb-save-name').fill('Camera recovery');
+    await page.locator('#wb-keep:enabled').click();
+    await page.locator('#wb-title').filter({hasText:'Camera recovery'}).waitFor();
+    await page.locator('#wb-keep').waitFor({state:'hidden'});
+    await page.waitForFunction(()=>/^design-/.test(document.querySelector('.model-configuration')?.value));
+    const id=new URLSearchParams(new URL(page.url()).hash.slice(1)).get('from');
+    assert.match(id,/^design-[0-9a-f]{32}$/);
+    assert.equal(await setup.inputValue(),id);
+    await page.locator('.model-workspace[data-controller-view=simulate] #wb-model').waitFor();
+    assert.equal(await page.locator('#wb-title').textContent(),'Camera recovery');
+    await perspective('Model').click();
+    await perspective('Wiring').click();
+    await page.locator('.model-workspace[data-controller-view=wiring] #wb-board').waitFor();
+    assert.equal(await page.locator('#wb-title').textContent(),'Camera recovery');
+    assert.equal(await page.locator('.model-connect').count(),0);
+    await perspective('Model').click();
+    await perspective('Program').click();
+    await page.locator('.model-workspace[data-controller-view=program] #program-editor').waitFor();
+    assert.equal(await page.locator('#wb-title').textContent(),'Camera recovery');
+    assert.match(await page.locator('#program-path').textContent(),/\.ino$/);
+    await setup.selectOption('circuits');
+    await page.locator('.model-circuit-search:enabled').fill('camera recovery');
+    assert.equal(await page.locator('.model-circuit-source option').count(),2);
+    await page.locator('.model-circuit-cancel').click();
+    assert(await page.locator('.model-circuits').isHidden());
+    assert(await page.locator('#program-editor').isVisible());
+    assert.equal(await page.locator('#wb-title').textContent(),'Camera recovery');
+    await page.locator('.model-perspectives [data-action=perspective-model]').click();
+    await head.locator('[data-action=done]').click();
+    await page.goto(url);
+
+    // A fresh gallery visit has no #from link. Restore the personal circuit
+    // before lending the scene and allow an explicit temporary alternative.
+    await card('robot-pan-tilt').locator('.simulate-model').click();
+    await page.locator('.model-workspace[data-controller-view=simulate] #wb-model').waitFor();
+    assert.equal(await setup.inputValue(),id);
+    assert.equal(await page.locator('#wb-title').textContent(),'Camera recovery');
+    await setup.selectOption('supply-sag');
+    await page.locator('#wb-title').filter({hasText:'Servo supply sag'}).waitFor();
+    await page.locator('#wb-keep:enabled').waitFor();
+    assert.equal(await setup.inputValue(),'supply-sag');
+    await perspective('Model').click();
+    await head.locator('[data-action=done]').click();
+    await page.goto(url);
+    await card('robot-duo').locator('.simulate-model').click();
+    await page.locator('.model-workspace[data-model-stage] #leg-stage').waitFor();
+    assert(await page.locator('#wb-board').isHidden());
+    await page.locator('[data-side=world]').click();
+    const track=page.locator('#wb-world #sim-track');
+    await track.selectOption('flat');
+    assert.equal(await track.inputValue(),'flat');
+    await page.locator('.model-bench .wb-toolbar #undo').click();
+    assert.equal(await track.inputValue(),'ridges');
+    assert.equal(new URL(page.url()).hash,'');
+    assert.equal(await page.locator('.model-connect').count(),0);
+    await page.locator('.model-perspectives [data-action=perspective-model]').click();
+    await page.locator('.object-nav a').filter({hasText:'Overview'}).click();
+    await page.locator('.overview .simulate-model').click();
+    await page.locator('.model-bench #bench').waitFor();
+    await page.locator('.model-perspectives [data-action=perspective-model]').click();
+    await page.goto(url);
+    const roverLink=await card('rat01').locator('.simulate-model').getAttribute('href');
+    await page.goto(roverLink.replace('#simulate=1','#driver=l9110s&simulate=1'));
+    await page.locator('.dynamics-panel').waitFor();
+    assert.equal(new URL(page.url()).hash,'#driver=l9110s');
+    assert(await page.evaluate(()=>typeof DeckCircuitWorkspace==='undefined'));
+    await page.goto(url);
 
     const lid = card('rat01').locator('.lid-toggle');
     await lid.click();
@@ -151,6 +436,7 @@ async function check() {
     assert.equal(await spacing.inputValue(),'0');
     await spacing.press('End');
     assert.equal(await spacing.inputValue(),'100');
+    await page.locator('.expanded [data-panel=details]').click();
     await page.locator('.expanded .drive-toggle').click();
     assert.equal(await spacing.isVisible(),false);
     await page.locator('.expanded .drive-spacing').waitFor();
@@ -208,9 +494,11 @@ async function check() {
     await cube.locator('.explode-toggle').click();
     assert.equal(await cube.locator('.explode-toggle').textContent(),'Assemble');
     await cube.locator('.explode-toggle').click();
-    // Keep the 900px-high picking fixture independent of the two navigation rows.
+    await cube.locator('[data-action=hide-tree]').click();
+    await cube.locator('[data-panel=parts]').click();
+    // Preserve the original 936 x 900 picking area independently of the workspace toolbar.
     const inset=await canvas.evaluate(node=>node.getBoundingClientRect().top);
-    await page.setViewportSize({width:1440,height:900+Math.round(inset)});
+    await page.setViewportSize({width:1282,height:900+Math.round(inset)});
     await page.waitForFunction(()=>document.querySelector('.expanded canvas').clientHeight===900);
     const selected = cube.locator('.parts-list li[aria-current="true"]');
     // At the home pose in this viewport, hit the left post, then two
@@ -259,14 +547,20 @@ async function check() {
     await card('deck9').locator('canvas').press('ArrowUp');
     await card('deck9').locator('canvas[data-frame="live"]').waitFor();
     await card('chick').locator('canvas').click();
-    await page.locator('.expanded [data-hop]').waitFor();
-    await page.locator('.expanded .edit-model').click();
-    await page.locator('.editing [data-action=download]:enabled').waitFor();
-    await checkNavigationHelp(page.locator('.editing'),'Select');
-    await page.waitForFunction(()=>document.querySelector('.editing .selection-size')?.textContent.includes('XYZ'));
+    await page.locator('.expanded [data-panel=details]').click();
+    await page.locator('.expanded .pip-controls [data-bias="0"]').waitFor();
+    assert(await page.locator('.expanded [data-hop]').isHidden());
+    await page.locator('.expanded .motion-source').selectOption('chirp');
+    await page.locator('.expanded [data-motion=play]').click();
+    await page.locator('.expanded [data-motion=reset]').click();
+    await page.locator('.expanded [data-action=move]').click();
+    await page.locator('.model-workspace [data-action=download]:enabled').waitFor();
+    assert(await page.evaluate(()=>typeof DeckModelSession==='object' && typeof DeckModelDrafts==='object'));
+    await checkNavigationHelp(page.locator('.model-workspace'),'Select');
+    await page.waitForFunction(()=>document.querySelector('.model-workspace .selection-size')?.textContent.includes('XYZ'));
     await page.evaluate(checkTransparency);
     await page.goto(url+'#view=editor&model=chick');
-    await page.locator('.editing [data-action=download]:enabled').waitFor();
+    await page.locator('.model-workspace [data-action=download]:enabled').waitFor();
     await page.evaluate(checkCatalogSections);
     assert.equal(new Set(bundles).size,bundles.length,'Duplicate bundle requests');
     assert.deepEqual(errors,[]);
@@ -314,7 +608,7 @@ async function checkCatalogSections() {
     }
     struts.click();
   }
-  find('.editing [data-action=browse]').click();
+  find('.model-workspace [data-action=browse]').click();
   find('#picker [data-library=parts]').click();
   check(find('.picker-types .facet:last-child input[value=custom]'),'Custom last in the Parts picker');
   find('.picker-types input[value=custom]').click();
@@ -392,7 +686,7 @@ async function checkCatalogSections() {
 
 // Use the editor's visible canvas so this also exercises the software renderer.
 async function checkTransparency() {
-  const editor = document.querySelector('.editing');
+  const editor = document.querySelector('.model-workspace');
   const canvas = editor.querySelector('canvas');
   const control = key=>editor.querySelector('[data-action="transparent-'+key+'"]');
   const all = control('all'), selection = control('selection'), reset = control('reset');

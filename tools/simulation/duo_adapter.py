@@ -14,6 +14,9 @@ class VirtualTime:
 
 
 class VirtualMachine:
+    def duo_trim(degrees):
+        _deck.trim(degrees)
+
     class Pin:
         def __init__(self, number):
             self.number = number

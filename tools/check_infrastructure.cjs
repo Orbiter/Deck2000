@@ -176,6 +176,8 @@ async function recovery(vfs) {
   await copying;
   assert.match(box.children.at(-1).textContent,/Newer edits/);
   assert.ok(blocked() && !copy);
+  window.confirm=()=>false;
+  assert.equal(await recovery.leave(),false);
   await button('Download JSON').onclick();
   assert.equal(download.layout.x,8);
   assert.ok(blocked());
@@ -183,6 +185,8 @@ async function recovery(vfs) {
   assert.notEqual(copy.data.id,current.data.id);
   assert.equal(copy.data.layout.x,8);
   assert.ok(queued.dirty && !blocked());
+  assert.equal(await recovery.leave(),true);
+  window.confirm=()=>true;
   queued.save(edit(queued,9));
   assert.ok(blocked());
   assert.equal((await store.read(current.data.id)).data.layout.x,5);

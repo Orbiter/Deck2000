@@ -10,7 +10,21 @@ const DeckProgramEditor=(()=>{
     };
   }
   function bind({active,target,editor,report,validate,controls,assigned}) {
-    let annotated,marked,gutter,breaks;
+    let annotated,marked,gutter,breaks,executionMarker;
+    // Keep the worker's paused statement visible even when the cursor
+    // moves to a caller or the user navigates to another line.
+    function execution(line) {
+      const session=active()?.session;
+      if (executionMarker) {
+        if (executionMarker.session===session && executionMarker.line===line) return;
+        executionMarker.session.removeMarker(executionMarker.id);
+        executionMarker=null;
+      }
+      if (session?.highlightLines && Number.isInteger(line) && line>0 && line<=session.getLength()) {
+        const {id}=session.highlightLines(line-1,line-1,'deck-execution-line');
+        executionMarker={session,id,line};
+      }
+    }
     function clearBreakpoints() {
       if (gutter) gutter.editor.off('guttermousedown',gutter.click);
       marked?.clearBreakpoints();
@@ -72,17 +86,18 @@ const DeckProgramEditor=(()=>{
     const session=DeckProgramSession.create({read,validate,notify});
     function changed() {
       if (!session.changed()) return false;
+      execution();
       clearBreakpoints();
       clear();
       return true;
     }
-    function reset() {session.reset();clear();clearBreakpoints();}
+    function reset() {session.reset();clear();execution();clearBreakpoints();}
     function download() {
       const file=active();
       if (file?.session && !file.binary)
         DeckResources.download(file.path.split('/').at(-1),new Blob([file.session.getValue()],{type:'text/plain;charset=utf-8'}));
     }
-    return {build:session.build,changed,reset,error,locate,breakpoints,download,get checking(){return session.checking;}};
+    return {build:session.build,changed,reset,error,locate,breakpoints,execution,download,get checking(){return session.checking;}};
   }
 
   async function mount(host,{run,save,signal}) {
@@ -113,7 +128,7 @@ const DeckProgramEditor=(()=>{
         ace.setSession(empty);
         session.destroy();
       }
-      return {build:draft.build,error:draft.error,locate:draft.locate,breakpoints:draft.breakpoints,
+      return {build:draft.build,error:draft.error,locate:draft.locate,breakpoints:draft.breakpoints,execution:draft.execution,
         download:draft.download,reset:draft.reset,dispose,
         language:python?'MicroPython':language,get dirty(){return file.dirty;},
         get checking(){return draft.checking;},get text(){return session.getValue();},

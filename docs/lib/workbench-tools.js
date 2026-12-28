@@ -93,15 +93,13 @@ const DeckWorkbenchTools=(()=>{
       highlight();
       return ()=>{views.delete(highlight);stop();};
     }
-    function attach(canvas,group,camera,layers,redraw) {
-      const meshes=[],colors=new Map();
-      for (const {id,node} of layers) node.traverse(mesh=>{
-        if (!mesh.isMesh) return;
-        mesh.userData.instanceId=id;
-        meshes.push(mesh);
+    function attach(canvas,view,redraw) {
+      const colors=new Map();
+      for (const mesh of view.model.meshes) {
+        const {instanceId,componentId}=mesh.userData;
         const color=mesh.material.emissive;
-        if (color && !colors.has(color)) colors.set(color,{id,base:color.clone()});
-      });
+        if (color && !colors.has(color)) colors.set(color,{id:componentId||instanceId,base:color.clone()});
+      }
       function highlight() {
         for (const [color,{id,base}] of colors) {
           if (id===selected) color.setHex(0xb87504);
@@ -112,11 +110,9 @@ const DeckWorkbenchTools=(()=>{
       const stop=onTap(canvas,e=>{
         const rect=canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        camera.updateMatrixWorld();
-        const projection=camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse);
-        const hit=pickAssembly({model:{group,meshes},session:{},projection},
+        const hit=DeckModelScene.pick(view,
           2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
-        if (hit) pick(hit.id);
+        if (hit) pick(hit.componentId||hit.id);
       });
       views.add(highlight);
       highlight();

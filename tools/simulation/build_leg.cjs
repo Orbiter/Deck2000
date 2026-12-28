@@ -69,9 +69,14 @@ const torso=combine({id:'torso',stages:0,axis:null,pivot:null,
   members:[...model.instances,...hardware.pieces].filter(m=>!moving.includes(m.id)).map(member)});
 const imu=torso.members.find(m=>m.instance.id==='imu').instance;
 assert.deepEqual(imu.rotation,[0,0,0],'Recheck the sensor axes in duo.py');
+// The USB bench assembly stays empty. The simulation can add a separate
+// measured cell to the V3 cradle without changing the wiring or the BOM.
+const helper='electronics_18650_cell';
+const cell={helper,mass:masses.items[helper]};
+assert.equal(cell.mass.status,'measured');
 const encode=v=>JSON.stringify(v,(k,x)=>typeof x==='number'?Number(x.toPrecision(11)):x,2);
 const js='// Generated with node tools/simulation/build_leg.cjs\nconst DeckLegFixtures = '+
-  encode(data)+';\nconst DeckTorso = '+encode(torso)+';\n';
+  encode(data)+';\nconst DeckTorso = '+encode(torso)+';\nconst DeckDuoCell = '+encode(cell)+';\n';
 const out=path.join(root,'lib/simulation/duo-leg.js');
 if (process.argv.includes('--check')) assert.ok(fs.readFileSync(out,'utf8')===js,'Rebuild DUO leg fixtures');
 else fs.writeFileSync(out,js);

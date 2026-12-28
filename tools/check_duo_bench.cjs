@@ -45,17 +45,22 @@ function context() {
   c.self=c;
   return c;
 }
-const {library,run,processor}=vm.runInContext("DeckFirmware.worker('duo')",lib);
-const compiled=new vm.Script([...library,run,processor].map(String).join('\n'));
-async function start(p=normal,image=S.program('duo')) {
+const firmware=vm.runInContext('DeckFirmware',lib);
+const scripts=new Map();
+async function start(p=normal,image) {
   assert.ok(!p.problem,p.problem);
+  if (!scripts.has(p.mode)) {
+    const {library,run,processor,image:bundled}=firmware.worker(p.mode);
+    scripts.set(p.mode,{compiled:new vm.Script([...library,run,processor].map(String).join('\n')),bundled});
+  }
+  const {compiled,bundled}=scripts.get(p.mode);
   const c=context();
   compiled.runInContext(c);
-  const run=await c.DeckDuo(p.routing,image,c.DeckMPU6050);
+  const run=await c.DeckDuo(p.routing,image??bundled,c.DeckMPU6050);
   return async (ms,input)=>{
     if (input) run.trigger(input);
     while (!run.finished && run.now<ms) await run.advance(Math.min(100,ms-run.now));
-    return structuredClone(run.snapshot(true));
+    return structuredClone({...run.snapshot(true),actions:run.actions});
   };
 }
 async function replay(p,recording) {
@@ -108,7 +113,8 @@ async function robotChecks(id) {
   const measured=event(trial,'IMU',2315);
   assert.equal(measured.sampledUs,2315000);
   assert.notDeepEqual(measured.imuBytes,event(level,'IMU',2315).imuBytes);
-  assert.notDeepEqual(event(trial,'Controller',2315).outputUs,event(level,'Controller',2315).outputUs);
+  assert.deepEqual(event(trial,'Controller',2315).outputUs,event(level,'Controller',2315).outputUs);
+  assert.notDeepEqual(event(trial,'Controller',2332).outputUs,event(level,'Controller',2332).outputUs);
   // A change in the editor must reach both the PWM outputs and the
   // simulated mechanism. The calibrated IMU then observes the new motion.
   const image=S.program('duo');
@@ -161,6 +167,223 @@ async function robotChecks(id) {
   console.log('Free fall test at '+fault.ms+' ms · '+magnitude.toFixed(3)+' g · '+fall.failure);
   assert.ok(fall.released===6 && fall.trace.some(t=>t.event==='Passive'));
   console.log('Verified whole DUO, disturbance → IMU → live PWM, SDA interruption, pause, replay, recorded gait, load, slip, shutdown and fall.');
+}
+async function continuousChecks(id) {
+  const leg=vm.runInContext('DeckRobotSettings.defaults()',lib);
+  // Keep the original fast walk stride and friction baselines.
+  leg.highStep=false;
+  const terrain=vm.runInContext('DeckFlatFloor()',lib);
+  const p=plan(board,{duo:{leg,cycles:1,scale:.25},terrain});
+  const live=plan=>({...plan,routing:E.prepare(plan,{continuous:true}).message.routing});
+  const session=live(p);
+  assert.ok(session.routing.continuous && !p.routing.continuous);
+  const advance=await start(session);
+  const walking=await advance(17000);
+  assert.equal(walking.active,6);
+  assert.equal(walking.feedback,Math.floor((17000-1550)/17));
+  assert.equal(walking.calibration,100);
+  assert.equal(walking.released,0);
+  assert.equal(walking.failure,'');
+  // Sample the same phases after ramp-up. The world forward axis is -Y.
+  // A swinging foot must unload, then take the load on the next step.
+  const at=ms=>walking.trace.find(t=>t.ms===ms && t.event==='PWM');
+  for (let step=0;step<6;step++) {
+    const ms=2910+step*680,foot=step%2;
+    const {feetN}=at(ms+340);
+    assert.ok(feetN[foot]===0 && feetN[1-foot]>1);
+    assert.ok(at(ms).hipMm[1]-at(ms+680).hipMm[1]>25);
+  }
+  assert.ok(walking.leg.slip.every(mm=>mm<.4*-walking.leg.position[1]));
+  assert.ok(walking.leg.meanForwardMmS>37);
+  assert.ok(walking.servos.every(s=>s.min>=1250 && s.max<=1750 && s.max>s.min));
+  const record=E.finish(E.capture(p),walking);
+  R.validate({version:1,kind:'simulation',saved:1,...record},id);
+  assert.throws(()=>E.finish(record.snapshot,{...walking,continuous:false}),/DUO/);
+  const replay=E.prepare(p,{replay:record}).message;
+  assert.ok(replay.routing.continuous && replay.replay.continuous);
+  const repeated=await (await start({...p,routing:replay.routing}))(walking.now);
+  assert.deepEqual(repeated.leg,walking.leg);
+  assert.deepEqual(repeated.imuBytes,walking.imuBytes);
+  const long=await advance(65000);
+  assert.equal(long.now,65000);
+  assert.ok(long.feedback>walking.feedback && long.active===6 && !long.leg.fallen);
+  assert.ok(-long.leg.position[1]>2400 && Math.abs(long.leg.position[0])<10);
+  assert.ok(!long.leg.stopped && long.leg.peakRoll<5 && long.leg.peakPitch<5);
+  assert.equal(long.trace.length,10000);
+  assert.ok(long.traceOmitted>0 && long.trace.every((row,i)=>!i || row.ms>=long.trace[i-1].ms));
+  assert.ok(long.trace.at(-1).ms>64980);
+  const reference=live(plan(board,{leg:{...leg,playback:true}}));
+  assert.ok(!reference.routing.continuous);
+  const fault=await (await start(live(plan(board,{failure:'tilt'},true))))(5000);
+  assert.ok(fault.failure && fault.released===6);
+  const guarded=await start(live(plan(board,{guard:true})));
+  assert.equal((await guarded(17000)).active,6);
+  const stopped=await guarded(18500,{world:{distance:220}});
+  assert.ok(stopped.serial.some(line=>line.text.startsWith('Obstacle mm')) && stopped.released===6);
+  assert.throws(()=>E.finish(E.capture(reference),{...walking,now:1000}),/continuous/);
+  assert.throws(()=>E.finish(record.snapshot,{...walking,continuous:'yes'}),/continuous/);
+  const original=S.program('duo');
+  const profile=S.program('duo',p.routing);
+  vm.runInContext('DeckMicroPython',lib).checkDuo(profile.source);
+  assert.ok(profile.source.includes('def walk(') && !original.source.includes('def walk('));
+  const trial=async (settings,scale=.25,image=original,end=7950)=>{
+    const run=live(plan(board,{leg:{...leg,...settings},scale,terrain}));
+    const state=await (await start(run,image))(end);
+    assert.ok(state.active===6 && !state.leg.fallen && !state.leg.stopped,state.failure);
+    return state;
+  };
+  const slick=await trial({friction:0}), neutral=await trial({},0);
+  assert.ok(Math.abs(slick.leg.position[1])<1 && slick.leg.slip.every(mm=>mm>90));
+  assert.ok(neutral.servos.every(s=>s.min===1500 && s.max===1500) && Math.abs(neutral.leg.position[1])<1);
+  for (const pushN of [leg.pushN,-leg.pushN]) {
+    const free=await trial({support:'free',pushN});
+    assert.ok(-free.leg.position[1]>20 && free.trace.every(t=>!t.supportN && !t.supportNm));
+  }
+  const empty=await trial({cell:false});
+  assert.ok(Math.abs(empty.leg.massG-224.95)<1e-6 && -empty.leg.position[1]>70);
+  assert.ok(Math.abs(walking.leg.massG-empty.leg.massG-44.7)<1e-6);
+  for (const support of ['spring','free']) {
+    const full=await trial({support},1,original,1550+5*(support==='spring'?1360:1600));
+    assert.ok(full.leg.meanForwardMmS>(support==='spring'?73:25));
+    assert.ok(full.servos.every(s=>s.min>=1250 && s.max<=1750));
+  }
+  // Unmodified older personal copies acquire the gait without a VFS write.
+  // A custom trajectory or an edit to the new profile remains authoritative.
+  const saved={...original,custom:true,source:original.source.replaceAll('\n','\r\n')};
+  assert.deepEqual((await trial({},.25,saved)).leg.position,at(7950).hipMm);
+  const prepare=vm.runInContext('DeckDuoSource',lib);
+  const own={...saved,source:original.source+'\ndef walk():\n    return 1\n'};
+  assert.ok(!prepare(own,session.routing,true).source.includes('WALK_MODE'));
+  const still={...saved,source:original.source.replace('y = side*stride','y = 0')};
+  assert.ok(Math.abs((await trial({},.25,still)).leg.position[1])<2);
+  const shorter={...profile,custom:true,source:profile.source.replace('29.25, 6.8, 0','14, 6.8, 0')};
+  const forward=-(await trial({},.25,shorter)).leg.position[1];
+  assert.ok(forward>90 && forward<130);
+  const approach=await (await start(live(plan(board,{leg,guard:true}))))(17000);
+  assert.ok(approach.released===6 && approach.serial.some(line=>line.text.startsWith('Obstacle mm')));
+  console.log('Verified DUO foot load transfer, forward travel, free-standing gait, no traction, neutral, edited stride and obstacle stop.');
+  const copy={...original,custom:true,source:original.source.replace('PERIOD = 3200','PERIOD = 2000')};
+  assert.equal((await (await start(live(normal),copy))(17000)).active,6);
+  const early={...copy,source:copy.source.replace('elapsed >= duration','elapsed >= 1100')};
+  assert.equal((await (await start(live(normal),early))(5000)).released,6);
+  console.log('DUO · 65 s continuous feedback, bounded trace, saved timing, copied program, explicit exit and shutdown.');
+}
+// Use the measured gap across all four corners, never the programmed lift.
+// Both feet must leave the ground and take the load in alternating order.
+function checkClearance(trace,period,cycles,start=1550) {
+  const peaks=Array(2*cycles).fill(0);
+  for (const row of trace) {
+    if (row.event!=='PWM') continue;
+    const half=Math.floor((row.ms-start)*2/period);
+    if (half<0 || half>=peaks.length) continue;
+    const foot=half%2;
+    if (row.feetN[foot]===0 && row.feetN[1-foot]>1)
+      peaks[half]=Math.max(peaks[half],row.clearanceMm[foot]);
+  }
+  assert.ok(peaks.every(gap=>gap>7),'Low swing clearance in mm '+peaks.join(', '));
+  return Math.min(...peaks);
+}
+async function highStepChecks() {
+  const leg=vm.runInContext('DeckRobotSettings.defaults()',lib);
+  assert.equal(leg.highStep,true);
+  delete leg.highStep; // Existing circuits also get high steps on a live run.
+  const trial=async (settings,scale,duoTarget,end,terrain)=>{
+    const p=plan(board,{leg:{...leg,...settings},scale,duoTarget,terrain});
+    const routing=E.prepare(p,{continuous:true}).message.routing;
+    const f=await (await start({...p,routing}))(end);
+    assert.equal(f.failure,'');
+    assert.ok(f.active===6 && !f.leg.fallen && !f.leg.stopped);
+    assert.ok(f.servos.every(s=>s.min>=1250 && s.max<=1750));
+    return f;
+  };
+  const neutral=await trial({support:'free'},0,undefined,4000);
+  assert.ok(neutral.servos.every(s=>s.min===1500 && s.max===1500));
+  // Verify a landing as well as unloaded swings. Raise the first ramp
+  // in an isolated scene, keeping the controller blind to terrain height.
+  const terrain=vm.runInContext('DeckWalkingTrack()',lib);
+  terrain.objects=[{...terrain.objects[0],height:3}];
+  for (const [support,scale,end] of [['spring',1,8000],['free',.25,47150]]) {
+    const crossing=await trial({support},scale,undefined,end,terrain);
+    assert.ok(crossing.trace.some(row=>row.groundMm.some(h=>h>2)));
+    assert.ok(-crossing.leg.position[1]>300 && Math.abs(crossing.leg.position[0])<30);
+  }
+  for (const [support,cell,scale] of [['spring',true,1],['spring',false,1],['free',true,1],['free',false,.25]]) {
+    const period=support==='spring'?1500:cell?3800:4200;
+    for (const target of [undefined,'electronics_esp12e_esp8266']) {
+      const f=await trial({support,cell},scale,target,1550+3*period);
+      assert.ok(f.leg.meanForwardMmS>5);
+      const gap=checkClearance(f.trace,period,3);
+      console.log(target||'Pico 2',support,cell?'loaded':'empty','· minimum peak clearance',gap.toFixed(2)+' mm');
+    }
+  }
+}
+// Compare equal clocks, inputs and programs. The controller must see a
+// changed IMU read before its correction or rounded outputs can diverge.
+async function trackChecks() {
+  const leg=vm.runInContext('DeckRobotSettings.defaults()',lib);
+  const flat=vm.runInContext('DeckFlatFloor()',lib);
+  for (const duoTarget of [undefined,'electronics_arduino_nano_v3','electronics_esp12e_esp8266']) {
+    const trial=async terrain=>{
+      const p=plan(board,{leg,scale:1,duoTarget,terrain});
+      const routing=E.prepare(p,{continuous:true}).message.routing;
+      const f=await (await start({...p,routing}))(4700);
+      assert.equal(f.failure,'');
+      assert.equal(f.active,6);
+      return f.trace;
+    };
+    const track=await trial(),level=await trial(flat);
+    const changed=(type,key)=>track.findIndex((t,i)=>t.event===type &&
+      JSON.stringify(t[key])!==JSON.stringify(level[i][key]));
+    const contact=track.findIndex(t=>t.groundMm.some(n=>n>0));
+    const read=changed('IMU','imuBytes'),trim=changed('Controller','trimDeg');
+    const command=changed('Controller','outputUs'),pulse=changed('PWM','receivedUs');
+    assert.ok(contact>0 && contact<=read && read<trim && trim<=command && command<pulse);
+    assert.deepEqual(track.slice(0,contact),level.slice(0,contact));
+    assert.ok(level.every(t=>t.groundMm.every(h=>h===0 || h===null)));
+    assert.ok(track.some(t=>t.groundMm.some(h=>h>.9)));
+    assert.ok(track.some((t,i)=>Math.abs(t.trimDeg-level[i].trimDeg)>.05));
+    console.log((duoTarget||'Pico 2')+' · ridge contact → IMU → trim → command → received PWM (ms)',
+      [contact,read,trim,command,pulse].map(i=>track[i].ms.toFixed(1)).join(' → '));
+  }
+}
+// Optional endurance run through the same firmware runtime as the editor.
+// Measure signed travel from the start of feedback, including the gait ramp.
+async function benchmark() {
+  const leg=vm.runInContext('DeckRobotSettings.defaults()',lib);
+  leg.highStep=process.argv.includes('--high-step');
+  const track=process.argv.includes('--track');
+  const terrain=track?undefined:vm.runInContext('DeckFlatFloor()',lib);
+  const duoTarget=process.argv.find(arg=>arg.startsWith('electronics_'));
+  for (const [support,period] of leg.highStep?[['spring',1500],['free',3800]]:[['spring',1360],['free',1600]]) {
+    const p=plan(board,{leg:{...leg,support},scale:1,duoTarget,terrain});
+    const routing=E.prepare(p,{continuous:true}).message.routing;
+    const advance=await start({...p,routing});
+    const initial=await advance(1550);
+    const seconds=50*period/1000;
+    // Sample in batches before old PWM records leave the bounded trace.
+    let f,clearance=Infinity;
+    if (leg.highStep) {
+      for (let cycle=0;cycle<50;cycle+=5) {
+        const start=1550+cycle*period;
+        f=await advance(start+5*period);
+        assert.equal(f.now,start+5*period,f.failure);
+        clearance=Math.min(clearance,checkClearance(f.trace,period,5,start));
+      }
+    } else f=await advance(1550+1000*seconds);
+    assert.equal(f.now,1550+1000*seconds,f.failure);
+    assert.ok(f.active===6 && !f.leg.fallen && !f.leg.stopped && !f.failure);
+    assert.ok(f.servos.every(s=>s.min>=1250 && s.max<=1750));
+    assert.ok(Math.abs(f.leg.massG-269.65)<1e-6);
+    const [x,y]=initial.leg.position;
+    const forward=y-f.leg.position[1],lateral=f.leg.position[0]-x;
+    assert.ok(Math.abs(f.leg.meanForwardMmS-forward/seconds)<1e-6);
+    const minimum=leg.highStep?{spring:56,free:14}:routing.duo.bridge?{spring:74,free:25}:{spring:77,free:27};
+    const drift=leg.highStep && support==='free' ? .12 : .1;
+    assert.ok(forward/seconds>minimum[support] && Math.abs(lateral)<drift*forward);
+    console.log(routing.duo.short,support,track?'ridges':'flat',f.leg.massG.toFixed(2)+' g · 50 cycles in '+seconds+' s · '+
+      forward.toFixed(1)+' mm forward · '+lateral.toFixed(1)+' mm lateral · '+f.leg.meanForwardMmS.toFixed(2)+' mm/s'+
+      (leg.highStep?' · minimum peak clearance '+clearance.toFixed(2)+' mm':''));
+  }
 }
 async function check() {
   const originalImage=S.program('duo');
@@ -339,6 +562,9 @@ async function check() {
   loadedProject.snapshot.options.leg={...leg,grams:[-1,...leg.grams.slice(1)]};
   assert.throws(()=>R.validate(loadedProject,id),/DUO/);
   await robotChecks(id);
+  await continuousChecks(id);
+  await highStepChecks();
+  await trackChecks();
   console.log('Verified DUO MicroPython, desktop trace, IMU, power, six PWM paths, faults, both leg bindings, release and worker replay.');
 }
-check().catch(error=>{console.error(error);process.exitCode=1;});
+(process.argv.includes('--speed')?benchmark():check()).catch(error=>{console.error(error);process.exitCode=1;});

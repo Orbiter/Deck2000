@@ -4,7 +4,10 @@
 // Never bridge a fuse or rail in the circuit document.
 function DeckDuoPlan(base,lib,fault,options) {
   const {document:doc,find}=base;
-  const {mode,controller,outputs}=DeckRobotConfigs.duo, fail=problem=>({mode,problem});
+  const {controller,outputs}=DeckRobotConfigs.duo;
+  const target=DeckCapabilities.current(options.duoTarget??controller)?.board?.duo;
+  const mode=target?.mode??'duo',fail=problem=>({mode,problem});
+  if (!target) return fail('Select a supported virtual DUO controller.');
   const host=find(controller), gyros=find('electronics_mpu6050_gy521_compact');
   const range=find('electronics_vl53l0x'), usb=find('usb'), supply=find('power');
   const servos=find('motor_sg90'), fuses=find('fuse');
@@ -53,7 +56,10 @@ function DeckDuoPlan(base,lib,fault,options) {
     return fail('Check all six servo returns and individual fuse paths. Do not bypass or join branches.');
   for (const n of [distribution,...loads]) rails[n]=4.8;
 
-  const contacts=Object.fromEntries(outputs.map(n=>[n,pins[n]]));
+  // Keep the actual socket nets, including moved or disconnected leads.
+  // Map in harness order, not numeric GPIO order (e.g. BCM27 before BCM22).
+  const contacts=Object.fromEntries(outputs.map((n,i)=>[target.outputs[i],pins[n]]));
+  const labels=Object.fromEntries(target.outputs.map(n=>[n,target.bridge?'PWM CH'+n:DeckCapabilities.gpioLabel(target.kind,n)]));
   const gpio=Object.fromEntries(Object.entries(contacts).map(([gp,no])=>[gp,pin(no)]));
   const supported=[sda,scl,g,v,five,...Object.values(contacts)];
   const signals=[...Object.values(gpio),pin(sda),pin(scl)];
@@ -73,13 +79,14 @@ function DeckDuoPlan(base,lib,fault,options) {
   if (inputs.some(s=>s.input in rails || pads.includes(s.input) || bus.some(l=>l.upstream===s.input)))
     return fail('Separate servo inputs from the I²C and power lines.');
   const traces=inputs.map(p=>({id:p.id+'/PWM',name:p.id,net:p.input}));
-  const routing={mode,imuId:imu.id,cycles,scale,fault:fault?failure:null,rails,gpio,contacts,servos:inputs,bus,
+  const routing={mode,duo:target,labels,imuId:imu.id,cycles,scale,fault:fault?failure:null,rails,gpio,contacts,servos:inputs,bus,
     address:ad===gnd?0x68:0x69,leds:[],resistors:[],panels:[]};
   let mechanical=Object.values(DeckLegFixtures).every(f=>f.motors.every(id=>inputs.some(s=>s.id===id)));
   routing.sensors=[{id:tof.id,kind:'range',address:41}];
   const mount=DeckTorso.members.find(m=>m.instance.id==='range').instance;
   routing.rangeMount=mount.position;
   const settings={failure,cycles,scale};
+  if (target.id!==controller) settings.duoTarget=target.id;
   if (options.guard) {
     settings.guard=true;
     routing.guard=!playback;
@@ -109,6 +116,7 @@ function DeckDuoPlan(base,lib,fault,options) {
     settings.leg=routing.leg=options.leg;
     routing.fixture=whole?DeckRobotSettings.fixture():DeckLegFixtures[options.leg.side];
   }
+  if (whole && routing.fixture) routing.fixture=DeckRobotSettings.withCell(routing.fixture);
   return {mode,controller:pico.id,supported,resolved,routing,traces,faults,mechanical,options:settings};
 }
 

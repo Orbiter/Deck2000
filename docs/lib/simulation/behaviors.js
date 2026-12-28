@@ -47,15 +47,22 @@ const DeckBehaviors = (() => {
       const candidate=compose();
       if (!candidate.problem) return candidate;
     }
-    const program=DeckCapabilities.firmware(mode);
+    const program=DeckCapabilities.firmware(result.mode??mode);
     support.program=result.routing?.guard?'DUO · obstacle stop':names[mode];
     if (result.routing?.leg) {
       support.devices.push(result.routing.leg.side==='robot'?'DUO · full body and mounted IMU':'DUO · '+result.routing.leg.side+' leg with fixed hip');
       if (result.routing.leg.playback) support.program='DUO · recorded pulse sequence';
       support.accuracy='Estimated mechanics · no hardware calibration';
     }
-    support.runtime=DeckFirmware.label(mode)??'DC solver';
+    support.runtime=DeckFirmware.label(result.mode??mode)??'DC solver';
     support.controller=mode==='duo'?DeckCapabilities.current(duo.controller).label:find('nano').length===1?DeckCapabilities.current(nano).label:null;
+    if (result.routing?.duo) {
+      const {duo:target,labels,contacts}=result.routing;
+      support.controller=DeckCapabilities.current(target.id).label;
+      support.pins=target.outputs.map(pin=>labels[pin]+' → socket '+contacts[pin]).join(', ');
+      support.bus=['SDA','SCL'].map((name,i)=>name+' '+DeckCapabilities.gpioLabel(target.kind,target.wire[i])).join(' · ');
+      if (!result.routing.leg?.playback) support.program=program.name+program.extension+(result.routing.guard?' · obstacle stop':'');
+    }
     support.connectivity=result.problem?'Blocked':(result.resolved||base).diagnostics.length?'Check wiring':'Resolved';
     if (mode==='motion' && result.routing && result.routing.inputNet!==result.routing.outputNet)
       support.connectivity='D9 floating · sketch suspended';

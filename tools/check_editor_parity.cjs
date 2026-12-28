@@ -120,8 +120,8 @@ async function personalWorkspace() {
 }
 
 async function directLaunch() {
-  const templates='lib/circuit-templates.js',creation='lib/circuit-creation.js';
-  for (const omit of [[],[templates],[templates,creation,'lib/axial-resistor.js','lib/potentiometer.js','lib/component-generators.js','lib/component-configurator.js']]) {
+  const registry='lib/model-simulations.js',templates='lib/circuit-templates.js',creation='lib/circuit-creation.js';
+  for (const omit of [[],[registry],[templates],[registry,templates,creation,'lib/axial-resistor.js','lib/potentiometer.js','lib/component-generators.js','lib/component-configurator.js']]) {
     const env=setupGuide(oled,database(),omit);
     const {load,el,until,vfs}=env;
     load('lib/workbench.js');
@@ -143,6 +143,38 @@ async function directLaunch() {
   assert.match(el('wb-error').textContent,/Could not load lib\/circuit-templates\.js/);
   assert.ok(el('bench').hidden);
   console.log('ESP32-S3 OLED · direct launch, missing script recovery and unavailable library diagnostic.');
+}
+
+async function configureResistor() {
+  const html=fs.readFileSync(new URL('electronics/axial-resistor.html',root),'utf8');
+  const path=html.match(/simulation\.html\?template=([^"]+)"[^>]*>Configure &amp; simulate/)[1];
+  assert.equal(path,'electronics_arduino_nano_v3--resistor&amp;configure=1');
+  const env=setupGuide(path.replaceAll('&amp;','&'),database());
+  const {load,el,svg,context,until,vfs,store}=env;
+  const dialog=()=>context.document.body.querySelectorAll('dialog')[0];
+  const drawing=id=>svg.querySelectorAll('[data-part]').find(p=>p.dataset.part===id)
+    .querySelectorAll('svg')[0].innerHTML;
+  load('lib/workbench.js');
+  await until(()=>dialog()?.open);
+  assert.match(env.session.getValue(),/analogRead\(A0\)/);
+  const original=drawing('resistor');
+  assert.match(original,/data-band="Brown".*data-band="Black".*data-band="Orange".*data-band="Gold"/);
+  const form=dialog().querySelectorAll('form')[0];
+  form.querySelectorAll('button').find(b=>b.textContent==='4.7 kΩ').click();
+  const preview=form.querySelectorAll('svg')[0].innerHTML;
+  assert.match(preview,/data-band="Yellow".*data-band="Violet".*data-band="Red".*data-band="Gold"/);
+  assert.equal(drawing('resistor'),original);
+  await form.emit('submit');
+  assert.equal(drawing('resistor'),preview);
+  assert.equal(drawing('resistor-2'),original);
+  assert.equal((await vfs.ls('/')).length,0);
+  await el('wb-keep').click();
+  await until(()=>env.redirect);
+  const {data}=await store.read(env.redirect.searchParams.get('circuit'));
+  const [upper,lower]=data.circuit.instances.filter(p=>p.definition==='resistor');
+  assert.deepEqual({...upper.parameters},{resistanceOhm:4700,tolerancePercent:5,powerW:.25});
+  assert.equal(lower.parameters.resistanceOhm,10000);
+  console.log('Electronics · axial resistor shortcut, band preview and independent saved divider values.');
 }
 
 async function configurePotentiometer() {
@@ -484,6 +516,7 @@ async function check(file,db,id,path) {
 (async()=>{
   await personalWorkspace();
   await directLaunch();
+  await configureResistor();
   await configurePotentiometer();
   await matrixResistors();
   const db=database();

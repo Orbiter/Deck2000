@@ -2,13 +2,11 @@
 
 // Animate the preview's local transforms only. Editor and downloads use the
 // fully seated assembly. The four screw covers stay attached to the walls.
-function ratPreviewMotion(model, file) {
-  const mini = (file.sourceId || file.json.id) === 'rat01-mini';
-  const packed = (file.sourceId || file.json.id) === 'rat01-pack';
+function ratPreviewMotion(model) {
+  const mini = model.sourceId === 'rat01-mini';
+  const packed = model.sourceId === 'rat01-pack';
   const roof = [], screws = [];
-  file.layers.forEach(({instance},i) => {
-    const id = instance.owner || instance.id;
-    const node = model.group.children[i];
+  model.bodies.forEach(({owner:id,piece:{group:node}}) => {
     const part = {node, home:node.position.clone()};
     if (id.endsWith('-lock')) {
       screws.push({...part, orientation:node.quaternion.clone()});
@@ -59,9 +57,10 @@ function ratWallTravel({id,part,helper,position:[x,y]}) {
   if (helper?.startsWith('screw_m3_')) return [0,end*41];
 }
 
-// Both inspection modes use the original installed transforms at zero travel.
-function ratDrivePreview(file, model, assemble, fit, walls=false) {
-  const mini = (file.sourceId || file.json.id) === 'rat01-mini';
+// Describe a subset of the installed assembly. The common scene applies
+// these offsets to its existing parts and restores their visibility on exit.
+function ratInspection(model,walls) {
+  const mini = model.sourceId === 'rat01-mini';
   const offsets = mini ? {
     'front-right-motor':0, 'front-right-mount':15,
     'front-right-foot-0':3, 'front-right-foot-20':3,
@@ -72,28 +71,11 @@ function ratDrivePreview(file, model, assemble, fit, walls=false) {
     'right-gear-lower-nut':-23, 'right-gear-upper-nut':-23,
     'right-gear-lower-bolt':126, 'right-gear-upper-bolt':126
   };
-  const pieces = [];
-  file.layers.forEach(({instance},i) => {
-    const travel = walls ? ratWallTravel(instance) :
-      Object.hasOwn(offsets,instance.id) && [offsets[instance.id],0];
-    if (!travel) return;
-    const group = model.group.children[i].clone();
-    const meshes = [], edges = [];
-    group.traverse(o => {
-      if (o.isMesh) meshes.push(o);
-      if (o.isLineSegments) edges.push(o);
-    });
-    pieces.push({group,meshes,edges,travel,x:group.position.x,y:group.position.y});
+  const travel = model.bodies.map(({instance})=>{
+    if (walls) return ratWallTravel(instance);
+    if (Object.hasOwn(offsets,instance.id)) return [offsets[instance.id],0];
   });
-  const preview = assemble(pieces);
-  preview.initial = walls ? {angle:-1.05,elevation:.63,zoom:1.10} : mini ? {angle:-1.10,elevation:.32,zoom:1.17} :
+  const initial = walls ? {angle:-1.05,elevation:.63,zoom:1.10} : mini ? {angle:-1.10,elevation:.32,zoom:1.17} :
     {angle:-1.84,elevation:.27,zoom:1.30};
-  preview.separate = amount => {
-    for (const {group,x,y,travel} of pieces) {
-      group.position.x = x + travel[0]*amount;
-      group.position.y = y + travel[1]*amount;
-    }
-    fit(preview);
-  };
-  return preview;
+  if (travel.some(delta=>delta && (delta[0] || delta[1]))) return {initial,travel};
 }

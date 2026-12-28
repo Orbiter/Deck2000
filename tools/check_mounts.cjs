@@ -129,9 +129,9 @@ checkPair('motor_rds3218','moving-parts_rds3218_yoke');
   assert.ok(references[helper].kitObj);
   assert.equal(file.encoded,references[helper].kitObj);
   assert.equal(file.layers[0].encoded,file.encoded);
-  const editor = vm.runInNewContext([read('lib/three.min.js'),read('lib/assembly.js'),
-    read('lib/layout.js'),read('lib/edit-history.js'),read('lib/editor.js'),'DeckEditor'].join('\n'),{structuredClone});
-  const draft = editor.draftFor(catalog.models.entries.find(m=>m.id==='cube').assembly);
+  const sessions = vm.runInNewContext([read('lib/three.min.js'),read('lib/assembly.js'),
+    read('lib/layout.js'),read('lib/edit-history.js'),read('lib/model-session.js'),'DeckModelSession'].join('\n'),{structuredClone});
+  const draft = sessions.open(catalog.models.entries.find(m=>m.id==='cube').assembly).edit();
   const before = draft.data.instances.length;
   for (const rotation of [[0,0,0],[15,40,90]]) {
     draft.add({helper,position:[120,150,210],rotation});

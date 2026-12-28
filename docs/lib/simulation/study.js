@@ -194,9 +194,9 @@ const DeckStudy=(()=>{
       const changed=o.drives.filter((d,i)=>!same(d,p.options.drives[i]));
       next.drives=(next.drives||[]).filter(d=>!changed.some(c=>c.id===d.id)).concat(changed);
     }
-    if (p.mode==='duo') {
+    if (DeckCapabilities.isDuo(p.mode)) {
       delete next.leg;delete next.cycles;delete next.scale;
-      next.duo={cycles:o.cycles,scale:o.scale,...(o.leg?{leg:o.leg}:{})};
+      next.duo={...next.duo,cycles:o.cycles,scale:o.scale,...(o.leg?{leg:o.leg}:{})};
     }
     return next;
   }

@@ -2,7 +2,7 @@
 
 // Test poses live only in the viewer. Neither a drag nor a change of load
 // writes a placement, an undo entry, or a hardware property to the draft.
-function liftTools({el,ui,view,find,button,stage,draft,refresh,library}) {
+function liftTools({el,ui,view,find,button,stage,draft,refresh,notify,onDynamics}) {
   const panel = find('.lift-panel'), launch = button('test');
   const slider = find('.test-height input'), inputs = [...find('.load-fields').querySelectorAll('input')];
   const note = find('.test-note'), results = find('.test-results');
@@ -11,6 +11,19 @@ function liftTools({el,ui,view,find,button,stage,draft,refresh,library}) {
   const colors = {a:'#00877f',b:'#ffc12e',connected:'#47beb1',idle:'#8491a2'};
   const overloaded = new Set();
   let analysis, pull, hold, loading, picking, ids, height, transforms;
+  const simulation=DeckModelTests({find,button,draft,stage});
+  let dynamic=false,reopen=false,revision=draft.physicalRevision,selecting=false;
+
+  function dynamics(on) {
+    dynamic=on;
+    stage.testState({visible:on});
+    launch.querySelector('span').textContent=on?'Hide tests':'Exit test';
+    el.classList.toggle('dynamic-test',on);
+    button('dynamics').setAttribute('aria-pressed',String(on));
+    find('.static-tests').hidden=on;
+    find('.dynamics-panel').hidden=!on;
+    onDynamics?.(on);
+  }
 
   function setPicking(which) {
     picking = which;
@@ -21,6 +34,14 @@ function liftTools({el,ui,view,find,button,stage,draft,refresh,library}) {
   }
 
   function mode(load) {
+    if (dynamic) {
+      simulation.invalidate();
+      dynamics(false);
+      stage.probe(tool);
+      pull=selectedPoint();
+      hold=null;
+      slider.value=0;
+    }
     loading = load;
     button('lift').setAttribute('aria-pressed',String(!load));
     button('load').setAttribute('aria-pressed',String(load));
@@ -37,37 +58,82 @@ function liftTools({el,ui,view,find,button,stage,draft,refresh,library}) {
     update();
   }
 
-  function reset() {
+  function selectedPoint() {
     const active = draft.selected;
-    pull = active ? {id:active.id,point:vector(active.position)} : null;
+    return active ? {id:active.id,point:vector(active.position)} : null;
+  }
+  function reset() {
+    if (dynamic) return simulation.configure();
+    pull = selectedPoint();
     hold = null;
     slider.value = 0;
     for (const input of inputs) input.value = input.defaultValue;
     mode(false);
   }
 
-  function enter() {
-    analysis = DeckMechanics.resolve(draft.data,library);
+  function enter(motion=false) {
+    analysis = draft.resolved.analysis;
     el.classList.add('testing');
     panel.hidden = false;
     launch.setAttribute('aria-pressed','true');
     launch.querySelector('span').textContent = 'Exit test';
     launch.title = 'Return to editing (Esc)';
     ui.scrollTop = 0;
-    stage.probe(tool);
-    reset();
+    if (motion || reopen) {
+      showDynamics();
+    } else {
+      dynamics(false);
+      stage.probe(tool);
+      reset();
+    }
     view.focus();
   }
 
-  function exit() {
+  function hide() {
+    if (panel.hidden) return;
+    reopen=dynamic;
+    dynamics(false);
     stage.probe(null);
     panel.hidden = true;
     el.classList.remove('testing');
     launch.setAttribute('aria-pressed','false');
-    launch.querySelector('span').textContent = 'Lift test';
-    launch.title = 'Preview which parts lift together and test joint loads';
+    launch.querySelector('span').textContent = 'Mechanical tests';
+    launch.title = 'Lift, compare fastener loads or simulate motion';
+  }
+
+  function exit() {
+    if (draft.reviewing) return simulation.back();
+    hide();
     refresh();
     view.focus();
+  }
+
+  function sync(event) {
+    if (event==='review' || event==='return') {
+      el.classList.toggle('reviewing',draft.reviewing);
+      launch.querySelector('span').textContent=draft.reviewing?'Return to model':'Hide tests';
+      launch.title=draft.reviewing?'Leave read-only replay':'Return to editing (Esc)';
+      return;
+    }
+    if (revision!==draft.physicalRevision) {
+      revision=draft.physicalRevision;
+      if (simulation.changed()) notify('Model changed. Open Mechanical tests to check the settings and run again.');
+      hide();
+      return;
+    }
+    if (panel.hidden) return;
+    if (event!=='selection' || selecting) return;
+    if (dynamic) return simulation.selection();
+    const active=selectedPoint();
+    if (active && loading && picking==='hold') {
+      hold=active;
+      setPicking('pull');
+    } else {
+      pull=active;
+      if (!pull || !ids.has(pull.id)) slider.value=0;
+      if (loading && !hold && pull) setPicking('hold');
+    }
+    update();
   }
 
   function mapPoint(id,point,inverse=false) {
@@ -83,7 +149,7 @@ function liftTools({el,ui,view,find,button,stage,draft,refresh,library}) {
 
   function paint() {
     stage.pose((item,group)=>{
-      const owner = item.owner || item.id;
+      const {owner} = draft.resolved.describe(item.id);
       if (!ids.has(owner)) return loading && hold?.id===owner ? colors.b : colors.idle;
       const move = transforms.get(owner);
       if (move) {
@@ -185,7 +251,7 @@ function liftTools({el,ui,view,find,button,stage,draft,refresh,library}) {
     if (loading) paint();
     else lift(Number(slider.value));
     const edit = button('edit-bolts');
-    edit.hidden = !pull || !analysis.ports.some(p=>p.ref.instance===pull.id);
+    edit.hidden = !pull || !analysis.ports?.some(p=>p.ref.instance===pull.id);
     if (!edit.hidden) edit.textContent = 'Fasteners · '+pull.id;
     else if (pull && !loading) note.textContent += ' This part has no declared bores.';
   }
@@ -202,6 +268,10 @@ function liftTools({el,ui,view,find,button,stage,draft,refresh,library}) {
       if (loading) setPicking(!hold && analysis.connections.some(j=>
         j.through.instance===id || j.seat.instance===id) ? 'hold' : 'pull');
     }
+    // The test marks are points on the selected bodies. Keep the actual
+    // surface hit when the selection event returns from the workspace.
+    selecting=true;
+    try { draft.select(id); } finally { selecting=false; }
     update();
     if (loading) return;
     const start = height;
@@ -231,19 +301,35 @@ function liftTools({el,ui,view,find,button,stage,draft,refresh,library}) {
   }
 
   const tool = {draw,pick,exit,paint,nudge:step=>{if (!loading) lift(height+step);}};
-  launch.hidden = !library;
-  launch.onclick = () => panel.hidden ? enter() : exit();
   button('lift').onclick = () => mode(false);
   button('load').onclick = () => mode(true);
+  function showDynamics() {
+    if (dynamic) return;
+    stage.probe(null);
+    dynamics(true);
+    for (const id of ['lift','load']) button(id).setAttribute('aria-pressed','false');
+    find('.test-disclaimer').textContent='Ideal rigid links and shafts. Fixed roots share one base. No motor friction, floor, collision or strength model.';
+    refresh();
+    simulation.open();
+  }
+  button('dynamics').onclick=showDynamics;
   button('pull').onclick = () => { setPicking('pull'); view.focus(); };
   button('hold').onclick = () => { setPicking('hold'); view.focus(); };
   button('test-reset').onclick = () => { reset(); view.focus(); };
   button('edit-bolts').onclick = () => {
-    draft.select(pull.id);
     exit();
+    draft.select(pull.id);
     if (find('.joint-box').hidden) button('joints').click();
     find('.joint-box').scrollIntoView({block:'nearest'});
   };
   slider.oninput = () => lift(Number(slider.value));
   for (const input of inputs) input.oninput = update;
+  return {sync,enter,exit,mounted:simulation.mounted,preview:simulation.preview,
+    close() {
+      hide();
+      simulation.close();
+      el.classList.remove('reviewing');
+    },
+    get dynamic(){return dynamic;},
+    get active(){return !panel.hidden;}};
 }

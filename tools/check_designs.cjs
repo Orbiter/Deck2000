@@ -14,9 +14,9 @@ function run(script) {
   vm.runInContext(fs.readFileSync(filename,'utf8'),context,{filename});
 }
 for (const name of ['lib/three.min','lib/assembly','lib/mechanics','lib/pages','parts/catalog','components/catalog',
-  'models/catalog','lib/catalog','lib/edit-history','lib/editor','circuits/catalog']) run(name);
-const {Catalog,Editor,catalogs,lib,templates} = vm.runInContext(
-  '({Catalog:DeckCatalog,Editor:DeckEditor,lib:DeckCircuitCatalog,templates:DeckCircuitDocuments,'+
+  'models/catalog','lib/catalog','lib/edit-history','lib/model-session','lib/model-drafts','circuits/catalog']) run(name);
+const {Catalog,Drafts,catalogs,lib,templates} = vm.runInContext(
+  '({Catalog:DeckCatalog,Drafts:DeckModelDrafts,lib:DeckCircuitCatalog,templates:DeckCircuitDocuments,'+
   'catalogs:DeckCatalog.create({files:partCatalog,descriptions:partDescriptions,assemblies:modelCatalog,'+
   'mechanics:mechanicsCatalog,variants:variantCatalog,references:helperCatalog,'+
   'wiring:{profile:id=>DeckPages.entries[id]?.wiring},previews:DeckPages.previews})})',context);
@@ -33,6 +33,22 @@ function checkModels() {
     assert.equal(variant.component,item.id);
     assert.deepEqual(variant.parameters,{});
   }
+  const boards=catalogs.electronics.entries.filter(item=>item.group==='pcb');
+  assert.equal(boards.length,4);
+  for (const {id,files,fitSample} of boards) {
+    assert.equal(registry.resolve(id).reference,'helper');
+    assert.ok(files.obj.showFinish && fs.existsSync(path.join(docs,fitSample)));
+    const saved=Store.copy('models','PCB fixture',Catalog.firstComponent('part',id));
+    const instance=saved.model.instances[0];
+    instance.id='board';
+    instance.position=[1,2,3];
+    validate(saved);
+    assert.deepEqual(instance,{id:'board',helper:id,position:[1,2,3],rotation:[0,0,0]});
+    const layout=Catalog.personalModel(saved.model);
+    assert.equal(layout.files.json.layers[0].encoded,files.obj.encoded);
+    assert.equal(layout.bill.helpers[0].id,id);
+    assert.equal(layout.bill.parts.length,0);
+  }
   let total=0;
   for (const source of catalogs.models.entries) {
     const original = JSON.stringify(source.assembly.model);
@@ -44,7 +60,7 @@ function checkModels() {
       assert.equal(saved.files.json.cover.rat,true);
       assert.equal(saved.withL9110S,undefined);
       assert.deepEqual(saved.files.json.layers.map(l=>l.encoded),build.files.json.layers.map(l=>l.encoded));
-      assert.notEqual(Editor.draftFor(build.assembly),Editor.draftFor(source.blank.assembly));
+      assert.notEqual(Drafts.draftFor(build.assembly),Drafts.draftFor(source.blank.assembly));
       assert.equal(saved.bill.helpers.find(h=>h.id==='electronics_l9110s').quantity,source.id==='rat01-mini'?2:1);
     }
     const clone = Store.copy('models','Test model',{source:source.id,model:source.assembly.model});
@@ -55,7 +71,7 @@ function checkModels() {
     assert.ok(item.files.json.layers.every((layer,i)=>layer.encoded && layer.encoded===source.files.json.layers[i].encoded));
     const saved=[];
     item.assembly.persistence={save:m=>saved.push(structuredClone(m))};
-    const draft=Editor.draftFor(item.assembly), x=draft.selected.position[0];
+    const draft=Drafts.draftFor(item.assembly), x=draft.selected.position[0];
     draft.set('position',0,x+1);
     draft.undo(); draft.redo();
     assert.deepEqual(saved.map(m=>m.instances[0].position[0]),[x+1,x,x+1]);
@@ -84,12 +100,13 @@ function checkModelHistory() {
   const {assembly}=catalogs.models.entries.find(item=>item.id==='robot-duo');
   const saved=[];
   let reject=false;
-  const draft=Editor.draftFor({...assembly,draftId:'history-test',persistence:{
+  const testAssembly={...assembly,draftId:'history-test',persistence:{
     save(model) {
       if (reject) throw Error('Rejected model');
       saved.push(structuredClone(model));
     }
-  }});
+  }};
+  const draft=Drafts.draftFor(testAssembly);
   const original=structuredClone(draft.data);
   const ids=['hips','expansion'];
   draft.selectMany(ids);
@@ -103,7 +120,7 @@ function checkModelHistory() {
   assert.equal(saved.length,1);
   assert.ok(!('selection' in saved[0]));
   draft.undo();
-  assert.deepEqual(draft.data,original);
+  assert.deepEqual(structuredClone(draft.data),original);
   assert.deepEqual([...draft.selection],ids);
   assert.equal(draft.selected.id,ids.at(-1));
   assert.ok(draft.canRedo && !draft.canUndo);
@@ -127,17 +144,17 @@ function checkModelHistory() {
   assert.equal(draft.canRedo,false);
   assert.equal(draft.data.instances.length,original.instances.length-1);
   draft.reset();
-  assert.deepEqual(draft.data,original);
+  assert.deepEqual(structuredClone(draft.data),original);
   assert.equal(draft.undoLabel,'model reset');
   draft.undo();
   assert.equal(draft.data.instances.length,original.instances.length-1);
-  assert.equal(Editor.draftFor({...assembly,draftId:'history-test'}),draft);
+  assert.equal(Drafts.draftFor(testAssembly),draft);
 
   // Local drafts remain editable even when browser storage is full.
   let stored;
-  context.localStorage={getItem:()=>null,setItem(){throw Error('Storage full');}};
+  context.localStorage={getItem:()=>stored?JSON.stringify(stored):null,setItem(){throw Error('Storage full');}};
   try {
-    const local=Editor.draftFor({...assembly,draftId:'history-local'});
+    const local=Drafts.draftFor({...assembly,draftId:'history-local'});
     const x=local.selected.position[0];
     local.reset();
     assert.ok(!local.unsaved && !local.canUndo);
@@ -1906,7 +1923,7 @@ async function browserChecks() {
     assert.equal(await find('#detail .object-back').innerText(),'← My Models');
     assert.ok(await find('#detail .object-status').isVisible());
     await click('#detail .object-fullscreen');
-    await click('.edit-tools [data-action=browse]');
+    await click('.model-toolbar [data-action=browse]');
     await find('#picker[open]').waitFor();
     await click('#picker [data-library=electronics]');
     await find('#picker .choose-variant').first().click();
@@ -1927,29 +1944,48 @@ async function browserChecks() {
     assert.ok(await find('header').isVisible());
     await click('.edit-tools [data-action=duplicate]');
     assert.equal(await instances.count(),count+1);
-    await click('.edit-tools [data-action=done]');
+    await click('.model-toolbar [data-action=done]');
     await click('#list article .edit-model');
     await instances.first().waitFor({state:'attached'});
     assert.equal(await instances.count(),count+1);
-    await click('.edit-tools [data-action=done]');
+    await click('.model-toolbar [data-action=done]');
     await click('#add-design');
     await click('#new-design .design-tabs button:nth-child(2)');
     await click('.sources [data-source=robot-pan-tilt]');
     await create();
     await instances.first().waitFor({state:'attached'});
-    await click('.edit-tools [data-action=done]');
+    await find('.edit-tools .instance').selectOption('deck');
+    await click('.model-mechanism > summary');
+    await waitForText('.mechanism-stats','Center of mass');
+    assert.equal(await find('#model-driver').inputValue(),'pan');
+    await find('#model-min').fill('-8');
+    await find('#model-max').fill('9');
+    await find('#model-body-mass').fill('13.8');
+    await find('#model-mass-source').selectOption('measured');
+    await click('#model-apply-joint');
+    await waitForText('.model-mass','13.8 g · measured');
+    await click('.model-toolbar [data-action=done]');
     await page.getByRole('link',{name:'Simulate',exact:true}).first().click();
-    await click('#wb-create');
-    await find('#new-design[open]').waitFor();
-    await create();
+    await find('.model-workspace[data-model-stage] .model-bench #bench').waitFor();
+    assert(await find('#wb-board').isHidden());
+    assert.match(page.url(),/user_models\.html\?view=design-/);
+    assert.equal(await find('.model-connect').count(),0);
+    await click('.model-perspectives [data-action=perspective-wiring]');
+    await click('#wb-right [data-side=controls]');
     await click('#sim-assembly > summary');
     await waitForText('#sim-model-balance','Center of mass');
     await find('#sim-child').selectOption('deck');
+    assert.equal(await find('#sim-min').inputValue(),'-8');
+    assert.equal(await find('#sim-max').inputValue(),'9');
+    assert.equal(await find('#sim-body-mass').inputValue(),'13.8');
+    assert.equal(await find('#sim-mass-source').inputValue(),'measured');
     await find('#sim-min').fill('-5');
     await find('#sim-max').fill('6');
     await click('#sim-apply-joint');
-    await click('#circuit-done');
+    await click('.model-perspectives [data-action=perspective-model]');
+    await click('.model-toolbar [data-action=done]');
     await find('#add-design').waitFor();
+    assert.equal(await page.getByRole('link',{name:'New circuit',exact:true}).count(),0);
     await page.goto(url('user_models'));
     await click('#add-design');
     await click('#new-design [type=submit]');

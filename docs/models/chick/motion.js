@@ -120,7 +120,7 @@ function pipStep(seconds,balance) {
   return {angle,lift:winding,flight,progress:releases-1+Math.min(1,time/balance.flight)};
 }
 
-function pipControls(article, model, redraw, camera) {
+function pipControls(article, model, redraw, camera, cutaway, clock) {
   const ui = document.createElement('div');
   ui.className = 'pip-controls';
   ui.innerHTML = `<div role="group" aria-label="Expression">
@@ -162,20 +162,12 @@ function pipControls(article, model, redraw, camera) {
     group.position.sub(pivot).applyAxisAngle(direction,degrees*rad).add(pivot);
     group.rotateOnWorldAxis(direction,degrees*rad);
   }
-  let frame = 0, distance = 0, balance, previousCamera;
+  let distance = 0, balance, previousCamera, previousZoom;
   const cover = new Set(['head-name','head-crest','head-mark-left','head-mark-right','wing-left','wing-right']);
-  // Only the cutaway changes the finish. Keep the saved model and editor colors intact.
-  const shell = pieces.filter(p => p.id === 'head-shell' || p.id === 'breast');
-  function showInterior(show) {
-    for (const {group} of shell) group.traverse(node => {
-      if (node.isLineSegments) node.material.opacity = show ? .065 : .68;
-      if (!node.isMesh) return;
-      Object.assign(node.material,{
-        transparent:show, opacity:show ? .10 : 1, depthWrite:!show,
-        side:show ? THREE.FrontSide : THREE.DoubleSide, needsUpdate:true
-      });
-    });
-  }
+  const interior = {
+    hidden:id=>cover.has(id) || id.startsWith('head-cover'),
+    shell:new Set(['head-shell','breast'])
+  };
   function pose(lift=0,flight=0,angle=0,gape=beak.valueAsNumber,progress=0) {
     if (shaft) shaft.rotation.z = angle*rad;
     for (const {group,id,origin,rotation} of pieces) {
@@ -189,13 +181,13 @@ function pipControls(article, model, redraw, camera) {
         group.scale.z = (25-lift)/25;
         group.position.z += lift/2;
       }
-      if (cover.has(id) || id.startsWith('head-cover')) group.visible = !cut.checked;
       if (id !== 'slider' && !id.startsWith('foot-')) group.position.z -= lift;
       // Roll without sliding about the cylindrical sole, then advance only in flight.
       turn(group,rocker,X,balance.lean/rad);
       group.position.y -= pipDrive.rocker*balance.lean + distance + progress*balance.travel;
       group.position.z += flight;
     }
+    model.followHardware();
     redraw();
   }
   function mood(button) {
@@ -204,20 +196,21 @@ function pipControls(article, model, redraw, camera) {
     redraw();
   }
   for (const button of buttons) button.onclick = () => mood(button);
-  function stop() {
-    cancelAnimationFrame(frame);
-    slow.disabled = hop.disabled = chirp.disabled = false;
+  function finish() {
+    if (previousZoom!=null && camera().zoom===.91) camera().zoom = previousZoom;
+    previousZoom = null;
+    distance = 0;
     pose();
   }
-  function trim() {
+  function trim(event) {
     balance = pipBalance(nod.valueAsNumber,pan.valueAsNumber);
+    if (event!==false) clock.reset();
     for (const range of [pan,nod,beak]) range.nextElementSibling.value = range.value+'°';
     for (const b of choices) b.setAttribute('aria-pressed',+b.dataset.bias === nod.valueAsNumber && !pan.valueAsNumber);
     const reach = balance.travel ? Math.abs(balance.travel).toFixed(0)+' mm '+
       (balance.travel > 0 ? 'forward' : 'back') : 'vertical';
     readout.textContent = 'Simulated shift '+Math.abs(balance.forward).toFixed(1)+' mm · '+reach+' · '+pipDrive.hz+' Hz target';
-    distance = 0;
-    stop();
+    finish();
   }
   for (const range of [pan,nod,beak]) range.oninput = trim;
   for (const b of choices) b.onclick = () => { pan.value = 0; nod.value = b.dataset.bias; trim(); };
@@ -227,7 +220,7 @@ function pipControls(article, model, redraw, camera) {
   };
   cut.onchange = () => {
     const state = camera();
-    showInterior(cut.checked);
+    cutaway(cut.checked ? interior : null);
     if (cut.checked) {
       previousCamera = {...state};
       Object.assign(state,{angle:1.10,elevation:.40});
@@ -235,47 +228,66 @@ function pipControls(article, model, redraw, camera) {
       Object.assign(state,previousCamera);
       previousCamera = null;
     }
-    stop();
+    redraw();
   };
-  function play(duration,motion,land=false) {
-    slow.disabled = hop.disabled = chirp.disabled = true;
-    const start = performance.now();
-    function step(now) {
-      const t = (now-start)/duration;
-      if (t >= 1 || !article.classList.contains('expanded')) {
-        if (land && t >= 1) distance += pipDrive.hops*balance.travel;
-        return stop();
-      }
-      motion(t);
-      frame = requestAnimationFrame(step);
+  const actions=[
+    {id:'hop',label:'Hop ×3',
+      get duration() {return 1000*(pipDrive.hops/pipDrive.hz+pipDrive.release+balance.flight);},
+      begin() {
+        previousZoom=camera().zoom;
+        camera().zoom=Math.min(previousZoom,.91);
+        distance=-pipDrive.hops*balance.travel/2;
+      },
+      sample(ms) {
+        const {lift,flight,angle,progress}=pipStep(ms/1000,balance);
+        pose(lift,flight,angle,Math.max(beak.valueAsNumber,12*Math.sin(Math.PI*(progress%1))),progress);
+      },
+      end:finish
+    },
+    {id:'chirp',label:'Chirp',duration:780,
+      sample(ms) {
+        const open=Math.sin(2*Math.PI*ms/this.duration)**2;
+        pose(0,0,0,beak.valueAsNumber*(1-open)+(beak.valueAsNumber>7?0:14)*open);
+      },
+      end:finish
     }
-    step(start);
-  }
-  chirp.onclick = () => play(780,t => {
-    const open = Math.sin(2*Math.PI*t)**2;
-    pose(0,0,0,beak.valueAsNumber*(1-open)+(beak.valueAsNumber>7?0:14)*open);
-  });
-  hop.onclick = () => {
-    const d = pipDrive;
-    const duration = d.hops/d.hz+d.release+balance.flight;
-    const state = camera();
-    // Frame the whole run even when viewed from the side.
-    state.zoom = Math.min(state.zoom,.91);
-    distance = -d.hops*balance.travel/2;
-    play(1000*duration*(slow.checked ? 4 : 1),t => {
-      const {lift,flight,angle,progress} = pipStep(t*duration,balance);
-      pose(lift,flight,angle,Math.max(beak.valueAsNumber,12*Math.sin(Math.PI*(progress%1))),progress);
-    },true);
-  };
+  ];
+  slow.onchange=()=>clock.rate(slow.checked ? .25 : 1);
+  hop.onclick=()=>clock.play('hop');
+  chirp.onclick=()=>clock.play('chirp');
   trim();
-  return () => {
+  function beforeInspection() {
+    // Restore visibility without moving the head or advancing a paused hop.
     if (cut.checked) {
       cut.checked = false;
       cut.onchange();
     }
-    slow.checked = false;
+  }
+  function reset() {
+    beforeInspection();
+    clock.rate(1);
     pan.value = nod.value = beak.value = 0;
     mood(buttons[0]);
     trim();
+  }
+  reset.beforeInspection = beforeInspection;
+  reset.neutral=()=>{
+    beforeInspection();
+    pan.value=nod.value=beak.value=0;
+    trim(false);
   };
+  reset.suspend=()=>{
+    const trimState=[pan.value,nod.value,beak.value];
+    const visible=cut.checked;
+    reset.neutral();
+    return ()=>{
+      [pan.value,nod.value,beak.value]=trimState;
+      trim(false);
+      if (visible) {cut.checked=true;cut.onchange();}
+    };
+  };
+  reset.actions=actions;
+  reset.sync=()=>{slow.checked=clock.speed===.25;};
+  reset.active = ()=>!!(distance || cut.checked || pan.valueAsNumber || nod.valueAsNumber || beak.valueAsNumber);
+  return reset;
 }

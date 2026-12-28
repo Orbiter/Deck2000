@@ -35,8 +35,15 @@
         </div>
         <div id="wb-views">
           <div id="wb-model" hidden>
-            {{MECHANICS}}
-            {{MODEL_PREVIEW}}
+            <div id="wb-binding">
+              <select id="wb-body" aria-label="Select a model component"></select>
+              <span id="wb-revision"></span>
+              <output id="wb-frame" aria-label="Model time"></output>
+            </div>
+            <div id="wb-display">
+              {{MECHANICS}}
+              {{MODEL_PREVIEW}}
+            </div>
           </div>
           <div class="board-surface" id="wb-board">
             <svg id="circuit-board" tabindex="0" role="group" aria-label="Breadboard" aria-description="V selects, W wires, P probes and H pans. In Select, drag a wire end to a hole or terminal. Space runs or pauses. Scroll or press plus and minus to zoom. Home fits the circuit. Escape cancels."></svg>

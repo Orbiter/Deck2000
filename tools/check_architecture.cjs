@@ -37,7 +37,7 @@ function dependencies() {
   }
   const external=new Set(['DeckPotentiometer','DeckTrackSplit','DeckCircuit','DeckBoard','DeckCapabilities','DeckCircuitCatalog',
     'DeckCatalog','DeckLoadMicroPython','DeckFiles','DeckPages','DeckPlacement','DeckResources']);
-  const views=new Set(['DeckBoardContacts','DeckCircuitSession','DeckDesignStore','DeckFootprints','DeckLab']);
+  const views=new Set(['DeckModelScene','DeckBoardContacts','DeckCircuitSession','DeckDesignStore','DeckFootprints','DeckLab']);
   const loaded=new Set();
   for (const [name,ids] of references) {
     loaded.add(name);
@@ -119,15 +119,65 @@ function boardDependencies() {
     assert.doesNotMatch(read(host),/DeckSources\.build\(|DeckFiles\.commit\(/);
     assert.doesNotMatch(read(host),/['"](?:program-(?:verify|compile|debug)|sim-debug-start)['"]/);
   }
-  for (const name of ['lib/circuit-templates','lib/circuit-creation'])
+  assert.doesNotMatch(read('lib/model-simulations'),/\bDeck(?!ModelSimulations\b)\w+/);
+  for (const name of ['lib/model-simulations','lib/circuit-templates','lib/circuit-creation'])
     assert.doesNotMatch(read(name),/\b(?:document|window|localStorage|indexedDB|DeckCircuitDesigner|DeckBoardView|DeckSimulationPanel)\b/);
   assert.doesNotMatch(read('lib/circuit-templates'),/\b(?:DeckDesignStore|DeckSources|DeckFiles)\b/);
   for (const host of ['lib/circuit-gallery','lib/workbench','lib/workspace/studio-simulation','lib/designs'])
     assert.doesNotMatch(read(host),/\b(?:DeckCircuitDocuments|DeckMovingScene|DeckRobotProject|DeckMechanism\.capture|DeckBoard\.create|createWithSimulation|DeckSources\.initialFiles)\b/);
   const history=read('lib/edit-history');
   assert.doesNotMatch(history,/\b(?:document|window|indexedDB|localStorage)\.|\bDeck(?:Circuit|Editor|DesignStore|Board)\w*/);
-  for (const host of ['lib/editor','lib/circuit-session'])
+  for (const host of ['lib/model-session','lib/circuit-session'])
     assert.match(read(host),/\bDeckEditHistory\.create\(/,host+' must use shared history');
+  assert.doesNotMatch(read('lib/model-session'),/\b(?:document|window|localStorage|indexedDB|DeckDesignStore|DeckViewer|DeckEditor)\b/);
+  assert.doesNotMatch(read('lib/editor'),/\b(?:DeckEditHistory|DeckDesignStore|localStorage|VirtualFileSystem)\b/);
+  for (const host of ['lib/editor','lib/joint-tools','lib/lift-tools','lib/model-session','lib/simulation/mechanism'])
+    assert.doesNotMatch(read(host),/DeckMechanics\.resolve\(/,host+' must consume the neutral assembly');
+  assert.match(read('lib/library'),/DeckModelWorkspace\.open\(/);
+  assert.match(read('lib/model-workspace'),/DeckModelDrafts\.workspace\(/);
+  assert.match(read('lib/model-workspace'),/DeckEditor\.bind\(/);
+  assert.match(read('lib/model-workspace'),/DeckModelMechanics\(/);
+  for (const host of ['lib/model-mechanics','lib/simulation/mechanism-view'])
+    assert.match(read(host),/DeckJointFields\(el\)/);
+  assert.doesNotMatch(read('lib/model-mechanics'),/DeckSimulation|DeckCircuitSession|new Worker/);
+  const viewer=read('lib/viewer');
+  assert.match(viewer,/DeckModelPlayback\.create\(/);
+  assert.match(viewer,/\.clock\.transition\(/);
+  assert.equal(viewer.match(/\brequestAnimationFrame\(/g)?.length,1,'Only a queued redraw belongs in the viewer');
+  assert.equal(read('lib/model-playback').match(/\brequestAnimationFrame\(/g)?.length,1,'Use the same scheduler for each motion source');
+  for (const host of ['lib/editor','lib/model-workspace','lib/model-motion','lib/editor-controls','lib/navigation'])
+    assert.doesNotMatch(read(host),/requestAnimationFrame|setInterval|performance\.now|view\.(?:edit|inspect)\(/,host);
+  for (const file of ['lib/library.css','lib/editor.css','lib/model-workspace.js','lib/library.js'])
+    assert.doesNotMatch(fs.readFileSync(path.join(docs,file),'utf8'),/\.editing\b|classList\.\w+\(['"]editing['"]/,file);
+  for (const host of ['lib/model-tests','lib/simulation/mechanism-view'])
+    assert.match(read(host),/DeckRigidFields\(/);
+  assert.match(read('lib/model-dynamics'),/DeckShafts\(/);
+  assert.match(read('lib/model-dynamics'),/DeckMassSystem\(/);
+  assert.doesNotMatch(read('lib/model-dynamics'),/document\.|window\.|THREE|DeckCircuit|requestAnimationFrame|new Worker/);
+  assert.doesNotMatch(read('lib/model-tests'),/requestAnimationFrame|DeckCircuit|DeckViewer|DeckModelScene/);
+  for (const host of ['lib/model-motion','lib/simulation/mechanism-view'])
+    assert.match(read(host),/DeckPrescribedMotion\(/);
+  for (const model of ['chick','robot-twin-gripper','robot-duo','robot-stride','feetech-st3215'])
+    assert.doesNotMatch(read('models/'+model+'/motion'),/requestAnimationFrame|setInterval|performance\.now/,
+      model+' must use the shared playback clock');
+  assert.doesNotMatch(read('lib/simulation/joint-fields'),/DeckDesignStore|DeckModelSession|DeckCircuitSession/);
+  assert.doesNotMatch(read('lib/library'),/DeckEditor\.|view\.inspect\(/);
+  assert.match(read('lib/editor'),/draft\.subscribe\(/);
+  assert.match(read('lib/viewer'),/DeckModelScene\.create\(/);
+  const robots=['lib/simulation/leg-view','lib/simulation/mechanism-view'];
+  for (const host of robots) {
+    assert.match(read(host),/DeckRobotView\(/);
+    assert.match(read(host),/DeckRobotAssembly\(/);
+    assert.doesNotMatch(read(host),/setPointerCapture|requestAnimationFrame|new ResizeObserver|\.render\(/);
+  }
+  const robotView=read('lib/simulation/robot-view');
+  for (const method of ['create','render']) assert(robotView.includes('DeckModelScene.'+method+'('));
+  assert.doesNotMatch(robotView,/WebGLRenderer|OrthographicCamera|requestAnimationFrame|new Worker/);
+  assert.match(read('lib/workbench-tools'),/DeckModelScene\.pick\(/);
+  for (const host of ['lib/viewer','lib/editor','lib/editor-controls','lib/model-workspace',...robots])
+    assert.doesNotMatch(read(host),/\b(?:OBJLoader|STLLoader|WebGLRenderer|PerspectiveCamera|OrthographicCamera|placeInstance|explodedOffsets|pickAssembly|preparePart)\b/,
+      host+' must use the shared scene');
+  assert.doesNotMatch(read('lib/model-scene'),/\b(?:DeckEditor|DeckModelDrafts|DeckModelSession|DeckEditHistory|localStorage|indexedDB|requestAnimationFrame)\b/);
   const session=read('lib/circuit-session');
   assert.doesNotMatch(session,/\b(?:document|window|indexedDB|localStorage)\.|\bDeck(?:BoardView|DesignStore|SimulationPanel)\b/);
   assert.doesNotMatch(read('lib/board-view'),/\b(?:addEventListener|onpointer\w+|setPointerCapture)\b/);
@@ -145,8 +195,8 @@ function boardDependencies() {
   const chain=['lib/resources','lib/workspace/vfs','lib/workspace/files','lib/design-store','lib/design-recovery',
     'lib/pages','lib/circuit','lib/capabilities','circuits/catalog','lib/board-geometry','lib/circuit-connections',
     'lib/axial-resistor','lib/potentiometer','lib/component-generators','lib/component-configurator','lib/board','lib/breadboard-parts','lib/placement','lib/edit-history','lib/circuit-session','lib/board-contacts',
-    'lib/board-view','lib/board-canvas','lib/circuit-templates','lib/circuit-creation','lib/circuit-wires','lib/circuit-tools','lib/circuit-parts','lib/circuit-inspector',
-    'lib/workbench-tools','lib/laboratory','lib/laboratory-view','lib/circuit-perspectives',owner];
+    'lib/board-view','lib/board-canvas','lib/model-simulations','lib/circuit-templates','lib/circuit-creation','lib/circuit-wires','lib/circuit-tools','lib/circuit-parts','lib/circuit-inspector',
+    'lib/model-session','lib/workbench-tools','lib/laboratory','lib/laboratory-view','lib/circuit-perspectives',owner];
   const interactive=fs.readdirSync(docs).filter(file=>file.endsWith('.html') &&
     /id="circuit-board"|src="lib\/board-canvas\.js"/.test(fs.readFileSync(path.join(docs,file),'utf8')));
   assert.deepEqual(interactive.sort(),Object.keys(entries).sort(),'Include every full-size breadboard in the workspace tests');
@@ -162,7 +212,7 @@ function boardDependencies() {
     assert.equal(html.split('data-circuit-workspace="'+mode+'"').length,2,page+' workspace layout');
     assert.doesNotMatch(html,/<template data-slot=|\{\{[A-Z_]+\}\}/,page+' unexpanded workspace slot');
     for (const id of ['bench','wb-center','wb-stage','wb-views','wb-board','board-hint','wb-right','simulate','leg-stage',
-      'wb-scenes','wb-model','wb-dock','wb-lab','lab-tool','lab-pin','lab-probes','lab-export','wb-world','wb-mechanics',
+      'wb-scenes','wb-model','wb-body','wb-revision','wb-frame','wb-dock','wb-lab','lab-tool','lab-pin','lab-probes','lab-export','wb-world','wb-mechanics',
       'wb-instrument-toggle','wb-timeline','wb-prev','wb-next','wb-time','wb-latest',
       'board-tools','wires','wire-kind','wire-scope','from-part','from-pin','pick-pin','wire-colors','links',
       'wire-create','wire-edit','wire-summary','wire-move','wire-end','end-part','end-pin',

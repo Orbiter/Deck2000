@@ -54,6 +54,7 @@ const DeckPhysical=(()=>{
     if (!body.mass) return 'omitted';
     if (!body.shape) return 'point mass';
     if (Object.hasOwn(catalog.sources,key(body))) return 'calibrated tensor';
+    if (catalog.solidReferences?.includes(key(body))) return 'uniform solid';
     return body.part?'uniform printed solid':'uniform bounding box';
   }
   function summary(bodies) {

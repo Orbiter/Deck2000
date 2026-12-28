@@ -76,6 +76,8 @@ function compile(id,h,device,plan,option) {
   }
   mount(primary);
   function pin(item,k) {
+    // A group in a drawing can expose the leads of several real instances.
+    if(item.terminals) return pin(...item.terminals[k]);
     const ref=mount(item),def=parts.get(ref).definition;
     if(ref==='esp-rail') k=['GPIO15','GND'].includes(k)?'−':'+';
     return [ref,contact(def,k)];
@@ -236,14 +238,22 @@ function compile(id,h,device,plan,option) {
   const unused={vl53l0x:['GPIO1','XSHUT'],ads1115:['ALRT','A1','A2','A3'],gy271_qmc5883l:['DRDY'],
     bh1750_gy302:['ADDR'],bmp180_gy68:['VCC'],rain_sensor_yl83:['AO']};
   if(unused[family]) open(family,...unused[family]);
-  if(family==='potentiometer'){
-    const wiper=end(family,'2');
+  if(family==='potentiometer'||family==='resistor'){
+    const tap=end(family,'2');
     const high=host(h.nano?'five':'v'),ground=host('g');
-    join(end(family,'1'),ground);
-    join(end(family,'3'),high);
-    join(wiper,h.nano?host('analog'):end('ads1115','A0'));
-    separate(wiper,ground);
-    separate(wiper,high);
+    if(family==='resistor'){
+      // Both leads are already shown in the midpoint row and the drawing.
+      wire(tap,end('resistor-2','1'),'wire',undefined,false);
+      join(tap,end('resistor-2','1'));
+      join(end(family,'1'),high);
+      join(end('resistor-2','2'),ground);
+    }else{
+      join(end(family,'1'),ground);
+      join(end(family,'3'),high);
+    }
+    join(tap,h.nano?host('analog'):end('ads1115','A0'));
+    separate(tap,ground);
+    separate(tap,high);
     if(!h.nano) {
       join(end('ads1115','ADDR'),ground);
       open('ads1115',...unused.ads1115);
@@ -388,6 +398,11 @@ function compile(id,h,device,plan,option) {
   // A link references a canonical contact. The view selects a compatible
   // drawing anchor for that contact, including aliases for the ESP straps.
   function anchor(item,ref,preferred){
+    if(item.terminals){
+      const match=Object.keys(item.terminals).find(k=>key(pin(item,k))===key(ref));
+      if(!match) throw Error('Stale group projection '+doc.id);
+      return match;
+    }
     const instance=byItem.get(item);
     if(instance!==ref[0]) throw Error('Stale projection '+doc.id);
     if(instance==='esp-rail') {

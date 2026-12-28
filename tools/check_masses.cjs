@@ -103,7 +103,7 @@ for (const [id,entry] of Object.entries(entries)) {
   for (const file of [entry.path,entry.viewer,sections[section].path])
     assert.ok(read(file).includes('<span class="part-mass">'+label+'</span>'),file+' missing mass for '+id);
 }
-const {torso,fixtures}=load('lib/simulation/duo-leg.js','({torso:DeckTorso,fixtures:DeckLegFixtures})');
+const {torso,fixtures,cell}=load('lib/simulation/duo-leg.js','({torso:DeckTorso,fixtures:DeckLegFixtures,cell:DeckDuoCell})');
 for (const group of [torso,...Object.values(fixtures).flatMap(f=>f.groups)])
   for (const {instance,mass} of group.members)
     if (instance.part && !instance.variant) assert.deepEqual(mass,entries[instance.part].mass,instance.id);
@@ -122,7 +122,10 @@ for (const [id,count] of Object.entries({motor_sg90:6,'moving-parts_sg90_double_
   assert.equal(entries[id].mass.status,'measured');
   for (const member of members) assert.deepEqual(member.mass,entries[id].mass,id);
 }
-assert.ok(!torso.members.some(m=>m.instance.helper==='electronics_18650_cell'),'DUO holder should be empty');
+assert.equal(cell.helper,'electronics_18650_cell');
+assert.deepEqual(cell.mass,masses.items[cell.helper]);
+assert.equal(cell.mass.grams,44.7);
+assert.ok(!torso.members.some(m=>m.instance.helper===cell.helper),'Count the detachable DUO cell separately');
 console.log('Verified mass labels, combined measurements and DUO breadboard, IMU, shield and fastener masses.');
 console.log(idsPrinted.length+' printed parts · '+densityGPerCm3.toFixed(5)+' g/cm³ from '+used.length+
   ' samples · omitted from calibration: '+excluded.join(', '));

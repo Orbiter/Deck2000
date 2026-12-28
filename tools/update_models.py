@@ -3,6 +3,7 @@
 import json
 import math
 import re
+import subprocess
 from pathlib import Path
 
 if __package__:
@@ -58,7 +59,7 @@ def check_vector(value, label):
 
 def validate(model, directory, part_files, helpers, variants, mechanics=None):
     check_fields(model, "model", {"version", "id", "name", "units", "instances"},
-                 {"$schema", "description", "mechanics"})
+                 {"$schema", "description", "mechanics", "mechanism"})
     if not finite_number(model["version"]) or model["version"] != 1:
         raise ValueError("version must be 1")
     if model["units"] != "mm":
@@ -110,6 +111,15 @@ def validate(model, directory, part_files, helpers, variants, mechanics=None):
         if mechanics is None:
             raise ValueError("mechanics requires the mechanical library")
         validate_connections(model, mechanics)
+    if "mechanism" in model:
+        # Share actuator capabilities, linkage and stop validation with the
+        # editor. No Node process is needed for an ordinary static assembly.
+        check = subprocess.run(
+            ["node", str(Path(__file__).with_name("validate_mechanism.cjs"))],
+            input=json.dumps(model, allow_nan=False), capture_output=True, text=True,
+        )
+        if check.returncode:
+            raise ValueError(f"mechanism: {check.stderr.strip()}")
 
 
 def read_helpers(folder, geometry):
@@ -160,7 +170,12 @@ def read_helpers(folder, geometry):
         if not (folder / f"{license_id}.LICENSE.txt").is_file():
             raise ValueError(f"{key} is missing its license file")
         group = entry.get("facet")
-        if group not in ("controllers", "displays", "power", "connector"):
+        if group == "pcb":
+            sample = folder / "fit" / f"{key}.stl"
+            if not sample.is_file():
+                raise ValueError(f"{key} is missing its fit sample")
+            entry["fitSample"] = sample.relative_to(folder.parent).as_posix()
+        if group not in ("controllers", "displays", "power", "connector", "pcb"):
             group = "boards" if key.startswith("electronics_") else "hardware"
         entry["obj"] = geometry.add((folder / f"{key}.obj").read_bytes(), group)
         # A kit download combines the helpers that the editor places separately.

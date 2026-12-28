@@ -244,7 +244,7 @@ async function inventory() {
     }
   }
   assert.deepEqual(Object.keys(D.definitions).filter(k=>!covered.has(k)),['electronics_18650_cell']);
-  assert.deepEqual([controllers.size,T.size,total,programs,tests,complete],[13,985,1113,838,259,102]);
+  assert.deepEqual([controllers.size,T.size,total,programs,tests,complete],[13,998,1126,851,259,103]);
   console.log(controllers.size+' boards · '+programs+' programmable templates · '+tests+' connection tests · '+total+' restore, order and label checks · '+workers+' worker starts.');
 }
 

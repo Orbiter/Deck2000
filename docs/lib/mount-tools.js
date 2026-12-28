@@ -1,6 +1,6 @@
 'use strict';
 
-function mountTools(find,button,stage,draft,refresh,fasteners,references) {
+function mountTools(find,button,stage,draft,fasteners,references) {
   const box = find('.mount-box'), checks = find('.check-box');
   const source = find('.mount-source'), target = find('.mount-target');
   const magnet = find('.magnet');
@@ -52,7 +52,6 @@ function mountTools(find,button,stage,draft,refresh,fasteners,references) {
   target.onchange = preview;
   button('snap').onclick = () => {
     draft.move(options[target.selectedIndex].position);
-    refresh();
   };
 
   function update(resolved) {
@@ -86,7 +85,7 @@ function mountTools(find,button,stage,draft,refresh,fasteners,references) {
       name.textContent = id;
       row.append(name,message);
       row.setAttribute('aria-current',draft.selection.includes(id));
-      row.onclick = () => { draft.select(id); refresh(); };
+      row.onclick = () => { draft.select(id); };
       list.append(row);
     }
   }

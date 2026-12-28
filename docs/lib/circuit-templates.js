@@ -5,7 +5,7 @@
 const DeckCircuitTemplates=(()=>{
   const B=DeckBoard,P=DeckPlacement,lib=DeckCircuitCatalog;
   const title = id=>DeckPages.entries[id]?.short || ({
-    power:'DC source',meter:'Meter',usb:'USB supply',led:'LED',level:'Level translator',resistor:'Axial resistor',
+    power:'DC source',meter:'Meter',usb:'USB supply',led:'LED',level:'Level translator',
     'protected-3s':'Protected 3S pack',junction:'Junction',pack:'Battery pack',dual:'DC motor pair'
   })[id] || id.replaceAll(/[-_]/g,' ').replace(/^\w/,s=>s.toUpperCase());
   const suffix = {chain:'Chained modules',holder:'Battery holder',bench:'Bench supply',pca:'PCA9685',tb:'TB6612FNG'};
@@ -19,6 +19,7 @@ const DeckCircuitTemplates=(()=>{
   const examples = [
     ['Sweep an SG90','motor_sg90'],
     ['Blink an LED','electronics_mb102_breadboard'],
+    ['Read a resistor divider','resistor'],
     ['Read a potentiometer','electronics_potentiometer'],
     ['Light an 8×8 matrix','display_max7219_8x8'],
     ['Chain two matrices','display_max7219_8x8--chain'],
@@ -43,6 +44,7 @@ const DeckCircuitTemplates=(()=>{
     group:'Simulation examples',info:'Send L, C or R and watch the SG90 move.'};
   examples.unshift({id:serialServo.id,label:serialServo.name});
   for (const [name,board] of espBoards) for (const [label,device] of [
+    ['Read a resistor divider','resistor'],
     ['Grounded switch','electronics_kcd1'],['Blink','electronics_mb102_breadboard'],['Sweep an SG90','motor_sg90'],['Motion','electronics_hc_sr501'],
     ['Gyroscope','electronics_mpu6050_gy521_compact'],['OLED bar','display_ssd1306_096'],
     ['Matrix','display_max7219_8x8'],['Matrix chain','display_max7219_8x8--chain']
@@ -148,7 +150,10 @@ const DeckCircuitTemplates=(()=>{
     return DeckModules;
   }
   async function loadSimulator() { return (await modules()).simulator(); }
-  async function loadModels() { return (await modules()).loadModels(); }
+  async function loadModels() {
+    const library=await modules();
+    await Promise.all([library.loadModels(),library.load(['lib/simulation/physical','lib/simulation/mechanism'])]);
+  }
 
   const inventory=new Map();
   const labels=new Map([...examples,motionExample].map(item=>[item.id,item.label]));
@@ -178,10 +183,30 @@ const DeckCircuitTemplates=(()=>{
   const sources=()=>list;
   const gallery=Object.freeze(examples.map(({id})=>get(id)));
   const programs=gallery.concat(get(motion)).filter(item=>item.programmable);
-  function forModel({source,model}) {
-    // The alternate driver requires different wiring.
-    if (model.instances.some(p=>p.helper==='electronics_l9110s')) return;
-    return get(source) || list.find(item=>item.kind!=='catalog' && item.image===source);
+  function circuitFor(configuration) {
+    if (configuration.kind==='mechanics') return;
+    const template=get(configuration.template);
+    if (!template?.programmable) throw Error('Missing programmable circuit for '+configuration.label+'.');
+    return template;
+  }
+  function forModel(record,id) {
+    return circuitFor(DeckModelSimulations.select(record,id));
+  }
+  function configure(data,configuration) {
+    const settings=data.layout.simulation??={};
+    if (configuration.duo) settings.duo=DeckRobotProject.duo(configuration.duo);
+    if (configuration.floor==='flat') settings.terrain=DeckFlatFloor();
+    if (configuration.scene) Object.assign(settings,DeckMovingScene(configuration.scene,settings.drivetrain));
+    return data;
+  }
+  async function modelSimulation(resolved,revision,id) {
+    const record={...revision,source:resolved.sourceId,model:resolved.model};
+    const configuration=DeckModelSimulations.select(record,id);
+    const template=circuitFor(configuration);
+    if (!template) throw Error(DeckModelSimulations.describe(record).reason ||
+      'There is no suggested wiring for this build. Choose compatible wiring and check the assignments.');
+    const data=await project(await clone(template.id),record,resolved);
+    return {configuration,data:configure(data,configuration)};
   }
   function blank() {
     const data=B.create(lib);
@@ -196,7 +221,8 @@ const DeckCircuitTemplates=(()=>{
     const power=B.add(data,lib,'power',{voltageV:4.8});
     B.connect(data,lib,[usb,'usb'],[host,'usb']);
     B.connect(data,lib,[power,'−'],[host,'4']);
-    const {channels}=DeckRobotConfigs.get(pair.image);
+    const source=DeckModelSimulations.sourceForTemplate(pair.id);
+    const {channels}=DeckRobotConfigs.get(source);
     for (const [index,id] of channels.entries()) {
       const no=DeckCapabilities.current('electronics_arduino_nano_v3').board.pins[9+index];
       data.circuit.instances.push({id,definition:'motor_sg90'});
@@ -206,7 +232,7 @@ const DeckCircuitTemplates=(()=>{
       B.connect(data,lib,[id,'GND'],[power,'−']);
     }
     data.layout.simulation={components:true,assembly:DeckMechanism.capture(
-      modelCatalog[pair.image],pair.image,data.circuit.instances,DeckPages.entries)};
+      modelCatalog[source],source,data.circuit.instances,DeckPages.entries)};
     if (pair.id===sag.id) data.layout.simulation.power={sources:[
       {id:power,feedback:true,resistanceOhm:2,limitMa:500}
     ]};
@@ -251,7 +277,7 @@ const DeckCircuitTemplates=(()=>{
 
   async function robot(data,pick) {
     await loadSimulator();
-    const id=pick.image,preset=DeckRobotConfigs.get(id);
+    const id=DeckModelSimulations.sourceForTemplate(pick.id),preset=DeckRobotConfigs.get(id);
     if (preset?.mobile) {
       await loadModels();
       const model=modelCatalog[id];
@@ -282,15 +308,25 @@ const DeckCircuitTemplates=(()=>{
 
   // Starting from My Models creates a new circuit. Never mutate the
   // chosen wiring template, personal circuit, or the user's source model.
-  async function project(template,record) {
+  async function project(template,record,resolved) {
     await Promise.all([loadSimulator(),loadModels()]);
     const data=structuredClone(template),parts=data.circuit.instances;
-    const {model,source,updated}=record;
-    const next=DeckMechanism.capture(model,source||model.id,parts,DeckPages.entries);
-    next.updated=updated;
+    const {model,source}=record;
+    const next=resolved?DeckMechanism.captureResolved(resolved,parts,DeckPages.entries):
+      DeckMechanism.capture(model,source||model.id,parts,DeckPages.entries);
+    DeckRobotProject.identify(next,record);
     const settings=data.layout.simulation;
     const previous=settings?.assembly;
-    const assembly=previous?.model===model.id?DeckMechanism.refresh(previous,next,parts):next;
+    // A suggested wiring supplies the electronics only. A draft can have
+    // new joints even when it still carries the catalog model ID.
+    if (resolved && parts.some(part=>!B.isBoard(lib,part))) {
+      const expected=previous||DeckMechanism.capture(modelCatalog[source],source,parts,DeckPages.entries);
+      const lost=DeckRobotProject.lostBindings(expected,next);
+      if (lost.length) throw Object.assign(
+        Error('Suggested wiring needs '+lost.join(', ')+'. Restore these parts or create a personal circuit and review its assignments.'),
+        {code:'MISSING_BINDINGS',lost});
+    }
+    const assembly=!resolved && previous?.model===model.id?DeckMechanism.refresh(previous,next,parts):next;
     data.layout.simulation=DeckRobotProject.link(settings,assembly,parts);
     return data;
   }
@@ -338,36 +374,38 @@ const DeckCircuitTemplates=(()=>{
 
   // Featured projects may add a physical world or a complete DUO setup.
   // Never apply those settings to the underlying general-purpose template.
-  const starters=Object.freeze([
-    ['simulation-pan-tilt','Pan and tilt','Drive two SG90 servos and inspect the moving camera mount.'],
-    [motion,'Motion detector','Trigger the sensor, probe the Nano and read serial output.'],
-    ['robot-duo','DUO biped','Run the Pico 2, IMU and six servos together. Compare two gaits in Validate DUO.'],
-    ['simulation-rover-sprint','Rover push','Follow a rover pushing a ball and compare different loads.','push'],
-    ['simulation-pico-obstacle','Rolling obstacle','Roll a ball through a range beam and see the Pico drive a servo.','cross'],
-    ['rc','RC charging','Step through a 100 µF capacitor charging through 1 kΩ. Switch the lead to ground to discharge.'],
-    ['rlc','RLC ringing','Watch energy move between a winding and a capacitor. Change the resistance to damp the oscillation.'],
-    ['nano-rc','Nano RC filter','Read a charging capacitor on A0. Edit the Arduino sketch to try a PWM input on D9.'],
-    ['divider','Voltage divider','Measure 2.5 V at A5, then try a square wave with the signal generator.']
-  ].map(([id,label,description,scene])=>Object.freeze({id,label,description,scene})));
+  let featured;
+  function starters() {
+    function model(source,id) {
+      const configuration=DeckModelSimulations.select({source},id);
+      return {id:configuration.template,scene:configuration.scene,configuration};
+    }
+    return featured??=Object.freeze([
+      [model('robot-pan-tilt'),'Pan and tilt','Drive two SG90 servos and inspect the moving camera mount.'],
+      [{id:motion},'Motion detector','Trigger the sensor, probe the Nano and read serial output.'],
+      [model('robot-duo'),'DUO biped','Choose a virtual controller and run six servos with IMU feedback. Compare two gaits in Validate DUO.'],
+      [model('rat01-sprint','push'),'Rover push','Follow a rover pushing a ball and compare different loads.'],
+      [{id:'simulation-pico-obstacle',scene:'cross'},'Rolling obstacle','Roll a ball through a range beam and see the Pico drive a servo.'],
+      [{id:'rc'},'RC charging','Step through a 100 µF capacitor charging through 1 kΩ. Switch the lead to ground to discharge.'],
+      [{id:'rlc'},'RLC ringing','Watch energy move between a winding and a capacitor. Change the resistance to damp the oscillation.'],
+      [{id:'nano-rc'},'Nano RC filter','Read a charging capacitor on A0. Edit the Arduino sketch to try a PWM input on D9.'],
+      [{id:'divider'},'Voltage divider','Measure 2.5 V at A5, then try a square wave with the signal generator.']
+    ].map(([item,label,description])=>Object.freeze({...item,label,description})));
+  }
   async function starter(id) {
-    const item=starters.find(s=>s.id===id);
+    const item=starters().find(s=>s.id===id);
     if (!item) throw Error('Unknown workbench example.');
     if (!get(id)) {
       if (id!=='divider') await loadSimulator();
       return laboratory(id);
     }
     const data=await clone(id);
-    if (item.scene || id==='robot-duo') await loadSimulator();
-    if (item.scene) {
-      const simulation=data.layout.simulation;
-      Object.assign(simulation,DeckMovingScene(item.scene,simulation.drivetrain));
-    }
-    if (id==='robot-duo') data.layout.simulation={...data.layout.simulation,
-      duo:{...DeckRobotConfigs.duo.defaults,leg:DeckRobotSettings.defaults()}};
-    return data;
+    if (!item.configuration && !item.scene) return data;
+    await loadSimulator();
+    return configure(data,item.configuration||item);
   }
 
   // Expose immutable descriptions. Every builder returns fresh circuit data.
   return Object.freeze({get,sources,examples:gallery,exampleGroups,motion,blink,guideSketch,
-    blank,clone,forModel,project,starters,starter,laboratory,loadSimulator,loadModels,title});
+    blank,clone,forModel,project,modelSimulation,get starters(){return starters();},starter,laboratory,loadSimulator,loadModels,title});
 })();

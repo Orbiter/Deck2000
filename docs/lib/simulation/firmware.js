@@ -18,7 +18,7 @@ const DeckFirmware=(()=>{
   }
   function compile(mode,source) {
     const p=supported(mode);
-    return p.python?DeckMicroPython.compile(p,source):DeckCompile(source,mode);
+    return p.python?DeckMicroPython.compile(p,source):DeckCompile(source,p.duo?.kind??mode,!!p.duo);
   }
   function revisionInputs(mode) {
     // Preserve the published studio-1 fingerprints for unchanged programs.
@@ -41,13 +41,10 @@ const DeckFirmware=(()=>{
       return session;
     },
     micropython(p) {
-      if (!p.component && p.mode!==DeckRobotConfigs.duo.mode) throw Error('Unsupported MicroPython bench.');
-      const session=p.component?components(DeckPicoProgram):{
-        run:DeckDuo,processor:DeckMPU6050,library:[DeckPower,...DeckEnvironmentLibrary(),
-          DeckDrive,DeckGroupLoad,DeckLeg,DeckRobotIMU,DeckRobot]
-      };
+      if (!p.component) throw Error('Unsupported MicroPython bench.');
+      const session=components(DeckPicoProgram);
       session.library.push(DeckLoadMicroPython,DeckPythonSession);
-      if (p.component) session.library.push(DeckPicoInterfaces);
+      session.library.push(DeckPicoInterfaces);
       return session;
     },
     avr({mode},edited) {
@@ -66,12 +63,12 @@ const DeckFirmware=(()=>{
     const p=profile(mode);
     if (!p) return;
     const image=p.component?{id:mode,inputs:'components-v4-'+mode,clockHz:p.clockHz,source:routing?.source}:
-      DeckRobotConfigs.forMode(mode)?.program?.(routing)??DeckNanoPrograms[mode];
+      DeckRobotConfigs.forMode(mode)?.program?.(routing,p)??DeckNanoPrograms[mode];
     return p.python?{...image,adapter:DeckMachineAdapter}:image;
   }
   function worker(mode,edited=false) {
     const p=profile(mode);
-    const target={mode,edited,matrix:!!p?.matrix,python:!!p?.python,component:!!p?.component,
+    const target={mode,edited,matrix:!!p?.matrix,python:!!p?.python,component:!!p?.component,duo:p?.duo,
       softwarePWM:!!p?.softwarePWM,ledc:!!p?.ledc};
     if (!p) {
       if (edited) throw Error('This test cannot run a program.');
@@ -80,6 +77,16 @@ const DeckFirmware=(()=>{
       throw Error('Unsupported simulation target.');
     }
     if (!ready(mode)) throw Error('Load the offline MicroPython runtime before running.');
+    if (p.duo) {
+      const library=[DeckPower,...DeckEnvironmentLibrary(),DeckDrive,DeckGroupLoad,DeckLeg,DeckRobotIMU,DeckRobot];
+      const image=program(mode);
+      if (p.python) library.push(DeckDuoSource,DeckLoadMicroPython,DeckPythonSession);
+      else {
+        library.push(DeckSketch,DeckDuoArduino,DeckPwmBank);
+        if (!edited) Object.assign(image,compile(mode,image.source));
+      }
+      return {target,library,image,run:DeckDuo,processor:DeckMPU6050};
+    }
     return {target,...backends[p.backend](p,edited),image:program(mode)};
   }
   return Object.freeze({program,worker,compile,revisionInputs,ready,load,label});
@@ -89,6 +96,10 @@ const DeckFirmware=(()=>{
 // Only the shipped Python adapter is executable, even for an edited program.
 function DeckFirmwareImage(target,image,routing,edited) {
   const matches=(routing.mode??'motion')===target.mode && target.edited===!!edited &&
+    (!target.duo || target.duo.id===routing.duo?.id && target.duo.mode===routing.duo.mode &&
+      target.duo.port===routing.duo.port && target.duo.bridge===routing.duo.bridge &&
+      target.duo.outputs.every((pin,i)=>pin===routing.duo.outputs?.[i]) &&
+      target.duo.wire.every((pin,i)=>pin===routing.duo.wire?.[i])) &&
     (!target.component || routing.python===target.python && routing.softwarePWM===target.softwarePWM);
   if (!matches || edited && (edited.custom!==true || edited.id!==target.mode ||
       (target.python?typeof edited.source!=='string':edited.runtime!=='deck-ino' || !Array.isArray(edited.instructions))))

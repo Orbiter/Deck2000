@@ -46,9 +46,9 @@
     <div class="heading"><h1 id="page-title">Construction Library</h1><span id="count" aria-live="polite" hidden></span></div>
     <div class="library-intro">
       <p data-intro="models" hidden>Build cyberdecks and robots with 3D-printable parts designed by Deck2000. Explore assemblies in 3D, customize a local copy in the editor or follow a <a href="build-guides.html">build guide</a>.<span class="collection-links"><a href="models/robot-rovers.html">Robot Rovers</a><a href="models/walking-robots.html">Walking Robots</a><a href="models/raspberry-pi-cyberdecks.html">Raspberry Pi Cyberdecks</a><a href="models/robot-grippers.html">Robot Grippers</a></span></p>
-      <p data-intro="parts" hidden>Download parts designed by Deck2000 in STL for printing or OBJ for modeling. Weights are measured or estimated from print volume. <a href="parts/masses.csv" download>Download part weights (CSV)</a><span class="collection-links"><a href="parts/servo-motor-mounts.html">Servo Motor Mounts</a><a href="parts/raspberry-pi-mounts.html">Raspberry Pi Mounts</a><a href="parts/n20-gear-motor-mounts.html">N20 Gear Motor Mounts</a><a href="parts/display-mounts.html">Display Mounts</a><a href="parts/prototyping-pcbs.html">Prototyping PCBs</a></span></p>
+      <p data-intro="parts" hidden>Download parts designed by Deck2000 in STL for printing or OBJ for modeling. Weights are measured or estimated from print volume. <a href="parts/masses.csv" download>Download part weights (CSV)</a><span class="collection-links"><a href="parts/servo-motor-mounts.html">Servo Motor Mounts</a><a href="parts/raspberry-pi-mounts.html">Raspberry Pi Mounts</a><a href="parts/n20-gear-motor-mounts.html">N20 Gear Motor Mounts</a><a href="parts/display-mounts.html">Display Mounts</a></span></p>
       <p data-intro="construction">These 3D models represent hardware sold by third-party suppliers. Deck2000 does not sell the physical components.<span class="collection-links"><a href="construction/m3-screws-and-bolts.html">M3 Screws and Bolts</a><a href="construction/aluminium-profiles.html">Aluminium Profiles</a><a href="construction/aluminium-profile-brackets.html">Aluminium Profile Brackets</a></span></p>
-      <p data-intro="electronics" hidden>These 3D models represent electronics sold by third-party suppliers. Deck2000 does not sell the physical components. <a class="pinout-index" href="pinouts.html">Pinouts</a> · <a href="wiring.html">Wiring diagrams</a><span class="collection-links"><a href="electronics/servo-motors.html">Servo Motors</a><a href="electronics/oled-displays.html">OLED Displays</a><a href="electronics/lcd-displays.html">LCD Displays</a><a href="electronics/motor-drivers.html">Motor Drivers</a><a href="electronics/distance-sensors.html">Distance Sensors</a></span></p>
+      <p data-intro="electronics" hidden>These 3D models represent electronics sold by third-party suppliers. Deck2000 does not sell the physical components. <a class="pinout-index" href="pinouts.html">Pinouts</a> · <a href="wiring.html">Wiring diagrams</a><span class="collection-links"><a href="electronics/prototyping-pcbs.html">Prototyping PCBs</a><a href="electronics/servo-motors.html">Servo Motors</a><a href="electronics/oled-displays.html">OLED Displays</a><a href="electronics/lcd-displays.html">LCD Displays</a><a href="electronics/motor-drivers.html">Motor Drivers</a><a href="electronics/distance-sensors.html">Distance Sensors</a></span></p>
     </div>
     <div class="filters">
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search construction…" aria-label="Search construction"><kbd>/</kbd></label>
@@ -412,27 +412,27 @@
     </form>
   </div>
   <dl>
-    <div data-views="model">
+    <div data-views="select">
       <dt>Find a part</dt>
-      <dd>Click or tap a part to highlight it in teal and show its row in the parts list. Click empty space to clear both highlights.</dd>
+      <dd>Click or tap a part to highlight it in the tree and parts list. Click empty space to clear the selection. Choose Move to change the assembly.</dd>
     </div>
-    <div data-views="model">
+    <div data-views="move">
+      <dt>Select</dt>
+      <dd>Click a part. Hold <kbd>Shift</kbd> to add or remove parts. Drag a part or press an arrow key to move the selection. Choose Select to inspect without moving parts.</dd>
+    </div>
+    <div data-views="select move">
       <dt>Explode</dt>
       <dd>Separate the components and adjust the spacing with the slider. Choose Assemble to put them back.</dd>
-    </div>
-    <div data-views="editor">
-      <dt>Select</dt>
-      <dd>Click a part. Hold <kbd>Shift</kbd> to add or remove parts. Dragging a part or pressing an arrow key moves the selection.</dd>
     </div>
     <div data-views="grid object">
       <dt>Rotate</dt>
       <dd>Drag the object or use the arrow keys <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>.</dd>
     </div>
-    <div data-views="model editor">
+    <div data-views="select move">
       <dt>Orbit</dt>
-      <dd>Drag with the right mouse button, or hold <kbd>Ctrl</kbd> and drag with the left. <span data-views="model">You can also drag without a modifier.</span></dd>
+      <dd>Drag with the right mouse button, or hold <kbd>Ctrl</kbd> and drag with the left. <span data-views="select">You can also drag without a modifier.</span></dd>
     </div>
-    <div data-views="model editor">
+    <div data-views="select move">
       <dt>Pan</dt>
       <dd>Drag with the middle button, hold <kbd>Shift</kbd> and right-drag, or hold <kbd>Ctrl</kbd> + <kbd>Shift</kbd> and left-drag.</dd>
     </div>
@@ -440,31 +440,31 @@
       <dt>Zoom</dt>
       <dd><span data-views="grid">Hold <kbd>Ctrl</kbd> and scroll over the preview.</span>
         <span data-views="object">Scroll over the object.</span>
-        <span data-views="model editor">Scroll to zoom at the pointer.</span>
+        <span data-views="select move">Scroll to zoom at the pointer.</span>
         Press <kbd>+</kbd> or <kbd>−</kbd> to zoom at the center.</dd>
     </div>
-    <div data-views="model editor">
+    <div data-views="select move">
       <dt>Frame</dt>
       <dd>Press <kbd>F</kbd> to fit the selection in the view. With nothing selected, it fits the entire model.</dd>
     </div>
-    <div data-views="model editor">
+    <div data-views="select move">
       <dt>View cube</dt>
       <dd>Click a face, edge or corner for a fixed angle. Drag the cube to orbit.</dd>
     </div>
     <div>
       <dt>Touch</dt>
-      <dd><span data-views="grid object model">Drag to rotate.</span>
-        <span data-views="editor">Drag from empty space to orbit.</span>
-        Pinch to zoom. <span data-views="model editor">Slide two fingers together to pan.</span></dd>
+      <dd><span data-views="grid object select">Drag to rotate.</span>
+        <span data-views="move">Drag a part to move it or drag from empty space to orbit.</span>
+        Pinch to zoom. <span data-views="select move">Slide two fingers together to pan.</span></dd>
     </div>
     <div>
       <dt>Reset</dt>
       <dd data-views="grid object">Double-click the view or use the Reset view button.</dd>
-      <dd data-views="model editor">Use the Home button beside the view cube.<span data-views="model"> You can also double-click the view.</span></dd>
+      <dd data-views="select move">Use the Home button beside the view cube.<span data-views="select"> You can also double-click the view.</span></dd>
     </div>
   </dl>
   <p data-views="grid object">Use <kbd>Tab</kbd> to focus the 3D view before using shortcuts.</p>
-  <p data-views="model editor">On Mac, you can use <kbd>⌘</kbd> in place of <kbd>Ctrl</kbd>.</p>
+  <p data-views="select move">On Mac, you can use <kbd>⌘</kbd> in place of <kbd>Ctrl</kbd>.</p>
 </dialog>
 <dialog id="picker" aria-labelledby="picker-title">
   <div class="picker-bar">
@@ -532,21 +532,188 @@
     </div>
   </div>
 </template>
-<template id="edit-tools">
-  <section class="edit-tools" aria-label="Model editor">
-    <div class="edit-heading">
-      <div><small>Model editor</small><h2></h2></div>
-      <button class="btn test-launch" data-action="test" aria-pressed="false" title="Preview which parts lift together and test joint loads">
+<template id="model-workspace">
+  <div class="model-workspace">
+    <nav class="model-perspectives" aria-label="Model perspectives">
+      <button type="button" data-action="perspective-model" aria-pressed="true" title="Inspect and edit the assembly">Model</button>
+      <button type="button" data-action="simulate" title="Open the simulation for this build">Simulate</button>
+      <button type="button" data-action="perspective-wiring" hidden title="Edit the breadboard and connections">Wiring</button>
+      <button type="button" data-action="perspective-program" hidden title="Edit and debug the controller program">Program</button>
+      <button type="button" data-action="perspective-lab" hidden title="Measure signals with laboratory instruments">Lab</button>
+      <button type="button" data-action="perspective-analysis" hidden title="Inspect channels and analyze the run">Analysis</button>
+      <label class="model-setup-choice">Setup
+        <select class="model-configuration" aria-label="Simulation setup"></select>
+      </label>
+      <form class="model-circuits" aria-label="Open or create a model circuit" hidden>
+        <label>Search<input class="model-circuit-search" type="search" placeholder="Circuit, controller or device"></label>
+        <label>Circuit<select class="model-circuit-source"></select></label>
+        <label class="model-circuit-title">New circuit name<input class="model-circuit-name" maxlength="120" required></label>
+        <button type="submit" class="btn primary model-circuit-open">Open</button>
+        <button type="button" class="btn model-circuit-cancel">Cancel</button>
+        <p class="model-circuit-note" role="status"></p>
+        <p class="model-circuit-error" role="alert"></p>
+      </form>
+    </nav>
+    <div class="model-toolbar" role="group" aria-label="Model tools">
+      <button class="btn" data-action="tree" aria-expanded="false" aria-controls="assembly-tree">☷ Assembly</button>
+      <div class="pointer-tools" role="group" aria-label="Pointer tool">
+        <button class="btn" data-action="select" aria-pressed="true" title="Pick a component or drag to orbit">Select</button>
+        <button class="btn" data-action="move" aria-pressed="false" title="Drag components and use translation and rotation handles">Move</button>
+      </div>
+      <button class="btn" data-action="browse" aria-haspopup="dialog" aria-controls="picker" title="Add a component">＋ Add</button>
+      <button class="btn" data-action="undo" aria-label="Undo">↶<span> Undo</span></button>
+      <button class="btn" data-action="redo" aria-label="Redo">↷<span> Redo</span></button>
+      <button class="btn test-launch" data-action="test" aria-pressed="false" title="Lift, compare fastener loads or simulate motion">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 13v6h16v-6"/></svg>
-        <span>Lift test</span>
+        <span>Mechanical tests</span>
       </button>
       <button class="btn" data-action="done">Done</button>
     </div>
+    <section class="model-transport" aria-label="Simulation and playback" hidden>
+      <div class="motion-state" role="status" hidden></div>
+      <div class="motion-row">
+        <button class="btn primary" data-action="run-test" hidden>Run test</button>
+        <select class="motion-source" aria-label="Motion source"></select>
+        <button class="btn" data-motion="play">Play</button>
+        <button class="btn" data-motion="step" title="Advance one frame at 60 fps">Step</button>
+        <button class="btn" data-motion="stop" hidden>Stop</button>
+        <button class="btn" data-motion="reset" title="Restore the assembled pose">Reset</button>
+        <button class="btn" data-motion="replay">Replay</button>
+        <select class="motion-speed" aria-label="Playback speed">
+          <option value="0.25">¼×</option><option value="0.5">½×</option>
+          <option value="1" selected>1×</option><option value="2">2×</option>
+        </select>
+        <div class="motion-time">
+          <button class="btn" data-motion="prev" aria-label="Previous frame">◀</button>
+          <input type="range" min="0" step="any" value="0" aria-label="Playback time">
+          <button class="btn" data-motion="next" aria-label="Next captured frame" hidden>▶</button>
+          <button class="btn" data-motion="latest" hidden>Latest</button>
+          <output>0.000 s</output>
+        </div>
+      </div>
+      <label class="motion-travel" hidden>
+        <span></span><input type="range" step="any" aria-label="Joint displacement"><output></output>
+      </label>
+      <p class="motion-note" role="status" hidden></p>
+      <button class="motion-handle" type="button" hidden aria-label="Drag horizontally to move the joint">↔</button>
+    </section>
+    <aside id="assembly-tree" class="model-tree" aria-label="Assembly" hidden>
+      <div><strong>Assembly</strong><button class="btn" data-action="hide-tree" aria-label="Close assembly">×</button></div>
+      <input type="search" class="tree-search" placeholder="Find a component" aria-label="Filter assembly">
+      <div class="tree-rows"></div>
+    </aside>
+    <div class="model-side">
+      <div class="model-tabs" role="group" aria-label="Inspector">
+        <button data-panel="properties" aria-pressed="true">Properties</button>
+        <button data-panel="parts" aria-pressed="false">Parts list</button>
+        <button data-panel="details" aria-pressed="false">Details</button>
+      </div>
+      <section class="workspace-parts" hidden></section>
+      <section class="edit-tools" aria-label="Model properties">
+    <div class="edit-heading"><div><small>Selected component</small><h2></h2></div></div>
+    <div class="model-mass"></div>
+    <details class="model-mechanism">
+      <summary>Joints and mass</summary>
+      <div class="mechanism-stats"></div>
+      <p class="mechanism-group"></p>
+      <div class="mechanism-fields" hidden>
+        <div class="sim-pair">
+  <label>Parent<select id="model-parent"></select></label>
+  <label>Joint<select id="model-joint-kind">
+    <option value="fixed">Fixed</option>
+    <option value="revolute">Rotational</option>
+    <option value="prismatic">Linear</option>
+  </select></label>
+</div>
+<div id="model-actuator">
+  <label>Actuator body<select id="model-driver"></select></label>
+  <div class="sim-pair">
+    <label>Axis<select id="model-axis"><option>X</option><option>Y</option><option>Z</option></select></label>
+    <label><span id="model-travel-unit">Travel (°)</span><input type="number" step="any" id="model-travel"></label>
+  </div>
+  <div id="model-pivot">
+    <p>Pivot in assembly coordinates (mm)</p>
+    <div class="sim-vector">
+      <label>X<input type="number" step="any" id="model-pivot-x"></label>
+      <label>Y<input type="number" step="any" id="model-pivot-y"></label>
+      <label>Z<input type="number" step="any" id="model-pivot-z"></label>
+    </div>
+  </div>
+  <p>Travel at +90° of shaft rotation. Negative travel reverses direction.</p>
+  <div class="sim-pair">
+    <label><span id="model-min-unit">Lower stop (°)</span><input id="model-min" type="number" step="any" max="0" placeholder="Optional"></label>
+    <label><span id="model-max-unit">Upper stop (°)</span><input id="model-max" type="number" step="any" min="0" placeholder="Optional"></label>
+  </div>
+  <p>Leave both stops empty for shaft limits only. Joint stops apply to every joint on the same shaft.</p>
+</div>
+<div class="sim-pair">
+  <label>Body mass (g)<input type="number" step="any" min="0" placeholder="Unknown" id="model-body-mass" aria-describedby="model-mass-note"></label>
+  <label>Mass source<select id="model-mass-source"><option value="estimated">Estimated</option><option value="measured">Measured</option></select></label>
+</div>
+<p id="model-mass-note"></p>
+        <div class="edit-row">
+          <button class="btn" id="model-use-default">Use default mass</button>
+          <button class="btn" id="model-revert-joint">Reset draft</button>
+        </div>
+        <button class="btn primary" id="model-apply-joint">Apply joint and mass</button>
+      </div>
+      <div class="mechanism-import" hidden>
+        <button class="btn" id="model-find-circuits">Find linked circuits</button>
+        <div id="model-import" hidden>
+          <label>Replace all joints from<select id="model-circuit"></select></label>
+          <p>Keep this model’s masses. The circuit and its recordings stay unchanged.</p>
+          <button class="btn" id="model-adopt">Adopt joints</button>
+        </div>
+      </div>
+      <p class="mechanism-error" role="status"></p>
+    </details>
     <section class="lift-panel" hidden aria-label="Mechanical tests">
       <div class="test-modes">
         <button data-action="lift" aria-pressed="true">Lift</button>
         <button data-action="load" aria-pressed="false">Load &amp; twist</button>
+        <button data-action="dynamics" aria-pressed="false">Dynamics</button>
       </div>
+      <div class="dynamics-panel" hidden>
+        <div class="dynamics-revision"></div>
+        <div class="dynamics-history" hidden>
+          <label>Recent runs<select aria-label="Recent runs"></select></label>
+          <button class="btn" data-action="replay-test">Open run</button>
+        </div>
+        <fieldset class="dynamics-settings" aria-label="Test settings">
+        <div class="test-report">
+          <strong class="dynamics-summary"></strong>
+          <p class="dynamics-mass"></p>
+          <details class="dynamics-omitted"><summary>Missing masses</summary><p></p></details>
+          <label class="dynamics-partial"><input type="checkbox"> Run with missing masses omitted</label>
+        </div>
+        <div class="test-inputs">
+          <label>Base<select class="dynamics-support"><option value="fixed">Fixed</option><option value="free">Free flight</option></select></label>
+          <label>Gravity · m/s²<input class="dynamics-gravity" type="number" step="any" min="0" max="20" value="9.81"></label>
+        </div>
+        <label>Joint motion<select class="dynamics-mode"></select></label>
+        <label class="dynamics-drive" hidden><span></span><input type="number" step="any"></label>
+        <small class="dynamics-help"></small>
+        <div class="dynamics-target">
+          <label>Load on<select></select></label>
+          <button class="btn" data-action="target">Use selection</button>
+        </div>
+        <div class="test-inputs">
+          <label>Load · ms<input class="dynamics-duration" type="number" step="1" min="1" max="3000" value="100"></label>
+          <label>Run · ms<input class="dynamics-run" type="number" step="1" min="10" max="3000" value="500"></label>
+        </div>
+        <div class="dynamics-vectors"></div>
+        <small>Point relative to the part origin in local axes. Force and torque use world XYZ. Gravity acts along −Z throughout the run.</small>
+        </fieldset>
+        <p class="dynamics-status" role="status"></p>
+        <div class="test-report dynamics-report" hidden>
+          <strong class="dynamics-phase"></strong>
+          <p class="dynamics-joints"></p>
+          <p class="dynamics-effort"></p>
+          <div class="dynamics-live"></div>
+          <small>XYZ in world axes. The teal dot marks the center of mass. The yellow ring marks the active load point.</small>
+        </div>
+      </div>
+      <div class="static-tests">
       <p class="test-help"></p>
       <div class="test-points">
         <button data-action="pull" aria-pressed="true"><b>A</b><span></span></button>
@@ -581,24 +748,20 @@
       </div>
       <details class="test-members"><summary>Lifted parts</summary><div></div></details>
       <button class="btn" data-action="edit-bolts"></button>
+      </div>
       <button class="btn" data-action="test-reset">Reset test</button>
       <small class="test-disclaimer">Preview only. Your draft stays unchanged.</small>
     </section>
-    <div class="history-bar">
-      <button class="btn" data-action="undo" title="Undo (Ctrl or Cmd + Z)">↶ Undo</button>
-      <button class="btn" data-action="redo" title="Redo (Ctrl or Cmd + Shift + Z)">↷ Redo</button>
-      <button class="btn" data-action="reset" title="Restore the library version">Reset draft</button>
-    </div>
     <details>
       <summary>Mouse &amp; keyboard</summary>
-      <p>Shift-click to add or remove a part. Drag a box from empty space to select enclosed parts. Click empty space to clear the selection.</p>
-      <p>Transparency applies to all parts or the current selection. Click through transparent covers to select parts behind them. Use the instance list to select the cover itself. These settings last until you leave the editor.</p>
+      <p>Choose Select to pick a part or drag to orbit. Shift-click to add or remove a part. With Move active, drag a box from empty space to select enclosed parts. Click empty space to clear the selection.</p>
+      <p>Transparency applies to all parts or the current selection. Click through transparent covers to select parts behind them. Use the instance list to select the cover itself. These settings last until you close the model.</p>
       <p>Ctrl + A selects all. C extends the selection along installed fasteners. Esc cancels the active tool or clears the selection.</p>
       <p>Drag or nudge a selection together. The last selected part anchors rotation, alignment and placement. Multi-part rotation inputs apply a relative turn and reset to zero.</p>
       <p>L aligns selected groups. D places the lowest point on Z = 0. R measures between surface points. Click a third point to start again.</p>
-      <p>Drag a part to move it in XY. Shift locks one axis. Drag Z to lift. Drag a curved arrow to rotate in 22.5° steps inside the circle or 1° steps outside. Hold Shift for 45° steps.</p>
+      <p>Choose Move to drag a part in XY. Shift locks one axis. Drag Z to lift. Drag a curved arrow to rotate in 22.5° steps inside the circle or 1° steps outside. Hold Shift for 45° steps.</p>
       <p>Arrow keys move one grid step. Ctrl + ↑ or ↓ changes height. Shift multiplies the step by ten.</p>
-      <p>In Lift test, drag a part up to check its fasteners. In Load &amp; twist, click to pull at A and Shift-click to fix another part at B. Esc returns to editing.</p>
+      <p>Open Mechanical tests. In Lift, drag a part up to check its fasteners. In Load &amp; twist, click to pull at A and Shift-click to fix another part at B. In Dynamics, choose the base, joints and load, then run and inspect the motion. Esc returns to editing.</p>
       <p>Alt-drag to copy. Ctrl + D duplicates in place. Delete removes. Ctrl + Z undoes. Ctrl + Y or Ctrl + Shift + Z redoes.</p>
       <p>Right drag or Ctrl-drag to orbit. Press and drag the wheel, Shift + right drag or Ctrl + Shift + left drag to pan. Scroll to zoom at the pointer. Use + / − to zoom at the center.</p>
       <p>Click a cube face, edge or corner for a fixed view, or drag the cube to orbit. F frames the selection or the whole model. Home resets the view.</p>
@@ -611,6 +774,15 @@
       <div class="source"></div>
       <div class="selection-size" title="Mesh bounds in world X, Y and Z, including internal hardware" hidden></div>
       <div class="selection-members" hidden></div>
+    </div>
+    <div class="edit-block">
+      <div class="edit-label">Position <small>mm</small></div>
+      <div class="position vectors"></div>
+      <div class="edit-label"><span class="rotation-title">Rotation</span> <small class="rotation-unit">degrees</small></div>
+      <div class="rotation vectors"></div>
+      <div class="turn edit-row"></div>
+    </div>
+    <div class="edit-block">
       <div class="transparency" role="group" aria-label="Transparency">
         <span class="edit-label">Transparency</span>
         <button class="btn" data-action="transparent-all" aria-pressed="false" aria-label="Toggle transparency for all parts" title="Toggle transparency for the entire model">All</button>
@@ -618,6 +790,11 @@
         <button class="btn" data-action="transparent-reset" title="Restore original opacity" aria-label="Restore original opacity">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 2 8"/></svg>
         </button>
+      </div>
+      <div class="model-color">
+        <label>Part color <input type="color" aria-label="Selected part color"></label>
+        <button class="btn" data-action="color">Apply</button>
+        <button class="btn" data-action="default-color">Default</button>
       </div>
       <div class="mount-controls">
         <label title="Snap within 2 mm while dragging. Hold Shift to bypass.">
@@ -669,25 +846,14 @@
       </div>
       <small class="remove-note" hidden>Keep at least one instance in the model.</small>
     </div>
-    <div class="edit-block">
-      <div class="edit-label">Position <small>mm</small></div>
-      <div class="position vectors"></div>
-      <div class="edit-label"><span class="rotation-title">Rotation</span> <small class="rotation-unit">degrees</small></div>
-      <div class="rotation vectors"></div>
-      <div class="turn edit-row"></div>
-    </div>
-    <div class="edit-block">
-      <button class="btn browse-objects" data-action="browse" aria-haspopup="dialog" aria-controls="picker">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M17.5 14v7M14 17.5h7"/></svg>
-        Add a component
-        <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
-      </button>
-    </div>
     <footer>
+      <button class="btn" data-action="reset" title="Restore the original assembly">Reset draft</button>
       <button class="btn primary" data-action="download">Download model.json</button>
       <p class="save-state" role="status"></p>
     </footer>
-  </section>
+      </section>
+    </div>
+  </div>
 </template>
 <template id="format-option">
   <label><input type="radio" name="format">
@@ -759,10 +925,11 @@
       </div>
       <div class="extra"></div>
       <div class="model-actions" hidden>
-        <button class="btn primary edit-model">
+        <button class="btn edit-model">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16ZM4 16l4 4M13 21h8"/></svg>
           Edit model
         </button>
+        <a class="btn primary simulate-model">Simulate</a>
       </div>
       <div class="references"></div>
     </div>
@@ -777,14 +944,14 @@
 <script defer src="components/catalog.js"></script>
 <script defer src="models/catalog.js"></script>
 <script defer src="lib/catalog.js"></script>
-<script defer src="lib/navigation.js"></script>
-<script defer src="lib/editor-controls.js"></script>
 <script defer src="models/rat01/motion.js"></script>
 <script defer src="models/chick/motion.js"></script>
 <script defer src="models/robot-stride/motion.js"></script>
 <script defer src="models/robot-duo/motion.js"></script>
 <script defer src="models/robot-twin-gripper/motion.js"></script>
 <script defer src="models/feetech-st3215/motion.js"></script>
+<script defer src="lib/model-scene.js"></script>
+<script defer src="lib/model-playback.js"></script>
 <script defer src="lib/viewer.js"></script>
 <script defer src="lib/object-navigation.js"></script>
 <script defer src="lib/library.js"></script>

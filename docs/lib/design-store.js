@@ -14,9 +14,17 @@ const DeckDesignStore = (() => {
     const id = 'design-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
     const data = structuredClone(template);
     const record = {version:1,kind,id,name:title(name),source:data.source || null};
-    if (kind === 'models') record.model = {...data.model,id,name:record.name};
-    else Object.assign(record,{circuit:{...data.circuit,id},layout:data.layout});
+    if (kind === 'models') {
+      record.model = {...data.model,id,name:record.name};
+      if (data.build) record.build=data.build;
+    } else Object.assign(record,{circuit:{...data.circuit,id},layout:data.layout});
     return record;
+  }
+
+  // Keep the VFS identity outside the exported model. Only linked
+  // snapshots need to distinguish editing from replacing a source file.
+  function modelRevision({data,file}) {
+    return {updated:data.updated,...(file?.fileId && {modelFile:{id:file.fileId,mtime:file.mtime}})};
   }
 
   function open(vfs, kind, validate) {
@@ -35,8 +43,10 @@ const DeckDesignStore = (() => {
     async function read(id) {
       return files.read(vfs,path(id),data=>check(data,id));
     }
-    async function write(data, file) {
-      const doc = {...data,updated:Date.now()};
+    async function write(data, file, previous=data.updated) {
+      // Consecutive commits may land in one clock tick. A followed
+      // assembly needs a distinct revision even when the clock moves back.
+      const doc = {...data,updated:Math.max(Date.now(),(previous||0)+1)};
       if (doc.model) doc.model = {...doc.model,name:doc.name};
       return files.write(vfs,path(doc.id),doc,file,next=>check(next,doc.id));
     }
@@ -100,7 +110,7 @@ const DeckDesignStore = (() => {
           try {
             while (saved!==revision) {
               const next=revision;
-              entry=await write(latest,entry.file);
+              entry=await write(latest,entry.file,entry.data.updated);
               saved=next;
             }
           } catch (error) {
@@ -161,6 +171,9 @@ const DeckDesignStore = (() => {
       async function saveCopy(name) {
         const before=revision;
         const result=await create(name,latest);
+        // The caller can navigate to the new copy immediately. Let any
+        // outstanding write to the original finish before releasing it.
+        await flush();
         if (revision!==before)
           throw Error('Copy saved as “'+result.data.name+'”. Newer edits are still open here.');
         recovered=before;
@@ -168,6 +181,7 @@ const DeckDesignStore = (() => {
       }
       return {
         get data(){return latest;},
+        get revision(){return modelRevision(entry);},
         get dirty(){return saved!==revision;},
         get guarded(){return saved!==revision && recovered!==revision;},
         get state(){return state;},
@@ -187,6 +201,6 @@ const DeckDesignStore = (() => {
       remove:entry=>vfs.fileSystem.rm(path(entry.data.id),{expectedFile:entry.file,fileOnly:true})};
   }
 
-  return {open,copy};
+  return {open,copy,modelRevision};
 })();
 if (typeof module!=='undefined') module.exports = DeckDesignStore;

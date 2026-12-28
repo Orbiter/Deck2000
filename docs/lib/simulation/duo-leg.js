@@ -2457,3 +2457,10 @@ const DeckTorso = {
     "insert_m3_5p7 · 0.3 g measured · uniform bounding box"
   ]
 };
+const DeckDuoCell = {
+  "helper": "electronics_18650_cell",
+  "mass": {
+    "grams": 44.7,
+    "status": "measured"
+  }
+};

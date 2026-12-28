@@ -2,12 +2,23 @@
 
 // The inspector owns presentation only. All execution and breakpoint
 // decisions belong to the same worker as the board, instruments and clock.
-function DeckDebugPanel(el,add,programs,begin,send) {
+function DeckDebugPanel(el,add,programs,begin,send,paired=false) {
   const part=id=>el('debug-'+id),panel=el('debug'),code=part('code');
   const watch=part('watch'),stack=part('frame'),line=part('line');
-  let state,source=[],first=0,last=0,available=new Set(),rows=new Map(),paused=false;
+  let state,source=[],first=0,last=0,available=new Set(),rows=new Map(),paused=false,attached;
+  function lineActions() {
+    const n=Number(line.value),button=part('toggle');
+    part('go').disabled=!Number.isInteger(n) || n<1 || n>source.length;
+    button.disabled=!paused || !available.has(n);
+    button.textContent=state?.breakpoints?.includes(n)?'Remove breakpoint':'Add breakpoint';
+    button.title=available.has(n)?'Toggle the breakpoint on line '+n:'Choose a line with an executable statement.';
+  }
   function show(n,follow=false) {
     if (!Number.isInteger(n) || n<1 || n>source.length) return;
+    line.value=n;
+    lineActions();
+    if (follow && (paused || state?.fault)) programs.locate(n,n===state.point?.line?state.point.col:1);
+    if (code.hidden) return;
     if (n<first || n>last) {
       // Keep the DOM bounded even for a long sketch. Go and Current line
       // center a fresh window without recompiling or moving the VM.
@@ -35,8 +46,6 @@ function DeckDebugPanel(el,add,programs,begin,send) {
     }
     const current=rows.get(n).node;
     code.scrollTop=Math.max(0,current.offsetTop-code.clientHeight/2);
-    line.value=n;
-    if (follow && (paused || state?.fault)) programs.locate(n,n===state.point?.line?state.point.col:1);
   }
   function toggle(n) {
     if (!paused || !available.has(n)) return;
@@ -74,6 +83,7 @@ function DeckDebugPanel(el,add,programs,begin,send) {
     panel.hidden=!plan.controller || !profile || !!plan.routing.leg?.playback;
     if (panel.hidden) return;
     const running=active && !!d;
+    const wasPaused=paused;
     paused=running && frame.paused && !review;
     const canRun=profile.python || profile.component || plan.program || programs.draft;
     const floating=plan.mode==='motion' && plan.routing.inputNet!==plan.routing.outputNet;
@@ -87,12 +97,17 @@ function DeckDebugPanel(el,add,programs,begin,send) {
     }
     part('resume').textContent=paused?'Continue':'Pause';
     part('into').textContent=profile.python?'Next sleep':'Step into';
+    code.hidden=paired && !!programs.draft;
     part('help').textContent=profile.python?
       'MicroPython pauses at virtual sleep requests. Inspect the board and serial output between wake-ups. Python locals and source breakpoints are unavailable.':
-      'While paused, click an executable line number here or in the editor to toggle a breakpoint. Select a caller to inspect its variables. Watch accepts names separated by commas.';
+      'While paused, click an executable line number or enter it in Line and choose Add breakpoint. Select a caller to inspect its variables. Separate watch names with commas.';
     part('inspector').hidden=!d?.point || !d.calls;
     if (!d) {
-      if (state) programs.draft?.breakpoints?.();
+      if (state) {
+        programs.draft?.breakpoints?.();
+        programs.draft?.execution?.();
+      }
+      attached=null;
       state=null;
       first=last=0;
       available.clear();
@@ -107,8 +122,14 @@ function DeckDebugPanel(el,add,programs,begin,send) {
       (d.kind==='sleep'?' sleep requests':' statements')+(d.wake && !frame.done?
         ' · Last sleep '+time(d.wake.duration)+' · Wake at '+time(d.wake.us+d.wake.duration):'')+
       (d.fault?' · '+d.fault:'');
-    if (d===state) return;
+    if (d===state && wasPaused===paused && attached===programs.draft) return;
+    // An acknowledgement changes the gutter, not the program counter.
+    // Keep the selected line and stack frame when toggling a breakpoint.
+    const samePoint=paused && wasPaused && state?.count===d.count && state.point?.line===d.point?.line &&
+      attached===programs.draft && !d.lines;
+    attached=programs.draft;
     programs.draft?.breakpoints?.(running?d.breakpoints:null,paused?toggle:null);
+    programs.draft?.execution?.(paused || review || d.fault?d.point?.line:undefined);
     if (d.lines) {
       available=new Set(d.lines);
       source=(plan.program?.source??plan.routing.source??'').split('\n');
@@ -120,6 +141,10 @@ function DeckDebugPanel(el,add,programs,begin,send) {
     part('location').textContent=(d.calls[0]?.name||'Sketch')+' · Line '+d.point.line+', column '+d.point.col;
     part('breaks').textContent=d.breakpoints.length?'Breakpoints · '+d.breakpoints.join(', '):'No breakpoints';
     part('clear').disabled=!paused || !d.breakpoints.length;
+    if (samePoint) {
+      show(Number(line.value));
+      return;
+    }
     stack.replaceChildren();
     for (const [i,c] of d.calls.entries())
       add(stack,'option','',c.name+'()'+(c.line?' · '+c.line:'')).value=i;
@@ -132,6 +157,8 @@ function DeckDebugPanel(el,add,programs,begin,send) {
   part('stop').onclick=()=>el('stop').click();
   for (const id of ['into','over','out']) part(id).onclick=()=>send('debugStep',id);
   part('current').onclick=()=>show(state.point.line,true);
+  line.oninput=lineActions;
+  part('toggle').onclick=()=>toggle(Number(line.value));
   part('go').onclick=()=>show(Number(line.value),true);
   part('clear').onclick=()=>send('breakpoints',[]);
   watch.oninput=values;

@@ -56,6 +56,13 @@ const DeckDesignRecovery=(()=>{
         location.reload();
       }
     });
+    // Internal view changes don't fire beforeunload. Keep the candidate
+    // guarded until either the write or an explicit recovery succeeds.
+    async function leave() {
+      if (running || disposed) return false;
+      if (!session.dirty || await session.flush()) return !disposed;
+      return !disposed && confirmDiscard();
+    }
     function confirmDiscard() {
       return !guarded() || window.confirm('Discard the unsaved changes to “'+session.data.name+'”?');
     }
@@ -93,7 +100,7 @@ const DeckDesignRecovery=(()=>{
     window.addEventListener('focus',check);
     window.addEventListener('pageshow',check);
     return {
-      confirmDiscard,
+      confirmDiscard,leave,
       dispose() {
         if (disposed) return;
         disposed=true;

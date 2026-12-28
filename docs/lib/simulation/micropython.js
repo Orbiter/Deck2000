@@ -7,7 +7,7 @@ const DeckMicroPython=(()=>{
   // module initialization synchronous. The simulator calls run() itself.
   function checkDuo(source,pico=false) {
     const allowed={math:'acos atan2 cos degrees pi radians sin sqrt tan floor ceil',struct:'unpack',
-      machine:'Pin PWM I2C',time:'ticks_ms ticks_diff sleep_ms'};
+      machine:pico?'Pin PWM I2C':'Pin PWM I2C duo_trim',time:'ticks_ms ticks_diff sleep_ms'};
     if (pico) {
       allowed.machine+=' time_pulse_us UART SPI';
       allowed.time+=' sleep_us';

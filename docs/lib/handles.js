@@ -117,12 +117,13 @@ function moveHandles(panel) {
       }
       if (target) mark(target,'target',10);
       if (source) mark(source,'origin',6);
-      overlay.style.visibility = 'visible';
     },
-    render(position,offset,projection) {
-      svg.style.visibility = position ? 'visible' : 'hidden';
-      rotations.style.visibility = position ? 'visible' : 'hidden';
-      if (!position) return;
+    render(position,offset,projection,moving) {
+      svg.style.visibility = position && moving ? 'visible' : 'hidden';
+      rotations.style.visibility = position && moving ? 'visible' : 'hidden';
+      overlay.style.visibility = position ? 'visible' : 'hidden';
+      tip.hidden = !position || !tip.textContent;
+      if (!position || (!moving && !markers.length)) return;
       const w = panel.clientWidth, h = panel.clientHeight;
       const center = position.clone().add(offset);
       const axes = DeckNavigation.basis(projection,w,h,center);

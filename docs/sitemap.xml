@@ -725,10 +725,6 @@
     <image:image><image:loc>https://deck2000.org/previews/ws2812b-16x16-matrix-carrier-190x200x13-mm.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x32-matrix-carrier-175x120x13-mm.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x8-matrix-carrier-110x120x13-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-20x80x1-6-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-30x70x1-6-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-40x60x1-6-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-50x70x1-6-mm.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/enclosure-panel-105x85x3-mm.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/display-blanking-plate-36-mm-centers-44x34x8-mm.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/captive-m3-latch-end-plate-50x80x8-mm.webp</image:loc></image:image>
@@ -891,6 +887,11 @@
     <image:image><image:loc>https://deck2000.org/previews/rds3218-pwm-robot-servo-motor.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/sg90-micro-servo-motor.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/tt-dual-shaft-dc-gear-motor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-20x80x1-6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-30x70x1-6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-40x60x1-6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-50x70x1-6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/axial-resistor.webp</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/120x120x15-mm-axial-cooling-fan-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/120x120x15-mm-axial-cooling-fan.webp</image:loc></image:image>
@@ -1581,6 +1582,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mb-102-fefabeaf28b7b4b7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-usb-a-power-socket-a9ecf7ca499feb64.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-axial-fan-7614b134debecacc.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-resistor-divider-dac99f11cc056634.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/as5600-12-bit-i2c-magnetic-angle-sensor-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/as5600-12-bit-i2c-magnetic-angle-sensor.webp</image:loc></image:image>
@@ -1602,6 +1604,26 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-as5600-66d8c4e4d4e47377.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-as5600-d3aa33fa41fbc403.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-as5600-065b7ce65cdc2fea.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/axial-resistor-3d.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/axial-resistor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-resistor-divider-dac99f11cc056634.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/axial-resistor.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/axial-resistor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-2ad31d4b7bef5eab.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-235e775d6caef386.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-e50eb3403061a551.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-2a9120cb319453d4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-1ad33aca42800df7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-80b89186fc9a85d4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-resistor-divider-dac99f11cc056634.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-1e51e46ae72e80a8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-461c89d4edfb01f8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-cd6023feaddfd8f5.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-29207ab7c694b56a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-82c57768516c9592.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-db2c6c69f56c44ab.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/d1-mini-c-esp8266-usb-c-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/d1-mini-c-esp8266-usb-c.webp</image:loc></image:image>
@@ -2638,6 +2660,36 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-tb6612fng-94c8d1e19ba5420e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-drv8833-f9527eb1932a04d5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-tb6612fng-a73f4feb72e80221.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/prototyping-pcb-20x80x1-6-mm-3d.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-20x80x1-6-mm.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/prototyping-pcb-20x80x1-6-mm.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-20x80x1-6-mm.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/prototyping-pcb-30x70x1-6-mm-3d.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-30x70x1-6-mm.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/prototyping-pcb-30x70x1-6-mm.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-30x70x1-6-mm.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/prototyping-pcb-40x60x1-6-mm-3d.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-40x60x1-6-mm.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/prototyping-pcb-40x60x1-6-mm.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-40x60x1-6-mm.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/prototyping-pcb-50x70x1-6-mm-3d.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-50x70x1-6-mm.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/prototyping-pcb-50x70x1-6-mm.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-50x70x1-6-mm.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/prototyping-pcbs.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-20x80x1-6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-30x70x1-6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-40x60x1-6-mm.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-50x70x1-6-mm.webp</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-2-model-b-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-2-model-b.webp</image:loc></image:image>
@@ -4159,36 +4211,6 @@
   <url><loc>https://deck2000.org/parts/plain-type-b-faceplate-80x20x2-mm.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/plain-type-b-faceplate-80x20x2-mm.webp</image:loc></image:image>
   </url>
-  <url><loc>https://deck2000.org/parts/prototyping-pcb-20x80x1-6-mm-3d.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-20x80x1-6-mm.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://deck2000.org/parts/prototyping-pcb-20x80x1-6-mm.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-20x80x1-6-mm.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://deck2000.org/parts/prototyping-pcb-30x70x1-6-mm-3d.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-30x70x1-6-mm.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://deck2000.org/parts/prototyping-pcb-30x70x1-6-mm.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-30x70x1-6-mm.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://deck2000.org/parts/prototyping-pcb-40x60x1-6-mm-3d.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-40x60x1-6-mm.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://deck2000.org/parts/prototyping-pcb-40x60x1-6-mm.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-40x60x1-6-mm.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://deck2000.org/parts/prototyping-pcb-50x70x1-6-mm-3d.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-50x70x1-6-mm.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://deck2000.org/parts/prototyping-pcb-50x70x1-6-mm.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-50x70x1-6-mm.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://deck2000.org/parts/prototyping-pcbs.html</loc>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-20x80x1-6-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-30x70x1-6-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-40x60x1-6-mm.webp</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/previews/prototyping-pcb-50x70x1-6-mm.webp</image:loc></image:image>
-  </url>
   <url><loc>https://deck2000.org/parts/rack-bottom-frame-a-120x150x10-mm-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/rack-bottom-frame-a-120x150x10-mm.webp</image:loc></image:image>
   </url>
@@ -5021,6 +5043,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-pca9685-197998e7eb44d652.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-pca9685-714166a846bdd265.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-drv8833-b630afb0541dac11.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-resistor-divider-dac99f11cc056634.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-grove-16x2-lcd-97875eef791788dc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-max7219-8x8-956986f2ff9b8467.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-max7219-1-f3aa32fc35c93bf1.svg</image:loc></image:image>
@@ -5941,6 +5964,9 @@
   <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-rds3218-0dc86ab27122a2bb.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-resistor-divider.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-resistor-divider-dac99f11cc056634.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-rotary-potentiometer.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-rotary-potentiometer-c2c564d363b1e51a.svg</image:loc></image:image>
   </url>
@@ -6071,6 +6097,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mb-102-fefabeaf28b7b4b7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-usb-a-power-socket-a9ecf7ca499feb64.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-axial-fan-7614b134debecacc.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-resistor-divider-dac99f11cc056634.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-18650-battery-shield-v3.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-18650-v3-4ef69489747112a4.svg</image:loc></image:image>
@@ -6254,6 +6281,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-rds3218-53cbe31d1f182a4c.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-cd6023feaddfd8f5.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-cd6023feaddfd8f5.svg</image:loc></image:image>
@@ -6499,6 +6530,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-rds3218-7f7b097fc9f0ca4f.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-29207ab7c694b56a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-29207ab7c694b56a.svg</image:loc></image:image>
@@ -6761,6 +6796,11 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-rds3218-db040c25f5e9e788.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-serial-adapter-8c0f9c54a263d68e.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/esp-12e-esp8266-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-82c57768516c9592.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-29949be10d69664c.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-serial-adapter-ed2eddca9ea26635.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/esp-12e-esp8266-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-82c57768516c9592.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-205ae1844fbd2fe8.svg</image:loc></image:image>
@@ -7009,6 +7049,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-rds3218-b4e39c5983d08d7c.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-1e51e46ae72e80a8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-1e51e46ae72e80a8.svg</image:loc></image:image>
@@ -7558,6 +7602,10 @@
   <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-rds3218-c8df7a225cbdf5bc.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-461c89d4edfb01f8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-461c89d4edfb01f8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
@@ -7802,6 +7850,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-rds3218-49e8ee5c8101c27d.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-db2c6c69f56c44ab.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-db2c6c69f56c44ab.svg</image:loc></image:image>
@@ -8055,6 +8107,10 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-rds3218-1be78b4231444219.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-2ad31d4b7bef5eab.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-ads1115-2ad31d4b7bef5eab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
@@ -8301,6 +8357,10 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-rds3218-fc7d5f22317e44b5.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-235e775d6caef386.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-ads1115-235e775d6caef386.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
@@ -8540,6 +8600,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-rds3218-ce5ec60777af50bc.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-e50eb3403061a551.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-ads1115-e50eb3403061a551.svg</image:loc></image:image>
@@ -8836,6 +8900,10 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-rds3218-f850341ea92c64c5.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-2a9120cb319453d4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ads1115-2a9120cb319453d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-rotary-potentiometer-7d122177540a7a1a.svg</image:loc></image:image>
@@ -9129,6 +9197,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-rds3218-89519132d8a2493b.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-1ad33aca42800df7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-1ad33aca42800df7.svg</image:loc></image:image>
@@ -9439,6 +9511,10 @@
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-rds3218-robot-servo.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-rds3218-a635332d04a7fc00.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-resistor-divider-i2c.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-80b89186fc9a85d4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/ads1115-resistor-divider-24e6a33f0e07f648.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-rotary-potentiometer-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-ads1115-80b89186fc9a85d4.svg</image:loc></image:image>

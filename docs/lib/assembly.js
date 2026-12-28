@@ -123,19 +123,25 @@ function explodedOffsets(model,file) {
   return parts.map(p=>p.offset);
 }
 
+// All renderers, pickers and framing tools must skip hidden subassemblies.
+function assemblyVisible(node) {
+  for (; node; node=node.parent) if (!node.visible) return false;
+  return true;
+}
+
 // Testing the triangle depth works in both renderers
 // and lets the user reach parts through holes in the front mesh.
 function pickAssembly(view,x,y) {
   const T=THREE;
-  let hit, depth = Infinity, through = false;
+  let hit, componentId, depth = Infinity, through = false;
   const bounds = new T.Box3();
   const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
   view.model.group.updateMatrixWorld();
   for (const mesh of view.model.meshes) {
-    if (!mesh.visible || !mesh.parent.visible || mesh.parent.parent?.visible === false) continue;
+    if (!assemblyVisible(mesh)) continue;
     // Prefer a solid part behind a faded cover. If every hit is faded,
     // keep the nearest one selectable, including in the all-parts view.
-    const faded = view.session.transparent?.has(mesh.userData.instanceId);
+    const faded = !!mesh.userData.faded;
     if (hit && !through && faded) continue;
     const matrix = view.projection.clone().multiply(mesh.matrixWorld);
     // Zoom at the pointer also picks on every wheel event. Skip whole
@@ -154,12 +160,14 @@ function pickAssembly(view,x,y) {
       const v = ((y-a.y)*b.x - (x-a.x)*b.y)/det;
       if (u<0 || v<0 || u+v>1) continue;
       const z = a.z + u*b.z + v*c.z;
-      if ((through && !faded) || z < depth || (z === depth && mesh.userData.instanceId === view.session.selected?.name)) {
+      if (z < -1 || z > 1) continue;
+      if ((through && !faded) || z < depth || (z === depth && mesh.userData.instanceId === view.session?.selected?.name)) {
         through = faded;
         depth = z;
         hit = mesh.userData.instanceId;
+        componentId = mesh.userData.componentId;
       }
     }
   }
-  return hit && {id:hit,depth};
+  return hit && {id:hit,depth,componentId};
 }

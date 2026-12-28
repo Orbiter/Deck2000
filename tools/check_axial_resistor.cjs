@@ -2,7 +2,7 @@
 
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
-const {context,load,D,T,templates,B}=require('./check_components.cjs');
+const {context,load,D,T,templates,B,template,plan,worker,nano,src}=require('./check_components.cjs');
 const {page}=require('./simulation/editor_page.cjs');
 const {document,Option,Element}=page('user_circuits.html');
 Object.assign(context,{document,Option});
@@ -114,3 +114,43 @@ assert.deepEqual(stripes(art(unmarked)),[]);
 assert.match(unmarked['aria-label'],/Invalid value for Tolerance/);
 assert.ok(invalid.updateComponent(first.id,{parameters:{tolerancePercent:1}}));
 console.log(checked+' exact axial resistor codes · '+instances.length+' catalog resistors · inline and thumbnail drawings, rotation, independent variants and history.');
+
+// Run the actual programs on the breadboard nets. On the bare ESP-12E
+// the additional strap resistors must stay separate from R1 and R2.
+async function dividers() {
+  load('lib/wiring');
+  vm.runInContext('var document={createElement(){return {}},head:{append(s){s.onload()}}}',context);
+  const examples=[...T.values()].filter(c=>c.pairing?.device==='resistor');
+  assert.equal(new Set(examples.map(c=>c.pairing.controller)).size,13);
+  for(const {pairing:{controller}} of examples) {
+    const doc=template(controller,'resistor');
+    const sketch=await templates.guideSketch(controller+'--resistor');
+    const [upper,lower]=doc.instances.filter(p=>p.definition==='resistor');
+    for(const part of [upper,lower])
+      assert.deepEqual({...part.parameters},{resistanceOhm:10000,tolerancePercent:5,powerW:.25});
+    for(const [a,b] of [[10000,10000],[4700,10000],[10000,4700]]){
+      upper.parameters.resistanceOhm=a;
+      lower.parameters.resistanceOhm=b;
+      const p=plan(doc);
+      assert.ok(!p.problem,controller+' · '+p.problem);
+      const mid=p.resolved.net(upper,'2');
+      assert.equal(mid,p.resolved.net(lower,'1'));
+      const direct=controller===nano;
+      const volts=(direct?5:3.3)*b/(a+b);
+      assert.equal(!!sketch,!p.routing.python,controller);
+      const program=sketch?await src.build(p.mode,'/divider.ino',sketch):undefined;
+      const w=await worker(p,program);
+      while(w.frame.now<115 && !w.frame.done) await w.send('step');
+      assert.ok(Math.abs(w.frame.voltage[mid]-volts)<1e-6,controller);
+      if(direct){
+        assert.ok(!p.routing.outputs.includes(14));
+        assert.match(p.routing.source,/analogRead\(A0\)/);
+        assert.equal(w.frame.serial[0].text,String(Math.round(1023*b/(a+b))));
+      }else{
+        assert.equal(w.frame.instrumentData.ads1115.counts,Math.round(volts/.000125),controller);
+      }
+    }
+  }
+  console.log('Verified '+examples.length+' controller dividers at three ratios each.');
+}
+dividers().catch(error=>{console.error(error);process.exitCode=1;});

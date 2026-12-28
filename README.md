@@ -35,19 +35,332 @@ Click the title to read the overview. Each destination has a separate file.
 | Wiring guide | `wiring/arduino-nano-v3-to-hc-sr04-ultrasonic-sensor.html` |
 | Assembly editor | `models/cyberpi-editor.html` |
 
-### Navigation in the viewer and editor
+### Navigation in the model workspace
 
 The main menu stays above the model, including while editing. On a
 narrow screen, open **Menu** to change sections. The next row shows the
-object name and available views. For example, switch between **Overview**,
-**3D Model** and **Edit Model**. Use **← Models** or **← My Models** to
+object name and available views. **3D Model** and **Edit Model** open the
+same workspace with **Select** or **Move** active. Switch tools in the
+toolbar without leaving the model. Press **?** with the canvas focused
+for help with the current tool. Use **← Models** or **← My Models** to
 return to the gallery. Within a tab the site can restore the filters and
 the position of the selected card. Direct links work without a prior visit.
+
+The row below the model name stays in place while you work. **Model**
+is for construction and inspection. **Simulate** opens the default test
+for this build. **Wiring** opens the breadboard for any model. With a
+matching controller you can also go straight to **Program** to edit the code, **Lab**
+to attach instruments or **Analysis** to compare signals. Use the arrow
+keys to focus a neighboring view and **Enter** to open it.
+
+With **Select** active, drag to orbit and click a component to see its
+properties. Open **Assembly** to find a component by name or instance ID.
+Shift-click to extend the selection. **Move** enables dragging and rotation
+handles. You can also type coordinates in **Properties**. **Parts list**
+shows the current quantities and STL downloads. **Details** contains model
+information and reference links. RAT builds have **Build** and PIP has
+**Motion** in that same position.
+
+Try the [Twin Gripper](docs/models/twin-sg90-servo-robot-gripper-3d.html).
+Select `claw-a`, choose **Grip** in the playback bar, then **Play** and
+**Reset**. Change its Y position by 1 mm, play again and undo the change.
+The fields and JSON export always use the assembled positions.
+A construction change stops playback.
+
+Opening a published 3D link leaves local drafts untouched. Choose **Move**
+to resume a draft for that build. If the first change from **Select**
+discovers a different saved draft, the workspace restores it and asks you
+to review the positions before repeating the change.
 
 **Fullscreen** gives the model more space. **Exit fullscreen** or **Esc**
 restores both rows without reopening the model. If the component picker or
 help is open, close it first. Personal designs finish saving before leaving
 through the menu. If saving fails, stay in the editor and use **Save a copy**.
+
+If another tab changes a catalog draft, choose **Save to My Designs** or
+**Download model.json** to keep your version. **Reload draft** takes the
+stored version and starts a fresh undo history. Use **Retry storage** after
+freeing space. An unreadable draft is left in place.
+
+### Drive a model with a controller
+
+Choose **Simulate** on a model card, an overview or in the model workspace.
+The **Setup** selector beside the perspectives shows which circuit or
+experiment will open. **Simulate**, **Wiring**, **Program**, **Lab** and
+**Analysis** use the same choice. The simulation waits for **Run** or **Step**.
+
+- **Automatic** looks for a single compatible saved circuit for the exact
+  model and build. If several match, choose one in **Setup**. The temporary
+  example stays separate from your saved work.
+- In **My Designs → Models**, first use of Automatic on a supported controller
+  model creates a personal circuit and its own editable program when there
+  is no linked circuit. Reopening the model reuses that project.
+- For a catalog model, a new example stays temporary until you enter a
+  **Circuit name** and choose **Save to My Circuits**. Your saved project
+  opens in the same perspective with execution stopped. To try your local
+  assembly edits, open **Edit model** first and choose a named example in
+  **Setup**.
+- Choose a named experiment such as DUO's **Free-standing walking** to
+  try it independently. **Mechanical tests** opens Dynamics.
+- Choose **Setup → Open or create circuit…** to search saved circuits
+  and templates. **Open** entries belong to this model and build. Choose
+  **Copy** to work on independent wiring and a compatible assigned program,
+  or start with a template or **Blank breadboard**. Name the new project
+  and select **Create and open** to edit it in **Wiring**. **Cancel** or
+  Escape closes the list and keeps your current session.
+
+The browser remembers your choice separately for each model and build.
+A saved circuit keeps its own assembly snapshot, wiring and simulation
+settings. Save program edits in **Program**. Reopening starts idle. It
+doesn't resume movement or restore an unsaved program draft.
+
+The playback bar below the model stays in place across **Simulate**,
+**Wiring**, **Program**, **Lab** and **Analysis**. With a controller,
+**Run** starts the program and becomes **Pause**. **Space** does the same
+with the 3D canvas or breadboard focused. **Wiring** opens the breadboard.
+Choose **Split** there to see the wiring and the robot together.
+
+- **Step** advances the simulation once. Use the debugger in **Program**
+  to step through individual statements or MicroPython sleeps.
+- Pause and use the arrows or slider to review up to 200 captured frames.
+  **Latest** returns to the current frame so you can **Resume** or **Step**.
+- **Stop** ends execution. **Replay** repeats the recorded controller inputs
+  when the run has a complete recording. **Reset** clears the run and its
+  frames while keeping the wiring and program.
+
+If the build has no matching
+controller example, **Simulate** opens **Dynamics**. Set the support, gravity
+and load, then choose **Run test**. **Wiring** and **Setup** are available
+on these models too.
+
+1. Open [Pan and Tilt](docs/models/sg90-pan-and-tilt-ov5647-camera-mount-3d.html).
+   Select `pan` in **Assembly** and choose **Pan and tilt** in **Setup**.
+   The Nano V3 controls the displayed build. This trial stays in memory
+   until you choose **Save to My Circuits**.
+2. Select `tilt` in the tree, the model or the part selector above it.
+   The inspector selects `tilt/PWM` and shows the servo readings. Choose
+   **Measure on probe A** to open **Lab**, then choose **Oscilloscope**.
+3. Use **Program** to edit the sketch, then **Run** and **Pause**.
+   Return to **Lab** and move the timeline to compare the servo angle,
+   waveform and assembly at the same instant. **Latest** returns to the
+   paused frame. The board, program and instruments use one simulation.
+4. **Model** stops the controller and restores the assembly, camera and
+   construction history. Save the trial first to keep its wiring and program.
+   Choose **Wiring** to edit the saved project's board or **Simulate** to
+   reopen the simulation. From My Circuits, **Edit model** opens the
+   source build with that circuit selected in **Setup**.
+5. The revision above the model identifies the snapshot in use. For a
+   personal model, use **Settings** to follow saved edits or pin a revision.
+   A deleted source leaves the snapshot usable. A replaced source requires
+   confirmation before updating. For a catalog build, open its workspace
+   and use **Use current model** to apply draft changes to the circuit.
+
+Pan and Tilt, Twin Gripper, PIP, STRIDE, DUO, RAT-01, Mini and Sprint have
+suggested circuits. Other models can start with a blank breadboard, a wiring
+template or a copy of a saved circuit. Choose **Create and open** to save
+that new circuit. Check **Device assignments** before running a custom build.
+Changing a motor driver requires matching wiring. The
+[model simulation registry](MODEL_WORKSPACE.md#step-73-model-simulation-configurations)
+defines which trial each build suggests and which alternatives are compatible.
+
+### Set up and measure a model simulation
+
+Open **Simulate** and use the tabs beside the model. The tabs depend on
+the connected circuit and the physical model it supports.
+
+- **Settings** contains the controller and test inputs. On DUO, choose the
+  gait and drive source here. **Power** and **Electrical** open the
+  corresponding analysis panels when available.
+- **Environment** shows the scene and sensor inputs. With the complete DUO
+  robot stopped, switch **Walking surface** from **Low ridges** to **Flat
+  floor** and run the same program again. Use **Undo** to restore the ridges.
+- **Mechanics** lets you change the support, gravity and load on models
+  such as Pan and Tilt. These settings belong to the circuit. They leave
+  the model geometry unchanged.
+
+Stop before changing the starting setup. Applying a change clears the run.
+**Undo** and **Redo** restore settings. Live inputs affect the current run.
+When reviewing a recorded frame, choose **Latest** to return to live inputs.
+Use **Save to My Circuits** to keep a trial's setup, wiring and program.
+
+**Lab** keeps the probes and instrument selection as you switch perspectives.
+Choose a probe to reveal the board and pick another contact. **Analysis**
+opens plots, power estimates and other supported tools. Click a numerical
+reading in **Inspect** to plot that signal. Both views follow the playback
+bar. If the model has a linked circuit, opening **Lab** or **Analysis** from
+**Model** returns to that project. Saved circuits can also offer
+**Measurements** in **Lab** and **Runs** in **Analysis**.
+
+### Edit a model's breadboard
+
+Open **Wiring** in the model workspace. With a simulation open, you are
+editing its circuit. If you came from a saved circuit or just saved one,
+**Wiring** reopens that project and autosaves circuit edits. Otherwise it
+uses the same setup rules as **Simulate**. If no wiring matches your build,
+the empty board stays in memory until you choose **Save to My Circuits**.
+
+Use **+ Add electronics** to place parts. Choose **Wire** and pick two
+contacts, or use **Wires** to choose named pins. With **Select** active,
+drag a wire end to a different hole. **Inspect** shows connection problems.
+Changing an electrical connection clears the current run. Check the wiring
+and press **Run** again. Once a supported controller is connected,
+**Program** lets you edit its code.
+
+Switch between **Wiring**, **Simulate** and **Program** to keep the same
+board, undo history and program draft. **Model** ends the circuit session.
+Use **Setup** to choose a different saved circuit or a template.
+
+### Edit and debug a model's program
+
+Choose **Program** in [Pan and Tilt](docs/models/sg90-pan-and-tilt-ov5647-camera-mount-3d.html).
+The editor shares the live model and clock with **Simulate**. Use **Serial**
+and **Debug** beside the code. On small screens the output and model follow
+the editor.
+
+1. Change a servo command. **Verify** checks the source and **Compile**
+   builds it for simulation. **Run** uses the current draft. To start
+   debugging after a normal run, stop the run first.
+2. Select **Debug** beside **Compile**. Arduino execution pauses at the first
+   statement. The highlighted line shows where execution paused. Click an
+   executable line number in the editor or enter its number in **Line** and
+   choose **Add breakpoint**.
+3. Use **Continue**, **Step into**, **Step over** or **Step out**.
+   Select a caller in **Call stack** and enter variable names in **Watch names**.
+   Use **Current line** to return to the paused statement.
+4. Switch to **Serial**, **Wiring** or **Simulate** and back to **Program**.
+   The same debug session keeps the breakpoints. Changing the code stops the
+   worker and clears its breakpoints. **Debug** starts a fresh session.
+
+For MicroPython, including DUO's Pico 2, **Next sleep** advances to the
+next virtual sleep request. Source breakpoints and Python locals are
+unavailable. Use **Serial** to inspect the program's output.
+
+With an active circuit, **Program** uses its current source. From construction
+it uses the same **Setup** selection as **Simulate**. Choose **Save to My
+Circuits** to keep an example and its wiring. In a saved project use **Verify and save** for
+an assigned file or **Save and assign** for a generated draft. **Close**
+reveals the file selector. See [controller program editing](#edit-and-run-a-controller-program)
+for file handling and recovery.
+
+### Preview motion without a circuit
+
+Open [Pan and tilt](docs/models/sg90-pan-and-tilt-ov5647-camera-mount-3d.html)
+and select `camera` in **Assembly**. The camera rides on the cradle, so
+the motion bar below the model selects **Sweep · cradle**. Try these controls
+on a published model or your own design.
+
+1. Press **Play**, choose a speed and **Pause** halfway through the sweep.
+   Drag the time slider in either direction. **Step** advances 1/60 second
+   and ◀ goes back one frame. **Replay** restarts the motion. **Space**
+   toggles playback when the model canvas has focus.
+2. Move the displacement slider or drag the yellow ↔ handle horizontally.
+   With the handle focused, use the arrows for 1° or 1 mm, Shift and an
+   arrow for tenths, or Home and End for the two extremes.
+3. Use **Explode** to inspect the horn. **Assemble** returns to the same
+   frame. Select a different sweep to try another joint. **Reset** returns
+   the model to its assembled position.
+4. Choose **Move** to edit the assembly. Return to **Select** without a
+   change to resume the previous frame. Committing a change clears playback.
+   Preview positions never enter undo history, saved designs or downloads.
+
+The same controls run **Walk**, **Swing**, **Grip** and PIP's **Hop ×3**
+and **Chirp**. Gallery cards retain their quick demonstration buttons. If a copy
+loses a required link, the bar explains the problem and offers any remaining
+sweeps. On a static assembly, open **Dynamics** to bring up **Run test**.
+
+### Define joints and mass without a circuit
+
+1. Open [Pan and tilt](docs/models/sg90-pan-and-tilt-ov5647-camera-mount-3d.html).
+   Select `deck` in **Assembly** and expand **Properties → Joints and mass**.
+   The deck rotates around the `pan` servo. Try lower and upper stops of
+   −8° and 9°. Select **Apply joint and mass**, then **Save to My Designs**.
+2. In your copy, select `camera`. Its fixed parent is `cradle`, so both
+   move together. Enter a component mass in grams and choose **Measured**
+   or **Estimated**. The preview updates the group mass, known assembly
+   mass, neutral center of mass and inertia. Unknown masses are omitted.
+   **Use default mass** restores the catalog value or available estimate
+   when you apply. **Reset draft** discards the fields you just changed.
+3. For a new mechanism, add a motor or servo and the components it moves.
+   Select the moving component. Choose **Rotational** or **Linear**, a
+   parent, actuator, assembly axis and signed travel per 90° of shaft rotation.
+   Enter a hinge pivot in assembled millimeters. The saved pivot follows
+   the actuator if it moves or turns. Check the assembly axis after a turn.
+   Use **Fixed** to group a component with its parent or **World** for the base.
+4. Apply each change before selecting another component. **Undo**, **Redo**,
+   **Save a copy** and the model JSON download include these definitions.
+   A linked circuit takes its own snapshot. To use an older circuit's joints
+   in this model, select **Find linked circuits**, choose the saved circuit
+   and press **Adopt joints**. This replaces the model's joints in one undoable
+   change and keeps its masses. The circuit stays unchanged.
+
+Applying a rotational or linear joint makes a sweep available immediately.
+Joints on one shaft move together and respect their combined stops. With no
+stops, the preview uses the demonstration range where available or the
+travel for ±90° of shaft rotation. These illustrative ranges do not establish
+safe travel, clearance or available torque. Mass properties refer to the
+assembled pose. Use a [linked circuit](#simulate-a-personal-robot) to drive
+the model from a program.
+
+### Run mechanical tests without a circuit
+
+Open [Pan and tilt](docs/models/sg90-pan-and-tilt-ov5647-camera-mount-3d.html).
+In **Assembly**, select `camera`, then open **Mechanical tests**. The tree
+and 3D view share the same selection throughout the test.
+
+- **Lift** follows installed fasteners. Try `base` and drag upward. The two
+  struts follow. Try `camera` and it lifts alone.
+- **Load & twist** compares fastener loads between two parts. Pick A on
+  `base` and B on `left`. Select a surface for an exact point or use the
+  tree for the part origin. A missing path, such as `camera` to `left`,
+  prevents the calculation. Without stiffness data, results are relative.
+  The drawing exaggerates small movements.
+- **Dynamics** uses the rigid links under **Joints and mass**. Select
+  `camera` before opening Dynamics. The camera is a fixed payload on the
+  cradle. A joint definition tells the solver what moves together. It
+  cannot verify that the physical fasteners will support the load.
+
+Try **Fixed → Drive · cradle** with **30°** peak travel, **500 ms** run
+time and zero gravity. Review **Missing masses**. Add any known masses in
+Properties or choose **Run with missing masses omitted** for a partial
+result. Press **Run test**. Pause at **0.250 s** to see the peak angle.
+Compare the pose with a 30° sweep. The report includes the ideal torque
+needed at the shaft. Try a short torque about X, then **Run test** again.
+
+**Release · cradle** lets the load determine tilt while the other shafts
+stay locked. **Release all shafts** lets all joints respond. A **Drive**
+test prescribes one out-and-back motion and leaves the other shafts passive.
+Declared stops apply across each shared shaft. Passive travel without
+declared stops is unrestricted.
+
+For a second check, choose **Free flight → Hold all joints**, set gravity
+to **9.81 m/s²**, and clear the force and torque to zero. At **0.100 s**
+the center drops **49.05 mm**. The camera follows it. Read the displacement
+below the model and the world velocity in the report. **Step** advances
+one recorded sample. The time bar's **Reset** rewinds to the assembled pose.
+**Reset test** also restores the default inputs.
+
+#### Edit the model and compare runs
+
+1. Use **Hide tests** to keep playback visible while you inspect the model.
+   Change **Part color** with **Apply** or **Default**. Undoing a color
+   change keeps the current frame. Transparency is a temporary view setting.
+2. Choose **Move** to edit the assembly at rest. Choose **Select** without
+   committing an edit, or press **Esc** during a drag, to return to the
+   same frame. Playback resumes only if the model was already playing.
+3. Move a part or apply a new mass under **Joints and mass**. The old
+   result stops. Open **Mechanical tests**, check the target, joint and
+   any missing weights, then press **Run test**. Changing the load also
+   requires a new run. Undo and redo never start a test automatically.
+4. In **Dynamics**, choose a run under **Recent runs** and press **Open run**.
+   The original assembly, settings and timeline open read-only, even if a
+   part has since been deleted. **Replay** plays the same samples from
+   the start without recalculating. **Return to model** restores your edits
+   and selection. The last three completed runs stay in memory until you
+   close the workspace. Replaying a run creates no saved files or undo steps.
+
+These are ideal rigid-body comparisons. They omit floor contact, collisions,
+motor friction and material failure. Use the [circuit workbench](#test-rigid-body-motion)
+for controller-driven tests.
 
 ### My Designs
 
@@ -57,13 +370,13 @@ the final tile to create a design. The simulation examples below the search
 row in **My circuits** are independent of your saved designs. Each copy gets
 a new file, even if you keep its name.
 
-- **Models** (`user_models.html`) opens the existing 3D assembly editor.
+- **Models** (`user_models.html`) opens personal files in the model workspace.
   Start with a part, a construction item or an electronic component, or
   copy a published model or a saved assembly. In a published model's editor,
   **Save to My Designs** copies the current draft, including edits and the
   selected build variant. Open a personal preview to inspect the assembly
-  and parts list. Use **Edit model** to change it.
-  In a RAT-01, Travel, Sprint or Mini 3D view, choose **Motor driver**
+  and parts list. Use **Move** to change it.
+  In a RAT-01, Travel, Sprint or Mini 3D view, choose **Build** → **Motor driver**
   → **L9110S** to try the larger board. Mini uses one per axle. The
   [fit checks](docs/models/rat-01-modular-robot-rover-build-guide.html#l9110s)
   cover mechanical placement. The published circuits and programs still
@@ -278,6 +591,10 @@ In Code Studio, select a personal circuit, choose **Show bench**, then
 2. With a linked model, choose **Split** to edit the wiring next to the
    moving assembly. **Breadboard** and **3D model** give either view more
    room. Select a bound motor in one view to identify it in the other.
+   Drag the model to orbit and scroll over it to zoom. Use **Explode**
+   to separate the parts, then **Assemble** to restore the current pose.
+   **Reset view** restores the camera. On DUO, **Open deck** exposes the
+   electronics. Inspection leaves the simulation clock unchanged.
    **Mechanics** and **World** appear when the circuit supports them.
 3. **Run**, then **Pause**. Use the timeline arrows or slider to compare the
    scope, joint angles and board at a captured instant. **Latest** returns
@@ -292,8 +609,9 @@ biped** to inspect the robot before and after the stand releases.
 Select **Circuit examples** in either **My Designs** gallery to open the
 [circuit workspace](docs/simulation.html). To resume a project, choose
 **Open circuit** in [My Circuits](docs/user_circuits.html). From a personal
-model, **Simulate** finds linked circuits and **New circuit** starts another
-one. Press **Run** or **Step** when ready.
+model, **Simulate** opens [the selected setup](#drive-a-model-with-a-controller)
+for that build. Choose **Program** to edit the linked program.
+Press **Run** or **Step** when ready.
 
 | View | What you can do |
 | --- | --- |
@@ -644,11 +962,12 @@ Calibration can compare voltage traces and fit series resistance.
 
 1. Open [My Designs → Circuits](docs/user_circuits.html), select **DUO
    virtual bench** under **Try a simulation…** and choose **Create copy**.
-2. Select **Neutral** for gait scale and press **Run**. The unchanged
-   [duo.py](docs/models/robot-duo/duo.py) checks the IMU and takes 100
-   samples before enabling six PWM channels. Keep the inputs level and
-   still. Each channel should show 1,500 µs until the program releases it.
-3. Try one cycle at **25%**. When the status shows **Feedback**, move
+2. Select **Neutral** for gait scale and press **Run**. The virtual Pico
+   takes 100 IMU samples before enabling six PWM channels. Keep the inputs
+   level and still. Each channel should show 1,500 µs. **Run length** starts
+   at **Continuous**. Use **Pause** and **Resume** to keep the current
+   state, or **Stop** to end the run.
+3. Set **Run length** to **1 cycle** and try **25%**. When the status shows **Feedback**, move
    **Roll** to 10°. Watch the last IMU sample and the GP8 and GP11 ankle
    pulses. Select any servo to trace its input through the board. Try
    **Pause**, **Step 10 ms** and **Level & still**.
@@ -657,26 +976,51 @@ Calibration can compare voltage traces and fit series resistance.
    to see the program release all six active outputs. **Save run** and
    **Replay saved run** preserve test settings and timed sensor changes.
 
-The [virtual bench](CIRCUITS.md#duo-virtual-bench) runs MicroPython offline.
-The instrument shows the supplied sensor input. Never rely on a successful
-run to establish hardware safety.
+While stopped, use **Controls → Virtual controller** to switch between the
+13 supported boards. **Program** opens MicroPython for Pico 2 and the
+simulated Raspberry Pi GPIO profiles, or an Arduino sketch for Nano and
+ESP boards. Each target remembers its own saved program. Close an open
+draft or switch back to its controller to continue editing it.
+
+The [virtual adapter](CIRCUITS.md#virtual-controllers) routes each program
+to the existing Pico socket. The reference wiring, weight and power model
+stay fixed so you can compare controller behavior. No alternative physical
+build is implied. Never rely on a successful run to establish hardware safety.
 
 ### Try complete robot simulation
 
 1. In [My Designs → Circuits](docs/user_circuits.html), choose **Try a
    simulation… → DUO virtual bench** and **Create copy**. In **Controls**,
-   enable **Complete robot simulation** and press **Run**.
-2. Leave **Springs** and **Live IMU feedback** selected. The robot starts
-   on a stand and is released at 1.25 s. Watch the two foot forces and body
-   roll when a 0.18 N push acts at 2.30 s. Compare the body angle with the
-   mounted sensor reading. Select **L Roll** or **R Roll** in the trace.
+   enable **Complete robot simulation**. Leave **Simulate 18650 cell in V3
+   holder** checked for a 269.65 g robot. The cell adds 44.7 g to the
+   moving deck. The bench still uses its separate supplies.
+2. Select **Springs** or **Free-standing** and **Live IMU feedback**.
+   Leave **Continuous gait** on **High step**. Click
+   **High step · Continuous at 100%**, then **Run**. **Continuous**
+   repeats the gait without restarting calibration. For a bounded test,
+   choose one to four cycles under **Run length**.
+   **Walking surface** starts with four 1 mm ridges if the circuit has no
+   saved terrain. The first crest is 154 mm from the start. The shaded
+   sections of the two-second graph show contact above floor level. The
+   yellow line shows the program's roll correction. Stop and choose
+   **Flat floor** to compare, or edit the ramps under **World → Physical world**.
+   Watch **Clearance L / R** as the feet swing. It shows the lowest
+   corner gap per sole. With the cell fitted, high steps averaged
+   **59.4 mm/s** with sliding springs and **15.5 mm/s** free-standing
+   over 50 cycles on the ridged course. For shorter steps over bumps,
+   set **Gait scale** to **25%** and press **Run**. This keeps the
+   full lift. The 100% shortcut resets the scale. For speed on a level floor
+   choose **Fast walk · Low lift**. Both unsupported gaits can drift
+   sideways. See the [test conditions](CIRCUITS.md#continuous-walking).
 3. Choose **Split** to see all six live inputs beside the moving robot.
    **Push left** and **Push right** add a short disturbance. Use **Pause**
    and **Step 10 ms** to inspect the response.
-4. After the run, use **Download robot trace** to keep a time-aligned JSON
-   log. **Save run** keeps one replay in this circuit. For comparison, keep
-   the same push, select **Recorded · 1 cycle at 25%** and run again.
-   Try a 50 g deck load or reduce **Friction** to 0.08.
+4. Press **Stop**, then use **Download robot trace** for a time-aligned JSON
+   log of the latest 10,000 events. **Save run** keeps one replay in this circuit.
+   For comparison, keep the same push, select **Recorded · 1 cycle at 25%**
+   and run again.
+   The recorded and timed tests use the original short steps and fixed
+   spring anchor. Try a 50 g deck load or reduce **Friction** to 0.08.
 5. To see a simulated fall, choose **Live IMU feedback**, **Free-standing**
    and a **2 N** timed push with the other defaults. Observe shutdown and
    the subsequent passive motion. To test a bus failure, select **Open SDA
@@ -839,13 +1183,13 @@ reference](CIRCUITS.md#rigid-body-mechanics) for assumptions and units.
 
 ### Simulate a personal robot
 
-1. Open [My Designs → Models](docs/user_models.html). Save an assembly and
-   select **New circuit** on its card. For a first test, copy **Pan and tilt**
-   or **DUO**. Choose the suggested wiring where available, select **My
-   circuits** to copy existing wiring and a compatible assigned program,
-   or start with an empty breadboard. This creates a separate project in
+1. Open [My Designs → Models](docs/user_models.html). For a first test, copy
+   **Pan and Tilt** or **DUO** and select **Simulate** on its card. Leave
+   **Setup** on **Automatic** to create or reopen the personal simulation.
+   To choose other wiring or start with an empty breadboard, select
+   **Setup → Open or create circuit…** in the model. Projects are stored in
    [My Designs → Circuits](docs/user_circuits.html).
-2. In **Controls**, expand **Robot**. Review the measured, estimated and
+2. In **Settings** (**Controls** in My Circuits), expand **Robot**. Review the measured, estimated and
    missing masses, neutral center of mass and inertia. Check **Assigned
    devices**. Match circuit motors and sensors to individual bodies. Selecting
    an occupied body swaps the assignments. Unassigned motors cannot drive a
@@ -867,8 +1211,9 @@ reference](CIRCUITS.md#rigid-body-mechanics) for assumptions and units.
    the original four-bar leg geometry. Attach extra loads with fixed parents.
 5. Use **Edit in My Models** to change placements or add parts. With **Follow
    saved model edits** enabled, return to the circuit to refresh the snapshot.
-   Otherwise use **Update model**. Compatible joints, bindings and individual
-   mass overrides survive a refresh. Review pivots after rotating a motor.
+   Otherwise use **Update model**. Inherited joints follow the model.
+   Compatible circuit edits, assignments and individual mass overrides
+   survive a refresh. Older circuits keep their compatible saved joints.
    A deleted source leaves the saved snapshot usable. Disable following to
    keep a particular revision for comparison.
 
@@ -1087,6 +1432,93 @@ DUO uses the shared sensor models. After editing `sensors.js`, run
 The editor keeps older recordings in storage and requires a new run when
 the fingerprint changes.
 
+### Checking the model workspace
+
+The [model workspace requirements](MODEL_WORKSPACE.md#step-61-regression-baseline)
+list the model entry points, inspection tools, build options, save locations
+and acceptance workflows. Run `node tools/check_model_workspace.cjs` to
+check the catalog and personal copies without a circuit, server or browser.
+The test uses the shipped meshes, a controlled frame clock and isolated
+storage. It checks all 20 model definitions and 56 configurations, including
+combinations of RAT display, LiDAR and motor driver choices. For each
+build, check both the catalog workspace and a reopened personal copy.
+The [Step 72 checks](MODEL_WORKSPACE.md#step-72-cleanup-and-verification)
+verify which view owns input, how inspections pause playback and how
+the canvas returns from Electronics.
+
+Use the [common model session](MODEL_WORKSPACE.md#step-62-common-model-session)
+for selection, edits and undo. Read `session.resolved` for assembled positions,
+hardware and the parts list. The gallery loads [the workspace](docs/lib/model-workspace.js),
+[session](docs/lib/model-session.js) and [draft adapters](docs/lib/model-drafts.js)
+on demand. The [Step 63 checks](MODEL_WORKSPACE.md#step-63-merged-viewer-and-editor)
+cover selection in an exploded build and the complete Twin Gripper workflow.
+The DUO test follows the same selection from a fastener to the editor and
+checks the pivot, position fields and 3D placement after undo.
+
+Use [DeckModelScene](docs/lib/model-scene.js) for geometry, framing,
+picking, visibility and inspection transforms. Keep camera state and
+temporary positions out of the model data. The [Step 64 checks](MODEL_WORKSPACE.md#step-64-shared-3d-scene-and-inspections)
+exercise the same installed nodes through **Explode**, cover travel,
+RAT motor and wall inspections and the PIP cutaway. They also check
+selection through transparent parts and cancellation during loading or
+dragging. Camera tools and editing gestures load when a model opens.
+
+The [model format](MODEL_FORMAT.md) includes optional moving links and
+per-instance masses. Run `node tools/check_model_mechanics.cjs` to test
+the [Step 65 workflow](MODEL_WORKSPACE.md#step-65-reusable-model-mechanics)
+with an assembly made from components, catalog presets and linked snapshots.
+Keep the [joint fields](tools/workspace/joint-fields.html) and their
+[editor logic](docs/lib/simulation/joint-fields.js) shared across both
+workspaces. Regenerate pages after editing the HTML fragment.
+
+Run `node tools/check_model_playback.cjs` to check the
+[shared playback controls](MODEL_WORKSPACE.md#step-66-shared-animation-and-playback).
+Register demonstrations with [DeckModelPlayback](docs/lib/model-playback.js)
+and sample absolute time. Keep joint previews on the same prescribed
+motion calculation as the circuit inspector. Verify pause, reverse seeking,
+inspection, edits, reset and compatibility with personal copies.
+
+Run `node tools/check_model_dynamics.cjs` for the
+[standalone mechanical tests](MODEL_WORKSPACE.md#step-67-standalone-mechanical-simulation).
+Keep numerical reference cases independent of the solver. Check units,
+mass omissions, supported loads, shaft stops, frame review and cancellation.
+
+Run `node tools/check_model_sync.cjs` for
+[editing during simulation](MODEL_WORKSPACE.md#step-68-editing-and-simulation-synchronization).
+Check cancelled drags, stale calculation and playback callbacks, visual
+edits, changed masses and loads, invalid joints, undo and read-only replay.
+
+Run `node tools/check_robot_view.cjs` for the
+[shared robot scene](MODEL_WORKSPACE.md#step-69-shared-robot-rendering).
+It checks real worker frames against the installed meshes, including PIP
+spring compression, STRIDE tilt, rover travel and DUO's IMU. It also checks
+selection, camera continuity, terrain, fallback and teardown. This test
+substitutes the GPU draw call. Use `node tools/check_workbench.cjs --browser`
+and `node tools/check_designs.cjs --browser` for native browser checks.
+
+Run `node tools/check_model_electronics.cjs` to check the optional controller
+connection, canvas handoff, model history, snapshot isolation and timeline.
+Run `node tools/check_model_recovery.cjs` to verify [saving and recovery](MODEL_WORKSPACE.md#step-71-saving-navigation-and-recovery)
+with competing edits, alternate builds and missing or replaced sources.
+The [model grid browser test](tools/check_model_grid.cjs) exercises the
+same handoff with native events. The generated `lib/model-bench.js` contains
+the shared circuit markup and the scripts and styles loaded on request.
+Edit the templates in `tools/workspace/` and regenerate the site.
+
+When adding a model or changing a build, review the independent expectations
+in [the model check](tools/check_model_workspace.cjs) against the source
+assembly, joints, warnings and motion. Add a check for each new action.
+Keep the [test host](tools/model_workspace_fixture.cjs) limited to browser
+services. Geometry, animation, editing, loads and saving use application code.
+
+`node tools/check_editors.cjs --full` includes the model check and exercises
+all circuit templates and guide programs. Also run
+`node tools/check_leg.cjs` for DUO poses and SVG projections and
+`node tools/check_personal_robots.cjs` for linked projects and replay.
+The generated-site checks run all three. Use `node tools/check_model_grid.cjs`
+and `node tools/check_page_navigation.cjs` with Chrome and Playwright for
+real `file://` navigation, pointer input, animation and mobile loading.
+
 ### Checking the circuit editors
 
 The [workspace requirements](CIRCUIT_WORKSPACE.md) record the entry points,
@@ -1141,7 +1573,16 @@ nominal value unset for later. Select the part to change its values and use
 **Apply** to commit or **Reset** to discard pending edits. The circuit still
 needs to pass its simulation checks.
 
-For an **Axial resistor**, choose a preset or enter a resistance in Ω, kΩ
+In **Electronics → Passive components**, open the
+[Axial Resistor](docs/electronics/axial-resistor.html) and choose
+**Configure & simulate**. The Nano example starts with two 10 kΩ
+resistors. Set R1 to **4.7 kΩ**, choose **Apply** and run the sketch.
+The serial monitor should read about **696** on A0. Change R1 back to
+**10 kΩ** to get about **512**. Select R2 and choose **Edit values**
+to change the lower resistor independently. Saving creates a personal
+copy. The 3D model illustrates one 10 kΩ part.
+
+For an **Axial Resistor**, choose a preset or enter a resistance in Ω, kΩ
 or MΩ. Set the tolerance and power rating if known. Try **4.7 kΩ** and
 **±5%** to see yellow, violet, red and gold. Change to **±1%** to see
 yellow, violet, black, brown and brown. The preview labels each band and
@@ -1245,7 +1686,9 @@ Keep display units and preview state out of design files.
 Run `node tools/check_generators.cjs` for examples of a fan selection table,
 a parametric plate, validation failures, saved circuits and simulation.
 Run `node tools/check_axial_resistor.cjs` to verify the generated markings,
-catalog resistors, board drawings and restored variants.
+catalog resistors, board drawings, restored variants and all 13 divider examples.
+Run `node tools/axial_resistor.cjs` to rebuild the reference OBJ after changing
+its geometry or the shared band palette, then refresh the catalogs and previews.
 Run `node tools/check_potentiometer.cjs` for live inputs, replay, the
 controller examples, loaded wipers, track tolerances and output conflicts.
 The potentiometer uses a
@@ -1480,7 +1923,7 @@ exercise the resulting plans in the worker.
    **Create with guide sketch** to try its original Arduino program.
 
 [Four ESP8266 and ESP8285 profiles](CIRCUITS.md#esp8266-and-esp8285-controllers)
-each run 63 programmable wiring examples. The bare ESP-12E profile checks its
+each run 65 programmable wiring examples. The bare ESP-12E profile checks its
 external supply, startup resistors, bypass capacitors and serial adapter.
 The controller's own current stays unknown until you supply a value under
 **Supply and load settings**. The simulator runs a subset of Arduino calls
@@ -1505,7 +1948,7 @@ and select **ESP32-S3 · RAT-01 with twin LiDAR**. Choose **Create copy**.
 
 For a smaller test, choose **ESP32-S3-DevKitC-1 · OLED bar** or
 **Heltec V4.2 · OLED bar**. Inspect the GPIO numbers in **Simulation
-support** and compare the two `Wire.begin` calls. Each board has 63 programmable wiring
+support** and compare the two `Wire.begin` calls. Each board has 65 programmable wiring
 examples. The [ESP32-S3 adapter](CIRCUITS.md#esp32-s3-controllers) runs
 an Arduino API subset offline. Generated sketches are simulation exercises.
 They omit physical startup, protection and calibration requirements.
@@ -1557,7 +2000,7 @@ Press **Run** and use **Environment** to change what the program senses.
   Compare **Aim** with the last echo. The shaft continues to turn between
   measurements. Set **Back wall** to zero and move the target aside to
   see the sketch time out.
-- **DUO · Obstacle stop** runs a separate MicroPython example. After
+- **DUO · Obstacle stop** runs a guarded controller program. After
   calibration, move the target close to the robot. Look for the measured
   distance and six released PWM outputs in the log. Removing the target
   also ends this program. The original **DUO virtual bench** keeps its gait.
@@ -1944,15 +2387,15 @@ or certify electrical safety.
 
 ### Prototyping PCB
 
-Find the [prototyping PCBs](docs/parts/prototyping-pcbs.html) in Parts.
+Find the [prototyping PCBs](docs/electronics/prototyping-pcbs.html) in Electronics.
 Use the colored OBJ for placement and the STL for a plastic fit check.
 
 | Search | Board | Hole grid | Oval pads per end | Mounting centers | Weight |
 | --- | --- | --- | --- | --- | --- |
-| PCB 2x8 | [20 × 80 mm](docs/parts/prototyping-pcb-20x80x1-6-mm.html) | 6 × 28 | 4 | 16 × 76 mm | Estimated plastic print |
-| PCB 3x7 | [30 × 70 mm](docs/parts/prototyping-pcb-30x70x1-6-mm.html) | 10 × 24 | 8 | 26 × 66 mm | 6 g measured for one bare PCB |
-| PCB 4x6 | [40 × 60 mm](docs/parts/prototyping-pcb-40x60x1-6-mm.html) | 14 × 20 (provisional) | 12 (provisional) | 36 × 56 mm | 7 g measured for one bare PCB |
-| PCB 5x7 | [50 × 70 mm](docs/parts/prototyping-pcb-50x70x1-6-mm.html) | 18 × 24 | 16 | 46 × 66 mm | 10.25 g measured for one bare PCB |
+| PCB 2x8 | [20 × 80 mm](docs/electronics/prototyping-pcb-20x80x1-6-mm.html) | 6 × 28 | 4 | 16 × 76 mm | Bare board unweighed |
+| PCB 3x7 | [30 × 70 mm](docs/electronics/prototyping-pcb-30x70x1-6-mm.html) | 10 × 24 | 8 | 26 × 66 mm | 6 g measured for one bare PCB |
+| PCB 4x6 | [40 × 60 mm](docs/electronics/prototyping-pcb-40x60x1-6-mm.html) | 14 × 20 (provisional) | 12 (provisional) | 36 × 56 mm | 7 g measured for one bare PCB |
+| PCB 5x7 | [50 × 70 mm](docs/electronics/prototyping-pcb-50x70x1-6-mm.html) | 18 × 24 | 16 | 46 × 66 mm | 10.25 g measured for one bare PCB |
 
 The 20 × 80, 30 × 70 and 50 × 70 mm layouts follow their photos. The photo
 supplied for the 40 × 60 mm board also shows 18 columns, spanning 43.18 mm
@@ -1966,9 +2409,14 @@ All models assume 2.54 mm pitch, 1.6 mm thickness, 1 mm grid holes and four
 2 mm mounting holes inset 2 mm from the edges. Verify the layout and dimensions
 on your board before designing a mount. The prints have no electrical connections.
 
-To rebuild all OBJ and STL pairs, run `python3 tools/perfboard.py` with NumPy and
-manifold3d installed, then `python3 tools/update_parts.py`. Refresh the
-simulation geometry and site as described below.
+In the model editor, choose **Electronics → Prototyping PCBs**. These blank
+boards have no predefined circuit or controller wiring. Their OBJ references
+live in `docs/components/` and their printable fit samples in `docs/components/fit/`.
+
+To rebuild the geometry, run `python3 tools/perfboard.py` with NumPy and
+manifold3d installed. Keep board specifications in `docs/components/library.json`
+in sync, then run `python3 tools/update_models.py`. Refresh the simulation
+geometry and site as described below.
 
 ### Component weights
 

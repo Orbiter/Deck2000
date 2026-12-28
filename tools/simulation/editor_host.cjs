@@ -9,7 +9,7 @@ const {resolveObjectURL}=require('node:buffer');
 const {page,root,entries,boardControls}=require('./editor_page.cjs');
 const {database}=require('../check_infrastructure.cjs');
 
-function offline(file,search='',db=database(),omit=[]) {
+function offline(file,search='',db=database(),omit=[],bootstrap) {
   const {document,window,nodes,location,html,Option}=page(file,search);
   const el=id=>nodes.get(id),svg=el('circuit-board'),workers=[];
   const data={TextDecoder,TextEncoder,structuredClone,console,crypto:require('node:crypto').webcrypto,
@@ -29,21 +29,22 @@ function offline(file,search='',db=database(),omit=[]) {
   const context=vm.createContext({...data,document,window,location,Option,Worker,history:{replaceState(){}},
     IDBKeyRange:{bound:(lower,upper)=>({lower,upper})},devicePixelRatio:1,
     ResizeObserver:Observer,IntersectionObserver:Observer,requestAnimationFrame:()=>1,cancelAnimationFrame(){}});
-  function load(src) {
+  function load(src,script) {
     const url=new URL(src,root);
     assert.ok(url.href.startsWith(root.href),url.href);
-    document.currentScript={src:url.href,hasAttribute:()=>false};
+    document.currentScript=script||{src:url.href,hasAttribute:()=>false};
     try {vm.runInContext(fs.readFileSync(url,'utf8'),context,{filename:url.pathname});}
     finally {document.currentScript=null;}
   }
-  document.head={append(script){load(script.src);script.onload();}};
+  document.head={append(script){load(script.src,script);script.onload();}};
   const run=expression=>vm.runInContext(expression,context);
   // Start the hosts explicitly after setting up the shared test workspace.
-  for (const [,src] of html.matchAll(/<script defer src="([^"]+)"/g))
+  if (bootstrap) bootstrap({load,run,context});
+  else for (const [,src] of html.matchAll(/<script defer src="([^"]+)"/g))
     if ((file!=='simulation.html' || src!=='lib/workbench.js') && src!=='lib/workspace/code-studio.js' && !omit.includes(src)) load(src);
   const vfs=window.vfs=new context.VirtualFileSystem(db);
   window.vfsReady=Promise.resolve(vfs);
-  const store=run('DeckDesignStore.open(window.vfs,"circuits",DeckCircuitSession.check)');
+  let store;
   async function until(ready) {
     for (let i=0;i<200;i++) {
       if (await ready()) return;
@@ -54,7 +55,9 @@ function offline(file,search='',db=database(),omit=[]) {
     assert.fail(file+' waiting for '+ready+' · '+status.join(' · '));
   }
   const controls=Object.fromEntries(Object.entries(boardControls).map(([name,id])=>[name,el(id)]));
-  return {el,svg,workers,run,load,vfs,store,until,window,context,...controls};
+  return {el,svg,workers,run,load,vfs,get store(){
+    return store??=run('DeckDesignStore.open(window.vfs,"circuits",DeckCircuitSession.check)');
+  },until,window,context,...controls};
 }
 
 // Execute the blob assembled by this page. Advance only when the test
@@ -68,6 +71,14 @@ async function workerDriver(worker) {
   context.self=context;
   vm.runInContext(await worker.script.text(),context);
   return async action=>{
+    // The offline MicroPython compiler receives source text and returns an
+    // empty diagnostic before the panel starts its simulation worker.
+    if (action==='verifyPython') {
+      assert.equal(typeof worker.message,'string');
+      await context.onmessage({data:worker.message});
+      assert.equal(frame,'');
+      return;
+    }
     assert.equal(worker.message.type,action==='tick'?'displayed':action);
     frame=undefined;
     await context.onmessage({data:structuredClone(worker.message)});
@@ -152,8 +163,8 @@ function setupAce(env) {
   context.document.documentElement={dataset:{}};
   context.getComputedStyle=()=>({getPropertyValue:()=>''});
   const append=context.document.head.append;
-  context.document.head.append=script=>script.src.includes('/ace-')?script.onload():append(script);
+  context.document.head.append=script=>script.src?.includes('/ace-')?script.onload():append(script);
   return env;
 }
 
-module.exports={root,entries,database,offline,start,gestures,setupGuide,workerDriver};
+module.exports={root,entries,database,offline,start,gestures,setupGuide,setupAce,workerDriver};

@@ -13,7 +13,7 @@ function load(name) {
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
 const modules=require('../docs/lib/simulation/modules.js');
-for (const name of ['lib/resources','lib/workspace/files','lib/simulation/modules','lib/pages',...modules.models,'lib/circuit','lib/capabilities','lib/board-geometry','lib/circuit-connections','lib/axial-resistor','lib/potentiometer','lib/component-generators','lib/component-configurator','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement','lib/edit-history','lib/circuit-session','lib/board-contacts','lib/circuit-templates',
+for (const name of ['lib/resources','lib/workspace/files','lib/simulation/modules','lib/pages',...modules.models,'lib/circuit','lib/capabilities','lib/board-geometry','lib/circuit-connections','lib/axial-resistor','lib/potentiometer','lib/component-generators','lib/component-configurator','lib/board','circuits/catalog','lib/breadboard-parts','lib/placement','lib/edit-history','lib/circuit-session','lib/board-contacts','lib/model-simulations','lib/circuit-templates',
   modules.python,...modules.engine]) load(name);
 const {S,B,D,T,P,M,R,E,src,checkPython,models,pages}=vm.runInContext('({S:DeckSimulation,B:DeckBoard,D:DeckCircuitCatalog,'+
   'T:DeckCircuitDocuments,P:DeckPlacement,M:DeckMechanism,R:DeckRecording,E:DeckExperiment,src:DeckSources,checkPython:DeckMicroPython.checkDuo,models:modelCatalog,pages:DeckPages.entries})',context);

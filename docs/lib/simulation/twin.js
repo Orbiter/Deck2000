@@ -5,7 +5,10 @@
 const DeckTwin=(()=>{
   const E=DeckExperiment, M=DeckMeasurements;
   const times=Array.from({length:492},(_,i)=>1450+10*i);
-  const end=6363, before=2300, after=2315;
+  const end=6363, before=2300;
+  // Compare each firmware sample during the 120 ms push. With a heavier
+  // deck the first IMU change may still round to the same PWM command.
+  const probesAfter=Array.from({length:7},(_,i)=>2315+17*i);
   const motors=['left-upper-motor','left-lower-motor','left-roll','right-upper-motor','right-lower-motor','right-roll'];
   const metrics=[
     ['angle','Six shaft angles','°',motors.map(id=>id+'/angle')],
@@ -26,13 +29,17 @@ const DeckTwin=(()=>{
   const maximum=v=>Math.max(...v.map(Math.abs));
   const check=(ok,message)=>{if (!ok) throw Error(message);};
   const text=(s,n)=>typeof s==='string' && s.trim() && s.length<=n;
-  const supports=p=>p.mode==='duo' && p.routing?.leg?.side==='robot';
+  const supports=p=>DeckCapabilities.isDuo(p.mode) && p.routing?.leg?.side==='robot';
   const revisions=['A','B'];
   function setup(p) {
+    // The bounded, spring-anchored test stays on the level start area.
+    // Keep edited surfaces and nonstandard grip out of the reference run.
+    const terrain=p.options?.terrain;
+    const standard=!terrain || E.same(terrain,DeckFlatFloor()) || E.same(terrain,DeckWalkingTrack());
     check(supports(p) && !p.fault && !p.program && !p.options.leg.playback && !p.options.assembly &&
       p.options.leg.support==='spring' && p.options.cycles===1 && p.options.scale===.25 &&
-      p.options.leg.pushN===.18 && p.options.leg.pushMs===before && !p.options.terrain,
-      'Use the DUO biped starter with the original live program, spring support, one 25% cycle, 0.18 N at 2300 ms and no fault.');
+      p.options.leg.pushN===.18 && p.options.leg.pushMs===before && standard,
+      'Use the DUO biped starter with the original live program, standard ridges or flat floor, spring support, one 25% cycle, 0.18 N at 2300 ms and no fault.');
     p.channels.select([...signals,...probes]);
     return E.finish(E.capture(p),{now:end,actions:[]});
   }
@@ -50,7 +57,8 @@ const DeckTwin=(()=>{
   async function run(p,evaluate,progress=()=>{}) {
     const record=setup(p), {snapshot}=record;
     const variant=patch=>E.variant(snapshot,undefined,{...snapshot.options,...patch},true);
-    const grid=[...times,after,end].sort((a,b)=>a-b);
+    const grid=[...new Set([...times,...probesAfter,end])].sort((a,b)=>a-b);
+    const regular=times.map(t=>grid.indexOf(t));
     async function replay(plan,label) {
       progress(label);
       const result=await evaluate(plan,record.run,{times:grid,ids:[...signals,...probes]});
@@ -62,34 +70,42 @@ const DeckTwin=(()=>{
         last('duo/released')===6 && motors.every(id=>last(id+'/torque')===0 && last(id+'/command')===null) &&
         Number.isFinite(last('energy')) && Number.isFinite(last('feed/servo-supply/peak')),
         'Incomplete DUO cycle, supply reading or PWM release.');
-      const data=Object.fromEntries(signals.map(id=>[id,rows[id].filter((_,i)=>grid[i]!==after && grid[i]!==end)]));
+      const data=Object.fromEntries(signals.map(id=>[id,regular.map(i=>rows[id][i])]));
       check(Object.values(data).every(v=>v.length===times.length && v.every(Number.isFinite)) &&
-        [before,after].every(t=>Object.values(event(t)).every(Number.isFinite)),'Missing DUO observation.');
+        [before,...probesAfter].every(t=>Object.values(event(t)).every(Number.isFinite)),'Missing DUO observation.');
       const summary={calibration:last('duo/calibration'),feedback:last('duo/feedback'),released:last('duo/released'),
         peak:maximum(data.roll),delay:response(data),slipLeft:data['slip/0'].at(-1),slipRight:data['slip/1'].at(-1),
         current:last('feed/servo-supply/peak'),energy:last('energy'),contacts:[0,1].map(i=>contact(data['normal/'+i]))};
-      return {data,summary,before:event(before),after:event(after)};
+      return {data,summary,before:event(before),samples:probesAfter.map(event)};
     }
     const A=await replay(p,'1/4 · Running A at 25%');
     const repeat=await replay(E.rebuild(snapshot),'2/4 · Checking deterministic replay');
     check(E.same(A,repeat),'DUO replay diverged.');
     const control=await replay(variant({leg:{...snapshot.options.leg,pushN:0}}),'3/4 · Checking feedback without the push');
-    const changed=ids=>ids.filter(id=>control.after[id]!==A.after[id]);
-    check(E.same(A.before,control.before) && changed(['imu/0','imu/2']).length && changed(commands).length,
+    const changed=(i,ids)=>ids.filter(id=>control.samples[i][id]!==A.samples[i][id]);
+    const responseIndex=probesAfter.findIndex((_,i)=>changed(i,['imu/0','imu/2']).length && changed(i,commands).length);
+    check(E.same(A.before,control.before) && responseIndex>=0,
       'Could not isolate a sensor and servo response to the push.');
     const candidate=variant({scale:.5});
     const B=await replay(candidate,'4/4 · Running B at 50%');
+    const differences=changed(responseIndex,commands);
+    for (const trial of [A,B,control]) {
+      trial.after=trial.samples[responseIndex];
+      delete trial.samples;
+    }
     const groups=p.routing.fixture.groups,members=groups.flatMap(g=>g.members);
-    const measured=members.filter(m=>m.mass?.status==='measured');
     const {grams,payloadG}=snapshot.options.leg;
+    const cell=snapshot.options.leg.cell!==false && p.routing.fixture.cell?.instance;
+    if (cell) members.push({instance:cell,mass:cell.mass});
+    const measured=members.filter(m=>m.mass?.status==='measured');
     const mass={placements:members.length,measured:measured.length,
       measuredG:measured.reduce((sum,m)=>sum+m.mass.grams,0),
       overrides:groups.filter((g,i)=>DeckPhysical.groupGrams(g)!==grams[i]).length,
-      modelG:grams.reduce((sum,v)=>sum+v,payloadG)};
+      modelG:grams.reduce((sum,v)=>sum+v,payloadG)+(cell?cell.mass.grams:0)};
     return {version:1,record,mass,timesMs:times,channels:p.channels.select(signals),
       candidate:{scale:candidate.options.scale,program:E.capture(candidate).program},A,B,
-      replayMatched:true,control:{pushN:0,beforeMs:before,afterMs:after,
-        before:control.before,after:control.after,changed:changed(commands)}};
+      replayMatched:true,control:{pushN:0,beforeMs:before,afterMs:probesAfter[responseIndex],
+        before:control.before,after:control.after,changed:differences}};
   }
 
   // Keep the simulated export deliberately distinct from an instrument log.

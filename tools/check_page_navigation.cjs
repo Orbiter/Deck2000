@@ -20,6 +20,8 @@ for (const [id,expected] of [
   ['electronics_esp32_s3_devkitc_1','espressif-esp32-s3-devkitc-1'],
   ['electronics_ads1115','ads1115-16-bit-i2c-adc'],
   ['electronics_ams1117','ams1117-fixed-linear-voltage-regulator'],
+  ['resistor','axial-resistor'],
+  ['pcb_perfboard_030_070_01p6','prototyping-pcb-30x70x1-6-mm'],
   ['electronics_relay_5v_1ch','5-v-single-channel-relay-module'],
   ['motor_n20_encoder','pololu-5133-n20-gear-motor-with-encoder'],
   ['electronics_pca9685','adafruit-815-pca9685-16-channel-servo-driver'],
@@ -40,12 +42,14 @@ async function checkCollections(page,url) {
         fits:document.documentElement.scrollWidth<=innerWidth,
         listed:schema.mainEntity.itemListElement.map(item=>item.url),
         links:paths.map(a=>a.href),
+        simulations:[...document.querySelectorAll('.collection-card .simulate-model')].map(a=>a.href),
         previews:[...document.querySelectorAll('.collection-card .still')].map(a=>a.href)
       };
     },wiring);
     assert.ok(result.fits,dir);
     assert.deepEqual(result.links,result.listed.map(link=>url(link.slice(site.length))),dir);
     if (!wiring) assert.deepEqual(result.previews,result.links.map(path=>path.replace('.html','-3d.html')),dir);
+    assert.deepEqual(result.simulations,dir.startsWith('models/')?result.previews.map(path=>path+'#simulate=1'):[],dir);
   }
 }
 
@@ -299,8 +303,37 @@ async function check(browser,offline,javaScriptEnabled=true) {
   const github = page.locator('main .github-link');
   assert.equal(await github.getAttribute('href'),'https://github.com/Orbiter/Deck2000');
   assert.ok((await github.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).includes(url('img/github.svg')));
+  await section('electronics');
+  const pcb='electronics/prototyping-pcb-30x70x1-6-mm';
+  assert.equal(staticLinks('parts').filter(file=>file.includes('prototyping-pcb-')).length,0);
+  assert.equal(staticLinks('electronics').filter(file=>file.includes('prototyping-pcb-')).length,4);
+  if (javaScriptEnabled) {
+    await page.locator('#query').fill('PCB 3x7');
+    const card=page.locator('#list article:visible');
+    assert.equal(await card.count(),1);
+    assert.equal(await card.locator('.open-wiring').count(),0);
+    await card.locator('h2 .open').click();
+  } else await page.locator('.static-title[href="'+pcb+'.html"]').click();
+  await page.waitForURL(url(pcb+'.html'));
+  assert.equal(await page.locator('.downloads [download]').count(),2);
+  assert.equal(await page.locator('.part-mass').innerText(),'6 g · measured (bare PCB)');
+  await page.locator('.collection-links a[href$="prototyping-pcbs.html"]').click();
+  assert.equal(await page.locator('.collection-card').count(),4);
+  await section('electronics');
+  if (javaScriptEnabled) {
+    await page.locator('#query').fill('axial resistor');
+    const card=page.locator('#list article:visible');
+    assert.equal(await card.count(),1);
+    assert.equal(await card.locator('.open-wiring strong').innerText(),'13 Wiring Diagrams');
+    await card.locator('h2 .open').click();
+  } else await page.locator('.static-title[href$="axial-resistor.html"]').click();
+  assert.equal(page.url(),url('electronics/axial-resistor.html'));
+  assert.equal(await page.locator('#wiring .diagram-card').count(),13);
+  const configure=page.locator('.downloads a[href*="configure=1"]');
+  assert.equal(await configure.evaluate(a=>a.href),url('simulation.html?template=electronics_arduino_nano_v3--resistor&configure=1'));
   await section('models');
   if (!javaScriptEnabled) {
+    assert.equal(await page.locator('.static-card .simulate-model').count(),staticLinks('models').length);
     await page.locator('[data-intro=models] a[href="models/robot-rovers.html"]').click();
     await page.locator('.collection-card h2 a[href$="rat-01-modular-robot-rover.html"]').click();
     await page.locator('.object-nav a[href$="rat-01-modular-robot-rover-build-guide.html"]').click();
@@ -359,7 +392,12 @@ async function check(browser,offline,javaScriptEnabled=true) {
     await page.locator('.expanded .download:enabled').waitFor();
     assert.equal(await page.locator('.expanded canvas').getAttribute('aria-label'),id);
     assert.ok(await page.locator('header.site-header').isVisible());
-    assert.equal(await page.locator('#detail .object-nav [aria-current]').innerText(),'3D Model');
+    assert.equal(await page.locator('#detail .object-nav [aria-current]').innerText(),key==='models'?'Model workspace':'3D Model');
+    if (key==='models') {
+      assert.equal(await page.locator('#detail .model-workspace canvas').count(),1);
+      assert.equal(await page.locator('#detail .pointer-tools [aria-pressed=true]').getAttribute('data-action'),'select');
+      assert.equal(await page.locator('#detail .object-nav a[href$="-editor.html"]').count(),0);
+    }
     assert.equal(await page.locator('#detail .object-back').evaluate(a=>a.href),url(menuPaths[key]));
     assert.equal(await page.locator('dialog[open]').count(),0);
     await page.locator('.object-fullscreen').click();
@@ -379,7 +417,8 @@ async function check(browser,offline,javaScriptEnabled=true) {
     await card.locator('h2 a').click();
     assert.equal(page.url(),href);
     assert.notEqual(await page.title(),viewerTitle);
-    await page.locator('.downloads .primary').click();
+    if (key==='models') assert.equal(await page.locator('.downloads .simulate-model').evaluate(a=>a.href),viewer+'#simulate=1');
+    await page.locator('.downloads a[href$="-3d.html"]').click();
     await page.locator('.expanded .download:enabled').waitFor();
     await page.keyboard.press('Escape');
     await page.locator('.expanded').waitFor({state:'detached'});
@@ -428,7 +467,10 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.keyboard.press('Escape');
   await page.waitForURL(url(oled+'.html'));
   await section('electronics');
-  assert.equal(await page.locator('#list .open-wiring').count(),await page.locator('#list article').count());
+  const blankBoards=page.locator('#list article:has(.open[href*="/prototyping-pcb-"])');
+  assert.equal(await blankBoards.count(),4);
+  assert.equal(await blankBoards.locator('.open-wiring').count(),0);
+  assert.equal(await page.locator('#list .open-wiring').count(),await page.locator('#list article').count()-4);
   assert.match(await badge.innerText(),/13 Wiring Diagrams/);
   await badge.hover();
   await overlay.waitFor();
@@ -650,13 +692,25 @@ async function check(browser,offline,javaScriptEnabled=true) {
   assert.equal(page.url(),url('deck2000_models.html'));
   await page.goForward();
   await page.locator('.object-nav a[href$="-editor.html"]').click();
-  await page.locator('.editing [data-action=download]:enabled').waitFor();
-  assert.equal(await page.locator('.object-bar [aria-current]').innerText(),'Edit Model');
+  await page.locator('.model-workspace [data-action=download]:enabled').waitFor();
+  assert.equal(await page.locator('.object-bar [aria-current]').innerText(),'Model workspace');
+  const modelViews=page.locator('#detail > .model-perspectives');
+  assert.deepEqual(await modelViews.locator('button:visible').allTextContents(),['Model','Simulate','Wiring']);
+  assert.equal(await modelViews.locator('[aria-current]').innerText(),'Model');
+  assert.equal(await page.locator('#detail .object-nav a[href$="-3d.html"]').count(),0);
+  assert.equal(await page.locator('#detail .pointer-tools [aria-pressed=true]').getAttribute('data-action'),'move');
   assert.ok(await page.locator('#nav-models').isVisible());
   assert.ok(await page.locator('.object-bar .save-state').isVisible());
   assert.equal(page.url(),url('models/120-mm-cube-frame-editor.html'));
-  await page.locator('.editing [data-action=done]').click();
-  await page.waitForURL(url('models/120-mm-cube-frame-3d.html'));
+  await modelViews.locator('[data-action=perspective-wiring]').click();
+  await page.locator('.model-workspace[data-controller-view=wiring] #circuit-board').waitFor();
+  assert.equal(await page.locator('.model-connect').count(),0);
+  assert(await page.locator('#add-component').isVisible());
+  assert(await page.locator('#wb-keep').isVisible());
+  await modelViews.locator('[data-action=perspective-model]').click();
+  await page.locator('.model-toolbar [data-action=select]').click();
+  await page.locator('.model-tabs [data-panel=details]').click();
+  assert.equal(page.url(),url('models/120-mm-cube-frame-editor.html'));
   await page.locator('.expanded .mesh-facts').waitFor();
   await page.locator('.object-back').click();
   await page.waitForURL(url(menuPaths.models));
@@ -664,7 +718,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
   const filtered=page.url();
   await page.locator('#list .open[href*="120-mm-cube-frame.html"]').click();
   await page.locator('.object-bar a[href$="-editor.html"]').click();
-  await page.locator('.editing').waitFor();
+  await page.locator('.model-workspace').waitFor();
   await page.locator('.object-back').click();
   await page.waitForURL(filtered);
   await page.locator('.returned-card').waitFor();
@@ -673,26 +727,73 @@ async function check(browser,offline,javaScriptEnabled=true) {
   const layouts = page.locator('a[href$="-3d.html#driver=l9110s"]');
   assert.equal(await layouts.count(),4);
   await layouts.filter({hasText:'Mini'}).click();
+  await page.locator('.model-tabs [data-panel=details]').click();
   const drivers = page.getByRole('group',{name:'Motor driver',exact:true});
   const alternate = drivers.getByRole('button',{name:'L9110S'});
   await alternate.waitFor();
+  assert.deepEqual(await modelViews.locator('button:visible').allTextContents(),['Model','Simulate','Wiring']);
   assert.equal(await alternate.getAttribute('aria-pressed'),'true');
   const motors = page.locator('.expanded .electronic-parts li').filter({hasText:'L9110S'});
   assert.equal(await motors.locator('.quantity').textContent(),'2×');
-  await page.locator('.expanded .edit-model').click();
-  await page.locator('.editing [data-action=done]').waitFor();
-  assert(page.url().endsWith('-editor.html#driver=l9110s'));
-  await page.locator('.editing [data-action=done]').click();
+  const previousURL=page.url();
+  await page.locator('.model-toolbar [data-action=move]').click();
+  await page.locator('.model-workspace [data-action=done]').waitFor();
+  assert.equal(page.url(),previousURL);
+  await page.locator('.model-toolbar [data-action=select]').click();
+  await page.locator('.model-tabs [data-panel=details]').click();
   await alternate.waitFor();
   await drivers.getByRole('button',{name:'DRV8833'}).click();
+  await modelViews.locator('[data-action=perspective-program]').waitFor();
+  assert.deepEqual(await modelViews.locator('button:visible').allTextContents(),
+    ['Model','Simulate','Wiring','Program','Lab','Analysis']);
   assert.equal(await motors.count(),0);
   assert(!page.url().includes('driver='));
   await alternate.click();
   assert.equal(await motors.count(),1);
   assert(page.url().endsWith('#driver=l9110s'));
   await page.setViewportSize({width:375,height:812});
+  await page.goto(url('models/sg90-pan-and-tilt-ov5647-camera-mount-3d.html'));
+  await modelViews.locator('[data-action=perspective-program]').click();
+  await page.locator('#wb-program #program-editor').waitFor();
+  assert.equal(await page.locator('.model-connect').count(),0);
+  assert.equal(await modelViews.locator('[aria-current]').innerText(),'Program');
+  const code=page.locator('#program-code');
+  const position=await code.boundingBox();
+  assert.ok(position.width>260 && position.height>=180 && position.x+position.width<=375);
+  await page.locator('#wb-dock [data-dock=debug]').click();
+  await page.locator('#wb-debug').waitFor();
+  assert.ok(await code.isVisible());
+  assert.equal((await code.boundingBox()).width,position.width);
+  await page.locator('#wb-dock [data-dock=serial]').click();
+  assert.ok(await code.isVisible());
+  assert.ok(await modelViews.evaluate(nav=>nav.getBoundingClientRect().right<=innerWidth &&
+    nav.getBoundingClientRect().top>=0 && nav.scrollWidth<=nav.clientWidth));
+  await modelViews.locator('[data-action=perspective-wiring]').click();
+  await page.locator('#wb-board #circuit-board').waitFor();
+  assert.ok(await page.locator('#wb-board').evaluate(board=>{
+    const r=board.getBoundingClientRect();
+    return r.left>=0 && r.right<=innerWidth && r.height>=160;
+  }));
+  assert.ok(await page.locator('#board-tools').evaluate(row=>row.getBoundingClientRect().right<=innerWidth));
+  await modelViews.locator('[data-action=simulate]').click();
+  await page.locator('.model-workspace[data-model-stage] #sim-model-scene').waitFor();
+  assert.ok(await page.locator('#wb-board').isHidden());
+  assert.ok(await page.locator('.model-workspace .model-transport').evaluate(row=>{
+    const rect=row.getBoundingClientRect();
+    return row.scrollWidth<=row.clientWidth && rect.right<=innerWidth && rect.height>0 && rect.bottom<=innerHeight+1;
+  }));
+  assert.ok(await page.locator('#wb-timeline').isHidden());
+  for (const [tab,panel] of [['world','#wb-world'],['mechanics','#wb-mechanics'],['controls','#wb-controls']]) {
+    await page.locator('#wb-right [data-side='+tab+']').click();
+    assert.ok(await page.locator(panel).evaluate(el=>el.clientWidth>0 && el.getBoundingClientRect().right<=innerWidth));
+  }
+  await modelViews.locator('[data-action=perspective-lab]').click();
+  await page.locator('#lab-tool').waitFor();
+  assert.ok(await page.locator('#wb-dock').evaluate(el=>el.getBoundingClientRect().right<=innerWidth));
+  await modelViews.locator('[data-action=perspective-model]').click();
+  await page.locator('#detail .model-workspace:not([data-controller-view]) .model-toolbar').waitFor();
   await page.goto(url('models/120-mm-cube-frame-editor.html'));
-  await page.locator('#detail .editing').waitFor();
+  await page.locator('#detail .model-workspace').waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
     document.querySelector('#detail').getBoundingClientRect().top>=document.querySelector('header').getBoundingClientRect().bottom));
   await page.locator('#menu-toggle').click();
@@ -701,7 +802,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
   assert.ok(await page.locator('#nav-models').isHidden());
   await page.locator('.object-fullscreen').click();
   await page.locator('.object-fullscreen').click();
-  assert.ok(await page.locator('#detail .editing').isVisible());
+  assert.ok(await page.locator('#detail .model-workspace').isVisible());
   await section('parts');
   for (const dir of ['deck2000_models.html','models/rat-01-modular-robot-rover.html','parts/sg90-servo-motor-mount-30x40x3-mm.html',
     'electronics/sg90-micro-servo-motor.html','wiring.html','wiring/arduino-nano-v3-to-sg90-servo.html',

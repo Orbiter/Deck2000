@@ -1,6 +1,6 @@
 'use strict';
 
-function layoutTools({el,ui,view,stage,draft,refresh,restoreGuides}) {
+function layoutTools({el,ui,view,stage,draft,restoreGuides}) {
   const panel = el.querySelector('.panel');
   const dock = document.querySelector('#layout-tools').content.firstElementChild.cloneNode(true);
   panel.append(dock);
@@ -85,7 +85,6 @@ function layoutTools({el,ui,view,stage,draft,refresh,restoreGuides}) {
       if (action==='clear') draft.selectMany([]);
       if (action==='connected') draft.selectMany([...connected].filter(id=>!draft.selection.includes(id)).concat(draft.selection));
       if (action==='drop') draft.drop(layout);
-      refresh();
     }
     return true;
   }
@@ -102,7 +101,6 @@ function layoutTools({el,ui,view,stage,draft,refresh,restoreGuides}) {
       button.setAttribute('aria-label','Align '+label.textContent+' '+side);
       button.onclick = ()=>{
         draft.align(layout,axis,side);
-        refresh();
         view.focus();
       };
       grid.append(button);
@@ -121,6 +119,7 @@ function layoutTools({el,ui,view,stage,draft,refresh,restoreGuides}) {
 
   function ready() {
     if (!draft.selected) return;
+    size.hidden = false;
     layout = stage.bounds(draft.selection,links);
     const dimensions = layout.total.getSize(new THREE.Vector3()).toArray().map(mm);
     size.textContent = 'XYZ  '+dimensions.join(' × ')+' mm';
@@ -128,5 +127,10 @@ function layoutTools({el,ui,view,stage,draft,refresh,restoreGuides}) {
     tool('align').disabled = layout.groups.length<2;
     menu.querySelector('strong').textContent = 'Align to '+layout.anchor;
   }
-  return {command,update,ready,remove:()=>{dock.remove();panel.classList.remove('measuring');}};
+  return {command,update,ready,remove() {
+    ui.removeEventListener('focusin',resumeEditing);
+    ui.removeEventListener('pointerdown',resumeEditing);
+    dock.remove();
+    panel.classList.remove('measuring');
+  }};
 }

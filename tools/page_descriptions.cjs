@@ -77,6 +77,7 @@ function overviewDescription(key,{name,short,wiring},item,assembly) {
       return 'Download STL and OBJ files for the '+item.spec+' '+short+'. '+partNote(item,assembly);
     }
     case 'electronics': {
+      if (item.fitSample) return 'Check the hole grid and mounting dimensions of the '+name+'. Download the colored OBJ or print the STL to check the fit.';
       if (wiring.isolation) return 'Inspect the '+name+' dimensions and measured sample mass, download its 3D model and check which terminals must stay isolated.';
       const diagrams = wiring.count+' wiring diagram'+(wiring.count===1?'':'s');
       if (item.wiring.host)
@@ -107,7 +108,7 @@ function viewerDescription(key,{name,short},item,formats) {
   if (key==='models')
     return 'Explore the '+name+' in 3D. Switch to the exploded view, inspect the parts list and download the '+formats+' assembly.';
   const subject = key==='parts' ? item.spec+' '+short : name;
-  return 'Rotate the '+subject+' in 3D, check its dimensions and inspect the wireframe. Download the '+formats+(key==='parts'?' files.':' file.');
+  return 'Rotate the '+subject+' in 3D, check its dimensions and inspect the wireframe. Download the '+formats+(key==='parts' || item.fitSample?' files.':' file.');
 }
 
 // Describe the result of the guide's first test. Keep electrical instructions
@@ -119,6 +120,7 @@ const tests = {
   electronics_433mhz_receiver:'detect a radio test pattern',
   electronics_433mhz_transmitter:'send a radio test pattern',
   electronics_ads1115:'measure the voltage on channel A0',
+  resistor:'read the midpoint voltage of two 10 kΩ resistors on A0',
   electronics_potentiometer:'read a 10 kΩ linear potentiometer as you turn the dial',
   electronics_as5600:'read the angle of a rotating magnet',
   electronics_bh1750_gy302:'measure changes in ambient light',
