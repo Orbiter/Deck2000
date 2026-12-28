@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUO · One circuit, three views | Deck2000 concept</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b141c;--panel:#13212d;--line:#314454;--ink:#f3f7fa;--sub:#b0c4d2;--gold:#ffbf35;--data:#59e3ca;--clock:#88bbff;--error:#ff977e;--mono:ui-monospace,Menlo,Consolas,monospace}
+body{margin:0 auto;width:min(1080px,93%);font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit;text-underline-offset:3px}
+header,footer,.controls,.status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:18px 0;color:var(--sub);font-size:14px}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);margin:30px 0}
+.logo{font-size:18px;font-weight:850;font-style:italic;letter-spacing:-.7px;color:var(--ink)}
+.logo span,.k{color:var(--gold)}
+h1{font-size:clamp(29px,4.4vw,47px);line-height:1.13;letter-spacing:-.04em;margin:8px 0 12px}
+h2{font-size:19px;margin:0 0 9px}
+p{color:var(--sub);margin:6px 0 14px;max-width:79ch}
+.k{font:600 12px var(--mono);letter-spacing:1.4px;margin-top:30px;text-transform:uppercase}
+.panel,details{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.controls,.status{padding:14px 18px;font-size:14px}
+#demo{margin-top:24px}
+fieldset{display:flex;min-width:0;gap:6px;flex-wrap:wrap;border:0;padding:0;margin:0}
+button{color:var(--ink);background:#1b2d3d;border:1px solid #485d70;padding:9px 13px;border-radius:6px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:650}
+button:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid white;outline-offset:2px}
+figure{margin:0;background:#0d1924;border:solid var(--line);border-width:1px 0}
+.scroll{overflow:auto}
+svg{display:block;width:100%;min-width:715px;font:14px var(--mono)}
+figcaption{padding:0 18px 12px;color:var(--sub);font-size:13px}
+.status{background:#10232b}
+.status strong{color:var(--data);font-family:var(--mono)}
+.fault strong{color:var(--error)}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin:16px 0}
+section{padding:18px}
+table{width:100%;border-collapse:collapse;font:14px/1.4 var(--mono)}
+th,td{text-align:left;padding:7px 4px;border-top:1px solid var(--line);white-space:nowrap}
+th,section p{font:14px/1.45 system-ui;color:var(--sub)}
+td:last-child,th:last-child{text-align:right}
+section p{margin:4px 0 12px}
+article{border-top:1px solid var(--line);padding-top:12px}
+article strong{font:600 14px var(--mono)}
+details{margin-top:10px}
+summary{cursor:pointer;padding:14px 18px;font-weight:600}
+pre{margin:0;padding:16px;font:13px/1.6 var(--mono);background:var(--bg);overflow:auto}
+@media(max-width:820px){.grid{grid-template-columns:1fr}section{padding:14px}button{padding:8px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="logo">DECK<span>2000</span></div><div>Architecture study &nbsp; / &nbsp; Circuit definitions</div></header>
+<main>
+<div class="k">DUO biped · I²C0</div>
+<h1>One circuit, three views</h1>
+<p>Trace the Pico 2’s data and clock lines to the motion and distance sensors. Change one jumper to see how the drawing, connection table and continuity checks follow the same circuit definition.</p>
+<p><strong>Signal paths only.</strong> This experiment checks continuity. It omits power, ground, pull-ups and address straps. Use the build guide for hardware.</p>
+<noscript><p>Enable JavaScript for the experiment. The DUO build guide below describes the two jumpers from A6 to J26 and A7 to J27.</p></noscript>
+<div id="demo" hidden>
+<div class="panel">
+<div class="controls">
+  <strong>01 &nbsp; Signal diagram</strong>
+  <fieldset aria-label="Change the circuit">
+    <button data-edit="guide" aria-pressed="true">Guide wiring</button>
+    <button data-edit="open" aria-pressed="false">Remove A6–J26</button>
+    <button data-edit="bridge" aria-pressed="false">Bridge B6–B7</button>
+  </fieldset>
+</div>
+<figure>
+<div class="scroll" tabindex="0" aria-label="Signal diagram, scroll horizontally on narrow screens">
+<svg viewBox="0 0 1000 300" role="img" aria-labelledby="picture-title caption">
+<title id="picture-title">DUO controller and sensors connected through four breadboard clips</title>
+<g id="drawing"></g>
+</svg>
+</div>
+<figcaption id="caption">Each shaded strip joins five holes under the MB-102. Filled dots show occupied holes. Each net (N) is one continuous conductor in this view.</figcaption>
+</figure>
+<div class="status" id="status" role="status"></div>
+</div>
+<div class="grid">
+<section class="panel">
+<h2>02 &nbsp; Physical connections</h2>
+<p>A header position identifies one conducting post, counted from the lowest breadboard row in this study.</p>
+<div class="scroll"><table>
+<thead><tr><th>From</th><th>To</th><th>Via</th><th>Net</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+</section>
+<section class="panel">
+<h2>03 &nbsp; Bus checks</h2>
+<p>Each line must reach both target contacts and stay separate from the other line. A shared signal name alone cannot establish continuity.</p>
+<div id="checks"></div>
+</section>
+</div>
+<details><summary>Inspect the current circuit · JSON</summary><pre id="payload"></pre></details>
+<details><summary>Inspect the derived nets · JSON</summary><pre id="netlist"></pre></details>
+</div>
+</main>
+<footer><span>Compare with the <a href="../../docs/models/duo-raspberry-pi-pico-2-biped-robot-build-guide.html">DUO build guide</a></span>
+<span><a href="../../docs/pinouts/raspberry-pi-pico-2-rp2350.html">Pico 2</a> &nbsp; / &nbsp;
+<a href="../../docs/pinouts/gy-521-mpu6050-accelerometer-gyroscope.html">GY-521</a> &nbsp; / &nbsp;
+<a href="../../docs/pinouts/vl53l0x-i2c-time-of-flight-distance-sensor.html">VL53L0X</a></span></footer>
+<script id="circuit" type="application/json">
+{
+  "version": 1,
+  "id": "duo-i2c",
+  "scope": "signals",
+  "model": "robot-duo",
+  "modelInstances": ["pico", "pico-front", "breadboard", "imu-header", "imu", "range"],
+  "links": [
+    {"id":"pico-data", "kind":"seat", "a":["pico","6"], "through":["pico-front","6"], "b":["breadboard","C6"]},
+    {"id":"pico-clock","kind":"seat", "a":["pico","7"], "through":["pico-front","7"], "b":["breadboard","C7"]},
+    {"id":"data",      "kind":"jumper", "a":["breadboard","A6"], "b":["breadboard","J26"]},
+    {"id":"clock",     "kind":"jumper", "a":["breadboard","A7"], "b":["breadboard","J27"]},
+    {"id":"imu-data",  "kind":"seat", "a":["imu","4"], "through":["imu-header","5"], "b":["breadboard","F26"]},
+    {"id":"imu-clock", "kind":"seat", "a":["imu","3"], "through":["imu-header","6"], "b":["breadboard","F27"]},
+    {"id":"range-data", "kind":"lead", "a":["range","4"], "b":["breadboard","I26"]},
+    {"id":"range-clock","kind":"lead", "a":["range","3"], "b":["breadboard","I27"]}
+  ],
+  "buses": [{
+    "kind":"i2c", "frequencyHz":100000,
+    "controller":{"instance":"pico", "peripheral":"I2C0", "sda":"6", "scl":"7"},
+    "targets":[
+      {"instance":"imu", "address7":104, "sda":"4", "scl":"3"},
+      {"instance":"range", "address7":41, "sda":"4", "scl":"3"}
+    ]
+  }]
+}
+</script>
+<script src="trace.js"></script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const reference = JSON.parse(byId('circuit').textContent);
+const names = {pico:'Pico 2',imu:'GY-521',range:'VL53L0X','pico-front':'Front','imu-header':'IMU'};
+const label = ([board,pin]) => board === 'breadboard' ? pin : names[board]+' · '+pin;
+const gpio = {'6':'GP4','7':'GP5'};
+const colors = ['#59e3ca','#88bbff','#d7bbff'];
+
+function render(edit) {
+  const circuit = DuoTrace.scenario(reference,edit);
+  const {nets,index,bridged,checks} = DuoTrace.analyze(circuit);
+  const net = end => index.get(DuoTrace.key(end));
+  const color = n => bridged ? '#ff977e' : colors[n];
+  const badge = n => 'N'+(n+1);
+  const {controller,targets} = circuit.buses[0];
+  const links = circuit.links;
+  const occupied = new Set(links.flatMap(l=>[l.a,l.b]).filter(p=>p[0]==='breadboard').map(p=>p[1]));
+  // A fixed layout for this fixture. Connections and net membership come from the data.
+  const svg = [], holes = new Map();
+  function text(x,y,value,fill='#eaf4fb',size=14) {
+    svg.push(`<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-size="${size}">${value}</text>`);
+  }
+  function line(path,stroke) {
+    svg.push(`<path d="${path}" fill="none" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`);
+  }
+  function strip(x,y,hole) {
+    const n = net(['breadboard',hole]), ink = color(n);
+    svg.push(`<rect x="${x-26}" y="${y-26}" width="220" height="65" rx="8" fill="${ink}" fill-opacity=".09" stroke="${ink}" stroke-opacity=".4"/>`);
+    svg.push(`<path d="M${x} ${y}h168" stroke="${ink}" stroke-opacity=".6"/>`);
+    DuoTrace.strip(hole).reverse().forEach((id,i)=>{
+      const cx=x+i*42;
+      holes.set(id,[cx,y]);
+      svg.push(`<circle cx="${cx}" cy="${y}" r="6" stroke="${ink}" stroke-width="2" fill="${occupied.has(id)?ink:'#0d1924'}"/>`);
+      text(cx,y+(id==='I27'||id==='B6'&&bridged?-12:26),id);
+    });
+    text(x+168,y-32,badge(n),ink);
+  }
+  text(99,28,'PICO 2','#b0c4d2');
+  text(500,28,'MB-102   /   TERMINAL STRIPS','#b0c4d2');
+  text(891,28,'SENSOR CONTACTS','#b0c4d2');
+  const results=[];
+  for (const [i,{role,source,missing}] of checks.entries()) {
+    const y=95+120*i;
+    const find = t => links.find(l=>l.a[0]===t.instance && l.a[1]===t[role]);
+    const input=find(controller), motion=find(targets[0]), range=find(targets[1]);
+    const ink=color(source), far=color(net(motion.a));
+    const signal=role.toUpperCase();
+    text(90,y-4,gpio[input.a[1]]+' · '+signal,ink,17);
+    text(90,y+18,'Pin '+input.a[1]);
+    strip(214,y,input.b[1]);
+    strip(602,y,motion.b[1]);
+    line(`M150 ${y}H171v-46H${holes.get(input.b[1])[0]}v40`,ink);
+    if (missing.length) text(492,y+4,'OPEN','#ff977e');
+    line(`M${holes.get(motion.b[1])}H810`,far);
+    const dy=i ? 49 : -49;
+    line(`M${holes.get(range.b[1])}V${y+dy}H810`,far);
+    text(898,y+5,label(motion.a)+' '+signal,far);
+    text(898,y+dy+5,label(range.a)+' '+signal,far);
+    results.push(`<article><strong style="color:${ink}">${signal} · ${badge(source)}</strong><p>${
+      bridged ? 'Data and clock share one conductor.' : missing.length ?
+        'No path from '+gpio[input.a[1]]+' to '+missing.map(id=>names[id]).join(' or ')+'.' :
+        'Both sensors reachable from '+gpio[input.a[1]]+'.'
+    }</p></article>`);
+  }
+  for (const {a,b,kind} of links) {
+    if (kind!=='jumper') continue;
+    const [x,y]=holes.get(a[1]), [u,v]=holes.get(b[1]);
+    line(`M${x} ${y}L${u} ${v}`,color(net(a)));
+    if (y===v) text((x+u)/2,y-12,a[1]+' – '+b[1],color(net(a)));
+  }
+  byId('drawing').innerHTML=svg.join('');
+  byId('checks').innerHTML=results.join('');
+  byId('rows').innerHTML=links.map(({a,b,through,kind})=>
+    `<tr><td>${label(a)}</td><td>${label(b)}</td><td>${through?label(through):kind}</td><td style="color:${color(net(a))}">${badge(net(a))}</td></tr>`).join('');
+  const open=checks.some(c=>c.missing.length);
+  byId('status').classList.toggle('fault',bridged||open);
+  byId('status').innerHTML='<strong>'+nets.length+' signal net'+(nets.length===1?'':'s')+'</strong><span>'+
+    (bridged?'Bridge detected. SDA and SCL must be separate.':open?'Open circuit. The sensors still share data with each other.':'Continuity matches the guide. Electrical limits remain unchecked.')+'</span>';
+  byId('payload').textContent=JSON.stringify(circuit,null,2);
+  byId('netlist').textContent=JSON.stringify(Object.fromEntries(nets.map((pins,i)=>[badge(i),pins])),null,2);
+  for (const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.edit===edit));
+}
+for (const b of document.querySelectorAll('button')) b.onclick=()=>render(b.dataset.edit);
+render('guide');
+byId('demo').hidden=false;
+</script>
+</body>
+</html>
