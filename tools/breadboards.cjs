@@ -46,10 +46,15 @@ function define({columns,banks,gap=2,pitchMm=2.54,rails=[],leads}) {
 // MB-102 reference dimensions and local axes match tools/mb102.py.
 // The repeated gaps in the paint are not evidence of electrical breaks.
 const slots=Array.from({length:25},(_,i)=>14-i-Math.floor(i/5));
-const mb102=define({
-  columns:30,banks:['ABCDE','FGHIJ'],leads:['A1','A6'],
-  rails:['L','R'].flatMap(side=>['+','-'].map(sign=>({
-    side,sign,xMm:(side==='L'?-22.25:22.25)+(sign==='+'?-1.27:1.27),slots
-  })))
-});
-module.exports={define,mb102};
+function standard(columns,centers) {
+  return define({
+    columns,banks:['ABCDE','FGHIJ'],leads:['A1','A6'],
+    rails:['L','R'].flatMap(side=>['+','-'].map(sign=>({
+      side,sign,xMm:(side==='L'?-22.25:22.25)+(sign==='+'?-1.27:1.27),
+      slots:centers.flatMap(center=>slots.map(slot=>center+slot)),
+      breaks:centers.slice(1).map((_,i)=>(i+1)*slots.length+1)
+    })))
+  });
+}
+const mb102=standard(30,[0]),full=standard(63,[16,-16]);
+module.exports={define,mb102,full};

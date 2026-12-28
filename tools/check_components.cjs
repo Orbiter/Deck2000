@@ -135,7 +135,7 @@ async function check() {
     assert.ok(off.angle>20 && off.width===null && off.count===6);
     assert.equal(off.status,'Released');
     assert.equal(off.torque,0);
-    for (const device of ['electronics_hc_sr501','electronics_mb102_breadboard',imu]) {
+    for (const device of ['electronics_hc_sr501','electronics_mb102_breadboard','electronics_breadboard_830',imu]) {
       const prepared=plan(template(board,device),{components:true});
       if (mode==='pico') checkPython(prepared.routing.source,true);
       const result=(await worker(prepared)).frame;

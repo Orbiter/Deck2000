@@ -46,6 +46,7 @@ const DeckCircuitTools=(()=>{
     function configure(id) {
       if (blocked()) return;
       const owner=session(),component=part(id);
+      if (component && P.isBoard(component)) return workspace.parts.choosePart(id);
       if (component) return workspace.config.edit(component,command=>
         owner===session() && component===part(id) && commit(command));
     }
@@ -66,7 +67,8 @@ const DeckCircuitTools=(()=>{
       else if (next.part) {
         const p=part(next.part);
         hint((p.label||title(p.definition))+' · '+p.id+
-          (workspace.config.available(p.definition,p.parameters)?' · Double-click or press Enter to edit values.':''));
+          (P.isBoard(p)?' · Double-click or press Enter to change size.':
+            workspace.config.available(p.definition,p.parameters)?' · Double-click or press Enter to edit values.':''));
       } else hint(modes[mode][1]);
       onSelection(selected,notify);
     }
@@ -87,9 +89,12 @@ const DeckCircuitTools=(()=>{
     function selectPart(id,notify=true) {
       select(id?{part:P.owner(session().data,id)||id}:{},notify);
     }
-    function selectWire(id,end='a') {
+    function selectWire(id,end='a',focusBoard=true) {
       select({link:id,end});
       showConnections?.();
+      // Selecting a wire rebuilds the list. Keep shortcuts on the stable
+      // drawing, unless the user is operating the endpoint selector.
+      if (focusBoard) svg.focus({preventScroll:true});
     }
     function moveWire(id,end,target) {
       return change(edits=>edits.moveWireEnd(id,end,target),()=>{
@@ -191,11 +196,13 @@ const DeckCircuitTools=(()=>{
           else if (!el('sim-run').disabled) el('sim-run').click();
         }
       } else if (mode==='select' && !event.repeat && key==='enter' && selected.part) configure(selected.part);
-      else if (mode==='select' && !event.repeat && key==='delete' && (selected.link || selected.part)) {
-        const {link,part}=selected;
-        if (link) commit(edits=>edits.removeWire(link));
-        else removePart(part);
-      } else return;
+      else if (!event.repeat && selected.link && (key==='delete' || key==='backspace')) {
+        // The Mac Delete key reports Backspace. A just-drawn connection
+        // is already selected even while the Wire tool remains active.
+        const {link}=selected;
+        commit(edits=>edits.removeWire(link));
+      } else if (mode==='select' && !event.repeat && key==='delete' && selected.part) removePart(selected.part);
+      else return;
       event.preventDefault();
     }
     for (const id of Object.keys(modes)) listen(el('tool-'+id),'click',()=>{

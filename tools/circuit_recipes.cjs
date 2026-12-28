@@ -284,8 +284,9 @@ module.exports = function recipe(id,h,device,plan) {
     sheet('Continuity',host,board(),[g(h.g,'1')],
       'Disconnect all power. Probe GND and the short end of pin 1. Adjacent pins must stay isolated.');
     break;
+  case 'breadboard_830':
   case 'mb102_breadboard':
-    sheet('GPIO LED test',host,aux('breadboard','MB-102'),[link(h.a,'A1'),g(h.g,'−')],
+    sheet('GPIO LED test',host,key==='breadboard_830'?{...aux(key,device.name),key:'breadboard'}:aux('breadboard','MB-102'),[link(h.a,'A1'),g(h.g,'−')],
       'Leave the red rail open. Fit 1 kΩ B1–B5, LED long leg C5, short leg C6 and jumper A6 to the blue rail.');
     break;
   case 'kcd1':

@@ -155,17 +155,46 @@ async function interaction(file,db,id,path) {
   const added=(await read()).circuit.links.find(l=>l.a.join('/')==='breadboard/A29');
   assert.equal(added.kind,'jumper');
   assert.equal(added.b.join('/'),'breadboard/A30');
+  async function deleteAndRestore(name) {
+    // Send the key to the actual focus target, not always to the drawing.
+    assert.ok(context.document.activeElement===svg,'A selected wire needs keyboard focus on the board');
+    let handled=false;
+    context.document.activeElement.emit('keydown',{key:name,preventDefault(){handled=true;this.defaultPrevented=true;}});
+    assert.ok(handled,name+' must remove the selected connection');
+    await until(async()=>!plug('A30') && !undo.disabled && (await read()).circuit.links.length===before.circuit.links.length);
+    assert.equal(el('wire-edit').hidden,true);
+    key('z',{ctrlKey:true});
+    await until(async()=>plug('A29') && !redo.disabled && (await read()).circuit.links.some(l=>l.id===added.id));
+  }
+  // The new connection is selected while the Wire tool is still active.
+  await deleteAndRestore('Backspace');
   key('v');
   press(svg,plug('A30'));
   assert.ok(selected().includes(plug('A29')) && selected().includes(plug('A30')));
-  const input=el('wire-filter');
-  for (const k of ['Delete','p',' ','z']) key(k,{target:input,ctrlKey:k==='z'});
+  const end=el('wire-end');
+  end.focus();
+  end.value='a';
+  end.emit('change');
+  assert.ok(context.document.activeElement===end);
+  for (const target of [el('wire-filter'),end,context.document.createElement('textarea')])
+    for (const k of ['Delete','Backspace','p',' ','z']) el('bench').emit('keydown',{
+      key:k,target,ctrlKey:k==='z',preventDefault(){assert.fail('Shortcut intercepted in '+target.tagName);}
+    });
+  svg.focus();
+  for (const props of [{repeat:true},{isComposing:true},{metaKey:true},{ctrlKey:true},{altKey:true}])
+    key('Backspace',props);
   mode(host,'select');
   assert.ok(plug('A30') && !host.workers.length);
-  key('Delete');
-  await until(()=>!plug('A30') && !undo.disabled);
-  key('z',{ctrlKey:true});
-  await until(()=>plug('A29') && !redo.disabled);
+  await deleteAndRestore('Delete');
+  const wireBody=svg.querySelectorAll('[data-link]').find(n=>n.dataset.link===added.id);
+  press(svg,wireBody);
+  await deleteAndRestore('Backspace');
+  for (const name of ['Delete','Backspace']) {
+    const row=el('links').children.find(n=>n.dataset.wire===added.id);
+    row.focus();
+    await row.click();
+    await deleteAndRestore(name);
+  }
   await undo.click();
   await until(async()=>!plug('A29') && undo.disabled && (await read()).circuit.links.length===before.circuit.links.length);
   assert.deepEqual((await read()).circuit,before.circuit);
@@ -340,6 +369,7 @@ async function editParts(host,id,path) {
   assert.equal(filter('Controllers').length,13);
   assert.deepEqual(filter('Controllers','nano .ino'),['electronics_arduino_nano_v3']);
   assert.ok(filter('Breadboard parts').includes('led'));
+  assert.deepEqual(filter('Breadboard parts','830'),['electronics_breadboard_830']);
   assert.ok(!items().includes('motor_sg90'));
   assert.ok(filter('Supporting parts').includes('capacitor'));
   for (const group of ['Devices','Configurable','Breadboard parts'])
@@ -362,6 +392,51 @@ async function editParts(host,id,path) {
     await undo.click();
     await ready();
   };
+  await sidePanel(host,'inspect');
+  const boardSurface=()=>svg.querySelectorAll('[data-part]').find(p=>p.dataset.part==='breadboard');
+  for (const timeStamp of [500,690]) press(svg,boardSurface(),{timeStamp,pointerType:'touch'});
+  assert.equal(el('components').hidden,false);
+  assert.equal(field('board-size').value,'electronics_mb102_breadboard');
+  await placed('breadboard').click();
+  assert.equal(field('board-size').value,'electronics_mb102_breadboard');
+  field('board-size').value='electronics_breadboard_830';
+  await form().emit('submit');
+  await ready();
+  const expanded=await read();
+  assert.equal(expanded.circuit.instances.find(p=>p.id==='breadboard').definition,'electronics_breadboard_830');
+  assert.deepEqual(expanded.circuit.links,before.circuit.links);
+  assert(svg.querySelectorAll('[data-end]').some(node=>node.dataset.end==='breadboard/J63'));
+  await back();
+  await restoredTo(before);
+  // There is no room beside the Nano for 22 more columns of paired pins.
+  // Expansion and insertion must share a single saved undo step.
+  await add('electronics_esp32_s3_devkitc_1');
+  await ready();
+  const grown=await read();
+  const boardSize=d=>d.circuit.instances.find(p=>p.id==='breadboard').definition;
+  assert.equal(boardSize(grown),'electronics_breadboard_830');
+  assert.equal(grown.circuit.links.filter(l=>l.kind==='seat' && l.a[0]==='esp32_s3_devkitc_1').length,44);
+  await back();
+  await restoredTo(before);
+  await redo.click();
+  await ready();
+  await restoredTo(grown);
+  await placed('esp32_s3_devkitc_1').click();
+  await action('Lift');
+  await ready();
+  await placed('breadboard').click();
+  field('board-size').value='electronics_mb102_breadboard';
+  await form().emit('submit');
+  await ready();
+  const loose=await read();
+  assert.equal(boardSize(loose),'electronics_mb102_breadboard');
+  await action('Fit loose parts');
+  await ready();
+  assert.equal(boardSize(await read()),'electronics_breadboard_830');
+  await back();
+  await restoredTo(loose);
+  for (let i=0;i<3;i++) await back();
+  await restoredTo(before);
   await add('resistor');
   const dialog=context.document.body.querySelectorAll('dialog').at(-1);
   dialog.querySelectorAll('button').find(b=>b.textContent==='1 kΩ').click();
@@ -398,16 +473,16 @@ async function editParts(host,id,path) {
   await ready();
   assert.notEqual((await read()).layout.turns['@resistor'],moved.layout.turns['@resistor']);
   await back();
-  await add('electronics_mb102_breadboard');
+  await add('electronics_breadboard_830');
   await ready();
   await placed('resistor').click();
   const second=field('board').options.at(-1).value;
   assert.ok(second && second!=='breadboard');
   field('board').value=second;
-  field('socket').value='A3';
+  field('socket').value='A59';
   await form().emit('submit');
   await ready();
-  assert.deepEqual(pins(await read()),[second+'/A7',second+'/A3']);
+  assert.deepEqual(pins(await read()),[second+'/A63',second+'/A59']);
   await back();
   await back();
   await back();

@@ -19,7 +19,8 @@ async function pairings(board) {
   const examples=templates.examples.filter(e=>e.id.startsWith(board+'--'));
   const all=[...T.keys()].filter(k=>k.startsWith(board+'--'));
   const ready=all.filter(k=>!plan(P.prepare(B.create(D,T.get(k))).circuit).problem);
-  assert.equal(all.length,78);
+  assert.equal(all.length,79);
+  assert.ok(all.includes(board+'--electronics_breadboard_830'));
   assert.ok(all.includes(board+'--resistor'));
   assert.ok(all.includes(board+'--electronics_potentiometer'));
   assert.ok(all.includes(board+'--electronics_ams1117'));

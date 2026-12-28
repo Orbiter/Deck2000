@@ -426,6 +426,16 @@ async function main() {
   assert(plug('I6'));
   await env.undo.click();
   assert(plug('I5'));
+  // The model's Wiring perspective uses the same focused wire shortcut.
+  const pwmHit={...point('I5'),target:plug('I5')};
+  env.svg.emit('pointerdown',pwmHit);
+  env.svg.emit('pointerup',pwmHit);
+  assert(env.context.document.activeElement===env.svg);
+  env.svg.emit('keydown',{key:'Backspace'});
+  assert(!plug('I5'));
+  assert.match(env.undo.title,/connection removal/);
+  await env.undo.click();
+  assert(plug('I5'));
   // Keep the first contact while looking up a controller pin, but never
   // let an unfinished drag commit after the board has been hidden.
   env.svg.emit('pointerdown',{...point('I5'),target:plug('I5')});

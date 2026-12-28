@@ -163,6 +163,7 @@ const DeckCapabilities=(()=>{
     ['electronics_header_1x8','clips','IMU header','duo'],
     ['fuse','fuse','Intact fuse','duo'],
     ['electronics_mb102_breadboard','clips','MB-102 clips','bench','motion','blink','matrix','chain','stride','imu','duo'],
+    ['electronics_breadboard_830','clips','830-point clips','bench','motion','blink','matrix','chain','stride','imu','duo'],
     ['electronics_d24v50f5','buck','D24V50F5 · ideal conversion'],
     ['usb_source_5v','adapter','USB source adapter'],
     ['usb','usb','USB power','motion','blink','matrix','chain','stride','imu','duo'],

@@ -1,4 +1,4 @@
-// Deck2000 MB-102 breadboard test for the classic Nano.
+// Deck2000 breadboard LED test for the classic Nano.
 const int ledPin = 9;
 
 void setup() {

@@ -148,7 +148,7 @@ module.exports = function checkElectrical(id,host,plan,pages,key) {
   if (id.startsWith('electronics_header_')) {
     circuit(0,[h.g,'1']); assert.match(plan.caution,/Unpowered/,key);
   }
-  if (id==='electronics_mb102_breadboard') {
+  if (id==='electronics_mb102_breadboard'||id==='electronics_breadboard_830') {
     circuit(0,[h.a,'A1'],[h.g,'−']); row(0,h.a,'A1'); assert.match(pages[0].note,/1 kΩ/,key);
   }
   if (id==='electronics_kcd1') circuit(0,[h.a,'tab0'],[h.g,'tab1']);

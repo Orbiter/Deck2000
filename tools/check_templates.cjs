@@ -3,7 +3,7 @@
 // Exercise the real catalog, placement, planner and transactional VFS.
 // The resource loader here acknowledges scripts already loaded by the fixture.
 const assert=require('node:assert/strict'),vm=require('node:vm');
-const {context,templates,checkCircuit,load,plan,src,D,nano,pico}=require('./check_components.cjs');
+const {context,templates,checkCircuit,load,plan,src,D,nano,pico,B,P}=require('./check_components.cjs');
 const {database}=require('./check_infrastructure.cjs');
 const requests=[];
 Object.assign(context,{Blob,EventTarget,IDBKeyRange:{bound:(lower,upper)=>({lower,upper})},
@@ -54,6 +54,20 @@ async function inventory() {
   assert.deepEqual(next.layout,saved.layout);
   assert.deepEqual({...next.circuit,id:saved.id},{...saved.circuit});
   assert.deepEqual(requests,['circuits/'+D.entries[servo].bundle+'.js']);
+  const esp='electronics_esp32_s3_devkitc_1',oled=esp+'--display_ssd1306_096';
+  const full='electronics_breadboard_830';
+  for (const id of [oled,'simulation-lux-esp32_s3_devkitc_1','simulation-power-pixels']) {
+    const data=await templates.clone(id);
+    assert.equal(data.circuit.instances.find(P.isBoard).definition,full,id);
+    checkCircuit(data);
+  }
+  const trial=await creation.trial(oled);
+  assert.equal(trial.data.circuit.instances.find(P.isBoard).definition,full);
+  const copyId=await creation.personal(vfs,'ESP32 and OLED',{id:oled});
+  const reopened=(await store.read(copyId.id)).data;
+  assert.deepEqual(structuredClone(reopened.circuit.links),structuredClone(trial.data.circuit.links));
+  assert.equal(reopened.circuit.instances.find(P.isBoard).definition,full);
+  assert.equal(saved.circuit.instances.find(P.isBoard).definition,B.board);
   console.log(all.length+' immutable circuit templates · '+grouped(true).length+' programmable examples · lazy blank and personal copies.');
 }
 

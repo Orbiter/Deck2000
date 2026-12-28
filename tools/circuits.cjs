@@ -223,9 +223,10 @@ function compile(id,h,device,plan,option) {
       names.map(n=>end(driver,n)),driver==='l9110s'?'buffer':null);
     if(parts.has('encoder')) signals('quadrature',['A','B'],[host('c'),host('d')],[end('encoder','A'),end('encoder','B')]);
   }
-  const output={hc_sr501:'OUT',sound_lm393:'OUT',grove_piezo_vibration:'OUT',rain_sensor_yl83:'DO',
-    kcd1:'tab0',mb102_breadboard:'A1'}[family];
-  if(output) signals('gpio',[output],[host('a')],[end(family==='mb102_breadboard'?'breadboard':family,output)]);
+  const breadboard=definitions[id].breadboard;
+  const output=breadboard?'A1':{hc_sr501:'OUT',sound_lm393:'OUT',grove_piezo_vibration:'OUT',rain_sensor_yl83:'DO',
+    kcd1:'tab0'}[family];
+  if(output) signals('gpio',[output],[host('a')],[end(breadboard?'breadboard':family,output)]);
   if(family==='relay_5v_1ch') buffered('gpio',['IN'],[host('a')],[end(family,'IN')],'tc4420');
   if(family==='433mhz_transmitter') buffered('gpio',['DATA'],[host('a')],[end(family,'DATA')],h.nano?null:'buffer');
   if(family==='433mhz_receiver') buffered('gpio',['DATA'],[end(family,'DATA')],[host('a')],h.nano?null:'lvc1g17');
@@ -262,7 +263,7 @@ function compile(id,h,device,plan,option) {
   if(parts.has('d24v50f5')) open('d24v50f5','EN');
   if(parts.has('lvc1g17')) open('lvc1g17','1');
   if(parts.has('drv8833')) open('drv8833','ULT');
-  if(family==='mb102_breadboard'){
+  if(breadboard){
     const hole=k=>end('breadboard',k);
     wire(hole('L-1'),hole('L-2'),'rail',null,false);
     wire(hole('L-2'),hole('A6'),'jumper');

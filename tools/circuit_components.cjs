@@ -119,11 +119,16 @@ function hostAnchors(id,h) {
     bind(id,key,n);
 }
 
-const mb='electronics_mb102_breadboard', {mb102}=require('./breadboards.cjs');
-register(mb,'mb102',Object.values(mb102.contacts),mb102.conductors);
-definitions[mb].breadboard=mb102.breadboard;
-for (const no of Object.keys(mb102.contacts)) bind(mb,no,no);
-bind(mb,'−','L-1');
+const {mb102,full}=require('./breadboards.cjs');
+for (const [id,evidence,grid] of [
+  ['electronics_mb102_breadboard','mb102',mb102],
+  ['electronics_breadboard_830','split830',full]
+]) {
+  register(id,evidence,Object.values(grid.contacts),grid.conductors);
+  definitions[id].breadboard=grid.breadboard;
+  for (const no of Object.keys(grid.contacts)) bind(id,no,no);
+  bind(id,'−','L-1');
+}
 const mm=(x,y)=>[+x.toFixed(4),+y.toFixed(4)];
 const pitch=2.54;
 for (const n of [8,20]) {

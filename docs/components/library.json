@@ -3052,6 +3052,32 @@
       "pinHoleDiameter": 1.1
     }
   },
+  "electronics_breadboard_830": {
+    "name": "830-point full-size breadboard · 63 rows",
+    "facet": "connector",
+    "facetName": "Connector",
+    "spec": "54.29 × 165.1 × 9.68 mm · 830 points · 2.54 mm pitch",
+    "description": "Full-size solderless breadboard with 63 numbered columns, 630 terminal sockets and 200 rail sockets. Each column has separate A–E and F–J clips. The four power rails split at the center. Check continuity on your board before use.",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "source": "https://www.sparkfun.com/breadboard-full-size-bare.html",
+    "credit": "Deck2000 · Original geometry based on the full-size 830-point layout",
+    "license": "Mesh notes",
+    "changes": "Nominal body dimensions. Rail offsets and markings are illustrative. Side tabs, backing plate and internal spring contacts are omitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.84,
+      "seat": [
+        0,
+        0,
+        -4.84
+      ],
+      "holes": []
+    }
+  },
   "electronics_d1_mini_esp8266_usb_c": {
     "name": "D1 Mini ESP8266 USB-C",
     "facet": "controllers",

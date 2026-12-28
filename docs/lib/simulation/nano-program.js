@@ -14,8 +14,8 @@ const DeckNanoPrograms = {
   "blink": {
     "id": "blink",
     "controller": "electronics_arduino_nano_v3",
-    "source": "// Deck2000 MB-102 breadboard test for the classic Nano.\nconst int ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n  digitalWrite(ledPin, LOW);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(1000);\n  digitalWrite(ledPin, LOW);\n  delay(1000);\n}\n",
-    "inputs": "4ae3282d35918ed7011858847a84c51974667136623269b07b9bc1c87ac6925b",
+    "source": "// Deck2000 breadboard LED test for the classic Nano.\nconst int ledPin = 9;\n\nvoid setup() {\n  pinMode(ledPin, OUTPUT);\n  digitalWrite(ledPin, LOW);\n}\n\nvoid loop() {\n  digitalWrite(ledPin, HIGH);\n  delay(1000);\n  digitalWrite(ledPin, LOW);\n  delay(1000);\n}\n",
+    "inputs": "b66e939bb9ab8380b06889c307aea70aa4e653307d3951b6bd7d3d3740055761",
     "clockHz": 16000000,
     "entry": 52,
     "flash": [33,154,41,152,8,149,41,154,137,238,147,224,47,233,63,224,1,151,33,240,249,1,49,151,241,247,250,207,41,152,137,238,147,224,47,233,63,224,1,151,33,240,249,1,49,151,241,247,250,207,8,149,14,148,0,0,14,148,3,0,253,207],

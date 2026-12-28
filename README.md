@@ -382,9 +382,20 @@ a new file, even if you keep its name.
   cover mechanical placement. The published circuits and programs still
   use the DRV8833. Keep the alternate build disconnected until the motor
   currents, logic levels and harness have been verified.
-- **Circuits** (`user_circuits.html`) starts with an MB-102 breadboard,
-  a published wiring or robot circuit, or a saved circuit. Search the
-  library or select **Breadboard parts** to see components with insertion
+- **Circuits** (`user_circuits.html`) starts with a blank board, a wiring
+  example, a robot circuit or a saved design. The editor tries 30 columns
+  first and expands to 63 when the extra sockets let it place more parts.
+  Adding a part to a crowded board can expand it in the same undo step.
+  Circuits that specify a physical board keep that board.
+  Saved layouts reopen unchanged. To fit loose parts in an older design,
+  select the board in **Parts** and choose **Fit loose parts**.
+  To resize manually, double-click the board surface in **Select**.
+  Set **Breadboard size** to **63 columns · 830 sockets** and choose **Apply**.
+  Wires and pins keep their socket numbers. To shrink the board, first move
+  any connections outside the smaller layout, including those in other states.
+  To keep both boards, choose **+ Add electronics** and search for `830`.
+  Each board has independent contacts. Connect them with jumpers as needed.
+  Search the library or select **Breadboard parts** to see components with insertion
   positions. Adding a part seats it in free sockets when it fits. Drag it or
   enter its first socket in **Parts**. **Clips** reveals the two banks of
   vertical five-hole strips. Choose **Wire** and tap two contacts, or choose
@@ -429,8 +440,11 @@ Jumpers stay in their sockets. **Arrange** reorganizes the layout.
 | **Probe** | **P** | Tap a contact or wire to trace the signal and inspect the simulated reading when available. |
 | **Pan** | **H** | Drag anywhere, including over a part or plug, without changing the circuit. |
 
-Press **Esc** to cancel a drag or pending connection. **Delete** removes a
-selected wire or asks before removing a part. Arrow keys move a selected
+Press **Esc** to cancel a drag or pending connection. Select a wire on the
+board or in **Wires**, then press **Delete** or **Backspace** to remove it.
+This also works with the Mac **⌫** key and immediately after drawing a
+wire. **Undo** restores the connection. Pressing **Delete** on a selected
+part asks for confirmation. Arrow keys move a selected
 part in Select and otherwise pan. Scroll, pinch or use **+** and **−** to
 zoom. **Home** or **Fit** shows the whole circuit. **Clips** reveals shared
 metal strips. With the board focused, **Space** runs or pauses the simulation.
@@ -444,8 +458,10 @@ the lead before dragging. **Done** returns to the new connection controls.
 For example, to move the Nano's servo signal from D9 to D8, move the plug
 from **I5** to **I6** and change the pin number in the sketch. Choose an
 exposed hole beside an inserted pin. **Route via breadboard** splits a
-lead into two jumpers on a spare strip. One **Undo** restores the original
-lead. Whole cables, inserted pins, switch closures and confirmed rail spans
+lead into two jumpers on a spare strip. If the default board has no spare
+strip, the picker offers **Expand to 63 columns**. One **Undo** restores
+the original lead and board size.
+Whole cables, inserted pins, switch closures and confirmed rail spans
 have no draggable ends.
 
 In **Select**, tap a contact or open **Inspect** and choose the component
@@ -1857,7 +1873,19 @@ coordinates, terminal strips, rail segments and default test leads in the
 circuit catalog. The [shared geometry library](docs/lib/board-geometry.js)
 projects those coordinates for drawing, placement, hit testing and routing.
 Select the board in **Parts** to see its socket count, strip
-count and pitch. The MB-102 remains the default board.
+count and pitch. The default MB-102 has 30 numbered columns and 400 sockets.
+The [full-size board](docs/electronics/830-point-full-size-breadboard.html)
+has 63 columns and 830 sockets, following the
+[split-bus layout](https://www.sparkfun.com/breadboard-full-size-bare.html).
+Each power rail has a break between sockets 25 and 26. Check continuity
+with power disconnected before confirming a span on the actual board.
+Use a jumper to connect the two halves only where the circuit calls for it.
+
+The [placement library](docs/lib/placement.js) tries the actual footprints
+and connected leads. The full-size board has the same depth as the mini.
+If a module covers every socket beside its pins, it may still need external
+leads. Run `node tools/check_designs.cjs` to compare board choices, retained
+connections and explicit board assignments across the catalog.
 
 When adding a layout, define the terminal banks, spacing and rail segments
 from the specific board and register its component and simulation capability.

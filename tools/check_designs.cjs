@@ -397,8 +397,8 @@ function checkConnectionRules(P) {
   console.log('Verified state-aware sockets, seated D9, insertion, disconnected boards, routing, rails and cable occupancy.');
 }
 
-// A deliberately different fixture, not a catalog product. Vary bank size,
-// pitch, labels, rails and trench without teaching the editor any new IDs.
+// Check both catalog boards and vary bank size, pitch, labels, rails and
+// trench with additional fixtures.
 function checkBoardGeometry(P,view,sessions) {
   const {define}=require('./breadboards.cjs');
   const mb=Board.geometry(lib,{definition:Board.board});
@@ -421,7 +421,80 @@ function checkBoardGeometry(P,view,sessions) {
     }
   }
   assert.equal(mb.nearest([160,44.8031]),undefined,'paint gap is not a socket');
-  const short='test-short-board',fine='test-fine-board',long='test-long-board';
+  const short='test-short-board',fine='test-fine-board',long='electronics_breadboard_830';
+  const full=Board.geometry(lib,{definition:long});
+  assert.deepEqual([full.numbers.length,full.count,full.strips.length,full.tracks.length],[63,830,126,8]);
+  assert.equal(new Set(Object.values(full.pins).map(p=>p.join('/'))).size,830);
+  for (const rail of ['L+','L-','R+','R-']) {
+    assert.equal(full.distance(rail+25,rail+26),4*full.pitch);
+    assert.equal(full.distance(rail+49,rail+50),full.pitch);
+  }
+  const example=Board.create(lib,templates.get('electronics_arduino_nano_v3--electronics_mb102_breadboard'));
+  const resize=sessions.open(example),original=resize.data;
+  assert(resize.updateComponent('breadboard',{board:long}));
+  assert.equal(resize.data.circuit.pairing.device,long);
+  assert.equal(resize.data.circuit.instances.find(p=>p.id==='breadboard').label,undefined);
+  assert.deepEqual(structuredClone(resize.data.circuit.links),structuredClone(original.circuit.links));
+  assert(resize.result.connected(['breadboard','A63'],['breadboard','E63']));
+  assert(!resize.result.connected(['breadboard','E63'],['breadboard','F63']));
+  assert(!resize.result.connected(['breadboard','J63'],['breadboard','J62']));
+  assert(!resize.result.connected(['breadboard','R+26'],['breadboard','R+50']));
+  assert(resize.undo());
+  assert.deepEqual(structuredClone(resize.data),structuredClone(original));
+  assert(resize.redo());
+  assert(resize.updateComponent('breadboard',{board:Board.board,label:'LED test rig'}));
+  assert.equal(resize.data.circuit.pairing.device,Board.board);
+  assert.equal(resize.data.circuit.instances.find(p=>p.id==='breadboard').label,'LED test rig');
+  assert(resize.undo());
+  assert.throws(()=>resize.connect(['breadboard','R+25'],['breadboard','R+26'],{kind:'rail'}),/rail span/);
+  assert(resize.connect(['breadboard','R+26'],['breadboard','R+50'],{kind:'rail'}));
+  assert(resize.connect(['breadboard','R+25'],['breadboard','R+26'],{kind:'jumper'}));
+  const kept=resize.data;
+  assert.throws(()=>resize.updateComponent('breadboard',{board:Board.board}),/smaller board/);
+  assert.equal(resize.data,kept);
+  const reopened=sessions.open(JSON.parse(JSON.stringify(kept)));
+  assert(reopened.result.connected(['breadboard','R+25'],['breadboard','R+50']));
+  const crowded=sessions.open(Board.create(lib,templates.get('electronics_esp12e_esp8266--display_ws2812b_16x16')));
+  const previous=crowded.data;
+  assert(crowded.addComponent(long));
+  assert.deepEqual(structuredClone(crowded.data.circuit.links),structuredClone(previous.circuit.links));
+  for (const [id,xy] of Object.entries(previous.layout.positions))
+    assert.deepEqual([...crowded.data.layout.positions[id]],[...xy]);
+  // Reopening older personal files must not reseat a deliberately loose
+  // part. Fitting it on request preserves the wired GPIO, bus and supply.
+  const oled='electronics_esp32_s3_devkitc_1--display_ssd1306_096';
+  const small=P.prepare(Board.create(lib,templates.get(oled),Board.board));
+  const saved=sessions.open(JSON.parse(JSON.stringify(small)));
+  const old=saved.data;
+  assert.equal(P.seats(old,'ssd1306_096').length,0);
+  assert.equal(saved.fitLoose('breadboard'),1);
+  assert.equal(P.seats(saved.data,'ssd1306_096').length,4);
+  assert.equal(saved.data.circuit.instances.find(socketBoard).definition,long);
+  assert(saved.undo());
+  assert.equal(saved.data,old);
+  // A full board does not expose sockets under the wide NodeMCU.
+  const wideHost=templates.get('electronics_nodemcu_lolin_v3--motor_sg90');
+  const limited=sessions.open(Board.create(lib,wideHost)),unchanged=limited.data;
+  assert.equal(unchanged.circuit.instances.find(socketBoard).definition,Board.board);
+  assert.throws(()=>limited.fitLoose('breadboard'),/either board/);
+  assert.equal(limited.data,unchanged);
+  assert.equal(limited.canUndo,false);
+  const filled=sessions.open(Board.create(lib));
+  for (let i=1;i<=30;i++) filled.connect(['breadboard','A'+i],['breadboard','J'+i]);
+  const fullClips=filled.data;
+  const light=filled.addComponent('led');
+  assert.equal(P.seats(filled.data,light).length,2);
+  assert(P.seats(filled.data,light).every(l=>Number(l.b[1].slice(1))>30));
+  assert.equal(filled.data.circuit.instances.find(socketBoard).definition,long);
+  assert(filled.undo());
+  assert.equal(filled.data,fullClips);
+  const firstLead=fullClips.circuit.links[0];
+  assert(filled.routeWire(firstLead.id));
+  assert.equal(filled.data.circuit.instances.find(socketBoard).definition,long);
+  assert.equal(filled.data.circuit.links.length,31);
+  assert(filled.result.connected(firstLead.a,firstLead.b));
+  assert(filled.undo());
+  assert.equal(filled.data,fullClips);
   const compact={columns:12,banks:['KLM','NOP'],gap:1,leads:['K1','K6']};
   const rails=[{side:'X',sign:'+',xMm:15.24,slots:[4,3,2,-2,-3,-4],breaks:[4]}];
   assert.throws(()=>define({...compact,leads:['L2','K2']}),/test leads/);
@@ -429,7 +502,6 @@ function checkBoardGeometry(P,view,sessions) {
   assert.throws(()=>define({...compact,banks:['KLM','MN']}),/Duplicate/);
   lib.definitions[short]=define({...compact,rails});
   lib.definitions[fine]=define({columns:9,banks:['AB','CD'],pitchMm:1.27,leads:['A1','A5']});
-  lib.definitions[long]=define({columns:63,banks:['ABCDE','FGHIJ'],leads:['B1','B6']});
   try {
     const d=P.prepare(Board.create(lib,null,short)),first=d.circuit.instances[0];
     const g=P.geometry(d,first),hole=no=>[first.id,no];
@@ -506,7 +578,6 @@ function checkBoardGeometry(P,view,sessions) {
   } finally {
     delete lib.definitions[short];
     delete lib.definitions[fine];
-    delete lib.definitions[long];
   }
   console.log('Verified mixed board layouts, independent clips, split rails, pitch, snapping and restoration.');
 }
@@ -1084,7 +1155,7 @@ async function checkBoards() {
   checkBoardGeometry(P,view,sessions);
   checkContacts(P,sessions);
   checkWireMoves(P,view,sessions,vm.runInContext('DeckBoardCanvas',context));
-  let states=0,removals=0,mounted=0,viaLeads=0,plugs=0;
+  let states=0,removals=0,mounted=0,viaLeads=0,plugs=0,expanded=0,additional=0;
   let mixed=0,withoutPlugs=0,terminals=0,reconnected=0;
   for (const [id,doc] of templates) {
     const original=JSON.stringify(doc);
@@ -1099,6 +1170,25 @@ async function checkBoards() {
     }
     assert.notEqual(data.circuit.scope,'assembly');
     const session=sessions.open(data), physical=session.data;
+    const specified=doc.instances.find(socketBoard),chosen=physical.circuit.instances.find(socketBoard);
+    if (specified) assert.equal(chosen.definition,specified.definition,id+' specifies its own breadboard');
+    else {
+      // Check the decision against the other actual layout. Include
+      // obstructed and harness-only parts, which may need to stay loose.
+      const enlarged=chosen.definition==='electronics_breadboard_830';
+      const loose=physical.circuit.instances.some(p=>P.geometry(physical,p).posts.length && !P.seats(physical,p.id).length);
+      if (enlarged || loose || process.argv.includes('--full')) {
+        const other=P.prepare(Board.create(lib,doc,enlarged?Board.board:'electronics_breadboard_830'));
+        const seated=d=>new Set(P.seats(d).map(l=>l.a[0]));
+        const actual=seated(physical),alternative=seated(other);
+        for (const part of alternative) assert(actual.has(part),id+' left '+part+' off the board');
+        if (enlarged) {
+          assert(actual.size>alternative.size,id+' did not need a longer board');
+          expanded++;
+          additional+=actual.size-alternative.size;
+        }
+      }
+    }
     if (process.argv.includes('--full')) reconnected+=checkReconnections(P,physical);
     const boards=new Set(physical.circuit.instances.filter(socketBoard).map(p=>p.id));
     if (P.seats(physical).length) mounted++;
@@ -1145,6 +1235,7 @@ async function checkBoards() {
     assert.equal(JSON.stringify(doc),original);
   }
   console.log('Verified '+templates.size+' circuit templates, '+states+' state drawings, '+plugs+' movable wire ends and '+removals+' component removals.');
+  console.log(expanded+' templates expanded to 63 columns, seating '+additional+' additional components.');
   if (reconnected) console.log('Moved and restored '+reconnected+' distinct wire and jumper ends.');
   console.log((plugs-terminals)+' board plugs and '+terminals+' component ends · '+withoutPlugs+' templates without draggable plugs, '+mixed+' with both fixed and movable connections.');
   console.log('Board usage · '+mounted+' templates with inserted parts, '+viaLeads+' routed by clip, '+

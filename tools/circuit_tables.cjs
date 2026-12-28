@@ -77,8 +77,8 @@ module.exports=function tables({h,sheets,parts,extras,definitions}) {
   // Components nested in an illustration still need real, identifiable leads.
   function terminal([ref,pin]){
     const p=parts.get(ref), c=meta([ref,pin]);
-    if(ref==='breadboard'&&pin==='L-2') return 'MB-102 · Left blue − · L-2';
-    const name=ref==='breadboard'?'MB-102':p.label;
+    const name=p.label;
+    if(ref==='breadboard'&&pin==='L-2') return name+' · Left blue − · L-2';
     const index=ref.split('-')[1]||'1';
     const rating=p.parameters?.ratingV?' · '+p.parameters.ratingV+' V':'';
     const tolerance=p.parameters?.tolerancePercent?' · '+p.parameters.tolerancePercent+'%':'';

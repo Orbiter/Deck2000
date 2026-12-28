@@ -142,18 +142,25 @@ const DeckWiring = (() => {
       })
     };
   }
-  devices.electronics_mb102_breadboard = {
-    name:'MB-102 mini breadboard', type:'Passive · 2.54 mm pitch',
-    summary:'400 solderless contacts. Each of the 30 rows connects A–E together and F–J separately. The four side rails run lengthwise. Drive a red LED from one digital output through a series resistor.',
+  for (const [id,name,count,rows] of [
+    ['electronics_mb102_breadboard','MB-102 mini breadboard',400,30],
+    ['electronics_breadboard_830','830-point breadboard',830,63]
+  ]) devices[id] = {
+    name, type:'Passive · 2.54 mm pitch',
+    summary:count+' solderless contacts. Each of the '+rows+' rows connects A–E together and F–J separately. '+
+      (rows===63?'The four rails split into 25-hole sections at the center.':'The four side rails run lengthwise.')+
+      ' Drive a red LED from one digital output through a series resistor.',
     connect:h=>({
       caution:'Leave both positive rails disconnected. Use one GPIO output and GND. Keep the 1 kΩ resistor in series with the LED. Route motor and LED panel power off the breadboard.',
       steps:[
         'Start with the board empty and row 1 at the top. In continuity mode, check that A1 connects to E1. F1 and A2 should each be isolated from A1.',
-        'Check each left rail for continuity between the two holes you plan to use. Red and blue must be isolated. The right pair stays unused.',
+        rows===63?'With all power disconnected, verify continuity between the first two blue holes on the left (L-1 and L-2). Check for isolation from red and across the center break. Other boards may have continuous rails.':
+          'Check each left rail for continuity between the two holes you plan to use. Red and blue must be isolated. The right pair stays unused.',
         'Wire '+h.a+' to A1 and A6 to the ground rail. Fit the resistor and LED. B5 connects to C5 through the clip under row 5. C6 returns to ground through A6.',
         powerController(h)+'. Set '+h.a+' as a digital output, initially LOW. Alternate HIGH and LOW once a second. The LED should light only during HIGH. If it stays dark, disconnect power and check the LED polarity, row numbers and rail connections.'
       ],
-      docs:[['Breadboard layout','https://learn.adafruit.com/breadboards-for-beginners?view=all']]
+      docs:[['Breadboard layout','https://learn.adafruit.com/breadboards-for-beginners?view=all'],
+        ...(rows===63?[['Full-size split-rail reference','https://www.sparkfun.com/breadboard-full-size-bare.html']]:[])]
     })
   };
   function thresholdTest(h,{event,activeLow,sampleUs}) {

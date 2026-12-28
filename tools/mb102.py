@@ -1,4 +1,4 @@
-"""Generate the 30-row MB-102 breadboard reference with manifold3d 4.0.0."""
+"""Generate half-size and full-size breadboard references with manifold3d 4.0.0."""
 from collections import defaultdict
 import json
 from duo_layout import HEADER, MODEL, register as register_duo
@@ -11,6 +11,8 @@ ID = 'electronics_mb102_breadboard'
 NAME = 'MB-102 mini breadboard · 30 rows'
 SOURCE = 'https://www.nznelectronics.co.nz/products/solderless-breadboard-400-point'
 PITCH = 2.54
+FULL = 'electronics_breadboard_830'
+FULL_NAME = '830-point full-size breadboard · 63 rows'
 COLORS = dict(backing='dedbd2', plastic='faf9f2', sockets='2e3036',
               ink='343b49', positive='e43650', negative='128bd0')
 
@@ -44,9 +46,11 @@ def headers(entries):
             placement=dict(mountModels=[MODEL]))
 
 
-def generate():
+def board(key, name, full=False):
+    length, width, count = (165.1, 54.29, 63) if full else (82, 54, 30)
+    extra = .68 if full else 0
     g = defaultdict(list)
-    g['backing'].append(box(0, 0, 0, 53.5, 81.5, .8))
+    g['backing'].append(box(0, 0, -extra, width-.5, length-.5, .8+extra))
     # Each section has a dark recessed floor under the square socket mouths.
     mouth = Solid.batch_hull([box(0, 0, 8.52, .94, .94, .04),
                               box(0, 0, 8.975, 1.48, 1.48, .1)])
@@ -54,11 +58,11 @@ def generate():
     points = set()
 
     def strip(x, width, holes, trench=False):
-        profile = CrossSection.square((width-.9, 81.1), center=True).offset(.45, quality=12)
+        profile = CrossSection.square((width-.9, length-.9), center=True).offset(.45, quality=12)
         body = profile.extrude(7.325).translate((x, 0, .8))
         cover = profile.extrude(.85).translate((x, 0, 8.125))
         if trench:
-            groove = box(0, 0, 6, 2.35, 83, 4)
+            groove = box(0, 0, 6, 2.35, length+1, 4)
             body -= groove
             cover -= groove
         g['plastic'].append(body)
@@ -69,28 +73,36 @@ def generate():
 
     # E and F are three pitches apart across the center divider.
     columns = [(i-5.5)*PITCH for i in range(12) if i not in (5, 6)]
-    rows = [(14.5-i)*PITCH for i in range(30)]
+    rows = [((count-1)/2-i)*PITCH for i in range(count)]
     strip(0, 34.8, [(x, y) for x in columns for y in rows], trench=True)
     for x, letter in zip(columns, 'ABCDEFGHIJ'):
         for sign in (-1, 1):
-            label(g, letter, x, sign*39.35, 1.35)
+            label(g, letter, x, sign*(length/2-1.65), 1.35)
     for x in (-16.12, 16.12):
         for number, y in enumerate(rows, 1):
             label(g, str(number), x, y, 1.07)
 
-    # Four columns of five clusters, with one skipped position between clusters.
+    # Each 25-hole rail segment has five clusters of five sockets.
     rail_rows = [(14-i)*PITCH for i in range(29) if i%6 != 5]
+    centers = [-16*PITCH, 16*PITCH] if full else [0]
     for side in (-1, 1):
         cx = side*22.25
-        strip(cx, 9.5, [(cx+d, y) for d in (-PITCH/2, PITCH/2) for y in rail_rows])
+        strip(cx, width-44.5, [(cx+d, center+y) for d in (-PITCH/2, PITCH/2)
+                              for center in centers for y in rail_rows])
         for sign, color, mark in [(-1, 'positive', '+'), (1, 'negative', '-')]:
-            g[color].append(box(cx+sign*3.47, 0, 8.975, .32, 72.5, .025))
+            for center in centers:
+                g[color].append(box(cx+sign*3.47, center, 8.975, .32, 72.5, .025))
             for end in (-1, 1):
-                label(g, mark, cx+sign*2.35, end*38.75, 2.25, color)
+                label(g, mark, cx+sign*2.35, end*(length/2-2.25), 2.25, color)
 
-    assert len(points) == 400
-    obj, _ = export(NAME, g, COLORS)
-    (ROOT/(ID+'.obj')).write_text(obj, encoding='utf-8')
+    assert len(points) == (830 if full else 400)
+    obj, _ = export(name, g, COLORS)
+    (ROOT/(key+'.obj')).write_text(obj, encoding='utf-8')
+
+
+def generate():
+    board(ID, NAME)
+    board(FULL, FULL_NAME, full=True)
     path = ROOT/'library.json'
     entries = json.loads(path.read_text(encoding='utf-8'))
     entries[ID] = dict(
@@ -101,6 +113,15 @@ def generate():
         license='Mesh notes',
         changes='Nominal 54 × 82 × 9 mm body. Check the actual board and any edge tabs before sizing a mount. Internal spring clips and interlocking tabs are omitted.')
     register_duo(ID, entries[ID].setdefault('placement', {}))
+    entries[FULL] = dict(
+        name=FULL_NAME, facet='connector', facetName='Connector',
+        spec='54.29 × 165.1 × 9.68 mm · 830 points · 2.54 mm pitch',
+        description='Full-size solderless breadboard with 63 numbered columns, 630 terminal sockets and 200 rail sockets. Each column has separate A–E and F–J clips. The four power rails split at the center. Check continuity on your board before use.',
+        previewRotation=[8, 0, 0], source='https://www.sparkfun.com/breadboard-full-size-bare.html',
+        credit='Deck2000 · Original geometry based on the full-size 830-point layout',
+        license='Mesh notes',
+        changes='Nominal body dimensions. Rail offsets and markings are illustrative. Side tabs, backing plate and internal spring contacts are omitted.',
+        placement=dict(kind='pcb', bottom=-4.84, seat=[0, 0, -4.84], holes=[]))
     headers(entries)
     path.write_text(json.dumps(dict(sorted(entries.items())), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 

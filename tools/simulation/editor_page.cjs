@@ -77,7 +77,7 @@ function page(file,search='') {
     after() {}
     prepend() {}
     insertBefore() {}
-    focus() {}
+    focus() {document.activeElement=this;}
     select() {}
     showModal() {this.open=true;}
     close() {this.open=false;this.emit('close');}

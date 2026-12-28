@@ -72,7 +72,19 @@ const DeckPlacement=(()=>{
     catch (error) {return {changed:false,error:error.message};}
   }
   const freeClips=d=>C.freeClips(d,lib,layout);
-  const route=(d,id,first)=>B.route(d,lib,id,first,layout);
+  function route(d,id,first) {
+    if (first) return B.route(d,lib,id,first,layout);
+    // An automatic route may take a new strip. An explicitly selected
+    // strip above must still be free when the edit is committed.
+    const spare=freeClips(d)[0];
+    if (spare) return B.route(d,lib,id,spare[0],layout);
+    return expand(d,trial=>{
+      const next=freeClips(trial)[0];
+      if (!next) return false;
+      B.route(trial,lib,id,next[0],layout);
+      return true;
+    });
+  }
   // Positions are in drawing coordinates. Include the rail holes, even
   // where continuity between them has not been established.
   function socketAt(d,xy) {
@@ -171,9 +183,11 @@ const DeckPlacement=(()=>{
     insert(d,p,hit,direct);
     return true;
   }
+  function insertable(d,p) {
+    return geometry(d,p).posts.length && !p.disconnectedIn?.length && !owner(d,p.id) && !seats(d,p.id).length;
+  }
   function automatic(d,p) {
     const g=geometry(d,p);
-    if (!g.posts.length || p.disconnectedIn?.length || owner(d,p.id) || seats(d,p.id).length) return false;
     const free=new Set(B.freeClips(d,lib).map(([a])=>key(a)));
     for (const b of boards(d)) {
       if (b.disconnectedIn?.length) continue;
@@ -189,6 +203,54 @@ const DeckPlacement=(()=>{
       }
     }
     return false;
+  }
+  // Test actual footprints and usable lead sockets, not a component count.
+  // Keep the smaller layout intact if extra columns cannot help (for
+  // example, a wide module may cover the entire depth of a terminal bank).
+  function canExpand(d,id=d.layout.autoBoard) {
+    if (!id || boards(d).length!==1) return false;
+    const b=part(d,id);
+    return b?.definition===B.board && !b.disconnectedIn?.length;
+  }
+  function expand(d,attempt,id=d.layout.autoBoard) {
+    if (!canExpand(d,id)) return false;
+    const trial=structuredClone(d);
+    resizeBoard(trial,id,'electronics_breadboard_830');
+    if (!attempt(trial)) return false;
+    validate(trial);
+    d.circuit=trial.circuit;
+    d.layout=trial.layout;
+    return true;
+  }
+  function placeParts(d,parts,boardId) {
+    const pending=[];
+    let placed=0;
+    for (const p of parts) {
+      if (!insertable(d,p)) continue;
+      if (automatic(d,p)) placed++;
+      else pending.push(p.id);
+    }
+    if (pending.length) expand(d,trial=>{
+      const before=placed;
+      for (const id of pending) if (automatic(trial,part(trial,id))) placed++;
+      return placed>before;
+    },boardId);
+    return placed;
+  }
+  // Keep power converters and motor drivers with their external harness.
+  const external=new Set(['electronics_drv8833','electronics_tb6612fng','electronics_l9110s','electronics_d24v50f5','electronics_ina219']);
+  const placeable=p=>!isBoard(p) && !external.has(p.definition);
+  const canFitLoose=(d,id)=>canExpand(d,id) && d.circuit.instances.some(p=>placeable(p) && insertable(d,p));
+  // Previously saved layouts may deliberately have loose components.
+  // Retry those only on an explicit edit, preserving every existing net.
+  function fitLoose(d,id) {
+    if (!canFitLoose(d,id)) throw Error('Choose a board with loose parts.');
+    const original=structuredClone(d.circuit),before=B.check(d,lib,DeckCircuit);
+    const placed=placeParts(d,d.circuit.instances.filter(placeable),id);
+    if (!placed) throw Error('No more parts fit on either board. Check pin spacing and access to the wired pins.');
+    if (!equivalent(before,B.check(d,lib,DeckCircuit),original))
+      throw Error('Fitting these parts would change the circuit.');
+    return placed;
   }
   function equivalent(before,after,original) {
     const retain=new Set(original.instances.filter(p=>!isBoard(p)).map(p=>p.id));
@@ -239,9 +301,7 @@ const DeckPlacement=(()=>{
     const initial=structuredClone(d);
     const parts=d.circuit.instances.filter(p=>!isBoard(p) && !seats(d,p.id).length && !owner(d,p.id));
     for (const p of parts) exact(d,p);
-    // Keep power converters and motor drivers with their external harness.
-    const external=new Set(['electronics_drv8833','electronics_tb6612fng','electronics_l9110s','electronics_d24v50f5','electronics_ina219']);
-    for (const p of parts) if (!external.has(p.definition)) automatic(d,p);
+    placeParts(d,parts.filter(placeable));
     if (!seats(d).length) {
       // External controllers with no pluggable header still have signal
       // leads. Leave supplies, returns and cables on their original path.
@@ -249,8 +309,7 @@ const DeckPlacement=(()=>{
         const r=lib.definitions[part(d,id).definition].routes;
         return r && ['a','b','c','d','sda','scl','tx','rx'].some(k=>r[k]===no);
       }) && ![l.a,l.b].some(([id])=>isBoard(part(d,id)))) {
-        const spare=freeClips(d)[0];
-        if (spare) route(d,l.id,spare[0]);
+        route(d,l.id);
       }
     }
     arrange(d);
@@ -260,8 +319,15 @@ const DeckPlacement=(()=>{
   function addPart(d,definition,parameters) {
     const id=B.add(d,lib,definition,parameters), p=part(d,id);
     if (isBoard(p)) {
-      d.layout.positions[K(id)]=[0,Math.max(...boards(d).filter(b=>b!==p).map(b=>nextBoardY(d,b)))];
-    } else if (!automatic(d,p)) outside(d,p);
+      // The wider board can reach under peripherals beside the board above.
+      // Scan down for space without moving anything in the existing layout.
+      const grid=board(p);
+      let y=Math.max(...boards(d).filter(b=>b!==p).map(b=>nextBoardY(d,b)));
+      for (const item of bodies(d).sort((a,b)=>a.xy[1]-b.xy[1])) {
+        if (overlaps([0,y],grid,item.xy,item.g,18)) y=item.xy[1]+item.g.h+18;
+      }
+      d.layout.positions[K(id)]=[0,y];
+    } else if (!placeParts(d,[p])) outside(d,p);
     return id;
   }
   function anchor(d,p) {
@@ -293,6 +359,34 @@ const DeckPlacement=(()=>{
     else {
       d.layout.positions[K(id)]=xy;
       if (isBoard(p)) for (const other of d.circuit.instances) align(d,other);
+    }
+  }
+  // Keep the board instance, socket IDs and installed footprints. The
+  // session validates the complete edit (including all states) before save.
+  function resizeBoard(d,id,definition) {
+    const p=part(d,id),next=lib.definitions[definition];
+    if (!isBoard(p) || !next?.breadboard) throw Error('Choose a breadboard size.');
+    if (p.definition===definition) return;
+    const original=board(p),grid=board({definition});
+    for (const link of d.circuit.links) for (const [component,no] of C.ends(link)) {
+      if (component!==id) continue;
+      if (!grid.pins[no]) throw Error('Move the connection at '+id+'/'+no+' before choosing a smaller board.');
+      if (original.clip(no)?.join('/')!==grid.clip(no)?.join('/'))
+        throw Error('The new board has a different terminal clip at '+no+'.');
+    }
+    if (d.circuit.pairing?.device===p.definition && id==='breadboard') {
+      // The LED guides supply a board-specific caption. Fall back to the
+      // new catalog title while keeping labels assigned by the user.
+      if (p.label==='MB-102' || p.label==='830-point breadboard') delete p.label;
+      d.circuit.pairing.device=definition;
+    }
+    if (d.layout.autoBoard===id) delete d.layout.autoBoard;
+    p.definition=definition;
+    for (const other of d.circuit.instances) if (anchor(d,other)?.[0]===id) align(d,other);
+    // A longer board can extend under loose peripherals in a saved layout.
+    // Relocate only the obstructing ones, never unplug a part or another board.
+    for (const item of bodies(d)) {
+      if (!anchor(d,item.p) && overlaps(pos(d,id),grid,item.xy,item.g)) outside(d,item.p);
     }
   }
   function rotate(d,id) {
@@ -347,5 +441,5 @@ const DeckPlacement=(()=>{
     const at=anchor(d,p);
     return at?board(part(d,at[0])).pitch:fine?1:10;
   }
-  return {isBoard,prepare,geometry,anchor,nudge,owner,connectedPosts,seats,size,add:addPart,connect,movable,rewire,previewWire,route,socketAt,absolute,arrange,move,mount,preview,rotate,lift,remove,validate,freeClips,covered};
+  return {isBoard,prepare,geometry,anchor,nudge,owner,connectedPosts,seats,size,add:addPart,connect,movable,rewire,previewWire,route,socketAt,absolute,arrange,move,mount,preview,rotate,lift,remove,resizeBoard,canExpand,canFitLoose,fitLoose,validate,freeClips,covered};
 })();

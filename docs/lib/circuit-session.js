@@ -6,7 +6,7 @@ const DeckCircuitSession=(()=>{
   const B=DeckBoard,P=DeckPlacement;
   const labels={
     add:'component addition',move:'component move',rotate:'component rotation',lift:'component lift',
-    remove:'component removal',arrange:'auto-arrange',component:'component edit',
+    remove:'component removal',arrange:'auto-arrange',component:'component edit',fit:'breadboard fitting',
     connect:'connection',rewire:'wire move',route:'wire routing',disconnect:'connection removal',
     color:'wire color change',settings:'simulation settings'
   };
@@ -90,7 +90,8 @@ const DeckCircuitSession=(()=>{
       liftComponent:id=>commit('lift',d=>P.lift(d,id)),
       removeComponent:id=>commit('remove',d=>P.remove(d,id)),
       arrange:()=>commit('arrange',d=>P.arrange(d)),
-      updateComponent:(id,{label,parameters,mount,position})=>commit('component',d=>{
+      fitLoose:id=>commit('fit',d=>P.fitLoose(d,id)),
+      updateComponent:(id,{label,parameters,mount,position,board})=>commit('component',d=>{
         const part=B.connections.part(d,id);
         if (!part) throw Error('Unknown component.');
         if (label!==undefined) {
@@ -105,6 +106,7 @@ const DeckCircuitSession=(()=>{
         if (mount) P.mount(d,id,...mount);
         else if (mount===null) P.lift(d,id);
         else if (position) P.move(d,id,[...position]);
+        if (board!==undefined) P.resizeBoard(d,id,board);
       }),
       connect:(a,b,options)=>commit('connect',d=>P.connect(d,[...a],[...b],options)),
       moveWireEnd:(id,end,target)=>commit('rewire',d=>{d.circuit=P.rewire(d,id,end,target);}),

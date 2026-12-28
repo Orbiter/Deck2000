@@ -25,11 +25,15 @@ const DeckCircuitParts=(()=>{
       const owner=workspace.session;
       return config.insert(definition,(key,parameters)=>{
         if (owner!==workspace.session) return false;
+        const previous=parts().find(P.isBoard);
         return tools.change(current=>current.addComponent(key,parameters),id=>{
           choosePart(id);
-          canvas.ensureVisible(id);
+          const expanded=previous && part(previous.id)?.definition!==previous.definition;
+          if (expanded) canvas.fit();
+          else canvas.ensureVisible(id);
           const p=part(id),at=P.anchor(owner.data,p);
-          tools.hint(at?'Inserted '+id+' at '+contact(at)+'. Drag to change sockets.':
+          const prefix=expanded?'Expanded to '+P.geometry(owner.data,part(previous.id)).numbers.length+' columns. ':'';
+          tools.hint(at?prefix+'Inserted '+id+' at '+contact(at)+'. Drag to change sockets.':
             P.geometry(owner.data,p).posts.length?'No free footprint. Move the part to an open strip.':
             P.isBoard(p)?'Added '+id+'.':lib.definitions[key].isolated?'Layout only. Keep the terminals isolated.':
             'External part · Use Wire to connect it to the board.');
@@ -69,7 +73,7 @@ const DeckCircuitParts=(()=>{
       for (const o of options) {
         if (!(group.value==='All components' || group.value===o.group ||
           (group.value==='Configurable' && o.configure) ||
-          (group.value==='Breadboard parts' && DeckFootprints[o.id]?.posts.length)) || !words.every(w=>o.words.includes(w))) continue;
+          (group.value==='Breadboard parts' && (lib.definitions[o.id].breadboard || DeckFootprints[o.id]?.posts.length))) || !words.every(w=>o.words.includes(w))) continue;
         const {configure}=o;
         const b=button(container,'',()=>insert(o.id),'add-part');
         b.dataset.definition=o.id;
@@ -115,7 +119,7 @@ const DeckCircuitParts=(()=>{
       const [x,y]=edits.data.layout.positions[B.positionKey(id)];
       const g=P.geometry(edits.data,p),at=P.anchor(edits.data,p),installed=P.seats(edits.data,id);
       const header=installed.some(l=>l.through);
-      let left,top,boardChoice,hole;
+      let left,top,boardChoice,hole,size;
       if (g.posts.length) {
         boardChoice=add(add(form,'label','Breadboard'),'select');
         if (!header) boardChoice.add(new Option('Off board',''));
@@ -135,12 +139,31 @@ const DeckCircuitParts=(()=>{
           at?'Move the first pin to shift the whole part. Jumpers stay in place.':
           'Enter a socket to insert the whole part. Fit compatible pins or headers first.');
       } else {
+        if (P.isBoard(p)) {
+          size=add(add(form,'label','Breadboard size','board-size'),'select');
+          size.name='board-size';
+          for (const [definition,spec] of Object.entries(lib.definitions)) if (spec.breadboard) {
+            const grid=B.geometry(lib,{definition});
+            size.add(new Option(grid.numbers.length+' columns · '+grid.count+' sockets',definition));
+          }
+          size.value=p.definition;
+        }
         left=field('Canvas X',x,true);top=field('Canvas Y',y,true);
         left.name='x'; top.name='y';
         left.required=top.required=true;
-        if (P.isBoard(p)) add(form,'p',g.count+' sockets · '+count(g.strips,'terminal clip')+' · '+
-          lib.definitions[p.definition].breadboard.pitchMm+' mm pitch.'+
-          (g.tracks.length?' Check continuity before confirming a rail span.':''));
+        if (size) {
+          const note=add(form,'p');
+          size.onchange=()=>{
+            const spec=lib.definitions[size.value].breadboard,grid=B.geometry(lib,{definition:size.value});
+            const split=new Set(spec.rails.map(r=>r.side+r.sign)).size<spec.rails.length;
+            note.textContent=count(grid.strips,'terminal clip')+' · '+spec.pitchMm+' mm pitch.'+
+              (size.value===p.definition && edits.data.layout.autoBoard===id && P.canExpand(edits.data)?
+                ' Expands automatically when a new part needs more room.':'')+
+              (split?' Split rails. Only bridge sections that belong to the same net.':'')+
+              (grid.tracks.length?' Check continuity before confirming a rail span.':'');
+          };
+          size.onchange();
+        }
         else add(form,'p',lib.definitions[p.definition].isolated?page?.wiring?.summary||'Layout only. Keep the terminals isolated.':'External component · Use leads or a cable.');
       }
       const actions=document.createElement('div');
@@ -151,6 +174,10 @@ const DeckCircuitParts=(()=>{
       form.append(actions);
       button(actions,'Reset',inspectPart);
       button(actions,'Center',()=>canvas.reveal(id));
+      if (size && P.canFitLoose(edits.data,id)) {
+        button(actions,'Fit loose parts',()=>change(current=>current.fitLoose(id),()=>canvas.fit()));
+        add(form,'p','Fit loose parts tries the current board first and expands to 63 columns only if more parts fit. Undo restores the previous layout.');
+      }
       if (!P.isBoard(p)) button(actions,at?'Turn 180°':'Rotate 90°',()=>
         change(current=>current.rotateComponent(id)));
       if (at && !header) button(actions,'Lift',()=>
@@ -170,13 +197,14 @@ const DeckCircuitParts=(()=>{
         const result=fields?.read();
         if (fields && !result) return;
         const values=result?config.patch(p,result,name.value):{label:name.value};
+        if (size && size.value!==p.definition) values.board=size.value;
         if (boardChoice?.value) {
           const socket=hole.value.trim().toUpperCase();
           if (at?.[0]!==boardChoice.value || at?.[1]!==socket) values.mount=[boardChoice.value,socket];
         } else if (at) values.mount=null;
         else if (left && (left.valueAsNumber!==x || top.valueAsNumber!==y))
           values.position=[left.valueAsNumber,top.valueAsNumber];
-        return change(current=>current.updateComponent(id,values));
+        return change(current=>current.updateComponent(id,values),values.board?()=>canvas.fit():undefined);
       };
       if (installed.length) {
         const map=add(detail,'details');

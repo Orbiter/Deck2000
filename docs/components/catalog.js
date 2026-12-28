@@ -8645,6 +8645,36 @@ const helperCatalog = {
       "key": "3ae727c8703ffbb8bb1d0ad8"
     }
   },
+  "electronics_breadboard_830": {
+    "name": "830-point full-size breadboard \u00b7 63 rows",
+    "facet": "connector",
+    "facetName": "Connector",
+    "spec": "54.29 \u00d7 165.1 \u00d7 9.68 mm \u00b7 830 points \u00b7 2.54 mm pitch",
+    "description": "Full-size solderless breadboard with 63 numbered columns, 630 terminal sockets and 200 rail sockets. Each column has separate A\u2013E and F\u2013J clips. The four power rails split at the center. Check continuity on your board before use.",
+    "previewRotation": [
+      8,
+      0,
+      0
+    ],
+    "source": "https://www.sparkfun.com/breadboard-full-size-bare.html",
+    "credit": "Deck2000 \u00b7 Original geometry based on the full-size 830-point layout",
+    "license": "Mesh notes",
+    "changes": "Nominal body dimensions. Rail offsets and markings are illustrative. Side tabs, backing plate and internal spring contacts are omitted.",
+    "placement": {
+      "kind": "pcb",
+      "bottom": -4.84,
+      "seat": [
+        0,
+        0,
+        -4.84
+      ],
+      "holes": []
+    },
+    "obj": {
+      "src": "components/mesh-connector.js",
+      "key": "db5e26bc972f76ee2320c8ab"
+    }
+  },
   "electronics_d1_mini_esp8266_usb_c": {
     "name": "D1 Mini ESP8266 USB-C",
     "facet": "controllers",

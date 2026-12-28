@@ -556,6 +556,15 @@ async function checkPlugHits(page,root,status) {
   await plug('A29').waitFor();
   await find('#undo').click();
   await pwm.waitFor();
+  // Dispatch to the browser's real focus target after each selection.
+  for (const [target,key] of [[pwm,'Backspace'],[find('#links [data-wire="w1"]'),'Delete']]) {
+    await target.click();
+    assert.ok(await find('#circuit-board').evaluate(node=>node===document.activeElement));
+    await page.keyboard.press(key);
+    await pwm.waitFor({state:'detached'});
+    await find('#undo').click();
+    await pwm.waitFor();
+  }
   await find('[data-contact="servo/GND"]').last().click();
   await find('#net [data-wire="w2"]').click();
   assert.equal(await find('#wire-end').inputValue(),'b');

@@ -166,6 +166,7 @@ function wiringDescription({controller,component,device,type,bus,plan}) {
     case 'electronics_ams1117': return lead+'Use the INA219 to check the 3.3 V regulator under a 100 Ω load.';
     case 'electronics_hc_sr04': return lead+'Find the TRIG and ECHO pins and test a distance reading.';
     case 'electronics_mb102_breadboard': return lead+'Check rail continuity and build an LED test circuit.';
+    case 'electronics_breadboard_830': return lead+'Explore 63 terminal columns, check the split rails and wire a GPIO-controlled LED.';
     case 'motor_feetech_st3215_c018': return lead+'Check the bus adapter, servo power and device ID.';
     case 'motor_n20_encoder': return lead+'Trace the motor driver and both quadrature encoder channels.';
   }

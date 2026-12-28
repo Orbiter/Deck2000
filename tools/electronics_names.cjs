@@ -79,6 +79,8 @@ const products = {
   electronics_l9110s:part('L9110S','Dual H-Bridge Motor Driver',{short:'L9110S Motor Driver'}),
   electronics_lm2596:part('LM2596S','Adjustable Buck Converter',{aliases:'DC-DC step-down converter'}),
   electronics_mb102_breadboard:part('MB-102','30-Row Mini Breadboard',{short:'MB-102 Mini Breadboard'}),
+  electronics_breadboard_830:part('830-Point','Full-Size Breadboard',{
+    short:'830-Point Breadboard',aliases:'63 rows 63 columns full size split rails solderless prototyping'}),
   electronics_mp3_tf_16p:part('MP3-TF-16P','UART Audio Player',{
     short:'MP3-TF-16P Audio Player',wire:'MP3-TF-16P',aliases:'module'}),
   electronics_mpu6050_gy521_compact:part('GY-521','Accelerometer and Gyroscope',{

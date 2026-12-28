@@ -29,12 +29,14 @@ const DeckBoardView = (() => {
       for (const x of [22*u,w-22*u]) text(node,x,y+4*u,label,12*u,'#4e5e68','middle');
     for (const {label,x} of numbers)
       for (const y of [lines[0].y-pitch,lines.at(-1).y+28*u]) text(node,x,y,label,11*u,'#525c63','middle');
+    const marked=new Set();
     for (const {side,sign,x,y,right} of tracks) {
       const positive=sign==='+',color=positive?'#bd443c':'#285cb7';
       const edge=y+(positive?12:-12)*u;
       // Separate markings for each segment. Paint never joins two sockets.
       line(node,x-7*u,edge,right+7*u,edge,color,2*u).setAttribute('stroke-dasharray','9 5');
-      for (const xx of [20*u,w-20*u]) text(node,xx,y+5*u,positive?'+':'−',18*u,color,'middle');
+      if (!marked.has(y)) for (const xx of [20*u,w-20*u]) text(node,xx,y+5*u,positive?'+':'−',18*u,color,'middle');
+      marked.add(y);
       text(node,x-pitch,y+4*u,side,10*u,color,'middle');
     }
   }

@@ -822,6 +822,7 @@
     <image:image><image:loc>https://deck2000.org/previews/as5600-12-bit-i2c-magnetic-angle-sensor.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/gy-302-bh1750-i2c-ambient-light-sensor.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/gy-68-bmp180-i2c-barometric-pressure-sensor.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/830-point-full-size-breadboard.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/d1-mini-c-esp8266-usb-c.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/d1mini-lite-esp8285.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/pololu-2851-d24v50f5-5-v-buck-converter.webp</image:loc></image:image>
@@ -1245,6 +1246,26 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-axial-fan-c23c11251d3d41e2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-axial-fan-5b05e9f04289c07b.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/electronics/830-point-full-size-breadboard-3d.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/830-point-full-size-breadboard.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-830-point-breadboard-3c5f41ade802d625.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/electronics/830-point-full-size-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/830-point-full-size-breadboard.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-830-point-breadboard-d051abd85cda5284.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-830-point-breadboard-c40a5853c410dd91.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-830-point-breadboard-3c5f41ade802d625.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-830-point-breadboard-2461eb10fa4e1b24.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-830-point-breadboard-dfe33c89a7a60284.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-830-point-breadboard-3fbc3ecb6099aa40.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-830-point-breadboard-4d65440ec8e5b8af.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-830-point-breadboard-0e2c159d58b04dec.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-830-point-breadboard-9690b47933753c85.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-830-point-breadboard-b4f2ea8a57d43812.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-830-point-breadboard-a0f5ffc9fafeae6a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-830-point-breadboard-fce5eb8f348f5f05.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-830-point-breadboard-9bce34f33f640ea7.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/electronics/92x92x14-mm-axial-cooling-fan-3d.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/92x92x14-mm-axial-cooling-fan.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-axial-fan-4974a3c87e074807.svg</image:loc></image:image>
@@ -1473,6 +1494,9 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-lm2596s-faf2e755be199918.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-1-channel-relay-c4903c0fe68080c7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-husb238-60ce959156e1134b.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-830-point-breadboard-fce5eb8f348f5f05.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-kcd1-101-0f8613b58a2bafaa.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-mb-102-112c9b9bd9e90546.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-drv8833-670d1cdc47546780.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-l9110s-4f400831fa900420.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-pca9685-dd41bb8b67ccc94e.svg</image:loc></image:image>
@@ -1488,8 +1512,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-sg90-f35c85f438198c57.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-pca9685-35d9505c1d3fda9a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-drv8833-38a4221605952f5d.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-kcd1-101-0f8613b58a2bafaa.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-mb-102-112c9b9bd9e90546.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-axial-fan-c23c11251d3d41e2.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/ams1117-fixed-linear-voltage-regulator-3d.html</loc>
@@ -1561,6 +1583,12 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-hw-069-f26f0df544a04628.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mp3-tf-16p-27a7f8348ed88ff0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mp3-tf-16p-c11b08a60007fb9d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-830-point-breadboard-4d65440ec8e5b8af.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1x20-header-410d3024d5237afb.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1x8-header-c5206c5ed7f9af3f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-kcd1-101-0eceae6a496f4c4c.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mb-102-fefabeaf28b7b4b7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-usb-a-power-socket-a9ecf7ca499feb64.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-drv8833-1c253326b1145c45.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-l9110s-c0e524743e84dae6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-pca9685-03d2e7cd58d1a4d9.svg</image:loc></image:image>
@@ -1576,11 +1604,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-sg90-c99d1dd7c48d811b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-pca9685-714166a846bdd265.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-drv8833-b630afb0541dac11.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1x20-header-410d3024d5237afb.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1x8-header-c5206c5ed7f9af3f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-kcd1-101-0eceae6a496f4c4c.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mb-102-fefabeaf28b7b4b7.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-usb-a-power-socket-a9ecf7ca499feb64.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-axial-fan-7614b134debecacc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-resistor-divider-dac99f11cc056634.svg</image:loc></image:image>
   </url>
@@ -1673,6 +1696,12 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-hw-069-32ac6311760e2c61.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-mp3-tf-16p-5e1bef04627ca5a4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-mp3-tf-16p-d06d535f51beec66.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-830-point-breadboard-b4f2ea8a57d43812.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1x20-header-6a9f8927ac65aaa2.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1x8-header-fa0acb44a881491b.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-kcd1-101-df35d652d8c6cf60.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-mb-102-96953a18319536f9.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-usb-a-power-socket-4f99db9100267eec.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-drv8833-589cf9fd8a89ba66.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-l9110s-4d6187de4dde6f32.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-pca9685-78700bc6901febb8.svg</image:loc></image:image>
@@ -1688,11 +1717,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-sg90-fa24bcf0a8402c3d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-pca9685-c7c6a71fe7fd1b39.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-drv8833-3e71ed15c3d8cbcf.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1x20-header-6a9f8927ac65aaa2.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1x8-header-fa0acb44a881491b.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-kcd1-101-df35d652d8c6cf60.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-mb-102-96953a18319536f9.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-usb-a-power-socket-4f99db9100267eec.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-axial-fan-181b1f2a53fb49c7.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/d1mini-lite-esp8285-3d.html</loc>
@@ -1743,6 +1767,12 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-hw-069-a245baeb6c9bcea5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-mp3-tf-16p-8f6c29718f0ce7d3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-mp3-tf-16p-0624573df6d7d50a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-830-point-breadboard-a0f5ffc9fafeae6a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-1x20-header-17ec7adf669581fd.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-1x8-header-b3cb128e58582ca5.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-kcd1-101-91abe1f5b93ecada.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-mb-102-08e19aea2b312048.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-usb-a-power-socket-5646e2559c5916c2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-drv8833-07af5e73dfbf1f22.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-l9110s-8d378b99b55b101b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-pca9685-dd9e9d5fa3b457ec.svg</image:loc></image:image>
@@ -1758,11 +1788,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-sg90-650f871c09082fb3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-pca9685-14cfb5aa5e579d4f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-drv8833-ba619660ed359d53.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-1x20-header-17ec7adf669581fd.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-1x8-header-b3cb128e58582ca5.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-kcd1-101-91abe1f5b93ecada.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-mb-102-08e19aea2b312048.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-usb-a-power-socket-5646e2559c5916c2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-axial-fan-6b7c3a261d51abe1.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/distance-sensors.html</loc>
@@ -1858,6 +1883,12 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-hw-069-e585216f6d83d4cb.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-mp3-tf-16p-8b04e0c215185fdc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-mp3-tf-16p-14b0401066cc8fb6.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-830-point-breadboard-0e2c159d58b04dec.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1x20-header-3d2308a1b28119bd.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1x8-header-a285dbfc6e243c38.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-kcd1-101-4214b6332a451d44.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-mb-102-ec89da1afa1d248e.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-usb-a-power-socket-923371eb8abe02bf.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-drv8833-d7cd17804000ef05.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-l9110s-96d94d39d8d31bea.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-pca9685-228372bb2b6764c0.svg</image:loc></image:image>
@@ -1873,11 +1904,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-sg90-80c0e853d617352e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-pca9685-3405a643c7985713.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-drv8833-46e9260413a28d09.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1x20-header-3d2308a1b28119bd.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1x8-header-a285dbfc6e243c38.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-kcd1-101-4214b6332a451d44.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-mb-102-ec89da1afa1d248e.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-usb-a-power-socket-923371eb8abe02bf.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-axial-fan-fa86671e395b862a.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/feetech-st-3215-c018-ttl-bus-servo-motor-3d.html</loc>
@@ -2073,6 +2099,12 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-hw-069-db4b8a6ddcfc35c7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-mp3-tf-16p-731253eaf154555c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-mp3-tf-16p-87a49c258b144fe0.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-830-point-breadboard-9690b47933753c85.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1x20-header-bb6dc286eb36ed69.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1x8-header-5654de32a69bf83a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-kcd1-101-86d0afaaeeb4b815.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-mb-102-6b13ab3d4eb18764.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-usb-a-power-socket-48ea93c546161e89.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-drv8833-766463c7069973a6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-l9110s-b66760936a68c443.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-pca9685-d04803f16330f897.svg</image:loc></image:image>
@@ -2088,11 +2120,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-sg90-9e60420420f06c86.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-pca9685-5ab8b3cdef024ef0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-drv8833-850a7309f8bfc0e5.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1x20-header-bb6dc286eb36ed69.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1x8-header-5654de32a69bf83a.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-kcd1-101-86d0afaaeeb4b815.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-mb-102-6b13ab3d4eb18764.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-usb-a-power-socket-48ea93c546161e89.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-axial-fan-33dd26e0e6e8bfcc.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/hw-069-tm1637-4-digit-7-segment-display-3d.html</loc>
@@ -2535,6 +2562,12 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-hw-069-fcad76682a8a2ef0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-mp3-tf-16p-d5d75172edeb0e94.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-mp3-tf-16p-139eaae085db34ae.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-830-point-breadboard-9bce34f33f640ea7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1x20-header-54c8e14395de63ea.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1x8-header-c800ace39b463952.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-kcd1-101-f9ddb6e8dea3ef7f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-mb-102-b6b44b0d800a105f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-usb-a-power-socket-28b23ac4037558a7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-drv8833-079850639c50aed4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-l9110s-8fd1cf07b2edb9d9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-pca9685-4c67edce480c26b6.svg</image:loc></image:image>
@@ -2550,11 +2583,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-sg90-4c0c9b366ce64d78.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-pca9685-17010928f5722968.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-drv8833-4dfff6056f193ec3.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1x20-header-54c8e14395de63ea.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1x8-header-c800ace39b463952.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-kcd1-101-f9ddb6e8dea3ef7f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-mb-102-b6b44b0d800a105f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-usb-a-power-socket-28b23ac4037558a7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-axial-fan-5b05e9f04289c07b.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/oled-displays.html</loc>
@@ -2739,6 +2767,11 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-hw-069-c6513915ce7ea4d4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-mp3-tf-16p-a0d91e0fa8104b8b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-mp3-tf-16p-b70b46ae98fbb5e6.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-830-point-breadboard-d051abd85cda5284.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-1x20-header-8f8437857edcaebb.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-1x8-header-fe14acaf3a278f3c.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-kcd1-101-4e840e277b2d278d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-mb-102-59bd18ca35e8c4fc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-drv8833-7f8e7e2b2456f463.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-l9110s-2411356413f0440c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-pca9685-7d0612b14840eb11.svg</image:loc></image:image>
@@ -2754,10 +2787,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-sg90-3f9e2097c0f4abda.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-pca9685-0ec0925d6e7b4b0c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-drv8833-3600c11295fe2472.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-1x20-header-8f8437857edcaebb.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-1x8-header-fe14acaf3a278f3c.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-kcd1-101-4e840e277b2d278d.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-mb-102-59bd18ca35e8c4fc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-axial-fan-dd1996ff88783d91.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-3-model-b-3d.html</loc>
@@ -2808,6 +2837,11 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-hw-069-808db4a59fb40ba9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-mp3-tf-16p-aef993ee2cf6221a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-mp3-tf-16p-e0617c6e0a2a43b3.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-830-point-breadboard-c40a5853c410dd91.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-1x20-header-b89d9b0958d3a729.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-1x8-header-9ae33bee630197ac.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-kcd1-101-cd3dc0cd2f487fcb.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-mb-102-2a70dadb58710247.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-drv8833-06a1a8b215fa58fe.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-l9110s-db744e8710531dab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-pca9685-65a9e2f3f4a925e4.svg</image:loc></image:image>
@@ -2823,10 +2857,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-sg90-8cf8b5b2a87212cf.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-pca9685-7e7866f1f25203f9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-drv8833-8d3e0155ccd0587c.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-1x20-header-b89d9b0958d3a729.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-1x8-header-9ae33bee630197ac.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-kcd1-101-cd3dc0cd2f487fcb.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-mb-102-2a70dadb58710247.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-axial-fan-b185ddb38f0599ab.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-4-model-b-3d.html</loc>
@@ -2875,6 +2905,11 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-hw-069-da8f8db4a985b60a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-mp3-tf-16p-a8dd82fdb4e2a0c6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-mp3-tf-16p-76cf8338256d4e3f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-830-point-breadboard-3c5f41ade802d625.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1x20-header-c6b00b4ff3048e18.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1x8-header-1e57475e71b8423d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-kcd1-101-1c94287d462010a7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-mb-102-a209ebc9177af24c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-drv8833-211b04a5463da986.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-l9110s-06d6c71ec51d947b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-pca9685-309539b18eaccf4d.svg</image:loc></image:image>
@@ -2890,10 +2925,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-sg90-d63cea34b3e00d3f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-pca9685-7be9d65bc3593837.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-drv8833-332b12711aa10bf5.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1x20-header-c6b00b4ff3048e18.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1x8-header-1e57475e71b8423d.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-kcd1-101-1c94287d462010a7.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-mb-102-a209ebc9177af24c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-axial-fan-4974a3c87e074807.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-5-3d.html</loc>
@@ -2939,6 +2970,11 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ina219-482283f77fe01a22.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1-channel-relay-001b4a3ef65c982e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-husb238-4b8bf6d5ea2510fe.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-830-point-breadboard-2461eb10fa4e1b24.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1x20-header-c85da7eb1f6d3f8a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1x8-header-5f002b0047bf48ec.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-kcd1-101-4065f90b9e1a4732.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-mb-102-3f8db6e50e7631d1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-drv8833-99f3d6ee66c807b7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-l9110s-ce360ea812360045.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-pca9685-5ea7b336791d1fdf.svg</image:loc></image:image>
@@ -2954,10 +2990,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-sg90-5beea678d99b711b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-pca9685-6fe8e5fb463eeb67.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-drv8833-48e28f13da567b00.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1x20-header-c85da7eb1f6d3f8a.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1x8-header-5f002b0047bf48ec.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-kcd1-101-4065f90b9e1a4732.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-mb-102-3f8db6e50e7631d1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-axial-fan-36833293a41f5a06.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-pico-2-rp2350-3d.html</loc>
@@ -3008,6 +3040,12 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-hw-069-e8b124fe7cfcb009.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-mp3-tf-16p-7b5f4a96d67ec1f2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-mp3-tf-16p-8d919253c9831685.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-830-point-breadboard-dfe33c89a7a60284.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1x20-header-31e3d15f54c6c4dc.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1x8-header-208d5b4ee5cc928c.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-kcd1-101-6a3c82c60922c679.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-mb-102-9dfcf697be07c0af.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-usb-a-power-socket-15d18a71f07599ff.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-drv8833-bd910381c6fe8be3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-l9110s-a9504812d9eb89c4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-pca9685-f4a60db08bf5681b.svg</image:loc></image:image>
@@ -3023,11 +3061,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-sg90-98b69e231ff5ae11.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-pca9685-2a25d055abe38340.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-drv8833-0bd9752fa75c8253.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1x20-header-31e3d15f54c6c4dc.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1x8-header-208d5b4ee5cc928c.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-kcd1-101-6a3c82c60922c679.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-mb-102-9dfcf697be07c0af.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-usb-a-power-socket-15d18a71f07599ff.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-axial-fan-60709710d791a74e.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/raspberry-pi-touch-display-2-5-inch-dsi-3d.html</loc>
@@ -3098,6 +3131,11 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-hw-069-decf994eaa51b654.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-mp3-tf-16p-d10439b572c6a735.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-mp3-tf-16p-3ee2d806313300eb.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-830-point-breadboard-3fbc3ecb6099aa40.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-1x20-header-7da0036edd750307.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-1x8-header-dc0d1e6c6a93582e.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-kcd1-101-a87795dc9af9429f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-mb-102-ef2fdaae7ae29a8b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-drv8833-0bce21fee07ccc6e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-l9110s-e9d2d689a762d016.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-pca9685-dbce41102a1bdbde.svg</image:loc></image:image>
@@ -3113,10 +3151,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-sg90-3fc7b213b387d258.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-pca9685-730c9f90eaa1f54c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-drv8833-4bf45cb50bef7953.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-1x20-header-7da0036edd750307.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-1x8-header-dc0d1e6c6a93582e.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-kcd1-101-a87795dc9af9429f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-mb-102-ef2fdaae7ae29a8b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-axial-fan-076fead4ba4584f4.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/electronics/rds3218-pwm-robot-servo-motor-3d.html</loc>
@@ -5001,6 +5035,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-as5600-06e93fbb74320117.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-bh1750-gy-302-7b5dd7738d4ed5e8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-bmp180-gy-68-3390536fd94fef84.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-830-point-breadboard-4d65440ec8e5b8af.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-d24v50f5-c4a8484d003e68dc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-drv8833-1c253326b1145c45.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-esp32-tft-e92e4e5673968413.svg</image:loc></image:image>
@@ -5063,6 +5098,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-as5600-9d488d5b964297c8.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-bh1750-gy-302-d0b838206620f8c7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-bmp180-gy-68-ff386e3a194f0a5d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-830-point-breadboard-b4f2ea8a57d43812.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-d24v50f5-5dbd19fe2a0c461d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-drv8833-589cf9fd8a89ba66.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-esp32-tft-246468cdc9d4c7ca.svg</image:loc></image:image>
@@ -5125,6 +5161,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-as5600-66d8c4e4d4e47377.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-bh1750-gy-302-3b48d31308b6e929.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-bmp180-gy-68-4f6407534755c181.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-830-point-breadboard-a0f5ffc9fafeae6a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-d24v50f5-4f2b533b63e61fdd.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-drv8833-07af5e73dfbf1f22.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-esp32-tft-34c70a5fbea4f586.svg</image:loc></image:image>
@@ -5183,6 +5220,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-as5600-d3aa33fa41fbc403.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-bh1750-gy-302-bf1632f3f0662d90.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-bmp180-gy-68-f40daccf2505a3fe.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-830-point-breadboard-fce5eb8f348f5f05.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-drv8833-670d1cdc47546780.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-esp32-tft-5beb11ff39df2f59.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-grove-piezo-a5c8447163635bd8.svg</image:loc></image:image>
@@ -5238,6 +5276,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-as5600-4a29ab628238e69c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-bh1750-gy-302-83f936d1add86157.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-bmp180-gy-68-d647744f5235f7d4.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-830-point-breadboard-0e2c159d58b04dec.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-d24v50f5-014bb08de6535473.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-drv8833-d7cd17804000ef05.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-esp32-tft-8cac58ac4a3ef9f6.svg</image:loc></image:image>
@@ -5299,6 +5338,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-as5600-38df0c40ecb3d788.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-bh1750-gy-302-c559057fafa0e755.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-bmp180-gy-68-7ad5152ebdd85068.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-830-point-breadboard-9690b47933753c85.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-d24v50f5-cad1ad8540256ae5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-drv8833-766463c7069973a6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-esp32-tft-d3933cf4bd284094.svg</image:loc></image:image>
@@ -5361,6 +5401,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-as5600-065b7ce65cdc2fea.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-bh1750-gy-302-1b9aea93f0daa597.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-bmp180-gy-68-b7fad897244af283.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-830-point-breadboard-9bce34f33f640ea7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-d24v50f5-0ed7ca9714a6373b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-drv8833-079850639c50aed4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-esp32-tft-e4c3bcd29218dad3.svg</image:loc></image:image>
@@ -5425,6 +5466,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-as5600-9278d1e35e2f7790.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-bh1750-gy-302-b397a94b9b4f2d0e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-bmp180-gy-68-f36988c9e12398e2.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-830-point-breadboard-d051abd85cda5284.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-d24v50f5-3b4544ae91598f1e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-drv8833-7f8e7e2b2456f463.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-esp32-tft-3e9112f018811236.svg</image:loc></image:image>
@@ -5486,6 +5528,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-as5600-27c69736d91b4c57.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-bh1750-gy-302-4718bc9f386cd7c0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-bmp180-gy-68-daf32d0be299dcf7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-830-point-breadboard-c40a5853c410dd91.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-d24v50f5-143f160c279d80b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-drv8833-06a1a8b215fa58fe.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-esp32-tft-3e675ef522f5c00b.svg</image:loc></image:image>
@@ -5544,6 +5587,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-as5600-7ac0c0663a3d4da0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-bh1750-gy-302-f0d68611e74a8eab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-bmp180-gy-68-cf754860ae9e7654.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-830-point-breadboard-3c5f41ade802d625.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-d24v50f5-f88275e32ad210c5.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-drv8833-211b04a5463da986.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-esp32-tft-58f2d6f57732ef30.svg</image:loc></image:image>
@@ -5602,6 +5646,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-as5600-005a3c0ec46393bd.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-bh1750-gy-302-c93f80edfb3a6009.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-bmp180-gy-68-c5177d57af1be8f8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-830-point-breadboard-2461eb10fa4e1b24.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-drv8833-99f3d6ee66c807b7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-esp32-tft-6aea180484a92c40.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-grove-piezo-21754a8a856f2ccd.svg</image:loc></image:image>
@@ -5658,6 +5703,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-as5600-851f447b0b1f2d9b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-bh1750-gy-302-1ade4bfbc857ab8e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-bmp180-gy-68-ce7f81fefddd08e8.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-830-point-breadboard-dfe33c89a7a60284.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-d24v50f5-aedb398d1c19f4c4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-drv8833-bd910381c6fe8be3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-esp32-tft-b8f67e18bd9ba562.svg</image:loc></image:image>
@@ -5720,6 +5766,7 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-as5600-0b02eeadae59be80.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-bh1750-gy-302-f5ebfd742b525a38.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-bmp180-gy-68-29c6a57728e2265c.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-830-point-breadboard-3fbc3ecb6099aa40.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-d24v50f5-c7d417855b282bab.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-drv8833-0bce21fee07ccc6e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-esp32-tft-9d9d7143041a1b6c.svg</image:loc></image:image>
@@ -5786,6 +5833,9 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1-channel-relay-b34478b76bf8a020.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-tc4420-dip-8-dcce0bf6ab07932b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/tc4420-dip-8-1-channel-relay-d33ed72c7fdd115e.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-830-point-breadboard-4d65440ec8e5b8af.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/arduino-nano-v3-to-ads1115-adc-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-ads1115-eabc62c36f52635a.svg</image:loc></image:image>
@@ -6076,6 +6126,12 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-hw-069-f26f0df544a04628.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mp3-tf-16p-27a7f8348ed88ff0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mp3-tf-16p-c11b08a60007fb9d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-830-point-breadboard-4d65440ec8e5b8af.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1x20-header-410d3024d5237afb.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1x8-header-c5206c5ed7f9af3f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-kcd1-101-0eceae6a496f4c4c.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mb-102-fefabeaf28b7b4b7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-usb-a-power-socket-a9ecf7ca499feb64.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-drv8833-1c253326b1145c45.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-l9110s-c0e524743e84dae6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-pca9685-03d2e7cd58d1a4d9.svg</image:loc></image:image>
@@ -6091,11 +6147,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-sg90-c99d1dd7c48d811b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-pca9685-714166a846bdd265.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-drv8833-b630afb0541dac11.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1x20-header-410d3024d5237afb.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-1x8-header-c5206c5ed7f9af3f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-kcd1-101-0eceae6a496f4c4c.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-mb-102-fefabeaf28b7b4b7.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-usb-a-power-socket-a9ecf7ca499feb64.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-axial-fan-7614b134debecacc.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nano-v3-0-resistor-divider-dac99f11cc056634.svg</image:loc></image:image>
   </url>
@@ -6128,6 +6179,9 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1-channel-relay-c7074bf1d665c11d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-tc4420-dip-8-db6307e61a91c6b9.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/tc4420-dip-8-1-channel-relay-d33ed72c7fdd115e.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-830-point-breadboard-b4f2ea8a57d43812.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-esp8266-usb-c-to-ads1115-adc-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-ads1115-77f04bc31f82f8c2.svg</image:loc></image:image>
@@ -6378,6 +6432,9 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-tc4420-dip-8-2df4ab400396a453.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/tc4420-dip-8-1-channel-relay-d33ed72c7fdd115e.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-830-point-breadboard-a0f5ffc9fafeae6a.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/d1-mini-lite-esp8285-to-ads1115-adc-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-lite-ads1115-b4fcbbd34c8dc160.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/test-divider-ads1115-f25c6777cfbdf944.svg</image:loc></image:image>
@@ -6614,6 +6671,10 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-tc4420-dip-8-29957ab9e716eba0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/tc4420-dip-8-1-channel-relay-07d82c5f5ca95c60.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-serial-adapter-ecdcea40ce77b9f7.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/esp-12e-esp8266-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-830-point-breadboard-fce5eb8f348f5f05.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-serial-adapter-8c0f9c54a263d68e.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/esp-12e-esp8266-to-ads1115-adc-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-ads1115-c1017ce8e678ed70.svg</image:loc></image:image>
@@ -6896,6 +6957,9 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1-channel-relay-dac2bb8eacbaaf4f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-tc4420-dip-8-de1a2d57c5123707.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/tc4420-dip-8-1-channel-relay-d33ed72c7fdd115e.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-830-point-breadboard-0e2c159d58b04dec.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/esp32-s3-devkitc-1-to-ads1115-adc-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-ads1115-deaa59a3701fcabf.svg</image:loc></image:image>
@@ -7199,6 +7263,18 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-hw-069-db4b8a6ddcfc35c7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-mp3-tf-16p-731253eaf154555c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-mp3-tf-16p-87a49c258b144fe0.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-830-point-breadboard-0e2c159d58b04dec.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1x20-header-3d2308a1b28119bd.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1x8-header-a285dbfc6e243c38.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-kcd1-101-4214b6332a451d44.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-mb-102-ec89da1afa1d248e.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-usb-a-power-socket-923371eb8abe02bf.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-830-point-breadboard-9690b47933753c85.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1x20-header-bb6dc286eb36ed69.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1x8-header-5654de32a69bf83a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-kcd1-101-86d0afaaeeb4b815.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-mb-102-6b13ab3d4eb18764.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-usb-a-power-socket-48ea93c546161e89.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-drv8833-d7cd17804000ef05.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-l9110s-96d94d39d8d31bea.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-pca9685-228372bb2b6764c0.svg</image:loc></image:image>
@@ -7229,16 +7305,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-sg90-9e60420420f06c86.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-pca9685-5ab8b3cdef024ef0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-drv8833-850a7309f8bfc0e5.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1x20-header-3d2308a1b28119bd.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-1x8-header-a285dbfc6e243c38.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-kcd1-101-4214b6332a451d44.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-mb-102-ec89da1afa1d248e.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-usb-a-power-socket-923371eb8abe02bf.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1x20-header-bb6dc286eb36ed69.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1x8-header-5654de32a69bf83a.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-kcd1-101-86d0afaaeeb4b815.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-mb-102-6b13ab3d4eb18764.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-usb-a-power-socket-48ea93c546161e89.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp32-s3-axial-fan-fa86671e395b862a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-axial-fan-33dd26e0e6e8bfcc.svg</image:loc></image:image>
   </url>
@@ -7358,6 +7424,21 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-hw-069-fcad76682a8a2ef0.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-mp3-tf-16p-d5d75172edeb0e94.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-mp3-tf-16p-139eaae085db34ae.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-830-point-breadboard-b4f2ea8a57d43812.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1x20-header-6a9f8927ac65aaa2.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1x8-header-fa0acb44a881491b.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-kcd1-101-df35d652d8c6cf60.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-mb-102-96953a18319536f9.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-usb-a-power-socket-4f99db9100267eec.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-830-point-breadboard-fce5eb8f348f5f05.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-kcd1-101-0f8613b58a2bafaa.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-mb-102-112c9b9bd9e90546.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-830-point-breadboard-9bce34f33f640ea7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1x20-header-54c8e14395de63ea.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1x8-header-c800ace39b463952.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-kcd1-101-f9ddb6e8dea3ef7f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-mb-102-b6b44b0d800a105f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-usb-a-power-socket-28b23ac4037558a7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-drv8833-589cf9fd8a89ba66.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-l9110s-4d6187de4dde6f32.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-pca9685-78700bc6901febb8.svg</image:loc></image:image>
@@ -7403,18 +7484,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-sg90-4c0c9b366ce64d78.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-pca9685-17010928f5722968.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-drv8833-4dfff6056f193ec3.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1x20-header-6a9f8927ac65aaa2.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-1x8-header-fa0acb44a881491b.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-kcd1-101-df35d652d8c6cf60.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-mb-102-96953a18319536f9.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-usb-a-power-socket-4f99db9100267eec.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-kcd1-101-0f8613b58a2bafaa.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-mb-102-112c9b9bd9e90546.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1x20-header-54c8e14395de63ea.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1x8-header-c800ace39b463952.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-kcd1-101-f9ddb6e8dea3ef7f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-mb-102-b6b44b0d800a105f.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-usb-a-power-socket-28b23ac4037558a7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/d1-mini-axial-fan-181b1f2a53fb49c7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/esp-12e-axial-fan-c23c11251d3d41e2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-axial-fan-5b05e9f04289c07b.svg</image:loc></image:image>
@@ -7448,6 +7517,9 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-1-channel-relay-dbb2f139af25989d.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-tc4420-dip-8-ea45a3d7862e85bb.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/tc4420-dip-8-1-channel-relay-d33ed72c7fdd115e.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-830-point-breadboard-9690b47933753c85.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/heltec-wifi-lora-32-v4-to-ads1115-adc-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/heltec-lora-32-v4-ads1115-97e521a627ca0d36.svg</image:loc></image:image>
@@ -7697,6 +7769,9 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-1-channel-relay-315d8f12baa85130.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-tc4420-dip-8-05001170d1b23a57.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/tc4420-dip-8-1-channel-relay-d33ed72c7fdd115e.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-830-point-breadboard-9bce34f33f640ea7.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/nodemcu-lolin-v3-esp8266-to-ads1115-adc-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/nodemcu-lolin-v3-ads1115-9b86359981c6d348.svg</image:loc></image:image>
@@ -7950,6 +8025,9 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-7-inch-touch-display-2-dsi.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-7-inch-touch-display-2-e6a11e087106b802.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-830-point-breadboard-d051abd85cda5284.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-2-to-9-inch-hdmi-touch-monitor.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-2-b-pcb800168-b1ff3fbc5d1d791c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pcb800168-9-inch-hdmi-touch-kit-56224b3161b6eeb8.svg</image:loc></image:image>
@@ -8200,6 +8278,9 @@
   <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-7-inch-touch-display-2-dsi.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-7-inch-touch-display-2-ac3a215a252902c8.svg</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-830-point-breadboard-c40a5853c410dd91.svg</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-3-to-9-inch-hdmi-touch-monitor.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-3-b-pcb800168-b8b0defd7f8bfa99.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pcb800168-9-inch-hdmi-touch-kit-56224b3161b6eeb8.svg</image:loc></image:image>
@@ -8443,6 +8524,9 @@
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-7-inch-touch-display-2-dsi.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-7-inch-touch-display-2-08eda81902eb6417.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-830-point-breadboard-3c5f41ade802d625.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-4-to-9-inch-hdmi-touch-monitor.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-pcb800168-41e283a99b58c6c9.svg</image:loc></image:image>
@@ -8701,6 +8785,11 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-hw-069-da8f8db4a985b60a.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-mp3-tf-16p-a8dd82fdb4e2a0c6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-mp3-tf-16p-76cf8338256d4e3f.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-830-point-breadboard-3c5f41ade802d625.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1x20-header-c6b00b4ff3048e18.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1x8-header-1e57475e71b8423d.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-kcd1-101-1c94287d462010a7.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-mb-102-a209ebc9177af24c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-drv8833-211b04a5463da986.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-l9110s-06d6c71ec51d947b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-pca9685-309539b18eaccf4d.svg</image:loc></image:image>
@@ -8716,10 +8805,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-sg90-d63cea34b3e00d3f.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-pca9685-7be9d65bc3593837.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-drv8833-332b12711aa10bf5.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1x20-header-c6b00b4ff3048e18.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-1x8-header-1e57475e71b8423d.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-kcd1-101-1c94287d462010a7.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-mb-102-a209ebc9177af24c.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-4-b-axial-fan-4974a3c87e074807.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-1x20-straight-pin-header-2-54-mm.html</loc>
@@ -8748,6 +8833,9 @@
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-7-inch-touch-display-2-dsi.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-7-inch-touch-display-2-a0c7de8b6a5afeef.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-830-point-breadboard-2461eb10fa4e1b24.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-5-to-9-inch-hdmi-touch-monitor.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-pcb800168-e65b60baeb2b7980.svg</image:loc></image:image>
@@ -8994,6 +9082,11 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-ina219-482283f77fe01a22.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1-channel-relay-001b4a3ef65c982e.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-husb238-4b8bf6d5ea2510fe.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-830-point-breadboard-2461eb10fa4e1b24.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1x20-header-c85da7eb1f6d3f8a.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1x8-header-5f002b0047bf48ec.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-kcd1-101-4065f90b9e1a4732.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-mb-102-3f8db6e50e7631d1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-drv8833-99f3d6ee66c807b7.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-l9110s-ce360ea812360045.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-pca9685-5ea7b336791d1fdf.svg</image:loc></image:image>
@@ -9009,10 +9102,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-sg90-5beea678d99b711b.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-pca9685-6fe8e5fb463eeb67.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-drv8833-48e28f13da567b00.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1x20-header-c85da7eb1f6d3f8a.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-1x8-header-5f002b0047bf48ec.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-kcd1-101-4065f90b9e1a4732.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-mb-102-3f8db6e50e7631d1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-5-axial-fan-36833293a41f5a06.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-18650-battery-shield-v3.html</loc>
@@ -9044,6 +9133,9 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1-channel-relay-e66427a233b14648.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-tc4420-dip-8-5ecb3476bf3cb223.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/tc4420-dip-8-1-channel-relay-d33ed72c7fdd115e.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-830-point-breadboard-dfe33c89a7a60284.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-pico-2-to-ads1115-adc-i2c.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-ads1115-05e5aab155bf97b8.svg</image:loc></image:image>
@@ -9306,6 +9398,12 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-hw-069-e8b124fe7cfcb009.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-mp3-tf-16p-7b5f4a96d67ec1f2.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-mp3-tf-16p-8d919253c9831685.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-830-point-breadboard-dfe33c89a7a60284.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1x20-header-31e3d15f54c6c4dc.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1x8-header-208d5b4ee5cc928c.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-kcd1-101-6a3c82c60922c679.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-mb-102-9dfcf697be07c0af.svg</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-usb-a-power-socket-15d18a71f07599ff.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-drv8833-bd910381c6fe8be3.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-l9110s-a9504812d9eb89c4.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-pca9685-f4a60db08bf5681b.svg</image:loc></image:image>
@@ -9321,11 +9419,6 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-sg90-98b69e231ff5ae11.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-pca9685-2a25d055abe38340.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-drv8833-0bd9752fa75c8253.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1x20-header-31e3d15f54c6c4dc.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-1x8-header-208d5b4ee5cc928c.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-kcd1-101-6a3c82c60922c679.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-mb-102-9dfcf697be07c0af.svg</image:loc></image:image>
-    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-usb-a-power-socket-15d18a71f07599ff.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pico-2-axial-fan-60709710d791a74e.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-18650-battery-shield-v8.html</loc>
@@ -9354,6 +9447,9 @@
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-1-channel-relay-125ad7158fe1f1b6.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-tc4420-dip-8-d47e64887e9426a1.svg</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/tc4420-dip-8-1-channel-relay-d33ed72c7fdd115e.svg</image:loc></image:image>
+  </url>
+  <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-830-point-breadboard.html</loc>
+    <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-830-point-breadboard-3fbc3ecb6099aa40.svg</image:loc></image:image>
   </url>
   <url><loc>https://deck2000.org/wiring/raspberry-pi-zero-2-w-to-9-inch-hdmi-touch-monitor.html</loc>
     <image:image><image:loc>https://deck2000.org/wiring/diagrams/pi-zero-2-w-pcb800168-3d1e7c87cbaacc4c.svg</image:loc></image:image>

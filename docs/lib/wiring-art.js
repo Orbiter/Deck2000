@@ -1778,6 +1778,47 @@ const WiringArt = (() => {
         line(x,335,x,352,black,5);pad(s,x,371,(i+1)+' · '+s);
       });
       break;
+    case 'breadboard_830':{
+      // Enlarged working area. Keep the two used rail holes in the same
+      // segment and anchor GND at L-1, beside the jumper from L-2.
+      box(8,12,264,202,'#fffefa',8,'#78838e');
+      box(148,15,12,195,'#e1e3e3');
+      for (const [j,col] of [...'ABCDEFGHIJ'].entries()) {
+        const x=82+(j+(j>=5?2:0))*13;
+        text(x,31,col,11,pcb);
+        for (let n=1;n<=9;n++) {
+          const y=34+n*18;
+          box(x-3,y-3,6,6,pcb,1);pin(col+n,x,y);
+          if (j===9) text(235,y,n,11,pcb);
+        }
+      }
+      for (const [i,x] of [22,42,249,263].entries()) {
+        const c=i%2?blue:red;
+        text(x,31,i%2?'−':'+',13,c);
+        line(x-5,45,x-5,205,c,1);
+        for (const y of [71,89,107,125,143,179,197]) box(x-3,y-3,6,6,pcb,1);
+      }
+      pin('−',42,71,'L-1 · Blue −');
+      line(42,89,60,89,black,4);line(60,89,60,142,black,4);line(60,142,82,142,black,4);
+      line(95,52,95,124,silver,4);box(89,67,12,42,'#d3af79',4,pcb);
+      for (const [i,c] of ['#865329',black,red,gold].entries()) box(89,72+i*9,12,4,c,0);
+      line(108,124,127,124,pcb);line(108,142,127,142,pcb);
+      dot(132,133,11,red,'#a12c32');text(135,112,'+',14,red);
+      // Full layout below the detail, including all 63 numbered columns.
+      box(95,224,90,209,'#fffefa',4,'#78838e');
+      for(let j=0;j<10;j++) for(let i=0;i<63;i++)
+        box(117+(j+(j>=5?2:0))*4,235+i*3,1.9,1.9,pcb,0);
+      for(const x of [100,169]) for(const top of [238,334]) for(const [i,c] of [red,blue].entries()) {
+        line(x+8*i,top,x+8*i,top+84,c,1.5);
+        for(let k=0;k<29;k++) if(k%6!==5) box(x+1.5+4*i,top+k*3,2,2,pcb,0);
+      }
+      box(97,231,86,33,'none',2,'#e59b20');
+      text(49,244,'Rows 1–9',13,pcb);text(49,261,'above',13,pcb);
+      text(232,317,'Rail',14,pcb);text(232,334,'break',14,pcb);
+      line(182,328,206,328,pcb,1.5);
+      text(49,416,'Row 63',13,pcb);
+      break;
+    }
     case 'breadboard':{
       box(11,14,258,412,'#fffefa',9,'#78838e');
       box(135,17,10,406,'#e1e3e3');

@@ -19,7 +19,7 @@ const DeckBoard = (() => {
     while (ids.has(base+'-'+n)) n++;
     return base+'-'+n;
   }
-  function create(lib,original,defaultBoard=board) {
+  function create(lib,original,defaultBoard) {
     const circuit = original ? structuredClone(original) :
       {version:1,id:'untitled',scope:'reference',states:['run'],instances:[],links:[],requirements:[],buses:[],open:[],limitations:[]};
     // A personal canvas is independent of robot installation and program files.
@@ -29,11 +29,16 @@ const DeckBoard = (() => {
       delete circuit.program;
       for (const p of circuit.instances) delete p.modelInstance;
     }
+    const layout={positions:{},colors:{}};
     if (!circuit.instances.some(p=>isBoard(lib,p))) {
-      if (!isBoard(lib,{definition:defaultBoard})) throw Error('Unknown breadboard.');
-      circuit.instances.push({id:nextId(circuit.instances,'breadboard'),definition:defaultBoard});
+      const id=nextId(circuit.instances,'breadboard'),definition=defaultBoard??board;
+      if (!isBoard(lib,{definition})) throw Error('Unknown breadboard.');
+      circuit.instances.push({id,definition});
+      // Only a workspace-supplied board can grow. A board specified by
+      // a guide, a physical assembly or an explicit size choice is fixed.
+      if (defaultBoard===undefined) layout.autoBoard=id;
     }
-    const data = {source:original?.id || null,circuit,layout:{positions:{},colors:{}}};
+    const data = {source:original?.id || null,circuit,layout};
     // Reserve red and slate for declared supply and return contacts. Keep
     // drawing colors independent of net classification and validation.
     const signals=[colors[0],colors[2],colors[3],colors[4],colors[6]];
@@ -112,6 +117,7 @@ const DeckBoard = (() => {
     }
     doc.buses = doc.buses.filter(bus=>bus.lines.length);
     if (doc.pairing && (id==='controller' || !doc.instances.some(p=>p.definition===doc.pairing.device))) delete doc.pairing;
+    if (data.layout.autoBoard===id) delete data.layout.autoBoard;
     delete data.layout.positions[positionKey(id)];
   }
   function route(data,lib,id,first,layout) {
