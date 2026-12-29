@@ -151,6 +151,7 @@
 <li id="setup-step-3">Fit 1000 µF rated 10 V across the panel input, negative stripe to GND. Connect ground first. Verify 5 V and polarity and switch off before attaching the panel. Power the matrix and buffer before sending data.</li>
 <li id="setup-step-4">Install Adafruit NeoPixel in Arduino Library Manager. Upload the example to the classic Nano. The RGB buffer uses 768 bytes of its 2048 bytes of SRAM.</li>
 <li id="setup-step-5">Expect one dim red LED at the input end. Move the index from 0 to 1 to check direction. Map row turns on your actual panel before sending graphics. Swap red and green in software if the color order differs.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#arduino-a000005-nano-v3-atmega328p" class="btn controller-manual">Program Arduino Nano V3</a><button class="btn" type="button" hidden data-example-file="arduino_nano_v3_to_ws2812b_8x32_rgb_led_matrix.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">First pixel · Arduino</h3><pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
 Adafruit_NeoPixel pixels(256, 9, NEO_GRB + NEO_KHZ800);
 void setup() {

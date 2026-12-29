@@ -160,6 +160,7 @@
 <li id="setup-step-3">For a first test, use a current-limited 5 V DC supply and a 100 Ω resistor rated at least 0.5 W as the load. Leave the load supply off while setting up I²C.</li>
 <li id="setup-step-4">In Arduino select Nano with ATmega328P. Use Wire.begin() on A4 (SDA) and A5 (SCL). Set Wire.setClock(100000) and run an I²C scanner. Expect 0x40 with both address jumpers open. If a PCA9685 already uses 0x40, switch off and bridge only A0 on the back of the INA219 for 0x41.</li>
 <li id="setup-step-5">Initialize the INA219 driver at the chosen address for a 0.1 Ω shunt. Switch on the test supply. Expect about 5 V, 50 mA and 0.25 W. If current is negative, switch off and check the sense lead direction.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#arduino-a000005-nano-v3-atmega328p" class="btn controller-manual">Controller setup · Arduino Nano V3</a>
 </section>
 
 <section><h2>Documentation</h2>

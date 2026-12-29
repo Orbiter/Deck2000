@@ -91,6 +91,7 @@
 <li id="setup-step-2">Newer boards include pull-ups. If neither the display nor the host bus has them, fit one 10 kΩ resistor from SDA to VCC and another from SCL to VCC.</li>
 <li id="setup-step-3">In Arduino use Wire.begin(47, 48, 100000) on J2. Run an I²C scanner with the same pins. Leave GPIO17 and GPIO18 for the onboard OLED. Expect the 7-bit address 0x3E.</li>
 <li id="setup-step-4">Run the example. You should see DECK2000 above GROVE LCD 16x2. The commands set the cursor to column 4 on the first row and column 1 on the second, counting from zero.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#heltec-wifi-lora-32-v4-esp32-s3-oled" class="btn controller-manual">Program Heltec WiFi LoRa 32 V4</a><button class="btn" type="button" hidden data-example-file="heltec_wifi_lora_32_v4_to_grove_16x2_lcd_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Wire</h3><pre><code>#include &lt;Wire.h&gt;
 
 void sendLCD(uint8_t control, uint8_t value) {

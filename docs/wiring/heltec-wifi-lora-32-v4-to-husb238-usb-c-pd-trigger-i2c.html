@@ -99,6 +99,7 @@
 <li id="setup-step-3">Keep the output unloaded for this test. Check the charger profile and cable rating. The closed ISET jumper requests 1.25 A. This is not a fuse or current limiter. Check your load’s current draw before connecting it.</li>
 <li id="setup-step-4">For I²C monitoring, leave the meter attached and the load disconnected. With both supplies off, wire the four-pin cable as shown. Power the controller and reconnect the PD charger.</li>
 <li id="setup-step-5">In Arduino use Wire.begin(47, 48, 100000) on J2. Run an I²C scanner with the same pins. Leave GPIO17 and GPIO18 for the onboard OLED. Look for 0x08. Read the negotiated voltage with the HUSB238 library and compare it with the meter. The switches set the startup request before software takes control.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#heltec-wifi-lora-32-v4-esp32-s3-oled" class="btn controller-manual">Controller setup · Heltec WiFi LoRa 32 V4</a>
 </section>
 
 <section><h2>Documentation</h2>

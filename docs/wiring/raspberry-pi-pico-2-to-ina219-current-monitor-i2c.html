@@ -116,6 +116,7 @@
 <li id="setup-step-2">For a first test, use a current-limited 5 V DC supply and a 100 Ω resistor rated at least 0.5 W as the load. Leave the load supply off while setting up I²C.</li>
 <li id="setup-step-3">In MicroPython use machine.I2C(0, sda=machine.Pin(4), scl=machine.Pin(5), freq=100000). Call scan() on this bus. Expect 0x40 with both address jumpers open. If a PCA9685 already uses 0x40, switch off and bridge only A0 on the back of the INA219 for 0x41.</li>
 <li id="setup-step-4">Initialize the INA219 driver at the chosen address for a 0.1 Ω shunt. Switch on the test supply. Expect about 5 V, 50 mA and 0.25 W. If current is negative, switch off and check the sense lead direction.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#raspberry-pi-pico-2-rp2350" class="btn controller-manual">Controller setup · Raspberry Pi Pico 2</a>
 </section>
 
 <section><h2>Documentation</h2>

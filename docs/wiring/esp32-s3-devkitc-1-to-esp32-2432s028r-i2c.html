@@ -92,6 +92,7 @@
 <li id="setup-step-2">For this example, configure the display ESP32 as an I²C target at 0x42 using SDA 27 and SCL 22. Buffer incoming bytes in onReceive and draw them as text in the main loop. Use pull-ups to 3.3 V only. Account for all parallel pull-ups, including the controller’s. Check the breakout for built-in resistors before adding any. Use 7-bit addresses.</li>
 <li id="setup-step-3">In Arduino include Wire.h and start Wire.begin(8, 9, 100000). Run an I²C scanner with the same pins.</li>
 <li id="setup-step-4">Check for 0x42, then send the bytes for “Hello” in one write. This custom protocol requires firmware on both ends.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#espressif-esp32-s3-devkitc-1" class="btn controller-manual">Controller setup · ESP32-S3-DevKitC-1</a>
 </section>
 
 <section><h2>Documentation</h2>

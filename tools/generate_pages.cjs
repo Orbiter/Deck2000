@@ -147,7 +147,7 @@ function socialFields(page,data) {
     'og:image':url,'og:image:secure_url':url,'og:image:type':type,
     'og:image:width':width,'og:image:height':height,'og:image:alt':alt,
     ...(article && {'article:author':origin+'/'+identity.path,
-      'article:section':page.pinout ? 'Pinouts' : page.instructions.wiring ? 'Wiring' : 'Build guides'}),
+      'article:section':page.pinout ? 'Pinouts' : page.programming ? 'Programming' : page.instructions.wiring ? 'Wiring' : 'Build guides'}),
     'twitter:card':width>=600 ? 'summary_large_image' : 'summary',
     'twitter:site':handle,'twitter:creator':handle,'twitter:title':page.title,
     'twitter:description':page.description,'twitter:image':url,'twitter:image:alt':alt
@@ -535,7 +535,7 @@ ${paragraphs(chunks.shift())}</div></div>`;
   const pinout = entries[id].pinout;
   if (pinout) content += `<section class="pinout-feature"><h2>Pinout</h2>
 <a class="still" href="${prefix(dir)+pinout.path}"><img src="${prefix(dir)+pinout.diagram}" alt="${escape(name)} pinout"></a>
-<p>${link(dir,pinout.path,'Explore the interactive pinout →')} · ${link(dir,'pinouts.html','All pinouts')}</p></section>`;
+<p>${link(dir,pinout.path,'Explore the interactive pinout →')} · ${link(dir,'pinouts.html','All pinouts')}</p>${manual.button(dir,id)}</section>`;
   if (wiring?.isolation) {
     const [label,url]=wiring.isolation;
     content+='<section id="wiring"><h2>Terminal isolation</h2>'+featuredWiring(id,dir)+
@@ -560,6 +560,7 @@ ${paragraphs(chunks.shift())}</div></div>`;
 // Blank prototyping boards describe placement only. They have no fixed circuit.
 const electronics = catalog.electronics.entries.filter(item=>item.group!=='pcb');
 const hosts = electronics.filter(item=>item.wiring.host);
+const manual = require('./controller_manual.cjs')({entries,hosts,article,image,link,escape});
 const devices = electronics.filter(item=>!item.wiring.host);
 const connections = new Map(electronics.map(item=>[item.id,[]]));
 const unsupported = new Map(electronics.map(item=>[item.id,[]]));
@@ -801,6 +802,7 @@ ${passive?'':'<p>'+escape(h.summary)+'</p>'}
 <section><h2>Pin connections</h2>${tables}</section>
 ${circuitPages.panel(guide.circuitIds)}
 <section id="setup"><h2>${setup}</h2><ol>${steps.map((step,i)=>'<li id="setup-step-'+(i+1)+'">'+escape(step)+'</li>').join('\n')}</ol>
+${manual.example(dir,host.id,plan.example)}
 ${plan.example?'<h3 id="example-code">'+escape(plan.example.title)+'</h3><pre><code>'+escape(plan.example.code)+'</code></pre>':''}</section>
 ${troubleshooting?'<section id="troubleshooting"><h2>Troubleshooting</h2><p>'+escape(troubleshooting)+'</p></section>':''}
 ${group('Documentation',sources)}
@@ -833,6 +835,7 @@ ${values.map(value=>'<option value="'+filterValue(value)+'">'+escape(value)+'</o
   article(page,'electronics',`<div class="heading"><h1>Wiring diagrams</h1>
 <span id="count" role="status">${guides.length} guides</span></div>
 <p>Explore pin connections, power requirements and first tests for ${hosts.length} controllers and computers. These are single-device reference circuits. Check the full guide and the exact hardware revision before wiring.</p>
+${link(dir,manual.path,'Controller programming manual',' class="btn controller-manual"')}
 ${collectionLinks(dir,collections.filter(group=>group.key==='wiring'))}
 <form id="diagram-filters" hidden>
 <label>Search<input type="search" name="q" placeholder="e.g. SSD1306" aria-controls="diagrams" autocomplete="off"></label>
@@ -877,14 +880,14 @@ function buildGuides() {
     const file = guideFile(id);
     const page = {path:file,title:objectTitle(id,entries[id],'guide'),picture:image(id),description,
       crumbs:[['Build guides',dir]]};
+    const {panel,instances} = circuitPages.model(id,file,name);
     const html = read('../tools/guides/'+id+'.html')
       .replaceAll('{{preview}}','../../'+image(id))
       .replace('{{driver-checks}}',()=>read('../tools/guides/l9110s-checks.html'))
       .replace(/(href|src)="([^"]+)"/g,(_,attr,href)=>attr+'="'+escape(guideTarget(id,href))+'"')
-      .replace('<nav>',()=>'<nav>'+link(file,path,'Model details')+' ')
+      .replace('<nav>',()=>'<nav>'+link(file,path,'Model details')+' '+manual.buildLinks(file,instances)+' ')
       .replace('</html>',()=>'<footer>'+credit(file)+'</footer>\n</html>');
     page.instructions = buildInstructions(id,name,html,origin+'/'+file);
-    const panel = circuitPages.model(id,file,name);
     register(file,html.replace('{{metadata}}',()=>metadata(page)+'\n<link rel="stylesheet" href="../lib/circuit.css">')
       .replace('<footer>',()=>panel+'<footer>'));
     items.push({name,path:file});
@@ -907,7 +910,8 @@ for (const host of hosts) {
   }
 }
 for (const item of electronics) previewOptions(item);
-publishPinouts({entries,boardFor,article,navigation,output,image,escape,link,anchor});
+publishPinouts({entries,boardFor,article,navigation,output,image,escape,link,anchor,manual});
+manual.publish();
 publishCollections();
 for (const data of pairPages.values()) wiringGuide(data);
 wiringIndex();

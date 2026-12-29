@@ -32,12 +32,15 @@ function dependencies() {
       exclude(/\b(?:window|localStorage|indexedDB)\.\w+|\bdocument\.(?:getElementById|createElement|querySelector)\b/);
     }
     if (name!==dir+'workers') exclude(/\bnew\s+Worker\s*\(|\bURL\.createObjectURL\s*\(/);
+    if (name!==dir+'hardware') exclude(/\bnavigator\??\.serial\b|\.requestPort\(|\.getPorts\(/);
+    if (modules.engine.includes(name)) exclude(/\bDeck(?:Hardware|FirmwareBuild)\w*/);
+    if (name.startsWith(dir+'firmware-build')) exclude(/\bDeck(?:Hardware|Pico|Sources|Firmware)\b|\.requestPort\(|\bfetch\(/);
     if (name!==dir+'engine') exclude(/\bDeckCircuit\.resolve\b|\bDeckFirmware\.worker\b/);
     if (name!==dir+'experiment') exclude(/\bDeckSimulation\.workerSource\b/);
   }
   const external=new Set(['DeckPotentiometer','DeckTrackSplit','DeckCircuit','DeckBoard','DeckCapabilities','DeckCircuitCatalog',
     'DeckCatalog','DeckLoadMicroPython','DeckFiles','DeckPages','DeckPlacement','DeckResources']);
-  const views=new Set(['DeckModelScene','DeckBoardContacts','DeckCircuitSession','DeckDesignStore','DeckFootprints','DeckLab']);
+  const views=new Set(['DeckModelScene','DeckBoardContacts','DeckCircuitSession','DeckDesignStore','DeckFootprints','DeckLab','DeckWiring']);
   const loaded=new Set();
   for (const [name,ids] of references) {
     loaded.add(name);
@@ -114,6 +117,9 @@ function boardDependencies() {
   }
   const panel=read('lib/simulation/panel');
   assert.equal(panel.split('DeckProgramWorkspace(').length,2);
+  assert.equal(read('lib/simulation/program-workspace').split('DeckHardwareMonitor(').length,2);
+  assert.doesNotMatch(read('lib/measurement-view'),/requestPort|\.writable|\.send\(|output:\s*true/);
+  assert.doesNotMatch(read('lib/simulation/hardware-view'),/\b(?:innerHTML|DeckSources|DeckExperiment|localStorage|indexedDB)\b/);
   assert.doesNotMatch(panel,/DeckSources\.|DeckProgramEditor\./);
   for (const host of ['lib/workspace/studio-simulation','lib/workbench']) {
     assert.doesNotMatch(read(host),/DeckSources\.build\(|DeckFiles\.commit\(/);

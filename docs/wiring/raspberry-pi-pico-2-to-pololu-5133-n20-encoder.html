@@ -138,6 +138,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">With everything unplugged, identify pin 1 on the Pololu side-connector drawing (page 2). The back-connector version faces a different way. Verify the cable end to end. Green is encoder ground (1), blue is encoder power (4), and only black (5) and red (6) go to the motor bridge. Set A and B as inputs without pull-ups. Turn the shaft by hand if it turns freely and check the counts before applying motor power.</li>
 <li id="setup-step-2">Use the DRV8833 breakout shown in Electronics. Check EEP (nSLEEP). Leave it open only with a documented pull-up. If the board requires an external logic high, follow its schematic. Never tie an unknown pull-up to the controller supply. Leave ULT (fault) open.</li>
 <li id="setup-step-3">Lift the wheels. Start with all inputs low. Apply motor power. Pulse IN1 with IN2 low for forward. Set both low to coast. Stop before swapping the inputs for reverse. Leave OUT3 and OUT4 disconnected.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#raspberry-pi-pico-2-rp2350" class="btn controller-manual">Controller setup · Raspberry Pi Pico 2</a>
 </section>
 
 <section><h2>Documentation</h2>

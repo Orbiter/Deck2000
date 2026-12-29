@@ -91,6 +91,7 @@
 <li id="setup-step-2">Connect CLK to D9 and DIO to D10. Connect VCC to 5V and GND to GND. Power the classic Nano over USB.</li>
 <li id="setup-step-3">Install the TM1637 library by Avishay Orpaz in Arduino Library Manager, select your board and upload the sketch.</li>
 <li id="setup-step-4">Expect a steady 01:20 with the colon lit at minimum brightness. This is a fixed test pattern. If blank, disconnect power and check the header order and the two signal wires.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#arduino-a000005-nano-v3-atmega328p" class="btn controller-manual">Program Arduino Nano V3</a><button class="btn" type="button" hidden data-example-file="arduino_nano_v3_to_tm1637_4_digit_display.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · TM1637Display</h3><pre><code>#include &lt;TM1637Display.h&gt;
 
 TM1637Display display(9, 10);  // CLK, DIO

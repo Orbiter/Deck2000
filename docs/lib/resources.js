@@ -6,12 +6,13 @@
 const DeckResources=(()=>{
   const src=globalThis.document?.currentScript?.src;
   const root=src && new URL('../',src);
+  const urlFor=path=>root?new URL(path,root).href:path;
   const requests=new Map();
   // A grid has already evaluated its deferred classic scripts when a
   // workspace opens. Adopt those exact URLs before loading optional modules.
   function provided(paths) {
     for (const path of paths) {
-      const url=root?new URL(path,root).href:path;
+      const url=urlFor(path);
       if (!requests.has(url)) requests.set(url,Promise.resolve());
     }
   }
@@ -19,7 +20,7 @@ const DeckResources=(()=>{
     if (!/^(?:lib|models|circuits|components|parts)\/(?:[\w.-]+\/)*[\w.-]+\.js(?:\?v=[\w-]+)?$/.test(path) ||
         path.split('/').some(part=>part==='.' || part==='..'))
       throw Error('Invalid offline resource path.');
-    const url=root?new URL(path,root).href:path;
+    const url=urlFor(path);
     if (requests.has(url)) return requests.get(url);
     const pending=new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
@@ -57,5 +58,5 @@ const DeckResources=(()=>{
     }
   }
   const json=(name,data)=>download(name,new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
-  return Object.freeze({script,scripts,provided,download,json});
+  return Object.freeze({script,scripts,provided,download,json,urlFor});
 })();

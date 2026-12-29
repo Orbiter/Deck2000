@@ -164,6 +164,7 @@
 <li id="setup-step-4">With the HW-104 chip facing up and OUT on the left, check the top right pads. The upper pad is supply − and the next is +5 V. Use a dedicated regulated 5 V supply rated for 2 A. Keep the positive rails separate.</li>
 <li id="setup-step-5">Run short leads from DAC_R, GND and DAC_L to R, G and L. Leave SPK1 and SPK2 open. Connect each 4 Ω or 8 Ω speaker (at least 3 W) to its own + and − pair.</li>
 <li id="setup-step-6">Power the controller and player first, then the amplifier. Run the 9600 baud example once. It sets volume to 5/30 before playback. Check each channel separately. If reversed, switch off and swap the two DAC leads.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-zero-2-w" class="btn controller-manual">Program Raspberry Pi Zero 2 W</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_zero_2_w_to_pam8403_audio_amplifier.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · pySerial</h3><pre><code>from time import sleep
 import serial
 uart = serial.Serial('/dev/serial0', 9600)

@@ -134,6 +134,7 @@
 <li id="setup-step-5">Newer boards include pull-ups. If neither the display nor the host bus has them, fit one 10 kΩ resistor from SDA to VCC and another from SCL to VCC.</li>
 <li id="setup-step-6">In Arduino include Wire.h and start Wire.begin(4, 5). Set Wire.setClock(100000) and run an I²C scanner. Expect the 7-bit address 0x3E.</li>
 <li id="setup-step-7">Run the example. You should see DECK2000 above GROVE LCD 16x2. The commands set the cursor to column 4 on the first row and column 1 on the second, counting from zero.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#ai-thinker-esp-12e-esp8266-wifi-module" class="btn controller-manual">Program ESP-12E ESP8266 WiFi Module</a><button class="btn" type="button" hidden data-example-file="esp_12e_esp8266_to_grove_16x2_lcd_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Wire</h3><pre><code>#include &lt;Wire.h&gt;
 
 void sendLCD(uint8_t control, uint8_t value) {

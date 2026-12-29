@@ -138,6 +138,7 @@
 <li id="setup-step-3">With GPIO signal wires disconnected, verify both idle low-side lines at 3.3 V and both high-side lines at 5 V. Switch off all power. Connect D5 · GPIO14 to LV1 and D6 · GPIO12 to LV2. Connect HV1 to CLK and HV2 to DIO. Power both sides before running the test.</li>
 <li id="setup-step-4">Install the TM1637 library by Avishay Orpaz in Arduino Library Manager, select your board and upload the sketch.</li>
 <li id="setup-step-5">Expect a steady 01:20 with the colon lit at minimum brightness. This is a fixed test pattern. If blank, disconnect power and check the header order and the two signal wires.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#nodemcu-lolin-v3-esp8266" class="btn controller-manual">Program NodeMCU LoLin V3 ESP8266</a><button class="btn" type="button" hidden data-example-file="nodemcu_lolin_v3_esp8266_to_tm1637_4_digit_display.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · TM1637Display</h3><pre><code>#include &lt;TM1637Display.h&gt;
 
 TM1637Display display(14, 12);  // CLK, DIO

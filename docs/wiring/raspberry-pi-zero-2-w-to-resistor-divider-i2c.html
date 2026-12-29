@@ -118,6 +118,7 @@
 <li id="setup-step-3">Connect R1 from the 3.3 V VDD rail to an unused breadboard strip. Connect R2 from that strip to GND. Connect ADS1115 A0 to the shared strip.</li>
 <li id="setup-step-4">Enable I²C in raspi-config under Interface Options. Use bus 1. Check a single connected module with i2cdetect -y 1 from i2c-tools. Check for 0x48. Install python3-smbus2.</li>
 <li id="setup-step-5">Run the example. Expect about 1.65 V on A0. The nominal divider current is 0.165 mA.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-zero-2-w" class="btn controller-manual">Program Raspberry Pi Zero 2 W</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_zero_2_w_to_resistor_divider_i2c.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · smbus2</h3><pre><code>from time import sleep
 from smbus2 import SMBus
 bus = SMBus(1)

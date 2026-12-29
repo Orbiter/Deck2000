@@ -8,6 +8,8 @@ inventory and design examples. The standalone experiment uses its earlier
 two-signal format. Use the [current schema](../../tools/circuit.schema.json)
 for circuit documents.
 
+For real hardware, see the [controller quick-start manual and deployment proposal](controller-deployment.md).
+
 [Open the DUO experiment](duo.html) directly in a browser. It works offline alongside [trace.js](trace.js). No installation, hardware or physical measurements are needed.
 
 ## Decision

@@ -91,6 +91,7 @@
 <li id="setup-step-2">Newer boards include pull-ups. If neither the display nor the host bus has them, fit one 10 kΩ resistor from SDA to VCC and another from SCL to VCC.</li>
 <li id="setup-step-3">Enable I²C in raspi-config under Interface Options. Use bus 1. Check a single connected module with i2cdetect -y 1 from i2c-tools. Expect the 7-bit address 0x3E. Install python3-smbus2 for the example.</li>
 <li id="setup-step-4">Run the example. You should see DECK2000 above GROVE LCD 16x2. The commands set the cursor to column 4 on the first row and column 1 on the second, counting from zero.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-4-model-b" class="btn controller-manual">Program Raspberry Pi 4 Model B</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_4_to_grove_16x2_lcd_i2c.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · smbus2</h3><pre><code>from time import sleep
 from smbus2 import SMBus
 bus = SMBus(1)

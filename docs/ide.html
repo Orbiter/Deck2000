@@ -60,9 +60,11 @@
     </div>
     <div class="program-actions" role="group" aria-label="Program actions">
   <button type="button" class="btn" id="program-verify" disabled>Verify</button>
-  <button type="button" class="btn" id="program-compile" disabled>Compile</button>
+  <button type="button" class="btn" id="program-compile" disabled>Compile simulation</button>
+  <button type="button" class="btn" id="program-builds" aria-haspopup="dialog" hidden>Firmware builds…</button>
   <button type="button" class="btn" id="program-debug" disabled>Debug</button>
   <button type="button" class="btn" id="program-download" disabled>Download draft</button>
+  <button type="button" class="btn" id="program-deploy" aria-haspopup="dialog">Put on controller</button>
 </div>
 <div id="program-result" class="program-result" role="status"></div>
     <div id="sim-transport" role="group" aria-label="Simulation controls">
@@ -1027,8 +1029,8 @@
               <p id="sim-instrument-note"></p>
             </section>
             <div id="sim-console">
-              <div class="sim-line"><h3 id="sim-console-title">Serial monitor</h3><span id="sim-console-port">115200 baud</span></div>
-              <pre id="sim-serial" role="log" aria-label="Serial output" tabindex="0"></pre>
+              <div class="sim-line"><h3 id="sim-console-title">Simulated serial</h3><span id="sim-console-port">115200 baud</span></div>
+              <pre id="sim-serial" role="log" aria-label="Simulated serial output" tabindex="0"></pre>
               <div id="sim-serial-controls" hidden>
                 <div class="sim-serial-row">
                   <input id="sim-serial-input" aria-label="Serial input" placeholder="Send text" autocomplete="off" maxlength="62">
@@ -1042,6 +1044,7 @@
                 </div>
                 <span id="sim-serial-status" role="status"></span>
               </div>
+              <button type="button" class="btn" id="sim-hardware" aria-haspopup="dialog">Hardware serial…</button>
             </div>
             <details id="sim-sketch">
               <summary>Program source · read only</summary>

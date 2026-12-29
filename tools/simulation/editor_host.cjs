@@ -91,9 +91,10 @@ async function workerDriver(worker) {
   };
 }
 
-async function start(file,db,id,path,withEditor=false,search) {
+async function start(file,db,id,path,withEditor=false,search,setup) {
   const studio=file==='ide.html',bench=file==='simulation.html';
   const env=offline(file,search??(studio?'':(bench?'?circuit=':'?edit=')+id),db);
+  setup?.(env);
   const {vfs,run,load,el,until,svg}=env;
   if (withEditor) setupAce(env);
   if (studio) {

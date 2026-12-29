@@ -99,7 +99,7 @@ ${channel}
 </div></div>`;
 }
 
-function publishPinouts({entries,boardFor,article,navigation,output,image,escape,link,anchor}) {
+function publishPinouts({entries,boardFor,article,navigation,output,image,escape,link,anchor,manual}) {
   const items = [];
   for (const [id,spec] of Object.entries(specs)) {
     const entry = entries[id];
@@ -129,7 +129,7 @@ ${controls(spec,escape)}
 </aside>
 </div>
 <div class="downloads">${link(path,diagram,'Download SVG',' class="btn primary" download')}<button class="btn" data-action="print" hidden>Print</button>
-<a class="btn" href="#reference">Pin table</a><a class="btn" href="#alternates">${escape(extra.name)}</a></div>
+<a class="btn" href="#reference">Pin table</a><a class="btn" href="#alternates">${escape(extra.name)}</a>${manual.button(path,id)}</div>
 </div>
 <p class="notice"><strong>${escape(spec.warning)}</strong> ${escape(spec.safety)}</p>
 ${reference(spec,escape)}${connectors.map((c,i)=>socketMap(c,i,escape,file)).join('')}

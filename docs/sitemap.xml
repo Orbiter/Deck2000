@@ -589,6 +589,21 @@
   <url><loc>https://deck2000.org/construction/ws2812b-8x8-led-matrix-clear-guard.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/ws2812b-8x8-led-matrix-clear-guard.webp</image:loc></image:image>
   </url>
+  <url><loc>https://deck2000.org/controller-programming.html</loc>
+    <image:image><image:loc>https://deck2000.org/previews/arduino-a000005-nano-v3-atmega328p.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-pico-2-rp2350.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/espressif-esp32-s3-devkitc-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/heltec-wifi-lora-32-v4-esp32-s3-oled.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/d1-mini-c-esp8266-usb-c.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/d1mini-lite-esp8285.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/nodemcu-lolin-v3-esp8266.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/ai-thinker-esp-12e-esp8266-wifi-module.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-2-model-b.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-3-model-b.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-4-model-b.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-5.webp</image:loc></image:image>
+    <image:image><image:loc>https://deck2000.org/previews/raspberry-pi-zero-2-w.webp</image:loc></image:image>
+  </url>
   <url><loc>https://deck2000.org/deck2000_models.html</loc>
     <image:image><image:loc>https://deck2000.org/previews/pip-raspberry-pi-pico-2-hopping-chick-robot.webp</image:loc></image:image>
     <image:image><image:loc>https://deck2000.org/previews/duo-raspberry-pi-pico-2-biped-robot.webp</image:loc></image:image>

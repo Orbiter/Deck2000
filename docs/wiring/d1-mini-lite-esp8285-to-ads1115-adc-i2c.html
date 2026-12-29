@@ -124,6 +124,7 @@
 <li id="setup-step-3">In Arduino include Wire.h and start Wire.begin(D2, D1). Set Wire.setClock(100000) and run an I²C scanner. Look for 0x48.</li>
 <li id="setup-step-4">Run the example. At 128 samples per second, each single conversion takes about 8 ms. The example waits 12 ms and scales the signed result by 125 µV per count. Expect about 1.65 V on A0.</li>
 <li id="setup-step-5">To check zero, switch off, move A0 from the midpoint to GND and restart. Expect close to 0 V. Disconnect the divider before attaching a sensor.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#d1mini-lite-esp8285" class="btn controller-manual">Program D1 Mini Lite ESP8285</a><button class="btn" type="button" hidden data-example-file="d1_mini_lite_esp8285_to_ads1115_adc_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>#include &lt;Wire.h&gt;
 const uint8_t addr = 0x48;
 

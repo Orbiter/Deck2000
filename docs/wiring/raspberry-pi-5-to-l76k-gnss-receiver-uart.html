@@ -90,6 +90,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">With the patch facing you and the pads at the bottom, check for VCC, GND, TX and RX from left to right. Follow your board’s markings if they differ. Cross TX and RX. Leave the eight-pin socket unused.</li>
 <li id="setup-step-2">Enable the header UART with dtoverlay=uart0-pi5 in /boot/firmware/config.txt and reboot. Check that /dev/ttyAMA0 serves pins 8 and 10. The Pi 5 debug port is separate. Install python3-serial and keep the UART free of console traffic.</li>
 <li id="setup-step-3">Face the ceramic patch toward open sky. Run the reader at 9600 baud, 8N1. Look for NMEA lines such as $GNGGA. A position fix can take longer. Repeat the test to check for coordinates.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-5" class="btn controller-manual">Program Raspberry Pi 5</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_5_to_l76k_gnss_receiver_uart.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · pySerial</h3><pre><code>import serial
 with serial.Serial('/dev/ttyAMA0', 9600, timeout=2) as gps:
     for _ in range(10):

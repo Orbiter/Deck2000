@@ -1156,7 +1156,7 @@ void setup() {
 }
 void loop() {}`
         } : {
-          title:h.pi?'First pixel · Python':'First pixel · MicroPython',
+          title:h.pi?'First pixel · Python':'First pixel · MicroPython',language:h.pi?'Python 3':'MicroPython',
           code:(h.pi ? ['import board','import neopixel_spi','pixels = neopixel_spi.NeoPixel_SPI(',
             '    board.SPI(), '+count+',','    auto_write=False',')'] :
             ['from machine import Pin','import neopixel','pixels = neopixel.NeoPixel(','    Pin('+h.pixelPin+', Pin.OUT), '+count,')'])

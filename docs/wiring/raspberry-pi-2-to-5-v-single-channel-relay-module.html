@@ -141,6 +141,7 @@
 <li id="setup-step-3">Use a separate regulated 5 V supply with at least 250 mA available for the driver and module. Power the controller over USB. Share ground only between supplies. Check the header labels with the screw terminals at the top.</li>
 <li id="setup-step-4">Install python3-gpiozero and use BCM numbering. Power the driver and module before running the example. It drives IN low for two seconds, high for two seconds, then low. Listen for two clicks and watch for one LED changing while the other stays on.</li>
 <li id="setup-step-5">Switch off both supplies after testing. With the coil unpowered, COM connects to NC. When energized it connects to NO. Verify the terminal markings and trigger polarity on your revision before use. The relay case ratings do not establish safe board limits.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-2-model-b" class="btn controller-manual">Program Raspberry Pi 2 Model B</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_2_to_5_v_single_channel_relay_module.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · gpiozero</h3><pre><code>from gpiozero import OutputDevice
 from time import sleep
 

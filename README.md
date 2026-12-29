@@ -217,10 +217,10 @@ The editor shares the live model and clock with **Simulate**. Use **Serial**
 and **Debug** beside the code. On small screens the output and model follow
 the editor.
 
-1. Change a servo command. **Verify** checks the source and **Compile**
-   builds it for simulation. **Run** uses the current draft. To start
+1. Change a servo command. **Verify** checks the source and **Compile simulation**
+   prepares it for the virtual controller. **Run** uses the current draft. To start
    debugging after a normal run, stop the run first.
-2. Select **Debug** beside **Compile**. Arduino execution pauses at the first
+2. Select **Debug** beside **Compile simulation**. Arduino execution pauses at the first
    statement. The highlighted line shows where execution paused. Click an
    executable line number in the editor or enter its number in **Line** and
    choose **Add breakpoint**.
@@ -878,7 +878,7 @@ inputs in both runs. Stop the simulation after the last observation.
 [Web Serial interface](https://developer.chrome.com/docs/capabilities/serial).
 Choose a baud rate and explicitly select a device that already sends
 newline-terminated, timestamped CSV. **Stop capture** closes the port.
-Deck2000 sends no device commands. Opening a port can
+Measurement capture sends no device commands. Opening a port can
 [restart some boards](https://support.arduino.cc/hc/en-us/articles/4839084114460-If-your-board-runs-the-sketch-twice).
 Use a setup where a restart is safe. If Web Serial is unavailable, the
 file and manual workflows still work offline. See the
@@ -2183,7 +2183,7 @@ local variable inspection are unavailable. See the [debugger details](CIRCUITS.m
    opens its editable example automatically. To select a different file,
    choose **Close** in a saved project and use the file selector in
    the **Program** tab.
-2. **Verify** checks the text. **Compile** prepares a simulation build.
+2. **Verify** checks the text. **Compile simulation** prepares a virtual build.
    **Run** and **Debug** use the open draft immediately. The editor marks
    compiler errors with a location when available. **Ctrl+Enter** or
    **⌘+Enter** runs, pauses or resumes. Switching panels keeps the draft.
@@ -2207,7 +2207,7 @@ the Blink example below.
    circuit, assigns a private `Blink.ino` and opens the sketch beside its bench.
 2. Click **Run**. The D9 LED changes state once per second.
    Replace **both** `delay(1000)` calls with `delay(200)`. **Verify** checks the
-   active tab and points to errors. **Compile** prepares the simulation.
+   active tab and points to errors. **Compile simulation** prepares the virtual controller.
    **Run** builds as needed and starts again from time zero.
    Now the LED changes state every 200 ms, five times as often.
 3. Add `Serial.begin(115200);` to `setup()` and `Serial.println(millis());`
@@ -2236,6 +2236,268 @@ subset and produce simulation bytecode. Full Arduino C++, arbitrary libraries,
 board uploads and firmware export are outside this workflow. Pico 2 uses the
 bundled MicroPython interpreter with a restricted set of peripherals.
 Simulation results cannot establish hardware safety.
+
+### Put a program on a controller
+
+Open [the programming manual](docs/controller-programming.html) directly
+or choose **Wiring → Controller programming manual**. It works offline,
+including without JavaScript. External links point to the tool downloads
+and manufacturer instructions for initial setup.
+
+- From a wiring diagram, scroll to **Setup and first test**. When code
+  is available, download the example or copy the listing. The **Program**
+  link opens the instructions for that exact board. Some ESP guides use
+  MicroPython even though the simulator uses Arduino sketches.
+- In the **Program** editor choose **Put on controller** for instructions
+  based on the physical board. **Download draft** saves the open file
+  including unsaved edits. Opening the manual keeps your draft in place.
+  Opening the instructions leaves hardware untouched. **Hardware serial**
+  opens a separate monitor for communicating with an existing program.
+- For a robot, follow the build guide's commissioning sequence. Use
+  `duo.py` for the physical Pico 2 and `Stride.ino` for the classic Nano.
+  A virtual controller swap leaves the physical wiring unchanged.
+
+The [deployment notes](concepts/circuits/controller-deployment.md)
+describe the browser and desktop integrations and remaining board tests.
+
+### Verify a transfer and monitor physical hardware
+
+Open **Hardware checks & recovery** in **Program → Put on controller**
+or **Serial → Hardware serial**. Both show the same recent checks for
+the selected board type in this workspace. Confirm the physical device
+each time. Isolate loads before connecting. A reset can start a program.
+
+1. For a classic Nano or supported ESP board, select the build or export,
+   identify the controller and choose **Verify only**. This compares the
+   selected range and its padding without writing flash. For Pico 2, use
+   **Check destination** to compare a named file with the open buffer.
+   Raspberry Pi OS transfers include SFTP readback.
+2. To check a running program, match the baud rate in **Hardware serial**.
+   Choose **Exact line** and enter a message such as `READY`, or choose
+   **Numeric range**, enter a prefix such as `lux=` and set both limits.
+   **Watch next lines** checks new LF or CRLF lines. Arm it before opening
+   the port or during capture. The first valid numeric value decides the
+   result. Pico 2 also supports this check during **Run once**.
+3. **Pause display** keeps capturing. A timeout ends the check only.
+   Use **Record observation** to record what you saw, including results
+   from a Pi terminal. **Download report** exports the latest operation,
+   results and up to 32 events as JSON. **Download log** saves retained
+   serial text separately. Review both before sharing.
+4. After an interrupted operation, inspect the hardware and follow the
+   [recovery instructions](docs/controller-programming.html#hardware-checks)
+   for that board. With tab storage available, an inspection warning
+   survives reload for that board type. **Acknowledge inspection** clears
+   the warning. It cannot certify the device or resume a transfer.
+
+Reports stay in memory until you leave the workspace. A successful byte
+comparison or expected output alone cannot establish safe operation.
+Physical board qualification remains pending.
+
+### Deploy Python to Raspberry Pi OS
+
+Open the [Pi 5 light sensor example](docs/simulation.html?template=electronics_raspberry_pi_5--electronics_bh1750_gy302&panel=program)
+or a circuit with a Raspberry Pi 2, 3, 4, 5 or Zero 2 W. Stop simulation
+and choose **Program → Put on controller**. The hardware copy starts with
+the original Python 3 wiring example when available. Edit it, paste your
+own code or choose **Copy open draft** and port the simulator's MicroPython
+calls. This preserves your simulation. Review every pin after rewiring.
+
+- **Download main.py** works offline. Save it in a new directory on the Pi.
+- For a headless Pi, see [pair a Pi with OpenSSH](tools/firmware/README.md#pair-a-pi-with-openssh).
+  **Transfer to Pi** copies a reviewed file to a new directory and checks
+  the returned bytes. Credentials stay with your system SSH client.
+- Check the packages and hardware before choosing to start the program in
+  a Pi terminal. Stopping simulation leaves physical programs running.
+
+The [Pi deployment manual](docs/controller-programming.html#pi-deployment)
+explains startup and recovery. Run `node tools/check_pi_deployment.cjs`
+for listing and editor checks. Add `--local-sftp` to exercise OpenSSH over
+local pipes with no network or physical Pi.
+
+### Compile real Arduino Nano firmware
+
+From the [Nano servo example](docs/simulation.html?template=electronics_arduino_nano_v3--motor_sg90)
+or a personal Nano circuit, stop simulation and open **Program → Firmware
+builds**. Choose the ATmega328P processor setting, including the old
+bootloader option when appropriate. **Prepare build** captures the exact
+open sketch with unsaved edits. **Compile simulation** remains independent.
+
+Follow the [local builder setup](tools/firmware/README.md) to use Arduino
+CLI with Arduino AVR Boards 1.8.8. Run `node tools/firmware/build.cjs --check`
+from this checkout to check both processor profiles and see available libraries.
+
+With the optional Chrome extension paired on macOS or Linux, click
+**Deck2000 Builder** on the toolbar once with **Firmware builds** open.
+Check the tool versions, review the prepared sketch and choose **Compile
+locally**. Confirm each build. **Cancel request** stops a pending build.
+**Disconnect** removes the integration from that page. Other browsers can
+download a request and import the helper's result file. The site and
+simulation work offline without the helper.
+
+**Local history** stores build records in `/firmware_builds/` in browser
+storage. Select a result to inspect the compiler log, navigate diagnostics,
+compare memory use and download the application HEX for the current draft
+and processor. Changing source or wiring can make a previous build stale.
+Choose **Review upload** to open the browser uploader with that build and
+processor selected. Arduino IDE remains available for manual uploads.
+
+### Flash a classic Arduino Nano in the browser
+
+The experimental [Nano upload workflow](docs/controller-programming.html#nano-flashing)
+supports the 16 MHz Nano V3 with an ATmega328P and either of the standard
+[Arduino AVR Boards 1.8.8 bootloaders](https://github.com/arduino/ArduinoCore-avr/blob/1.8.8/boards.txt).
+Use a secure desktop browser with Web Serial and a working USB serial driver.
+The site can run from disk. Compilation requires the [local builder](tools/firmware/README.md).
+No hardware qualification has been performed yet.
+
+1. Back up the program, secure the mechanism and disconnect loads and RX/TX
+   peripherals with power off. USB, reset and timeouts can start a sketch.
+   Use a simple serial message for your first test. Close serial monitors.
+2. In **Program → Firmware builds** compile the current trusted .ino file.
+   Select **ATmega328P** for Optiboot 4.4 at 115200 baud or **ATmega328P
+   (Old Bootloader)** for ATmegaBOOT 1.16 at 57600 baud.
+3. Choose **Review upload** or **Program → Put on controller** with the
+   matching processor. Check the build time, HEX checksum and address range.
+   The uploader requires the latest successful result for these inputs.
+   A newer failed build blocks uploading that older result. Build again
+   after changing the wiring, assignment, sketch, dependencies or toolchain.
+4. Choose **Choose Nano port → Reset and identify**. Check the board and
+   reported signature. A bootloader can report the same signature on
+   different boards. Confirm replacement, then select **Flash and verify**.
+   Keep the tab visible and USB connected through readback.
+5. The sketch may start immediately. Check its output in **Serial → Hardware
+   serial** at the sketch’s baud rate. If interrupted, leave loads isolated
+   and recover with Arduino IDE using the correct processor.
+
+Only application pages below 0x7800 are eligible. No erase-all, fuse,
+EEPROM or bootloader writes are available. Standalone HEX files, Nano Every,
+ATmega168, custom bootloaders and simulator-only robot programs use manual
+routes. For STRIDE use the hardware source in the build guide.
+
+### Flash ESP firmware in the browser
+
+The experimental [ESP workflow](docs/controller-programming.html#esp-flashing)
+is available in the shared **Program → Put on controller** panel. Try the
+[ESP32-S3 example](docs/simulation.html?template=electronics_esp32_s3_devkitc_1--electronics_bh1750_gy302).
+Use a desktop browser with Web Serial in a secure context. The loaders ship
+with the offline site. The Arduino IDE and board packages run separately.
+
+1. Back up the board. Isolate loads with power off, secure the mechanism
+   and check the manufacturer’s board and pin documentation. USB and resets
+   may start a program. Start with a simple serial message.
+2. Choose **Download draft** if you want to use your current sketch.
+   Review the source and build it in Arduino IDE for the exact board and
+   options. Choose **Sketch → Export Compiled Binary**. Close serial tools.
+3. Stop simulation and drop the trusted files together into **Put on
+   controller**, or focus the drop area and paste the copied files. The panel
+   shows the export name, replaceable sectors and SHA-256 of the bytes before
+   sector padding. External binaries have no verified link to the current
+   draft. Rebuild and reimport after editing.
+4. Choose the port. On a USB-to-UART board, **Reset and identify** requests
+   download mode. If needed, put the board in download mode manually after
+   choosing the port and select **Already in download mode**. For the
+   [Heltec V4.2](https://docs.heltec.org/en/node/esp32/wifi_lora_32/index.html)
+   use native USB Serial/JTAG. Hold PRG, tap RST and release PRG **before**
+   choosing the port. Use manual identification.
+5. Check chip, carrier revision, flash capacity and firmware. Confirm the
+   scope and select **Flash and verify**. Keep the tab visible and USB
+   connected throughout the transfer and byte comparison. Reset manually
+   after verification and check **Serial → Hardware serial**. On interruption,
+   keep loads disconnected and restore trusted firmware in download mode
+   using Arduino IDE.
+
+| Board | Accepted Arduino export and limits |
+| --- | --- |
+| ESP32-S3-DevKitC-1 | USB-to-UART port, 4, 8 or 16 MB quad flash. Match module PSRAM. |
+| Heltec WiFi LoRa 32 V4.2 | Native USB, ESP32-S3R2 with 16 MB flash and 2 MB PSRAM. |
+| D1 Mini ESP8266 USB-C and NodeMCU LoLin V3 | Sketch .bin including eboot at zero, 4 MB, DIO, 40 MHz, 2 MB filesystem. |
+| D1 Mini Lite ESP8285 | Sketch .bin including eboot at zero, 1 MB, DOUT, 40 MHz, 64 KB filesystem. |
+
+Both S3 profiles take a **.merged.bin** or the matching **.ino.bin**,
+**.ino.bootloader.bin** and **.ino.partitions.bin**. Only the application
+at 0x10000 is updated. The installed bootloader and partition table must
+match the export and the boot selection must be factory or default ota_0.
+Use Arduino IDE for initial installation or layout changes. Secure boot,
+flash encryption, custom layouts, bare ESP-12E carriers and OTA updates
+are outside this browser workflow.
+
+Run `node tools/check_esp_flash.cjs` to test image validation, serial traffic,
+confirmation and recovery with a simulated device. Physical qualification
+of all five boards is still pending. See the [loader provenance and license](docs/lib/simulation/vendor/esp-flasher-stub/README.md).
+
+### Run a draft or save a file on a Pico 2
+
+Use the **non-wireless Raspberry Pi Pico 2** with standard
+[MicroPython firmware](https://micropython.org/download/RPI_PICO2/),
+a USB data cable and a browser with [Web Serial](https://developer.mozilla.org/en-US/docs/Web/API/Serial/requestPort).
+First-time UF2 installation and other controllers still use the
+[programming manual](docs/controller-programming.html). If Web Serial is
+unavailable, use the same manual for the Thonny workflow.
+
+1. Back up the board, disconnect actuator power and secure moving parts.
+   Close other serial tools. Connecting USB may start the installed program.
+2. Open a [Pico 2 light sensor example](docs/simulation.html?template=electronics_raspberry_pi_pico2--electronics_bh1750_gy302).
+   Stop simulation. In **Program**, try a temporary draft containing only
+   `print("Ready")`. This first test needs no sensor. The selected .py
+   buffer includes unsaved changes. Simulator verification is a separate
+   action and may reject hardware-specific APIs.
+3. Choose **Put on controller → Choose Pico 2 port**. Verify the USB
+   selection before pressing **Interrupt and identify**. This sends Ctrl+C
+   and runs an identification probe. Check the reported board and firmware.
+4. Choose **Review run → Run once on Pico**. Look for `Ready` in the
+   physical output. This executes the preview in the current interpreter
+   without installing the draft. The program itself can change files,
+   pins or hardware. For examples defining a loop, check **Call run()**
+   only when you want Deck2000 to append that call for this run.
+   **Interrupt program** requests Ctrl+C. A script can ignore it.
+5. To copy the original editor text, use a root module name such as
+   `light_test.py` and **Check destination**. Review the exact file.
+   **Save file to Pico** creates it without starting it. For an existing
+   file, use **Download existing file** before **Replace file on Pico**.
+   Deck2000 stages the bytes, checks the destination again and compares
+   the final readback. The transfer accepts a single UTF-8 source up to
+   64 KiB, subject to free board memory. Startup filenames are protected.
+6. Use **Disconnect** when finished. Closing the panel or hiding the page
+   can interrupt a transfer. Disconnecting cannot stop hardware. If a
+   write was interrupted, check the destination and `/_deck2000/transfer.tmp`
+   in Thonny. Recover your data before removing the staging directory.
+   Reconnect and verify the board again. No write retries automatically.
+
+Virtual DUO programs stay on the build-guide route. The
+[protocol tests](tools/check_pico.cjs) run with `node tools/check_pico.cjs`
+using a simulated USB port and the bundled MicroPython interpreter. They
+cannot establish physical wiring, firmware or timing compatibility.
+
+### Read and send real serial data
+
+1. Secure the mechanism, isolate actuator power and check the physical
+   board. Opening a port can [restart the running program](https://support.arduino.cc/hc/en-us/articles/4839084114460-If-your-board-runs-the-sketch-twice).
+   Close any other tool using the port.
+2. Open **Serial → Hardware serial** in the workspace or use **Program →
+   Put on controller → Hardware serial** on boards with a serial route.
+   The circuit identifies the intended board. USB IDs can belong to a
+   generic adapter, so verify your selection independently.
+3. Match the baud rate in your program and click **Choose port and read**.
+   The monitor shows incoming UTF-8 text and byte counts. It keeps the
+   last 32,768 characters in memory. Simulation, replay and saved
+   measurements stay separate. Use **Measurements** for timestamped CSV.
+4. For a known device command, check **Enable sending to this device**.
+   Enter one line and choose no ending, LF, CR or CRLF. Click **Review
+   send** and inspect the text and byte count, including the ending.
+   **Send to device** writes it once. Check the device's response before
+   continuing. An interrupted write may have reached the device.
+5. **Disconnect** releases the port and leaves the log visible. Closing
+   the monitor discards the log. Hiding or leaving the page also disconnects.
+   A running controller can continue moving after the port closes.
+
+[Web Serial](https://developer.mozilla.org/en-US/docs/Web/API/Serial/requestPort)
+requires a compatible browser and a secure context. When unavailable,
+use the board's external serial monitor. The offline simulator, manual and
+CSV import still work. Use **Put on controller** for deployment options.
+
+The [connection service](docs/lib/simulation/hardware.js) allows one
+owner at a time per page. Run `node tools/check_hardware.cjs` to test
+ownership, interruptions, reviewed writes and cleanup with simulated ports.
 
 ### Local file workspace
 
@@ -2556,6 +2818,16 @@ then repeat with a warm cache. Check the first preview, scrolling, filtering
 and the first 3D interaction separately.
 
 ### Editing the generated site
+
+- Maintain physical deployment profiles in `docs/lib/simulation/deployment.js`
+  using the controller definition IDs in `docs/lib/capabilities.js`. Keep
+  physical toolchains and board options independent of the simulator's
+  program modes. Declare `example.language` on any wiring example that
+  uses a different language from the board's default. The shared editor
+  panel and `tools/controller_manual.cjs` use the same instructions.
+  Generate `docs/controller-programming.html` with the site. Its fragment
+  links use the electronics overview slugs. Run `node tools/check_deployment.cjs`
+  to verify board coverage, guide downloads and program panel targets.
 
 - Define supported variants, controller choices and procedures in
   `docs/lib/wiring.js`. Maintain physical identities and drawing mappings

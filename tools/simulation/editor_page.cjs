@@ -52,6 +52,7 @@ function page(file,search='') {
       options?.signal?.addEventListener('abort',()=>this.removeEventListener(type,listener),{once:true});
     }
     removeEventListener(type,listener) {this.listeners.get(type)?.delete(listener);}
+    dispatchEvent(event) {this.emit(event.type);return !event.defaultPrevented;}
     emit(type,props={}) {
       const event={type,target:this,preventDefault(){this.defaultPrevented=true;},stopPropagation(){},...props};
       for (const listener of this.listeners.get(type)||[]) listener(event);

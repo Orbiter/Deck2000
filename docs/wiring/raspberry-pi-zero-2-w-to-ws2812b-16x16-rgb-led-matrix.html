@@ -151,6 +151,7 @@
 <li id="setup-step-3">Fit 1000 µF rated 10 V across the panel input, negative stripe to GND. Connect ground first. Verify 5 V and polarity and switch off before attaching the panel. Power the matrix and buffer before sending data.</li>
 <li id="setup-step-4">Enable SPI0 and install Blinka and adafruit-circuitpython-neopixel-spi. Reserve SPI0 for this panel. Only MOSI is wired. For 256 pixels allow an SPI transfer buffer of at least 8192 bytes. Check /sys/module/spidev/parameters/bufsiz if the data breaks up.</li>
 <li id="setup-step-5">Expect one dim red LED at the input end. Move the index from 0 to 1 to check direction. Map row turns on your actual panel before sending graphics. Swap red and green in software if the color order differs.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-zero-2-w" class="btn controller-manual">Program Raspberry Pi Zero 2 W</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_zero_2_w_to_ws2812b_16x16_rgb_led_matrix.py">Download Python 3 .py</button></div>
 <h3 id="example-code">First pixel · Python</h3><pre><code>import board
 import neopixel_spi
 pixels = neopixel_spi.NeoPixel_SPI(

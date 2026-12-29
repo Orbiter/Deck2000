@@ -433,6 +433,101 @@
 .program-code.ace_focus { border-color:var(--subtle) }
 .program-result { color:var(--secondary); max-height:5.5em; overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap; font-size:13px }
 .program-result[data-error] { color:var(--error) }
+.deployment-panel { padding:0; width:min(600px,calc(100vw - 28px)); overflow-wrap:anywhere }
+.deployment-panel .parameter-body > :first-child { margin-top:0 }
+.deployment-panel p { margin:12px 0 }
+.deployment-panel .deployment-file { font:13px/1.45 var(--mono); color:var(--secondary) }
+.deployment-panel .parameter-body > :last-child { margin-bottom:0 }
+.deployment-panel ol { padding-left:1.5em }
+.deployment-panel li + li { margin-top:8px }
+.deployment-panel .deployment-warning { border-left:4px solid var(--yellow); background:var(--page); padding:10px 14px }
+.deployment-panel .parameter-body a { display:inline; white-space:normal; color:inherit; text-decoration:underline; text-underline-offset:3px }
+.deployment-panel .parameter-actions a { display:inline-flex; align-items:center; text-decoration:none }
+.pi-deployment { margin:14px 0; padding:12px; background:var(--page); border-radius:10px }
+.pi-deployment h3 { margin-top:0 }
+.pi-deployment .hardware-row,.pi-deployment details { margin:12px 0 }
+.pi-deployment textarea,.pi-deployment pre {
+  display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%;
+  font:13px/1.45 var(--mono); background:var(--surface); color:inherit;
+  padding:10px; border:1px solid var(--border); border-radius:6px; overflow:auto
+}
+.pi-deployment textarea { resize:vertical; white-space:pre }
+.pi-deployment pre { white-space:pre-wrap }
+.pi-deployment button:disabled { opacity:.5; cursor:default }
+#pi-origin,#pi-packages,#pi-pairing { font-size:14px; color:var(--secondary) }
+#pi-status[data-error] { border-left:4px solid var(--yellow); padding-left:10px }
+.firmware-panel { width:min(680px,calc(100vw - 28px)) }
+.firmware-panel select,.firmware-panel textarea {
+  border:1px solid var(--border); padding:7px; color:inherit; background:var(--surface);
+  border-radius:6px; max-width:100%; min-width:0; font:inherit
+}
+.firmware-panel label { min-width:0 }
+.firmware-panel .btn { white-space:normal }
+.firmware-panel button:disabled { opacity:.5; cursor:default }
+.firmware-panel section { background:var(--page); margin-block:12px; padding:12px; border-radius:10px }
+.firmware-panel details { margin-block:10px }
+.firmware-panel pre { font:13px/1.5 var(--mono); max-height:24dvh; overflow:auto;
+  white-space:pre-wrap; overflow-wrap:anywhere; background:var(--surface); padding:10px; border-radius:6px }
+#firmware-status { color:var(--secondary) }
+#firmware-connection { margin-right:auto }
+#firmware-builder p { margin:8px 0 0; font-size:14px }
+#firmware-status[data-error],#firmware-setup[data-error],#firmware-libraries { color:var(--ink); padding-left:10px; border-left:4px solid var(--yellow) }
+#firmware-history,#firmware-paste { width:100% }
+#firmware-paste { font:12px/1.5 var(--mono); margin-block:8px; height:88px }
+#firmware-match { display:block; margin-top:12px }
+#sim-hardware { margin-top:8px }
+.hardware-panel { width:min(660px,calc(100vw - 28px)); padding:0; overflow-wrap:anywhere }
+.hardware-panel p { margin:10px 0 }
+.hardware-panel .hardware-note { margin-top:0; padding:9px 13px; background:var(--page); border-left:4px solid var(--yellow) }
+.hardware-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+#program-deploy[data-recovery] { border-color:var(--yellow); white-space:normal; height:auto; min-height:34px }
+.hardware-checks { margin:12px 0; border:1px solid var(--border); padding:10px 12px; border-radius:9px; font-size:14px; overflow-wrap:anywhere }
+.hardware-checks[data-warning] { border-color:var(--yellow) }
+.hardware-checks > summary { cursor:pointer; font-weight:600 }
+.hardware-checks p { margin:8px 0 }
+.hardware-checks .hardware-row { margin:10px 0 }
+.hardware-checks .hardware-row label { display:grid; gap:3px; flex:1 1 92px; min-width:0 }
+.hardware-checks :is(input,select) { max-width:100%; min-width:0; height:36px; border:1px solid var(--border); background:var(--surface); color:inherit; border-radius:7px; padding:0 8px; font:inherit }
+.hardware-checks .btn { max-width:100%; white-space:normal; height:auto; min-height:36px }
+.hardware-checks :disabled { opacity:.55; cursor:default }
+.hardware-checks ol { max-height:16dvh; overflow:auto; padding-left:1.6em }
+.hardware-checks [id$="-watch"] { font-weight:600 }
+.hardware-panel :is(input:not([type=checkbox]),select) {
+  min-width:0; height:36px; border:1px solid var(--border); border-radius:7px;
+  padding:0 9px; background:var(--surface)
+}
+.hardware-panel :is(.btn,input,select):disabled { opacity:.55; cursor:default }
+#hardware-log {
+  height:clamp(100px,24dvh,260px); overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere;
+  margin:8px 0; padding:12px; border-radius:8px; background:var(--page); font:13px/1.5 var(--mono)
+}
+#hardware-bytes { flex:1 1 auto; font-size:13px; color:var(--secondary) }
+#hardware-output { border-top:1px solid var(--line); margin-top:12px; padding-top:12px }
+#hardware-output > .hardware-row { margin-top:8px }
+#hardware-text { flex:1 1 190px }
+#hardware-preview { white-space:pre-wrap; font:14px/1.5 var(--mono) }
+#hardware-feedback:empty { margin:0 }
+.hardware-panel .parameter-actions small { color:var(--secondary) }
+.controller-transfer { padding:14px; margin:14px 0; background:var(--page); border:1px solid var(--line); border-radius:10px }
+.controller-transfer strong { display:block; margin:14px 0 6px }
+.controller-transfer label { display:block; margin:6px 0 }
+.controller-transfer pre {
+  font:13px/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto;
+  padding:10px; max-height:min(28dvh,260px); background:var(--surface); border-radius:6px
+}
+.controller-transfer input[type=checkbox] { margin-left:0 }
+.controller-transfer .btn { white-space:normal }
+.controller-transfer button:disabled { opacity:.55; cursor:default }
+#pico-status { margin-top:0; font-weight:600; white-space:pre-wrap; max-height:9em; overflow:auto }
+.esp-transfer .esp-drop { border:2px dashed var(--line); padding:14px; border-radius:8px; text-align:center }
+.esp-transfer .esp-drop[data-dragging] { border-color:var(--ink); background:var(--surface) }
+.esp-transfer .esp-drop:focus { outline:2px solid currentColor; outline-offset:3px }
+.controller-transfer progress { margin-top:12px; width:100% }
+.nano-transfer select { max-width:100%; min-width:0; padding:6px; border:1px solid var(--border); border-radius:6px; color:inherit; background:var(--surface) }
+.controller-transfer > strong:first-child { margin-top:0 }
+#nano-status[data-error],#esp-status[data-error],#pico-status[data-error] { border-left:4px solid var(--yellow); padding-left:8px }
+#pico-name { flex:1 1 175px; min-width:0; padding:8px; border:1px solid var(--border);
+  font:13px var(--mono); border-radius:6px; background:var(--surface) }
 #program-editor { display:flex; flex-direction:column; gap:9px; min-width:0; margin-bottom:12px }
 #program-code { min-height:235px; height:clamp(235px,40dvh,680px); background:var(--page) }
 #program-code .ace_marker-layer .deck-execution-line {

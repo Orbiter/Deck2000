@@ -160,6 +160,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">Use only a four-wire fan with documented 5 V push-pull PWM compatibility. On the specified connector, pin 1 is ground and pin 2 is rated fan power. Leave pin 3 (tach) open. Pin 4 takes the buffered PWM signal. Leave two- and three-wire fans disconnected.</li>
 <li id="setup-step-2">For a Noctua-compatible 4-wire fan only, add the non-inverting buffer shown. Join the 5 V supply negative to common ground. Fit 100 nF between 14 and 7. Fit a 10 kΩ pull-down from pin 2 to ground. Tie unused enables (4, 10, 13) high and unused data inputs (5, 9, 12) low. Leave outputs 6, 8 and 11 open.</li>
 <li id="setup-step-3">Generate 25 kHz PWM on the indicated GPIO. Start at 100% duty, confirm airflow, then reduce to 60%. Verify timing and polarity before attachment. If PWM is unstable, stop.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#d1mini-lite-esp8285" class="btn controller-manual">Controller setup · D1 Mini Lite ESP8285</a>
 </section>
 
 <section><h2>Documentation</h2>

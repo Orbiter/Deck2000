@@ -138,6 +138,7 @@
 <li id="setup-step-2">Connect the INA219 logic side to the controller. Leave both address jumpers open. Enable I²C in raspi-config under Interface Options. Use bus 1. Check a single connected module with i2cdetect -y 1 from i2c-tools. Look for the monitor at 0x40. The regulator itself has no data interface.</li>
 <li id="setup-step-3">With supplies off, connect OUT to VIN+ on the INA219 and VIN− to one lead of a 100 Ω resistor rated at least 0.5 W. Return the other lead to common ground. Connect the isolated test supply negative to GND and its positive to VIN on the AMS1117.</li>
 <li id="setup-step-4">Power the controller and monitor first. Initialize the INA219 driver for a 0.1 Ω shunt at 0x40. Set the test supply to 5 V with a 60 mA current limit. Enable it and measure OUT relative to GND with a voltmeter. Expect about 3.3 V, with the INA219 reading about 33 mA and 0.11 W at the load.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#raspberry-pi-3-model-b" class="btn controller-manual">Controller setup · Raspberry Pi 3 Model B</a>
 </section>
 <section id="troubleshooting"><h2>Troubleshooting</h2><p>If the output is wrong, the current limit trips or the board heats up, switch off the test supply first. Check pin orientation and the fitted version before reconnecting. The chip current rating alone does not establish a safe continuous load.</p></section>
 <section><h2>Documentation</h2>

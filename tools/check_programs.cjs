@@ -204,6 +204,16 @@ async function workflow() {
     assert.equal(session?.getValue(),expected,el('sim-assignment').textContent);
     const next=expected+'\n// '+page;
     session.setValue(next);
+    await el('program-deploy').click();
+    const deploy=host.context.document.body.querySelectorAll('dialog').at(-1);
+    assert.match(deploy.querySelectorAll('a').at(-1).href,/controller-programming\.html#arduino-a000005-nano-v3-atmega328p$/);
+    await deploy.querySelectorAll('button').find(b=>b.textContent==='Hardware serial…').click();
+    const hardware=host.context.document.body.querySelectorAll('dialog').at(-1);
+    assert.equal(hardware.querySelectorAll('h2')[0].textContent,'Hardware serial');
+    assert.ok(hardware.querySelectorAll('button').find(b=>b.id==='hardware-connect').disabled);
+    hardware.emit('cancel');
+    assert.equal(session.getValue(),next);
+    assert.equal(session.getValue(),next);
     await inspect(host,next);
     assert.equal(await read(path),expected);
     session.setValue(next.replace('delay','oops'));

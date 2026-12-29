@@ -1,46 +1,28 @@
 'use strict';
 
-// Port selection is only invoked by a user gesture. The instrument supplies
-// timestamps. Neither arrival times nor serial buffer boundaries are samples.
-function DeckInstrumentStream(serial,baud,report) {
-  let reader,stopped=false,closing;
-  function stop() {
-    stopped=true;
-    if (reader && !closing) closing=reader.cancel().catch(()=>{});
-  }
-  async function collect() {
-    const port=await serial.requestPort();
-    if (stopped) return;
-    await port.open({baudRate:baud});
-    try {
-      if (stopped) return;
-      const decoder=new TextDecoder('utf-8',{fatal:true});
-      reader=port.readable.getReader();
-      let bytes=0,tail='',text='',lines=0;
-      while (!stopped) {
-        const {value,done}=await reader.read();
-        if (done || stopped) break;
-        bytes+=value.byteLength;
-        if (bytes>DeckMeasurements.limit) throw Error('Capture stopped at 256 KiB. Check the last complete row.');
-        const parts=(tail+decoder.decode(value,{stream:true})).split('\n');
-        tail=parts.pop();
-        if (!parts.length) continue;
-        for (const line of parts) {
-          if (lines===501) throw Error('Capture stopped after 501 lines. Use up to 500 data rows.');
-          text+=line+'\n';
-          lines++;
-        }
-        report(text,lines);
-      }
-      return {tail:!!tail};
-    } finally {
-      stop();
-      await closing;
-      reader?.releaseLock();
-      await port.close();
+// Measurements consume complete timestamped CSV rows. The transport owns
+// port selection, locking, byte delivery and cleanup. No output is requested.
+function DeckInstrumentStream(hardware,baudRate,report,signal) {
+  const decoder=new TextDecoder('utf-8',{fatal:true});
+  let bytes=0,tail='',text='',lines=0;
+  function receive(value) {
+    bytes+=value.byteLength;
+    if (bytes>DeckMeasurements.limit) throw Error('Capture stopped at 256 KiB. Check the last complete row.');
+    const parts=(tail+decoder.decode(value,{stream:true})).split('\n');
+    tail=parts.pop();
+    if (!parts.length) return;
+    for (const line of parts) {
+      if (lines===501) throw Error('Capture stopped after 501 lines. Use up to 500 data rows.');
+      text+=line+'\n';
+      lines++;
     }
+    report(text,lines);
   }
-  return {stop,done:collect()};
+  const session=hardware.connect({owner:'Measurement capture',baudRate,receive,signal});
+  return {stop:session.stop,done:session.done.then(()=>{
+    try {return {tail:!!(tail+decoder.decode())};}
+    catch {return {tail:true};} // Stopped within a multibyte character.
+  })};
 }
 
 function DeckMeasurementView(calibrate,signal) {
@@ -50,7 +32,7 @@ function DeckMeasurementView(calibrate,signal) {
   const fmt=n=>Number.isFinite(n)?String(+n.toPrecision(6)):'—';
   const date=new Date();
   const today=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);
-  const serial=window.navigator?.serial;
+  const hardware=DeckHardware.browser();
   let api,state,preview,job,saving=false,acquiring,stream,visible=false,expanded=false;
   let table,rows=[],sample=false,source='Manual entry',raw;
   const readings=()=>raw??$('text').value;
@@ -115,7 +97,7 @@ function DeckMeasurementView(calibrate,signal) {
     $('preview').disabled=unavailable || invalid;
     $('cancel').hidden=!job;
     $('save').disabled=unavailable || !$('real').checked || sample || !preview?.source;
-    $('connect').disabled=locked || !serial || !!$('text').value;
+    $('connect').disabled=locked || !!hardware.unavailable || hardware.state.phase!=='idle' || !!$('text').value;
     $('disconnect').disabled=!stream;
     $('baud').disabled=locked;
     $('add').disabled=rows.length>=Math.min(8,(table?.columns.length||1)-1,state.model?.outputs.size||0);
@@ -238,35 +220,47 @@ function DeckMeasurementView(calibrate,signal) {
     } catch (e) {fail(e);}
     finally {acquiring=false;$('file').value='';controls();}
   };
-  if (!serial) $('support').textContent='Web Serial is unavailable in this browser. Import a CSV or paste timestamped readings instead.';
+  options($('baud'),DeckHardware.rates.map(n=>[n,n]),115200);
+  const support=$('support').textContent;
+  hardware.observe(({phase,owner,device})=>{
+    $('support').textContent=hardware.unavailable?
+      hardware.unavailable+' Import a CSV or paste timestamped readings instead.':
+      owner && owner!=='Measurement capture'?owner+' is using the serial connection. Disconnect it first.':support;
+    if (phase==='connected' && owner==='Measurement capture')
+      $('received').textContent=device+' · Waiting for timestamped rows…';
+    controls();
+  },signal);
   $('connect').onclick=async()=>{
-    if (!serial || acquiring || $('text').value) return;
+    if ($('connect').disabled || acquiring || $('text').value) return;
     acquiring=true;
     const baud=Number($('baud').value);
-    $('received').textContent='Waiting for timestamped rows…';
-    const capture=stream=DeckInstrumentStream(serial,baud,(text,count)=>{
-      $('source').textContent=source='Serial · '+baud+' baud';
-      $('text').value=raw=text;
-      $('received').textContent=count+' complete lines';
-    });
-    controls();
+    notice();
+    $('received').textContent='Select the instrument port…';
     try {
-      const end=await capture.done;
-      if ($('text').value) map();
-      notice(end?.tail?'Discarded an incomplete final line. Review the captured readings.':'Port closed.');
-    } catch (e) {if (e.name!=='NotFoundError') fail(e);}
-    finally {
-      acquiring=false;stream=null;
-      if (!$('text').value) $('received').textContent='No complete rows received.';
+      stream=DeckInstrumentStream(hardware,baud,(text,count)=>{
+        $('source').textContent=source='Serial · '+baud+' baud';
+        $('text').value=raw=text;
+        $('received').textContent=count+' complete lines';
+      },signal);
       controls();
+      const end=await stream.done;
+      if (signal.aborted) return;
+      if ($('text').value) map();
+      notice(end.tail?'Discarded an incomplete final line. Review the captured readings.':'Port closed.');
+    } catch (error) {
+      if (!signal.aborted) notice(DeckHardware.message(error),error.name!=='NotFoundError');
+    } finally {
+      acquiring=false;stream=null;
+      if (!signal.aborted) {
+        if (!$('text').value) $('received').textContent='No complete rows received.';
+        controls();
+      }
     }
   };
   $('disconnect').onclick=()=>stream?.stop();
-  function suspend() {cancel();stream?.stop();}
-  signal.addEventListener('abort',suspend,{once:true});
-  window.addEventListener('pagehide',suspend,{signal});
-  document.addEventListener('visibilitychange',()=>{if (document.hidden) stream?.stop();},{signal});
-function clock() {
+  signal.addEventListener('abort',cancel,{once:true});
+  window.addEventListener('pagehide',cancel,{signal});
+  function clock() {
     return {column:+$('time').value,unit:$('unit').value,zero:$('zero').valueAsNumber,shift:$('shift').valueAsNumber};
   }
   function range() {

@@ -92,6 +92,7 @@
 <li id="setup-step-3">Run the example away from magnets, motors and steel. It selects continuous sampling at 10 Hz and ±2 gauss. Each axis returns a signed 16-bit value, low byte first, at 120 counts per µT.</li>
 <li id="setup-step-4">Hold the board level and turn it slowly. X and Y should change while Z stays roughly steady. Tilt it to check Z. If you see Overflow, move away from strong magnetic fields.</li>
 <li id="setup-step-5">For a heading, calibrate offsets and scale with the board installed, account for the mounting direction and compensate for tilt. Apply local magnetic declination for true north.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#d1-mini-c-esp8266-usb-c" class="btn controller-manual">Program D1 Mini ESP8266 USB-C</a><button class="btn" type="button" hidden data-example-file="d1_mini_esp8266_usb_c_to_gy_271_qmc5883l_compass_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>#include &lt;Wire.h&gt;
 #include &lt;math.h&gt;
 

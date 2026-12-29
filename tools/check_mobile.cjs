@@ -35,7 +35,8 @@ async function pip(doc,opt,p) {
   const broken=fn=>assert.ok(change(fn).problem);
   broken(d=>d.links=d.links.filter(l=>l.a[0]!=='controller-fuse'));
   broken(d=>d.links=d.links.filter(l=>l.b.join('/')!=='bridge/7'));
-  broken(d=>d.links=d.links.filter(l=>l.b.join('/')!=='range/1'));
+  // A seated sensor uses a pin-to-hole link. A lead can run either way.
+  broken(d=>d.links=d.links.filter(l=>![l.a,l.b].some(pin=>pin.join('/')==='range/1')));
   broken(d=>d.instances.find(b=>b.id==='servo-supply').parameters.voltageV=5);
   broken(d=>d.links.find(l=>l.b.join('/')==='bridge/8').b[1]='4');
   const moved=change(d=>{d.links.find(l=>l.b.join('/')==='pan/PWM').a[1]='B11';});

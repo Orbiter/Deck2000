@@ -26,6 +26,40 @@
 .weight-note { margin-top:8px; font-size:14px; color:var(--secondary) }
 .weight-note summary { cursor:pointer; text-decoration:underline; text-underline-offset:3px }
 .downloads { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 }
+.controller-manual,.board-group .btn { height:auto; min-height:40px; white-space:normal; padding-block:8px }
+.program-source summary,.board-manual summary { cursor:pointer; font-weight:600 }
+.board-browser { display:grid; grid-template-columns: minmax(210px,27%) minmax(0,1fr); align-items:start; gap:24px; margin-top:24px }
+#choose-board { scroll-margin-top:16px }
+.board-group { display:grid; gap:5px; margin-bottom:18px }
+.board-group strong { font-size:13px; color:var(--secondary); margin:0 0 4px }
+.board-group .btn { justify-content:flex-start; text-align:left; font-size:14px; padding-inline:12px }
+.board-group .btn[aria-current] { border-color:var(--yellow); box-shadow:inset 4px 0 var(--yellow); background:var(--hover) }
+.reference .board-manual { padding:clamp(16px,2.4vw,27px); margin:0; border:1px solid var(--border);
+  border-radius:14px; background:var(--surface); font-size:15px; scroll-margin-top:16px }
+.board-title { display:flex; align-items:center; justify-content:space-between; gap:14px }
+.board-title h2 { margin:5px 0; line-height:1.2; text-wrap:balance }
+.board-title img { width:clamp(76px,20%,125px); aspect-ratio:1; object-fit:contain; border-radius:10px; background:var(--stage) }
+.board-manual .notice { background:var(--page); font-size:14px; padding:10px 14px; margin:20px 0 }
+.board-manual h3 { margin:20px 0 10px; font-size:17px }
+.board-manual li::marker { color:var(--secondary); font-weight:700 }
+.board-manual details { padding:12px 0; border-block:1px solid var(--line) }
+.board-docs,.board-manual > a { font-size:14px }
+/* The fragment is the selection, including without JavaScript. Older
+   browsers show the complete reference with ordinary anchor navigation. */
+@supports selector(:has(:target)) {
+  .board-instructions:has(:target) .board-manual:not(:target,:has(:target)),
+  .board-instructions:not(:has(:target)) .board-manual:not(:first-child) { display:none }
+}
+@media (max-width:730px) {
+  .board-browser { grid-template-columns:minmax(0,1fr); gap:8px }
+  .board-group { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .board-group strong { grid-column:1/-1 }
+  .board-group .btn { font-size:13px; padding-inline:8px }
+}
+@media print {
+  .board-browser { display:block }
+  #choose-board,.board-manual > a { display:none }
+}
 .resources { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:0 24px; list-style:none; margin:0; padding:0 }
 .resources li { padding:8px 0; font-size:15px }
 .reference table { width:100%; border-collapse:collapse; text-align:left; font-size:15px; background:var(--surface) }

@@ -213,6 +213,52 @@ async function checkPinout(page,url,interactive) {
   await page.setViewportSize({width:1360,height:850});
 }
 
+async function checkProgramming(page,url,interactive) {
+  const manual='controller-programming.html';
+  await page.goto(url('wiring.html'));
+  await page.locator('.controller-manual').click();
+  await page.waitForURL(url(manual));
+  for (const [hash,steps,count] of [['#esp-flashing',6,5],['#nano-flashing',5,1]]) {
+    const flashing=page.locator(hash);
+    await page.locator('a[href="'+hash+'"]').first().click();
+    await page.waitForURL(url(manual+hash));
+    if (!interactive && !await flashing.locator('li').first().isVisible()) await flashing.locator('summary').click();
+    await flashing.locator('li').first().waitFor();
+    assert.equal(await flashing.locator('li').count(),steps);
+    assert.equal(await page.locator('.board-manual a[href="'+hash+'"]').count(),count);
+    await flashing.locator('summary').click();
+  }
+  const boards=page.locator('#choose-board a');
+  const links=await boards.evaluateAll(links=>links.map(a=>a.hash));
+  assert.equal(links.length,require('../docs/lib/capabilities.js').controllers.length);
+  await page.setViewportSize({width:375,height:812});
+  for (const hash of links) {
+    await page.locator('#choose-board a[href="'+hash+'"]').click();
+    await page.waitForURL(url(manual+hash));
+    const active=page.locator('.board-manual:visible');
+    assert.equal(await active.count(),1);
+    assert.equal(await active.getAttribute('id'),hash.slice(1));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),hash);
+  }
+  await page.locator('.board-manual:visible a[href^="pinouts/"]').click();
+  await page.locator('.controller-manual').click();
+  await page.waitForURL(url(manual+links.at(-1)));
+  await page.setViewportSize({width:1360,height:850});
+  for (const [guide,extension] of [['arduino-nano-v3-to-rotary-potentiometer','.ino'],
+    ['esp32-s3-devkitc-1-to-ws2812b-8x8-rgb-led-matrix','.py']]) {
+    await page.goto(url('wiring/'+guide+'.html'));
+    const button=page.locator('[data-example-file]');
+    assert.equal(await button.isVisible(),interactive);
+    if (interactive) {
+      const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
+      assert.ok(download.suggestedFilename().endsWith(extension));
+      assert.equal(fs.readFileSync(await download.path(),'utf8'),await page.locator('#example-code + pre code').textContent()+'\n');
+    }
+    await page.locator('#setup .controller-manual').click();
+    await page.locator('.board-manual:target').waitFor();
+  }
+}
+
 async function check(browser,offline,javaScriptEnabled=true) {
   const page = await browser.newPage({javaScriptEnabled,viewport:{width:1360,height:850}});
   const errors = [];
@@ -275,6 +321,7 @@ async function check(browser,offline,javaScriptEnabled=true) {
     }
   }
   await checkPinout(page,url,javaScriptEnabled);
+  await checkProgramming(page,url,javaScriptEnabled);
   await openHome('');
   for (const kind of ['user_models','user_circuits']) {
     await section(kind);
@@ -755,6 +802,13 @@ async function check(browser,offline,javaScriptEnabled=true) {
   await page.goto(url('models/sg90-pan-and-tilt-ov5647-camera-mount-3d.html'));
   await modelViews.locator('[data-action=perspective-program]').click();
   await page.locator('#wb-program #program-editor').waitFor();
+  await page.locator('#program-deploy').click();
+  const panel=page.locator('.deployment-panel');
+  assert.ok((await panel.locator('a').last().getAttribute('href')).startsWith(url('controller-programming.html#')));
+  await panel.locator('#deploy-checks > summary').click();
+  await panel.locator('#deploy-checks-report').waitFor();
+  assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await panel.getByRole('button',{name:'Close',exact:true}).click();
   assert.equal(await page.locator('.model-connect').count(),0);
   assert.equal(await modelViews.locator('[aria-current]').innerText(),'Program');
   const code=page.locator('#program-code');
@@ -765,6 +819,14 @@ async function check(browser,offline,javaScriptEnabled=true) {
   assert.ok(await code.isVisible());
   assert.equal((await code.boundingBox()).width,position.width);
   await page.locator('#wb-dock [data-dock=serial]').click();
+  assert.ok(await code.isVisible());
+  await page.locator('#sim-hardware').click();
+  const hardware=page.locator('.hardware-panel');
+  await hardware.locator('#monitor-checks > summary').click();
+  await hardware.locator('#monitor-checks-report').waitFor();
+  assert.ok(await hardware.evaluate(el=>el.open && el.scrollWidth<=el.clientWidth));
+  assert.ok(await hardware.locator('#hardware-output').isHidden());
+  await hardware.locator('#hardware-close').click();
   assert.ok(await code.isVisible());
   assert.ok(await modelViews.evaluate(nav=>nav.getBoundingClientRect().right<=innerWidth &&
     nav.getBoundingClientRect().top>=0 && nav.scrollWidth<=nav.clientWidth));
@@ -792,6 +854,29 @@ async function check(browser,offline,javaScriptEnabled=true) {
   assert.ok(await page.locator('#wb-dock').evaluate(el=>el.getBoundingClientRect().right<=innerWidth));
   await modelViews.locator('[data-action=perspective-model]').click();
   await page.locator('#detail .model-workspace:not([data-controller-view]) .model-toolbar').waitFor();
+  await page.goto(url('simulation.html?template=electronics_arduino_nano_v3--motor_sg90&panel=program'));
+  await page.locator('#program-builds').click();
+  assert.ok(await page.locator('#firmware-check').isHidden());
+  assert.match(await page.locator('#firmware-setup').innerText(),/Deck2000 Builder/);
+  await page.locator('#firmware-help summary').click();
+  assert.match(await page.locator('#firmware-help pre').innerText(),/build\.cjs --check/);
+  await page.locator('#firmware-prepare').click();
+  await page.locator('#firmware-pending').waitFor();
+  assert.ok(await page.locator('#firmware-compile').isHidden());
+  assert.ok(await page.locator('#firmware-download').isEnabled());
+  assert.ok(await page.locator('.firmware-panel').evaluate(el=>el.open && el.scrollWidth<=el.clientWidth));
+  assert.ok((await page.locator('#firmware-source').innerText()).includes('Servo'));
+  await page.locator('#firmware-cancel').click();
+  assert.equal(await page.locator('#firmware-request').inputValue(),'');
+  await page.locator('#firmware-close').click();
+  await page.goto(url('simulation.html?template=electronics_raspberry_pi_5--electronics_bh1750_gy302&panel=program'));
+  await page.locator('#program-deploy').click();
+  await page.locator('#pi-guide').waitFor();
+  assert.match(await page.locator('#pi-source').inputValue(),/from smbus2 import/);
+  assert.ok(await page.locator('#pi-transfer').isHidden());
+  assert.ok(await page.locator('#pi-download').isEnabled());
+  assert.ok(await page.locator('.deployment-panel').evaluate(el=>el.open && el.scrollWidth<=el.clientWidth));
+  await page.locator('.deployment-panel').getByRole('button',{name:'Close',exact:true}).click();
   await page.goto(url('models/120-mm-cube-frame-editor.html'));
   await page.locator('#detail .model-workspace').waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&

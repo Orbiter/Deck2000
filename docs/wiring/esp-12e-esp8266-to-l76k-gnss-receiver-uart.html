@@ -133,6 +133,7 @@
 <li id="setup-step-4">With the patch facing you and the pads at the bottom, check for VCC, GND, TX and RX from left to right. Follow your board’s markings if they differ. Cross TX and RX. Leave the eight-pin socket unused.</li>
 <li id="setup-step-5">Use SoftwareSerial on GPIO12 (RX) and GPIO14 (TX). Keep TXD and RXD for programming.</li>
 <li id="setup-step-6">Face the ceramic patch toward open sky. Run the reader at 9600 baud, 8N1. Look for NMEA lines such as $GNGGA. A position fix can take longer. Repeat the test to check for coordinates.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#ai-thinker-esp-12e-esp8266-wifi-module" class="btn controller-manual">Program ESP-12E ESP8266 WiFi Module</a><button class="btn" type="button" hidden data-example-file="esp_12e_esp8266_to_l76k_gnss_receiver_uart.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · SoftwareSerial</h3><pre><code>#include &lt;SoftwareSerial.h&gt;
 SoftwareSerial gps(12, 14);  // RX, TX
 void setup() { Serial.begin(115200); gps.begin(9600); }

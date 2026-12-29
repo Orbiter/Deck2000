@@ -748,9 +748,9 @@ function DeckSimulationPanel(canvas,saveCircuit,studio=null,changeSettings=null,
     text(el('title'),duo()?'DUO · '+plan.routing.duo.short+' virtual bench':plan.routing.connectionTest?.title||titles[plan.mode]||plan.support.controller+' · Components');
     text(el('step'),matrix()?'Step 10 µs':'Step 10 ms');
     el('console').hidden=!(motion() || stride() || imu() || duo() || components());
-    text(el('console-title'),duo()?'Bench log':'Serial monitor');
+    text(el('console-title'),duo()?'Virtual bench log':'Simulated serial');
     text(el('console-port'),python()?'MicroPython':'115200 baud');
-    el('serial').setAttribute('aria-label',duo()?'Bench events':'Serial output');
+    el('serial').setAttribute('aria-label',duo()?'Virtual bench events':'Simulated serial output');
     el('duo').hidden=!duo();
     if (duo()) {
       const target=plan.routing.duo;

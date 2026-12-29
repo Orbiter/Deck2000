@@ -90,6 +90,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">Match the labels. Some four-pin OLEDs swap VCC and GND. Use pull-ups to 3.3 V only. Account for all parallel pull-ups, including the controller’s. Check the breakout for built-in resistors before adding any. Use 7-bit addresses.</li>
 <li id="setup-step-2">Enable I²C in raspi-config under Interface Options. Use bus 1. Check a single connected module with i2cdetect -y 1 from i2c-tools.</li>
 <li id="setup-step-3">Use the detected address, usually 0x3C or 0x3D. Select SSD1306 and 128 × 64 in the driver. Clear the buffer, draw text and send the buffer to the display.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#raspberry-pi-5" class="btn controller-manual">Controller setup · Raspberry Pi 5</a>
 </section>
 
 <section><h2>Documentation</h2>

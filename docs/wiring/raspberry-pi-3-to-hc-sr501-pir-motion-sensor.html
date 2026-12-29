@@ -90,6 +90,7 @@
 <li id="setup-step-3">Configure GPIO18 · pin 12 as a digital input. Power VCC from 5 V · pin 2.</li>
 <li id="setup-step-4">Install python3-gpiozero and run the example using BCM numbering. Allow 60 seconds after power-up for stabilization. Ignore any Motion messages during this time.</li>
 <li id="setup-step-5">Walk across the lens. Expect Motion once each time OUT rises. In H mode movement restarts the delay. Stand still until OUT drops, then move again. For a fixed pulse per trigger, power down and move the jumper to L.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-3-model-b" class="btn controller-manual">Program Raspberry Pi 3 Model B</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_3_to_hc_sr501_pir_motion_sensor.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · gpiozero</h3><pre><code>from gpiozero import DigitalInputDevice
 from signal import pause
 

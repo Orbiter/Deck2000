@@ -151,6 +151,7 @@
 <li id="setup-step-3">Fit 1000 µF rated 10 V across the panel input, negative stripe to GND. Connect ground first. Verify 5 V and polarity and switch off before attaching the panel. Power the matrix and buffer before sending data.</li>
 <li id="setup-step-4">Run the test in MicroPython with the neopixel module. The example uses GPIO numbers and 800 kHz timing.</li>
 <li id="setup-step-5">Expect one dim red LED at the input end. Move the index from 0 to 1 to check direction. Map row turns on your actual panel before sending graphics. Swap red and green in software if the color order differs.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#heltec-wifi-lora-32-v4-esp32-s3-oled" class="btn controller-manual">Program Heltec WiFi LoRa 32 V4</a><button class="btn" type="button" hidden data-example-file="heltec_wifi_lora_32_v4_to_ws2812b_8x32_rgb_led_matrix.py">Download MicroPython .py</button></div>
 <h3 id="example-code">First pixel · MicroPython</h3><pre><code>from machine import Pin
 import neopixel
 pixels = neopixel.NeoPixel(

@@ -92,6 +92,7 @@
 <li id="setup-step-2">For this example, configure the display ESP32 as an I²C target at 0x42 using SDA 27 and SCL 22. Buffer incoming bytes in onReceive and draw them as text in the main loop. Use pull-ups to 3.3 V only. Account for all parallel pull-ups, including the controller’s. Check the breakout for built-in resistors before adding any. Use 7-bit addresses.</li>
 <li id="setup-step-3">In Arduino include Wire.h and start Wire.begin(D2, D1). Set Wire.setClock(100000) and run an I²C scanner.</li>
 <li id="setup-step-4">Check for 0x42, then send the bytes for “Hello” in one write. This custom protocol requires firmware on both ends.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#d1-mini-c-esp8266-usb-c" class="btn controller-manual">Controller setup · D1 Mini ESP8266 USB-C</a>
 </section>
 
 <section><h2>Documentation</h2>

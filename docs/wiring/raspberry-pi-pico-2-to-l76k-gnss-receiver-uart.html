@@ -90,6 +90,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">With the patch facing you and the pads at the bottom, check for VCC, GND, TX and RX from left to right. Follow your board’s markings if they differ. Cross TX and RX. Leave the eight-pin socket unused.</li>
 <li id="setup-step-2">Use UART0 on GP0 and GP1 in MicroPython. Keep the USB console available for testing.</li>
 <li id="setup-step-3">Face the ceramic patch toward open sky. Run the reader at 9600 baud, 8N1. Look for NMEA lines such as $GNGGA. A position fix can take longer. Repeat the test to check for coordinates.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-pico-2-rp2350" class="btn controller-manual">Program Raspberry Pi Pico 2</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_pico_2_to_l76k_gnss_receiver_uart.py">Download MicroPython .py</button></div>
 <h3 id="example-code">MicroPython · UART0</h3><pre><code>from machine import UART, Pin
 gps = UART(0, 9600, tx=Pin(0), rx=Pin(1))
 for _ in range(10):

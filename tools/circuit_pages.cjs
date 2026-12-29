@@ -35,7 +35,7 @@ module.exports=function circuitPages(output) {
   function model(id,guide,label) {
     const doc=robot(id);
     output.set('models/'+id+'/circuit.json',JSON.stringify(doc,null,2)+'\n');
-    return panel([register(doc,guide,label)]);
+    return {panel:panel([register(doc,guide,label)]),instances:doc.instances};
   }
   function write(){
     output.set('circuits/catalog.js',generated+'const DeckCircuitCatalog = '+JSON.stringify(

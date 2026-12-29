@@ -90,6 +90,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">Leave GPIO1 and XSHUT open for one sensor. Keep the optical windows clear and remove the shipping film. Use pull-ups to 3.3 V only. Account for all parallel pull-ups, including the controller’s. Check the breakout for built-in resistors before adding any. Use 7-bit addresses.</li>
 <li id="setup-step-2">In Arduino use Wire.begin(47, 48, 100000) on J2. Run an I²C scanner with the same pins. Leave GPIO17 and GPIO18 for the onboard OLED.</li>
 <li id="setup-step-3">Expect 0x29. Initialize a VL53L0X driver and read millimeters while moving a flat target. Multiple sensors start at the same address. Enable them one at a time with XSHUT and assign separate addresses after each reset.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#heltec-wifi-lora-32-v4-esp32-s3-oled" class="btn controller-manual">Controller setup · Heltec WiFi LoRa 32 V4</a>
 </section>
 
 <section><h2>Documentation</h2>

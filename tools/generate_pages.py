@@ -173,7 +173,8 @@ def check_social(page, data):
     assert tags["og:type"] == ("article" if article else "website"), url
     if article:
         assert tags["article:author"] == ORIGIN + "/impressum.html", url
-        section = "Pinouts" if "/pinouts/" in url else "Wiring" if "/wiring/" in url else "Build guides"
+        section = ("Programming" if url.endswith("/controller-programming.html") else
+                   "Pinouts" if "/pinouts/" in url else "Wiring" if "/wiring/" in url else "Build guides")
         assert tags["article:section"] == section, url
     else:
         assert not any(key.startswith("article:") for key in tags), url
@@ -390,7 +391,7 @@ def check_site():
                     "wb-latest", "wb-mechanics", "wb-world", "wb-lab", "lab-tool", "lab-pin", "lab-plot",
                     "lab-export", "wb-instrument-toggle"} <= page.ids, path
             assert "lib/laboratory.css" in page.links and page.scripts["lib/circuit-perspectives.js"], path
-            assert {"program-verify", "program-compile", "program-debug", "program-result", "program-download"} <= page.ids, path
+            assert {"program-verify", "program-compile", "program-builds", "program-debug", "program-result", "program-download", "program-deploy", "sim-hardware"} <= page.ids, path
             if path.name != "ide.html":
                 assert {"sim-open-program", "sim-edit-source", "program-editor", "program-code", "program-save", "program-verify"} <= page.ids, path
             assert {"sim-channel", "sim-observations", "sim-channel-export"} <= page.ids, path
@@ -528,6 +529,35 @@ def check_site():
                         "leg-explode", "wb-scenes", "leg-projection", "leg-force", "sim-robot", "sim-control",
                         "sim-suspension", "sim-gait", "robot-clearance", "sim-push-left", "sim-push-right", "sim-export-trace",
                         "robot-roll", "robot-left", "robot-right", "sim-raw", "sim-source", "sim-copy-source"} <= page.ids, url
+        elif path.name == "controller-programming.html":
+            article = data["mainEntity"]
+            assert article["@type"] == "TechArticle" and article["learningResourceType"] == "Programming manual"
+            assert article["author"]["@id"] == creator_id and page.section == "wiring"
+            esp, nano, *procedures = article["hasPart"]
+            assert len(article["about"]) == len(procedures) > 0
+            instructions = []
+            def check_steps(slug, procedure):
+                assert procedure["step"]
+                for position, step in enumerate(procedure["step"], 1):
+                    target = slug + "-step-" + str(position)
+                    assert step["position"] == position and step["url"] == url + "#" + target and target in page.ids
+                    instructions.append(step["text"])
+
+            for slug, topic, count in (("esp-flashing", esp, 5), ("nano-flashing", nano, 1)):
+                assert topic["@type"] == "HowTo" and topic["url"] == url + "#" + slug and slug in page.ids
+                targets = {item["@id"] for item in topic["about"]}
+                assert len(targets) == count and targets <= {board["@id"] for board in article["about"]}
+                if topic is nano:
+                    assert "arduino-a000005-nano-v3-atmega328p" in next(iter(targets))
+                check_steps(slug, topic)
+            for board, procedure in zip(article["about"], procedures):
+                references.add(board["@id"])
+                slug = Path(board["url"]).stem
+                assert procedure["url"] == url + "#" + slug and slug in page.ids
+                assert procedure["@type"] == "HowTo" and procedure["about"]["@id"] == board["@id"]
+                assert "pinouts/" + slug + ".html" in page.anchors and "#" + slug in page.anchors
+                check_steps(slug, procedure)
+            assert instructions == ["".join(text) for text in page.step_text]
         elif path.parent == DOCS or data["@type"] == "CollectionPage":
             assert data["@type"] == "CollectionPage", url
             listing = data["mainEntity"]
@@ -696,6 +726,13 @@ if __name__ == "__main__":
     subprocess.run(["node", tools / "generate_pages.cjs", *(["--check"] if args.check else [])], check=True)
     subprocess.run(["node", tools / "check_masses.cjs"], check=True)
     subprocess.run(["node", tools / "check_circuits.cjs"], check=True)
+    subprocess.run(["node", tools / "check_deployment.cjs"], check=True)
+    subprocess.run(["node", tools / "check_pi_deployment.cjs"], check=True)
+    subprocess.run(["node", tools / "check_hardware.cjs"], check=True)
+    subprocess.run(["node", tools / "check_pico.cjs"], check=True)
+    subprocess.run(["node", tools / "check_firmware_builds.cjs"], check=True)
+    subprocess.run(["node", tools / "check_esp_flash.cjs"], check=True)
+    subprocess.run(["node", tools / "check_nano_flash.cjs"], check=True)
     subprocess.run(["node", tools / "check_editors.cjs"], check=True)
     subprocess.run(["node", tools / "check_simulation.cjs"], check=True)
     subprocess.run(["node", tools / "check_electrical_transients.cjs"], check=True)

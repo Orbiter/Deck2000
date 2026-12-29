@@ -116,6 +116,7 @@
 <li id="setup-step-2">For a first test, use a current-limited 5 V DC supply and a 100 Ω resistor rated at least 0.5 W as the load. Leave the load supply off while setting up I²C.</li>
 <li id="setup-step-3">In Arduino include Wire.h and start Wire.begin(D2, D1). Set Wire.setClock(100000) and run an I²C scanner. Expect 0x40 with both address jumpers open. If a PCA9685 already uses 0x40, switch off and bridge only A0 on the back of the INA219 for 0x41.</li>
 <li id="setup-step-4">Initialize the INA219 driver at the chosen address for a 0.1 Ω shunt. Switch on the test supply. Expect about 5 V, 50 mA and 0.25 W. If current is negative, switch off and check the sense lead direction.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#d1-mini-c-esp8266-usb-c" class="btn controller-manual">Controller setup · D1 Mini ESP8266 USB-C</a>
 </section>
 
 <section><h2>Documentation</h2>

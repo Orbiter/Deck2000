@@ -161,6 +161,7 @@
 <li id="setup-step-6">Connect R1 from the 3.3 V VDD rail to an unused breadboard strip. Connect R2 from that strip to GND. Connect ADS1115 A0 to the shared strip.</li>
 <li id="setup-step-7">In Arduino include Wire.h and start Wire.begin(4, 5). Set Wire.setClock(100000) and run an I²C scanner. Check for 0x48.</li>
 <li id="setup-step-8">Run the example. Expect about 1.65 V on A0. The nominal divider current is 0.165 mA.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#ai-thinker-esp-12e-esp8266-wifi-module" class="btn controller-manual">Program ESP-12E ESP8266 WiFi Module</a><button class="btn" type="button" hidden data-example-file="esp_12e_esp8266_to_resistor_divider_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>#include &lt;Wire.h&gt;
 const uint8_t addr = 0x48;
 

@@ -91,6 +91,7 @@
 <li id="setup-step-2">Newer boards include pull-ups. If neither the display nor the host bus has them, fit one 10 kΩ resistor from SDA to VCC and another from SCL to VCC.</li>
 <li id="setup-step-3">In Arduino include Wire.h and start Wire.begin(D2, D1). Set Wire.setClock(100000) and run an I²C scanner. Expect the 7-bit address 0x3E.</li>
 <li id="setup-step-4">Run the example. You should see DECK2000 above GROVE LCD 16x2. The commands set the cursor to column 4 on the first row and column 1 on the second, counting from zero.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#d1-mini-c-esp8266-usb-c" class="btn controller-manual">Program D1 Mini ESP8266 USB-C</a><button class="btn" type="button" hidden data-example-file="d1_mini_esp8266_usb_c_to_grove_16x2_lcd_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Wire</h3><pre><code>#include &lt;Wire.h&gt;
 
 void sendLCD(uint8_t control, uint8_t value) {

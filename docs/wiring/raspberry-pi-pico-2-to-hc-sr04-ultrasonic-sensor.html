@@ -134,6 +134,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">Use 1% resistors. With the GPIO input disconnected, check the divider with a 5 V test level at its top and no sensor attached. Expect about 2.94 V at the junction. Power down before connecting ECHO and the input. Configure TRIG as an output initially low and the junction as an input.</li>
 <li id="setup-step-2">Drive TRIG high for 10 µs, then low. Time the high pulse on ECHO with a 30 ms timeout. Wait at least 60 ms between measurements.</li>
 <li id="setup-step-3">Divide microseconds by 58 for centimeters. A flat target 20 cm away should give about 1160 µs. Treat a timeout as a missing reading.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#raspberry-pi-pico-2-rp2350" class="btn controller-manual">Controller setup · Raspberry Pi Pico 2</a>
 </section>
 
 <section><h2>Documentation</h2>

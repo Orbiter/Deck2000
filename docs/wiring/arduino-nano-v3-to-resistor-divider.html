@@ -88,6 +88,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">With power off, check both resistors separately with a meter. Use two 10 kΩ ±5% parts rated for 0.25 W (brown, black, orange, gold). Either lead can face the supply.</li>
 <li id="setup-step-2">Connect R1 from 5V to an unused breadboard strip. Connect R2 from that strip to GND. Connect A0 to the shared strip.</li>
 <li id="setup-step-3">Power the Nano by USB. Upload the example and open Serial Monitor at 115200 baud. Expect a reading near 512. The nominal divider current is 0.25 mA.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#arduino-a000005-nano-v3-atmega328p" class="btn controller-manual">Program Arduino Nano V3</a><button class="btn" type="button" hidden data-example-file="arduino_nano_v3_to_resistor_divider.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>void setup() {
   Serial.begin(115200);
   pinMode(A0, INPUT);

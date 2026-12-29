@@ -137,6 +137,7 @@
 <li id="setup-step-2">With the patch facing you and the pads at the bottom, check for VCC, GND, TX and RX from left to right. Follow your board’s markings if they differ. Cross TX and RX. Leave the eight-pin socket unused.</li>
 <li id="setup-step-3">Use SoftwareSerial on D8 (RX) and D7 (TX) through the level converter. Keep D0 and D1 free for uploading.</li>
 <li id="setup-step-4">Face the ceramic patch toward open sky. Run the reader at 9600 baud, 8N1. Look for NMEA lines such as $GNGGA. A position fix can take longer. Repeat the test to check for coordinates.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#arduino-a000005-nano-v3-atmega328p" class="btn controller-manual">Program Arduino Nano V3</a><button class="btn" type="button" hidden data-example-file="arduino_nano_v3_to_l76k_gnss_receiver_uart.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · SoftwareSerial</h3><pre><code>#include &lt;SoftwareSerial.h&gt;
 SoftwareSerial gps(8, 7);  // RX, TX
 void setup() { Serial.begin(115200); gps.begin(9600); }

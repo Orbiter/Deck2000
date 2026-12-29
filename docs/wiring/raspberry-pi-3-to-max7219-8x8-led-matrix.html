@@ -159,6 +159,7 @@
 <li id="setup-step-3">Fit a separate 10 kΩ pull-down from each buffer input (2, 5, 9) to ground. Keep outputs low while starting. Power the display and buffer before sending data. Stop data and drive the lines low before removing display power.</li>
 <li id="setup-step-4">Install python3-gpiozero. Use BCM numbering. Run the example with one module. Send the register byte first, most significant bit first.</li>
 <li id="setup-step-5">Expect a dim X across both diagonals on each module. If the screen stays dark, check the DIN end, common ground and CS and CLK labels before increasing brightness.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-3-model-b" class="btn controller-manual">Program Raspberry Pi 3 Model B</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_3_to_max7219_8x8_led_matrix.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · gpiozero</h3><pre><code>from gpiozero import DigitalOutputDevice
 din, cs, clk = [DigitalOutputDevice(n) for n in (18, 23, 24)]
 

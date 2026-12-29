@@ -90,6 +90,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">With the patch facing you and the pads at the bottom, check for VCC, GND, TX and RX from left to right. Follow your board’s markings if they differ. Cross TX and RX. Leave the eight-pin socket unused.</li>
 <li id="setup-step-2">Use UART1 with RX on GPIO4 and TX on GPIO5. Keep the USB programming port free.</li>
 <li id="setup-step-3">Face the ceramic patch toward open sky. Run the reader at 9600 baud, 8N1. Look for NMEA lines such as $GNGGA. A position fix can take longer. Repeat the test to check for coordinates.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#heltec-wifi-lora-32-v4-esp32-s3-oled" class="btn controller-manual">Program Heltec WiFi LoRa 32 V4</a><button class="btn" type="button" hidden data-example-file="heltec_wifi_lora_32_v4_to_l76k_gnss_receiver_uart.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · UART1</h3><pre><code>void setup() {
   Serial.begin(115200);
   Serial1.begin(9600, SERIAL_8N1, 4, 5);

@@ -228,6 +228,7 @@
 <li id="setup-step-7">Fit a separate 10 kΩ pull-down from each buffer input (2, 5, 9) to ground. Keep outputs low while starting. Power the display and buffer before sending data. Stop data and drive the lines low before removing display power.</li>
 <li id="setup-step-8">Run the example with two modules. Shift two 16-bit words before raising CS, farthest module first. Send the register byte first, most significant bit first.</li>
 <li id="setup-step-9">Expect a dim X across both diagonals on each module. If the screen stays dark, check the DIN end, common ground and CS and CLK labels before increasing brightness.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#ai-thinker-esp-12e-esp8266-wifi-module" class="btn controller-manual">Program ESP-12E ESP8266 WiFi Module</a><button class="btn" type="button" hidden data-example-file="esp_12e_esp8266_to_max7219_8x8_led_matrix_two_chained_modu.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · shiftOut</h3><pre><code>const int dataPin = 14, csPin = 12, clockPin = 13;
 
 void writeReg(byte reg, byte data) {

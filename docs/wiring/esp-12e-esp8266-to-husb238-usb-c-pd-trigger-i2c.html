@@ -142,6 +142,7 @@
 <li id="setup-step-6">Keep the output unloaded for this test. Check the charger profile and cable rating. The closed ISET jumper requests 1.25 A. This is not a fuse or current limiter. Check your load’s current draw before connecting it.</li>
 <li id="setup-step-7">For I²C monitoring, leave the meter attached and the load disconnected. With both supplies off, wire the four-pin cable as shown. Power the controller and reconnect the PD charger.</li>
 <li id="setup-step-8">In Arduino include Wire.h and start Wire.begin(4, 5). Set Wire.setClock(100000) and run an I²C scanner. Look for 0x08. Read the negotiated voltage with the HUSB238 library and compare it with the meter. The switches set the startup request before software takes control.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#ai-thinker-esp-12e-esp8266-wifi-module" class="btn controller-manual">Controller setup · ESP-12E ESP8266 WiFi Module</a>
 </section>
 
 <section><h2>Documentation</h2>

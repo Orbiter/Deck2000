@@ -17,7 +17,7 @@ const DeckModules=(()=>{
   ]);
   const editor=paths([
     'power-view','electrical-view','operating-view','interface-view','mobile-view','dc-view','environment-view',
-    'joint-fields','robot-view','mechanism-view','leg-view','servo-view','channel-view','study-view','tolerance-view','optimization-view','debug-view','sync','program-session','program-view','program-workspace','panel'
+    'joint-fields','robot-view','mechanism-view','leg-view','servo-view','channel-view','study-view','tolerance-view','optimization-view','debug-view','sync','program-session','program-view','deployment','hardware','hardware-checks','hardware-check-view','hardware-view','raw-repl','pico','pico-view','pi-deployment','pi-view','firmware-build','firmware-build-view','esp-image','esp-loader','esp-view','nano-loader','nano-view','flash-view','deployment-view','program-workspace','panel'
   ]);
   const geometry=Object.freeze(['lib/three.min','lib/assembly','lib/catalog']);
   const models=Object.freeze([...geometry,'lib/mechanics','parts/catalog','components/catalog','models/catalog']);

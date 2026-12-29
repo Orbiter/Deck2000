@@ -5,6 +5,22 @@
 const viewerRoot = new URL('../',document.currentScript.src);
 // Static articles only bootstrap the application when an inspector needs it.
 let resources;
+const boardChooser=document.getElementById('choose-board');
+if (boardChooser) {
+  const choices=boardChooser.querySelectorAll('a');
+  function markBoard() {
+    const target=document.querySelector(':target');
+    const topic=target?.closest('details.program-source');
+    if (topic) topic.open=true;
+    const active=target?.closest('.board-manual') || document.querySelector('.board-manual');
+    for (const choice of choices) {
+      if (choice.hash==='#'+active.id) choice.setAttribute('aria-current','location');
+      else choice.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('hashchange',markBoard);
+  markBoard();
+}
 function viewerResources() {
   return resources??=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
@@ -13,6 +29,20 @@ function viewerResources() {
     script.onerror=()=>reject(Error('Cannot load '+script.src));
     document.head.append(script);
   }).catch(error=>{resources=null;throw error;});
+}
+// Read the actual published listing so downloads and visible code agree.
+const exampleFile=document.querySelector('[data-example-file]');
+if (exampleFile) {
+  const code=document.querySelector('#example-code + pre code');
+  exampleFile.hidden=!code;
+  exampleFile.onclick=async()=>{
+    try {
+      const files=await viewerResources();
+      files.download(exampleFile.dataset.exampleFile,new Blob([code.textContent+'\n'],{type:'text/plain;charset=utf-8'}));
+    } catch {
+      exampleFile.textContent='Download unavailable. Copy the code below.';
+    }
+  };
 }
 function viewerError(error) {
   console.error(error);

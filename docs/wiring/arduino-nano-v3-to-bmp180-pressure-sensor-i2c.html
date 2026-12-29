@@ -135,6 +135,7 @@
 <li id="setup-step-3">In Arduino select Nano with ATmega328P. Use Wire.begin() on A4 (SDA) and A5 (SCL). Set Wire.setClock(100000) and run an I²C scanner. Expect 0x77. Register 0xD0 should read 0x55. The address is fixed, so use a separate bus or multiplexer for another device at 0x77.</li>
 <li id="setup-step-4">Install the Adafruit BMP085 Library and its dependencies in Arduino Library Manager. This driver also supports BMP180. Upload the sketch and open the Serial Monitor.</li>
 <li id="setup-step-5">Check for a temperature and pressure reading each second. Move upstairs and let the sensor settle. Pressure should decrease. Compare with local station pressure at your elevation, since weather reports often correct to sea level.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#arduino-a000005-nano-v3-atmega328p" class="btn controller-manual">Program Arduino Nano V3</a><button class="btn" type="button" hidden data-example-file="arduino_nano_v3_to_bmp180_pressure_sensor_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>#include &lt;Wire.h&gt;
 #include &lt;Adafruit_BMP085.h&gt;
 

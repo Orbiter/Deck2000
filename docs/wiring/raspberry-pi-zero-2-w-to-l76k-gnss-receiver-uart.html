@@ -90,6 +90,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">With the patch facing you and the pads at the bottom, check for VCC, GND, TX and RX from left to right. Follow your board’s markings if they differ. Cross TX and RX. Leave the eight-pin socket unused.</li>
 <li id="setup-step-2">In raspi-config enable serial port hardware and disable the serial login console. Reboot and check /dev/serial0. Install python3-serial and keep the UART free of console traffic.</li>
 <li id="setup-step-3">Face the ceramic patch toward open sky. Run the reader at 9600 baud, 8N1. Look for NMEA lines such as $GNGGA. A position fix can take longer. Repeat the test to check for coordinates.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-zero-2-w" class="btn controller-manual">Program Raspberry Pi Zero 2 W</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_zero_2_w_to_l76k_gnss_receiver_uart.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · pySerial</h3><pre><code>import serial
 with serial.Serial('/dev/serial0', 9600, timeout=2) as gps:
     for _ in range(10):

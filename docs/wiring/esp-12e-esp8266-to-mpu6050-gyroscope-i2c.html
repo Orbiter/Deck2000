@@ -138,6 +138,7 @@
 <li id="setup-step-5">In Arduino include Wire.h and start Wire.begin(4, 5). Set Wire.setClock(100000) and run an I²C scanner. Look for 0x68.</li>
 <li id="setup-step-6">Run the example to wake the chip and select ±250 °/s. Hold the board still. All three angular rates should settle near zero, with some offset.</li>
 <li id="setup-step-7">Rotate around each marked axis, then spin the board flat to test Z. Reverse the motion and check that the sign changes. Readings are rates in degrees per second.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#ai-thinker-esp-12e-esp8266-wifi-module" class="btn controller-manual">Program ESP-12E ESP8266 WiFi Module</a><button class="btn" type="button" hidden data-example-file="esp_12e_esp8266_to_mpu6050_gyroscope_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>#include &lt;Wire.h&gt;
 const uint8_t addr = 0x68;
 

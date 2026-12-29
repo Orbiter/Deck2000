@@ -94,6 +94,7 @@
 <li id="setup-step-3">Enable I²C in raspi-config under Interface Options. Use bus 1. Check a single connected module with i2cdetect -y 1 from i2c-tools. Look for 0x36. Use a separate bus or an I²C multiplexer for a second AS5600. Install python3-smbus2 for the example.</li>
 <li id="setup-step-4">Run the example. It checks STATUS at 0x0B before reading RAW ANGLE at 0x0C–0x0D. Reduce the gap for a weak field or increase it for a strong field. A quarter turn should change the reading by about 90° across a 0–360° scale.</li>
 <li id="setup-step-5">For the RDS3218, glue the disc into the moving cap on the support side. Center the fixed chip opposite it. Start at a 1 mm gap. Check clearance, STATUS and AGC (0x1A) throughout the motion. Record the center reading at 1500 µs and subtract it in software, accounting for wraparound at 360°.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-4-model-b" class="btn controller-manual">Program Raspberry Pi 4 Model B</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_4_to_as5600_magnetic_angle_sensor_i2c.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · smbus2</h3><pre><code>from time import sleep
 from smbus2 import SMBus
 bus = SMBus(1)

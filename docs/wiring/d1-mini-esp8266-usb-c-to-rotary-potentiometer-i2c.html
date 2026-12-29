@@ -118,6 +118,7 @@
 <li id="setup-step-3">Connect 1 to GND, 2 to A0 on the ADS1115 and 3 to its 3.3 V supply. Set the knob halfway.</li>
 <li id="setup-step-4">In Arduino include Wire.h and start Wire.begin(D2, D1). Set Wire.setClock(100000) and run an I²C scanner. Check for 0x48.</li>
 <li id="setup-step-5">Run the example. Expect about 1.65 V halfway. Turn the knob slowly and check that A0 rises from near 0 V to near 3.3 V.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#d1-mini-c-esp8266-usb-c" class="btn controller-manual">Program D1 Mini ESP8266 USB-C</a><button class="btn" type="button" hidden data-example-file="d1_mini_esp8266_usb_c_to_rotary_potentiometer_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>#include &lt;Wire.h&gt;
 const uint8_t addr = 0x48;
 

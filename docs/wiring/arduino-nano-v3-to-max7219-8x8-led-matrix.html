@@ -104,6 +104,7 @@
 <li id="setup-step-3">Fit a separate 10 kΩ pull-down from each signal to ground. Keep outputs low while starting. Power the display before sending data. Stop data and drive the lines low before removing display power.</li>
 <li id="setup-step-4">Run the example with one module. Send the register byte first, most significant bit first.</li>
 <li id="setup-step-5">Expect a dim X across both diagonals on each module. If the screen stays dark, check the DIN end, common ground and CS and CLK labels before increasing brightness.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#arduino-a000005-nano-v3-atmega328p" class="btn controller-manual">Program Arduino Nano V3</a><button class="btn" type="button" hidden data-example-file="arduino_nano_v3_to_max7219_8x8_led_matrix.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · shiftOut</h3><pre><code>const int dataPin = 9, csPin = 10, clockPin = 3;
 
 void writeReg(byte reg, byte data) {

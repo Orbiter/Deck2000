@@ -96,7 +96,7 @@ function createSchema({origin,home,docs,entries,breadcrumbs,sections,collections
     if (sources.length) article.citation = sources.map(([name,url])=>({'@type':'CreativeWork',name,url}));
   }
 
-  return function schema({path:dir,title,description,picture,crumbs=[],item,files,items,instructions,privacy,pinout,webApp}) {
+  return function schema({path:dir,title,description,picture,crumbs=[],item,files,items,instructions,privacy,pinout,programming,webApp}) {
     const url = absolute(dir);
     const page = {'@context':context,'@type':items?'CollectionPage':'WebPage','@id':url+'#webpage',
       name:title,url,description,inLanguage:'en',isPartOf:dir===home ? site : ref(site['@id'])};
@@ -129,6 +129,17 @@ function createSchema({origin,home,docs,entries,breadcrumbs,sections,collections
           url:url+'#pin-table-'+(i+1),text}))};
     }
     if (instructions) guide(page,instructions);
+    if (programming) {
+      const {headline,boards,topics}=programming;
+      const steps=b=>b.steps.map((text,i)=>({'@type':'HowToStep',text,position:i+1,url:url+'#'+b.anchor+'-step-'+(i+1)}));
+      page.mainEntity={'@type':'TechArticle','@id':url+'#article',mainEntityOfPage:ref(page['@id']),
+        headline,description,inLanguage:'en',author:creator,learningResourceType:'Programming manual',
+        about:boards.map(b=>subject(b.id)),image:[page.primaryImageOfPage],
+        hasPart:[...topics.map(topic=>({'@type':'HowTo',name:topic.name,url:url+'#'+topic.anchor,
+          about:boards.filter(b=>b.direct===topic.direct).map(b=>ref(subject(b.id)['@id'])),tool:topic.tools,step:steps(topic)})),
+          ...boards.map(b=>({'@type':'HowTo',name:b.name,url:url+'#'+b.anchor,
+            about:ref(subject(b.id)['@id']),tool:b.direct==='pico-raw-repl'?['Web Serial',b.tool]:[b.tool],step:steps(b)}))]};
+    }
     if (items) page.mainEntity = {'@type':'ItemList',numberOfItems:items.length,
       itemListElement:items.map(({name,path},i)=>({'@type':'ListItem',position:i+1,name,url:absolute(path)}))};
     const graph = [page];

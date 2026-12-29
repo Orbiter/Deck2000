@@ -32,11 +32,9 @@
     </fieldset>
     <details id="me-serial">
       <summary>Capture from a serial instrument</summary>
-      <p id="me-support">Use a device that sends elapsed time and readings as CSV. The browser will ask you to select a port. Opening a port may restart a controller. Use only a stationary test setup where a restart is safe. Deck2000 reads newline-terminated rows and sends no commands.</p>
+      <p id="me-support">Use a device that sends elapsed time and readings as CSV. The browser will ask you to select a port. Opening a port may restart a controller. Use only a stationary test setup where a restart is safe. Measurement capture reads newline-terminated rows and sends no commands.</p>
       <div class="lab-row">
-        <label>Baud<select id="me-baud">
-          <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option>
-        </select></label>
+        <label>Baud<select id="me-baud"></select></label>
         <button class="btn" id="me-connect">Choose port and read</button>
         <button class="btn" id="me-disconnect" disabled>Stop capture</button>
         <span id="me-received"></span>

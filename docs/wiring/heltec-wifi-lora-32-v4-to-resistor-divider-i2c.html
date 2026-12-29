@@ -118,6 +118,7 @@
 <li id="setup-step-3">Connect R1 from the 3.3 V VDD rail to an unused breadboard strip. Connect R2 from that strip to GND. Connect ADS1115 A0 to the shared strip.</li>
 <li id="setup-step-4">In Arduino use Wire.begin(47, 48, 100000) on J2. Run an I²C scanner with the same pins. Leave GPIO17 and GPIO18 for the onboard OLED. Check for 0x48.</li>
 <li id="setup-step-5">Run the example. Expect about 1.65 V on A0. The nominal divider current is 0.165 mA.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#heltec-wifi-lora-32-v4-esp32-s3-oled" class="btn controller-manual">Program Heltec WiFi LoRa 32 V4</a><button class="btn" type="button" hidden data-example-file="heltec_wifi_lora_32_v4_to_resistor_divider_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>#include &lt;Wire.h&gt;
 const uint8_t addr = 0x48;
 

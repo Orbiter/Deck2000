@@ -90,6 +90,7 @@
 <li id="setup-step-3">Configure GP6 · pin 9 as a digital input. Power VCC from VBUS · pin 40.</li>
 <li id="setup-step-4">Run the example in the MicroPython console. Allow 60 seconds after power-up for stabilization. Ignore any Motion messages during this time.</li>
 <li id="setup-step-5">Walk across the lens. Expect Motion once each time OUT rises. In H mode movement restarts the delay. Stand still until OUT drops, then move again. For a fixed pulse per trigger, power down and move the jumper to L.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-pico-2-rp2350" class="btn controller-manual">Program Raspberry Pi Pico 2</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_pico_2_to_hc_sr501_pir_motion_sensor.py">Download MicroPython .py</button></div>
 <h3 id="example-code">MicroPython · GP6</h3><pre><code>from machine import Pin
 from time import sleep_us
 

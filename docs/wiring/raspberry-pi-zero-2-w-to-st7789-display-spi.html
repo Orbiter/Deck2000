@@ -97,6 +97,7 @@
 <li id="setup-step-2">Power the controller over USB and the panel from a separate regulated 3.3 V supply. Join the grounds before applying power.</li>
 <li id="setup-step-3">Enable SPI in raspi-config and install python3-spidev and python3-gpiozero. Use SPI0 on /dev/spidev0.0. Leave CE0 and MISO disconnected.</li>
 <li id="setup-step-4">Run the test. Expect three vertical red, green and blue bars. If only the backlight comes on, check the RES and DC leads, then check SCL and SDA. Reset the screen after changing the wiring.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-zero-2-w" class="btn controller-manual">Program Raspberry Pi Zero 2 W</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_zero_2_w_to_st7789_display_spi.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · spidev + gpiozero</h3><pre><code>from time import sleep
 import spidev
 from gpiozero import DigitalOutputDevice

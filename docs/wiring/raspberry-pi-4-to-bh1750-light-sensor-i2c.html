@@ -92,6 +92,7 @@
 <li id="setup-step-3">Enable I²C in raspi-config under Interface Options. Use bus 1. Check a single connected module with i2cdetect -y 1 from i2c-tools. Check for 0x23. Install python3-smbus2 for the example.</li>
 <li id="setup-step-4">Run the example in room light. It sends 0x01 to power on and 0x10 for continuous high resolution. Allow at least 180 ms before the first read. At default sensitivity, divide the two-byte value (high byte first) by 1.2 for lux.</li>
 <li id="setup-step-5">Shade the sensor with your hand, then uncover it. The readings should fall and rise again.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#raspberry-pi-4-model-b" class="btn controller-manual">Program Raspberry Pi 4 Model B</a><button class="btn" type="button" hidden data-example-file="raspberry_pi_4_to_bh1750_light_sensor_i2c.py">Download Python 3 .py</button></div>
 <h3 id="example-code">Python 3 · smbus2</h3><pre><code>from smbus2 import SMBus, i2c_msg
 from time import sleep
 

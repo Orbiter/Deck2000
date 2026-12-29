@@ -879,6 +879,17 @@ async function main() {
     assert.equal(env.session.getValue(),trial.source);
     assert.equal(el('program-language').textContent==='MicroPython',python);
     if (source==='robot-duo') {
+      await el('program-deploy').click();
+      const dialog=document.body.querySelectorAll('dialog').at(-1);
+      const links=dialog.querySelectorAll('a');
+      assert.match(links[0].href,/duo-raspberry-pi-pico-2-biped-robot-build-guide\.html$/);
+      assert.match(links.at(-1).href,/controller-programming\.html#raspberry-pi-pico-2-rp2350$/);
+      const actions=dialog.querySelectorAll('button').filter(b=>!b.id?.startsWith('deploy-checks-'));
+      assert.deepEqual(actions.map(b=>b.textContent),['Close','Hardware serial…'],'Use the hardware program from the robot guide');
+      await actions[1].click();
+      const hardware=document.body.querySelectorAll('dialog').at(-1);
+      assert.match(hardware.querySelectorAll('small')[0].textContent,/Pico 2/);
+      hardware.emit('cancel');
       await el('sim-reset').click();
       await el('program-debug').click();
       const debug=await workerDriver(workers.at(-1));
@@ -953,6 +964,11 @@ async function main() {
   assert.equal(el('sim-state').textContent,'Paused');
   await bench.navigate('program');
   assert(!el('program-editor').hidden,el('sim-assignment').textContent);
+  await el('program-deploy').click();
+  const manual=document.body.querySelectorAll('dialog').at(-1);
+  assert.match(manual.querySelectorAll('a').at(-1).href,/controller-programming\.html#arduino-a000005-nano-v3-atmega328p$/);
+  await manual.querySelectorAll('button').find(b=>b.textContent==='Close').click();
+  assert.equal(el('sim-state').textContent,'Paused');
   await el('program-cancel').click();
   assert.equal(container.dataset.controllerView,'wiring');
   assert(el('wb-dock').hidden && !el('wb-board').hidden);

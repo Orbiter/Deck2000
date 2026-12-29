@@ -94,6 +94,7 @@
 <li id="setup-step-3">In Arduino use Wire.begin(47, 48, 100000) on J2. Run an I²C scanner with the same pins. Leave GPIO17 and GPIO18 for the onboard OLED. Look for 0x36. Use a separate bus or an I²C multiplexer for a second AS5600.</li>
 <li id="setup-step-4">Run the example. It checks STATUS at 0x0B before reading RAW ANGLE at 0x0C–0x0D. Reduce the gap for a weak field or increase it for a strong field. A quarter turn should change the reading by about 90° across a 0–360° scale.</li>
 <li id="setup-step-5">For the RDS3218, glue the disc into the moving cap on the support side. Center the fixed chip opposite it. Start at a 1 mm gap. Check clearance, STATUS and AGC (0x1A) throughout the motion. Record the center reading at 1500 µs and subtract it in software, accounting for wraparound at 360°.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#heltec-wifi-lora-32-v4-esp32-s3-oled" class="btn controller-manual">Program Heltec WiFi LoRa 32 V4</a><button class="btn" type="button" hidden data-example-file="heltec_wifi_lora_32_v4_to_as5600_magnetic_angle_sensor_i2c.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>#include &lt;Wire.h&gt;
 const uint8_t addr = 0x36;
 

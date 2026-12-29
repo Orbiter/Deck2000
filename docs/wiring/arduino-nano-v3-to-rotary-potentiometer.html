@@ -88,6 +88,7 @@
 <section id="setup"><h2>Setup and first test</h2><ol><li id="setup-step-1">With power off and the part disconnected, find the two terminals that stay near 10 kΩ as you turn the dial. The third is the wiper (2). Near the counterclockwise stop, resistance from 2 to 1 should approach zero. Check the actual pin order.</li>
 <li id="setup-step-2">Connect pin 1 to GND, 2 to A0 and 3 to 5V. Leave AREF unconnected. Set the knob halfway.</li>
 <li id="setup-step-3">Power the Nano by USB. Upload the example and open Serial Monitor at 115200 baud. Expect about 512 halfway and a sweep from near 0 to near 1023.</li></ol>
+<div class="downloads"><a href="../controller-programming.html#arduino-a000005-nano-v3-atmega328p" class="btn controller-manual">Program Arduino Nano V3</a><button class="btn" type="button" hidden data-example-file="arduino_nano_v3_to_rotary_potentiometer.ino">Download Arduino C++ .ino</button></div>
 <h3 id="example-code">Arduino · Serial Monitor at 115200 baud</h3><pre><code>void setup() {
   Serial.begin(115200);
   pinMode(A0, INPUT);

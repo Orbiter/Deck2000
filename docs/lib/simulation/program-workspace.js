@@ -14,9 +14,33 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
   const buffer=()=>studio || draft;
   const compatible=()=>!file || (file.mode===target()?.mode && file.controller===target()?.controller);
   const unavailable=()=>!!draft && !compatible();
+  let tab;
+  try {tab=window.sessionStorage;} catch {}
+  const checks=DeckHardwareChecks.create(tab,recovery);
+  function recovery(plan=target()) {
+    if (signal.aborted) return;
+    const {profile}=DeckDeployment.resolve(plan);
+    const inspect=checks.forBoard(profile).warning;
+    const deploy=ui('deploy');
+    deploy.toggleAttribute('data-recovery',inspect);
+    const label=inspect?'Put on controller · Inspect hardware':'Put on controller';
+    if (deploy.textContent!==label) deploy.textContent=label;
+  }
+  const currentProgram=()=>({
+    plan:target(),path:file?.path || studio?.path,changed:stale || unavailable(),
+    origin:trial?.title || (file?.generated?'Simulation example':'Editor file'),dirty:buffer()?.dirty,
+    text:buffer()?.text,buffer:studio?.buffer || draft,locked:!enabled || active || review || starting || saving || opening || loading || copying || buffer()?.checking,
+    guide:trial?.guide,temporary:!!trial,
+    download:ui('download').disabled?null:()=>buffer()?.download()
+  });
+  const monitor=DeckHardwareMonitor(el('hardware'),signal,currentProgram,checks,()=>deployment.open());
+  const builds=DeckFirmwareBuildView(ui('builds'),signal,currentProgram,(line,column)=>buffer()?.locate(line,column),
+    selection=>deployment.open(selection));
+  const deployment=DeckDeploymentView(ui('deploy'),signal,currentProgram,monitor.open,builds.open,checks);
   const message=value=>{el('assignment').textContent=value;};
   function controls() {
     const plan=target(),program=buffer();
+    recovery(plan);
     const ready=!!plan?.controller && !plan.problem && compatible();
     const locked=opening || saving || loading || review || starting;
     const canBuild=!!program && ready && enabled && !locked && !program.checking;
@@ -24,6 +48,7 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
     const debugText=debugging?'Show debugger':'Debug';
     if (ui('debug').textContent!==debugText) ui('debug').textContent=debugText;
     ui('debug').disabled=debugging?review:!canBuild || active || el('debug').hidden || el('debug-start').disabled;
+    ui('builds').hidden=!builds.supports(plan);
     ui('download').disabled=!program || !!studio && !enabled && !program.checking;
     const open=el('open-program');
     open.hidden=!!studio || !draft && !ready;
@@ -276,6 +301,9 @@ function DeckProgramWorkspace({el,listen,signal,studio,trial,target,showProgram,
     listen(window.vfs,'change',check);
   }
   function cancel() {
+    deployment.close();
+    builds.close();
+    monitor.close();
     sources.cancel();
     binding=fetching=undefined;
     loading=false;

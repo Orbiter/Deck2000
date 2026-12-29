@@ -463,11 +463,9 @@
     </fieldset>
     <details id="me-serial">
       <summary>Capture from a serial instrument</summary>
-      <p id="me-support">Use a device that sends elapsed time and readings as CSV. The browser will ask you to select a port. Opening a port may restart a controller. Use only a stationary test setup where a restart is safe. Deck2000 reads newline-terminated rows and sends no commands.</p>
+      <p id="me-support">Use a device that sends elapsed time and readings as CSV. The browser will ask you to select a port. Opening a port may restart a controller. Use only a stationary test setup where a restart is safe. Measurement capture reads newline-terminated rows and sends no commands.</p>
       <div class="lab-row">
-        <label>Baud<select id="me-baud">
-          <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option>
-        </select></label>
+        <label>Baud<select id="me-baud"></select></label>
         <button class="btn" id="me-connect">Choose port and read</button>
         <button class="btn" id="me-disconnect" disabled>Stop capture</button>
         <span id="me-received"></span>
@@ -710,9 +708,11 @@
   <div id="program-code" class="program-code" aria-label="Controller program"></div>
   <div class="program-actions" role="group" aria-label="Program actions">
   <button type="button" class="btn" id="program-verify" disabled>Verify</button>
-  <button type="button" class="btn" id="program-compile" disabled>Compile</button>
+  <button type="button" class="btn" id="program-compile" disabled>Compile simulation</button>
+  <button type="button" class="btn" id="program-builds" aria-haspopup="dialog" hidden>Firmware builds…</button>
   <button type="button" class="btn" id="program-debug" disabled>Debug</button>
   <button type="button" class="btn" id="program-download" disabled>Download draft</button>
+  <button type="button" class="btn" id="program-deploy" aria-haspopup="dialog">Put on controller</button>
 </div>
 <div id="program-result" class="program-result" role="status"></div>
   <div class="program-actions">
@@ -1243,8 +1243,8 @@
               <p id="sim-instrument-note"></p>
             </section>
             <div id="sim-console">
-              <div class="sim-line"><h3 id="sim-console-title">Serial monitor</h3><span id="sim-console-port">115200 baud</span></div>
-              <pre id="sim-serial" role="log" aria-label="Serial output" tabindex="0"></pre>
+              <div class="sim-line"><h3 id="sim-console-title">Simulated serial</h3><span id="sim-console-port">115200 baud</span></div>
+              <pre id="sim-serial" role="log" aria-label="Simulated serial output" tabindex="0"></pre>
               <div id="sim-serial-controls" hidden>
                 <div class="sim-serial-row">
                   <input id="sim-serial-input" aria-label="Serial input" placeholder="Send text" autocomplete="off" maxlength="62">
@@ -1258,6 +1258,7 @@
                 </div>
                 <span id="sim-serial-status" role="status"></span>
               </div>
+              <button type="button" class="btn" id="sim-hardware" aria-haspopup="dialog">Hardware serial…</button>
             </div>
             <details id="sim-sketch">
               <summary>Program source · read only</summary>

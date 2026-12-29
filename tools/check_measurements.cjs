@@ -5,6 +5,7 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const {context,templates,load,plan,B,D,P,E,worker}=require('./check_components.cjs');
 const lab=require('../docs/lib/laboratory.js');
+load('lib/simulation/hardware');
 load('lib/measurement-view');
 const {M,A,stream}=vm.runInContext('({M:DeckMeasurements,A:DeckStudy,stream:DeckInstrumentStream})',context);
 const evaluate=async(p,run,measure)=>(await worker(p,p.program,run,measure)).frame;
@@ -128,7 +129,7 @@ async function serial() {
     releaseLock(){unlocked++;},async cancel(){cancelled++;}};
   const port={async open(opts){assert.equal(opts.baudRate,115200);},readable:{getReader:()=>reader},
     async close(){closed++;},get writable(){throw Error('Never access the output stream.');}};
-  const api={requestPort:async()=>port};
+  const api=vm.runInContext('DeckHardware',context).create({requestPort:async()=>port});
   const end=await stream(api,115200,s=>{text=s;}).done;
   assert.equal(M.parse(text).rows.length,2);
   assert.ok(end.tail);

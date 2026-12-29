@@ -97,7 +97,10 @@ const DeckProgramEditor=(()=>{
       if (file?.session && !file.binary)
         DeckResources.download(file.path.split('/').at(-1),new Blob([file.session.getValue()],{type:'text/plain;charset=utf-8'}));
     }
-    return {build:session.build,changed,reset,error,locate,breakpoints,execution,download,get checking(){return session.checking;}};
+    return {build:session.build,changed,reset,error,locate,breakpoints,execution,download,
+      get text(){const file=active();return file?.binary?undefined:file?.session?.getValue();},
+      get dirty(){return active()?.dirty;},get buffer(){return active()?.session;},
+      get path(){return active()?.path;},get checking(){return session.checking;}};
   }
 
   async function mount(host,{run,save,signal}) {

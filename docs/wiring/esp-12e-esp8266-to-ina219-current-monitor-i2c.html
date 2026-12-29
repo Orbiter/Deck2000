@@ -159,6 +159,7 @@
 <li id="setup-step-5">For a first test, use a current-limited 5 V DC supply and a 100 Ω resistor rated at least 0.5 W as the load. Leave the load supply off while setting up I²C.</li>
 <li id="setup-step-6">In Arduino include Wire.h and start Wire.begin(4, 5). Set Wire.setClock(100000) and run an I²C scanner. Expect 0x40 with both address jumpers open. If a PCA9685 already uses 0x40, switch off and bridge only A0 on the back of the INA219 for 0x41.</li>
 <li id="setup-step-7">Initialize the INA219 driver at the chosen address for a 0.1 Ω shunt. Switch on the test supply. Expect about 5 V, 50 mA and 0.25 W. If current is negative, switch off and check the sense lead direction.</li></ol>
+<p>No program listing is included in this guide.</p><a href="../controller-programming.html#ai-thinker-esp-12e-esp8266-wifi-module" class="btn controller-manual">Controller setup · ESP-12E ESP8266 WiFi Module</a>
 </section>
 
 <section><h2>Documentation</h2>

@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Deck2000 Builder",
+  "description": "Compile Nano sketches or copy reviewed Python files to a locally paired Raspberry Pi from the active Deck2000 tab.",
+  "version": "1.2.0",
+  "minimum_chrome_version": "106",
+  "permissions": ["activeTab", "scripting", "nativeMessaging"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "Connect to Deck2000 Firmware builds or Raspberry Pi transfer in this tab" }
+}
